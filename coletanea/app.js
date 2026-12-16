@@ -12,7 +12,7 @@
   const DEMO = !String(CFG.API_URL || '').trim();
   const PARTE_BYTES = 4 * 1024 * 1024; // igual ao PARTE_BYTES do Code.gs
   const MAX_MB = CFG.MAX_UPLOAD_MB || 25;
-  const K = { autor: 'cf.autor', codigo: 'cf.codigo', demo: 'cf.demo.v1' };
+  const K = { autor: 'cf.autor', codigo: 'cf.codigo', demo: 'cf.demo.v2' };
 
   const app = document.getElementById('app');
   const st = {
@@ -80,7 +80,7 @@
   function ordenar(c, lista) {
     const porNome = function (a, b) { return semAcento(titulo(c, a)).localeCompare(semAcento(titulo(c, b))); };
     const porData = function (a, b) { return String(b.atualizado).localeCompare(String(a.atualizado)); };
-    return lista.sort(c === 'pessoas' || c === 'lugares' ? porNome : porData);
+    return lista.sort(c === 'pessoas' ? porNome : porData);
   }
   /** Versão em texto de cada campo, para as colunas que a família lê na planilha. */
   function legivel(c, it) {
@@ -227,7 +227,7 @@
     const partes = (i >= 0 ? h.slice(0, i) : h).split('/').filter(Boolean);
     const params = new URLSearchParams(i >= 0 ? h.slice(i + 1) : '');
     let c = partes[0];
-    if (!S.colecoes[c]) c = 'pessoas';
+    if (!S.colecoes[c]) c = 'historias';
     if (partes[1] === 'novo') return { v: 'editar', col: c, id: null, params: params };
     if (partes[1] && partes[2] === 'editar') return { v: 'editar', col: c, id: partes[1], params: params };
     if (partes[1]) return { v: 'ver', col: c, id: partes[1], params: params };
@@ -253,7 +253,7 @@
   /* ========================================================= telas ======= */
   function render() {
     app.innerHTML =
-      '<header class="topo"><a class="marca" href="#/pessoas"><span class="logo">🃏</span><span>Coletânea<small>Duelo em Família</small></span></a>' +
+      '<header class="topo"><a class="marca" href="#/historias"><span class="logo">📚</span><span>Coletânea<small>Histórias da Família</small></span></a>' +
       '<span id="status" class="status"></span>' +
       '<button class="icone-btn" data-acao="config" aria-label="Configurações">⚙️</button></header>' +
       '<main id="tela" class="tela">' + tela() + '</main>' +
@@ -317,13 +317,10 @@
     }));
     if (!todos.length) {
       let h = '<div class="vazio"><p>' + esc(d.vazio) + '</p>';
-      if (c === 'pessoas' && !DEMO) h += '<button class="btn sec" data-acao="exemplos">Adicionar os exemplos (Tio Josenê, Epiphany…)</button>';
+      if (c === 'historias' && !DEMO) h += '<button class="btn sec" data-acao="exemplos">Ver um exemplo (o dia do Epiphany)</button>';
       return h + '</div>';
     }
     if (!lista.length) return '<div class="vazio"><p>Nada encontrado.</p></div>';
-    if (c === 'cartas') return '<div class="grade-cartas">' + lista.map(function (it) {
-      return '<a class="carta-link" href="#/cartas/' + esc(it.id) + '">' + cartaHTML(it) + '<span class="carta-status">' + esc(it.status || 'Ideia') + '</span></a>';
-    }).join('') + '</div>';
     if (c === 'arquivos') return gradeArquivos(lista);
     return '<div class="linhas">' + lista.map(function (it) { return linhaHTML(c, it); }).join('') + '</div>';
   }
@@ -349,35 +346,6 @@
     }).join('') + '</div>';
   }
 
-  /* ---------------------------------------------------------- carta ----- */
-  const CLASSE_CARTA = { 'Parente Normal': 'normal', 'Parente de Efeito': 'efeito', 'Casamento': 'casamento', 'Mutreta': 'mutreta', 'Indireta': 'indireta', 'Lugar': 'lugar' };
-  const ICONE_SUB = { 'Rápida': '⚡', 'Contínua': '∞', 'Equipamento': '✚', 'Resposta': '↩' };
-
-  function cartaHTML(it) {
-    const tipo = it.tipo || 'Parente de Efeito';
-    const parente = /^Parente|^Casamento/.test(tipo);
-    const raridade = semAcento(it.raridade || 'comum').replace(/\s+/g, '-');
-    let simbolo = '';
-    if (parente) simbolo = (it.temperamento || '❔').split(' ')[0];
-    else simbolo = tipo === 'Mutreta' ? 'M' : tipo === 'Indireta' ? 'I' : '🏠';
-    const nivel = Math.max(0, Math.min(12, parseInt(it.nivel, 10) || 0));
-    const linhaTipo = parente
-      ? '[' + esc(it.papel || 'Parente') + ' / ' + (tipo === 'Parente Normal' ? 'Normal' : tipo === 'Casamento' ? 'Casamento' : 'Efeito') + ']'
-      : '[' + esc(tipo === 'Lugar' ? 'Mutreta de Lugar' : tipo) + (it.subtipo && it.subtipo !== 'Normal' ? ' ' + esc(it.subtipo) + ' ' + (ICONE_SUB[it.subtipo] || '') : '') + ']';
-    const mini = miniatura(it.arte);
-    const arte = mini ? '<img src="' + esc(mini) + '" alt="">' : '<span class="arte-vazia">' + esc(it.arte_desc ? it.arte_desc.slice(0, 140) : '🎨 arte a fazer') + '</span>';
-    const texto = tipo === 'Parente Normal'
-      ? '<i>' + esc(it.sabor || it.efeito || '') + '</i>'
-      : esc(it.efeito || '') + (it.sabor ? '<i class="sabor">' + esc(it.sabor) + '</i>' : '');
-    return '<div class="carta c-' + (CLASSE_CARTA[tipo] || 'efeito') + ' r-' + esc(raridade) + '"><div class="carta-in">' +
-      '<div class="c-topo"><span class="c-nome" style="font-size:' + Math.max(3.9, 6.4 - Math.max(0, String(it.nome || '').length - 16) * 0.17).toFixed(2) + 'cqw">' + esc(it.nome || 'Sem nome') + '</span><span class="c-simb">' + esc(simbolo) + '</span></div>' +
-      '<div class="c-nivel">' + (parente ? '★'.repeat(nivel) : '') + '</div>' +
-      '<div class="c-arte">' + arte + '</div>' +
-      '<div class="c-caixa"><div class="c-tipo">' + linhaTipo + '</div><div class="c-texto">' + texto + '</div>' +
-      (parente ? '<div class="c-stats">ATQ/' + esc(it.atq === '' || it.atq === undefined ? '?' : it.atq) + '  DEF/' + esc(it.def === '' || it.def === undefined ? '?' : it.def) + '</div>' : '') +
-      '</div></div></div>';
-  }
-
   /* ---------------------------------------------------------- ver ------- */
   function telaVer(c, id) {
     const it = pegar(c, id);
@@ -386,7 +354,6 @@
     let h = '<div class="barra"><button class="icone-btn" data-acao="voltar" aria-label="Voltar">‹</button><h1>' + esc(titulo(c, it)) + '</h1>' +
       '<a class="btn peq" href="#/' + c + '/' + esc(id) + '/editar">Editar</a></div>';
 
-    if (c === 'cartas') h += '<div class="carta-grande">' + cartaHTML(it) + '</div>';
     if (c === 'arquivos') {
       h += '<div class="arq-grande">' + (it.miniatura ? '<img src="' + esc(it.miniatura) + '" alt="">' : '<span class="arq-icone">' + iconeArquivo(it) + '</span>') + '</div>' +
         '<p class="fraco centro">' + esc(it.nome || '') + ' · ' + fmtTam(it.tamanho) + '</p>' +
@@ -398,7 +365,7 @@
 
     h += '<dl class="ficha">';
     d.campos.forEach(function (f) {
-      if (f.t === 'arquivo' && c !== 'cartas') return;
+      if (f.t === 'arquivo') return;
       if (f.se && !f.se(it)) return;
       const v = it[f.k];
       if (v === undefined || v === null || v === '' || (Array.isArray(v) && !v.length)) return;
@@ -428,9 +395,6 @@
       (botoes ? '<div class="botoes">' + botoes + '</div>' : '') + '</section>';
   }
   const linhas = function (c, lista) { return lista.length ? '<div class="linhas">' + ordenar(c, lista).map(function (x) { return linhaHTML(c, x); }).join('') + '</div>' : ''; };
-  const cartasMini = function (lista) {
-    return lista.length ? '<div class="grade-cartas">' + lista.map(function (x) { return '<a class="carta-link" href="#/cartas/' + esc(x.id) + '">' + cartaHTML(x) + '</a>'; }).join('') + '</div>' : '';
-  };
   const enviarBtn = function (preset) {
     return '<label class="btn sec">＋ Foto ou arquivo<input type="file" multiple hidden data-enviar-preset="' + esc(JSON.stringify(preset)) + '"></label>';
   };
@@ -439,25 +403,13 @@
     const id = it.id;
     if (c === 'pessoas') {
       const hs = vivos('historias').filter(function (x) { return contem(x.pessoas, id); });
-      const cs = vivos('cartas').filter(function (x) { return contem(x.pessoas, id); });
       const fs = vivos('arquivos').filter(function (x) { return contem(x.pessoas, id); });
       return secao('Histórias com ' + titulo(c, it), linhas('historias', hs), '<a class="btn sec" href="#/historias/novo?pessoas=' + esc(id) + '">＋ Contar uma história</a>') +
-        secao('Cartas', cartasMini(cs), '<a class="btn sec" href="#/cartas/novo?pessoas=' + esc(id) + '">＋ Ideia de carta</a>') +
         secao('Fotos e arquivos', fs.length ? gradeArquivos(fs) : '', enviarBtn({ pessoas: [id] }));
     }
     if (c === 'historias') {
-      const cs = vivos('cartas').filter(function (x) { return x.historia === id; });
       const fs = vivos('arquivos').filter(function (x) { return x.historia === id; });
-      const q = 'historia=' + encodeURIComponent(id) + (it.pessoas && it.pessoas.length ? '&pessoas=' + encodeURIComponent(it.pessoas.join(',')) : '');
-      return secao('Cartas desta história', cartasMini(cs), '<a class="btn sec" href="#/cartas/novo?' + q + '">＋ Transformar em carta</a>') +
-        secao('Fotos e arquivos', fs.length ? gradeArquivos(fs) : '', enviarBtn({ historia: id, pessoas: it.pessoas || [] }));
-    }
-    if (c === 'lugares') {
-      const hs = vivos('historias').filter(function (x) { return x.lugar === id; });
-      const fs = vivos('arquivos').filter(function (x) { return x.lugar === id; });
-      return secao('Histórias que aconteceram aqui', linhas('historias', hs), '<a class="btn sec" href="#/historias/novo?lugar=' + esc(id) + '">＋ História aqui</a>' +
-        '<a class="btn sec" href="#/cartas/novo?tipo=Lugar&nome=' + encodeURIComponent(it.nome || '') + '">＋ Carta de Lugar</a>') +
-        secao('Fotos e arquivos', fs.length ? gradeArquivos(fs) : '', enviarBtn({ lugar: id }));
+      return secao('Fotos e arquivos', fs.length ? gradeArquivos(fs) : '', enviarBtn({ historia: id, pessoas: it.pessoas || [] }));
     }
     return '';
   }
@@ -479,7 +431,6 @@
     let h = '<div class="barra"><button class="icone-btn" data-acao="voltar" aria-label="Cancelar">✕</button><h1>' +
       (existente ? 'Editar ' + esc(d.um) : esc(d.novo)) + '</h1>' +
       '<button class="btn peq" data-acao="salvar">Salvar</button></div><div id="aviso-edicao"></div>';
-    if (c === 'cartas') h += '<div class="carta-grande" id="previa">' + cartaHTML(v) + '</div>';
     if (S.comAudio.indexOf(c) >= 0) h += '<section class="painel-audio" id="painel-audio">' + conteudoAudio() + '</section>';
     h += '<form id="form" class="form" autocomplete="off" novalidate>' + d.campos.map(function (f) { return campoHTML(f, v[f.k]); }).join('') +
       '<button class="btn grande" type="submit">Salvar</button>' +
@@ -556,8 +507,6 @@
       const el = $('[data-campo="' + f.k + '"]');
       if (el && f.se) el.hidden = !f.se(v);
     });
-    const p = $('#previa');
-    if (p) p.innerHTML = cartaHTML(v);
   }
 
   function avisoEdicao() {
@@ -695,7 +644,7 @@
       }
       if (blob.size > MAX_MB * 1024 * 1024) throw new Error('"' + file.name + '" passa de ' + MAX_MB + ' MB.');
       const item = {
-        id: uid(), descricao: preset.descricao || '', pessoas: preset.pessoas || [], historia: preset.historia || '', lugar: preset.lugar || '',
+        id: uid(), descricao: preset.descricao || '', pessoas: preset.pessoas || [], historia: preset.historia || '',
         miniatura: mini, nome: nome, mime: mime, tamanho: blob.size,
       };
       let r;
@@ -856,7 +805,7 @@
     btn.disabled = true; btn.textContent = 'Ouvindo… (pode levar até 1 minuto)';
     // 1) guarda o áudio original na coletânea, já ligado a este item
     const desc = 'Áudio: ' + (v.nome || v.titulo || col_(c).um);
-    const preset = c === 'pessoas' ? { pessoas: [idItem], descricao: desc } : c === 'historias' ? { historia: idItem, pessoas: v.pessoas || [], descricao: desc } : { lugar: idItem, descricao: desc };
+    const preset = c === 'pessoas' ? { pessoas: [idItem], descricao: desc } : { historia: idItem, pessoas: v.pessoas || [], descricao: desc };
     const tipoArq = gravador.blob.type || 'audio/webm';
     enviarUm(new File([gravador.blob], gravador.nome, { type: tipoArq }), preset);
     // 2) manda para o Gemini (pelo servidor, onde a chave fica guardada)
@@ -871,7 +820,6 @@
         .map(function (f) { return { k: f.k, l: f.l, op: f.op || null, dica: f.dica || f.ph || '' }; });
       const contexto = {
         pessoas: vivos('pessoas').map(function (p) { return titulo('pessoas', p) + (p.apelidos ? ' (' + p.apelidos + ')' : ''); }),
-        lugares: vivos('lugares').map(function (l) { return titulo('lugares', l); }),
       };
       const r = await chamar({ acao: 'transcrever', colecao: c, dados: dados, mime: mime, campos: campos, contexto: contexto });
       aplicarTranscricao(r.resultado || {}, r.modelo);
@@ -915,11 +863,10 @@
       const t = form.elements.transcricao;
       t.value = (t.value ? t.value + '\n\n' : '') + '[' + (autor() || '?') + ', ' + fmtData(new Date().toISOString()) + ']\n' + res.transcricao;
     }
-    const refs = { pessoas: acharIds('pessoas', res.pessoas_citadas || []), lugar: acharIds('lugares', res.lugar_citado || '') };
+    const refs = { pessoas: acharIds('pessoas', res.pessoas_citadas || []) };
     if (form.elements.pessoas || $('[data-ref="pessoas"]')) {
       refs.pessoas.forEach(function (id) { const cb = $('input[name="pessoas"][value="' + id + '"]', form); if (cb && !cb.checked) { cb.checked = true; preenchidos++; } });
     }
-    if (refs.lugar[0] && form.elements.lugar && !form.elements.lugar.value) { form.elements.lugar.value = refs.lugar[0]; preenchidos++; }
     const novasPessoas = (res.pessoas_citadas || []).filter(function (n) { return !acharIds('pessoas', [n]).length; });
     visibilidade();
     gravador.resultado = '<div class="resumo-ia">✨ ' + (modelo ? esc(modelo) + ' ' : '') + 'preencheu <b>' + preenchidos + '</b> campo(s)' +
@@ -996,7 +943,7 @@
     const apagados = [];
     COLS.forEach(function (c) { st.db[c].forEach(function (r) { if (r.apagado) apagados.push(r); }); });
     const docs = CFG.REPO_URL ? '<h3>Documentos do jogo</h3><div class="links">' +
-      [['REGRAS.md', 'Regras'], ['LORE.md', 'Lore e arquétipos'], ['CRIANDO-CARTAS.md', 'Como criar cartas']].map(function (d) {
+      [['REGRAS.md', 'Ideia das regras do jogo'], ['LORE.md', 'O tom da zoeira']].map(function (d) {
         return '<a href="' + esc(CFG.REPO_URL.replace(/\/$/, '') + '/blob/main/docs/' + d[0]) + '" target="_blank" rel="noopener">📄 ' + d[1] + '</a>';
       }).join('') + '</div>' : '';
     modal({
@@ -1066,8 +1013,8 @@
   }
 
   async function adicionarExemplos() {
-    if (!confirm('Adicionar os exemplos (Tio Josenê, Epiphany, a Lanchonete…)? Depois dá para editar ou apagar.')) return;
-    const ordem = ['pessoas', 'lugares', 'historias', 'cartas'];
+    if (!confirm('Adicionar os exemplos (Tio Josenê, Epiphany)? Depois dá para editar ou apagar.')) return;
+    const ordem = ['pessoas', 'historias'];
     try {
       for (const c of ordem) {
         for (const it of S.exemplos[c]) {
@@ -1151,7 +1098,7 @@
     } else if (t.dataset.enviaCampo) {
       const k = t.dataset.enviaCampo;
       const v = lerForm();
-      const preset = { descricao: (v.nome || v.titulo || '') + (k === 'arte' ? ' (arte)' : ''), pessoas: st.editando.col === 'pessoas' && st.editando.id ? [st.editando.id] : (v.pessoas || []) };
+      const preset = { descricao: v.nome || v.titulo || '', pessoas: st.editando.col === 'pessoas' && st.editando.id ? [st.editando.id] : (v.pessoas || []) };
       const r = await enviarArquivos(files, preset);
       if (r[0]) {
         const sel = $('[data-escolhe="' + k + '"]');

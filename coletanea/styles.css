@@ -1,4 +1,4 @@
-/* Coletânea · Duelo em Família — tema escuro "mesa de duelo", dourado de destaque. */
+/* Coletânea · Histórias da Família — tema escuro, dourado de destaque. */
 :root {
   --bg: #14121c;
   --sup: #1e1b29;
@@ -42,7 +42,7 @@ button, input, select, textarea { font: inherit; color: inherit; }
 .icone-btn:active { background: var(--sup2); }
 
 .abas {
-  position: fixed; bottom: 0; left: 0; right: 0; z-index: 20; display: grid; grid-template-columns: repeat(5, 1fr);
+  position: fixed; bottom: 0; left: 0; right: 0; z-index: 20; display: grid; grid-template-columns: repeat(3, 1fr);
   background: var(--sup); border-top: 1px solid var(--borda); padding-bottom: env(safe-area-inset-bottom);
 }
 .aba { display: flex; flex-direction: column; align-items: center; gap: 1px; padding: 8px 2px 7px; font-size: 11px; color: var(--txt3); text-decoration: none; }
@@ -177,36 +177,3 @@ textarea { resize: vertical; min-height: 80px; }
 .dif p { margin: 2px 0 6px; }
 .midia img, .midia video { width: 100%; border-radius: 10px; }
 .midia audio { width: 100%; }
-
-/* ---------- a carta (proporção de carta de verdade: 59 × 86) ---------- */
-.grade-cartas { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 12px; }
-.carta-link { text-decoration: none; color: inherit; display: block; }
-.carta-status { display: block; text-align: center; font-size: 11px; color: var(--txt3); margin-top: 4px; }
-.carta-grande { max-width: 330px; margin: 0 auto 18px; }
-.carta {
-  --moldura: #c9772f; container-type: inline-size; aspect-ratio: 59 / 86; border-radius: 4.5cqw; padding: 3.4cqw;
-  background: linear-gradient(160deg, color-mix(in srgb, var(--moldura) 80%, #fff 20%), var(--moldura) 45%, color-mix(in srgb, var(--moldura) 70%, #000 30%));
-  box-shadow: 0 4px 14px rgba(0,0,0,.5); color: #111;
-}
-.carta-in { height: 100%; display: flex; flex-direction: column; gap: 1.8cqw; }
-.c-normal { --moldura: #cfa94e; }
-.c-efeito { --moldura: #c46a2c; }
-.c-casamento { --moldura: #7b4fa6; }
-.c-mutreta { --moldura: #1f8b7d; }
-.c-indireta { --moldura: #a83a78; }
-.c-lugar { --moldura: #3f8a3a; }
-.c-topo { display: flex; align-items: center; gap: 2cqw; background: rgba(255,255,255,.82); border: .6cqw solid rgba(0,0,0,.35); border-radius: 1.5cqw; padding: 1.4cqw 2.4cqw; }
-.c-nome { flex: 1; min-width: 0; font-weight: 800; font-size: 6.4cqw; line-height: 1.15; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.r-rara .c-nome { color: #555; text-shadow: 0 0 .5cqw #fff; }
-.r-super-rara .c-nome { color: #1b4d8f; }
-.r-lendaria .c-nome { color: #8a5a00; text-shadow: 0 0 1.5cqw #ffd76a; }
-.c-simb { flex: none; width: 9cqw; height: 9cqw; border-radius: 50%; display: grid; place-items: center; background: #1a1a1a; color: #fff; font-size: 5.2cqw; font-weight: 800; }
-.c-nivel { min-height: 5.2cqw; text-align: right; color: #ffcf3a; font-size: 5cqw; letter-spacing: -.3cqw; text-shadow: 0 0 .6cqw #000, 0 0 .6cqw #000; line-height: 1; }
-.c-arte { flex: 1.25; min-height: 0; background: #2c2838; border: .8cqw solid rgba(0,0,0,.45); display: grid; place-items: center; overflow: hidden; }
-.c-arte img { width: 100%; height: 100%; object-fit: cover; }
-.arte-vazia { color: #b9b2cc; font-size: 4.2cqw; padding: 4cqw; text-align: center; font-style: italic; }
-.c-caixa { flex: 1; min-height: 0; display: flex; flex-direction: column; background: rgba(250, 244, 228, .94); border: .6cqw solid rgba(0,0,0,.35); border-radius: 1cqw; padding: 1.6cqw 2.4cqw; }
-.c-tipo { font-weight: 800; font-size: 4.1cqw; }
-.c-texto { flex: 1; min-height: 0; overflow: hidden; font-size: 3.9cqw; line-height: 1.25; white-space: pre-wrap; }
-.c-texto .sabor { display: block; margin-top: 1.2cqw; color: #444; }
-.c-stats { text-align: right; font-weight: 800; font-size: 4.4cqw; border-top: .4cqw solid #333; padding-top: .8cqw; white-space: pre; }

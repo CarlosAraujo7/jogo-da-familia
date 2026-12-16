@@ -22,7 +22,7 @@ const MODELOS_GEMINI = ['gemini-3.8-flash', 'gemini-3.6-flash', 'gemini-3.5-flas
 
 const NOME_PASTA = 'Jogo da Família - Coletânea';
 const NOME_PLANILHA = 'Coletânea - Jogo da Família';
-const COLECOES = ['pessoas', 'historias', 'cartas', 'lugares', 'arquivos'];
+const COLECOES = ['historias', 'pessoas', 'arquivos'];
 const TAMANHO_MAXIMO_MB = 25;      // igual ou maior que MAX_UPLOAD_MB do config.js
 const PARTE_BYTES = 4 * 1024 * 1024; // igual ao PARTE_BYTES do app.js
 const FIXAS = ['id', 'atualizado', 'autor', 'apagado', '_json'];
@@ -343,8 +343,8 @@ function gemini_(partes, comoJson) {
 }
 
 function transcrever_(p) {
-  const tipos = { pessoas: 'uma pessoa da família (quem é, como é, manias, bordões)', historias: 'uma história engraçada da família', lugares: 'um lugar onde a família vive histórias' };
-  if (!tipos[p.colecao]) throw new Error('Transcrição só para Pessoas, Histórias e Lugares.');
+  const tipos = { pessoas: 'uma pessoa da família (quem é, como é, manias, bordões)', historias: 'uma história engraçada da família' };
+  if (!tipos[p.colecao]) throw new Error('Transcrição só para Histórias e Pessoas.');
   const dados = String(p.dados || '');
   if (!dados || dados.length > 26 * 1024 * 1024) throw new Error('Áudio vazio ou grande demais.');
   const curto = function (x, n) { return String(x || '').replace(/\s+/g, ' ').slice(0, n || 200); };
@@ -354,7 +354,6 @@ function transcrever_(p) {
   }).join('\n');
   const ctx = p.contexto || {};
   const pessoas = (ctx.pessoas || []).slice(0, 300).map(function (x) { return curto(x, 120); }).join('; ');
-  const lugares = (ctx.lugares || []).slice(0, 100).map(function (x) { return curto(x, 120); }).join('; ');
   const prompt =
     'Você ajuda uma família a montar a coletânea de um jogo de cartas satírico sobre ela mesma (estilo Yu-Gi-Oh!).\n' +
     'O áudio, em português do Brasil, é alguém da família falando sobre ' + tipos[p.colecao] + '.\n\n' +
@@ -363,8 +362,8 @@ function transcrever_(p) {
     '2. "campos": preencha cada campo abaixo só com o que foi dito ou está claramente implícito. NÃO invente. Se não foi dito, use "". ' +
     'Escreva de forma organizada e curta, mas mantendo a graça e as expressões da família.\n' + campos + '\n' +
     '3. "pessoas_citadas": lista com os nomes das pessoas mencionadas. Se bater com alguém desta lista, use a grafia da lista: ' + (pessoas || '(ninguém cadastrado ainda)') + '\n' +
-    '4. "lugar_citado": o lugar principal mencionado (use a grafia desta lista se bater: ' + (lugares || '(nenhum)') + '), ou "".\n\n' +
-    'Responda APENAS com JSON no formato: {"transcricao": "", "campos": {"campo": "valor"}, "pessoas_citadas": [], "lugar_citado": ""}';
+    '\n' +
+    'Responda APENAS com JSON no formato: {"transcricao": "", "campos": {"campo": "valor"}, "pessoas_citadas": []}';
   const r = gemini_([{ inline_data: { mime_type: String(p.mime || 'audio/wav'), data: dados } }, { text: prompt }], true);
   let obj;
   try { obj = JSON.parse(r.texto.replace(/^```(?:json)?\s*|\s*```$/g, '')); }
