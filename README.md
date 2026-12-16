@@ -11,7 +11,7 @@ O primeiro passo do nosso jogo de cartas da família: **juntar o máximo de hist
   - 📖 **Histórias:** um bloco de texto livre. Escreva do jeito que vier; a primeira linha vira o título na lista.
   - 👤 **Pessoas:** o nome e um texto livre (quem é na família, características, personalidade).
   - 📷 **Fotos:** fotos, prints, áudios e vídeos.
-- **🎙️ Prefere falar?** Toque em **Gravar áudio** (ou use um áudio pronto do WhatsApp) e depois em **Transcrever para texto**. O Gemini transcreve, o texto entra no bloco, e você confere e salva. O áudio original também fica guardado.
+- **🎙️ Prefere falar?** Toque em **Falar em vez de digitar** e vá contando: o texto vai sendo escrito na hora, enquanto você fala. Quando você faz uma pausa, entra um ponto final. Toque em **Parar**, confira e salve. Isso usa o reconhecimento de voz do próprio celular (Chrome no Android, Safari no iPhone). Em navegadores que não têm, o microfone do teclado do celular faz a mesma coisa.
 - O que os outros escrevem aparece sozinho, em até 20 segundos.
 - Apagou sem querer? ⚙️ → **Lixeira** → Recuperar.
 
@@ -38,7 +38,9 @@ O site fica no GitHub Pages. Os dados, num script do Google na sua conta.
    - Vai aparecer "Autorização necessária". Clique em **Revisar permissões**, escolha sua conta, depois **Avançado** e **Acessar … (não seguro)**. Clique em **Permitir**. É normal: o script é seu.
    - Embaixo aparece o "Registro de execução", com os links da planilha e da pasta criadas no seu Drive.
 
-### 2. A chave do Gemini (para o áudio)
+### 2. A chave do Gemini (opcional, não é mais usada)
+
+O ditado agora é feito pelo próprio celular, então este passo pode ser pulado. Ele fica aqui caso a gente volte a transcrever áudios prontos.
 
 1. Pegue a chave em <https://aistudio.google.com/apikey> (**Criar chave de API**).
 2. No Apps Script, clique na **engrenagem ⚙️ (Configurações do projeto)**, na barra da esquerda.

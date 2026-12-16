@@ -20,6 +20,4 @@ window.APP_CONFIG = {
   // Tamanho máximo de cada arquivo, em MB (igual ou menor que TAMANHO_MAXIMO_MB do Code.gs).
   MAX_UPLOAD_MB: 25,
 
-  // Duração máxima de cada gravação de áudio, em minutos.
-  MAX_AUDIO_MIN: 7,
 };

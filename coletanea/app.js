@@ -247,7 +247,7 @@
     st.rota = lerRota();
     if (st.rota.v === 'lista' && st.colLista !== st.rota.col) { st.busca = ''; st.filtro = ''; st.colLista = st.rota.col; }
     st.editando = null;
-    descartarAudio(true);
+    pararDitado();
     render();
     window.scrollTo(0, st.rota.v === 'lista' ? (st.rolagem[st.rota.col] || 0) : 0);
   }
@@ -525,6 +525,7 @@
   }
 
   async function salvar(baseForcada) {
+    pararDitado();
     const e = st.editando;
     if (!e) return;
     const c = e.col;
@@ -716,134 +717,86 @@
   }
 
 
-  /* ========================================================= áudio ======= */
-  const MAX_AUDIO_S = (CFG.MAX_AUDIO_MIN || 7) * 60;
-  const gravador = { rec: null, stream: null, partes: [], blob: null, url: '', nome: '', inicio: 0, timer: null, resultado: '' };
+  /* ========================================================= ditado ====== */
+  /* O texto vai sendo escrito enquanto a pessoa fala (reconhecimento de voz do próprio
+     navegador; funciona no Chrome do Android e no Safari do iPhone). */
+  const Reconhecedor = window.SpeechRecognition || window.webkitSpeechRecognition;
+  const ditado = { rec: null, ligado: false, base: '', final: '' };
 
   function conteudoAudio() {
-    if (gravador.rec) {
-      return '<div class="gravando"><span class="ponto"></span>Gravando… <b id="tempo">0:00</b><small class="fraco">(máx. ' + Math.round(MAX_AUDIO_S / 60) + ' min)</small></div>' +
-        '<button type="button" class="btn perigo" data-acao="parar-gravacao">■ Parar</button>';
+    if (!Reconhecedor) {
+      return '<p class="fraco">🎙️ Para falar em vez de digitar, toque no <b>microfone do teclado</b> do celular: o texto vai sendo escrito enquanto você fala.</p>';
     }
-    if (gravador.blob) {
-      return '<p><b>Áudio pronto.</b> Ouça se quiser e transcreva.</p><audio controls src="' + esc(gravador.url) + '"></audio>' +
-        '<div class="botoes"><button type="button" class="btn" data-acao="transcrever">✨ Transcrever para texto</button>' +
-        '<button type="button" class="btn sec" data-acao="descartar-audio">Descartar</button></div>' + gravador.resultado;
+    if (ditado.ligado) {
+      return '<div class="gravando"><span class="ponto"></span>Ouvindo… pode falar. O texto vai aparecendo aqui embaixo.</div>' +
+        '<button type="button" class="btn perigo" data-acao="parar-ditado">■ Parar</button>';
     }
-    return '<p><b>🎙️ Prefere falar?</b></p><p class="fraco">Grave um áudio contando. O Gemini transcreve e o texto entra aqui embaixo.</p>' +
-      '<div class="botoes"><button type="button" class="btn" data-acao="gravar">🎙️ Gravar áudio</button>' +
-      '<label class="btn sec">📎 Usar um áudio pronto<input type="file" accept="audio/*,.opus,.ogg,.m4a" hidden data-audio-pronto></label></div>' + gravador.resultado;
+    return '<button type="button" class="btn" data-acao="ditar">🎙️ Falar em vez de digitar</button>' +
+      '<small class="dica">Toque, fale, e o texto vai sendo escrito. Depois é só conferir e salvar.</small>';
   }
   function redesenharAudio() { const p = $('#painel-audio'); if (p) p.innerHTML = conteudoAudio(); }
 
-  async function gravar() {
-    if (!navigator.mediaDevices || !window.MediaRecorder) return toast('Este navegador não grava áudio. Use "Usar um áudio pronto".', 'erro');
-    let stream;
-    try { stream = await navigator.mediaDevices.getUserMedia({ audio: true }); }
-    catch (e) { return toast('Não deu para usar o microfone. Libere a permissão do microfone para este site.', 'erro'); }
-    const tipo = ['audio/webm;codecs=opus', 'audio/mp4', 'audio/ogg;codecs=opus', 'audio/webm'].find(function (t) { return MediaRecorder.isTypeSupported(t); }) || '';
-    const rec = new MediaRecorder(stream, tipo ? { mimeType: tipo } : undefined);
-    gravador.partes = []; gravador.stream = stream; gravador.resultado = '';
-    rec.ondataavailable = function (e) { if (e.data && e.data.size) gravador.partes.push(e.data); };
-    rec.onstop = function () {
-      stream.getTracks().forEach(function (t) { t.stop(); });
-      clearInterval(gravador.timer);
-      const mime = (rec.mimeType || tipo || 'audio/webm').split(';')[0];
-      const ext = /mp4/.test(mime) ? 'm4a' : /ogg/.test(mime) ? 'ogg' : 'webm';
-      const b = new Blob(gravador.partes, { type: mime });
-      gravador.rec = null;
-      if (gravador.descartando) { gravador.descartando = false; redesenharAudio(); return; }
-      definirAudio(b, 'audio-' + new Date().toISOString().slice(0, 16).replace(/[T:]/g, '-') + '.' + ext);
-    };
-    rec.start(1000);
-    gravador.rec = rec; gravador.inicio = Date.now();
-    gravador.timer = setInterval(function () {
-      const s = Math.floor((Date.now() - gravador.inicio) / 1000);
-      const el = $('#tempo');
-      if (el) el.textContent = Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0');
-      if (s >= MAX_AUDIO_S) { pararGravacao(); toast('Chegou no tempo máximo. Se faltou coisa, grave outro áudio depois.'); }
-    }, 500);
-    redesenharAudio();
-  }
-  function pararGravacao() { if (gravador.rec && gravador.rec.state !== 'inactive') gravador.rec.stop(); }
-  function definirAudio(blob, nome) {
-    if (gravador.url) URL.revokeObjectURL(gravador.url);
-    gravador.blob = blob; gravador.nome = nome || 'audio'; gravador.url = URL.createObjectURL(blob); gravador.resultado = '';
-    redesenharAudio();
-  }
-  function descartarAudio(silencioso) {
-    if (gravador.rec) { gravador.descartando = true; pararGravacao(); }
-    if (gravador.url) URL.revokeObjectURL(gravador.url);
-    gravador.blob = null; gravador.url = '';
-    if (!silencioso) { gravador.resultado = ''; redesenharAudio(); }
-    else gravador.resultado = '';
+  function campoTexto() { const f = $('#form'); return f ? f.elements.texto : null; }
+  function juntar(a, b) {
+    a = a || ''; b = (b || '').trim();
+    if (!b) return a;
+    if (!a.trim()) return b.charAt(0).toUpperCase() + b.slice(1);
+    const sep = /\s$/.test(a) ? '' : ' ';
+    return a + sep + (/[.!?…]\s*$/.test(a) ? b.charAt(0).toUpperCase() + b.slice(1) : b);
   }
 
-  /** Converte qualquer áudio para WAV mono 16 kHz (formato que o Gemini sempre aceita). */
-  async function paraWav(blob) {
-    const Ctx = window.AudioContext || window.webkitAudioContext;
-    const ctx = new Ctx();
-    const buf = await blob.arrayBuffer();
-    const audio = await new Promise(function (ok, falha) { ctx.decodeAudioData(buf, ok, falha); });
-    if (ctx.close) ctx.close();
-    if (audio.duration > MAX_AUDIO_S + 5) throw new Error('longo');
-    const taxa = 16000;
-    const off = new OfflineAudioContext(1, Math.max(1, Math.ceil(audio.duration * taxa)), taxa);
-    const src = off.createBufferSource();
-    src.buffer = audio; src.connect(off.destination); src.start();
-    const d = (await off.startRendering()).getChannelData(0);
-    const v = new DataView(new ArrayBuffer(44 + d.length * 2));
-    const str = function (o, t) { for (let i = 0; i < t.length; i++) v.setUint8(o + i, t.charCodeAt(i)); };
-    str(0, 'RIFF'); v.setUint32(4, 36 + d.length * 2, true); str(8, 'WAVE'); str(12, 'fmt ');
-    v.setUint32(16, 16, true); v.setUint16(20, 1, true); v.setUint16(22, 1, true); v.setUint32(24, taxa, true);
-    v.setUint32(28, taxa * 2, true); v.setUint16(32, 2, true); v.setUint16(34, 16, true); str(36, 'data'); v.setUint32(40, d.length * 2, true);
-    for (let i = 0; i < d.length; i++) { const x = Math.max(-1, Math.min(1, d[i])); v.setInt16(44 + i * 2, x < 0 ? x * 0x8000 : x * 0x7fff, true); }
-    return new Blob([v], { type: 'audio/wav' });
-  }
-
-  async function transcrever(btn) {
-    const e = st.editando;
-    if (!e || !gravador.blob) return;
-    if (DEMO) return toast('A transcrição usa o servidor do Google com a chave do Gemini. No modo de teste ela não funciona.', 'erro');
-    const c = e.col, idItem = e.id || e.novoId;
-    const v = lerForm();
-    btn.disabled = true; btn.textContent = 'Ouvindo… (pode levar até 1 minuto)';
-    // 1) guarda o áudio original na coletânea, já ligado a este item
-    const desc = 'Áudio de ' + (autor() || '?') + ' · ' + fmtData(new Date().toISOString());
-    const preset = c === 'pessoas' ? { pessoas: [idItem], descricao: desc } : { historia: idItem, descricao: desc };
-    const tipoArq = gravador.blob.type || 'audio/webm';
-    enviarUm(new File([gravador.blob], gravador.nome, { type: tipoArq }), preset);
-    // 2) manda para o Gemini (pelo servidor, onde a chave fica guardada)
-    try {
-      let dados, mime;
-      try { const wav = await paraWav(gravador.blob); dados = await lerComoBase64(wav); mime = 'audio/wav'; }
-      catch (err) {
-        if (gravador.blob.size > 14 * 1024 * 1024) throw new Error('Áudio longo demais para transcrever (máx. ' + Math.round(MAX_AUDIO_S / 60) + ' min). Divida em partes.');
-        dados = await lerComoBase64(gravador.blob); mime = tipoArq.split(';')[0];
+  function ditar() {
+    const t = campoTexto();
+    if (!t) return;
+    const rec = new Reconhecedor();
+    rec.lang = 'pt-BR';
+    rec.continuous = true;
+    rec.interimResults = true;
+    ditado.rec = rec; ditado.ligado = true; ditado.final = '';
+    ditado.base = t.value.trim() ? t.value.replace(/\s+$/, '') + '\n\n' : '';
+    rec.onresult = function (ev) {
+      let parcial = '';
+      for (let i = ev.resultIndex; i < ev.results.length; i++) {
+        const r = ev.results[i];
+        if (r.isFinal) ditado.final = juntar(ditado.final, r[0].transcript);
+        else parcial += r[0].transcript;
       }
-      const r = await chamar({ acao: 'transcrever', colecao: c, dados: dados, mime: mime, campos: [], contexto: {} });
-      aplicarTranscricao(r.resultado || {}, r.modelo);
-    } catch (err) {
-      if (err.code === 'codigo') pedirCodigo();
-      toast(err.message, 'erro');
-      btn.disabled = false; btn.textContent = '✨ Tentar de novo';
-    }
-  }
-
-  function aplicarTranscricao(res, modelo) {
-    const form = $('#form');
-    if (!form || !form.elements.texto) return;
-    const texto = String(res.transcricao || '').trim();
-    if (!texto) { toast('O Gemini não entendeu nada nesse áudio. Tente gravar de novo.', 'erro'); return; }
-    const t = form.elements.texto;
-    t.value = (t.value.trim() ? t.value.trim() + '\n\n' : '') + texto;
-    if (gravador.url) URL.revokeObjectURL(gravador.url);
-    gravador.blob = null; gravador.url = '';
-    gravador.resultado = '<p class="resumo-ia">✨ Transcrito' + (modelo ? ' (' + esc(modelo) + ')' : '') + '. O texto entrou aqui embaixo: confira e toque em Salvar.</p>';
+      const tt = campoTexto();
+      if (!tt) return;
+      tt.value = juntar(ditado.base + ditado.final, parcial);
+      tt.scrollTop = tt.scrollHeight;
+    };
+    rec.onerror = function (ev) {
+      if (ev.error === 'not-allowed' || ev.error === 'service-not-allowed') {
+        ditado.ligado = false;
+        toast('O navegador não deixou usar o microfone. Libere a permissão do microfone para este site.', 'erro');
+      } else if (ev.error === 'network') {
+        ditado.ligado = false;
+        toast('O ditado precisa de internet.', 'erro');
+      }
+    };
+    rec.onend = function () {
+      // o navegador encerra sozinho depois de um silêncio: se a pessoa não tocou em Parar, continua ouvindo
+      ditado.base = juntar(ditado.base, ditado.final);
+      if (ditado.base.trim() && !/[.!?…:,]\s*$/.test(ditado.base) && !/\n\s*$/.test(ditado.base)) ditado.base = ditado.base.replace(/\s+$/, '') + '.';
+      if (ditado.base && !/\s$/.test(ditado.base)) ditado.base += ' ';
+      ditado.final = '';
+      const tt = campoTexto();
+      if (tt) tt.value = ditado.base.replace(/\s+$/, '');
+      if (ditado.ligado && tt) { try { rec.start(); return; } catch (e) { /* encerra */ } }
+      ditado.ligado = false; ditado.rec = null;
+      redesenharAudio();
+    };
+    try { rec.start(); } catch (e) { ditado.ligado = false; toast('Não deu para começar o ditado.', 'erro'); }
     redesenharAudio();
-    toast('Pronto! Confira o texto e salve.');
   }
 
+  function pararDitado() {
+    if (!ditado.rec) return;
+    ditado.ligado = false;
+    try { ditado.rec.stop(); } catch (e) { /* já parou */ }
+    redesenharAudio();
+  }
 
   /* ========================================================= janelas ===== */
   function modal(o) {
@@ -1007,10 +960,8 @@
     else if (a === 'exemplos') adicionarExemplos();
     else if (a === 'abrir-arq') abrirArquivo(b.dataset.id, false);
     else if (a === 'baixar-arq') abrirArquivo(b.dataset.id, true);
-    else if (a === 'gravar') gravar();
-    else if (a === 'parar-gravacao') pararGravacao();
-    else if (a === 'descartar-audio') descartarAudio();
-    else if (a === 'transcrever') transcrever(b);
+    else if (a === 'ditar') ditar();
+    else if (a === 'parar-ditado') pararDitado();
     else if (a === 'filtro') {
       st.filtro = b.dataset.v;
       $$('.chips .chip[data-acao="filtro"]').forEach(function (x) { x.classList.toggle('ativo', x === b); });
@@ -1035,6 +986,7 @@
       $$('[data-ref="' + t.dataset.filtra + '"] .chip').forEach(function (ch) { ch.hidden = q && semAcento(ch.textContent).indexOf(q) < 0 && !ch.querySelector('input').checked; });
       return;
     }
+    if (t.name === 'texto' && ditado.ligado) pararDitado();
     if (t.closest('#form')) visibilidade();
   });
 
@@ -1054,7 +1006,6 @@
     if (t.type !== 'file' || !t.files || !t.files.length) return;
     const files = Array.from(t.files);
     t.value = '';
-    if (t.hasAttribute('data-audio-pronto')) { definirAudio(files[0], files[0].name); return; }
     if (t.hasAttribute('data-enviar-lista')) {
       await enviarArquivos(files, {});
     } else if (t.dataset.enviarPreset) {
@@ -1079,7 +1030,7 @@
   document.addEventListener('visibilitychange', function () { if (!document.hidden) sincronizar(); });
   setInterval(function () { if (!document.hidden && !DEMO) sincronizar(); }, (CFG.POLL_SECONDS || 20) * 1000);
   window.addEventListener('beforeunload', function (ev) {
-    if (st.envios.some(function (e) { return !e.erro; }) || gravador.rec) { ev.preventDefault(); ev.returnValue = ''; }
+    if (st.envios.some(function (e) { return !e.erro; }) || ditado.ligado) { ev.preventDefault(); ev.returnValue = ''; }
   });
 
   /* ========================================================= início ====== */
