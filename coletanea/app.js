@@ -200,12 +200,14 @@
         if (!a || a.atualizado !== it.atualizado) { aplicar(it); mudou = true; }
       });
       const primeira = !st.carregou;
+      st.erroCodigo = false;
       st.desde = r.agora; st.carregou = true; st.erroSync = '';
       if (primeira || (tudo && st.rota && st.rota.v !== 'editar')) render();
       else if (mudou) atualizarTela();
     } catch (e) {
       st.erroSync = e.message;
-      if (e.code === 'codigo') pedirCodigo();
+      st.erroCodigo = e.code === 'codigo';
+      if (st.erroCodigo) pedirCodigo();
       if (!st.carregou) atualizarTela();
     } finally {
       st.sincronizando = false; status();
@@ -218,6 +220,7 @@
     let cls = 'ok', txt = 'Em dia';
     if (DEMO) { cls = 'demo'; txt = 'Modo de teste'; }
     else if (st.sincronizando) { cls = 'sync'; txt = 'Sincronizando…'; }
+    else if (st.erroCodigo) { cls = 'erro'; txt = 'Falta o código'; }
     else if (st.erroSync) { cls = 'erro'; txt = 'Sem conexão'; }
     el.className = 'status ' + cls;
     el.title = st.erroSync || txt;
