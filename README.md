@@ -8,10 +8,10 @@ O primeiro passo do nosso jogo de cartas da família: **juntar o máximo de hist
 
 - **Sem login.** Na primeira vez você escolhe o seu nome, e ele aparece ao lado do que você escrever.
 - **3 abas:**
-  - 📖 **Histórias:** aquela vez que…, o dia em que…
-  - 👤 **Pessoas:** quem é quem, o jeito, as manias, os bordões.
+  - 📖 **Histórias:** um bloco de texto livre. Escreva do jeito que vier; a primeira linha vira o título na lista.
+  - 👤 **Pessoas:** o nome e um texto livre (quem é na família, características, personalidade).
   - 📷 **Fotos:** fotos, prints, áudios e vídeos.
-- **🎙️ Conte falando:** em "Contar uma história" (ou numa pessoa), toque em **Gravar áudio**, ou use um áudio pronto do WhatsApp. O Gemini transcreve e preenche os campos. Você confere e toca em **Salvar**. O áudio original também fica guardado.
+- **🎙️ Prefere falar?** Toque em **Gravar áudio** (ou use um áudio pronto do WhatsApp) e depois em **Transcrever para texto**. O Gemini transcreve, o texto entra no bloco, e você confere e salva. O áudio original também fica guardado.
 - O que os outros escrevem aparece sozinho, em até 20 segundos.
 - Apagou sem querer? ⚙️ → **Lixeira** → Recuperar.
 

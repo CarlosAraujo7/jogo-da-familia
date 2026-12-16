@@ -123,6 +123,8 @@ textarea { resize: vertical; min-height: 80px; }
 .ficha { margin: 0; }
 .ficha dt { font-size: 12px; text-transform: uppercase; letter-spacing: .05em; color: var(--ouro); margin-top: 14px; }
 .ficha dd { margin: 3px 0 0; }
+.ficha dd.texto-livre { font-size: 17px; line-height: 1.6; margin-top: 6px; }
+textarea[rows="14"] { font-size: 17px; line-height: 1.55; min-height: 45vh; }
 .pre { white-space: pre-wrap; }
 .secao { margin-top: 26px; padding-top: 14px; border-top: 1px solid var(--borda); }
 .secao h2 { font-size: 16px; margin: 0 0 10px; }

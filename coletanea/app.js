@@ -12,7 +12,7 @@
   const DEMO = !String(CFG.API_URL || '').trim();
   const PARTE_BYTES = 4 * 1024 * 1024; // igual ao PARTE_BYTES do Code.gs
   const MAX_MB = CFG.MAX_UPLOAD_MB || 25;
-  const K = { autor: 'cf.autor', codigo: 'cf.codigo', demo: 'cf.demo.v2' };
+  const K = { autor: 'cf.autor', codigo: 'cf.codigo', demo: 'cf.demo.v3' };
 
   const app = document.getElementById('app');
   const st = {
@@ -64,10 +64,12 @@
   const pegar = function (c, id) { const r = id ? st.db[c].get(id) : null; return r && !r.apagado ? r : null; };
   function titulo(c, it) {
     if (!it) return '';
-    const v = it[col_(c).titulo];
+    const t = col_(c).titulo;
+    const v = typeof t === 'function' ? t(it) : it[t];
     if (v) return String(v);
-    return c === 'arquivos' ? (it.nome || 'Arquivo') : '(sem nome)';
+    return c === 'arquivos' ? (it.nome || 'Arquivo') : '(sem título)';
   }
+
   function nomes(ids) {
     return (Array.isArray(ids) ? ids : []).map(function (id) { return titulo('pessoas', pegar('pessoas', id)); }).filter(Boolean).join(', ');
   }
@@ -197,8 +199,10 @@
         const a = st.db[it._col] && st.db[it._col].get(it.id);
         if (!a || a.atualizado !== it.atualizado) { aplicar(it); mudou = true; }
       });
+      const primeira = !st.carregou;
       st.desde = r.agora; st.carregou = true; st.erroSync = '';
-      if (mudou) atualizarTela();
+      if (primeira || (tudo && st.rota && st.rota.v !== 'editar')) render();
+      else if (mudou) atualizarTela();
     } catch (e) {
       st.erroSync = e.message;
       if (e.code === 'codigo') pedirCodigo();
@@ -380,7 +384,7 @@
         const a = pegar('arquivos', v);
         val = a ? '<a href="#/arquivos/' + esc(v) + '">' + esc(a.descricao || a.nome) + '</a>' : '';
       } else val = '<span class="pre">' + esc(v) + '</span>';
-      if (val) h += '<dt>' + esc(f.l) + '</dt><dd>' + val + '</dd>';
+      if (val) h += (f.semRotulo ? '' : '<dt>' + esc(f.l) + '</dt>') + '<dd class="texto-livre">' + val + '</dd>';
     });
     h += '</dl>';
 
@@ -402,10 +406,8 @@
   function relacionados(c, it) {
     const id = it.id;
     if (c === 'pessoas') {
-      const hs = vivos('historias').filter(function (x) { return contem(x.pessoas, id); });
       const fs = vivos('arquivos').filter(function (x) { return contem(x.pessoas, id); });
-      return secao('Histórias com ' + titulo(c, it), linhas('historias', hs), '<a class="btn sec" href="#/historias/novo?pessoas=' + esc(id) + '">＋ Contar uma história</a>') +
-        secao('Fotos e arquivos', fs.length ? gradeArquivos(fs) : '', enviarBtn({ pessoas: [id] }));
+      return secao('Fotos e arquivos', fs.length ? gradeArquivos(fs) : '', enviarBtn({ pessoas: [id] }));
     }
     if (c === 'historias') {
       const fs = vivos('arquivos').filter(function (x) { return x.historia === id; });
@@ -443,7 +445,7 @@
     const req = f.req ? ' <b class="obrig">*</b>' : '';
     let inp = '';
     if (f.t === 'text') inp = '<input name="' + nome + '" maxlength="300" value="' + esc(v) + '" placeholder="' + esc(f.ph || '') + '">';
-    else if (f.t === 'textarea') inp = '<textarea name="' + nome + '" rows="' + (f.grande ? 7 : 3) + '" maxlength="20000" placeholder="' + esc(f.ph || '') + '">' + esc(v) + '</textarea>';
+    else if (f.t === 'textarea') inp = '<textarea name="' + nome + '" rows="' + (f.enorme ? 14 : f.grande ? 7 : 3) + '" maxlength="20000" placeholder="' + esc(f.ph || '') + '">' + esc(v) + '</textarea>';
     else if (f.t === 'number') inp = '<input name="' + nome + '" type="number" inputmode="numeric" min="' + f.min + '" max="' + f.max + '" step="' + f.step + '" value="' + esc(v) + '">';
     else if (f.t === 'select') {
       const ops = f.op.slice();
@@ -472,7 +474,7 @@
         '</select><label class="btn sec peq">Enviar foto<input type="file" accept="image/*" hidden data-envia-campo="' + nome + '"></label>' +
         (v ? '<button type="button" class="btn sec peq" data-acao="tirar-foto" data-k="' + nome + '">Tirar</button>' : '') + '</div></div>';
     }
-    return '<div class="campo' + (f.meio ? ' meio' : '') + '" data-campo="' + nome + '"><label class="rotulo">' + esc(f.l) + req + '</label>' + inp +
+    return '<div class="campo' + (f.meio ? ' meio' : '') + '" data-campo="' + nome + '">' + (f.semRotulo ? '' : '<label class="rotulo">' + esc(f.l) + req + '</label>') + inp +
       (f.dica ? '<small class="dica">' + esc(f.dica) + '</small>' : '') + '</div>';
   }
 
@@ -721,11 +723,11 @@
         '<button type="button" class="btn perigo" data-acao="parar-gravacao">■ Parar</button>';
     }
     if (gravador.blob) {
-      return '<p><b>Áudio pronto.</b> Ouça se quiser, e peça para o Gemini preencher.</p><audio controls src="' + esc(gravador.url) + '"></audio>' +
-        '<div class="botoes"><button type="button" class="btn" data-acao="transcrever">✨ Transcrever e preencher</button>' +
+      return '<p><b>Áudio pronto.</b> Ouça se quiser e transcreva.</p><audio controls src="' + esc(gravador.url) + '"></audio>' +
+        '<div class="botoes"><button type="button" class="btn" data-acao="transcrever">✨ Transcrever para texto</button>' +
         '<button type="button" class="btn sec" data-acao="descartar-audio">Descartar</button></div>' + gravador.resultado;
     }
-    return '<p><b>🎙️ Com pressa? Conte falando.</b></p><p class="fraco">Grave um áudio explicando (quem é, o que aconteceu, por que é engraçado). O Gemini transcreve e preenche os campos para você conferir.</p>' +
+    return '<p><b>🎙️ Prefere falar?</b></p><p class="fraco">Grave um áudio contando. O Gemini transcreve e o texto entra aqui embaixo.</p>' +
       '<div class="botoes"><button type="button" class="btn" data-acao="gravar">🎙️ Gravar áudio</button>' +
       '<label class="btn sec">📎 Usar um áudio pronto<input type="file" accept="audio/*,.opus,.ogg,.m4a" hidden data-audio-pronto></label></div>' + gravador.resultado;
   }
@@ -804,8 +806,8 @@
     const v = lerForm();
     btn.disabled = true; btn.textContent = 'Ouvindo… (pode levar até 1 minuto)';
     // 1) guarda o áudio original na coletânea, já ligado a este item
-    const desc = 'Áudio: ' + (v.nome || v.titulo || col_(c).um);
-    const preset = c === 'pessoas' ? { pessoas: [idItem], descricao: desc } : { historia: idItem, pessoas: v.pessoas || [], descricao: desc };
+    const desc = 'Áudio de ' + (autor() || '?') + ' · ' + fmtData(new Date().toISOString());
+    const preset = c === 'pessoas' ? { pessoas: [idItem], descricao: desc } : { historia: idItem, descricao: desc };
     const tipoArq = gravador.blob.type || 'audio/webm';
     enviarUm(new File([gravador.blob], gravador.nome, { type: tipoArq }), preset);
     // 2) manda para o Gemini (pelo servidor, onde a chave fica guardada)
@@ -816,12 +818,7 @@
         if (gravador.blob.size > 14 * 1024 * 1024) throw new Error('Áudio longo demais para transcrever (máx. ' + Math.round(MAX_AUDIO_S / 60) + ' min). Divida em partes.');
         dados = await lerComoBase64(gravador.blob); mime = tipoArq.split(';')[0];
       }
-      const campos = col_(c).campos.filter(function (f) { return (f.t === 'text' || f.t === 'textarea' || f.t === 'select') && f.k !== 'transcricao'; })
-        .map(function (f) { return { k: f.k, l: f.l, op: f.op || null, dica: f.dica || f.ph || '' }; });
-      const contexto = {
-        pessoas: vivos('pessoas').map(function (p) { return titulo('pessoas', p) + (p.apelidos ? ' (' + p.apelidos + ')' : ''); }),
-      };
-      const r = await chamar({ acao: 'transcrever', colecao: c, dados: dados, mime: mime, campos: campos, contexto: contexto });
+      const r = await chamar({ acao: 'transcrever', colecao: c, dados: dados, mime: mime, campos: [], contexto: {} });
       aplicarTranscricao(r.resultado || {}, r.modelo);
     } catch (err) {
       if (err.code === 'codigo') pedirCodigo();
@@ -830,54 +827,20 @@
     }
   }
 
-  function acharIds(colecao, nomesCitados) {
-    const ids = [];
-    (Array.isArray(nomesCitados) ? nomesCitados : [nomesCitados]).forEach(function (n) {
-      const q = semAcento(n).trim();
-      if (!q) return;
-      const achado = vivos(colecao).find(function (p) {
-        const alvos = [titulo(colecao, p)].concat(String(p.apelidos || '').split(',')).map(semAcento).map(function (x) { return x.trim(); }).filter(Boolean);
-        return alvos.some(function (a) { return a === q || a.indexOf(q) >= 0 || q.indexOf(a) >= 0; });
-      });
-      if (achado && ids.indexOf(achado.id) < 0) ids.push(achado.id);
-    });
-    return ids;
-  }
-
   function aplicarTranscricao(res, modelo) {
     const form = $('#form');
-    if (!form) return;
-    const c = st.editando.col;
-    const campos = res.campos || {};
-    let preenchidos = 0, mantidos = 0;
-    col_(c).campos.forEach(function (f) {
-      const novo = campos[f.k];
-      if (novo === undefined || novo === null || String(novo).trim() === '') return;
-      const el = form.elements[f.k];
-      if (!el || f.t === 'ref' || f.t === 'arquivo') return;
-      if (f.t === 'select' && f.op.indexOf(novo) < 0) return;
-      if (String(el.value).trim()) { mantidos++; return; }
-      el.value = String(novo); preenchidos++;
-    });
-    if (res.transcricao && form.elements.transcricao) {
-      const t = form.elements.transcricao;
-      t.value = (t.value ? t.value + '\n\n' : '') + '[' + (autor() || '?') + ', ' + fmtData(new Date().toISOString()) + ']\n' + res.transcricao;
-    }
-    const refs = { pessoas: acharIds('pessoas', res.pessoas_citadas || []) };
-    if (form.elements.pessoas || $('[data-ref="pessoas"]')) {
-      refs.pessoas.forEach(function (id) { const cb = $('input[name="pessoas"][value="' + id + '"]', form); if (cb && !cb.checked) { cb.checked = true; preenchidos++; } });
-    }
-    const novasPessoas = (res.pessoas_citadas || []).filter(function (n) { return !acharIds('pessoas', [n]).length; });
-    visibilidade();
-    gravador.resultado = '<div class="resumo-ia">✨ ' + (modelo ? esc(modelo) + ' ' : '') + 'preencheu <b>' + preenchidos + '</b> campo(s)' +
-      (mantidos ? '; ' + mantidos + ' já tinham texto e ficaram como estavam' : '') + '. Confira e ajuste antes de salvar.' +
-      (novasPessoas.length ? '<br>Pessoas citadas que ainda não estão cadastradas: <b>' + esc(novasPessoas.join(', ')) + '</b>.' : '') +
-      (res.transcricao ? '<details><summary>Ver transcrição</summary><p class="pre">' + esc(res.transcricao) + '</p></details>' : '') + '</div>';
+    if (!form || !form.elements.texto) return;
+    const texto = String(res.transcricao || '').trim();
+    if (!texto) { toast('O Gemini não entendeu nada nesse áudio. Tente gravar de novo.', 'erro'); return; }
+    const t = form.elements.texto;
+    t.value = (t.value.trim() ? t.value.trim() + '\n\n' : '') + texto;
     if (gravador.url) URL.revokeObjectURL(gravador.url);
     gravador.blob = null; gravador.url = '';
+    gravador.resultado = '<p class="resumo-ia">✨ Transcrito' + (modelo ? ' (' + esc(modelo) + ')' : '') + '. O texto entrou aqui embaixo: confira e toque em Salvar.</p>';
     redesenharAudio();
-    toast('Pronto! Confira os campos e salve.');
+    toast('Pronto! Confira o texto e salve.');
   }
+
 
   /* ========================================================= janelas ===== */
   function modal(o) {
