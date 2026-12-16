@@ -1,0 +1,235 @@
+# Regras do jogo — Duelo em Família *(nome provisório)*
+
+Um jogo de cartas no estilo Yu-Gi-Oh!, feito para celular, em que as cartas são a nossa família e as nossas histórias, contadas do jeito mais exagerado possível.
+
+As regras seguem a lógica do Yu-Gi-Oh! (invocar, baixar carta virada, revelar, batalhar, encadear respostas) no **formato rápido**, o mesmo do Duel Links: menos zonas, menos vida, partidas curtas. Isso cabe na tela do celular e faz uma partida de 4 pessoas durar uns 20 a 30 minutos, não 2 horas.
+
+> **Versão 0.1, para testar.** Os números (vida, tamanho do baralho, limites) são o ponto de partida. A ideia é jogar, ver o que fica chato ou forte demais, e ajustar aqui.
+
+---
+
+## 1. Dicionário rápido
+
+O jogo troca alguns nomes do Yu-Gi-Oh! por nomes da família. Quem conhece Yu-Gi-Oh! entende tudo pela coluna do meio.
+
+| No nosso jogo | No Yu-Gi-Oh! | O que é |
+|---|---|---|
+| **Paciência** | Life Points | Sua vida. Chegou a zero, você perdeu a paciência e saiu. |
+| **Parente** | Monstro | As pessoas da família (e amigos, agregados, pets). Atacam e defendem. |
+| **Mutreta** | Magia | Truques que você usa no seu turno. |
+| **Indireta** | Armadilha | Carta baixada virada para baixo que você revela na hora certa para pegar alguém. |
+| **Lugar** | Magia de Campo | Onde a treta acontece: Lanchonete, Casa da Vó, Churrasco… |
+| **Casamento** | Fusão | Dois Parentes viram um só, mais forte. Fica no **Cartório**. |
+| **Cartório** | Extra Deck | Pilha separada só com as cartas de Casamento. |
+| **Geladeira** | Cemitério | Para onde vão as cartas destruídas ou usadas ("botaram ele na geladeira"). |
+| **Bloqueado** | Banido | Fora do jogo de vez. Ninguém traz de volta (a não ser que desbloqueiem). |
+| **Na moita** | Baixar virado | Parente em defesa virado para baixo, ou Mutreta/Indireta baixada. |
+| **Revelação** | Flip | Efeito que acontece quando um Parente na moita é virado para cima. |
+| **Sacrifício** | Tributo | Mandar Parentes seus para a Geladeira para chamar um Parente de nível alto. |
+| **Bate-boca** | Corrente (Chain) | Quando um efeito responde a outro. Resolve do último para o primeiro. |
+| **Mania** | Skill (Duel Links) | Habilidade pessoal de cada jogador, escolhida antes da partida. |
+
+---
+
+## 2. O que cada jogador tem
+
+- **Baralho:** de **20 a 30 cartas**. No máximo **3 cópias** de cada carta, e no máximo **1 cópia** de cada carta Lendária.
+- **Cartório:** até **5 cartas de Casamento**, separadas do baralho.
+- **Mania:** 1 habilidade pessoal, escolhida antes de começar (veja a seção 9).
+- **Paciência inicial:** depende do modo (seção 6, 7 e 8).
+
+### O campo de cada jogador
+
+```
+   [ Parente ] [ Parente ] [ Parente ]        ← 3 zonas de Parente
+   [ Mut/Ind ] [ Mut/Ind ] [ Mut/Ind ]        ← 3 zonas de Mutreta ou Indireta
+   Baralho · Geladeira · Cartório
+```
+
+E **no meio da mesa** existe **uma única zona de Lugar, compartilhada por todo mundo**. Se alguém joga um Lugar novo, o anterior vai para a Geladeira do dono. É a família inteira no mesmo ambiente: o efeito do Lugar vale para todos.
+
+---
+
+## 3. Tipos de carta
+
+### Parentes (monstros)
+
+Cada Parente tem:
+
+- **Nível** (1 a 12): o quanto ele "pesa". Define se precisa de sacrifício.
+- **ATQ / DEF:** ataque e defesa.
+- **Temperamento** (equivale ao Atributo). São 6:
+  - 💰 **Pão-duro**: dinheiro, economia, ganância.
+  - 🗣️ **Fofoqueiro**: informação, ver a mão dos outros, espalhar.
+  - 🎭 **Dramático**: exagero, vitimismo, virar o jogo quando está perdendo.
+  - 😴 **Folgado**: preguiça, fazer pouco e ganhar muito, pular fases.
+  - 🔥 **Esquentado**: briga, dano direto, destruir.
+  - 😇 **Santinho**: proteção, recuperar Paciência, "eu não fiz nada".
+- **Papel na família** (equivale ao Tipo): Tio/Tia, Primo/Prima, Vô/Vó, Pai/Mãe, Sogro/Sogra, Cunhado/Cunhada, Irmão/Irmã, Agregado (namorado, amigo), Criança, Pet.
+- **Normal ou de Efeito:** o Normal não tem efeito, só um texto engraçado (o "texto de sabor"). O de Efeito tem habilidade.
+
+### Mutretas (magias)
+
+Usadas no **seu** turno, nas Fases Principais.
+
+| Tipo | Ícone | Como funciona |
+|---|---|---|
+| Normal | — | Usa e vai para a Geladeira. |
+| Rápida | ⚡ | Pode ser usada em qualquer fase do seu turno. Se estiver baixada, pode ser usada **no turno dos outros** também. |
+| Contínua | ∞ | Fica no campo e vale enquanto estiver lá. |
+| Equipamento | ✚ | Fica "grudada" em um Parente e muda ele. |
+| Lugar | 🏠 | Vai para a zona de Lugar do meio da mesa. |
+
+### Indiretas (armadilhas)
+
+Precisam ser **baixadas na moita primeiro**. Só podem ser reveladas **a partir do turno seguinte de outra pessoa** (não dá para baixar e usar no mesmo turno). Podem ser usadas no turno de qualquer jogador.
+
+| Tipo | Como funciona |
+|---|---|
+| Normal | Revela, faz o efeito, vai para a Geladeira. |
+| Contínua | Revela e fica no campo valendo. |
+| Resposta | Só pode responder a outra carta (equivale à Counter Trap). Rápida demais para alguém responder a ela, a não ser com outra Resposta. |
+
+### Casamento (fusão)
+
+Fica no Cartório. Para chamar, use uma Mutreta de casamento (ex.: **"Casamento no Cartório"**) e mande para a Geladeira os Parentes indicados na carta (da sua mão ou do seu campo). Exemplos: um casal da família, ou dois tios que juntos viram uma coisa pior ainda.
+
+---
+
+## 4. O turno
+
+Cada turno tem 6 fases, nesta ordem:
+
+1. **Compra** — compre 1 carta. (Quem começa a partida não compra no primeiro turno.)
+2. **Preparação** — alguns efeitos acontecem aqui ("na sua Fase de Preparação…"). Também é aqui que entram as regras de quem está perdendo (seção 7).
+3. **Principal 1** — você pode, em qualquer ordem:
+   - fazer **1 Invocação Normal** ou **baixar 1 Parente na moita** (as duas coisas contam como a mesma; é uma por turno);
+   - quantas Invocações Especiais as cartas permitirem;
+   - usar Mutretas e baixar Mutretas/Indiretas na moita;
+   - mudar a posição de cada Parente seu **uma vez** (não vale para quem entrou neste turno).
+4. **Batalha** — seus Parentes em ataque podem atacar, cada um **uma vez**.
+5. **Principal 2** — igual à Principal 1 (se ainda não invocou, ainda pode).
+6. **Fim** — se tiver mais de **6 cartas** na mão, descarte até ficar com 6. Passa a vez.
+
+### Invocação
+
+| Nível do Parente | O que precisa |
+|---|---|
+| 1 a 4 | Nada. Invoca direto. |
+| 5 ou 6 | 1 Sacrifício (1 Parente seu vai para a Geladeira). |
+| 7 ou mais | 2 Sacrifícios. |
+
+- **Em ataque:** virado para cima, de pé.
+- **Na moita:** virado para baixo, de lado (defesa). Quando for virado para cima (por ataque ou porque você mudou a posição), ativa o efeito de **Revelação**, se tiver.
+
+---
+
+## 5. Batalha
+
+Igual ao Yu-Gi-Oh!:
+
+- **Ataque contra Parente em ataque:** quem tem mais ATQ vence. O perdedor vai para a Geladeira e o dono dele perde de Paciência **a diferença**. Empate: os dois vão para a Geladeira, ninguém perde Paciência.
+- **Ataque contra Parente em defesa:** se o ATQ for maior que a DEF, o defensor vai para a Geladeira (sem dano). Se for menor, quem atacou perde a diferença. Empate: nada acontece.
+- **Ataque direto:** só é possível se o jogador alvo **não tiver nenhum Parente**. Ele perde o ATQ inteiro.
+- Atacar um Parente na moita vira ele para cima (e ativa a Revelação dele antes do cálculo).
+
+---
+
+## 6. Modo X1 (1 contra 1)
+
+- **Paciência:** 4000 cada.
+- Quem começa (sorteio) **não compra e não ataca** no primeiro turno.
+- Mão inicial: 4 cartas.
+- Vence quem zerar a Paciência do outro, ou se o outro precisar comprar e não tiver cartas no baralho.
+
+---
+
+## 7. Modo Todos contra Todos (4 jogadores)
+
+O modo principal. Cada um por si, sentados em roda (sentido horário, ordem sorteada).
+
+### Básico
+
+- **Paciência:** 4000 cada. Mão inicial: 4 cartas.
+- **Rodada de chegada:** na primeira volta da mesa, **ninguém ataca** (todo mundo ainda está cumprimentando a família). Quem começa também não compra.
+- **Atacar:** a cada ataque, você escolhe **qual jogador** e qual Parente dele vai atacar. Dá para atacar jogadores diferentes no mesmo turno.
+- **"O adversário" nas cartas:** quando uma carta fala "o adversário", **você escolhe 1** adversário. "Todos os adversários" ou "cada jogador" valem para todos.
+- **Bate-boca com 4:** depois que alguém ativa um efeito, a vez de responder passa em sentido horário a partir de quem está jogando o turno. Cada um pode responder ou passar. Quando todos passarem, resolve do último para o primeiro. (No celular, o aplicativo faz isso sozinho e dá uns segundos para cada um decidir.)
+
+### Regras para quem está ganhando e para quem está perdendo
+
+O problema de todo jogo de 4 é a panelinha: três se juntam e massacram um. Estas regras seguram isso:
+
+- 👑 **A Coroa (quem está ganhando):** o jogador com **mais Paciência** está com a Coroa. Várias cartas dizem "o jogador com a Coroa…" (ex.: perde 500, não pode ativar Indiretas neste turno). Em empate, ninguém está com a Coroa.
+- 🛡️ **"Já apanhei hoje":** se você já foi atacado por **2 jogadores diferentes** desde o seu último turno, ninguém mais pode atacar você até o seu próximo turno.
+- 😭 **Vitimismo (quem está perdendo):** se, na sua Fase de Preparação, você tiver **a menor Paciência da mesa** e ela for **no máximo metade** da Paciência de quem está com a Coroa, compre **1 carta a mais**.
+
+### Quem sai
+
+- Ao chegar a 0 de Paciência (ou não ter carta para comprar), o jogador sai. Todas as cartas dele saem do jogo (o Lugar do meio fica, se for dele).
+- 👻 **Palpiteiro:** quem saiu não fica só olhando. No início de cada volta da mesa, ele escolhe **1 jogador para perder 200 de Paciência** (não pode ser o mesmo da volta anterior). Fazer parte da família é palpitar mesmo depois de sair da conversa.
+
+### Fim de jogo
+
+- Vence o **último com Paciência**.
+- ⏰ **"Tá tarde, gente":** se a partida chegar à **10ª volta** da mesa, a partir dali cada jogador perde **300 de Paciência** no início do próprio turno. Ninguém fica até as 3 da manhã.
+
+---
+
+## 8. Modo Duplas (2 contra 2)
+
+- **Paciência compartilhada por dupla:** 6000. Se chegar a 0, a dupla perde.
+- **Ordem:** alterna as duplas: Dupla A (1º jogador) → Dupla B (1º) → Dupla A (2º) → Dupla B (2º).
+- Cada um tem o próprio baralho, mão e campo. Não pode ver a mão do parceiro (mas pode conversar à vontade — é para ter resenha).
+- **Rodada de chegada:** ninguém ataca na primeira volta.
+- **Ajudar o parceiro:** suas Indiretas podem ser ativadas para proteger os Parentes do parceiro.
+- 💍 **Casamento entre duplas:** uma vez por turno, ao fazer um Casamento, você pode usar como material **1 Parente do campo do parceiro** (se ele concordar). Casal jogando junto tem que poder casar as cartas.
+- Não é permitido atacar o parceiro (por mais que dê vontade).
+
+---
+
+## 9. Manias (habilidade de cada jogador)
+
+Antes da partida cada jogador escolhe 1 Mania. Ela não é carta: fica ao lado do campo e vale o jogo todo. A ideia é que **cada um de nós tenha a sua Mania própria**, baseada no próprio jeito. Exemplos genéricos para começar:
+
+| Mania | Efeito |
+|---|---|
+| **"Eu avisei"** | Uma vez por partida: quando um Parente seu for destruído em batalha, compre 2 cartas. |
+| **"Só mais cinco minutinhos"** | Uma vez por partida: pule a sua Fase de Batalha e recupere 1000 de Paciência. |
+| **"Deixa que eu resolvo"** | Uma vez por partida: pegue 1 Indireta da sua Geladeira e baixe na moita. |
+| **"Tô só olhando"** | Uma vez por partida: olhe a mão inteira de um adversário. |
+| **"Sempre atrasado"** | Seu primeiro turno é o último da rodada de chegada, mas você começa com 5 cartas na mão. |
+
+---
+
+## 10. Como escrever o texto de uma carta
+
+Para o efeito ficar claro (e o aplicativo conseguir entender depois), use sempre o mesmo jeito de escrever:
+
+- **Quando acontece:** "Quando esta carta é Invocada…", "Revelação:", "Na sua Fase de Preparação:", "Quando um Parente seu é atacado…".
+- **Limite:** "Uma vez por turno:", "Uma vez por partida:".
+- **Custo antes, efeito depois, separados por dois-pontos ou "para":** "Descarte 1 carta para destruir 1 Parente."
+- **Alvo:** "escolha 1 Parente que um adversário controla", "o jogador com a Coroa", "cada jogador".
+- O texto engraçado vai **separado**, no texto de sabor, em itálico. O efeito precisa ser curto.
+
+Exemplos completos de cartas estão em [CRIANDO-CARTAS.md](CRIANDO-CARTAS.md).
+
+---
+
+## 11. Módulo opcional: Modo Resenha 🍻
+
+Para jogar presencialmente, todo mundo junto. Algumas cartas têm o selo 🍻 e só entram no baralho no Modo Resenha. Elas pedem algo na vida real:
+
+- **Votação:** "Todos apontam ao mesmo tempo para quem tem mais chance de [algo]. O mais votado perde 500 de Paciência."
+- **Desafio:** "Imite o Tio Josenê pedindo desconto. Se a mesa rir, compre 2 cartas. Se não quiser, perca 300."
+- **Aliança:** "Escolha 1 adversário. Até o seu próximo turno, vocês não podem se atacar."
+
+---
+
+## 12. Perguntas para decidir depois de testar
+
+- 4000 de Paciência está curto ou longo para 4 jogadores?
+- A regra "Já apanhei hoje" protege demais?
+- Baralho de 20 a 30 cartas é bom, ou fazemos 30 a 40?
+- O Lugar compartilhado no meio é divertido ou bagunça demais?
+- O Palpiteiro (200 por volta) é pouco, muito, ou dá para ele ter cartas próprias?
