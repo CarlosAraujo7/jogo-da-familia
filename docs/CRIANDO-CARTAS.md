@@ -25,38 +25,38 @@ Uma boa história quase sempre rende **4 cartas**, uma de cada "momento":
 
 E se a história for muito boa, ainda rende um **Casamento** (se envolveu duas pessoas) ou uma **versão Lendária** da pessoa.
 
-### Exemplo completo: o dia do "Epiphany"
+### Exemplo completo: o dia do "Epifany"
 
-> **A história:** Antônio Pedro Linho Epifânio foi pedir no McDonald's. Na hora de dizer o nome para o pedido, escreveram **"Epiphany"**, estilo Tiffany. O apelido nunca mais saiu.
+> **A história:** Antonio Pedro Lima Epifanio foi pedir no McDonald's. Na via da nota, o nome dele saiu escrito errado: **"Epifany"**, estilo Tiffany. O apelido nunca mais saiu.
 
 **1. A pessoa — Parente Normal**
 
-> **Antônio Pedro Linho Epifânio**
+> **Antonio Pedro Lima Epifanio**
 > Parente Normal · Nível 3 · 😇 Santinho · Agregado · Lado: Os Agregados
 > ATQ 1200 / DEF 1400
 > *Um homem comum, com um nome comum, numa fila comum. Ele não sabia que aquele seria o último dia em que seria chamado pelo próprio nome.*
 
 **2. A transformação — Parente de Efeito (Rara)**
 
-> **Epiphany, a Diva do Balcão**
+> **Epifany, a Diva do Balcão**
 > Parente de Efeito · Nível 4 · 🎭 Dramático · Agregado
 > ATQ 1700 / DEF 1100
-> Esta carta é tratada também como "Antônio Pedro Linho Epifânio".
-> **Revelação:** escolha 1 Parente no campo de um adversário; até o fim do próximo turno, o nome dele passa a ser "Epiphany" e ele perde o efeito.
-> Uma vez por turno, quando um Parente chamado "Epiphany" for atacado: o ataque é anulado ("ela não aceita ser chamada assim").
-> *Unhas feitas, cabelo ao vento, copo do McDonald's na mão. O nome estava errado. A diva estava certa.*
+> Esta carta é tratada também como "Antonio Pedro Lima Epifanio".
+> **Revelação:** escolha 1 Parente no campo de um adversário; até o fim do próximo turno, o nome dele passa a ser "Epifany" e ele perde o efeito.
+> Uma vez por turno, quando um Parente chamado "Epifany" for atacado: o ataque é anulado ("ela não aceita ser chamada assim").
+> *Unhas feitas, cabelo ao vento, a via da nota na mão. O nome estava errado. A diva estava certa.*
 
 **3. A ação — Mutreta Rápida**
 
-> **Escreveram Errado no Copo** ⚡
-> Escolha 1 Parente no campo. Até o fim do turno, o nome dele passa a ser "Epiphany": ele deixa de contar como parte do arquétipo dele.
-> *"Nome para o pedido?" — "Epifânio." — "Epiphany, perfeito."*
+> **Escreveram Errado na Nota** ⚡
+> Escolha 1 Parente no campo. Até o fim do turno, o nome dele passa a ser "Epifany": ele deixa de contar como parte do arquétipo dele.
+> *"Nome para a nota?" — "Epifanio." — "Epifany, anotado."*
 
 **4. O lugar — Lugar**
 
 > **O McDonald's da Fatídica Noite** 🏠
-> Todo Parente Invocado tem o nome trocado para "Epiphany" até o fim do turno em que entrou.
-> "Epiphany, a Diva do Balcão" ganha 500 de ATQ.
+> Todo Parente Invocado tem o nome trocado para "Epifany" até o fim do turno em que entrou.
+> "Epifany, a Diva do Balcão" ganha 500 de ATQ.
 
 ---
 

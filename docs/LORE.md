@@ -49,9 +49,9 @@ Um arquétipo é um grupo de cartas com o mesmo tema e que se ajudam. É o que f
 - **Mecânica:** **revelar**. Olhar a mão dos outros, revelar cartas na moita, fazer todo mundo jogar de mão aberta por um turno.
 - **Frase:** *"Não sou eu que tô falando, tá? Só tô repassando."*
 
-### 💅 Os Apelidados *(a partir do Epiphany)*
-- **Mecânica:** **trocar nomes**. Cartas que mudam o nome de um Parente para "Epiphany" (ou outro apelido). Um Parente com nome trocado deixa de ser reconhecido pelo próprio arquétipo e perde bônus.
-- **Frase:** *"Pedido para… Epiphany?"*
+### 💅 Os Apelidados *(a partir do Epifany)*
+- **Mecânica:** **trocar nomes**. Cartas que mudam o nome de um Parente para "Epifany" (ou outro apelido). Um Parente com nome trocado deixa de ser reconhecido pelo próprio arquétipo e perde bônus.
+- **Frase:** *"Pedido para… Epifany?"*
 
 ### 🍔 A Turma da Lanchonete *(o trabalho)*
 - **Mecânica:** **pedidos**. Cartas que se ativam "quando você descarta" (o pedido saiu), ou que ficam mais fortes enquanto o Lugar "Lanchonete" estiver na mesa.
@@ -74,7 +74,7 @@ O cenário compartilhado no meio da mesa. Todo Lugar precisa ter: **o que aconte
 | **Almoço de Domingo na Casa da Vó** | Todo mundo junto, comida demais, opinião demais. | Ninguém pode atacar diretamente. Quem tem menos Paciência recupera 300 na Preparação ("come mais, menino"). |
 | **O Grupo da Família no WhatsApp** | Bom dia com imagem, áudio de 7 minutos, fake news. | Todos jogam com a mão revelada. |
 | **O Churrasco** | Quem trouxe a carne, quem só trouxe gelo, quem nunca paga a vaquinha. | Uma vez por turno, cada jogador pode pagar 500 de Paciência para comprar 1 carta. Os Mão-de-Vaca não pagam. |
-| **O McDonald's** | O lugar onde nasceu o Epiphany. | Todo Parente Invocado tem o nome trocado para "Epiphany" até o fim do turno. |
+| **O McDonald's** | O lugar onde nasceu o Epifany. | Todo Parente Invocado tem o nome trocado para "Epifany" até o fim do turno. |
 
 ---
 

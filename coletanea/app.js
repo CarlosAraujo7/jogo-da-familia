@@ -324,7 +324,7 @@
     }));
     if (!todos.length) {
       let h = '<div class="vazio"><p>' + esc(d.vazio) + '</p>';
-      if (c === 'historias' && !DEMO) h += '<button class="btn sec" data-acao="exemplos">Ver um exemplo (o dia do Epiphany)</button>';
+      if (c === 'historias' && !DEMO) h += '<button class="btn sec" data-acao="exemplos">Ver um exemplo (o dia do Epifany)</button>';
       return h + '</div>';
     }
     if (!lista.length) return '<div class="vazio"><p>Nada encontrado.</p></div>';
@@ -932,7 +932,7 @@
   }
 
   async function adicionarExemplos() {
-    if (!confirm('Adicionar os exemplos (Tio Josenê, Epiphany)? Depois dá para editar ou apagar.')) return;
+    if (!confirm('Adicionar os exemplos (o dia do Epifany)? Depois dá para editar ou apagar.')) return;
     const ordem = ['pessoas', 'historias'];
     try {
       for (const c of ordem) {

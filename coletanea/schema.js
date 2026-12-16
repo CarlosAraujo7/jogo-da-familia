@@ -53,7 +53,7 @@
     /* Exemplo, para mostrar o espírito da coisa. Pode ser apagado. */
     exemplos: {
       historias: [
-        { id: 'exemplo-epiphany', texto: 'O dia do Epiphany\n\nO Epifânio foi pedir no McDonald\'s. Na hora de dizer o nome para o pedido, escreveram "Epiphany", estilo Tiffany. O apelido nunca mais saiu.' },
+        { id: 'exemplo-epiphany', texto: 'O dia do Epifany\n\nO Pedro (Antonio Pedro Lima Epifanio) foi pedir no McDonald\'s. Na via da nota, o nome dele saiu escrito errado: "Epifany", estilo Tiffany. O apelido nunca mais saiu.' },
       ],
       pessoas: [],
     },
