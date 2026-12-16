@@ -87,7 +87,7 @@ function aba_(nome) {
 /* ------------------------------------------------------------- HTTP -------- */
 
 function doGet() {
-  return json_({ ok: true, servico: 'coletanea-jogo-da-familia', protegido: !!CODIGO_FAMILIA, versao: 2 });
+  return json_({ ok: true, servico: 'coletanea-jogo-da-familia', protegido: !!CODIGO_FAMILIA, versao: 3 });
 }
 
 function doPost(e) {
@@ -99,7 +99,7 @@ function doPost(e) {
       return json_({ ok: false, error: 'codigo', message: 'Código da família incorreto.' });
     }
     switch (p.acao) {
-      case 'ping': return json_({ ok: true, versao: 2 });
+      case 'ping': return json_({ ok: true, versao: 3 });
       case 'diagnostico': return json_(diagnostico_());
       case 'sync': return json_(sync_(p));
       case 'salvar': return json_(comTrava_(function () { return salvar_(p); }));
@@ -186,29 +186,76 @@ function registro_(t, linha) {
   return remontar_(t, linha);
 }
 
-/** Sem o registro completo (_json), remonta o item a partir das colunas legíveis. */
+/** Sem o registro completo (_json) no lugar, remonta o item olhando o conteúdo de cada célula. */
 function remontar_(t, linha) {
-  if (t.col === 'arquivos') return null; // sem o _json não dá para achar o arquivo no Drive
+  // 1) o registro completo pode estar em outra coluna (alguém inseriu ou moveu colunas)
+  for (let i = 0; i < linha.length; i++) {
+    const v = linha[i];
+    if (typeof v === 'string' && v.charAt(0) === '{') {
+      try { const r = JSON.parse(v); if (r && r.id) return r; } catch (e) { /* segue */ }
+    }
+  }
+  if (t.col === 'arquivos') return null; // sem o registro não dá para achar o arquivo no Drive
+  const ehData = function (v) { return v instanceof Date || /^\d{4}-\d\d-\d\dT\d\d:\d\d/.test(String(v)); };
+  const ehId = function (v) { return /^([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}|exemplo-[a-z0-9-]+)$/.test(String(v).trim()); };
   const val = function (k) { const i = t.cab.indexOf(k); return i >= 0 ? linha[i] : ''; };
-  const id = String(val('id') || '').trim();
-  if (!/^[a-z0-9-]{6,40}$/.test(id)) return null;
-  const quando = val('atualizado');
-  const iso = quando instanceof Date ? quando.toISOString() : (String(quando || '') || new Date(0).toISOString());
-  const r = { id: id, criado: iso, atualizado: iso, autor: String(val('autor') || ''), apagado: !!String(val('apagado') || '').trim() };
-  const mapa = { 'Nome': 'nome', 'Sobre a pessoa': 'texto', 'A história': 'texto' };
-  const extras = [];
+  let id = '', quando = '';
+  linha.forEach(function (v) { if (!id && ehId(v)) id = String(v).trim(); });
+  const doSistema = !!id; // linha gravada pelo site (tem id); senão, foi digitada à mão
+  const textos = []; // [rótulo, valor]
   t.cab.forEach(function (c, i) {
     const v = linha[i];
-    if (!c || FIXAS.indexOf(c) >= 0 || v === '' || v === null) return;
-    if (c === 'Criado por') r.criadoPor = String(v);
-    else if (mapa[c] && !r[mapa[c]]) r[mapa[c]] = String(v);
-    else extras.push(c + ': ' + v);
+    if (v === '' || v === null || v === undefined) return;
+    if (String(v).trim() === id) return;
+    if (ehData(v)) { if (!quando) quando = v; return; }
+    if (doSistema && FIXAS.indexOf(c) >= 0) return;
+    textos.push([doSistema ? c : 'coluna', String(v)]);
   });
-  if (extras.length) r.texto = (r.texto ? r.texto + '\n\n' : '') + extras.join('\n');
-  if (t.col === 'pessoas' && !r.nome) r.nome = '(sem nome)';
+  if (!textos.length) return null;
+  if (!id) id = 'planilha-' + hash_(textos.map(function (x) { return x[1]; }).join('|')); // linha digitada à mão
+  const iso = quando instanceof Date ? quando.toISOString() : (String(quando || '') || new Date(0).toISOString());
+  const autor = doSistema ? String(val('autor') || '') : '';
+  const r = { id: id, criado: iso, atualizado: iso, autor: autor, apagado: doSistema && String(val('apagado') || '').trim() === 'sim', recuperado: true };
+  const mapa = { 'Nome': 'nome', 'Sobre a pessoa': 'texto', 'A história': 'texto' };
+  const resto = [];
+  textos.forEach(function (x) {
+    const c = x[0], v = x[1];
+    if (c === 'Criado por') r.criadoPor = v;
+    else if (mapa[c] && !r[mapa[c]]) r[mapa[c]] = v;
+    else if (/^coluna( \d+)?$/.test(c)) resto.push(v);
+    else resto.push(c + ': ' + v);
+  });
+  if (t.col === 'pessoas' && !r.nome) {
+    const k = resto.findIndex(function (v) { return v.length <= 80 && v.indexOf('\n') < 0; });
+    r.nome = k >= 0 ? resto.splice(k, 1)[0] : '(sem nome)';
+  }
+  if (resto.length) r.texto = (r.texto ? r.texto + '\n\n' : '') + resto.join('\n');
   if (t.col === 'historias' && !r.texto) return null;
-  r.criadoPor = r.criadoPor || r.autor;
+  r.criadoPor = r.criadoPor || autor;
   return r;
+}
+
+function hash_(s) {
+  let h = 0;
+  for (let i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) | 0;
+  return (h >>> 0).toString(16);
+}
+
+/** Só leitura: o formato de cada coluna (sem mostrar o conteúdo). */
+function formato_(sh) {
+  const nl = sh.getLastRow(), nc = sh.getLastColumn();
+  if (!nl || !nc) return { linhas: 0 };
+  const vals = sh.getRange(1, 1, nl, nc).getValues();
+  const tipo = function (v) {
+    if (v === '' || v === null) return '';
+    if (v instanceof Date) return 'data';
+    const s = String(v);
+    if (s.charAt(0) === '{') return 'registro';
+    if (/^[0-9a-f]{8}-[0-9a-f]{4}-/.test(s) || /^exemplo-/.test(s)) return 'id';
+    if (/^\d{4}-\d\d-\d\dT/.test(s)) return 'data';
+    return 'texto(' + s.length + ')';
+  };
+  return { linhas: nl, colunas: nc, porLinha: vals.slice(0, 12).map(function (l) { return l.map(tipo).join(' | '); }) };
 }
 
 /** Só leitura: como estão as abas (sem conteúdo). Ajuda a achar problemas. */
@@ -226,7 +273,9 @@ function diagnostico_() {
     });
     abas[col] = { colunas: t.cab, linhas: t.linhas.length, comJson: comJson, remontados: remontados, vazias: vazias, ilegiveis: ilegiveis };
   });
-  return { ok: true, versao: 2, abas: abas, todasAsAbas: planilha_().getSheets().map(function (s) { return s.getName(); }) };
+  const formatos = {};
+  planilha_().getSheets().forEach(function (s) { if (/pessoas/i.test(s.getName())) formatos[s.getName()] = formato_(s); });
+  return { ok: true, versao: 3, abas: abas, formatos: formatos, todasAsAbas: planilha_().getSheets().map(function (s) { return s.getName(); }) };
 }
 
 function sync_(p) {
@@ -256,7 +305,13 @@ function validar_(col, id) {
 
 function linhaDe_(t, id) {
   const c = t.cab.indexOf('id');
-  for (let i = 0; i < t.linhas.length; i++) if (String(t.linhas[i][c]).trim() === id) return i;
+  for (let i = 0; i < t.linhas.length; i++) {
+    if (String(t.linhas[i][c]).trim() === id) return i;
+  }
+  for (let i = 0; i < t.linhas.length; i++) {
+    const r = registro_(t, t.linhas[i]);
+    if (r && r.id === id) return i;
+  }
   return -1;
 }
 
