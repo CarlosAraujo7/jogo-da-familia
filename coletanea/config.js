@@ -6,7 +6,7 @@
 window.APP_CONFIG = {
   // URL do "App da Web" do Google Apps Script (termina em /exec).
   // Deixe vazio para usar o MODO DE TESTE (tudo fica só no aparelho).
-  API_URL: '',
+  API_URL: 'https://script.google.com/macros/s/AKfycbwb3va4-ShcGTtwYerOk4bCFqgquLesnYFvGXU60wKA9iJo8wHXGSEjVc8o5W8LZfw4XA/exec',
 
   // Endereço do repositório no GitHub (para os links das regras e da lore).
   REPO_URL: 'https://github.com/CarlosAraujo7/jogo-da-familia',
