@@ -44,7 +44,7 @@
         sub: function (it, nomes) { return nomes(it.pessoas); },
         vazio: 'Fotos, prints, áudios, vídeos. Tudo fica guardado no Drive.',
         campos: [
-          { k: 'descricao', l: 'Descrição', t: 'text', ph: 'Ex.: Tio Josenê conferindo a conta' },
+          { k: 'descricao', l: 'Descrição', t: 'textarea', grande: true, ph: 'O que é essa foto? Quem aparece, onde foi, qual a história por trás…' },
           { k: 'pessoas', l: 'Quem aparece?', t: 'ref', col: 'pessoas', multi: true },
         ],
       },

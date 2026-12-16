@@ -349,7 +349,7 @@
   function gradeArquivos(lista) {
     return '<div class="grade-arq">' + lista.map(function (a) {
       const img = a.miniatura ? '<img src="' + esc(a.miniatura) + '" alt="" loading="lazy">' : '<span class="arq-icone">' + iconeArquivo(a) + '</span>';
-      return '<a class="arq" href="#/arquivos/' + esc(a.id) + '">' + img + '<small>' + esc(a.descricao || a.nome || '') + '</small></a>';
+      return '<a class="arq" href="#/arquivos/' + esc(a.id) + '">' + img + (a.descricao ? '<small>' + esc(a.descricao) + '</small>' : '<small class="sem-desc">＋ descrição</small>') + '</a>';
     }).join('') + '</div>';
   }
 
@@ -365,7 +365,8 @@
       h += '<div class="arq-grande">' + (it.miniatura ? '<img src="' + esc(it.miniatura) + '" alt="">' : '<span class="arq-icone">' + iconeArquivo(it) + '</span>') + '</div>' +
         '<p class="fraco centro">' + esc(it.nome || '') + ' · ' + fmtTam(it.tamanho) + '</p>' +
         '<div class="botoes">' + (/^(image|audio|video)\//.test(it.mime || '') ? '<button class="btn" data-acao="abrir-arq" data-id="' + esc(id) + '">Ver em tamanho real</button>' : '') +
-        '<button class="btn sec" data-acao="baixar-arq" data-id="' + esc(id) + '">Baixar</button></div>';
+        '<button class="btn sec" data-acao="baixar-arq" data-id="' + esc(id) + '">Baixar</button></div>' +
+        (it.descricao ? '' : '<a class="btn grande" href="#/arquivos/' + esc(id) + '/editar">✏️ Escrever uma descrição</a>');
     }
     const foto = miniatura(it.foto);
     if (foto) h += '<div class="foto-grande"><img src="' + esc(foto) + '" alt=""></div>';
@@ -434,8 +435,9 @@
     }
     st.editando = { col: c, id: id, novoId: existente ? '' : uid(), base: existente ? existente.atualizado : '', valores: v };
     let h = '<div class="barra"><button class="icone-btn" data-acao="voltar" aria-label="Cancelar">✕</button><h1>' +
-      (existente ? 'Editar ' + esc(d.um) : esc(d.novo)) + '</h1>' +
+      (existente ? (c === 'arquivos' ? 'Descrever a foto' : 'Editar ' + esc(d.um)) : esc(d.novo)) + '</h1>' +
       '<button class="btn peq" data-acao="salvar">Salvar</button></div><div id="aviso-edicao"></div>';
+    if (c === 'arquivos' && existente) h += '<div class="arq-grande">' + (existente.miniatura ? '<img src="' + esc(existente.miniatura) + '" alt="">' : '<span class="arq-icone">' + iconeArquivo(existente) + '</span>') + '</div>';
     if (S.comAudio.indexOf(c) >= 0) h += '<section class="painel-audio" id="painel-audio">' + conteudoAudio() + '</section>';
     h += '<form id="form" class="form" autocomplete="off" novalidate>' + d.campos.map(function (f) { return campoHTML(f, v[f.k]); }).join('') +
       '<button class="btn grande" type="submit">Salvar</button>' +
@@ -1007,7 +1009,9 @@
     const files = Array.from(t.files);
     t.value = '';
     if (t.hasAttribute('data-enviar-lista')) {
-      await enviarArquivos(files, {});
+      const r = await enviarArquivos(files, {});
+      if (r.length === 1) location.hash = '#/arquivos/' + r[0].id + '/editar';
+      else if (r.length > 1) toast('Fotos enviadas! Toque em cada uma para colocar a descrição.');
     } else if (t.dataset.enviarPreset) {
       let preset = {};
       try { preset = JSON.parse(t.dataset.enviarPreset); } catch (e) { preset = {}; }
