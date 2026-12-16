@@ -87,7 +87,7 @@ function aba_(nome) {
 /* ------------------------------------------------------------- HTTP -------- */
 
 function doGet() {
-  return json_({ ok: true, servico: 'coletanea-jogo-da-familia', protegido: !!CODIGO_FAMILIA });
+  return json_({ ok: true, servico: 'coletanea-jogo-da-familia', protegido: !!CODIGO_FAMILIA, versao: 2 });
 }
 
 function doPost(e) {
@@ -99,7 +99,8 @@ function doPost(e) {
       return json_({ ok: false, error: 'codigo', message: 'Código da família incorreto.' });
     }
     switch (p.acao) {
-      case 'ping': return json_({ ok: true });
+      case 'ping': return json_({ ok: true, versao: 2 });
+      case 'diagnostico': return json_(diagnostico_());
       case 'sync': return json_(sync_(p));
       case 'salvar': return json_(comTrava_(function () { return salvar_(p); }));
       case 'apagar': return json_(comTrava_(function () { return apagar_(p); }));
@@ -130,13 +131,102 @@ function comTrava_(fn) {
 function ler_(col) {
   const sh = aba_(col);
   const nl = sh.getLastRow(), nc = sh.getLastColumn();
-  const vals = nl > 0 ? sh.getRange(1, 1, nl, nc).getValues() : [FIXAS];
-  return { sh: sh, cab: vals[0].map(String), linhas: vals.slice(1) };
+  let vals = nl > 0 ? sh.getRange(1, 1, nl, Math.max(nc, 1)).getValues() : [FIXAS.slice()];
+  if (!cabecalhoOk_(vals[0])) vals = consertar_(sh, vals);
+  return { sh: sh, col: col, cab: vals[0].map(String), linhas: vals.slice(1) };
+}
+
+function cabecalhoOk_(linha) {
+  const c = (linha || []).map(String);
+  return FIXAS.every(function (k) { return c.indexOf(k) >= 0; });
+}
+
+/**
+ * Conserta a aba quando alguém mexeu nela pela planilha: a linha de títulos saiu
+ * do topo (aba ordenada), ou uma coluna fixa foi apagada (como a _json, escondida).
+ * Antes de mexer, guarda uma cópia da aba como estava.
+ */
+function consertar_(sh, vals) {
+  const ss = sh.getParent();
+  try { sh.copyTo(ss).setName(sh.getName() + ' (cópia antes do conserto ' + Utilities.formatDate(new Date(), 'GMT-3', 'dd-MM HH:mm') + ')'); }
+  catch (e) { /* segue mesmo sem cópia */ }
+  const ehCab = function (l) { const c = (l || []).map(String); return c.indexOf('id') >= 0 && c.indexOf('atualizado') >= 0; };
+  let h = -1;
+  for (let i = 0; i < vals.length; i++) if (ehCab(vals[i])) { h = i; break; }
+  let cab, dados;
+  if (h >= 0) {
+    cab = vals[h].map(String);
+    dados = vals.filter(function (l, i) { return i !== h; });
+  } else {
+    // sem linha de títulos: supõe as colunas fixas na ordem de sempre
+    const largura = Math.max(FIXAS.length, (vals[0] || []).length);
+    cab = []; for (let i = 0; i < largura; i++) cab.push(i < FIXAS.length ? FIXAS[i] : 'coluna ' + (i + 1));
+    dados = vals;
+  }
+  FIXAS.forEach(function (k) { if (cab.indexOf(k) < 0) cab.push(k); });
+  dados = dados.filter(function (l) { return l.some(function (v) { return v !== '' && v !== null; }); });
+  const tudo = [cab].concat(dados).map(function (l) {
+    const n = l.slice(0, cab.length);
+    while (n.length < cab.length) n.push('');
+    return n;
+  });
+  sh.clearContents();
+  sh.getRange(1, 1, tudo.length, cab.length).setValues(tudo);
+  sh.getRange(1, 1, 1, cab.length).setFontWeight('bold');
+  sh.setFrozenRows(1);
+  try { sh.hideColumns(cab.indexOf('_json') + 1); } catch (e) { /* ok */ }
+  return tudo;
 }
 
 function registro_(t, linha) {
-  const j = linha[t.cab.indexOf('_json')];
-  try { return JSON.parse(j); } catch (e) { return null; }
+  const ij = t.cab.indexOf('_json');
+  if (ij >= 0 && linha[ij]) {
+    try { const r = JSON.parse(linha[ij]); if (r && r.id) return r; } catch (e) { /* remonta abaixo */ }
+  }
+  return remontar_(t, linha);
+}
+
+/** Sem o registro completo (_json), remonta o item a partir das colunas legíveis. */
+function remontar_(t, linha) {
+  if (t.col === 'arquivos') return null; // sem o _json não dá para achar o arquivo no Drive
+  const val = function (k) { const i = t.cab.indexOf(k); return i >= 0 ? linha[i] : ''; };
+  const id = String(val('id') || '').trim();
+  if (!/^[a-z0-9-]{6,40}$/.test(id)) return null;
+  const quando = val('atualizado');
+  const iso = quando instanceof Date ? quando.toISOString() : (String(quando || '') || new Date(0).toISOString());
+  const r = { id: id, criado: iso, atualizado: iso, autor: String(val('autor') || ''), apagado: !!String(val('apagado') || '').trim() };
+  const mapa = { 'Nome': 'nome', 'Sobre a pessoa': 'texto', 'A história': 'texto' };
+  const extras = [];
+  t.cab.forEach(function (c, i) {
+    const v = linha[i];
+    if (!c || FIXAS.indexOf(c) >= 0 || v === '' || v === null) return;
+    if (c === 'Criado por') r.criadoPor = String(v);
+    else if (mapa[c] && !r[mapa[c]]) r[mapa[c]] = String(v);
+    else extras.push(c + ': ' + v);
+  });
+  if (extras.length) r.texto = (r.texto ? r.texto + '\n\n' : '') + extras.join('\n');
+  if (t.col === 'pessoas' && !r.nome) r.nome = '(sem nome)';
+  if (t.col === 'historias' && !r.texto) return null;
+  r.criadoPor = r.criadoPor || r.autor;
+  return r;
+}
+
+/** Só leitura: como estão as abas (sem conteúdo). Ajuda a achar problemas. */
+function diagnostico_() {
+  const abas = {};
+  COLECOES.forEach(function (col) {
+    const t = ler_(col);
+    let comJson = 0, remontados = 0, vazias = 0, ilegiveis = 0;
+    const ij = t.cab.indexOf('_json');
+    t.linhas.forEach(function (l) {
+      if (!l.some(function (v) { return v !== '' && v !== null; })) { vazias++; return; }
+      let ok = false;
+      if (ij >= 0 && l[ij]) { try { ok = !!JSON.parse(l[ij]).id; } catch (e) { ok = false; } }
+      if (ok) comJson++; else if (remontar_(t, l)) remontados++; else ilegiveis++;
+    });
+    abas[col] = { colunas: t.cab, linhas: t.linhas.length, comJson: comJson, remontados: remontados, vazias: vazias, ilegiveis: ilegiveis };
+  });
+  return { ok: true, versao: 2, abas: abas, todasAsAbas: planilha_().getSheets().map(function (s) { return s.getName(); }) };
 }
 
 function sync_(p) {
@@ -165,7 +255,8 @@ function validar_(col, id) {
 }
 
 function linhaDe_(t, id) {
-  for (let i = 0; i < t.linhas.length; i++) if (String(t.linhas[i][0]) === id) return i;
+  const c = t.cab.indexOf('id');
+  for (let i = 0; i < t.linhas.length; i++) if (String(t.linhas[i][c]).trim() === id) return i;
   return -1;
 }
 
