@@ -87,7 +87,7 @@ function aba_(nome) {
 /* ------------------------------------------------------------- HTTP -------- */
 
 function doGet() {
-  return json_({ ok: true, servico: 'coletanea-jogo-da-familia', protegido: !!CODIGO_FAMILIA, versao: 3 });
+  return json_({ ok: true, servico: 'coletanea-jogo-da-familia', protegido: !!CODIGO_FAMILIA, versao: 4 });
 }
 
 function doPost(e) {
@@ -99,7 +99,7 @@ function doPost(e) {
       return json_({ ok: false, error: 'codigo', message: 'Código da família incorreto.' });
     }
     switch (p.acao) {
-      case 'ping': return json_({ ok: true, versao: 3 });
+      case 'ping': return json_({ ok: true, versao: 4 });
       case 'diagnostico': return json_(diagnostico_());
       case 'sync': return json_(sync_(p));
       case 'salvar': return json_(comTrava_(function () { return salvar_(p); }));
@@ -133,7 +133,71 @@ function ler_(col) {
   const nl = sh.getLastRow(), nc = sh.getLastColumn();
   let vals = nl > 0 ? sh.getRange(1, 1, nl, Math.max(nc, 1)).getValues() : [FIXAS.slice()];
   if (!cabecalhoOk_(vals[0])) vals = consertar_(sh, vals);
-  return { sh: sh, col: col, cab: vals[0].map(String), linhas: vals.slice(1) };
+  const t = { sh: sh, col: col, cab: vals[0].map(String), linhas: vals.slice(1) };
+  if (col !== 'arquivos' && precisaNormalizar_(t)) normalizar_(t);
+  return t;
+}
+
+function linhaVazia_(l) { return !l.some(function (v) { return v !== '' && v !== null; }); }
+
+function temRegistro_(t, l) {
+  const ij = t.cab.indexOf('_json');
+  if (ij < 0 || !l[ij]) return false;
+  try { return !!JSON.parse(l[ij]).id; } catch (e) { return false; }
+}
+
+function precisaNormalizar_(t) {
+  // só quando há linha que dá para aproveitar (senão copiaria a aba a cada leitura)
+  return t.linhas.some(function (l) { return !linhaVazia_(l) && !temRegistro_(t, l) && !!remontar_(t, l); });
+}
+
+/**
+ * Transforma, de uma vez, as linhas sem registro completo em registros completos:
+ * devolve às colunas os títulos que ficaram perdidos numa linha, preenche id,
+ * data e _json, e tira linhas repetidas. Guarda antes uma cópia da aba.
+ */
+function normalizar_(t) {
+  const sh = t.sh;
+  try { sh.copyTo(sh.getParent()).setName(sh.getName() + ' (cópia antes de normalizar ' + Utilities.formatDate(new Date(), 'GMT-3', 'dd-MM HH:mm') + ')'); }
+  catch (e) { /* segue mesmo sem cópia */ }
+  const generica = function (c) { return /^coluna \d+$/.test(c); };
+  // 1) uma linha só de títulos, nas colunas sem nome, vira o título dessas colunas
+  const k = t.linhas.findIndex(function (l) { return !linhaVazia_(l); });
+  if (k >= 0 && t.cab.some(generica)) {
+    const l = t.linhas[k];
+    const soTitulos = l.every(function (v, i) {
+      if (v === '' || v === null) return true;
+      return generica(t.cab[i]) && !(v instanceof Date) && String(v).length <= 60 && String(v).indexOf('\n') < 0;
+    });
+    const vals = l.map(String);
+    if (soTitulos && (vals.indexOf('Nome') >= 0 || vals.indexOf('Criado por') >= 0 || vals.indexOf('A história') >= 0)) {
+      l.forEach(function (v, i) { if (v !== '' && v !== null) t.cab[i] = String(v); });
+      t.linhas.splice(k, 1);
+    }
+  }
+  // 2) cada linha vira um registro completo; repetidas saem
+  const agora = new Date().toISOString();
+  const vistos = {};
+  const ci = t.cab.indexOf('id'), ca = t.cab.indexOf('atualizado'), cu = t.cab.indexOf('autor'), cp = t.cab.indexOf('apagado'), cj = t.cab.indexOf('_json');
+  const novas = [];
+  t.linhas.forEach(function (l) {
+    if (linhaVazia_(l)) return;
+    let r = temRegistro_(t, l) ? JSON.parse(l[cj]) : remontar_(t, l);
+    if (!r) { novas.push(l); return; } // não reconhecida: fica como está
+    if (vistos[r.id]) return;
+    vistos[r.id] = true;
+    if (!r.atualizado || r.atualizado < '2000') { r.atualizado = agora; r.criado = r.criado && r.criado >= '2000' ? r.criado : agora; }
+    delete r.recuperado;
+    const n = l.slice();
+    n[ci] = r.id; n[ca] = r.atualizado; n[cu] = r.autor || ''; n[cp] = r.apagado ? 'sim' : ''; n[cj] = JSON.stringify(r);
+    novas.push(n);
+  });
+  t.linhas = novas;
+  const tudo = [t.cab].concat(novas);
+  sh.clearContents();
+  sh.getRange(1, 1, tudo.length, t.cab.length).setValues(tudo);
+  sh.getRange(1, 1, 1, t.cab.length).setFontWeight('bold');
+  try { sh.hideColumns(cj + 1); } catch (e) { /* ok */ }
 }
 
 function cabecalhoOk_(linha) {
@@ -211,7 +275,7 @@ function remontar_(t, linha) {
     if (String(v).trim() === id) return;
     if (ehData(v)) { if (!quando) quando = v; return; }
     if (doSistema && FIXAS.indexOf(c) >= 0) return;
-    textos.push([doSistema ? c : 'coluna', String(v)]);
+    textos.push([FIXAS.indexOf(c) >= 0 || /^coluna \d+$/.test(c) ? 'coluna' : c, String(v)]);
   });
   if (!textos.length) return null;
   if (!id) id = 'planilha-' + hash_(textos.map(function (x) { return x[1]; }).join('|')); // linha digitada à mão
@@ -219,9 +283,11 @@ function remontar_(t, linha) {
   const autor = doSistema ? String(val('autor') || '') : '';
   const r = { id: id, criado: iso, atualizado: iso, autor: autor, apagado: doSistema && String(val('apagado') || '').trim() === 'sim', recuperado: true };
   const mapa = { 'Nome': 'nome', 'Sobre a pessoa': 'texto', 'A história': 'texto' };
+  const ignorar = ['Foto', 'Foto principal', 'Tamanho', 'Arquivo'];
   const resto = [];
   textos.forEach(function (x) {
     const c = x[0], v = x[1];
+    if (ignorar.indexOf(c) >= 0) return;
     if (c === 'Criado por') r.criadoPor = v;
     else if (mapa[c] && !r[mapa[c]]) r[mapa[c]] = v;
     else if (/^coluna( \d+)?$/.test(c)) resto.push(v);
@@ -277,7 +343,7 @@ function diagnostico_() {
   });
   const formatos = {};
   planilha_().getSheets().forEach(function (s) { if (/pessoas/i.test(s.getName())) formatos[s.getName()] = formato_(s); });
-  return { ok: true, versao: 3, abas: abas, formatos: formatos, todasAsAbas: planilha_().getSheets().map(function (s) { return s.getName(); }) };
+  return { ok: true, versao: 4, abas: abas, formatos: formatos, todasAsAbas: planilha_().getSheets().map(function (s) { return s.getName(); }) };
 }
 
 function sync_(p) {
