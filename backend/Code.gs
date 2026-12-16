@@ -200,6 +200,8 @@ function remontar_(t, linha) {
   const ehId = function (v) { return /^([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}|exemplo-[a-z0-9-]+)$/.test(String(v).trim()); };
   const val = function (k) { const i = t.cab.indexOf(k); return i >= 0 ? linha[i] : ''; };
   let id = '', quando = '';
+  const naColunaId = String(val('id') || '').trim();
+  if (/^[a-z0-9]+(-[a-z0-9]+)+$/.test(naColunaId) && naColunaId.length >= 6 && naColunaId.length <= 40) id = naColunaId;
   linha.forEach(function (v) { if (!id && ehId(v)) id = String(v).trim(); });
   const doSistema = !!id; // linha gravada pelo site (tem id); senão, foi digitada à mão
   const textos = []; // [rótulo, valor]
