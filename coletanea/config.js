@@ -9,7 +9,7 @@ window.APP_CONFIG = {
   API_URL: '',
 
   // Endereço do repositório no GitHub (para os links das regras e da lore).
-  REPO_URL: '',
+  REPO_URL: 'https://github.com/CarlosAraujo7/jogo-da-familia',
 
   // Botões rápidos de "Quem está preenchendo?".
   JOGADORES: ['Carlos', 'Virna', 'Pedro', 'Milena'],
