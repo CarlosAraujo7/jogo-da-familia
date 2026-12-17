@@ -26,14 +26,23 @@ Fase atual: **juntar histórias, pessoas e fotos** na Coletânea. As cartas vêm
 
 - `python -I ferramentas/coletanea.py acervo` baixa fotos (numeradas, o número nunca muda), pessoas e histórias para `acervo/`, que fica fora do Git.
 - `acervo/PROMPTS-ARTE.txt` tem o estilo base e um prompt por foto para o Gemini. Fotos novas: rode de novo e acrescente os prompts.
+- **Progresso e passo a passo das artes ficam em `acervo/CLAUDE.md`** (fora do Git). Leia antes de continuar a gerar.
+- Resumo do método:
+  - Gere só no site do Gemini, pelo **Claude in Chrome**: o navegador do app abre "Salvar como" a cada download.
+  - Use até 4 abas ao mesmo tempo e não interrompa geração lenta.
+  - Baixe uma imagem por vez e renomeie em Downloads com `acervo/renomear.ps1 <nome>` (ex.: `44`, `039-paulo`).
+- Recortes de pessoas sem foto sozinha vão para `acervo/fotos/NNN-apelido.jpg` (sempre o **apelido**, porque o nome do arquivo vai para o `jogo/cartas.js`), com um bloco próprio em `PROMPTS-ARTE.txt` logo depois do bloco da foto de origem.
 
 ## Mesa de teste (jogo)
 
-- `jogo/` (GitHub Pages): protótipo do duelo no celular em pé, contra robôs. `cartas.js` tem cartas de teste genéricas; `jogo.js` tem o motor e as animações.
+- `jogo/` (GitHub Pages): protótipo do duelo no celular em pé, contra robôs. `cartas.js` tem as cartas da família; `jogo.js` tem o motor e as animações.
+- Cada carta liga a sua arte pelo campo `foto` (o nome do arquivo, sem extensão). As artes **nunca** entram no repositório: `python -I ferramentas/artes_jogo.py` faz cópias pequenas em `acervo/artes-jogo/`, e cada um carrega essas imagens no próprio aparelho, pela tela inicial da mesa (ficam guardadas só ali).
+- Carta de história sem foto boa leva `precisaFoto: true`. O que fotografar para cada uma está em `docs/FOTOS-PARA-CARTAS.md`.
 - Ao mudar arquivos do jogo, aumente o `?v=N` em `jogo/index.html`.
 
 ## Quando chegar a fase das cartas
 
 - **Uma história não é uma carta só.** Cada história pode virar várias cartas: o personagem, uma magia ou "truque", um campo, uma frase famosa, uma reação. E uma carta pode juntar várias histórias. Organize pensando em tudo o que cada história rende.
 - Rascunhos de regras e tom: `docs/REGRAS.md`, `docs/LORE.md` e `docs/CRIANDO-CARTAS.md`. As histórias reais da Coletânea valem mais que os exemplos desses documentos. Por exemplo, o apelido Epifany veio de uma comanda de jantar, e não de um copo do McDonald's.
+- **Nomes:** só Carlos, Virna, Pedro e Milena aparecem com o nome real. Todas as outras pessoas usam um apelido parecido (easter egg), nas cartas, nos documentos, no jogo e nos prompts de arte. A tabela fica em `acervo/APELIDOS.md` (fora do Git, porque liga apelido e nome real). Nunca escreva no repositório o nome real de outra pessoa. A Coletânea continua com os nomes reais.
 - Algumas informações são **contexto, não piada**: saúde (física ou mental), vícios, brigas de família e assuntos parecidos. Antes de virar carta, pergunte à família se e como pode zoar.

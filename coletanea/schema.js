@@ -33,7 +33,7 @@
         sub: function (it) { return primeiraLinha(it.texto); },
         vazio: 'Quem é quem na família: quem é, o jeito, as manias.',
         campos: [
-          { k: 'nome', l: 'Nome', t: 'text', req: true, ph: 'Ex.: Tio Josenê' },
+          { k: 'nome', l: 'Nome', t: 'text', req: true, ph: 'Ex.: Tio Zenê' },
           { k: 'texto', l: 'Sobre a pessoa', t: 'textarea', enorme: true,
             ph: 'Quem é na família, características, personalidade, manias, bordões…' },
         ],

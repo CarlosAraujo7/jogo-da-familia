@@ -222,7 +222,7 @@ Exemplos completos de cartas estão em [CRIANDO-CARTAS.md](CRIANDO-CARTAS.md).
 Para jogar presencialmente, todo mundo junto. Algumas cartas têm o selo 🍻 e só entram no baralho no Modo Resenha. Elas pedem algo na vida real:
 
 - **Votação:** "Todos apontam ao mesmo tempo para quem tem mais chance de [algo]. O mais votado perde 500 de Paciência."
-- **Desafio:** "Imite o Tio Josenê pedindo desconto. Se a mesa rir, compre 2 cartas. Se não quiser, perca 300."
+- **Desafio:** "Imite o Tio Zenê pedindo desconto. Se a mesa rir, compre 2 cartas. Se não quiser, perca 300."
 - **Aliança:** "Escolha 1 adversário. Até o seu próximo turno, vocês não podem se atacar."
 
 ---

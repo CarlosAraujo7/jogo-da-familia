@@ -60,13 +60,13 @@ E se a história for muito boa, ainda rende um **Casamento** (se envolveu duas p
 
 ---
 
-## Exemplo: o Tio Josenê
+## Exemplo: o Tio Zenê
 
 > **Na coletânea:** muito "mão segura", penoso com dinheiro, ganancioso. Recebe muito e acha que é sempre pouco.
 
 **A carta principal (Comum):**
 
-> **Tio Josenê, o Mão-de-Vaca**
+> **Tio Zenê, o Mão-de-Vaca**
 > Parente de Efeito · Nível 4 · 💰 Pão-duro · Tio · arquétipo Mão-de-Vaca
 > ATQ 1500 / DEF 1800
 > Sempre que **qualquer** jogador comprar cartas fora da Fase de Compra ou ganhar Paciência, coloque 1 Moeda nesta carta. Ela ganha 200 de ATQ por Moeda.
@@ -76,10 +76,10 @@ E se a história for muito boa, ainda rende um **Casamento** (se envolveu duas p
 
 **A versão "chefão" (Lendária):**
 
-> **Tio Josenê, Avatar da Ganância Suprema**
+> **Tio Zenê, Avatar da Ganância Suprema**
 > Parente de Efeito · Nível 8 · 💰 Pão-duro · Tio · arquétipo Mão-de-Vaca
 > ATQ 2800 / DEF 2000
-> Você pode Invocar esta carta sacrificando só 1 "Tio Josenê, o Mão-de-Vaca" que tenha 3 ou mais Moedas.
+> Você pode Invocar esta carta sacrificando só 1 "Tio Zenê, o Mão-de-Vaca" que tenha 3 ou mais Moedas.
 > Quando esta carta causar dano de batalha a um jogador: ele te dá 1 carta aleatória da mão. *("É empréstimo.")*
 > Se esta carta for destruída: perca 1000 de Paciência. Ele leva tudo junto.
 > *Arte: aura dourada, olhos brilhando em cifrão, moedas orbitando, carteira acorrentada ao peito.*
@@ -96,7 +96,7 @@ E se a história for muito boa, ainda rende um **Casamento** (se envolveu duas p
 
 **O lado bom (regra de ouro nº 3):**
 
-> **Tio Josenê, Guardião da Poupança** (Parente de Efeito · Nível 4 · 😇 Santinho)
+> **Tio Zenê, Guardião da Poupança** (Parente de Efeito · Nível 4 · 😇 Santinho)
 > Quando um Parente seu for destruído: remova todas as Moedas dos seus Parentes e recupere 300 de Paciência por Moeda.
 > *Ninguém entendia por que ele guardava tanto. Até o dia em que o carro de todo mundo quebrou.*
 
@@ -108,7 +108,7 @@ O que preencher na aba **Cartas** da coletânea:
 
 | Campo | Exemplo | Observação |
 |---|---|---|
-| Nome | Tio Josenê, o Mão-de-Vaca | Curto o bastante para caber. |
+| Nome | Tio Zenê, o Mão-de-Vaca | Curto o bastante para caber. |
 | Tipo | Parente de Efeito | Parente Normal, Parente de Efeito, Casamento, Truque, Indireta, Lugar. |
 | Subtipo | — | Truques: Normal, Rápido, Contínuo, Equipamento, Lugar. Indiretas: Normal, Contínua, Resposta. |
 | Nível | 4 | Só Parentes. |
@@ -125,7 +125,7 @@ O que preencher na aba **Cartas** da coletânea:
 
 Para todas as artes ficarem com cara de jogo único, descreva sempre nesta ordem:
 
-> **Quem:** Tio Josenê (usar fotos da coletânea). **Pose:** de pé, braços cruzados, segurando a carteira. **Exagero:** aura dourada, moedas flutuando, olhos em cifrão. **Cenário:** a Lanchonete à noite. **Estilo:** anime de duelo, traço limpo, cores fortes, iluminação dramática.
+> **Quem:** Tio Zenê (usar fotos da coletânea). **Pose:** de pé, braços cruzados, segurando a carteira. **Exagero:** aura dourada, moedas flutuando, olhos em cifrão. **Cenário:** a Lanchonete à noite. **Estilo:** anime de duelo, traço limpo, cores fortes, iluminação dramática.
 
 ---
 
@@ -173,3 +173,7 @@ Para o modo "baralho sorteado", o aplicativo monta um baralho de 24 cartas segui
 - 4 Indiretas
 - 1 Lugar
 - 2 Casamentos no Cartório, só se o baralho tiver os Parentes de pelo menos um deles.
+
+---
+
+As cartas que já estão no jogo ficam em `jogo/cartas.js`. Para as cartas que nascem de uma história sem foto boa, veja o que fotografar em [FOTOS-PARA-CARTAS.md](FOTOS-PARA-CARTAS.md).

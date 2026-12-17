@@ -18,7 +18,7 @@ No Duelo em Família essa guerra fica visível. Cada parente é um **duelista qu
 
 1. **Zoar a mania, não a pessoa.** A carta exagera o que a pessoa *faz* (ser pão-duro, atrasar, fofocar), não o que ela *é* e não pode mudar.
 2. **Todo mundo vira carta.** Inclusive quem está fazendo o jogo. Se só os outros são zoados, não é sátira, é ataque.
-3. **Toda carta zoada tem um lado bom.** Junto da versão "Tio Josenê, o Mão-de-Vaca", existe a versão em que a mesma mania salva o dia (afinal, foi ele que guardou dinheiro quando precisou).
+3. **Toda carta zoada tem um lado bom.** Junto da versão "Tio Zenê, o Mão-de-Vaca", existe a versão em que a mesma mania salva o dia (afinal, foi ele que guardou dinheiro quando precisou).
 4. **Cada pessoa tem o campo "O que NÃO zoar"** na coletânea, e ele é respeitado.
 
 ---
@@ -40,7 +40,7 @@ Toda carta de Parente pertence a um lado. Isso permite cartas como "todos os Par
 
 Um arquétipo é um grupo de cartas com o mesmo tema e que se ajudam. É o que faz montar baralho ser divertido. Cada arquétipo nasce de uma pessoa, de uma mania ou de uma história. Os primeiros:
 
-### 💰 Os Mão-de-Vaca *(a partir do Tio Josenê)*
+### 💰 Os Mão-de-Vaca *(a partir do Tio Zenê)*
 - **Mecânica:** **Moedas**. Cartas deste grupo ganham marcadores de Moeda sempre que alguém compra cartas ou ganha Paciência ("dinheiro dos outros também é meu"). Moedas viram ATQ, compras de carta e proteção.
 - **Fraqueza:** quase nunca deixam você gastar à toa: várias cartas proíbem usar Truques que "dão" algo para outro jogador.
 - **Frase do arquétipo:** *"Tá caro."*
@@ -87,6 +87,6 @@ Em vez de um bolo de 400 cartas soltas, a ideia é lançar o jogo em **coleçõe
 3. **"Churrasco de Domingo":** vaquinha, quem assa, quem só come.
 4. **"Viagem de Fim de Ano":** quem atrasa, quem esquece, quem dorme no carro.
 5. **"A Lanchonete":** o expediente, os clientes, os pedidos.
-6. **Coleções de pessoa:** quando alguém rende muitas histórias, ganha coleção própria ("Tio Josenê: A Ganância Suprema").
+6. **Coleções de pessoa:** quando alguém rende muitas histórias, ganha coleção própria ("Tio Zenê: A Ganância Suprema").
 
-Cada coleção tem uma **história curta** que a costura (ex.: "No Natal, o Tio Josenê anunciou um amigo secreto com limite de R$ 10. A família não aceitou."). A história vira as cartas; as cartas contam a história.
+Cada coleção tem uma **história curta** que a costura (ex.: "No Natal, o Tio Zenê anunciou um amigo secreto com limite de R$ 10. A família não aceitou."). A história vira as cartas; as cartas contam a história.
