@@ -22,7 +22,7 @@ const MODELOS_GEMINI = ['gemini-3.8-flash', 'gemini-3.6-flash', 'gemini-3.5-flas
 
 const NOME_PASTA = 'Jogo da Família - Coletânea';
 const NOME_PLANILHA = 'Coletânea - Jogo da Família';
-const COLECOES = ['historias', 'pessoas', 'arquivos'];
+const COLECOES = ['historias', 'pessoas', 'arquivos', 'respostas'];
 const TAMANHO_MAXIMO_MB = 25;      // igual ou maior que MAX_UPLOAD_MB do config.js
 const PARTE_BYTES = 4 * 1024 * 1024; // igual ao PARTE_BYTES do app.js
 const FIXAS = ['id', 'atualizado', 'autor', 'apagado', '_json'];
@@ -87,7 +87,7 @@ function aba_(nome) {
 /* ------------------------------------------------------------- HTTP -------- */
 
 function doGet() {
-  return json_({ ok: true, servico: 'coletanea-jogo-da-familia', protegido: !!CODIGO_FAMILIA, versao: 4 });
+  return json_({ ok: true, servico: 'coletanea-jogo-da-familia', protegido: !!CODIGO_FAMILIA, versao: 5 });
 }
 
 function doPost(e) {
@@ -99,7 +99,7 @@ function doPost(e) {
       return json_({ ok: false, error: 'codigo', message: 'Código da família incorreto.' });
     }
     switch (p.acao) {
-      case 'ping': return json_({ ok: true, versao: 4 });
+      case 'ping': return json_({ ok: true, versao: 5 });
       case 'diagnostico': return json_(diagnostico_());
       case 'sync': return json_(sync_(p));
       case 'salvar': return json_(comTrava_(function () { return salvar_(p); }));
@@ -343,7 +343,7 @@ function diagnostico_() {
   });
   const formatos = {};
   planilha_().getSheets().forEach(function (s) { if (/pessoas/i.test(s.getName())) formatos[s.getName()] = formato_(s); });
-  return { ok: true, versao: 4, abas: abas, formatos: formatos, todasAsAbas: planilha_().getSheets().map(function (s) { return s.getName(); }) };
+  return { ok: true, versao: 5, abas: abas, formatos: formatos, todasAsAbas: planilha_().getSheets().map(function (s) { return s.getName(); }) };
 }
 
 function sync_(p) {

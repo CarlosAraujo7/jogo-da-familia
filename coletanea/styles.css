@@ -43,7 +43,7 @@ button, input, select, textarea { font: inherit; color: inherit; }
 
 .abas {
   box-shadow: 0 -2px 10px rgba(0,0,0,.04);
-  position: fixed; bottom: 0; left: 0; right: 0; z-index: 20; display: grid; grid-template-columns: repeat(3, 1fr);
+  position: fixed; bottom: 0; left: 0; right: 0; z-index: 20; display: grid; grid-template-columns: repeat(4, 1fr);
   background: var(--sup); border-top: 1px solid var(--borda); padding-bottom: env(safe-area-inset-bottom);
 }
 .aba { display: flex; flex-direction: column; align-items: center; gap: 1px; padding: 8px 2px 7px; font-size: 11px; color: var(--txt3); text-decoration: none; }
@@ -183,3 +183,28 @@ textarea[rows="14"] { font-size: 17px; line-height: 1.55; min-height: 45vh; }
 .dif p { margin: 2px 0 6px; }
 .midia img, .midia video { width: 100%; border-radius: 10px; }
 .midia audio { width: 100%; }
+
+/* ---------- perguntas ---------- */
+.perg-topo { margin-bottom: 10px; }
+.perg-topo h1 { margin: 4px 0 6px; }
+.perg-topo .rotulo { display: block; margin: 12px 0 6px; font-weight: 700; font-size: 13px; color: var(--txt2, #5b5348); }
+.progresso { height: 8px; background: var(--sup2); border-radius: 99px; overflow: hidden; margin: 10px 0 4px; }
+.progresso i { display: block; height: 100%; background: var(--ouro); border-radius: 99px; transition: width .3s; }
+.perg-info { display: flex; justify-content: space-between; font-size: 12px; color: var(--txt3, #8a8174); }
+.perg-cat { background: var(--sup); border: 1px solid var(--borda); border-radius: 14px; margin: 10px 0; overflow: hidden; }
+.perg-cat > summary { list-style: none; cursor: pointer; padding: 14px; font-weight: 700; display: flex; align-items: center; gap: 8px; }
+.perg-cat > summary::-webkit-details-marker { display: none; }
+.perg-cat > summary .n { margin-left: auto; font-weight: 600; font-size: 12px; color: var(--txt3, #8a8174); background: var(--sup2); padding: 2px 8px; border-radius: 99px; }
+.perg-cat > summary .n.completo { background: var(--ouro); color: #2b2722; }
+.perg-cat[open] > summary { border-bottom: 1px solid var(--borda); }
+.perg { padding: 12px 14px; border-bottom: 1px dashed var(--borda); }
+.perg:last-child { border-bottom: 0; }
+.perg-t { margin: 0 0 8px; font-weight: 600; }
+.perg-t small { font-weight: 400; color: var(--txt3, #8a8174); }
+.perg .chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.perg .chip.outro { border-style: dashed; }
+.perg-outro { margin-top: 8px; width: 100%; }
+.comp { display: grid; grid-template-columns: 74px 1fr; gap: 3px 10px; font-size: 14px; }
+.comp b { color: var(--ouro-esc); font-weight: 700; }
+.comp span.nada { color: var(--txt3, #8a8174); }
+.salvo-perg { font-size: 12px; min-height: 16px; }

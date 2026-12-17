@@ -13,7 +13,7 @@
   }
 
   window.SCHEMA = {
-    ordem: ['historias', 'pessoas', 'arquivos'],
+    ordem: ['historias', 'pessoas', 'arquivos', 'respostas'],
     comAudio: ['historias', 'pessoas'],
 
     colecoes: {
@@ -37,6 +37,12 @@
           { k: 'texto', l: 'Sobre a pessoa', t: 'textarea', enorme: true,
             ph: 'Quem é na família, características, personalidade, manias, bordões…' },
         ],
+      },
+
+      respostas: {
+        nome: 'Perguntas', um: 'respostas', novo: 'Responder', icone: '❓', titulo: function (it) { return 'Respostas de ' + (it.jogador || '?'); },
+        vazio: 'Perguntas rápidas para Carlos, Virna, Pedro e Milena.',
+        campos: [], // a tela é própria (perguntas.js)
       },
 
       arquivos: {

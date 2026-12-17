@@ -248,6 +248,7 @@
     if (st.rota.v === 'lista' && st.colLista !== st.rota.col) { st.busca = ''; st.filtro = ''; st.colLista = st.rota.col; }
     st.editando = null;
     pararDitado();
+    if (perg.timer) salvarRespostas();
     render();
     window.scrollTo(0, st.rota.v === 'lista' ? (st.rolagem[st.rota.col] || 0) : 0);
   }
@@ -277,6 +278,7 @@
   /** Dados mudaram: redesenha só o que não atrapalha quem está digitando. */
   function atualizarTela() {
     if (!st.rota) return;
+    if (st.rota.col === 'respostas') { if (st.carregou) atualizarPerguntas(); return; }
     if (st.rota.v === 'lista') { const l = $('#lista'); if (l) { l.innerHTML = listaCorpo(); const n = $('#contagem'); if (n) n.textContent = vivos(st.rota.col).length; } else render(); }
     else if (st.rota.v === 'ver') $('#tela').innerHTML = tela();
     else if (st.rota.v === 'editar') avisoEdicao();
@@ -288,6 +290,7 @@
       return '<div class="vazio"><span class="girando"></span><p>Carregando a coletânea…</p></div>';
     }
     const r = st.rota;
+    if (r.col === 'respostas') return telaPerguntas();
     if (r.v === 'lista') return telaLista(r.col);
     if (r.v === 'ver') return telaVer(r.col, r.id);
     return telaEditar(r.col, r.id, r.params);
@@ -949,6 +952,213 @@
     atualizarTela();
   }
 
+  /* ========================================================= perguntas === */
+  const PG = window.PERGUNTAS || [];
+  const TURMA = CFG.JOGADORES || [];
+  const TOTAL_Q = PG.reduce(function (n, c) { return n + c.q.length; }, 0);
+  const perg = { jogador: '', modo: 'responder', abertos: {}, local: null, sujos: {}, timer: null, salvando: false, denovo: false, outroAberto: {} };
+  const opcoesDe = function (q) { return q.op === '@turma' ? TURMA : q.op; };
+  const idResp = function (j) { return 'resp-' + semAcento(j).replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, ''); };
+  const respondida = function (r) { return !!(r && ((r.o && r.o.length) || (r.outro && String(r.outro).trim()))); };
+  function respostasDe(j) { const it = st.db.respostas.get(idResp(j)); return it && !it.apagado ? (it.respostas || {}) : {}; }
+  function minhas() {
+    if (!perg.local) perg.local = JSON.parse(JSON.stringify(respostasDe(perg.jogador)));
+    return perg.local;
+  }
+  function fmtResp(r) {
+    if (!respondida(r)) return '';
+    const o = (r.o || []).join(', ');
+    const outro = r.outro && String(r.outro).trim();
+    return o + (outro ? (o ? '; ' : '') + 'Outro: ' + outro : '');
+  }
+  function contar(resps, cat) {
+    const qs = cat ? cat.q : PG.reduce(function (a, c) { return a.concat(c.q); }, []);
+    return qs.filter(function (q) { return respondida(resps[q.id]); }).length;
+  }
+
+  function telaPerguntas() {
+    if (!perg.jogador && TURMA.indexOf(autor()) >= 0) perg.jogador = autor();
+    let h = '<div class="perg-topo"><h1>❓ Perguntas</h1>' +
+      '<p class="fraco">Respostas rápidas para virar cartas. Toque nas opções; se nenhuma servir, use "Outro" e escreva. Salva sozinho.</p>' +
+      '<div class="chips">' + [['responder', '✍️ Responder'], ['comparar', '👀 Comparar respostas']].map(function (m) {
+        return '<button class="chip' + (perg.modo === m[0] ? ' ativo' : '') + '" data-acao="perg-modo" data-v="' + m[0] + '">' + m[1] + '</button>';
+      }).join('') + '</div>';
+    if (perg.modo === 'responder') {
+      h += '<span class="rotulo">Quem está respondendo?</span><div class="chips">' + TURMA.map(function (j) {
+        return '<button class="chip' + (perg.jogador === j ? ' ativo' : '') + '" data-acao="perg-jogador" data-v="' + esc(j) + '">' + esc(j) + '</button>';
+      }).join('') + '</div>';
+      if (perg.jogador) h += '<div class="progresso"><i id="perg-barra"></i></div><div class="perg-info"><span id="perg-contagem"></span><span id="perg-salvo" class="salvo-perg"></span></div>';
+    }
+    h += '</div><div id="perg-corpo">' + corpoPerguntas() + '</div>';
+    setTimeout(atualizarContagem, 0);
+    return h;
+  }
+
+  function corpoPerguntas() {
+    if (perg.modo === 'comparar') return corpoComparar();
+    if (!perg.jogador) return '<div class="vazio"><p>Escolha acima quem está respondendo.</p></div>';
+    const r = minhas();
+    return PG.map(function (cat) {
+      const n = contar(r, cat);
+      return '<details class="perg-cat" data-cat="' + cat.id + '"' + (perg.abertos[cat.id] ? ' open' : '') + '>' +
+        '<summary><span>' + cat.icone + '</span>' + esc(cat.nome) + '<span class="n' + (n === cat.q.length ? ' completo' : '') + '" data-n="' + cat.id + '">' + n + '/' + cat.q.length + '</span></summary>' +
+        (perg.abertos[cat.id] ? cat.q.map(function (q) { return blocoPergunta(q, r[q.id]); }).join('') : '') +
+        '</details>';
+    }).join('');
+  }
+
+  function blocoPergunta(q, r) {
+    r = r || {};
+    const marcadas = r.o || [];
+    const temOutro = !!(r.outro && String(r.outro).trim()) || perg.outroAberto[q.id];
+    return '<div class="perg" data-q="' + q.id + '"><p class="perg-t">' + esc(q.t) + (q.m ? ' <small>(pode marcar várias)</small>' : '') + '</p>' +
+      '<div class="chips">' + opcoesDe(q).map(function (o) {
+        return '<button class="chip' + (marcadas.indexOf(o) >= 0 ? ' ativo' : '') + '" data-acao="perg-op" data-q="' + q.id + '" data-v="' + esc(o) + '">' + esc(o) + '</button>';
+      }).join('') +
+      '<button class="chip outro' + (temOutro ? ' ativo' : '') + '" data-acao="perg-outro" data-q="' + q.id + '">Outro…</button></div>' +
+      (temOutro ? '<input class="perg-outro" data-outro="' + q.id + '" placeholder="Escreva aqui…" value="' + esc(r.outro || '') + '" autocomplete="off">' : '') +
+      '</div>';
+  }
+
+  function corpoComparar() {
+    const todos = {};
+    TURMA.forEach(function (j) { todos[j] = respostasDe(j); });
+    const quantos = TURMA.map(function (j) { return esc(j) + ': ' + contar(todos[j]) + '/' + TOTAL_Q; }).join(' · ');
+    let h = '<p class="fraco">' + quantos + '</p>';
+    h += PG.map(function (cat) {
+      const qs = cat.q.filter(function (q) { return TURMA.some(function (j) { return respondida(todos[j][q.id]); }); });
+      if (!qs.length) return '';
+      return '<details class="perg-cat" data-cat="' + cat.id + '"' + (perg.abertos[cat.id] ? ' open' : '') + '>' +
+        '<summary><span>' + cat.icone + '</span>' + esc(cat.nome) + '<span class="n">' + qs.length + '</span></summary>' +
+        (perg.abertos[cat.id] ? qs.map(function (q) {
+          return '<div class="perg"><p class="perg-t">' + esc(q.t) + '</p><div class="comp">' + TURMA.map(function (j) {
+            const t = fmtResp(todos[j][q.id]);
+            return '<b>' + esc(j) + '</b>' + (t ? '<span>' + esc(t) + '</span>' : '<span class="nada">—</span>');
+          }).join('') + '</div></div>';
+        }).join('') : '') + '</details>';
+    }).join('');
+    return h.length > 40 ? h : '<div class="vazio"><p>Ninguém respondeu ainda.</p></div>';
+  }
+
+  function atualizarContagem() {
+    if (!perg.jogador || perg.modo !== 'responder') return;
+    const r = minhas();
+    const n = contar(r);
+    const barra = $('#perg-barra'); if (barra) barra.style.width = Math.round(100 * n / TOTAL_Q) + '%';
+    const c = $('#perg-contagem'); if (c) c.textContent = n + ' de ' + TOTAL_Q + ' respondidas';
+    PG.forEach(function (cat) {
+      const el = $('[data-n="' + cat.id + '"]');
+      if (!el) return;
+      const k = contar(r, cat);
+      el.textContent = k + '/' + cat.q.length;
+      el.classList.toggle('completo', k === cat.q.length);
+    });
+  }
+
+  function avisoSalvo(txt, erro) { const el = $('#perg-salvo'); if (el) { el.textContent = txt; el.style.color = erro ? 'var(--perigo)' : ''; } }
+
+  function mudouResposta(qid) {
+    perg.sujos[qid] = true;
+    atualizarContagem();
+    avisoSalvo('…');
+    clearTimeout(perg.timer);
+    perg.timer = setTimeout(salvarRespostas, 1200);
+  }
+
+  function legivelResp(j, resps) {
+    const out = { 'Jogador': j };
+    PG.forEach(function (cat) { cat.q.forEach(function (q) { const t = fmtResp(resps[q.id]); if (t) out[q.t] = t; }); });
+    return out;
+  }
+
+  async function salvarRespostas() {
+    clearTimeout(perg.timer); perg.timer = null;
+    if (perg.salvando) { perg.denovo = true; return; }
+    if (!perg.jogador || !perg.local || !Object.keys(perg.sujos).length) return;
+    const j = perg.jogador, id = idResp(j);
+    const enviado = JSON.parse(JSON.stringify(perg.local));
+    const atual = st.db.respostas.get(id);
+    perg.salvando = true; avisoSalvo('Salvando…');
+    try {
+      const r = await chamar({ acao: 'salvar', colecao: 'respostas', item: { id: id, jogador: j, respostas: enviado, apagado: false }, base: atual ? atual.atualizado : '', legivel: legivelResp(j, enviado) });
+      aplicar(r.item);
+      if (!perg.denovo && perg.jogador === j) perg.sujos = {};
+      avisoSalvo('Salvo ✓');
+    } catch (err) {
+      if (err.code === 'conflito' && err.extra && err.extra.atual) {
+        // outra tela salvou antes: junta as respostas de lá com as que mudaram aqui
+        const deles = Object.assign({}, err.extra.atual, { _col: 'respostas' });
+        aplicar(deles);
+        if (perg.jogador === j) {
+          const novo = Object.assign({}, deles.respostas || {});
+          Object.keys(perg.sujos).forEach(function (k) { if (perg.local[k]) novo[k] = perg.local[k]; else delete novo[k]; });
+          perg.local = novo;
+          perg.denovo = true;
+        }
+      } else if (err.code === 'codigo') pedirCodigo();
+      else { avisoSalvo('Não salvou: ' + err.message, true); perg.timer = setTimeout(salvarRespostas, 8000); }
+    } finally {
+      perg.salvando = false;
+      if (perg.denovo) { perg.denovo = false; salvarRespostas(); }
+    }
+  }
+
+  function cliquePergunta(a, b) {
+    if (a === 'perg-modo') { salvarRespostas(); perg.modo = b.dataset.v; render(); return; }
+    if (a === 'perg-jogador') {
+      salvarRespostas();
+      perg.jogador = b.dataset.v; perg.local = null; perg.sujos = {}; perg.outroAberto = {};
+      render(); return;
+    }
+    const qid = b.dataset.q;
+    const q = PG.reduce(function (a2, c) { return a2.concat(c.q); }, []).find(function (x) { return x.id === qid; });
+    if (!q) return;
+    const r = minhas();
+    const cur = r[qid] = r[qid] || { o: [], outro: '' };
+    if (a === 'perg-op') {
+      const v = b.dataset.v;
+      const i = cur.o.indexOf(v);
+      if (i >= 0) cur.o.splice(i, 1);
+      else if (q.m) cur.o.push(v);
+      else cur.o = [v];
+      $$('[data-acao="perg-op"][data-q="' + qid + '"]').forEach(function (x) { x.classList.toggle('ativo', cur.o.indexOf(x.dataset.v) >= 0); });
+      if (!respondida(cur)) delete r[qid];
+      mudouResposta(qid);
+    } else if (a === 'perg-outro') {
+      const bloco = b.closest('.perg');
+      let inp = bloco.querySelector('.perg-outro');
+      if (inp && !inp.value.trim()) { inp.remove(); b.classList.remove('ativo'); delete perg.outroAberto[qid]; return; }
+      if (!inp) {
+        perg.outroAberto[qid] = true;
+        bloco.insertAdjacentHTML('beforeend', '<input class="perg-outro" data-outro="' + qid + '" placeholder="Escreva aqui…" autocomplete="off">');
+        inp = bloco.querySelector('.perg-outro');
+        b.classList.add('ativo');
+      }
+      inp.focus();
+    }
+  }
+
+  function digitouOutro(t) {
+    const qid = t.dataset.outro;
+    const r = minhas();
+    const cur = r[qid] = r[qid] || { o: [], outro: '' };
+    cur.outro = t.value;
+    if (!respondida(cur)) delete r[qid];
+    mudouResposta(qid);
+  }
+
+  /** Chegaram dados novos do servidor enquanto a aba está aberta. */
+  function atualizarPerguntas() {
+    const corpo = $('#perg-corpo');
+    if (!corpo) return render();
+    if (perg.modo === 'comparar') { corpo.innerHTML = corpoComparar(); return; }
+    const digitando = document.activeElement && document.activeElement.classList.contains('perg-outro');
+    if (perg.salvando || perg.timer || Object.keys(perg.sujos).length || digitando) return;
+    perg.local = null; // sem nada pendente aqui: recarrega o que está no servidor
+    corpo.innerHTML = corpoPerguntas();
+    atualizarContagem();
+  }
+
   /* ========================================================= eventos ===== */
   app.addEventListener('click', function (ev) {
     const b = ev.target.closest('[data-acao]');
@@ -964,6 +1174,7 @@
     else if (a === 'baixar-arq') abrirArquivo(b.dataset.id, true);
     else if (a === 'ditar') ditar();
     else if (a === 'parar-ditado') pararDitado();
+    else if (a.indexOf('perg-') === 0) cliquePergunta(a, b);
     else if (a === 'filtro') {
       st.filtro = b.dataset.v;
       $$('.chips .chip[data-acao="filtro"]').forEach(function (x) { x.classList.toggle('ativo', x === b); });
@@ -982,6 +1193,7 @@
 
   app.addEventListener('input', function (ev) {
     const t = ev.target;
+    if (t.dataset.outro) { digitouOutro(t); return; }
     if (t.id === 'busca') { st.busca = t.value; $('#lista').innerHTML = listaCorpo(); return; }
     if (t.dataset.filtra) {
       const q = semAcento(t.value);
@@ -1030,11 +1242,23 @@
     }
   });
 
+  // abrir e fechar um tema das perguntas: desenha as perguntas só quando abre (a lista é grande)
+  app.addEventListener('toggle', function (ev) {
+    const d = ev.target;
+    if (!d.matches || !d.matches('.perg-cat')) return;
+    const id = d.dataset.cat;
+    if (d.open === !!perg.abertos[id]) return;
+    perg.abertos[id] = d.open;
+    const corpo = $('#perg-corpo');
+    if (corpo) { corpo.innerHTML = corpoPerguntas(); atualizarContagem(); }
+  }, true);
+
   window.addEventListener('hashchange', function () { st.navegou = true; navegar(); });
   document.addEventListener('visibilitychange', function () { if (!document.hidden) sincronizar(); });
   setInterval(function () { if (!document.hidden && !DEMO) sincronizar(); }, (CFG.POLL_SECONDS || 20) * 1000);
   window.addEventListener('beforeunload', function (ev) {
-    if (st.envios.some(function (e) { return !e.erro; }) || ditado.ligado) { ev.preventDefault(); ev.returnValue = ''; }
+    if (perg.timer) salvarRespostas();
+    if (st.envios.some(function (e) { return !e.erro; }) || ditado.ligado || perg.salvando || perg.timer) { ev.preventDefault(); ev.returnValue = ''; }
   });
 
   /* ========================================================= início ====== */
