@@ -4,6 +4,9 @@
   python -I ferramentas/coletanea.py lote <arquivo.json>      # adiciona histórias e pessoas
   python -I ferramentas/coletanea.py apagar <colecao> <id>...  # manda para a lixeira
   python -I ferramentas/coletanea.py transcrever <áudio>       # transcreve pelo Gemini do servidor
+  python -I ferramentas/coletanea.py acervo [pasta]            # baixa fotos, pessoas e histórias (padrão: acervo/)
+
+A pasta acervo/ fica fora do Git (dados da família não vão para o repositório público).
 
 O código da família vem da variável de ambiente COLET_CODIGO (nunca o grave em arquivo).
 Formato do lote: {"historias": ["texto (1ª linha = título)", ...],
@@ -92,8 +95,60 @@ def transcrever(arq):
     print(r.get('transcricao') or (r.get('campos') or {}).get('texto') or '')
 
 
+EXT = {'image/jpeg': '.jpg', 'image/png': '.png', 'image/webp': '.webp', 'image/gif': '.gif',
+       'video/mp4': '.mp4', 'audio/mpeg': '.mp3', 'audio/mp4': '.m4a', 'audio/ogg': '.ogg', 'audio/webm': '.webm'}
+
+
+def acervo(pasta):
+    """Baixa tudo para a pasta. As fotos viram 001.jpg, 002.jpg… e o número de cada uma
+    nunca muda (fica guardado em fotos.json); fotos novas ganham os próximos números."""
+    os.makedirs(os.path.join(pasta, 'fotos'), exist_ok=True)
+    itens = chamar({'acao': 'sync', 'desde': ''})['itens']
+    ativos = [i for i in itens if not i.get('apagado')]
+    mapa_arq = os.path.join(pasta, 'fotos.json')
+    mapa = json.load(open(mapa_arq, encoding='utf-8')) if os.path.exists(mapa_arq) else []
+    por_id = {m['id']: m for m in mapa}
+    arquivos = sorted([i for i in ativos if i['_col'] == 'arquivos'], key=lambda i: i.get('criado') or '')
+    for a in arquivos:
+        m = por_id.get(a['id'])
+        if not m:
+            m = {'num': len(mapa) + 1, 'id': a['id']}
+            mapa.append(m)
+            por_id[a['id']] = m
+        m.update({'nome_original': a.get('nome', ''), 'descricao': a.get('descricao', ''), 'pessoas': a.get('pessoas', []),
+                  'historia': a.get('historia', ''), 'mime': a.get('mime', ''), 'enviado_por': a.get('criadoPor', '')})
+        m['arquivo'] = '%03d%s' % (m['num'], EXT.get(a.get('mime', ''), os.path.splitext(a.get('nome', ''))[1] or '.bin'))
+        destino = os.path.join(pasta, 'fotos', m['arquivo'])
+        if os.path.exists(destino) and os.path.getsize(destino) == a.get('tamanho'):
+            continue
+        partes, n, total = [], 0, 1
+        while n < total:
+            r = chamar({'acao': 'baixar', 'colecao': 'arquivos', 'id': a['id'], 'parte': n})
+            partes.append(base64.b64decode(r['dados']))
+            total, n = r['total'], n + 1
+        open(destino, 'wb').write(b''.join(partes))
+        print('baixou', m['arquivo'], '<-', a.get('nome', ''))
+    for m in mapa:
+        m['apagada'] = m['id'] not in {a['id'] for a in arquivos}
+    json.dump(mapa, open(mapa_arq, 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
+    with open(os.path.join(pasta, 'fotos.txt'), 'w', encoding='utf-8') as f:
+        for m in mapa:
+            if m['apagada']:
+                continue
+            extra = ' | '.join(x for x in [m['descricao'], ', '.join(m['pessoas']), m['historia']] if x)
+            f.write('%s  %s%s\n' % (m['arquivo'], os.path.splitext(m['nome_original'])[0], ('  | ' + extra) if extra else ''))
+    with open(os.path.join(pasta, 'pessoas.txt'), 'w', encoding='utf-8') as f:
+        for p in sorted([i for i in ativos if i['_col'] == 'pessoas'], key=lambda i: i.get('nome', '').lower()):
+            f.write('## %s\n%s\n\n' % (p.get('nome', ''), (p.get('texto') or '').strip()))
+    with open(os.path.join(pasta, 'historias.txt'), 'w', encoding='utf-8') as f:
+        for h in sorted([i for i in ativos if i['_col'] == 'historias'], key=lambda i: i.get('criado') or ''):
+            f.write('%s\n\n---\n\n' % (h.get('texto') or '').strip())
+    print('pronto:', len(arquivos), 'arquivos em', pasta)
+
+
 if __name__ == '__main__':
     sys.stdout.reconfigure(encoding='utf-8')
     a = sys.argv[1:]
     {'listar': lambda: listar(), 'lote': lambda: lote(a[1]), 'apagar': lambda: apagar(a[1], a[2:]),
-     'transcrever': lambda: transcrever(a[1])}[a[0]]()
+     'transcrever': lambda: transcrever(a[1]),
+     'acervo': lambda: acervo(a[1] if len(a) > 1 else os.path.join(DIR, '..', 'acervo'))}[a[0]]()

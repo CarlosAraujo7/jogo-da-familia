@@ -19,8 +19,13 @@ Fase atual: **juntar histórias, pessoas e fotos** na Coletânea. As cartas vêm
 1. Separe o que foi dito em **histórias** (uma por acontecimento, com a 1ª linha como título) e **pessoas** (nome e um texto com quem é na família, características, personalidade, manias e bordões).
 2. Ajuste o texto: tire vícios de fala e repetições e organize, **sem inventar nada** e mantendo o jeito de falar e as frases famosas entre aspas. Na dúvida, escreva "acho que…", como ele disse.
 3. Se uma pessoa já existe, atualize o texto dela em vez de criar outra.
-4. Adicione pelo ajudante `ferramentas/coletanea.py` (`listar`, `lote`, `apagar`, `transcrever`). O código da família vai só na variável de ambiente `COLET_CODIGO`; peça ao Carlos se não souber.
+4. Adicione pelo ajudante `ferramentas/coletanea.py` (`listar`, `lote`, `apagar`, `transcrever`, `acervo`). O código da família vai só na variável de ambiente `COLET_CODIGO`; peça ao Carlos se não souber.
 5. Apagar é sempre mandar para a lixeira, nunca apagar de vez.
+
+## Acervo para as artes
+
+- `python -I ferramentas/coletanea.py acervo` baixa fotos (numeradas, o número nunca muda), pessoas e histórias para `acervo/`, que fica fora do Git.
+- `acervo/PROMPTS-ARTE.txt` tem o estilo base e um prompt por foto para o Gemini. Fotos novas: rode de novo e acrescente os prompts.
 
 ## Mesa de teste (jogo)
 
