@@ -27,7 +27,7 @@ E se a história for muito boa, ainda rende um **Casamento** (se envolveu duas p
 
 ### Exemplo completo: o dia do "Epifany"
 
-> **A história:** Antonio Pedro Lima Epifanio foi pedir no McDonald's. Na via da nota, o nome dele saiu escrito errado: **"Epifany"**, estilo Tiffany. O apelido nunca mais saiu.
+> **A história:** o Pedro (Antonio Pedro Lima Epifanio) saiu para jantar com a Milena. Deu o nome "Antonio Epifanio" para a comanda, e escreveram **"Antonio Epifany"**, estilo Tiffany. O apelido nunca mais saiu.
 
 **1. A pessoa — Parente Normal**
 
@@ -38,25 +38,25 @@ E se a história for muito boa, ainda rende um **Casamento** (se envolveu duas p
 
 **2. A transformação — Parente de Efeito (Rara)**
 
-> **Epifany, a Diva do Balcão**
+> **Epifany, a Diva da Comanda**
 > Parente de Efeito · Nível 4 · 🎭 Dramático · Agregado
 > ATQ 1700 / DEF 1100
 > Esta carta é tratada também como "Antonio Pedro Lima Epifanio".
 > **Revelação:** escolha 1 Parente no campo de um adversário; até o fim do próximo turno, o nome dele passa a ser "Epifany" e ele perde o efeito.
 > Uma vez por turno, quando um Parente chamado "Epifany" for atacado: o ataque é anulado ("ela não aceita ser chamada assim").
-> *Unhas feitas, cabelo ao vento, a via da nota na mão. O nome estava errado. A diva estava certa.*
+> *Unhas feitas, cabelo ao vento, a comanda na mão. O nome estava errado. A diva estava certa.*
 
 **3. A ação — Mutreta Rápida**
 
-> **Escreveram Errado na Nota** ⚡
+> **Escreveram Errado na Comanda** ⚡
 > Escolha 1 Parente no campo. Até o fim do turno, o nome dele passa a ser "Epifany": ele deixa de contar como parte do arquétipo dele.
-> *"Nome para a nota?" — "Epifanio." — "Epifany, anotado."*
+> *"Nome para a comanda?" — "Antonio Epifanio." — "Antonio Epifany, anotado."*
 
 **4. O lugar — Lugar**
 
-> **O McDonald's da Fatídica Noite** 🏠
+> **O Restaurante da Fatídica Noite** 🏠
 > Todo Parente Invocado tem o nome trocado para "Epifany" até o fim do turno em que entrou.
-> "Epifany, a Diva do Balcão" ganha 500 de ATQ.
+> "Epifany, a Diva da Comanda" ganha 500 de ATQ.
 
 ---
 

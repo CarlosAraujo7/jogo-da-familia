@@ -8,7 +8,7 @@ No Duelo em Família essa guerra fica visível. Cada parente é um **duelista qu
 
 - o tio que acha que todo dinheiro é pouco vira uma entidade da **Ganância**, cercada de moedas que ninguém nunca viu ele gastar;
 - a fofoca do grupo da família vira um **feitiço de informação** que revela a mão de todo mundo;
-- um erro no nome do pedido do McDonald's vira uma **maldição de identidade** que troca o nome de quem estiver no caminho.
+- um erro no nome da comanda de um jantar vira uma **maldição de identidade** que troca o nome de quem estiver no caminho.
 
 **Tom:** anime de duelo levado a sério demais, sobre coisas pequenas demais. A arte é épica (aura, raios, olhar intenso, cabelo esvoaçante); o assunto é a conta do restaurante. É dessa distância entre os dois que vem a graça.
 
@@ -74,7 +74,7 @@ O cenário compartilhado no meio da mesa. Todo Lugar precisa ter: **o que aconte
 | **Almoço de Domingo na Casa da Vó** | Todo mundo junto, comida demais, opinião demais. | Ninguém pode atacar diretamente. Quem tem menos Paciência recupera 300 na Preparação ("come mais, menino"). |
 | **O Grupo da Família no WhatsApp** | Bom dia com imagem, áudio de 7 minutos, fake news. | Todos jogam com a mão revelada. |
 | **O Churrasco** | Quem trouxe a carne, quem só trouxe gelo, quem nunca paga a vaquinha. | Uma vez por turno, cada jogador pode pagar 500 de Paciência para comprar 1 carta. Os Mão-de-Vaca não pagam. |
-| **O McDonald's** | O lugar onde nasceu o Epifany. | Todo Parente Invocado tem o nome trocado para "Epifany" até o fim do turno. |
+| **O Restaurante da Fatídica Noite** | O jantar onde nasceu o Epifany. | Todo Parente Invocado tem o nome trocado para "Epifany" até o fim do turno. |
 
 ---
 
