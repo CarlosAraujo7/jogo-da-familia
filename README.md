@@ -24,6 +24,12 @@ O primeiro passo do nosso jogo de cartas da família: **juntar o máximo de hist
 
 Os documentos em `docs/` (regras e lore) são um primeiro rascunho do jogo, para a fase das cartas.
 
+## Mesa de teste do jogo
+
+**Endereço:** https://carlosaraujo7.github.io/jogo-da-familia/jogo/
+
+Um primeiro protótipo da tela do duelo, para o celular em pé: você contra 1 a 3 pessoas da família, que jogam sozinhas. Serve para testar a mão, o campo, o turno, as respostas fora da vez (cartas viradas que a gente ativa no turno dos outros) e as animações. **As cartas ainda são de mentira** (`jogo/cartas.js`). As cartas de verdade vão sair das histórias da Coletânea. Na tela inicial dá para mudar as opções: quantas cartas na mão, quantas compra, quantas jogadas por turno (como no Monopoly Deal) etc.
+
 ---
 
 ## Instalação do servidor (só o Carlos, uma vez)

@@ -1,0 +1,1258 @@
+/* Duelo em Família · mesa de teste.
+   Um celular, você contra a família (os outros jogam sozinhos).
+   Serve para testar a tela, o fluxo do turno, as respostas fora da vez e as animações.
+   As cartas e as regras ainda são de teste. */
+(() => {
+  'use strict';
+
+  const NOMES = ['Carlos', 'Virna', 'Pedro', 'Milena'];
+  const COR = { Carlos: '#4a8fe0', Virna: '#e0557f', Pedro: '#3fb26f', Milena: '#a36be0' };
+  const PADRAO = {
+    eu: 'Carlos', adversarios: 3, paciencia: 4000, baralho: 30, maoInicial: 5, compra: 2, limiteMao: 7,
+    jogadas: 3, invocacoes: 1, tempo: 12, ritmo: 'normal', chegada: true, maoVazia: true, fimBaralho: 'reembaralhar',
+  };
+  const RITMO = { calmo: 1.5, normal: 1, rapido: 0.55 };
+  const SUB = { normal: 'Normal', rapida: 'Rápida ⚡', lugar: 'Lugar 🏠', resposta: 'Resposta' };
+  const GATILHO = { ataque: 'quando te atacarem', invocacao: 'quando alguém invocar', ativacao: 'quando alguém ativar uma carta', livre: 'a qualquer momento' };
+  const NORMAL = 'rotate(0deg) translateY(0px) scale(1)';
+  const DEFESA = 'rotate(90deg) translateY(0px) scale(0.74)';
+  const CANCELA = Symbol('cancela');
+
+  const $ = (s, r = document) => r.querySelector(s);
+  const inicio = $('#inicio'), mesa = $('#mesa'), camada = $('#camada');
+  const esc = s => String(s).replace(/[&<>"']/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]));
+  const embaralhar = a => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+  const R = () => RITMO[cfg.ritmo] || 1;
+  const espera = ms => new Promise(r => setTimeout(r, ms * R()));
+  const DUR = () => Math.round(430 * Math.sqrt(R()));
+
+  class FimDeJogo extends Error {}
+
+  let cfg = carregarCfg();
+  let S = null;
+  let seq = 0;
+
+  function carregarCfg() {
+    try { return { ...PADRAO, ...JSON.parse(localStorage.getItem('duelo-cfg') || '{}') }; } catch { return { ...PADRAO }; }
+  }
+  function salvarCfg() { localStorage.setItem('duelo-cfg', JSON.stringify(cfg)); }
+
+  /* ================= tela inicial ================= */
+  const OPCOES = [
+    ['eu', 'Quem é você?', NOMES.map(n => [n, n])],
+    ['adversarios', 'Contra quantos?', [[1, '1 (X1)'], [2, '2'], [3, '3 (os quatro)']]],
+    ['paciencia', 'Paciência (vida) no começo', [[4000, '4000'], [6000, '6000'], [8000, '8000']]],
+    ['maoInicial', 'Cartas na mão no começo', [[4, '4'], [5, '5'], [6, '6'], [7, '7']]],
+    ['compra', 'Compra no começo do turno', [[1, '1'], [2, '2'], [3, '3']]],
+    ['jogadas', 'Jogadas por turno', [[3, '3'], [4, '4'], [0, 'Sem limite']], 'Como no Monopoly Deal: cada carta jogada ou baixada conta 1. Ativar carta que já está no campo não conta.'],
+    ['invocacoes', 'Invocações de Parente por turno', [[1, '1'], [2, '2'], [0, 'Sem limite']]],
+    ['limiteMao', 'Limite da mão no fim do turno', [[6, '6'], [7, '7'], [8, '8'], [0, 'Sem limite']]],
+    ['maoVazia', 'Começou o turno sem nenhuma carta', [[true, 'Compra 5'], [false, 'Compra normal']]],
+    ['baralho', 'Tamanho do baralho', [[24, '24'], [30, '30'], [40, '40']]],
+    ['fimBaralho', 'Quando o baralho acaba', [['reembaralhar', 'Embaralha a Geladeira'], ['perde', 'Perde o jogo']]],
+    ['chegada', 'Rodada de chegada', [[true, 'Ninguém ataca na 1ª volta'], [false, 'Pode atacar logo']]],
+    ['tempo', 'Tempo para responder fora da sua vez', [[8, '8 s'], [12, '12 s'], [20, '20 s'], [0, 'Sem limite']]],
+    ['ritmo', 'Velocidade dos outros jogadores', [['calmo', 'Calma'], ['normal', 'Normal'], ['rapido', 'Rápida']]],
+  ];
+
+  function telaInicio() {
+    mesa.hidden = true; inicio.hidden = false;
+    inicio.innerHTML = `
+      <h1><small>Mesa de teste</small>Duelo em Família</h1>
+      <p class="aviso">As cartas aqui são de mentira, só para testar a tela, o turno e as respostas fora da vez.
+      As cartas de verdade vão sair das histórias da Coletânea. Os outros jogadores jogam sozinhos.</p>
+      ${OPCOES.map(([k, rot, ops, nota]) => `
+        <div class="opc"><b>${rot}</b><div class="chips">
+          ${ops.map(([v, r]) => `<button class="chip ${String(cfg[k]) === String(v) ? 'on' : ''}" data-k="${k}" data-v="${esc(JSON.stringify(v))}">${r}</button>`).join('')}
+        </div>${nota ? `<small>${nota}</small>` : ''}</div>`).join('')}
+      <button class="btn-grande" data-acao="comecar">Começar duelo</button>
+      <a class="link" href="../coletanea/">Voltar para a Coletânea</a>`;
+  }
+  inicio.addEventListener('click', ev => {
+    const chip = ev.target.closest('.chip');
+    if (chip) { cfg[chip.dataset.k] = JSON.parse(chip.dataset.v); salvarCfg(); telaInicio(); return; }
+    if (ev.target.closest('[data-acao="comecar"]')) novoJogo();
+  });
+
+  /* ================= estado ================= */
+  function novaCarta(id, dono) {
+    const c = { uid: 'c' + (++seq), id, ...CARTAS[id], dono, moita: false, defesa: false, buffAtk: 0, turnoEntrou: -1, mudou: false, atacou: false, baixadaTurno: -1 };
+    S.todas.set(c.uid, c);
+    return c;
+  }
+  const J = i => S.jogadores[i];
+  const eu = () => S.jogadores[0];
+  const vivos = () => S.jogadores.filter(x => !x.fora);
+  const adversarios = P => vivos().filter(x => x !== P);
+  const atk = c => c.atk + (c.buffAtk || 0) + (S.lugar && S.lugar.id === 'churrasco' ? 300 : 0);
+  const def = c => c.def + (S.lugar && S.lugar.id === 'arcond' ? 500 : 0);
+  const temJogada = () => !cfg.jogadas || S.jogadas < cfg.jogadas;
+  const semAtaque = () => cfg.chegada && S.volta === 1;
+  const nTrib = c => (c.nivel >= 7 ? 2 : c.nivel >= 5 ? 1 : 0);
+  const log = m => { S.log.push(m); if (S.log.length > 300) S.log.shift(); };
+
+  function local(c) {
+    const P = J(c.dono);
+    if (P.mao.includes(c)) return 'mao';
+    if (P.monstros.includes(c)) return 'monstros';
+    if (P.fundo.includes(c)) return 'fundo';
+    if (S.lugar === c) return 'lugar';
+    if (S.centro.includes(c)) return 'centro';
+    if (P.geladeira.includes(c)) return 'geladeira';
+    return null;
+  }
+  const noCampo = c => !!c && J(c.dono).monstros.includes(c);
+  function tirar(c) {
+    const P = J(c.dono); let k;
+    if ((k = P.mao.indexOf(c)) >= 0) P.mao.splice(k, 1);
+    if ((k = P.monstros.indexOf(c)) >= 0) P.monstros[k] = null;
+    if ((k = P.fundo.indexOf(c)) >= 0) P.fundo[k] = null;
+    if (S.lugar === c) S.lugar = null;
+    if ((k = S.centro.indexOf(c)) >= 0) S.centro.splice(k, 1);
+    if ((k = P.geladeira.indexOf(c)) >= 0) P.geladeira.splice(k, 1);
+  }
+  function paraGeladeira(c) {
+    tirar(c);
+    Object.assign(c, { moita: false, defesa: false, buffAtk: 0, atacou: false, mudou: false });
+    J(c.dono).geladeira.push(c);
+  }
+  function coroa() {
+    const v = vivos(); if (v.length < 2) return null;
+    const max = Math.max(...v.map(x => x.paciencia));
+    const top = v.filter(x => x.paciencia === max);
+    return top.length === 1 ? top[0] : null;
+  }
+  function ordemApos(P) {
+    const n = S.jogadores.length, out = [];
+    for (let k = 1; k < n; k++) { const x = S.jogadores[(P.id + k) % n]; if (!x.fora) out.push(x); }
+    return out;
+  }
+
+  /* ================= desenho ================= */
+  function tipoClasse(c) { return c.sub === 'lugar' ? 'lugar' : c.tipo; }
+
+  function frente(c) {
+    const tipo = c.tipo === 'parente' ? `Parente · ${c.papel} · Nível ${c.nivel}` : `${c.tipo === 'mutreta' ? 'Mutreta' : 'Indireta'} ${SUB[c.sub]}`;
+    let nums;
+    if (c.tipo === 'parente') {
+      const a = atk(c), d = def(c);
+      nums = `<div class="c-num"><b class="a ${a > c.atk ? 'up' : a < c.atk ? 'down' : ''}">${a}</b><i>/</i><b class="d ${d > c.def ? 'up' : ''}">${d}</b></div>`;
+    } else {
+      nums = `<div class="c-icone">${c.tipo === 'indireta' ? 'Indireta' : c.sub === 'lugar' ? 'Lugar' : c.sub === 'rapida' ? 'Rápida ⚡' : 'Mutreta'}</div>`;
+    }
+    const texto = (c.efeito ? esc(c.efeito) : '<b>Parente Normal.</b>') + (c.gatilho ? '' : '') + (c.sabor ? `<i>${esc(c.sabor)}</i>` : '');
+    return `<div class="c-nome">${esc(c.nome)}</div>
+      ${c.tipo === 'parente' ? `<div class="c-nivel">${'★'.repeat(c.nivel)}</div>` : ''}
+      <div class="c-arte"><span>${c.arte}</span>${c.temp ? `<em>${c.temp}</em>` : ''}</div>
+      <div class="c-tipo">${tipo}</div>
+      <div class="c-texto">${texto}</div>
+      ${nums}`;
+  }
+
+  function htmlCarta(c, o = {}) {
+    const virada = !!o.virada;
+    const cls = ['carta', 'tp-' + tipoClasse(c)];
+    if (o.cls) cls.push(o.cls);
+    if (c.defesa && !o.semPos) cls.push('defesa');
+    const ui = S.ui;
+    if (!o.solta) {
+      if (ui.escolha && ui.escolha.uids && ui.escolha.uids.has(c.uid)) cls.push('alvo');
+      if (ui.sel === c.uid) cls.push('sel');
+      if (ui.descarte && ui.descarte.sel.has(c.uid)) cls.push('marcada');
+      if (ui.mira && ui.mira.a === c.uid) cls.push('mirando');
+      if (ui.mira && ui.mira.alvo === c.uid) cls.push('mirado');
+      if (o.pode) cls.push('pode');
+    }
+    const mostrar = !virada || o.espiar;
+    return `<div class="${cls.join(' ')}" ${o.solta ? '' : `data-uid="${c.uid}"`} data-dono="${c.dono}" data-virada="${virada ? 1 : 0}" ${o.estilo ? `style="${o.estilo}"` : ''}>
+      <div class="pos" style="transform:${o.pos || NORMAL}"><div class="in" style="transform:rotateY(${virada ? 180 : 0}deg)">
+        <div class="face frente">${!virada ? frente(c) : ''}</div>
+        <div class="face verso">${virada && o.espiar ? `<span class="espia">${c.arte}</span>` : ''}</div>
+      </div></div></div>`;
+  }
+
+  function slot(c, dono, o = {}) {
+    if (!c) return '<div class="slot"></div>';
+    const meu = dono === 0;
+    return `<div class="slot">${htmlCarta(c, { virada: c.moita, espiar: meu && c.moita, pos: c.defesa ? DEFESA : NORMAL, pode: o.pode && o.pode(c) })}</div>`;
+  }
+
+  function htmlPac(P) {
+    const pct = Math.max(0, Math.min(100, P.paciencia / cfg.paciencia * 100));
+    return `<div class="pac ${pct <= 30 ? 'baixa' : ''}" data-pac="${P.id}"><i style="width:${pct}%"></i><span>${Math.max(0, P.paciencia)}</span></div>`;
+  }
+
+  function htmlGel(P) {
+    const topo = P.geladeira[P.geladeira.length - 1];
+    return `<div class="gel" data-acao="geladeira" data-jog="${P.id}">${topo ? htmlCarta(topo, { semPos: true }) : '🧊'}${P.geladeira.length ? `<em>${P.geladeira.length}</em>` : ''}</div>`;
+  }
+  function htmlBaralho(P) {
+    return `<div class="pilha ${P.baralho.length ? '' : 'vazia'}" data-baralho="${P.id}">${P.baralho.length}</div>`;
+  }
+
+  function htmlOp(P) {
+    const ui = S.ui, c = coroa();
+    const cls = ['op'];
+    if (P.fora) cls.push('fora');
+    if (S.vez === P.id) cls.push('davez');
+    if (ui.escolha && ui.escolha.jogs && ui.escolha.jogs.has(P.id)) cls.push('alvo');
+    return `<div class="${cls.join(' ')}" data-jog="${P.id}" style="--cor:${COR[P.nome]}">
+      <div class="op-cab"><span class="av">${P.fora ? '💀' : P.nome[0]}</span>
+        <div class="op-nome"><b>${c === P ? '👑 ' : ''}${esc(P.nome)}</b>${htmlPac(P)}</div></div>
+      <div class="op-pilhas">
+        <div class="op-mao">${P.mao.map(x => htmlCarta(x, { virada: true, cls: 'mini' })).join('')}</div>
+        ${htmlBaralho(P)}${htmlGel(P)}
+      </div>
+      <div class="linha">${P.fundo.map(x => slot(x, P.id)).join('')}</div>
+      <div class="linha">${P.monstros.map(x => slot(x, P.id)).join('')}</div>
+    </div>`;
+  }
+
+  function nomeFase() {
+    return { compra: 'Compra', principal1: 'Principal', batalha: 'Batalha', principal2: 'Principal 2', fim: 'Fim do turno' }[S.fase] || '';
+  }
+
+  function htmlCentro() {
+    const P = J(S.vez);
+    return `
+      <div class="lugar-slot"><div class="slot">${S.lugar ? htmlCarta(S.lugar) : ''}</div>Lugar</div>
+      <div class="vezinfo"><b style="color:${COR[P.nome]}">${P.id === 0 ? 'Sua vez' : 'Vez de ' + esc(P.nome)}</b><span>${nomeFase()}${semAtaque() ? ' · chegada' : ''}</span></div>
+      <div class="ativando">${S.centro.map(c => htmlCarta(c)).join('')}</div>`;
+  }
+
+  function podeAgir(c) {
+    if (S.vez !== 0 || S.ui.ocupado) return false;
+    if (S.fase === 'batalha') return noCampo(c) && c.dono === 0 && !podeAtacar(eu(), c);
+    return false;
+  }
+
+  function htmlMeu() {
+    const P = eu(), c = coroa();
+    const pips = cfg.jogadas ? '●'.repeat(Math.max(0, cfg.jogadas - S.jogadas)) + '○'.repeat(Math.min(cfg.jogadas, S.jogadas)) : '∞';
+    const ui = S.ui;
+    return `
+      <div class="meu-info ${ui.escolha && ui.escolha.jogs && ui.escolha.jogs.has(0) ? 'alvo' : ''}" data-jog="0" style="--cor:${COR[P.nome]}">
+        <span class="av">${P.nome[0]}</span><b>${c === P ? '👑 ' : ''}${esc(P.nome)}</b>${htmlPac(P)}
+        ${S.vez === 0 ? `<span class="pips">Jogadas <i>${pips}</i></span>` : ''}
+      </div>
+      <div class="meu-grade">
+        <div class="linha">${P.monstros.map(x => slot(x, 0, { pode: podeAgir })).join('')}</div>
+        <div class="lado">${htmlBaralho(P)}</div>
+        <div class="linha">${P.fundo.map(x => slot(x, 0, { pode: c => !!(ui.resposta && ui.resposta.cand.includes(c)) })).join('')}</div>
+        <div class="lado">${htmlGel(P)}</div>
+      </div>`;
+  }
+
+  function htmlMao() {
+    const P = eu(), n = P.mao.length;
+    const mw = parseFloat(mesa.style.getPropertyValue('--mw')) || 80;
+    const disp = Math.min(innerWidth, 520) - 20;
+    const passo = n > 1 ? Math.min(mw + 4, (disp - mw) / (n - 1)) : 0;
+    const rot = Math.min(5, 28 / Math.max(n, 1));
+    const meio = (n - 1) / 2;
+    return P.mao.map((c, k) => {
+      const d = k - meio;
+      const lift = S.ui.sel === c.uid ? -22 : 0;
+      const pos = `rotate(${(d * rot).toFixed(2)}deg) translateY(${(Math.abs(d) * Math.abs(d) * 1.1 + lift).toFixed(1)}px) scale(1)`;
+      const estilo = `margin-left:${k ? (passo - mw).toFixed(1) : 0}px;z-index:${S.ui.sel === c.uid ? 30 : k + 1}`;
+      return htmlCarta(c, { pos, estilo, pode: S.vez === 0 && !S.ui.ocupado && podeJogarDaMao(c) });
+    }).join('');
+  }
+
+  function htmlBarra() {
+    if (S.vez !== 0) {
+      const P = J(S.vez);
+      return `<div class="aguarde"><span class="av" style="--cor:${COR[P.nome]}">${P.nome[0]}</span>${esc(P.nome)} está jogando…</div>`;
+    }
+    const oc = S.ui.ocupado ? 'disabled' : '';
+    let bts = '';
+    if (S.fase === 'principal1') {
+      bts = semAtaque()
+        ? `<button class="bt forte" data-acao="encerrar" ${oc}>Encerrar turno</button>`
+        : `<button class="bt" data-acao="batalha" ${oc}>⚔️ Batalha</button><button class="bt forte" data-acao="encerrar" ${oc}>Encerrar</button>`;
+    } else if (S.fase === 'batalha') {
+      bts = `<button class="bt" data-acao="principal2" ${oc}>Principal 2</button><button class="bt forte" data-acao="encerrar" ${oc}>Encerrar</button>`;
+    } else if (S.fase === 'principal2') {
+      bts = `<button class="bt forte" data-acao="encerrar" ${oc}>Encerrar turno</button>`;
+    }
+    const dicas = { principal1: 'Toque numa carta da mão', batalha: 'Toque num Parente seu para atacar', principal2: 'Ainda dá para jogar cartas' };
+    return `<div class="fase"><b>${nomeFase()}</b>${S.fase === 'principal1' && semAtaque() ? 'Rodada de chegada: sem ataques' : (dicas[S.fase] || '')}</div>${bts}`;
+  }
+
+  function botao(rot, fn, o = {}) {
+    S.ui.botoes.push({ fn, off: o.off });
+    return `<button class="bt ${o.cls || ''}" data-btn="${S.ui.botoes.length - 1}" ${o.off ? 'disabled' : ''}>${rot}${o.off ? `<span class="motivo">${esc(o.off)}</span>` : ''}</button>`;
+  }
+
+  function htmlFolhas() {
+    const ui = S.ui;
+    let h = '';
+    if (ui.escolha) {
+      h += `<div class="dica">${esc(ui.escolha.titulo)}${ui.escolha.cancelavel !== false ? '<button data-acao="cancelar">Cancelar</button>' : ''}</div>`;
+    }
+    if (ui.resposta && !ui.escolha) {
+      const r = ui.resposta, rest = r.ms ? Math.max(0, r.ms - (Date.now() - r.t0)) : 0;
+      h += `<div class="folha resposta"><h3>⚡ Quer responder?</h3><p>${esc(r.texto)}</p>
+        ${r.ms ? `<div class="tempo"><i style="animation-duration:${rest}ms"></i></div>` : ''}
+        ${r.cand.map(c => `<div class="cand">${htmlCarta(c, { solta: true })}<div class="txt"><b>${esc(c.nome)}</b>${esc(c.efeito)}</div>${botao('Ativar', () => r.ativar(c), { cls: 'perigo' })}</div>`).join('')}
+        <div class="bts" style="margin-top:8px">${botao('Deixar passar', () => r.passar(), { cls: 'forte' })}${botao('Não perguntar neste turno', () => r.silenciar())}</div>
+      </div>`;
+    } else if (ui.descarte) {
+      const d = ui.descarte;
+      h += `<div class="folha descarte"><h3>Mão cheia</h3><p>Toque em ${d.n} carta${d.n > 1 ? 's' : ''} da mão para mandar para a Geladeira (${d.sel.size}/${d.n}).</p>
+        <div class="bts">${botao('Confirmar', () => d.ok(), { cls: 'forte', off: d.sel.size !== d.n ? ' ' : '' })}</div></div>`;
+    } else if (ui.sel && !ui.escolha) {
+      const c = S.todas.get(ui.sel);
+      if (c) {
+        const L = acoesHumano(c);
+        h += `<div class="folha acoes"><h3>${esc(visivelPraMim(c) ? c.nome : 'Carta virada')}</h3>
+          ${visivelPraMim(c) ? `<p>${esc(c.efeito || (c.tipo === 'parente' ? `Parente Normal · ATQ ${atk(c)} / DEF ${def(c)}` : ''))}</p>` : '<p>Você não sabe o que é.</p>'}
+          <div class="bts">${L.map(a => botao(a.rot, a.fn, { off: a.off, cls: a.cls })).join('')}</div></div>`;
+      }
+    }
+    return h;
+  }
+  const visivelPraMim = c => c.dono === 0 || !(c.moita || local(c) === 'mao');
+
+  function tamanhos() {
+    const W = Math.min(innerWidth, 520), H = innerHeight;
+    const nOps = S.jogadores.length - 1;
+    let fw = Math.min(76, (W - 40) / 4.1);
+    let mw = Math.min(96, W / 4.3);
+    let ow = nOps === 1 ? Math.min(56, (W - 60) / 6) : Math.min(44, ((W - 12 - (nOps - 1) * 6) / nOps - 18) / 3.2);
+    for (let k = 0; k < 30; k++) {
+      const tot = 34 + (2 * ow * 1.4 + ow * .55 * 1.4 + 48) + (fw * .82 * 1.4 + 22) + (2 * fw * 1.4 + 52) + (mw * 1.4 + 24) + 50;
+      if (tot <= H) break;
+      fw *= .96; mw *= .96; ow *= .97;
+    }
+    mesa.style.setProperty('--fw', fw.toFixed(1) + 'px');
+    mesa.style.setProperty('--mw', mw.toFixed(1) + 'px');
+    mesa.style.setProperty('--ow', ow.toFixed(1) + 'px');
+  }
+
+  function desenhar() {
+    S.ui.botoes = [];
+    tamanhos();
+    const ops = S.jogadores.slice(1);
+    mesa.innerHTML = `
+      <header class="j-topo"><button class="j-menu" data-acao="menu">☰</button>
+        <div class="j-log" data-acao="log">${esc(S.log[S.log.length - 1] || '')}</div><div class="j-volta">Volta ${S.volta}</div></header>
+      <section class="ops n${ops.length}">${ops.map(htmlOp).join('')}</section>
+      <section class="centro">${htmlCentro()}</section>
+      <section class="meu">${htmlMeu()}</section>
+      <section class="mao">${htmlMao()}</section>
+      <footer class="barra">${htmlBarra()}</footer>
+      ${htmlFolhas()}`;
+  }
+
+  /* ---------- animação FLIP: cada carta voa de onde estava para onde foi ---------- */
+  function capturar() {
+    const cartas = new Map(), baralhos = {}, pacs = {};
+    mesa.querySelectorAll('.carta[data-uid]').forEach(el => {
+      cartas.set(el.dataset.uid, { r: el.getBoundingClientRect(), pos: el.querySelector('.pos').style.transform, virada: el.dataset.virada });
+    });
+    mesa.querySelectorAll('[data-baralho]').forEach(el => { baralhos[el.dataset.baralho] = el.getBoundingClientRect(); });
+    mesa.querySelectorAll('[data-pac]').forEach(el => { pacs[el.dataset.pac] = el.querySelector('i').style.width; });
+    return { cartas, baralhos, pacs };
+  }
+
+  function animar(antes) {
+    const dur = DUR(), ease = 'cubic-bezier(.2,.8,.2,1)';
+    let maior = 0;
+    const novosPorDono = {};
+    mesa.querySelectorAll('.carta[data-uid]').forEach(el => {
+      const a = antes.cartas.get(el.dataset.uid);
+      const r = el.getBoundingClientRect();
+      const pos = el.querySelector('.pos'), inn = el.querySelector('.in');
+      const virada = el.dataset.virada;
+      if (a) {
+        const dx = a.r.left - r.left, dy = a.r.top - r.top, sx = a.r.width / r.width, sy = a.r.height / r.height;
+        const mexeu = Math.abs(dx) + Math.abs(dy) > 1 || Math.abs(sx - 1) > .02;
+        if (mexeu) {
+          el.animate([{ transform: `translate(${dx}px,${dy}px) scale(${sx},${sy})`, transformOrigin: '0 0', zIndex: 60 }, { transform: 'none', transformOrigin: '0 0', zIndex: 60 }], { duration: dur, easing: ease });
+        }
+        if (a.pos && a.pos !== pos.style.transform) pos.animate([{ transform: a.pos }, { transform: pos.style.transform }], { duration: dur, easing: ease });
+        if (a.virada !== virada) {
+          inn.animate([{ transform: `rotateY(${a.virada === '1' ? 180 : 0}deg)` }, { transform: `rotateY(${virada === '1' ? 180 : 0}deg)` }], { duration: dur * 1.2, easing: 'ease-in-out' });
+          maior = Math.max(maior, dur * 1.2);
+        }
+        if (mexeu) maior = Math.max(maior, dur);
+      } else {
+        const b = antes.baralhos[el.dataset.dono];
+        const k = novosPorDono[el.dataset.dono] = (novosPorDono[el.dataset.dono] || 0) + 1;
+        const atraso = (k - 1) * 110;
+        if (b && b.width) {
+          const dx = b.left - r.left, dy = b.top - r.top, sx = b.width / r.width, sy = b.height / r.height;
+          el.animate([{ transform: `translate(${dx}px,${dy}px) scale(${sx},${sy})`, transformOrigin: '0 0', zIndex: 60 }, { transform: 'none', transformOrigin: '0 0', zIndex: 60 }], { duration: dur, delay: atraso, easing: ease, fill: 'backwards' });
+          if (virada === '0') inn.animate([{ transform: 'rotateY(180deg)' }, { transform: 'rotateY(180deg)', offset: .35 }, { transform: 'rotateY(0deg)' }], { duration: dur * 1.3, delay: atraso, easing: 'ease-in-out', fill: 'backwards' });
+        } else {
+          el.animate([{ opacity: 0, transform: 'scale(.6)' }, { opacity: 1, transform: 'none' }], { duration: dur, delay: atraso, fill: 'backwards' });
+        }
+        maior = Math.max(maior, dur * 1.3 + atraso);
+      }
+    });
+    mesa.querySelectorAll('[data-pac]').forEach(el => {
+      const w0 = antes.pacs[el.dataset.pac], i = el.querySelector('i');
+      if (w0 && w0 !== i.style.width) i.animate([{ width: w0 }, { width: i.style.width }], { duration: 600, easing: 'ease-out' });
+    });
+    return new Promise(r => setTimeout(r, maior));
+  }
+
+  function render() {
+    if (!S) return Promise.resolve();
+    const antes = capturar();
+    desenhar();
+    return animar(antes);
+  }
+
+  const elDe = c => c && mesa.querySelector(`.carta[data-uid="${c.uid}"]`);
+  const elJog = P => mesa.querySelector(P.id === 0 ? '.meu-info' : `.op[data-jog="${P.id}"]`);
+
+  function flutuar(el, texto, tipo = 'info') {
+    if (!el) return;
+    const r = el.getBoundingClientRect();
+    const d = document.createElement('div');
+    d.className = 'flut ' + tipo; d.textContent = texto;
+    d.style.left = (r.left + r.width / 2) + 'px'; d.style.top = (r.top + r.height / 2) + 'px';
+    camada.append(d);
+    d.animate([{ transform: 'translate(-50%,-50%) scale(.6)', opacity: 0 }, { transform: 'translate(-50%,-90%) scale(1.15)', opacity: 1, offset: .2 }, { transform: 'translate(-50%,-200%) scale(1)', opacity: 0 }], { duration: 1300, easing: 'ease-out' }).finished.then(() => d.remove());
+  }
+  function tremer(el, forte) {
+    if (!el) return;
+    const x = forte ? 7 : 4;
+    el.animate([{ transform: 'translateX(0)' }, { transform: `translateX(-${x}px)` }, { transform: `translateX(${x}px)` }, { transform: `translateX(-${x / 2}px)` }, { transform: 'translateX(0)' }], { duration: 320 });
+  }
+
+  async function faixa(txt, sub = '') {
+    const d = document.createElement('div');
+    d.className = 'faixa';
+    d.innerHTML = `<b>${esc(txt)}</b>${sub ? `<span>${esc(sub)}</span>` : ''}`;
+    camada.append(d);
+    await d.animate([{ transform: 'translateX(-100%)', opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 320, easing: 'cubic-bezier(.2,.9,.3,1)' }).finished;
+    await espera(550);
+    await d.animate([{ transform: 'none', opacity: 1 }, { transform: 'translateX(100%)', opacity: 0 }], { duration: 260, easing: 'ease-in' }).finished;
+    d.remove();
+  }
+
+  async function destaque(c, quem, extra) {
+    const el = elDe(c), r = el && el.getBoundingClientRect();
+    const d = document.createElement('div');
+    d.className = 'destaque';
+    d.innerHTML = `<div class="dq-fundo"></div><div class="dq-box"><div class="dq-quem" style="--cor:${COR[quem.nome]}">${quem.id === 0 ? 'Você ativou' : esc(quem.nome) + ' ativou'}</div>${htmlCarta(c, { cls: 'z-zoom', solta: true })}${extra ? `<div class="dq-extra">${esc(extra)}</div>` : ''}</div>`;
+    camada.append(d);
+    const box = d.querySelector('.dq-box'), carta = box.querySelector('.carta');
+    const b = carta.getBoundingClientRect();
+    d.querySelector('.dq-fundo').animate([{ opacity: 0 }, { opacity: 1 }], { duration: 250 });
+    if (r && r.width) {
+      carta.animate([{ transform: `translate(${r.left + r.width / 2 - (b.left + b.width / 2)}px,${r.top + r.height / 2 - (b.top + b.height / 2)}px) scale(${r.width / b.width})` }, { transform: 'none' }], { duration: 380, easing: 'cubic-bezier(.2,.9,.3,1.15)' });
+    } else {
+      carta.animate([{ transform: 'scale(.4)', opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 320, easing: 'cubic-bezier(.2,.9,.3,1.15)' });
+    }
+    if (navigator.vibrate) navigator.vibrate(25);
+    await Promise.race([espera(1150), new Promise(res => d.addEventListener('click', res, { once: true }))]);
+    await d.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 200 }).finished;
+    d.remove();
+  }
+
+  /* ================= ações do jogo (valem para você e para os outros) ================= */
+  async function comprar(P, n) {
+    let comprou = 0;
+    for (let k = 0; k < n; k++) {
+      if (!P.baralho.length) {
+        if (cfg.fimBaralho === 'reembaralhar' && P.geladeira.length) {
+          if (comprou) { await render(); comprou = 0; }
+          P.baralho = embaralhar(P.geladeira.splice(0));
+          log(`${P.nome} embaralhou a Geladeira e fez um baralho novo.`);
+          await render();
+        } else {
+          if (comprou) await render();
+          log(`${P.nome} precisava comprar e não tinha carta.`);
+          await eliminar(P);
+          return;
+        }
+      }
+      P.mao.push(P.baralho.pop()); comprou++;
+    }
+    if (comprou) await render();
+  }
+
+  async function dano(P, n) {
+    if (n <= 0 || P.fora) return;
+    P.paciencia -= n;
+    log(`${P.nome} perdeu ${n} de Paciência.`);
+    flutuar(elJog(P), '-' + n, 'dano'); tremer(elJog(P), n >= 1000);
+    await render();
+    if (P.paciencia <= 0) await eliminar(P);
+  }
+  async function curar(P, n) {
+    P.paciencia += n;
+    log(`${P.nome} recuperou ${n} de Paciência.`);
+    flutuar(elJog(P), '+' + n, 'cura');
+    await render();
+  }
+
+  async function eliminar(P) {
+    if (P.fora) return;
+    P.fora = true; P.paciencia = Math.max(0, P.paciencia);
+    for (const c of [...P.monstros, ...P.fundo, ...P.mao]) if (c) paraGeladeira(c);
+    log(`💥 ${P.nome} perdeu a paciência e saiu do jogo!`);
+    await render();
+    await faixa(P.id === 0 ? 'Você perdeu a paciência!' : `${P.nome} perdeu a paciência!`, 'Saiu do jogo');
+    if (P.id === 0 || vivos().length <= 1) throw new FimDeJogo();
+  }
+
+  async function destruir(c) {
+    const el = elDe(c);
+    if (el) {
+      tremer(el, true);
+      flutuar(el, '💥', 'boom');
+      await el.animate([{ filter: 'none' }, { filter: 'brightness(2) saturate(0)' }, { filter: 'none' }], { duration: 320 }).finished.catch(() => {});
+    }
+    log(`${c.nome} foi para a Geladeira.`);
+    paraGeladeira(c);
+    await render();
+  }
+
+  function podeInvocar(P, c) {
+    if (cfg.invocacoes && S.invocacoes >= cfg.invocacoes) return cfg.invocacoes === 1 ? 'Já invocou neste turno' : 'Acabaram as invocações';
+    if (!temJogada()) return 'Acabaram as jogadas';
+    const t = nTrib(c), meus = P.monstros.filter(Boolean).length;
+    if (meus < t) return `Precisa sacrificar ${t} Parente${t > 1 ? 's' : ''}`;
+    if (!t && meus >= 3) return 'Campo cheio';
+    return '';
+  }
+  function podeBaixar(P) {
+    if (!temJogada()) return 'Acabaram as jogadas';
+    if (!P.fundo.includes(null)) return 'Sem espaço atrás';
+    return '';
+  }
+  function alvosPossiveis(P, tipo) {
+    if (tipo === 'parenteAdv') return adversarios(P).flatMap(x => x.monstros.filter(Boolean));
+    if (tipo === 'parenteMeu') return P.monstros.filter(Boolean);
+    if (tipo === 'jogadorAdv') return adversarios(P);
+    return [];
+  }
+  const temAlvo = (P, c) => !c.alvo || alvosPossiveis(P, c.alvo).length > 0;
+  function podeAtivarDaMao(P, c) {
+    if (!temJogada()) return 'Acabaram as jogadas';
+    if (!temAlvo(P, c)) return 'Não tem alvo';
+    return '';
+  }
+  function podeMudar(c) {
+    if (c.turnoEntrou === S.turno) return 'Entrou neste turno';
+    if (c.mudou) return 'Já mudou neste turno';
+    if (c.atacou) return 'Já atacou';
+    return '';
+  }
+  function alvosDeAtaque(P) {
+    const uids = new Set(), jogs = new Set();
+    for (const x of adversarios(P)) {
+      const ms = x.monstros.filter(Boolean);
+      if (ms.length) ms.forEach(m => uids.add(m.uid)); else jogs.add(x.id);
+    }
+    return { uids, jogs };
+  }
+  function podeAtacar(P, c) {
+    if (S.fase !== 'batalha') return 'Só na Batalha';
+    if (semAtaque()) return 'Rodada de chegada';
+    if (c.defesa) return 'Está em defesa';
+    if (c.atacou) return 'Já atacou';
+    const a = alvosDeAtaque(P);
+    if (!a.uids.size && !a.jogs.size) return 'Ninguém para atacar';
+    return '';
+  }
+  function podeAtivarNoCampo(P, c) {
+    if (!c.moita) return 'Já está ativa';
+    const rapida = c.tipo === 'mutreta';
+    if (c.tipo === 'mutreta' && c.sub === 'normal') return S.fase === 'batalha' ? 'Só na fase Principal' : (temAlvo(P, c) ? '' : 'Não tem alvo');
+    if (c.baixadaTurno >= S.turno) return 'Só a partir do próximo turno';
+    if (!rapida && c.gatilho !== 'livre') return 'Só ' + GATILHO[c.gatilho];
+    return temAlvo(P, c) ? '' : 'Não tem alvo';
+  }
+  function podeJogarDaMao(c) {
+    if (S.fase !== 'principal1' && S.fase !== 'principal2') return false;
+    if (c.tipo === 'parente') return !podeInvocar(eu(), c);
+    if (c.tipo === 'indireta') return !podeBaixar(eu());
+    return !podeAtivarDaMao(eu(), c) || (c.sub !== 'lugar' && !podeBaixar(eu()));
+  }
+
+  async function invocar(P, c, moita, tribs = []) {
+    if (tribs.length) {
+      for (const t of tribs) paraGeladeira(t);
+      log(`${P.nome} sacrificou ${tribs.map(t => t.nome).join(' e ')}.`);
+      await render();
+    }
+    const k = P.monstros.indexOf(null);
+    if (k < 0) return;
+    tirar(c);
+    Object.assign(c, { moita, defesa: moita, turnoEntrou: S.turno, mudou: false, atacou: false });
+    P.monstros[k] = c;
+    S.invocacoes++; S.jogadas++;
+    log(moita ? `${P.nome} baixou um Parente na moita.` : `${P.nome} invocou ${c.nome} (ATQ ${atk(c)}).`);
+    await render();
+    if (!moita) {
+      const ev = { tipo: 'invocacao', de: P, carta: c };
+      const r = await perguntar(ev);
+      if (r) await corrente(r);
+    }
+  }
+
+  async function baixar(P, c) {
+    const k = P.fundo.indexOf(null);
+    if (k < 0) return;
+    tirar(c);
+    Object.assign(c, { moita: true, defesa: false, baixadaTurno: S.turno });
+    P.fundo[k] = c;
+    S.jogadas++;
+    log(`${P.nome} baixou uma carta virada.`);
+    await render();
+  }
+
+  async function ativarDaMao(P, c, alvo) {
+    tirar(c);
+    S.centro.push(c);
+    S.jogadas++;
+    await render();
+    await corrente({ carta: c, jogador: P, alvo });
+  }
+
+  async function mudarPosicao(P, c) {
+    if (c.moita) { c.moita = false; c.defesa = false; log(`${P.nome} virou ${c.nome} para cima.`); }
+    else { c.defesa = !c.defesa; log(`${P.nome} pôs ${c.nome} em ${c.defesa ? 'defesa' : 'ataque'}.`); }
+    c.mudou = true;
+    await render();
+  }
+
+  /* ---------- ataque ---------- */
+  async function animarAtaque(a, alvoEl) {
+    const el = elDe(a);
+    if (!el || !alvoEl) return;
+    const r1 = el.getBoundingClientRect(), r2 = alvoEl.getBoundingClientRect();
+    const dx = (r2.left + r2.width / 2) - (r1.left + r1.width / 2), dy = (r2.top + r2.height / 2) - (r1.top + r1.height / 2);
+    el.style.zIndex = 60;
+    setTimeout(() => { tremer(alvoEl, true); flutuar(alvoEl, '💥', 'boom'); if (navigator.vibrate) navigator.vibrate(40); }, 300 * Math.sqrt(R()));
+    await el.animate([
+      { transform: 'none' },
+      { transform: `translate(${dx * -.06}px,${dy * -.06}px) scale(1.05)`, offset: .2 },
+      { transform: `translate(${dx * .82}px,${dy * .82}px) scale(1.18)`, offset: .48 },
+      { transform: `translate(${dx * .78}px,${dy * .78}px) scale(1.12)`, offset: .58 },
+      { transform: 'none' },
+    ], { duration: 700 * Math.sqrt(R()), easing: 'ease-in-out' }).finished;
+    el.style.zIndex = '';
+  }
+
+  async function atacar(P, a, alvoJ, alvoC) {
+    a.atacou = true;
+    S.ui.mira = { a: a.uid, alvo: alvoC ? alvoC.uid : null };
+    log(`${P.nome} atacou ${alvoC ? (alvoC.moita ? `um Parente na moita de ${alvoJ.nome}` : `${alvoC.nome} de ${alvoJ.nome}`) : alvoJ.nome + ' direto'} com ${a.nome}.`);
+    await render();
+    const bat = { tipo: 'ataque', de: P, atacante: a, alvoJogador: alvoJ, alvo: alvoC, anulado: false };
+    const r = await perguntar(bat);
+    if (r) await corrente(r);
+    S.ui.mira = null;
+    if (bat.anulado || !noCampo(a) || alvoJ.fora) {
+      if (bat.anulado) { log('O ataque foi anulado.'); flutuar(elDe(a) || elJog(P), 'Anulado!', 'info'); }
+      await render();
+      return;
+    }
+    if (alvoC && !noCampo(alvoC)) { log('O alvo saiu do campo; o ataque parou.'); await render(); return; }
+    await render();
+    await animarAtaque(a, alvoC ? elDe(alvoC) : elJog(alvoJ));
+    if (!alvoC) { await dano(alvoJ, atk(a)); return; }
+    if (alvoC.moita) { alvoC.moita = false; log(`Era ${alvoC.nome}!`); await render(); await espera(350); }
+    const A = atk(a);
+    if (!alvoC.defesa) {
+      const D = atk(alvoC);
+      flutuar(elDe(alvoC), `${A} × ${D}`, 'info');
+      if (A > D) { await destruir(alvoC); await dano(alvoJ, A - D); }
+      else if (A < D) { await destruir(a); await dano(P, D - A); }
+      else { await destruir(a); await destruir(alvoC); }
+    } else {
+      const D = def(alvoC);
+      flutuar(elDe(alvoC), `${A} × DEF ${D}`, 'info');
+      if (A > D) await destruir(alvoC);
+      else if (A < D) await dano(P, D - A);
+      else log('Empate: ninguém se machucou.');
+    }
+  }
+
+  /* ---------- bate-boca (corrente de respostas) ---------- */
+  function serve(P, c, ev) {
+    if (ev.de === P) return false;
+    const g = c.tipo === 'indireta' ? c.gatilho : (c.sub === 'rapida' ? (c.gatilho || 'livre') : null);
+    if (!g) return false;
+    if (g === 'ataque' && !(ev.tipo === 'ataque' && ev.alvoJogador === P)) return false;
+    if (g === 'invocacao' && !(ev.tipo === 'invocacao' && atk(ev.carta) >= 1500)) return false;
+    if (g === 'ativacao' && ev.tipo !== 'ativacao') return false;
+    return temAlvo(P, c);
+  }
+  function elegiveis(P, ev) {
+    if (P.fora) return [];
+    let L = P.fundo.filter(c => c && c.moita && c.baixadaTurno < S.turno && serve(P, c, ev));
+    if (P.id === 0 && S.silencio === S.turno) L = L.filter(c => c.gatilho === 'ataque' && ev.tipo === 'ataque');
+    return L;
+  }
+
+  async function perguntar(ev) {
+    for (const P of ordemApos(ev.de)) {
+      const cand = elegiveis(P, ev);
+      if (!cand.length) continue;
+      const r = P.id === 0 ? await perguntarHumano(P, ev, cand) : botResponde(P, ev, cand);
+      if (r) { r.evento = ev; if (P.id !== 0) await espera(350); return r; }
+    }
+    return null;
+  }
+
+  function nomeAlvo(a) {
+    if (!a) return '';
+    if (a.uid) return a.dono === 0 ? `${a.moita ? 'seu Parente na moita' : a.nome + ' (seu)'}` : `${a.moita ? 'um Parente na moita' : a.nome} de ${J(a.dono).nome}`;
+    return a.id === 0 ? 'você' : a.nome;
+  }
+  function descEvento(ev) {
+    if (ev.tipo === 'ataque') return `${ev.de.nome} vai atacar ${ev.alvo ? nomeAlvo(ev.alvo) : 'você direto'} com ${ev.atacante.nome} (ATQ ${atk(ev.atacante)}).`;
+    if (ev.tipo === 'invocacao') return `${ev.de.nome} invocou ${ev.carta.nome} (ATQ ${atk(ev.carta)}).`;
+    if (ev.tipo === 'ativacao') return `${ev.de.nome} ativou ${ev.elo.carta.nome}${ev.elo.alvo ? ' em ' + nomeAlvo(ev.elo.alvo) : ''}.`;
+    return '';
+  }
+
+  async function corrente(primeiro) {
+    const elos = [primeiro];
+    await anunciar(primeiro, 1);
+    for (;;) {
+      const ult = elos[elos.length - 1];
+      const r = await perguntar({ tipo: 'ativacao', de: ult.jogador, elo: ult });
+      if (!r) break;
+      elos.push(r);
+      await anunciar(r, elos.length);
+    }
+    for (let k = elos.length - 1; k >= 0; k--) {
+      const e = elos[k];
+      if (e.anulado) {
+        log(`${e.carta.nome} foi anulada.`);
+        flutuar(elDe(e.carta), 'Anulada!', 'info');
+        await espera(300);
+        if (local(e.carta)) paraGeladeira(e.carta);
+        await render();
+        continue;
+      }
+      await resolver(e);
+    }
+  }
+
+  async function anunciar(e, n) {
+    const c = e.carta;
+    if (local(c) === 'fundo' && c.moita) { c.moita = false; await render(); }
+    log(`${e.jogador.nome} ativou ${c.nome}${e.alvo ? ' em ' + nomeAlvo(e.alvo) : ''}.`);
+    await render();
+    await destaque(c, e.jogador, n > 1 ? `Bate-boca · resposta ${n - 1}` : (e.alvo ? 'Alvo: ' + nomeAlvo(e.alvo) : ''));
+  }
+
+  const FX = {
+    comprar2: async e => comprar(e.jogador, 2),
+    destruir: async e => { if (noCampo(e.alvo)) await destruir(e.alvo); },
+    curar: async e => curar(e.jogador, 1000),
+    pizza: async e => {
+      if (!noCampo(e.alvo)) return;
+      e.alvo.buffAtk += 700;
+      log(`${e.alvo.nome} ganhou 700 de ATQ até o fim do turno.`);
+      flutuar(elDe(e.alvo), '+700 ATQ', 'cura');
+      await render();
+    },
+    pix: async e => { if (!e.alvo.fora) await dano(e.alvo, 500); },
+    status: async e => { if (!e.alvo.fora) await dano(e.alvo, 600); },
+    anularAtaque: async e => { e.evento.anulado = true; },
+    destruirAtacante: async e => { if (noCampo(e.evento.atacante)) await destruir(e.evento.atacante); },
+    destruirInvocado: async e => { if (noCampo(e.evento.carta)) await destruir(e.evento.carta); },
+    anularAtivacao: async e => { e.evento.elo.anulado = true; },
+    lugar: async () => {},
+  };
+
+  async function resolver(e) {
+    const c = e.carta;
+    await FX[c.fx](e);
+    if (c.sub === 'lugar') {
+      if (local(c)) {
+        if (S.lugar) { log(`${S.lugar.nome} saiu da mesa.`); paraGeladeira(S.lugar); }
+        tirar(c); S.lugar = c;
+        log(`Agora todo mundo está em: ${c.nome}.`);
+      }
+    } else if (local(c)) {
+      paraGeladeira(c);
+    }
+    await render();
+  }
+
+  /* ================= você ================= */
+  function acao(fn) {
+    if (S.ui.ocupado || S.fim) return;
+    S.ui.ocupado = true; S.ui.sel = null;
+    fecharCamada();
+    Promise.resolve().then(fn).catch(erro).finally(() => {
+      S.ui.ocupado = false;
+      if (!S.fim) render();
+    });
+  }
+  function erro(e) {
+    if (e instanceof FimDeJogo) { if (S.rejeitar) S.rejeitar(e); return; }
+    console.error(e);
+    mostrarErro(e);
+  }
+
+  function escolher(titulo, { uids, jogs, cancelavel = true } = {}) {
+    return new Promise(res => {
+      S.ui.escolha = { titulo, uids: uids || new Set(), jogs: jogs || new Set(), cancelavel, res: v => { S.ui.escolha = null; res(v); } };
+      render();
+    });
+  }
+
+  async function escolherAlvo(P, c) {
+    if (!c.alvo) return undefined;
+    const L = alvosPossiveis(P, c.alvo);
+    if (c.alvo === 'jogadorAdv') {
+      if (L.length === 1) return L[0];
+      const v = await escolher('Escolha um adversário', { jogs: new Set(L.map(x => x.id)) });
+      return v ? J(v.jog) : CANCELA;
+    }
+    const v = await escolher(c.alvo === 'parenteMeu' ? 'Escolha um Parente seu' : 'Escolha um Parente de um adversário', { uids: new Set(L.map(x => x.uid)) });
+    return v ? S.todas.get(v.uid) : CANCELA;
+  }
+
+  function humanoInvocar(c, moita) {
+    acao(async () => {
+      const P = eu(), n = nTrib(c), tribs = [];
+      for (let k = 0; k < n; k++) {
+        const L = P.monstros.filter(x => x && !tribs.includes(x));
+        const v = await escolher(`Sacrifique ${n - k} Parente${n - k > 1 ? 's' : ''} seu${n - k > 1 ? 's' : ''}`, { uids: new Set(L.map(x => x.uid)) });
+        if (!v) return;
+        tribs.push(S.todas.get(v.uid));
+      }
+      await invocar(P, c, moita, tribs);
+    });
+  }
+  function humanoAtivarMao(c) {
+    acao(async () => {
+      const alvo = await escolherAlvo(eu(), c);
+      if (alvo === CANCELA) return;
+      await ativarDaMao(eu(), c, alvo);
+    });
+  }
+  function humanoAtivarCampo(c) {
+    acao(async () => {
+      const alvo = await escolherAlvo(eu(), c);
+      if (alvo === CANCELA) return;
+      await corrente({ carta: c, jogador: eu(), alvo });
+    });
+  }
+  function humanoAtacar(c) {
+    acao(async () => {
+      const P = eu(), a = alvosDeAtaque(P);
+      let v;
+      if (a.uids.size + a.jogs.size === 1) v = a.uids.size ? { uid: [...a.uids][0] } : { jog: [...a.jogs][0] };
+      else v = await escolher(`Atacar quem com ${c.nome}?`, a);
+      if (!v) return;
+      if (v.uid) { const t = S.todas.get(v.uid); await atacar(P, c, J(t.dono), t); }
+      else await atacar(P, c, J(v.jog), null);
+    });
+  }
+
+  function acoesHumano(c) {
+    const P = eu(), L = [], lc = local(c);
+    const minhaVez = S.vez === 0 && !S.ui.ocupado;
+    const principal = minhaVez && (S.fase === 'principal1' || S.fase === 'principal2');
+    if (visivelPraMim(c)) L.push({ rot: '🔍 Ver', fn: () => zoom(c) });
+    if (c.dono !== 0) return L;
+    if (lc === 'mao') {
+      if (!principal) { L.push({ rot: 'Jogar', fn: () => {}, off: minhaVez ? 'Só na fase Principal' : 'Espere a sua vez' }); return L; }
+      if (c.tipo === 'parente') {
+        const m = podeInvocar(P, c);
+        L.push({ rot: nTrib(c) ? `Invocar (${nTrib(c)} sacrifício${nTrib(c) > 1 ? 's' : ''})` : 'Invocar', fn: () => humanoInvocar(c, false), off: m, cls: 'forte' });
+        L.push({ rot: 'Baixar na moita', fn: () => humanoInvocar(c, true), off: m });
+      } else if (c.tipo === 'mutreta') {
+        L.push({ rot: c.sub === 'lugar' ? 'Jogar Lugar' : 'Ativar', fn: () => humanoAtivarMao(c), off: podeAtivarDaMao(P, c), cls: 'forte' });
+        if (c.sub !== 'lugar') L.push({ rot: 'Baixar virada', fn: () => acao(() => baixar(P, c)), off: podeBaixar(P) });
+      } else {
+        L.push({ rot: 'Baixar na moita', fn: () => acao(() => baixar(P, c)), off: podeBaixar(P), cls: 'forte' });
+      }
+    } else if (lc === 'monstros') {
+      if (minhaVez && S.fase === 'batalha') L.push({ rot: '⚔️ Atacar', fn: () => humanoAtacar(c), off: podeAtacar(P, c), cls: 'perigo' });
+      if (principal) L.push({ rot: c.moita ? 'Virar para cima' : (c.defesa ? 'Pôr em ataque' : 'Pôr em defesa'), fn: () => acao(() => mudarPosicao(P, c)), off: podeMudar(c) });
+    } else if (lc === 'fundo' && c.moita) {
+      if (minhaVez) L.push({ rot: 'Ativar', fn: () => humanoAtivarCampo(c), off: podeAtivarNoCampo(P, c), cls: 'forte' });
+      else L.push({ rot: 'Ativar', fn: () => {}, off: c.tipo === 'indireta' ? 'Vai aparecer quando der para usar' : 'Espere a sua vez' });
+    }
+    return L;
+  }
+
+  function perguntarHumano(P, ev, cand) {
+    return new Promise(res => {
+      const ms = cfg.tempo * 1000;
+      const r = { texto: descEvento(ev), cand, ms, t0: Date.now() };
+      let timer = null;
+      const liga = resto => { clearTimeout(timer); if (ms) timer = setTimeout(() => fim(null), resto); };
+      function fim(v) { clearTimeout(timer); S.ui.resposta = null; render(); res(v); }
+      r.passar = () => fim(null);
+      r.silenciar = () => { S.silencio = S.turno; fim(null); };
+      r.ativar = async c => {
+        clearTimeout(timer);
+        const alvo = await escolherAlvo(P, c);
+        if (alvo === CANCELA) { r.t0 = Date.now(); r.ms = ms ? Math.max(4000, ms / 2) : 0; liga(r.ms); render(); return; }
+        fim({ carta: c, jogador: P, alvo });
+      };
+      S.ui.resposta = r;
+      S.ui.sel = null;
+      liga(ms);
+      if (navigator.vibrate) navigator.vibrate([40, 60, 40]);
+      render();
+    });
+  }
+
+  /* ================= os outros jogadores (robôs simples) ================= */
+  const valorMonstro = m => (m.moita ? 1300 : m.defesa ? def(m) : atk(m));
+
+  function botAlvo(P, c, ev) {
+    const L = alvosPossiveis(P, c.alvo);
+    if (!L.length) return null;
+    if (c.alvo === 'jogadorAdv') {
+      if (ev && ev.de && ev.de !== P && !ev.de.fora) return ev.de;
+      const dmg = c.fx === 'pix' ? 500 : 600;
+      const mata = L.find(x => x.paciencia <= dmg);
+      if (mata) return mata;
+      return [...L].sort((a, b) => b.paciencia - a.paciencia + (Math.random() - .5) * 400)[0];
+    }
+    if (c.alvo === 'parenteMeu') {
+      if (ev && ev.tipo === 'ataque' && ev.alvo && ev.alvo.dono === P.id) return ev.alvo;
+      return [...L].sort((a, b) => atk(b) - atk(a))[0];
+    }
+    return [...L].sort((a, b) => valorMonstro(b) - valorMonstro(a))[0];
+  }
+
+  function prejudica(P, elo) {
+    const a = elo.alvo;
+    if (a === P || (a && a.uid && a.dono === P.id)) return true;
+    const ev = elo.evento;
+    if (!ev) return false;
+    if (ev.tipo === 'ataque' && ev.de === P) return true;
+    if (ev.tipo === 'invocacao' && ev.de === P) return true;
+    if (ev.tipo === 'ativacao' && ev.elo && ev.elo.jogador === P) return true;
+    return false;
+  }
+
+  function botResponde(P, ev, cand) {
+    for (const c of cand) {
+      let quer = false;
+      if (ev.tipo === 'ataque') {
+        const A = atk(ev.atacante), V = ev.alvo ? valorMonstro(ev.alvo) : 0;
+        const perde = !ev.alvo || ev.alvo.moita || A >= V;
+        if (c.fx === 'anularAtaque' || c.fx === 'destruirAtacante') quer = (perde && (!ev.alvo ? A >= 700 : true)) || Math.random() < .15;
+        if (c.fx === 'pizza') quer = !!ev.alvo && !ev.alvo.defesa && !ev.alvo.moita && A >= atk(ev.alvo) && atk(ev.alvo) + 700 > A;
+      }
+      if (ev.tipo === 'invocacao' && c.fx === 'destruirInvocado') quer = true;
+      if (ev.tipo === 'ativacao' && c.fx === 'anularAtivacao') quer = prejudica(P, ev.elo) ? Math.random() < .85 : Math.random() < .08;
+      if (c.fx === 'pix' || c.fx === 'status') quer = Math.random() < .18;
+      if (!quer) continue;
+      const alvo = c.alvo ? botAlvo(P, c, ev) : undefined;
+      if (c.alvo && !alvo) continue;
+      return { carta: c, jogador: P, alvo };
+    }
+    return null;
+  }
+
+  function escolhaInvocacao(P) {
+    let melhor = null;
+    for (const c of P.mao) {
+      if (c.tipo !== 'parente' || podeInvocar(P, c)) continue;
+      const t = nTrib(c);
+      const tribs = P.monstros.filter(Boolean).sort((a, b) => atk(a) - atk(b)).slice(0, t);
+      if (tribs.some(x => atk(x) >= c.atk)) continue;
+      const nota = c.atk - tribs.reduce((s, x) => s + atk(x), 0) * .55 + Math.random() * 150;
+      if (!melhor || nota > melhor.nota) melhor = { c, tribs, nota };
+    }
+    if (!melhor) return null;
+    const forte = Math.max(0, ...adversarios(P).flatMap(x => x.monstros.filter(m => m && !m.moita && !m.defesa).map(atk)));
+    melhor.moita = melhor.c.atk < forte && melhor.c.def > melhor.c.atk;
+    return melhor;
+  }
+
+  function alvoDeAtaqueBot(P, a) {
+    const A = atk(a), c = coroa();
+    let melhor = null;
+    for (const x of adversarios(P)) {
+      const ms = x.monstros.filter(Boolean);
+      const bonus = (c === x ? 250 : 0) + (x.paciencia <= A ? 2000 : 0);
+      if (!ms.length) { const n = A + bonus + Math.random() * 300; if (!melhor || n > melhor.n) melhor = { n, jog: x, carta: null }; continue; }
+      for (const m of ms) {
+        let n = -1;
+        if (m.moita) n = A >= 1500 ? 350 : -1;
+        else if (m.defesa) n = A > def(m) ? 400 : -1;
+        else if (A > atk(m)) n = 300 + (A - atk(m)) + bonus * .5;
+        if (n > 0) { n += Math.random() * 250; if (!melhor || n > melhor.n) melhor = { n, jog: x, carta: m }; }
+      }
+    }
+    return melhor;
+  }
+
+  async function botTurno(P) {
+    const fora = () => P.fora || S.fim;
+    await espera(500);
+    // Lugar
+    for (const c of P.mao.filter(x => x.sub === 'lugar')) {
+      if (!temJogada()) break;
+      if (S.lugar && S.lugar.dono === P.id) break;
+      if (Math.random() < .65) { await ativarDaMao(P, c, undefined); await espera(400); break; }
+    }
+    if (fora()) return;
+    // Invocação
+    while (temJogada() && (!cfg.invocacoes || S.invocacoes < cfg.invocacoes)) {
+      const inv = escolhaInvocacao(P);
+      if (!inv) break;
+      await invocar(P, inv.c, inv.moita, inv.tribs);
+      await espera(450);
+      if (fora()) return;
+    }
+    // Mutretas da mão
+    for (const c of [...P.mao]) {
+      if (!temJogada()) break;
+      if (c.tipo !== 'mutreta' || c.sub === 'lugar' || !P.mao.includes(c)) continue;
+      let usar = false;
+      if (c.fx === 'comprar2') usar = true;
+      if (c.fx === 'curar') usar = P.paciencia <= cfg.paciencia - 1000;
+      if (c.fx === 'destruir') usar = alvosPossiveis(P, 'parenteAdv').some(m => valorMonstro(m) >= 1200);
+      if (c.fx === 'pix') usar = Math.random() < .5;
+      if (!usar) continue;
+      const alvo = c.alvo ? botAlvo(P, c) : undefined;
+      if (c.alvo && !alvo) continue;
+      await ativarDaMao(P, c, alvo);
+      await espera(400);
+      if (fora()) return;
+    }
+    // Cartas viradas no campo que já dá para usar
+    for (const c of [...P.fundo]) {
+      if (!c || !c.moita || c.baixadaTurno >= S.turno) continue;
+      if (c.fx === 'pix' || c.fx === 'status') {
+        const alvo = botAlvo(P, c);
+        if (alvo) { await corrente({ carta: c, jogador: P, alvo }); await espera(400); if (fora()) return; }
+      }
+    }
+    // Baixar Indiretas e Rápidas
+    for (const c of [...P.mao]) {
+      if (podeBaixar(P)) break;
+      if (c.tipo === 'indireta' || (c.tipo === 'mutreta' && c.sub === 'rapida')) { await baixar(P, c); await espera(350); }
+    }
+    // Batalha
+    if (!semAtaque()) {
+      S.fase = 'batalha'; await render(); await espera(350);
+      for (const a of [...P.monstros]) {
+        if (fora()) return;
+        if (!a || !noCampo(a) || a.defesa || a.atacou) continue;
+        const t = alvoDeAtaqueBot(P, a);
+        if (!t) continue;
+        await atacar(P, a, t.jog, t.carta);
+        await espera(450);
+      }
+    }
+    S.fase = 'principal2';
+    await espera(300);
+  }
+
+  /* ================= turno ================= */
+  async function descartarExcesso(P) {
+    const lim = cfg.limiteMao;
+    if (!lim || P.mao.length <= lim) return;
+    const n = P.mao.length - lim;
+    let fora;
+    if (P.id === 0) {
+      fora = await new Promise(res => {
+        const d = { n, sel: new Set(), ok: () => { S.ui.descarte = null; res([...d.sel].map(u => S.todas.get(u))); } };
+        S.ui.descarte = d; render();
+      });
+    } else {
+      const valor = c => (c.tipo === 'parente' ? c.atk : 1500);
+      fora = [...P.mao].sort((a, b) => valor(a) - valor(b)).slice(0, n);
+    }
+    for (const c of fora) paraGeladeira(c);
+    log(`${P.nome} descartou ${n} carta${n > 1 ? 's' : ''} (mão cheia).`);
+    await render();
+  }
+
+  async function turno() {
+    const P = J(S.vez);
+    S.turno++; S.fase = 'compra'; S.jogadas = 0; S.invocacoes = 0; S.ui.sel = null;
+    for (const m of P.monstros) if (m) { m.atacou = false; m.mudou = false; }
+    await render();
+    await faixa(P.id === 0 ? 'Sua vez!' : `Vez de ${P.nome}`, `Volta ${S.volta}${semAtaque() ? ' · rodada de chegada, ninguém ataca' : ''}`);
+    let n = S.turno === 1 ? 0 : cfg.compra;
+    if (cfg.maoVazia && P.mao.length === 0) n = 5;
+    if (n) { log(`${P.nome} comprou ${n} carta${n > 1 ? 's' : ''}.`); await comprar(P, n); }
+    S.fase = 'principal1';
+    await render();
+    if (P.id === 0) {
+      await new Promise((res, rej) => { S.fimTurnoHumano = res; S.rejeitar = rej; });
+      S.fimTurnoHumano = null;
+    } else {
+      await botTurno(P);
+    }
+    S.fase = 'fim'; S.ui.sel = null;
+    await render();
+    await descartarExcesso(P);
+    for (const x of S.jogadores) for (const m of x.monstros) if (m) m.buffAtk = 0;
+  }
+
+  function proximo() {
+    const n = S.jogadores.length, pos = i => (i - S.inicio + n) % n;
+    let i = S.vez;
+    do { i = (i + 1) % n; } while (J(i).fora);
+    if (pos(i) <= pos(S.vez)) S.volta++;
+    S.vez = i;
+  }
+
+  function novoJogo() {
+    salvarCfg();
+    seq = 0;
+    const nomes = [cfg.eu, ...NOMES.filter(n => n !== cfg.eu).slice(0, cfg.adversarios)];
+    S = {
+      jogadores: nomes.map((nome, id) => ({ id, nome, paciencia: cfg.paciencia, baralho: [], mao: [], monstros: [null, null, null], fundo: [null, null, null], geladeira: [], fora: false })),
+      todas: new Map(), lugar: null, centro: [], vez: 0, inicio: 0, turno: 0, volta: 1, fase: '', jogadas: 0, invocacoes: 0,
+      log: [], ui: { botoes: [] }, fim: false, silencio: -1,
+    };
+    for (const P of S.jogadores) P.baralho = embaralhar(montarBaralho(cfg.baralho).map(id => novaCarta(id, P.id)));
+    S.inicio = S.vez = Math.floor(Math.random() * S.jogadores.length);
+    inicio.hidden = true; mesa.hidden = false;
+    partida();
+  }
+
+  async function partida() {
+    try {
+      await render();
+      await faixa('Duelo em Família', `Quem começa: ${J(S.vez).id === 0 ? 'você' : J(S.vez).nome}`);
+      for (const P of S.jogadores) P.mao.push(...P.baralho.splice(-cfg.maoInicial));
+      log(`Todo mundo comprou ${cfg.maoInicial} cartas.`);
+      await render();
+      for (;;) { await turno(); proximo(); }
+    } catch (e) {
+      if (e instanceof FimDeJogo) fimDeJogo();
+      else { console.error(e); mostrarErro(e); }
+    }
+  }
+
+  function fimDeJogo() {
+    S.fim = true;
+    S.ui = { botoes: [] };
+    render();
+    const v = vivos();
+    const venci = !eu().fora && v.length === 1;
+    abrirCamada(`<div class="fundo-escuro fim">
+      <h2>${venci ? '🏆 Você venceu!' : eu().fora ? '😤 Você perdeu a paciência' : 'Fim de jogo'}</h2>
+      <p>${venci ? 'A família toda perdeu a paciência antes de você.' : v.length === 1 ? `Quem ganhou: ${esc(v[0].nome)}.` : ''}</p>
+      <div class="zoom-bts"><button class="bt forte" data-c="denovo">Jogar de novo</button><button class="bt" data-c="opcoes">Mudar as opções</button></div>
+    </div>`, false);
+  }
+
+  function mostrarErro(e) {
+    abrirCamada(`<div class="fundo-escuro"><div class="painel"><h3>Ops, deu um erro</h3><p style="color:var(--txt2);font-size:13px">${esc(e && e.message || e)}</p>
+      <button class="bt forte" data-c="denovo">Recomeçar</button><button class="bt" data-c="opcoes">Opções</button></div></div>`, false);
+  }
+
+  /* ================= sobreposições ================= */
+  function abrirCamada(html, fechaFora = true) {
+    fecharCamada();
+    const d = document.createElement('div');
+    d.className = 'sobre';
+    d.innerHTML = html;
+    d.dataset.fecha = fechaFora ? '1' : '';
+    camada.append(d);
+    d.firstElementChild.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 180 });
+  }
+  function fecharCamada() { camada.querySelectorAll('.sobre').forEach(x => x.remove()); }
+
+  function zoom(c) {
+    S.ui.sel = null; render();
+    abrirCamada(`<div class="fundo-escuro">${htmlCarta(c, { cls: 'z-zoom', solta: true })}
+      <div class="zoom-bts"><button class="bt" data-c="fechar">Fechar</button></div></div>`);
+  }
+  function verGeladeira(P) {
+    abrirCamada(`<div class="fundo-escuro"><div class="painel"><h3>🧊 Geladeira de ${P.id === 0 ? 'você' : esc(P.nome)} (${P.geladeira.length})</h3>
+      ${P.geladeira.length ? `<div class="grade-cartas">${[...P.geladeira].reverse().map(c => htmlCarta(c, { solta: true })).join('')}</div>` : '<p style="color:var(--txt2)">Vazia.</p>'}
+      <button class="bt" data-c="fechar">Fechar</button></div></div>`);
+  }
+  function verLog() {
+    abrirCamada(`<div class="fundo-escuro"><div class="painel"><h3>O que aconteceu</h3><ol reversed>${[...S.log].reverse().map(m => `<li>${esc(m)}</li>`).join('')}</ol>
+      <button class="bt" data-c="fechar">Fechar</button></div></div>`);
+  }
+  function verMenu() {
+    abrirCamada(`<div class="fundo-escuro"><div class="painel"><h3>Menu</h3>
+      <button class="bt" data-c="fechar">▶️ Continuar</button>
+      <button class="bt" data-c="denovo">🔄 Recomeçar o duelo</button>
+      <button class="bt" data-c="opcoes">⚙️ Mudar as opções</button>
+      <button class="bt" data-c="coletanea">📚 Voltar para a Coletânea</button></div></div>`);
+  }
+
+  camada.addEventListener('click', ev => {
+    const b = ev.target.closest('[data-c]');
+    const sobre = ev.target.closest('.sobre');
+    if (b) {
+      const c = b.dataset.c;
+      if (c === 'fechar') fecharCamada();
+      if (c === 'denovo') { sessionStorage.setItem('duelo-auto', '1'); location.reload(); }
+      if (c === 'opcoes') { sessionStorage.removeItem('duelo-auto'); location.reload(); }
+      if (c === 'coletanea') location.href = '../coletanea/';
+      return;
+    }
+    if (sobre && sobre.dataset.fecha && ev.target.classList.contains('fundo-escuro')) fecharCamada();
+    if (sobre && sobre.dataset.fecha && ev.target.closest('.z-zoom')) fecharCamada();
+  });
+
+  /* ================= toques na mesa ================= */
+  mesa.addEventListener('click', ev => {
+    if (!S) return;
+    const t = ev.target, ui = S.ui;
+    const btn = t.closest('[data-btn]');
+    if (btn) { const b = ui.botoes[+btn.dataset.btn]; if (b && !b.off) b.fn(); return; }
+    const ac = t.closest('[data-acao]');
+    const cartaEl = t.closest('.carta[data-uid]');
+    const jogEl = t.closest('[data-jog]');
+
+    if (ui.escolha) {
+      if (ac && ac.dataset.acao === 'cancelar') { ui.escolha.res(null); return; }
+      if (cartaEl && ui.escolha.uids.has(cartaEl.dataset.uid)) { ui.escolha.res({ uid: cartaEl.dataset.uid }); return; }
+      if (jogEl && ui.escolha.jogs.has(+jogEl.dataset.jog)) { ui.escolha.res({ jog: +jogEl.dataset.jog }); return; }
+      return;
+    }
+    if (ui.resposta) return;
+    if (ui.descarte) {
+      if (cartaEl && t.closest('.mao')) {
+        const u = cartaEl.dataset.uid, d = ui.descarte;
+        if (d.sel.has(u)) d.sel.delete(u); else if (d.sel.size < d.n) d.sel.add(u);
+        render();
+      }
+      return;
+    }
+    if (ac) {
+      const a = ac.dataset.acao;
+      if (a === 'menu') return verMenu();
+      if (a === 'log') return verLog();
+      if (a === 'geladeira' && !cartaEl) return verGeladeira(J(+ac.dataset.jog));
+      if (a === 'geladeira' && cartaEl) return verGeladeira(J(+ac.dataset.jog));
+      if (S.vez === 0 && !ui.ocupado) {
+        if (a === 'batalha') { S.fase = 'batalha'; ui.sel = null; render(); return; }
+        if (a === 'principal2') { S.fase = 'principal2'; ui.sel = null; render(); return; }
+        if (a === 'encerrar') { ui.sel = null; if (S.fimTurnoHumano) S.fimTurnoHumano(); return; }
+      }
+    }
+    if (cartaEl) {
+      const c = S.todas.get(cartaEl.dataset.uid);
+      if (!c) return;
+      if (S.vez === 0 && !ui.ocupado && S.fase === 'batalha' && noCampo(c) && c.dono === 0 && !podeAtacar(eu(), c)) { humanoAtacar(c); return; }
+      if (ui.sel === c.uid) { if (visivelPraMim(c)) zoom(c); else { ui.sel = null; render(); } return; }
+      ui.sel = c.uid;
+      render();
+      return;
+    }
+    if (ui.sel) { ui.sel = null; render(); }
+  });
+
+  let redim = null;
+  addEventListener('resize', () => { clearTimeout(redim); redim = setTimeout(() => { if (S && !mesa.hidden) desenhar(); }, 150); });
+
+  if (sessionStorage.getItem('duelo-auto')) { sessionStorage.removeItem('duelo-auto'); novoJogo(); }
+  else telaInicio();
+})();

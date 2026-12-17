@@ -22,6 +22,11 @@ Fase atual: **juntar histórias, pessoas e fotos** na Coletânea. As cartas vêm
 4. Adicione pelo ajudante `ferramentas/coletanea.py` (`listar`, `lote`, `apagar`, `transcrever`). O código da família vai só na variável de ambiente `COLET_CODIGO`; peça ao Carlos se não souber.
 5. Apagar é sempre mandar para a lixeira, nunca apagar de vez.
 
+## Mesa de teste (jogo)
+
+- `jogo/` (GitHub Pages): protótipo do duelo no celular em pé, contra robôs. `cartas.js` tem cartas de teste genéricas; `jogo.js` tem o motor e as animações.
+- Ao mudar arquivos do jogo, aumente o `?v=N` em `jogo/index.html`.
+
 ## Quando chegar a fase das cartas
 
 - **Uma história não é uma carta só.** Cada história pode virar várias cartas: o personagem, uma magia ou "mutreta", um campo, uma frase famosa, uma reação. E uma carta pode juntar várias histórias. Organize pensando em tudo o que cada história rende.
