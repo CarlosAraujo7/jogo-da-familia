@@ -11,7 +11,7 @@ O primeiro passo do nosso jogo de cartas da família: **juntar o máximo de hist
   - 📖 **Histórias:** um bloco de texto livre. Escreva do jeito que vier; a primeira linha vira o título na lista.
   - 👤 **Pessoas:** o nome e um texto livre (quem é na família, características, personalidade).
   - 📷 **Fotos:** fotos, prints, áudios e vídeos.
-  - ❓ **Perguntas:** mais de 160 perguntas rápidas, com opções para tocar (e "Outro" para escrever), para o Carlos, a Virna, o Pedro e a Milena. Salva sozinho. Em **Comparar respostas** dá para ver as respostas dos quatro lado a lado. As perguntas ficam em `coletanea/perguntas.js`.
+  - ❓ **Perguntas:** mais de 160 perguntas rápidas, com opções para tocar (e "Outro" para escrever), para o Carlos, a Virna, o Pedro e a Milena. Salva sozinho. Cada um escolhe quem é e só vê as próprias respostas. As perguntas ficam em `coletanea/perguntas.js`.
 - **🎙️ Prefere falar?** Toque em **Falar em vez de digitar** e vá contando: o texto vai sendo escrito na hora, enquanto você fala. Quando você faz uma pausa, entra um ponto final. Toque em **Parar**, confira e salve. Isso usa o reconhecimento de voz do próprio celular (Chrome no Android, Safari no iPhone). Em navegadores que não têm, o microfone do teclado do celular faz a mesma coisa.
 - O que os outros escrevem aparece sozinho, em até 20 segundos.
 - Apagou sem querer? ⚙️ → **Lixeira** → Recuperar.

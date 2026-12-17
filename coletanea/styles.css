@@ -204,7 +204,4 @@ textarea[rows="14"] { font-size: 17px; line-height: 1.55; min-height: 45vh; }
 .perg .chips { display: flex; flex-wrap: wrap; gap: 6px; }
 .perg .chip.outro { border-style: dashed; }
 .perg-outro { margin-top: 8px; width: 100%; }
-.comp { display: grid; grid-template-columns: 74px 1fr; gap: 3px 10px; font-size: 14px; }
-.comp b { color: var(--ouro-esc); font-weight: 700; }
-.comp span.nada { color: var(--txt3, #8a8174); }
 .salvo-perg { font-size: 12px; min-height: 16px; }

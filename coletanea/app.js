@@ -956,7 +956,7 @@
   const PG = window.PERGUNTAS || [];
   const TURMA = CFG.JOGADORES || [];
   const TOTAL_Q = PG.reduce(function (n, c) { return n + c.q.length; }, 0);
-  const perg = { jogador: '', modo: 'responder', abertos: {}, local: null, sujos: {}, timer: null, salvando: false, denovo: false, outroAberto: {} };
+  const perg = { jogador: '', abertos: {}, local: null, sujos: {}, timer: null, salvando: false, denovo: false, outroAberto: {} };
   const opcoesDe = function (q) { return q.op === '@turma' ? TURMA : q.op; };
   const idResp = function (j) { return 'resp-' + semAcento(j).replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, ''); };
   const respondida = function (r) { return !!(r && ((r.o && r.o.length) || (r.outro && String(r.outro).trim()))); };
@@ -979,12 +979,9 @@
   function telaPerguntas() {
     if (!perg.jogador && TURMA.indexOf(autor()) >= 0) perg.jogador = autor();
     let h = '<div class="perg-topo"><h1>❓ Perguntas</h1>' +
-      '<p class="fraco">Respostas rápidas para virar cartas. Toque nas opções; se nenhuma servir, use "Outro" e escreva. Salva sozinho.</p>' +
-      '<div class="chips">' + [['responder', '✍️ Responder'], ['comparar', '👀 Comparar respostas']].map(function (m) {
-        return '<button class="chip' + (perg.modo === m[0] ? ' ativo' : '') + '" data-acao="perg-modo" data-v="' + m[0] + '">' + m[1] + '</button>';
-      }).join('') + '</div>';
-    if (perg.modo === 'responder') {
-      h += '<span class="rotulo">Quem está respondendo?</span><div class="chips">' + TURMA.map(function (j) {
+      '<p class="fraco">Respostas rápidas para virar cartas. Escolha quem você é, toque nas opções e, se nenhuma servir, use "Outro" e escreva. Salva sozinho.</p>';
+    {
+      h += '<span class="rotulo">Quem é você?</span><div class="chips">' + TURMA.map(function (j) {
         return '<button class="chip' + (perg.jogador === j ? ' ativo' : '') + '" data-acao="perg-jogador" data-v="' + esc(j) + '">' + esc(j) + '</button>';
       }).join('') + '</div>';
       if (perg.jogador) h += '<div class="progresso"><i id="perg-barra"></i></div><div class="perg-info"><span id="perg-contagem"></span><span id="perg-salvo" class="salvo-perg"></span></div>';
@@ -995,8 +992,7 @@
   }
 
   function corpoPerguntas() {
-    if (perg.modo === 'comparar') return corpoComparar();
-    if (!perg.jogador) return '<div class="vazio"><p>Escolha acima quem está respondendo.</p></div>';
+    if (!perg.jogador) return '<div class="vazio"><p>Escolha acima quem você é.</p></div>';
     const r = minhas();
     return PG.map(function (cat) {
       const n = contar(r, cat);
@@ -1020,28 +1016,8 @@
       '</div>';
   }
 
-  function corpoComparar() {
-    const todos = {};
-    TURMA.forEach(function (j) { todos[j] = respostasDe(j); });
-    const quantos = TURMA.map(function (j) { return esc(j) + ': ' + contar(todos[j]) + '/' + TOTAL_Q; }).join(' · ');
-    let h = '<p class="fraco">' + quantos + '</p>';
-    h += PG.map(function (cat) {
-      const qs = cat.q.filter(function (q) { return TURMA.some(function (j) { return respondida(todos[j][q.id]); }); });
-      if (!qs.length) return '';
-      return '<details class="perg-cat" data-cat="' + cat.id + '"' + (perg.abertos[cat.id] ? ' open' : '') + '>' +
-        '<summary><span>' + cat.icone + '</span>' + esc(cat.nome) + '<span class="n">' + qs.length + '</span></summary>' +
-        (perg.abertos[cat.id] ? qs.map(function (q) {
-          return '<div class="perg"><p class="perg-t">' + esc(q.t) + '</p><div class="comp">' + TURMA.map(function (j) {
-            const t = fmtResp(todos[j][q.id]);
-            return '<b>' + esc(j) + '</b>' + (t ? '<span>' + esc(t) + '</span>' : '<span class="nada">—</span>');
-          }).join('') + '</div></div>';
-        }).join('') : '') + '</details>';
-    }).join('');
-    return h.length > 40 ? h : '<div class="vazio"><p>Ninguém respondeu ainda.</p></div>';
-  }
-
   function atualizarContagem() {
-    if (!perg.jogador || perg.modo !== 'responder') return;
+    if (!perg.jogador) return;
     const r = minhas();
     const n = contar(r);
     const barra = $('#perg-barra'); if (barra) barra.style.width = Math.round(100 * n / TOTAL_Q) + '%';
@@ -1104,7 +1080,6 @@
   }
 
   function cliquePergunta(a, b) {
-    if (a === 'perg-modo') { salvarRespostas(); perg.modo = b.dataset.v; render(); return; }
     if (a === 'perg-jogador') {
       salvarRespostas();
       perg.jogador = b.dataset.v; perg.local = null; perg.sujos = {}; perg.outroAberto = {};
@@ -1151,7 +1126,6 @@
   function atualizarPerguntas() {
     const corpo = $('#perg-corpo');
     if (!corpo) return render();
-    if (perg.modo === 'comparar') { corpo.innerHTML = corpoComparar(); return; }
     const digitando = document.activeElement && document.activeElement.classList.contains('perg-outro');
     if (perg.salvando || perg.timer || Object.keys(perg.sujos).length || digitando) return;
     perg.local = null; // sem nada pendente aqui: recarrega o que está no servidor
