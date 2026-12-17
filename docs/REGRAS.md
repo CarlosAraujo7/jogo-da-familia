@@ -70,7 +70,7 @@ Cada Parente tem:
 
 ### Truques (magias)
 
-Usados no **seu** turno, nas Fases Principais.
+Usados no **seu** turno, quando você quiser.
 
 | Tipo | Ícone | Como funciona |
 |---|---|---|
@@ -98,18 +98,19 @@ Fica no Cartório. Para chamar, use um Truque de casamento (ex.: **"Casamento no
 
 ## 4. O turno
 
-Cada turno tem 6 fases, nesta ordem:
+Cada turno tem 4 momentos, nesta ordem:
 
 1. **Compra** — compre 1 carta. (Quem começa a partida não compra no primeiro turno.)
 2. **Preparação** — alguns efeitos acontecem aqui ("na sua Fase de Preparação…"). Também é aqui que entram as regras de quem está perdendo (seção 7).
-3. **Principal 1** — você pode, em qualquer ordem:
+3. **Sua jogada** — tudo livre, **em qualquer ordem**, até você passar a vez:
    - fazer **1 Invocação Normal** ou **baixar 1 Parente na moita** (as duas coisas contam como a mesma; é uma por turno);
    - quantas Invocações Especiais as cartas permitirem;
    - usar Truques e baixar Truques/Indiretas na moita;
-   - mudar a posição de cada Parente seu **uma vez** (não vale para quem entrou neste turno).
-4. **Batalha** — seus Parentes em ataque podem atacar, cada um **uma vez**.
-5. **Principal 2** — igual à Principal 1 (se ainda não invocou, ainda pode).
-6. **Fim** — se tiver mais de **6 cartas** na mão, descarte até ficar com 6. Passa a vez.
+   - mudar a posição de cada Parente seu **uma vez** (não vale para quem entrou neste turno, nem para quem já atacou);
+   - atacar com cada Parente em ataque **uma vez**. Dá para atacar, jogar mais cartas e atacar de novo com outro Parente.
+4. **Fim** — se tiver mais de **6 cartas** na mão, descarte até ficar com 6. Passa a vez.
+
+> Não existe Principal 1, Batalha e Principal 2 separadas como no Yu-Gi-Oh!: no celular, ficar trocando de fase só atrapalha. Onde uma carta disser "na Fase de Batalha", leia "quando atacar".
 
 ### Invocação
 
@@ -195,7 +196,7 @@ Antes da partida cada jogador escolhe 1 Mania. Ela não é carta: fica ao lado d
 | Mania | Efeito |
 |---|---|
 | **"Eu avisei"** | Uma vez por partida: quando um Parente seu for destruído em batalha, compre 2 cartas. |
-| **"Só mais cinco minutinhos"** | Uma vez por partida: pule a sua Fase de Batalha e recupere 1000 de Paciência. |
+| **"Só mais cinco minutinhos"** | Uma vez por partida: não ataque neste turno e recupere 1000 de Paciência. |
 | **"Deixa que eu resolvo"** | Uma vez por partida: pegue 1 Indireta do seu Cemitério e baixe na moita. |
 | **"Tô só olhando"** | Uma vez por partida: olhe a mão inteira de um adversário. |
 | **"Sempre atrasado"** | Seu primeiro turno é o último da rodada de chegada, mas você começa com 5 cartas na mão. |

@@ -35,6 +35,10 @@
     livro: '<path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V3H6.5A2.5 2.5 0 0 0 4 5.5Z"/><path d="M4 19.5A2.5 2.5 0 0 0 6.5 22H20v-5"/>',
     trofeu: '<path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0Z"/><path d="M17 5h3v2a3 3 0 0 1-3 3M7 5H4v2a3 3 0 0 0 3 3"/>',
     fim: '<path d="M5 12h14M13 6l6 6-6 6"/>',
+    invocar: '<path d="M12 2v5M12 17v5M2 12h5M17 12h5M5 5l3.5 3.5M15.5 15.5 19 19M5 19l3.5-3.5M15.5 8.5 19 5"/>',
+    moita: '<rect x="5" y="3" width="14" height="18" rx="2"/><path d="M5 9l6-6M5 15 17 3M7 21 19 9M13 21l6-6"/>',
+    telacheia: '<path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/>',
+    baixar: '<path d="M12 3v12M7 10l5 5 5-5M5 21h14"/>',
     escudo: '<path d="M12 3 4 6v6c0 5 3.5 8 8 9 4.5-1 8-4 8-9V6Z"/><path d="m9 12 2 2 4-4"/>',
   };
   const ic = (n, cls = '') => `<svg class="ic ${cls}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICONES[n]}</svg>`;
@@ -98,12 +102,14 @@
           ${ops.map(([v, r]) => `<button class="chip ${String(cfg[k]) === String(v) ? 'on' : ''}" data-k="${k}" data-v="${esc(JSON.stringify(v))}">${r}</button>`).join('')}
         </div>${nota ? `<small>${nota}</small>` : ''}</div>`).join('')}
       <button class="btn-grande" data-acao="comecar">Começar duelo</button>
+      ${htmlInstalar()}
       <a class="link" href="../coletanea/">Voltar para a Coletânea</a>`;
   }
   inicio.addEventListener('click', ev => {
     const chip = ev.target.closest('.chip');
     if (chip) { cfg[chip.dataset.k] = JSON.parse(chip.dataset.v); salvarCfg(); aplicarTema(); telaInicio(); return; }
-    if (ev.target.closest('[data-acao="comecar"]')) novoJogo();
+    if (ev.target.closest('[data-acao="instalar"]') && pedidoInstalar) { pedidoInstalar.prompt(); pedidoInstalar.userChoice.finally(() => { pedidoInstalar = null; telaInicio(); }); return; }
+    if (ev.target.closest('[data-acao="comecar"]')) { telaCheia(); novoJogo(); }
   });
 
   /* ================= estado ================= */
@@ -229,19 +235,20 @@
     if (S.vez === P.id) cls.push('davez');
     if (ui.escolha && ui.escolha.jogs && ui.escolha.jogs.has(P.id)) cls.push('alvo');
     return `<div class="${cls.join(' ')}" data-jog="${P.id}" style="--cor:${COR[P.nome]}">
-      <div class="op-cab"><span class="av">${P.fora ? ic('caveira') : P.nome[0]}</span>
+      <div class="op-info"><div class="op-cab"><span class="av">${P.fora ? ic('caveira') : P.nome[0]}</span>
         <div class="op-nome"><b>${c === P ? ic('coroa', 'coroa') : ''}${esc(P.nome)}${!P.fora && apanhou(P) && vivos().length > 2 ? `<span class="selo">${ic('escudo')}Já apanhou</span>` : ''}${P.fora && cfg.palpiteiro ? '<span class="selo">Palpiteiro</span>' : ''}</b>${htmlPac(P)}</div></div>
       <div class="op-pilhas">
         <div class="op-mao">${P.mao.map(x => htmlCarta(x, { virada: true, cls: 'mini' })).join('')}</div>
         ${htmlBaralho(P)}${htmlGel(P)}
-      </div>
-      <div class="linha">${P.fundo.map(x => slot(x, P.id)).join('')}</div>
-      <div class="linha">${P.monstros.map(x => slot(x, P.id)).join('')}</div>
+      </div></div>
+      ${S.jogadores.length > 2
+        ? `<div class="linha l-m">${P.monstros.map(x => slot(x, P.id)).join('')}</div><div class="linha l-f">${P.fundo.map(x => slot(x, P.id)).join('')}</div>`
+        : `<div class="linha">${P.fundo.map(x => slot(x, P.id)).join('')}</div><div class="linha">${P.monstros.map(x => slot(x, P.id)).join('')}</div>`}
     </div>`;
   }
 
   function nomeFase() {
-    return { compra: 'Compra', principal1: 'Principal', batalha: 'Batalha', principal2: 'Principal 2', fim: 'Fim do turno' }[S.fase] || '';
+    return { compra: 'Comprando', principal: 'Jogando', fim: 'Fim do turno' }[S.fase] || '';
   }
 
   function htmlCentro() {
@@ -254,8 +261,7 @@
 
   function podeAgir(c) {
     if (S.vez !== 0 || S.ui.ocupado) return false;
-    if (S.fase === 'batalha') return noCampo(c) && c.dono === 0 && !podeAtacar(eu(), c);
-    return false;
+    return S.fase === 'principal' && noCampo(c) && c.dono === 0 && !podeAtacar(eu(), c);
   }
 
   function htmlMeu() {
@@ -276,14 +282,14 @@
   }
 
   function htmlMao() {
-    const P = eu(), n = P.mao.length;
+    const P = eu(), n = P.mao.length - (S.ui.solta ? 1 : 0);
     const mw = parseFloat(mesa.style.getPropertyValue('--mw')) || 80;
     const disp = Math.min(innerWidth, 520) - 20;
     const passo = n > 1 ? Math.min(mw + 4, (disp - mw) / (n - 1)) : 0;
     const rot = Math.min(5, 28 / Math.max(n, 1));
     const meio = (n - 1) / 2;
-    return P.mao.map((c, k) => {
-      const d = k - meio;
+    return P.mao.filter(c => c.uid !== S.ui.solta).map((c, k, L) => {
+      const d = k - (L.length - 1) / 2;
       const lift = S.ui.sel === c.uid ? -22 : 0;
       const pos = `rotate(${(d * rot).toFixed(2)}deg) translateY(${(Math.abs(d) * Math.abs(d) * 1.1 + lift).toFixed(1)}px) scale(1)`;
       const estilo = `margin-left:${k ? (passo - mw).toFixed(1) : 0}px;z-index:${S.ui.sel === c.uid ? 30 : k + 1}`;
@@ -298,17 +304,9 @@
     }
     const oc = S.ui.ocupado ? 'disabled' : '';
     let bts = '';
-    if (S.fase === 'principal1') {
-      bts = semAtaque()
-        ? `<button class="bt forte" data-acao="encerrar" ${oc}><span class="l">Passar a vez ${ic('fim')}</span></button>`
-        : `<button class="bt" data-acao="batalha" ${oc}><span class="l">${ic('espada')} Batalha</span></button><button class="bt forte" data-acao="encerrar" ${oc}><span class="l">Passar ${ic('fim')}</span></button>`;
-    } else if (S.fase === 'batalha') {
-      bts = `<button class="bt" data-acao="principal2" ${oc}>Principal 2</button><button class="bt forte" data-acao="encerrar" ${oc}><span class="l">Passar ${ic('fim')}</span></button>`;
-    } else if (S.fase === 'principal2') {
-      bts = `<button class="bt forte" data-acao="encerrar" ${oc}><span class="l">Passar a vez ${ic('fim')}</span></button>`;
-    }
-    const dicas = { principal1: 'Toque ou arraste uma carta da mão', batalha: 'Toque ou arraste um Parente até o alvo', principal2: 'Ainda dá para jogar cartas' };
-    return `<div class="fase"><b>${nomeFase()}</b>${S.fase === 'principal1' && semAtaque() ? 'Rodada de chegada: sem ataques' : (dicas[S.fase] || '')}</div>${bts}`;
+    if (S.fase === 'principal') bts = `<button class="bt forte" data-acao="encerrar" ${oc}><span class="l">Passar a vez ${ic('fim')}</span></button>`;
+    const dica = S.fase !== 'principal' ? '' : semAtaque() ? 'Rodada de chegada: sem ataques' : 'Arraste cartas para jogar e Parentes para atacar';
+    return `<div class="fase"><b>${S.fase === 'principal' ? 'Sua jogada' : nomeFase()}</b>${dica}</div>${bts}`;
   }
 
   function botao(rot, fn, o = {}) {
@@ -333,6 +331,26 @@
       const d = ui.descarte;
       h += `<div class="folha descarte"><h3>Mão cheia</h3><p>Toque em ${d.n} carta${d.n > 1 ? 's' : ''} da mão para mandar para o Cemitério (${d.sel.size}/${d.n}).</p>
         <div class="bts">${botao('Confirmar', () => d.ok(), { cls: 'forte', off: d.sel.size !== d.n ? ' ' : '' })}</div></div>`;
+    } else if (ui.solta) {
+      const c = S.todas.get(ui.solta), P = eu();
+      const op = (icone, titulo, sub, fn, off, cls = '') => {
+        S.ui.botoes.push({ fn: () => { S.ui.solta = null; fn(); }, off });
+        return `<button class="op-solta ${cls}" data-btn="${S.ui.botoes.length - 1}" ${off ? 'disabled' : ''}>${ic(icone)}<b>${titulo}</b><small>${esc(off || sub)}</small></button>`;
+      };
+      let ops = '';
+      if (c.tipo === 'parente') {
+        const m = podeInvocar(P, c), t = nTrib(c);
+        ops = op('invocar', 'Invocar', t ? `Em ataque · ${t} sacrifício${t > 1 ? 's' : ''}` : 'Em ataque, para cima', () => humanoInvocar(c, false), m, 'forte')
+          + op('moita', 'Na moita', 'Em defesa, virado para baixo', () => humanoInvocar(c, true), m);
+      } else {
+        ops = op('raio', 'Ativar', 'Usa o efeito agora', () => humanoAtivarMao(c), podeAtivarDaMao(P, c), 'forte ativa')
+          + op('moita', 'Baixar virado', c.sub === 'rapida' ? 'Dá para usar até na vez dos outros' : 'Para usar depois', () => acao(() => baixar(P, c)), podeBaixar(P));
+      }
+      h += `<div class="fundo-solta" data-acao="cancelar-solta"></div><div class="folha solta">
+        <div class="solta-carta">${htmlCarta(c)}</div>
+        <div class="solta-lado"><h3>${esc(c.nome)}</h3><p>${esc(c.efeito || `ATQ ${atk(c)} / DEF ${def(c)}`)}</p>
+        <div class="solta-ops">${ops}</div>
+        <button class="bt fino" data-acao="cancelar-solta">Voltar para a mão</button></div></div>`;
     } else if (ui.sel && !ui.escolha) {
       const c = S.todas.get(ui.sel);
       if (c) {
@@ -351,11 +369,13 @@
     const nOps = S.jogadores.length - 1;
     let fw = Math.min(76, (W - 40) / 4.1);
     let mw = Math.min(96, W / 4.3);
-    let ow = nOps === 1 ? Math.min(56, (W - 60) / 6) : Math.min(44, ((W - 12 - (nOps - 1) * 6) / nOps - 18) / 3.2);
-    for (let k = 0; k < 30; k++) {
-      const tot = 34 + (2 * ow * 1.4 + ow * .55 * 1.4 + 48) + (fw * .82 * 1.4 + 22) + (2 * fw * 1.4 + 52) + (mw * 1.4 + 24) + 50;
+    // 1 adversário: campo dele em cima, como o meu. 2 ou 3: uma faixa por adversário (info · Parentes · moita).
+    let ow = nOps === 1 ? Math.min(56, (W - 60) / 6) : Math.min(50, (W - 12 - 84 - 52) / 5.4);
+    const altOps = () => nOps === 1 ? 2 * ow * 1.4 + ow * .55 * 1.4 + 48 : nOps * (Math.max(ow * 1.4, 46) + 12) + (nOps - 1) * 5;
+    for (let k = 0; k < 40; k++) {
+      const tot = 34 + altOps() + (fw * .62 * 1.4 + 12) + (2 * fw * 1.4 + 52) + (mw * 1.4 + 30) + 64;
       if (tot <= H) break;
-      fw *= .96; mw *= .96; ow *= .97;
+      fw *= .97; mw *= .97; ow *= .97;
     }
     mesa.style.setProperty('--fw', fw.toFixed(1) + 'px');
     mesa.style.setProperty('--mw', mw.toFixed(1) + 'px');
@@ -536,16 +556,17 @@
     if (P.id === 0 && S.vez === 0 && S.fimTurnoHumano) S.fimTurnoHumano();
   }
 
-  async function destruir(c) {
-    const el = elDe(c);
-    if (el) {
+  async function destruir(...cs) {
+    cs = cs.filter(noCampo);
+    await Promise.all(cs.map(c => {
+      const el = elDe(c);
+      if (!el) return null;
       tremer(el, true);
       estilhacar(el, c);
-      await acabou(el.animate([{ filter: 'none', transform: 'none' }, { filter: 'brightness(2.2) saturate(0)', transform: 'scale(1.06)', offset: .3 }, { filter: 'brightness(1.3)', transform: 'scale(.9)', opacity: .25 }], { duration: 380 }));
-    }
-    log(`${c.nome} foi para o Cemitério.`);
-    paraCemiterio(c);
-    await render();
+      return acabou(el.animate([{ filter: 'none', transform: 'none' }, { filter: 'brightness(2.2) saturate(0)', transform: 'scale(1.06)', offset: .3 }, { filter: 'brightness(1.3)', transform: 'scale(.9)', opacity: .25 }], { duration: 380 }));
+    }));
+    for (const c of cs) { log(`${c.nome} foi para o Cemitério.`); paraCemiterio(c); }
+    if (cs.length) await render();
   }
 
   function podeInvocar(P, c) {
@@ -591,7 +612,7 @@
     return { uids, jogs };
   }
   function podeAtacar(P, c) {
-    if (S.fase !== 'batalha') return 'Só na Batalha';
+    if (S.fase !== 'principal') return 'Espere a sua vez';
     if (semAtaque()) return 'Rodada de chegada';
     if (c.defesa) return 'Está em defesa';
     if (c.atacou) return 'Já atacou';
@@ -602,13 +623,13 @@
   function podeAtivarNoCampo(P, c) {
     if (!c.moita) return 'Já está ativa';
     const rapida = c.tipo === 'truque';
-    if (c.tipo === 'truque' && c.sub === 'normal') return S.fase === 'batalha' ? 'Só na fase Principal' : (temAlvo(P, c) ? '' : 'Não tem alvo');
+    if (c.tipo === 'truque' && c.sub === 'normal') return temAlvo(P, c) ? '' : 'Não tem alvo';
     if (c.baixadaTurno >= S.turno) return 'Só a partir do próximo turno';
     if (!rapida && c.gatilho !== 'livre') return 'Só ' + GATILHO[c.gatilho];
     return temAlvo(P, c) ? '' : 'Não tem alvo';
   }
   function podeJogarDaMao(c) {
-    if (S.fase !== 'principal1' && S.fase !== 'principal2') return false;
+    if (S.fase !== 'principal') return false;
     if (c.tipo === 'parente') return !podeInvocar(eu(), c);
     if (c.tipo === 'indireta') return !podeBaixar(eu());
     return !podeAtivarDaMao(eu(), c) || (c.sub !== 'lugar' && !podeBaixar(eu()));
@@ -774,7 +795,7 @@
       flutuar(elDe(alvoC), `${A} × ${D}`, 'info');
       if (A > D) { await destruir(alvoC); await dano(alvoJ, A - D); }
       else if (A < D) { await destruir(a); await dano(P, D - A); }
-      else { await destruir(a); await destruir(alvoC); }
+      else await destruir(a, alvoC);
     } else {
       const D = def(alvoC);
       flutuar(elDe(alvoC), `${A} × DEF ${D}`, 'info');
@@ -973,23 +994,23 @@
   function acoesHumano(c) {
     const P = eu(), L = [], lc = local(c);
     const minhaVez = S.vez === 0 && !S.ui.ocupado;
-    const principal = minhaVez && (S.fase === 'principal1' || S.fase === 'principal2');
+    const principal = minhaVez && S.fase === 'principal';
     if (visivelPraMim(c)) L.push({ rot: ic('olho') + ' Ver', fn: () => zoom(c) });
     if (c.dono !== 0) return L;
     if (lc === 'mao') {
-      if (!principal) { L.push({ rot: 'Jogar', fn: () => {}, off: minhaVez ? 'Só na fase Principal' : 'Espere a sua vez' }); return L; }
+      if (!principal) { L.push({ rot: 'Jogar', fn: () => {}, off: minhaVez ? 'Espere a compra' : 'Espere a sua vez' }); return L; }
       if (c.tipo === 'parente') {
         const m = podeInvocar(P, c);
-        L.push({ rot: nTrib(c) ? `Invocar (${nTrib(c)} sacrifício${nTrib(c) > 1 ? 's' : ''})` : 'Invocar', fn: () => humanoInvocar(c, false), off: m, cls: 'forte' });
-        L.push({ rot: 'Baixar na moita', fn: () => humanoInvocar(c, true), off: m });
+        L.push({ rot: ic('invocar') + (nTrib(c) ? ` Invocar (${nTrib(c)} sacrifício${nTrib(c) > 1 ? 's' : ''})` : ' Invocar'), fn: () => humanoInvocar(c, false), off: m, cls: 'forte' });
+        L.push({ rot: ic('moita') + ' Na moita', fn: () => humanoInvocar(c, true), off: m });
       } else if (c.tipo === 'truque') {
-        L.push({ rot: c.sub === 'lugar' ? 'Jogar Lugar' : 'Ativar', fn: () => humanoAtivarMao(c), off: podeAtivarDaMao(P, c), cls: 'forte' });
-        if (c.sub !== 'lugar') L.push({ rot: 'Baixar virada', fn: () => acao(() => baixar(P, c)), off: podeBaixar(P) });
+        L.push({ rot: ic('raio') + (c.sub === 'lugar' ? ' Jogar Lugar' : ' Ativar'), fn: () => humanoAtivarMao(c), off: podeAtivarDaMao(P, c), cls: 'forte' });
+        if (c.sub !== 'lugar') L.push({ rot: ic('moita') + ' Baixar virado', fn: () => acao(() => baixar(P, c)), off: podeBaixar(P) });
       } else {
-        L.push({ rot: 'Baixar na moita', fn: () => acao(() => baixar(P, c)), off: podeBaixar(P), cls: 'forte' });
+        L.push({ rot: ic('moita') + ' Baixar na moita', fn: () => acao(() => baixar(P, c)), off: podeBaixar(P), cls: 'forte' });
       }
     } else if (lc === 'monstros') {
-      if (minhaVez && S.fase === 'batalha') L.push({ rot: ic('espada') + ' Atacar', fn: () => humanoAtacar(c), off: podeAtacar(P, c), cls: 'perigo' });
+      if (principal && !c.defesa) L.push({ rot: ic('espada') + ' Atacar', fn: () => humanoAtacar(c), off: podeAtacar(P, c), cls: 'perigo' });
       if (principal) L.push({ rot: c.moita ? 'Virar para cima' : (c.defesa ? 'Pôr em ataque' : 'Pôr em defesa'), fn: () => acao(() => mudarPosicao(P, c)), off: podeMudar(c) });
     } else if (lc === 'fundo' && c.moita) {
       if (minhaVez) L.push({ rot: 'Ativar', fn: () => humanoAtivarCampo(c), off: podeAtivarNoCampo(P, c), cls: 'forte' });
@@ -1157,7 +1178,7 @@
     }
     // Batalha
     if (!semAtaque()) {
-      S.fase = 'batalha'; await render(); await espera(350);
+      await espera(350);
       for (const a of [...P.monstros]) {
         if (fora()) return;
         if (!a || !noCampo(a) || a.defesa || a.atacou) continue;
@@ -1167,7 +1188,6 @@
         await espera(450);
       }
     }
-    S.fase = 'principal2';
     await espera(300);
   }
 
@@ -1214,7 +1234,7 @@
     }
     if (n) { log(`${P.nome} comprou ${n} carta${n > 1 ? 's' : ''}.`); await comprar(P, n); }
     if (P.fora) return;
-    S.fase = 'principal1';
+    S.fase = 'principal';
     await render();
     if (P.id === 0) {
       await new Promise((res, rej) => { S.fimTurnoHumano = res; S.rejeitar = rej; });
@@ -1329,7 +1349,7 @@
   }
   function verCemiterio(P) {
     abrirCamada(`<div class="fundo-escuro"><div class="painel"><h3>${ic('cemiterio')} ${P.id === 0 ? 'Seu Cemitério' : 'Cemitério de ' + esc(P.nome)} (${P.cemiterio.length})</h3>
-      ${P.cemiterio.length ? `<div class="grade-cartas">${[...P.cemiterio].reverse().map(c => htmlCarta(c, { solta: true })).join('')}</div>` : '<p style="color:var(--txt2)">Vazia.</p>'}
+      ${P.cemiterio.length ? `<div class="grade-cartas">${[...P.cemiterio].reverse().map(c => `<div data-ver="${c.uid}">${htmlCarta(c, { solta: true })}</div>`).join('')}</div><p class="dica-pq">Toque numa carta para ver o efeito.</p>` : '<p style="color:var(--txt2)">Vazio.</p>'}
       <button class="bt" data-c="fechar">Fechar</button></div></div>`);
   }
   function verLog() {
@@ -1341,16 +1361,22 @@
       <button class="bt" data-c="fechar">${ic('play')} Continuar</button>
       <button class="bt" data-c="denovo">${ic('refazer')} Recomeçar o duelo</button>
       <button class="bt" data-c="tema">${ic(cfg.tema === 'claro' ? 'lua' : 'sol')} Tema ${cfg.tema === 'claro' ? 'escuro' : 'claro'}</button>
+      ${!noApp() && document.documentElement.requestFullscreen && !document.fullscreenElement ? `<button class="bt" data-c="telacheia">${ic('telacheia')} Tela cheia</button>` : ''}
       <button class="bt" data-c="opcoes">${ic('ajustes')} Mudar as opções</button>
       <button class="bt" data-c="coletanea">${ic('livro')} Voltar para a Coletânea</button></div></div>`);
   }
 
   camada.addEventListener('click', ev => {
+    const v = ev.target.closest('[data-ver]');
+    if (v && S) { const c = S.todas.get(v.dataset.ver); if (c) { const P = J(c.dono); abrirCamada(`<div class="fundo-escuro">${htmlCarta(c, { cls: 'z-zoom', solta: true })}
+      <div class="zoom-bts"><button class="bt" data-c="cemiterio" data-jog="${P.id}">${ic('cemiterio')} Voltar</button><button class="bt" data-c="fechar">Fechar</button></div></div>`); } return; }
     const b = ev.target.closest('[data-c]');
     const sobre = ev.target.closest('.sobre');
     if (b) {
       const c = b.dataset.c;
       if (c === 'fechar') fecharCamada();
+      if (c === 'cemiterio') verCemiterio(J(+b.dataset.jog));
+      if (c === 'telacheia') { telaCheia(); fecharCamada(); }
       if (c === 'tema') { trocarTema(); fecharCamada(); }
       if (c === 'denovo') { sessionStorage.setItem('duelo-auto', '1'); location.reload(); }
       if (c === 'opcoes') { sessionStorage.removeItem('duelo-auto'); location.reload(); }
@@ -1370,6 +1396,7 @@
     if (btn) { const b = ui.botoes[+btn.dataset.btn]; if (b && !b.off) b.fn(); return; }
     const ac = t.closest('[data-acao]');
     const cartaEl = t.closest('.carta[data-uid]');
+    if (ui.solta) { if (ac && ac.dataset.acao === 'cancelar-solta') { ui.solta = null; render(); } return; }
     const jogEl = t.closest('[data-jog]');
 
     if (ui.escolha) {
@@ -1395,15 +1422,12 @@
       if (a === 'cemiterio' && !cartaEl) return verCemiterio(J(+ac.dataset.jog));
       if (a === 'cemiterio' && cartaEl) return verCemiterio(J(+ac.dataset.jog));
       if (S.vez === 0 && !ui.ocupado) {
-        if (a === 'batalha') { S.fase = 'batalha'; ui.sel = null; render(); return; }
-        if (a === 'principal2') { S.fase = 'principal2'; ui.sel = null; render(); return; }
         if (a === 'encerrar') { ui.sel = null; if (S.fimTurnoHumano) S.fimTurnoHumano(); return; }
       }
     }
     if (cartaEl) {
       const c = S.todas.get(cartaEl.dataset.uid);
       if (!c) return;
-      if (S.vez === 0 && !ui.ocupado && S.fase === 'batalha' && noCampo(c) && c.dono === 0 && !podeAtacar(eu(), c)) { humanoAtacar(c); return; }
       if (ui.sel === c.uid) { ui.sel = null; render(); return; }
       ui.sel = c.uid;
       render();
@@ -1411,6 +1435,25 @@
     }
     if (ui.sel) { ui.sel = null; render(); }
   });
+
+  /* ================= app: tela cheia e instalar ================= */
+  const noApp = () => matchMedia('(display-mode: fullscreen), (display-mode: standalone)').matches || navigator.standalone === true;
+  const ehIOS = /iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  let pedidoInstalar = null;
+  addEventListener('beforeinstallprompt', e => { e.preventDefault(); pedidoInstalar = e; if (!inicio.hidden) telaInicio(); });
+  addEventListener('appinstalled', () => { pedidoInstalar = null; if (!inicio.hidden) telaInicio(); });
+  if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
+  function telaCheia() {
+    const d = document.documentElement;
+    if (noApp() || document.fullscreenElement || !d.requestFullscreen) return;
+    d.requestFullscreen({ navigationUI: 'hide' }).then(() => screen.orientation && screen.orientation.lock && screen.orientation.lock('portrait').catch(() => {})).catch(() => {});
+  }
+  function htmlInstalar() {
+    if (noApp()) return '';
+    if (pedidoInstalar) return `<button class="instalar" data-acao="instalar">${ic('baixar')}<span><b>Instalar o jogo no celular</b>Abre em tela cheia, sem a barra do navegador.</span></button>`;
+    if (ehIOS) return `<div class="instalar"><span>${ic('baixar')}</span><span><b>Para jogar em tela cheia no iPhone</b>No Safari, toque em Compartilhar e depois em "Adicionar à Tela de Início".</span></div>`;
+    return `<div class="instalar">${ic('telacheia')}<span><b>Dica</b>O jogo abre em tela cheia ao começar. Para instalar, use o menu do navegador e "Adicionar à tela inicial".</span></div>`;
+  }
 
   /* ================= tema ================= */
   function aplicarTema() {
@@ -1430,15 +1473,17 @@
   let arr = null, soltouEm = 0;
   function zonasDoArrasto(a) {
     const P = eu(), c = a.c, Z = [];
-    const add = (el, fn) => { if (el) Z.push({ el, fn }); };
+    const add = (sel, fn) => { const el = mesa.querySelector(sel); if (el) Z.push({ el, fn }); };
+    const escolha = () => { S.ui.solta = c.uid; render(); };
     if (a.tipo === 'mao') {
-      if (c.tipo === 'parente' && !podeInvocar(P, c)) add(mesa.querySelector('.l-monstros'), () => humanoInvocar(c, false));
-      if (c.tipo === 'truque' && !podeAtivarDaMao(P, c)) add(mesa.querySelector('.centro'), () => humanoAtivarMao(c));
-      if ((c.tipo === 'indireta' || (c.tipo === 'truque' && c.sub !== 'lugar')) && !podeBaixar(P)) add(mesa.querySelector('.l-fundo'), () => acao(() => baixar(P, c)));
+      if (c.tipo === 'parente') { if (!podeInvocar(P, c)) add('.meu', escolha); }
+      else if (c.sub === 'lugar') { if (!podeAtivarDaMao(P, c)) { add('.centro', () => humanoAtivarMao(c)); add('.meu', () => humanoAtivarMao(c)); } }
+      else if (c.tipo === 'indireta') { if (!podeBaixar(P)) add('.meu', () => acao(() => baixar(P, c))); }
+      else if (!podeAtivarDaMao(P, c) || !podeBaixar(P)) { add('.meu', escolha); add('.centro', escolha); }
     } else {
       const al = alvosDeAtaque(P);
-      al.uids.forEach(u => add(mesa.querySelector(`.carta[data-uid="${u}"]`), () => humanoAtacar(c, { uid: u })));
-      al.jogs.forEach(j => add(mesa.querySelector(`.op[data-jog="${j}"]`), () => humanoAtacar(c, { jog: j })));
+      al.uids.forEach(u => { const el = mesa.querySelector(`.carta[data-uid="${u}"]`); if (el) Z.push({ el, fn: () => humanoAtacar(c, { uid: u }) }); });
+      al.jogs.forEach(j => add(`.op[data-jog="${j}"]`, () => humanoAtacar(c, { jog: j })));
     }
     return Z;
   }
@@ -1454,15 +1499,15 @@
     return melhor && melhor.z;
   }
   mesa.addEventListener('pointerdown', ev => {
-    if (!S || S.fim || S.vez !== 0 || S.ui.ocupado || S.ui.escolha || S.ui.resposta || S.ui.descarte) return;
+    if (!S || S.fim || S.vez !== 0 || S.ui.ocupado || S.ui.escolha || S.ui.resposta || S.ui.descarte || S.ui.solta) return;
     const el = ev.target.closest('.carta[data-uid]');
     if (!el) return;
     const c = S.todas.get(el.dataset.uid);
     if (!c || c.dono !== 0) return;
     const lc = local(c);
     let tipo = null;
-    if (lc === 'mao' && (S.fase === 'principal1' || S.fase === 'principal2')) tipo = 'mao';
-    else if (lc === 'monstros' && S.fase === 'batalha' && !podeAtacar(eu(), c)) tipo = 'ataque';
+    if (lc === 'mao' && S.fase === 'principal') tipo = 'mao';
+    else if (lc === 'monstros' && S.fase === 'principal' && !podeAtacar(eu(), c)) tipo = 'ataque';
     if (!tipo) return;
     arr = { c, el, tipo, x0: ev.clientX, y0: ev.clientY, ativo: false, zonas: [], sobre: null };
   });
@@ -1472,9 +1517,13 @@
     if (!arr.ativo) {
       if (Math.hypot(dx, dy) < 10) return;
       arr.ativo = true;
-      S.ui.sel = null;
-      mesa.querySelectorAll('.folha.acoes').forEach(f => f.remove());
-      mesa.querySelectorAll('.carta.sel').forEach(f => f.classList.remove('sel'));
+      if (S.ui.sel) {
+        // tira o destaque da carta que estava tocada antes (redesenha e pega a carta de novo)
+        S.ui.sel = null;
+        desenhar();
+        arr.el = elDe(arr.c);
+        if (!arr.el) { arr = null; return; }
+      }
       arr.zonas = zonasDoArrasto(arr);
       arr.zonas.forEach(z => z.el.classList.add(z.el.classList.contains('carta') || z.el.classList.contains('op') ? 'alvo' : 'solta-ok'));
       arr.el.classList.add('arrastando');
@@ -1503,6 +1552,11 @@
   addEventListener('resize', () => { clearTimeout(redim); redim = setTimeout(() => { if (S && !mesa.hidden) desenhar(); }, 150); });
 
   aplicarTema();
+  // No celular, fora do app instalado: o primeiro toque na mesa entra em tela cheia (o navegador exige um toque).
+  if (matchMedia('(pointer: coarse)').matches && !noApp()) {
+    const primeiro = () => { if (!mesa.hidden) { telaCheia(); removeEventListener('pointerup', primeiro); } };
+    addEventListener('pointerup', primeiro);
+  }
   if (sessionStorage.getItem('duelo-auto')) { sessionStorage.removeItem('duelo-auto'); novoJogo(); }
   else telaInicio();
 })();

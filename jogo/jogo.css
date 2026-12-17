@@ -108,6 +108,7 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .op.davez::before { opacity: 1; }
 .op.fora { opacity: .35; }
 .op.alvo, .op.solta-aqui { background: color-mix(in srgb, var(--perigo) 16%, transparent); cursor: pointer; animation: alvoPulsa 1s infinite; }
+.op-info { width: 100%; display: flex; flex-direction: column; gap: 4px; min-width: 0; }
 .op-cab { display: flex; align-items: center; gap: 5px; width: 100%; min-width: 0; }
 .op-cab .av { width: 20px; height: 20px; font-size: 10px; }
 .op-nome { flex: 1; min-width: 0; }
@@ -116,17 +117,29 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .op-mao { display: flex; flex: 1; min-width: 0; justify-content: center; }
 .op-mao .carta + .carta { margin-left: calc(var(--ow) * -.32); }
 .n1 .op-mao .carta + .carta { margin-left: calc(var(--ow) * -.2); }
+/* 2 ou 3 adversários: uma faixa para cada um */
+.ops.n2, .ops.n3 { grid-template-columns: 1fr; gap: 5px; }
+.ops.n2 .op, .ops.n3 .op { flex-direction: row; align-items: center; padding: 5px 6px; gap: 6px; }
+.ops.n2 .op::before, .ops.n3 .op::before { left: 0; right: auto; top: 8px; bottom: 8px; width: 2px; height: auto; border-radius: 0 2px 2px 0; }
+.ops.n2 .op-info, .ops.n3 .op-info { width: 84px; flex: none; }
+.ops.n2 .op-pilhas, .ops.n3 .op-pilhas { min-height: 0; justify-content: flex-start; }
+.ops.n2 .op .pilha, .ops.n2 .op .gel, .ops.n3 .op .pilha, .ops.n3 .op .gel { --sw: calc(var(--ow) * .4); font-size: 8px; }
+.ops.n2 .carta.mini, .ops.n3 .carta.mini { --w: calc(var(--ow) * .36); }
+.ops.n2 .op-mao .carta + .carta, .ops.n3 .op-mao .carta + .carta { margin-left: calc(var(--ow) * -.27); }
+.ops.n2 .op-mao, .ops.n3 .op-mao { justify-content: flex-start; }
+.op .l-m { flex: none; }
+.op .l-f { flex: none; --sw: calc(var(--ow) * .72); padding-left: 6px; border-left: 1px solid var(--linha); border-radius: 0; }
 .linha { display: flex; gap: 4px; justify-content: center; border-radius: 6px; transition: background .15s; }
 .n1 .linha { gap: 10px; }
 
 /* centro */
 .centro {
-  flex: 1; min-height: calc(var(--fw) * .82 * 1.4 + 22px); display: flex; align-items: center; justify-content: center; gap: 10px;
-  --sw: calc(var(--fw) * .82); position: relative; border-radius: 8px; transition: background .15s;
+  flex: 1; min-height: calc(var(--fw) * .62 * 1.4 + 12px); display: flex; align-items: center; justify-content: center; gap: 12px;
+  --sw: calc(var(--fw) * .62); position: relative; border-radius: 8px; transition: background .15s;
 }
-.lugar-slot { display: flex; flex-direction: column; align-items: center; gap: 3px; font-size: 9px; color: var(--txt2); text-transform: uppercase; letter-spacing: .08em; }
+.lugar-slot { display: flex; flex-direction: column; align-items: center; gap: 2px; font-size: 8px; color: var(--txt2); text-transform: uppercase; letter-spacing: .08em; }
 .centro .ativando { display: flex; gap: 6px; }
-.centro .ativando .carta { --w: calc(var(--fw) * .82); }
+.centro .ativando .carta { --w: calc(var(--fw) * .62); }
 .vezinfo { text-align: center; min-width: 96px; }
 .vezinfo b { display: block; font-size: 15px; }
 .vezinfo span { font-size: 11px; color: var(--txt2); }
@@ -163,13 +176,13 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .carta.mini { --w: calc(var(--ow) * .55); }
 
 /* mão */
-.mao { flex: none; display: flex; justify-content: center; align-items: flex-end; height: calc(var(--mw) * 1.4 + 20px); padding-bottom: 8px; }
+.mao { flex: none; display: flex; justify-content: center; align-items: flex-end; height: calc(var(--mw) * 1.4 + 24px); padding-bottom: 14px; }
 .mao .carta { --w: var(--mw); cursor: grab; touch-action: none; }
 .carta.arrastando { cursor: grabbing; pointer-events: none; z-index: 90 !important; }
 .carta.arrastando .face { box-shadow: 0 14px 30px var(--sombra); }
 
 /* barra de fase */
-.barra { flex: none; display: flex; align-items: center; gap: 6px; height: 44px; padding: 3px 2px; }
+.barra { flex: none; display: flex; align-items: center; gap: 6px; height: 46px; padding: 4px 2px 6px; border-top: 1px solid var(--linha); }
 .fase { flex: 1; min-width: 0; font-size: 11px; color: var(--txt2); line-height: 1.2; }
 .fase b { display: block; color: var(--txt); font-size: 13px; }
 .bt {
@@ -361,3 +374,40 @@ button { font: inherit; color: inherit; cursor: pointer; }
   .deitado svg { width: 48px; height: 48px; animation: gira 1.6s ease-in-out infinite; }
   @keyframes gira { 50% { transform: rotate(-90deg); } }
 }
+
+/* arrastou uma carta: o que fazer com ela? */
+.fundo-solta { position: fixed; inset: 0; z-index: 39; background: color-mix(in srgb, var(--fundo1) 55%, transparent); animation: aparece .2s; }
+.folha.solta { top: 50%; bottom: auto; transform: translate(-50%, -50%); display: flex; gap: 12px; align-items: flex-start; animation: surge .22s cubic-bezier(.2, .9, .3, 1); }
+.solta-carta { flex: none; }
+.solta-carta .carta { --w: min(30vw, 130px); }
+.solta-lado { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 8px; }
+.solta-lado p { margin: 0; font-size: 12px; }
+.solta-ops { display: flex; flex-direction: column; gap: 6px; }
+.op-solta {
+  display: grid; grid-template-columns: 34px 1fr; grid-template-rows: auto auto; column-gap: 8px; align-items: center; text-align: left;
+  border: 0; border-radius: 8px; padding: 9px 10px; background: var(--sup2); color: var(--txt); font: inherit; cursor: pointer;
+}
+.op-solta .ic { grid-row: span 2; width: 30px; height: 30px; color: var(--txt2); }
+.op-solta b { font-size: 15px; }
+.op-solta small { font-size: 11px; color: var(--txt2); }
+.op-solta.forte { background: var(--acento); color: var(--acento-txt); }
+.op-solta.forte .ic, .op-solta.forte small { color: inherit; opacity: .85; }
+.op-solta.ativa .ic { animation: raio 1.4s ease-in-out infinite; filter: drop-shadow(0 0 4px currentColor); }
+.op-solta:disabled { opacity: .45; cursor: default; }
+.bt.fino { background: transparent; color: var(--txt2); padding: 4px; }
+@keyframes raio { 0%, 100% { transform: scale(1) rotate(0); } 40% { transform: scale(1.18) rotate(-8deg); } 55% { transform: scale(1.05) rotate(4deg); } }
+@keyframes surge { from { transform: translate(-50%, -46%) scale(.96); opacity: 0; } }
+@keyframes aparece { from { opacity: 0; } }
+
+/* cemitério: cartas tocáveis */
+[data-ver] { cursor: pointer; }
+.dica-pq { font-size: 11px; color: var(--txt2); margin: 6px 0 0; }
+
+/* instalar o app */
+.instalar {
+  display: flex; gap: 10px; align-items: flex-start; width: 100%; margin-top: 12px; text-align: left;
+  border: 0; border-radius: 8px; padding: 10px 12px; background: var(--sup); color: var(--txt2); font: inherit; font-size: 12px;
+}
+button.instalar { cursor: pointer; background: var(--sup2); }
+.instalar .ic { flex: none; width: 22px; height: 22px; color: var(--acento); }
+.instalar b { display: block; color: var(--txt); font-size: 14px; margin-bottom: 1px; }
