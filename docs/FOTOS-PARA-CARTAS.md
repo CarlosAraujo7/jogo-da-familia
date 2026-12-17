@@ -4,13 +4,17 @@ Algumas cartas nascem de uma **história**, e não de uma foto. Por exemplo, a "
 
 Este arquivo diz que foto procurar (ou tirar) para cada uma. Aqui só vão apelidos: a tabela que liga apelido e nome real fica fora do repositório.
 
-## Enquanto a foto não chega: arte estimada
+## Como a arte de uma carta de história é montada
 
-Cada carta de história também ganha uma **arte própria estimada**, chamada `carta-<código>` (por exemplo, `carta-tapuru`). Ela é feita no Gemini a partir de uma foto que já existe da pessoa, ou de personagens genéricos quando não há foto de ninguém. Os Truques que usavam a arte de uma foto qualquer (como o Grupo Chaves) também ganham uma arte própria, que mostra a cena da carta.
+A arte não é chute. O prompt junta **quem** (uma foto que já existe da pessoa) com **o contexto da história**, que sai das respostas da família. Exemplo: a Milena tem um carro preto e já existe foto dela. Então o prompt da "Milimóvel Estressado" diz: "esta é a Milena; coloque ela dirigindo um carro preto, o Milimóvel, estressada no trânsito".
 
-No `jogo/cartas.js`, o campo `foto` pode ser uma lista, como `['carta-grupo-chaves', '54']`. O jogo usa a primeira arte que existir no aparelho. Quando chegar a foto certa, é só gerar a arte de novo com o mesmo nome.
+Para cada carta, o Claude pergunta o que falta (cor do carro, como é a lanchonete, como é o chaveiro…) e monta o prompt com a foto de referência certa. A arte se chama `carta-<código>` (por exemplo, `carta-milimovel`).
 
-Na galeria (botão "Ver todas as cartas" na tela inicial, ou `jogo/#cartas`), os filtros **Sem arte** e **Precisa foto** mostram o que ainda falta.
+No `jogo/cartas.js`, o campo `foto` pode ser uma lista, como `['carta-grupo-chaves', '54']`. O jogo usa a primeira arte que existir no aparelho. Na galeria (botão "Ver todas as cartas" na tela inicial, ou `jogo/#cartas`), os filtros **Sem arte** e **Precisa foto** mostram o que ainda falta.
+
+## Lugares
+
+Os Lugares (o "campo" de cada partida) podem ser lugares reais da vida dos quatro: um campus, um bairro, uma loja, uma cidade. Para cada um, basta **uma foto do lugar** (pode ser da internet ou do Street View) e, se quiser, uma foto de quem aparece lá. O Gemini redesenha o lugar no estilo das cartas. A lista de lugares fica fora do repositório, junto do acervo.
 
 ## Como mandar
 
