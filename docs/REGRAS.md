@@ -228,6 +228,8 @@ Para jogar presencialmente, todo mundo junto. Algumas cartas têm o selo 🍻 e 
 
 ## 12. Perguntas para decidir depois de testar
 
+> Na mesa de teste (`jogo/`) já dá para ligar e desligar "Já apanhei hoje", Vitimismo, Palpiteiro e "Tá tarde, gente" (na 8ª ou 10ª volta) na tela inicial. A Coroa aparece ao lado do nome de quem tem mais Paciência, e a carta de teste **Fofoca no Grupo** tira 700 de quem está com ela.
+
 - 4000 de Paciência está curto ou longo para 4 jogadores?
 - A regra "Já apanhei hoje" protege demais?
 - Baralho de 20 a 30 cartas é bom, ou fazemos 30 a 40?

@@ -19,6 +19,7 @@ window.CARTAS = {
   marmita:   { nome: 'Marmita da Vó',      tipo: 'mutreta', sub: 'normal', arte: '🍱', fx: 'curar', efeito: 'Recupere 1000 de Paciência.', sabor: 'Tem comida pra semana. E pro vizinho.' },
   pizza:     { nome: 'Chegou a Pizza',     tipo: 'mutreta', sub: 'rapida', arte: '🍕', gatilho: 'ataque', fx: 'pizza', alvo: 'parenteMeu', efeito: '1 Parente seu ganha 700 de ATQ até o fim do turno. Virada no campo, dá para usar quando te atacarem.', sabor: 'A briga para na hora.' },
   pix:       { nome: 'Pix Errado',         tipo: 'mutreta', sub: 'rapida', arte: '💸', fx: 'pix', alvo: 'jogadorAdv', efeito: '1 adversário perde 500 de Paciência.', sabor: '"Manda de volta?" Visualizou e não respondeu.' },
+  fofoca:    { nome: 'Fofoca no Grupo',    tipo: 'mutreta', sub: 'normal', arte: '🤫', fx: 'coroa', efeito: 'O jogador com a Coroa (mais Paciência) perde 700. Se a Coroa for sua, não acontece nada.', sabor: '"Não fui eu que contei, tá?"' },
   churrasco: { nome: 'Churrasco de Domingo', tipo: 'mutreta', sub: 'lugar', arte: '🔥', fx: 'lugar', efeito: 'Lugar. Todos os Parentes em campo ganham 300 de ATQ.', sabor: 'Começa ao meio-dia. Termina segunda.' },
   arcond:    { nome: 'Sala com Ar no 16',  tipo: 'mutreta', sub: 'lugar', arte: '❄️', fx: 'lugar', efeito: 'Lugar. Todos os Parentes em campo ganham 500 de DEF.', sabor: 'Ninguém sai da sala. Ninguém mexe no controle.' },
 
@@ -48,7 +49,7 @@ window.montarBaralho = function (tamanho) {
     ...pega(['bebe', 'caramelo', 'primo', 'tiazap', 'pave', 'cunhado', 'maebrava'], 9, 4),
     ...pega(['sogra', 'churrasqueiro'], 3),
     ...pega(['vo'], 1, 2),
-    ...pega(['audio', 'chinelada', 'marmita', 'pizza', 'pix'], 6),
+    ...pega(['audio', 'chinelada', 'marmita', 'pizza', 'pix', 'fofoca'], 6),
     ...pega(['pagodepois', 'chamaamae', 'climao', 'naofoiisso', 'status'], 4),
     ...pega(['churrasco', 'arcond'], 1, 2),
   ];

@@ -90,6 +90,8 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .pac i { position: absolute; inset: 0 auto 0 0; background: var(--ok); border-radius: 3px; opacity: .85; }
 .pac.baixa i { background: var(--perigo); }
 .pac span { position: relative; display: block; text-align: center; font-size: 10px; font-weight: 800; line-height: 12px; color: var(--txt); }
+.selo { display: inline-flex; align-items: center; gap: 2px; margin-left: 5px; padding: 0 4px; border-radius: 3px; background: var(--vazio); color: var(--txt2); font-size: 9px; font-weight: 600; vertical-align: 1px; opacity: .9; }
+.selo .ic { width: 10px; height: 10px; }
 .coroa { color: var(--acento); width: 13px; height: 13px; vertical-align: -1px; margin-right: 2px; }
 
 /* adversários */

@@ -10,6 +10,7 @@
   const PADRAO = {
     eu: 'Carlos', adversarios: 3, paciencia: 4000, baralho: 30, maoInicial: 5, compra: 2, limiteMao: 7,
     jogadas: 3, invocacoes: 1, tempo: 12, ritmo: 'normal', chegada: true, maoVazia: true, fimBaralho: 'reembaralhar', tema: 'escuro',
+    apanhei: true, vitimismo: true, palpiteiro: true, tarde: 10,
   };
   const RITMO = { calmo: 1.5, normal: 1, rapido: 0.55 };
   const SUB = { normal: 'Normal', rapida: 'Rápida', lugar: 'Lugar', resposta: 'Resposta' };
@@ -34,6 +35,7 @@
     livro: '<path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V3H6.5A2.5 2.5 0 0 0 4 5.5Z"/><path d="M4 19.5A2.5 2.5 0 0 0 6.5 22H20v-5"/>',
     trofeu: '<path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0Z"/><path d="M17 5h3v2a3 3 0 0 1-3 3M7 5H4v2a3 3 0 0 0 3 3"/>',
     fim: '<path d="M5 12h14M13 6l6 6-6 6"/>',
+    escudo: '<path d="M12 3 4 6v6c0 5 3.5 8 8 9 4.5-1 8-4 8-9V6Z"/><path d="m9 12 2 2 4-4"/>',
   };
   const ic = (n, cls = '') => `<svg class="ic ${cls}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICONES[n]}</svg>`;
   const $ = (s, r = document) => r.querySelector(s);
@@ -76,6 +78,10 @@
     ['baralho', 'Tamanho do baralho', [[24, '24'], [30, '30'], [40, '40']]],
     ['fimBaralho', 'Quando o baralho acaba', [['reembaralhar', 'Embaralha a Geladeira'], ['perde', 'Perde o jogo']]],
     ['chegada', 'Rodada de chegada', [[true, 'Ninguém ataca na 1ª volta'], [false, 'Pode atacar logo']]],
+    ['apanhei', '"Já apanhei hoje"', [[true, 'Sim'], [false, 'Não']], 'Com 3 ou mais na mesa: quem já foi atacado por 2 jogadores diferentes não pode ser atacado por mais ninguém até a vez dele.'],
+    ['vitimismo', 'Vitimismo', [[true, 'Sim'], [false, 'Não']], 'Quem tem a menor Paciência, e no máximo metade da de quem está com a Coroa, compra 1 carta a mais.'],
+    ['palpiteiro', 'Quem sai vira Palpiteiro', [[true, 'Sim'], [false, 'Não']], 'No começo de cada volta, quem já saiu escolhe alguém para perder 200 (não pode repetir a pessoa).'],
+    ['tarde', '"Tá tarde, gente"', [[8, 'Na 8ª volta'], [10, 'Na 10ª volta'], [0, 'Não']], 'A partir dessa volta, cada um perde 300 no começo da própria vez.'],
     ['tempo', 'Tempo para responder fora da sua vez', [[8, '8 s'], [12, '12 s'], [20, '20 s'], [0, 'Sem limite']]],
     ['ritmo', 'Velocidade dos outros jogadores', [['calmo', 'Calma'], ['normal', 'Normal'], ['rapido', 'Rápida']]],
     ['tema', 'Tema', [['escuro', 'Escuro'], ['claro', 'Claro']]],
@@ -224,7 +230,7 @@
     if (ui.escolha && ui.escolha.jogs && ui.escolha.jogs.has(P.id)) cls.push('alvo');
     return `<div class="${cls.join(' ')}" data-jog="${P.id}" style="--cor:${COR[P.nome]}">
       <div class="op-cab"><span class="av">${P.fora ? ic('caveira') : P.nome[0]}</span>
-        <div class="op-nome"><b>${c === P ? ic('coroa', 'coroa') : ''}${esc(P.nome)}</b>${htmlPac(P)}</div></div>
+        <div class="op-nome"><b>${c === P ? ic('coroa', 'coroa') : ''}${esc(P.nome)}${!P.fora && apanhou(P) && vivos().length > 2 ? `<span class="selo">${ic('escudo')}Já apanhou</span>` : ''}${P.fora && cfg.palpiteiro ? '<span class="selo">Palpiteiro</span>' : ''}</b>${htmlPac(P)}</div></div>
       <div class="op-pilhas">
         <div class="op-mao">${P.mao.map(x => htmlCarta(x, { virada: true, cls: 'mini' })).join('')}</div>
         ${htmlBaralho(P)}${htmlGel(P)}
@@ -258,7 +264,7 @@
     const ui = S.ui;
     return `
       <div class="meu-info ${ui.escolha && ui.escolha.jogs && ui.escolha.jogs.has(0) ? 'alvo' : ''}" data-jog="0" style="--cor:${COR[P.nome]}">
-        <span class="av">${P.nome[0]}</span><b>${c === P ? ic('coroa', 'coroa') : ''}${esc(P.nome)}</b>${htmlPac(P)}
+        <span class="av">${P.fora ? ic('caveira') : P.nome[0]}</span><b>${c === P ? ic('coroa', 'coroa') : ''}${esc(P.nome)}${!P.fora && apanhou(P) && vivos().length > 2 ? `<span class="selo">${ic('escudo')}Já apanhei</span>` : ''}${P.fora ? '<span class="selo">Palpiteiro</span>' : ''}</b>${htmlPac(P)}
         ${S.vez === 0 ? `<span class="pips">Jogadas ${pips}</span>` : ''}
       </div>
       <div class="meu-grade">
@@ -524,8 +530,10 @@
     for (const c of [...P.monstros, ...P.fundo, ...P.mao]) if (c) paraGeladeira(c);
     log(`${P.nome} perdeu a paciência e saiu do jogo!`);
     await render();
-    await faixa(P.id === 0 ? 'Você perdeu a paciência!' : `${P.nome} perdeu a paciência!`, 'Saiu do jogo');
-    if (P.id === 0 || vivos().length <= 1) throw new FimDeJogo();
+    const assiste = P.id === 0 && cfg.palpiteiro && vivos().length >= 2;
+    await faixa(P.id === 0 ? 'Você perdeu a paciência!' : `${P.nome} perdeu a paciência!`, assiste ? 'Agora você é Palpiteiro: a cada volta, tira 200 de alguém' : cfg.palpiteiro && vivos().length >= 2 ? 'Saiu do jogo e virou Palpiteiro' : 'Saiu do jogo');
+    if ((P.id === 0 && !assiste) || vivos().length <= 1) throw new FimDeJogo();
+    if (P.id === 0 && S.vez === 0 && S.fimTurnoHumano) S.fimTurnoHumano();
   }
 
   async function destruir(c) {
@@ -571,9 +579,12 @@
     if (c.atacou) return 'Já atacou';
     return '';
   }
+  const apanhou = x => cfg.apanhei && x.atacadoPor.size >= 2;
+  const protegido = (x, P) => apanhou(x) && !x.atacadoPor.has(P.id);
   function alvosDeAtaque(P) {
     const uids = new Set(), jogs = new Set();
     for (const x of adversarios(P)) {
+      if (protegido(x, P)) continue;
       const ms = x.monstros.filter(Boolean);
       if (ms.length) ms.forEach(m => uids.add(m.uid)); else jogs.add(x.id);
     }
@@ -585,7 +596,7 @@
     if (c.defesa) return 'Está em defesa';
     if (c.atacou) return 'Já atacou';
     const a = alvosDeAtaque(P);
-    if (!a.uids.size && !a.jogs.size) return 'Ninguém para atacar';
+    if (!a.uids.size && !a.jogs.size) return adversarios(P).some(x => protegido(x, P)) ? 'Todo mundo já apanhou hoje' : 'Ninguém para atacar';
     return '';
   }
   function podeAtivarNoCampo(P, c) {
@@ -734,7 +745,13 @@
 
   async function atacar(P, a, alvoJ, alvoC) {
     a.atacou = true;
+    const antes = apanhou(alvoJ);
+    alvoJ.atacadoPor.add(P.id);
     S.ui.mira = { a: a.uid, alvo: alvoC ? alvoC.uid : null };
+    if (!antes && apanhou(alvoJ) && vivos().length > 2) {
+      log(`${alvoJ.nome} já apanhou de 2 hoje: ninguém mais ataca ${alvoJ.id === 0 ? 'você até a sua vez' : alvoJ.nome + ' até a vez de ' + alvoJ.nome}.`);
+      flutuar(elJog(alvoJ), 'Já apanhei hoje!', 'info');
+    }
     log(`${P.nome} atacou ${alvoC ? (alvoC.moita ? `um Parente na moita de ${alvoJ.nome}` : `${alvoC.nome} de ${alvoJ.nome}`) : alvoJ.nome + ' direto'} com ${a.nome}.`);
     await render();
     const bat = { tipo: 'ataque', de: P, atacante: a, alvoJogador: alvoJ, alvo: alvoC, anulado: false };
@@ -856,6 +873,12 @@
     destruirInvocado: async e => { if (noCampo(e.evento.carta)) await destruir(e.evento.carta); },
     anularAtivacao: async e => { e.evento.elo.anulado = true; },
     lugar: async () => {},
+    coroa: async e => {
+      const c = coroa();
+      if (!c) { log('Ninguém está com a Coroa: a fofoca não pegou.'); flutuar(elDe(e.carta) || elJog(e.jogador), 'Sem Coroa', 'info'); await render(); return; }
+      if (c === e.jogador) { log(`A Coroa é de ${c.nome}: a fofoca voltou e não deu em nada.`); await render(); return; }
+      await dano(c, 700);
+    },
   };
 
   async function resolver(e) {
@@ -1069,6 +1092,7 @@
     const A = atk(a), c = coroa();
     let melhor = null;
     for (const x of adversarios(P)) {
+      if (protegido(x, P)) continue;
       const ms = x.monstros.filter(Boolean);
       const bonus = (c === x ? 250 : 0) + (x.paciencia <= A ? 2000 : 0);
       if (!ms.length) { const n = A + bonus + Math.random() * 300; if (!melhor || n > melhor.n) melhor = { n, jog: x, carta: null }; continue; }
@@ -1110,6 +1134,7 @@
       if (c.fx === 'curar') usar = P.paciencia <= cfg.paciencia - 1000;
       if (c.fx === 'destruir') usar = alvosPossiveis(P, 'parenteAdv').some(m => valorMonstro(m) >= 1200);
       if (c.fx === 'pix') usar = Math.random() < .5;
+      if (c.fx === 'coroa') { const k = coroa(); usar = !!k && k !== P; }
       if (!usar) continue;
       const alvo = c.alvo ? botAlvo(P, c) : undefined;
       if (c.alvo && !alvo) continue;
@@ -1170,11 +1195,25 @@
     const P = J(S.vez);
     S.turno++; S.fase = 'compra'; S.jogadas = 0; S.invocacoes = 0; S.ui.sel = null;
     for (const m of P.monstros) if (m) { m.atacou = false; m.mudou = false; }
+    P.atacadoPor.clear();
+    const tarde = cfg.tarde && S.volta >= cfg.tarde;
     await render();
-    await faixa(P.id === 0 ? 'Sua vez!' : `Vez de ${P.nome}`, `Volta ${S.volta}${semAtaque() ? ' · rodada de chegada, ninguém ataca' : ''}`);
+    await faixa(P.id === 0 ? 'Sua vez!' : `Vez de ${P.nome}`, `Volta ${S.volta}${semAtaque() ? ' · rodada de chegada, ninguém ataca' : tarde ? ' · tá tarde, gente' : ''}`);
+    if (tarde) {
+      log(`Tá tarde, gente: ${P.nome} perde 300.`);
+      await dano(P, 300);
+      if (P.fora) return;
+    }
     let n = S.turno === 1 ? 0 : cfg.compra;
     if (cfg.maoVazia && P.mao.length === 0) n = 5;
+    const k = coroa(), menor = Math.min(...vivos().map(x => x.paciencia));
+    if (n && cfg.vitimismo && k && k !== P && P.paciencia === menor && P.paciencia * 2 <= k.paciencia) {
+      n++;
+      log(`Vitimismo: ${P.nome} está muito atrás e compra 1 carta a mais.`);
+      flutuar(elJog(P), '+1 carta', 'cura');
+    }
     if (n) { log(`${P.nome} comprou ${n} carta${n > 1 ? 's' : ''}.`); await comprar(P, n); }
+    if (P.fora) return;
     S.fase = 'principal1';
     await render();
     if (P.id === 0) {
@@ -1185,7 +1224,7 @@
     }
     S.fase = 'fim'; S.ui.sel = null;
     await render();
-    await descartarExcesso(P);
+    if (!P.fora) await descartarExcesso(P);
     for (const x of S.jogadores) for (const m of x.monstros) if (m) m.buffAtk = 0;
   }
 
@@ -1193,8 +1232,35 @@
     const n = S.jogadores.length, pos = i => (i - S.inicio + n) % n;
     let i = S.vez;
     do { i = (i + 1) % n; } while (J(i).fora);
-    if (pos(i) <= pos(S.vez)) S.volta++;
+    const nova = pos(i) <= pos(S.vez);
+    if (nova) S.volta++;
     S.vez = i;
+    return nova;
+  }
+
+  /* Começo de cada volta: quem já saiu palpita e tira 200 de alguém (sem repetir a pessoa). */
+  async function novaVolta() {
+    if (cfg.tarde && S.volta === cfg.tarde) await faixa('Tá tarde, gente!', 'Daqui pra frente, cada um perde 300 no começo da vez');
+    if (!cfg.palpiteiro) return;
+    for (const P of S.jogadores) {
+      if (!P.fora || vivos().length < 2) continue;
+      let L = vivos().filter(x => x.id !== P.palpite);
+      if (!L.length) L = vivos();
+      let alvo;
+      if (P.id === 0) {
+        await faixa('Palpiteiro', 'Escolha quem perde 200');
+        const v = await escolher('Palpiteiro: toque em quem vai perder 200', { jogs: new Set(L.map(x => x.id)), cancelavel: false });
+        alvo = J(v.jog);
+      } else {
+        const k = coroa();
+        alvo = k && L.includes(k) ? k : L.slice().sort((a, b) => b.paciencia - a.paciencia)[Math.random() < .7 ? 0 : Math.floor(Math.random() * L.length)];
+        await espera(400);
+      }
+      P.palpite = alvo.id;
+      log(`${P.nome} palpitou: ${alvo.id === 0 ? 'você perde' : alvo.nome + ' perde'} 200.`);
+      flutuar(elJog(P) || elJog(alvo), 'Palpite!', 'info');
+      await dano(alvo, 200);
+    }
   }
 
   function novoJogo() {
@@ -1202,7 +1268,7 @@
     seq = 0;
     const nomes = [cfg.eu, ...NOMES.filter(n => n !== cfg.eu).slice(0, cfg.adversarios)];
     S = {
-      jogadores: nomes.map((nome, id) => ({ id, nome, paciencia: cfg.paciencia, baralho: [], mao: [], monstros: [null, null, null], fundo: [null, null, null], geladeira: [], fora: false })),
+      jogadores: nomes.map((nome, id) => ({ id, nome, paciencia: cfg.paciencia, baralho: [], mao: [], monstros: [null, null, null], fundo: [null, null, null], geladeira: [], fora: false, atacadoPor: new Set(), palpite: null })),
       todas: new Map(), lugar: null, centro: [], vez: 0, inicio: 0, turno: 0, volta: 1, fase: '', jogadas: 0, invocacoes: 0,
       log: [], ui: { botoes: [] }, fim: false, silencio: -1,
     };
@@ -1219,7 +1285,7 @@
       for (const P of S.jogadores) P.mao.push(...P.baralho.splice(-cfg.maoInicial));
       log(`Todo mundo comprou ${cfg.maoInicial} cartas.`);
       await render();
-      for (;;) { await turno(); proximo(); }
+      for (;;) { await turno(); if (proximo()) await novaVolta(); }
     } catch (e) {
       if (e instanceof FimDeJogo) fimDeJogo();
       else { console.error(e); mostrarErro(e); }
