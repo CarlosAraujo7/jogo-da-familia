@@ -118,15 +118,15 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .op-mao .carta + .carta { margin-left: calc(var(--ow) * -.32); }
 .n1 .op-mao .carta + .carta { margin-left: calc(var(--ow) * -.2); }
 /* 2 ou 3 adversários: uma faixa para cada um */
-.ops.n2, .ops.n3 { grid-template-columns: 1fr; gap: 5px; }
-.ops.n2 .op, .ops.n3 .op { flex-direction: row; align-items: center; padding: 5px 6px; gap: 6px; }
-.ops.n2 .op::before, .ops.n3 .op::before { left: 0; right: auto; top: 8px; bottom: 8px; width: 2px; height: auto; border-radius: 0 2px 2px 0; }
-.ops.n2 .op-info, .ops.n3 .op-info { width: 84px; flex: none; }
-.ops.n2 .op-pilhas, .ops.n3 .op-pilhas { min-height: 0; justify-content: flex-start; }
-.ops.n2 .op .pilha, .ops.n2 .op .gel, .ops.n3 .op .pilha, .ops.n3 .op .gel { --sw: calc(var(--ow) * .4); font-size: 8px; }
-.ops.n2 .carta.mini, .ops.n3 .carta.mini { --w: calc(var(--ow) * .36); }
-.ops.n2 .op-mao .carta + .carta, .ops.n3 .op-mao .carta + .carta { margin-left: calc(var(--ow) * -.27); }
-.ops.n2 .op-mao, .ops.n3 .op-mao { justify-content: flex-start; }
+.ops.faixas { grid-template-columns: 1fr; gap: 5px; }
+.ops.faixas .op { flex-direction: row; align-items: center; padding: 5px 6px; gap: 6px; }
+.ops.faixas .op::before { left: 0; right: auto; top: 8px; bottom: 8px; width: 2px; height: auto; border-radius: 0 2px 2px 0; }
+.ops.faixas .op-info { width: 84px; flex: none; }
+.ops.faixas .op-pilhas { min-height: 0; justify-content: flex-start; }
+.ops.faixas .op .pilha, .ops.faixas .op .gel { --sw: calc(var(--ow) * .4); font-size: 8px; }
+.ops.faixas .carta.mini { --w: calc(var(--ow) * .36); }
+.ops.faixas .op-mao .carta + .carta { margin-left: calc(var(--ow) * -.27); }
+.ops.faixas .op-mao { justify-content: flex-start; }
 .op .l-m { flex: none; }
 .op .l-f { flex: none; --sw: calc(var(--ow) * .72); padding-left: 6px; border-left: 1px solid var(--linha); border-radius: 0; }
 .linha { display: flex; gap: 4px; justify-content: center; border-radius: 6px; transition: background .15s; }
@@ -411,3 +411,11 @@ button { font: inherit; color: inherit; cursor: pointer; }
 button.instalar { cursor: pointer; background: var(--sup2); }
 .instalar .ic { flex: none; width: 22px; height: 22px; color: var(--acento); }
 .instalar b { display: block; color: var(--txt); font-size: 14px; margin-bottom: 1px; }
+
+/* vida dos adversários: barra fina com o número ao lado */
+.pac .trilho { position: absolute; inset: 0; }
+.op .pac { display: flex; align-items: center; gap: 5px; height: 12px; background: none; overflow: visible; min-width: 0; margin-top: 1px; }
+.op .pac .trilho { position: relative; flex: 1; height: 4px; border-radius: 2px; background: var(--vazio); overflow: hidden; }
+.op .pac i { border-radius: 2px; }
+.op .pac span { flex: none; font-size: 10px; font-weight: 700; line-height: 12px; color: var(--txt2); }
+.op .pac.baixa span { color: var(--perigo); }

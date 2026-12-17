@@ -10,7 +10,7 @@
   const PADRAO = {
     eu: 'Carlos', adversarios: 3, paciencia: 4000, baralho: 30, maoInicial: 5, compra: 2, limiteMao: 7,
     jogadas: 3, invocacoes: 1, tempo: 12, ritmo: 'normal', chegada: true, maoVazia: true, fimBaralho: 'reembaralhar', tema: 'escuro',
-    apanhei: true, vitimismo: true, palpiteiro: true, tarde: 10,
+    layoutOps: 'faixas', apanhei: true, vitimismo: true, palpiteiro: true, tarde: 10,
   };
   const RITMO = { calmo: 1.5, normal: 1, rapido: 0.55 };
   const SUB = { normal: 'Normal', rapida: 'Rápido', lugar: 'Lugar', resposta: 'Resposta' };
@@ -39,6 +39,8 @@
     moita: '<rect x="5" y="3" width="14" height="18" rx="2"/><path d="M5 9l6-6M5 15 17 3M7 21 19 9M13 21l6-6"/>',
     telacheia: '<path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/>',
     baixar: '<path d="M12 3v12M7 10l5 5 5-5M5 21h14"/>',
+    faixas: '<rect x="3" y="4" width="18" height="4" rx="1"/><rect x="3" y="10" width="18" height="4" rx="1"/><rect x="3" y="16" width="18" height="4" rx="1"/>',
+    colunas: '<rect x="3" y="4" width="5" height="16" rx="1"/><rect x="9.5" y="4" width="5" height="16" rx="1"/><rect x="16" y="4" width="5" height="16" rx="1"/>',
     escudo: '<path d="M12 3 4 6v6c0 5 3.5 8 8 9 4.5-1 8-4 8-9V6Z"/><path d="m9 12 2 2 4-4"/>',
   };
   const ic = (n, cls = '') => `<svg class="ic ${cls}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICONES[n]}</svg>`;
@@ -89,6 +91,7 @@
     ['tempo', 'Tempo para responder fora da sua vez', [[8, '8 s'], [12, '12 s'], [20, '20 s'], [0, 'Sem limite']]],
     ['ritmo', 'Velocidade dos outros jogadores', [['calmo', 'Calma'], ['normal', 'Normal'], ['rapido', 'Rápida']]],
     ['tema', 'Tema', [['escuro', 'Escuro'], ['claro', 'Claro']]],
+    ['layoutOps', 'Adversários na tela (com 2 ou 3)', [['faixas', 'Em faixas'], ['grade', 'Lado a lado']], 'Dá para trocar durante o duelo, pelo menu.'],
   ];
 
   function telaInicio() {
@@ -217,7 +220,7 @@
 
   function htmlPac(P) {
     const pct = Math.max(0, Math.min(100, P.paciencia / cfg.paciencia * 100));
-    return `<div class="pac ${pct <= 30 ? 'baixa' : ''}" data-pac="${P.id}"><i style="width:${pct}%"></i><span>${Math.max(0, P.paciencia)}</span></div>`;
+    return `<div class="pac ${pct <= 30 ? 'baixa' : ''}" data-pac="${P.id}"><b class="trilho"><i style="width:${pct}%"></i></b><span>${Math.max(0, P.paciencia)}</span></div>`;
   }
 
   function htmlGel(P) {
@@ -228,6 +231,7 @@
     return `<div class="pilha ${P.baralho.length ? '' : 'vazia'}" data-baralho="${P.id}">${P.baralho.length}</div>`;
   }
 
+  const emFaixas = () => S.jogadores.length > 2 && cfg.layoutOps !== 'grade';
   function htmlOp(P) {
     const ui = S.ui, c = coroa();
     const cls = ['op'];
@@ -241,7 +245,7 @@
         <div class="op-mao">${P.mao.map(x => htmlCarta(x, { virada: true, cls: 'mini' })).join('')}</div>
         ${htmlBaralho(P)}${htmlGel(P)}
       </div></div>
-      ${S.jogadores.length > 2
+      ${emFaixas()
         ? `<div class="linha l-m">${P.monstros.map(x => slot(x, P.id)).join('')}</div><div class="linha l-f">${P.fundo.map(x => slot(x, P.id)).join('')}</div>`
         : `<div class="linha">${P.fundo.map(x => slot(x, P.id)).join('')}</div><div class="linha">${P.monstros.map(x => slot(x, P.id)).join('')}</div>`}
     </div>`;
@@ -370,8 +374,11 @@
     let fw = Math.min(76, (W - 40) / 4.1);
     let mw = Math.min(96, W / 4.3);
     // 1 adversário: campo dele em cima, como o meu. 2 ou 3: uma faixa por adversário (info · Parentes · moita).
-    let ow = nOps === 1 ? Math.min(56, (W - 60) / 6) : Math.min(50, (W - 12 - 84 - 52) / 5.4);
-    const altOps = () => nOps === 1 ? 2 * ow * 1.4 + ow * .55 * 1.4 + 48 : nOps * (Math.max(ow * 1.4, 46) + 12) + (nOps - 1) * 5;
+    const faixas = emFaixas();
+    let ow = nOps === 1 ? Math.min(56, (W - 60) / 6)
+      : faixas ? Math.min(50, (W - 12 - 84 - 52) / 5.4)
+      : Math.min(44, ((W - 12 - (nOps - 1) * 6) / nOps - 18) / 3.2);
+    const altOps = () => faixas ? nOps * (Math.max(ow * 1.4, 46) + 12) + (nOps - 1) * 5 : 2 * ow * 1.4 + ow * .55 * 1.4 + 48;
     for (let k = 0; k < 40; k++) {
       const tot = 34 + altOps() + (fw * .62 * 1.4 + 12) + (2 * fw * 1.4 + 52) + (mw * 1.4 + 30) + 64;
       if (tot <= H) break;
@@ -389,7 +396,7 @@
     mesa.innerHTML = `
       <header class="j-topo"><button class="j-menu" data-acao="menu" aria-label="Menu">${ic('menu')}</button><button class="j-tema" data-acao="tema" aria-label="Tema">${ic(cfg.tema === 'claro' ? 'lua' : 'sol')}</button>
         <div class="j-log" data-acao="log">${esc(S.log[S.log.length - 1] || '')}</div><div class="j-volta">Volta ${S.volta}</div></header>
-      <section class="ops n${ops.length}">${ops.map(htmlOp).join('')}</section>
+      <section class="ops n${ops.length} ${emFaixas() ? 'faixas' : ''}">${ops.map(htmlOp).join('')}</section>
       <section class="centro">${htmlCentro()}</section>
       <section class="meu">${htmlMeu()}</section>
       <section class="mao">${htmlMao()}</section>
@@ -1362,6 +1369,7 @@
       <button class="bt" data-c="denovo">${ic('refazer')} Recomeçar o duelo</button>
       <button class="bt" data-c="tema">${ic(cfg.tema === 'claro' ? 'lua' : 'sol')} Tema ${cfg.tema === 'claro' ? 'escuro' : 'claro'}</button>
       ${!noApp() && document.documentElement.requestFullscreen && !document.fullscreenElement ? `<button class="bt" data-c="telacheia">${ic('telacheia')} Tela cheia</button>` : ''}
+      ${S && S.jogadores.length > 2 ? `<button class="bt" data-c="layout">${ic(cfg.layoutOps === 'grade' ? 'faixas' : 'colunas')} Adversários ${cfg.layoutOps === 'grade' ? 'em faixas' : 'lado a lado'}</button>` : ''}
       <button class="bt" data-c="opcoes">${ic('ajustes')} Mudar as opções</button>
       <button class="bt" data-c="coletanea">${ic('livro')} Voltar para a Coletânea</button></div></div>`);
   }
@@ -1376,6 +1384,7 @@
       const c = b.dataset.c;
       if (c === 'fechar') fecharCamada();
       if (c === 'cemiterio') verCemiterio(J(+b.dataset.jog));
+      if (c === 'layout') { cfg.layoutOps = cfg.layoutOps === 'grade' ? 'faixas' : 'grade'; salvarCfg(); fecharCamada(); render(); }
       if (c === 'telacheia') { telaCheia(); fecharCamada(); }
       if (c === 'tema') { trocarTema(); fecharCamada(); }
       if (c === 'denovo') { sessionStorage.setItem('duelo-auto', '1'); location.reload(); }
