@@ -7,7 +7,8 @@
 
 O código da família vem da variável de ambiente COLET_CODIGO (nunca o grave em arquivo).
 Formato do lote: {"historias": ["texto (1ª linha = título)", ...],
-                  "pessoas": [{"nome": "...", "texto": "..."}, ...], "autor": "Carlos"}
+                  "pessoas": [{"nome": "...", "texto": "..."}, ...],
+                  "acrescentar": [{"nome": "pessoa que já existe", "texto": "juntado ao fim"}], "autor": "Carlos"}
 """
 import base64, json, os, subprocess, sys, tempfile, urllib.request, uuid
 
@@ -55,6 +56,25 @@ def lote(arq):
         salvar('pessoas', {'nome': p['nome'], 'texto': p.get('texto', '').strip()},
                {'Nome': p['nome'], 'Sobre a pessoa': p.get('texto', '').strip()}, autor)
         print('pessoa:', p['nome'])
+    if d.get('acrescentar'):
+        acrescentar(d['acrescentar'], autor)
+
+
+def acrescentar(lista, autor):
+    """Junta texto ao fim do texto de pessoas que já existem (procura pelo nome exato)."""
+    pessoas = [i for i in chamar({'acao': 'sync', 'desde': ''})['itens'] if i['_col'] == 'pessoas' and not i.get('apagado')]
+    for a in lista:
+        alvo = [p for p in pessoas if p.get('nome', '').strip().lower() == a['nome'].strip().lower()]
+        if len(alvo) != 1:
+            print('NÃO ACHEI (ou achei mais de uma):', a['nome'])
+            continue
+        p = dict(alvo[0])
+        base = p['atualizado']
+        p.pop('_col', None)
+        p['texto'] = ((p.get('texto') or '').rstrip() + '\n\n' + a['texto'].strip()).strip()
+        chamar({'acao': 'salvar', 'colecao': 'pessoas', 'autor': autor, 'base': base, 'item': p,
+                'legivel': {'Nome': p['nome'], 'Sobre a pessoa': p['texto'], 'Criado por': p.get('criadoPor') or autor}})
+        print('atualizada:', p['nome'])
 
 
 def apagar(col, ids):
