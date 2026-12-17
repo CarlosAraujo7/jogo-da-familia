@@ -1,6 +1,6 @@
 """Prepara as artes das cartas para passar para o celular.
 
-Pega as artes prontas (N.jpeg e NNN-nome.jpeg) de uma pasta, por padrão a Downloads,
+Pega as artes prontas (N.jpeg, NNN-apelido.jpeg e carta-*.jpeg) de uma pasta, por padrão a Downloads,
 reduz para 420 px de largura e grava em acervo/artes-jogo/ (fora do Git).
 Depois é só mandar essa pasta para o celular (Drive, cabo ou WhatsApp para você mesmo)
 e, na tela inicial da mesa, tocar em "Escolher imagens" e selecionar todas.
@@ -16,7 +16,7 @@ from PIL import Image
 RAIZ = Path(__file__).resolve().parent.parent
 ORIGEM = Path(sys.argv[1]) if len(sys.argv) > 1 else Path.home() / 'Downloads'
 DESTINO = RAIZ / 'acervo' / 'artes-jogo'
-NOME = re.compile(r'^\d{1,3}(-[a-z0-9-]+)?\.(jpe?g|png|webp)$', re.I)
+NOME = re.compile(r'^(\d{1,3}(-[a-z0-9-]+)?|carta-[a-z0-9-]+)\.(jpe?g|png|webp)$', re.I)
 
 
 def main():

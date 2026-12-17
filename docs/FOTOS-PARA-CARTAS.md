@@ -4,6 +4,14 @@ Algumas cartas nascem de uma **história**, e não de uma foto. Por exemplo, a "
 
 Este arquivo diz que foto procurar (ou tirar) para cada uma. Aqui só vão apelidos: a tabela que liga apelido e nome real fica fora do repositório.
 
+## Enquanto a foto não chega: arte estimada
+
+Cada carta de história também ganha uma **arte própria estimada**, chamada `carta-<código>` (por exemplo, `carta-tapuru`). Ela é feita no Gemini a partir de uma foto que já existe da pessoa, ou de personagens genéricos quando não há foto de ninguém. Os Truques que usavam a arte de uma foto qualquer (como o Grupo Chaves) também ganham uma arte própria, que mostra a cena da carta.
+
+No `jogo/cartas.js`, o campo `foto` pode ser uma lista, como `['carta-grupo-chaves', '54']`. O jogo usa a primeira arte que existir no aparelho. Quando chegar a foto certa, é só gerar a arte de novo com o mesmo nome.
+
+Na galeria (botão "Ver todas as cartas" na tela inicial, ou `jogo/#cartas`), os filtros **Sem arte** e **Precisa foto** mostram o que ainda falta.
+
 ## Como mandar
 
 1. **Uma foto da pessoa** com o rosto bem visível, de frente, com boa luz. Dessa foto o Gemini tira o rosto.
