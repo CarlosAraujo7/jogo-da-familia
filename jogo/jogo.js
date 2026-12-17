@@ -13,7 +13,7 @@
     apanhei: true, vitimismo: true, palpiteiro: true, tarde: 10,
   };
   const RITMO = { calmo: 1.5, normal: 1, rapido: 0.55 };
-  const SUB = { normal: 'Normal', rapida: 'Rápida', lugar: 'Lugar', resposta: 'Resposta' };
+  const SUB = { normal: 'Normal', rapida: 'Rápido', lugar: 'Lugar', resposta: 'Resposta' };
   const GATILHO = { ataque: 'quando te atacarem', invocacao: 'quando alguém invocar', ativacao: 'quando alguém ativar uma carta', livre: 'a qualquer momento' };
   const NORMAL = 'rotate(0deg) translateY(0px) scale(1)';
   const DEFESA = 'rotate(90deg) translateY(0px) scale(0.74)';
@@ -23,7 +23,7 @@
     menu: '<path d="M4 6h16M4 12h16M4 18h16"/>',
     espada: '<path d="M14.5 17.5 3 6V3h3l11.5 11.5"/><path d="m13 19 6-6"/><path d="m16 16 4 4"/><path d="m19 21 2-2"/>',
     olho: '<path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/>',
-    geladeira: '<rect x="5" y="2" width="14" height="20" rx="2"/><path d="M5 10h14M9 5v2.5M9 13v4"/>',
+    cemiterio: '<path d="M6 21V9a6 6 0 0 1 12 0v12Z"/><path d="M3 21h18M12 9v6M9.5 11.5h5"/>',
     coroa: '<path d="m3 8 4.5 4L12 5l4.5 7L21 8l-2 11H5Z"/>',
     raio: '<path d="M13 2 4 14h7l-1 8 9-12h-7l1-8Z"/>',
     caveira: '<path d="M12 3a8 8 0 0 0-5 14.2V21h10v-3.8A8 8 0 0 0 12 3Z"/><circle cx="9" cy="11" r="1.6"/><circle cx="15" cy="11" r="1.6"/><path d="M10 21v-2M14 21v-2"/>',
@@ -76,7 +76,7 @@
     ['limiteMao', 'Limite da mão no fim do turno', [[6, '6'], [7, '7'], [8, '8'], [0, 'Sem limite']]],
     ['maoVazia', 'Começou o turno sem nenhuma carta', [[true, 'Compra 5'], [false, 'Compra normal']]],
     ['baralho', 'Tamanho do baralho', [[24, '24'], [30, '30'], [40, '40']]],
-    ['fimBaralho', 'Quando o baralho acaba', [['reembaralhar', 'Embaralha a Geladeira'], ['perde', 'Perde o jogo']]],
+    ['fimBaralho', 'Quando o baralho acaba', [['reembaralhar', 'Embaralha o Cemitério'], ['perde', 'Perde o jogo']]],
     ['chegada', 'Rodada de chegada', [[true, 'Ninguém ataca na 1ª volta'], [false, 'Pode atacar logo']]],
     ['apanhei', '"Já apanhei hoje"', [[true, 'Sim'], [false, 'Não']], 'Com 3 ou mais na mesa: quem já foi atacado por 2 jogadores diferentes não pode ser atacado por mais ninguém até a vez dele.'],
     ['vitimismo', 'Vitimismo', [[true, 'Sim'], [false, 'Não']], 'Quem tem a menor Paciência, e no máximo metade da de quem está com a Coroa, compra 1 carta a mais.'],
@@ -130,7 +130,7 @@
     if (P.fundo.includes(c)) return 'fundo';
     if (S.lugar === c) return 'lugar';
     if (S.centro.includes(c)) return 'centro';
-    if (P.geladeira.includes(c)) return 'geladeira';
+    if (P.cemiterio.includes(c)) return 'cemiterio';
     return null;
   }
   const noCampo = c => !!c && J(c.dono).monstros.includes(c);
@@ -141,12 +141,12 @@
     if ((k = P.fundo.indexOf(c)) >= 0) P.fundo[k] = null;
     if (S.lugar === c) S.lugar = null;
     if ((k = S.centro.indexOf(c)) >= 0) S.centro.splice(k, 1);
-    if ((k = P.geladeira.indexOf(c)) >= 0) P.geladeira.splice(k, 1);
+    if ((k = P.cemiterio.indexOf(c)) >= 0) P.cemiterio.splice(k, 1);
   }
-  function paraGeladeira(c) {
+  function paraCemiterio(c) {
     tirar(c);
     Object.assign(c, { moita: false, defesa: false, buffAtk: 0, atacou: false, mudou: false });
-    J(c.dono).geladeira.push(c);
+    J(c.dono).cemiterio.push(c);
   }
   function coroa() {
     const v = vivos(); if (v.length < 2) return null;
@@ -164,13 +164,13 @@
   function tipoClasse(c) { return c.sub === 'lugar' ? 'lugar' : c.tipo; }
 
   function frente(c) {
-    const tipo = c.tipo === 'parente' ? `Parente · ${c.papel} · Nível ${c.nivel}` : `${c.tipo === 'mutreta' ? 'Mutreta' : 'Indireta'} ${SUB[c.sub]}`;
+    const tipo = c.tipo === 'parente' ? `Parente · ${c.papel} · Nível ${c.nivel}` : `${c.tipo === 'truque' ? 'Truque' : 'Indireta'} ${SUB[c.sub]}`;
     let nums;
     if (c.tipo === 'parente') {
       const a = atk(c), d = def(c);
       nums = `<div class="c-num"><b class="a ${a > c.atk ? 'up' : a < c.atk ? 'down' : ''}">${a}</b><i>/</i><b class="d ${d > c.def ? 'up' : ''}">${d}</b></div>`;
     } else {
-      nums = `<div class="c-icone">${c.tipo === 'indireta' ? 'Indireta' : c.sub === 'lugar' ? 'Lugar' : c.sub === 'rapida' ? 'Rápida' : 'Mutreta'}</div>`;
+      nums = `<div class="c-icone">${c.tipo === 'indireta' ? 'Indireta' : c.sub === 'lugar' ? 'Lugar' : c.sub === 'rapida' ? 'Rápido' : 'Truque'}</div>`;
     }
     const texto = (c.efeito ? esc(c.efeito) : '<b>Parente Normal.</b>') + (c.gatilho ? '' : '') + (c.sabor ? `<i>${esc(c.sabor)}</i>` : '');
     return `<div class="c-nome">${esc(c.nome)}</div>
@@ -215,8 +215,8 @@
   }
 
   function htmlGel(P) {
-    const topo = P.geladeira[P.geladeira.length - 1];
-    return `<div class="gel" data-acao="geladeira" data-jog="${P.id}">${topo ? htmlCarta(topo, { semPos: true }) : ic('geladeira')}${P.geladeira.length ? `<em>${P.geladeira.length}</em>` : ''}</div>`;
+    const topo = P.cemiterio[P.cemiterio.length - 1];
+    return `<div class="gel" data-acao="cemiterio" data-jog="${P.id}">${topo ? htmlCarta(topo, { semPos: true }) : ic('cemiterio')}${P.cemiterio.length ? `<em>${P.cemiterio.length}</em>` : ''}</div>`;
   }
   function htmlBaralho(P) {
     return `<div class="pilha ${P.baralho.length ? '' : 'vazia'}" data-baralho="${P.id}">${P.baralho.length}</div>`;
@@ -331,7 +331,7 @@
       </div>`;
     } else if (ui.descarte) {
       const d = ui.descarte;
-      h += `<div class="folha descarte"><h3>Mão cheia</h3><p>Toque em ${d.n} carta${d.n > 1 ? 's' : ''} da mão para mandar para a Geladeira (${d.sel.size}/${d.n}).</p>
+      h += `<div class="folha descarte"><h3>Mão cheia</h3><p>Toque em ${d.n} carta${d.n > 1 ? 's' : ''} da mão para mandar para o Cemitério (${d.sel.size}/${d.n}).</p>
         <div class="bts">${botao('Confirmar', () => d.ok(), { cls: 'forte', off: d.sel.size !== d.n ? ' ' : '' })}</div></div>`;
     } else if (ui.sel && !ui.escolha) {
       const c = S.todas.get(ui.sel);
@@ -492,10 +492,10 @@
     let comprou = 0;
     for (let k = 0; k < n; k++) {
       if (!P.baralho.length) {
-        if (cfg.fimBaralho === 'reembaralhar' && P.geladeira.length) {
+        if (cfg.fimBaralho === 'reembaralhar' && P.cemiterio.length) {
           if (comprou) { await render(); comprou = 0; }
-          P.baralho = embaralhar(P.geladeira.splice(0));
-          log(`${P.nome} embaralhou a Geladeira e fez um baralho novo.`);
+          P.baralho = embaralhar(P.cemiterio.splice(0));
+          log(`${P.nome} embaralhou o Cemitério e fez um baralho novo.`);
           await render();
         } else {
           if (comprou) await render();
@@ -527,7 +527,7 @@
   async function eliminar(P) {
     if (P.fora) return;
     P.fora = true; P.paciencia = Math.max(0, P.paciencia);
-    for (const c of [...P.monstros, ...P.fundo, ...P.mao]) if (c) paraGeladeira(c);
+    for (const c of [...P.monstros, ...P.fundo, ...P.mao]) if (c) paraCemiterio(c);
     log(`${P.nome} perdeu a paciência e saiu do jogo!`);
     await render();
     const assiste = P.id === 0 && cfg.palpiteiro && vivos().length >= 2;
@@ -543,8 +543,8 @@
       estilhacar(el, c);
       await acabou(el.animate([{ filter: 'none', transform: 'none' }, { filter: 'brightness(2.2) saturate(0)', transform: 'scale(1.06)', offset: .3 }, { filter: 'brightness(1.3)', transform: 'scale(.9)', opacity: .25 }], { duration: 380 }));
     }
-    log(`${c.nome} foi para a Geladeira.`);
-    paraGeladeira(c);
+    log(`${c.nome} foi para o Cemitério.`);
+    paraCemiterio(c);
     await render();
   }
 
@@ -601,8 +601,8 @@
   }
   function podeAtivarNoCampo(P, c) {
     if (!c.moita) return 'Já está ativa';
-    const rapida = c.tipo === 'mutreta';
-    if (c.tipo === 'mutreta' && c.sub === 'normal') return S.fase === 'batalha' ? 'Só na fase Principal' : (temAlvo(P, c) ? '' : 'Não tem alvo');
+    const rapida = c.tipo === 'truque';
+    if (c.tipo === 'truque' && c.sub === 'normal') return S.fase === 'batalha' ? 'Só na fase Principal' : (temAlvo(P, c) ? '' : 'Não tem alvo');
     if (c.baixadaTurno >= S.turno) return 'Só a partir do próximo turno';
     if (!rapida && c.gatilho !== 'livre') return 'Só ' + GATILHO[c.gatilho];
     return temAlvo(P, c) ? '' : 'Não tem alvo';
@@ -616,7 +616,7 @@
 
   async function invocar(P, c, moita, tribs = []) {
     if (tribs.length) {
-      for (const t of tribs) paraGeladeira(t);
+      for (const t of tribs) paraCemiterio(t);
       log(`${P.nome} sacrificou ${tribs.map(t => t.nome).join(' e ')}.`);
       await render();
     }
@@ -695,7 +695,7 @@
   }
   function estilhacar(el, c) {
     const r = el.getBoundingClientRect(), [x, y] = meio(el);
-    const cor = { parente: '#d6b276', mutreta: '#8fb8a0', lugar: '#a3b97e', indireta: '#b98fa6' }[tipoClasse(c)];
+    const cor = { parente: '#d6b276', truque: '#8fb8a0', lugar: '#a3b97e', indireta: '#b98fa6' }[tipoClasse(c)];
     for (let k = 0; k < 18; k++) {
       const px = r.left + Math.random() * r.width, py = r.top + Math.random() * r.height, s = 4 + Math.random() * 9;
       const vx = (px - x) * (1.2 + Math.random() * 1.5), vy = (py - y) * (1.2 + Math.random()) + 50 + Math.random() * 40, rot = Math.random() * 540 - 270;
@@ -839,7 +839,7 @@
         log(`${e.carta.nome} foi anulada.`);
         flutuar(elDe(e.carta), 'Anulada!', 'info');
         await espera(300);
-        if (local(e.carta)) paraGeladeira(e.carta);
+        if (local(e.carta)) paraCemiterio(e.carta);
         await render();
         continue;
       }
@@ -886,12 +886,12 @@
     await FX[c.fx](e);
     if (c.sub === 'lugar') {
       if (local(c)) {
-        if (S.lugar) { log(`${S.lugar.nome} saiu da mesa.`); paraGeladeira(S.lugar); }
+        if (S.lugar) { log(`${S.lugar.nome} saiu da mesa.`); paraCemiterio(S.lugar); }
         tirar(c); S.lugar = c;
         log(`Agora todo mundo está em: ${c.nome}.`);
       }
     } else if (local(c)) {
-      paraGeladeira(c);
+      paraCemiterio(c);
     }
     await render();
   }
@@ -982,7 +982,7 @@
         const m = podeInvocar(P, c);
         L.push({ rot: nTrib(c) ? `Invocar (${nTrib(c)} sacrifício${nTrib(c) > 1 ? 's' : ''})` : 'Invocar', fn: () => humanoInvocar(c, false), off: m, cls: 'forte' });
         L.push({ rot: 'Baixar na moita', fn: () => humanoInvocar(c, true), off: m });
-      } else if (c.tipo === 'mutreta') {
+      } else if (c.tipo === 'truque') {
         L.push({ rot: c.sub === 'lugar' ? 'Jogar Lugar' : 'Ativar', fn: () => humanoAtivarMao(c), off: podeAtivarDaMao(P, c), cls: 'forte' });
         if (c.sub !== 'lugar') L.push({ rot: 'Baixar virada', fn: () => acao(() => baixar(P, c)), off: podeBaixar(P) });
       } else {
@@ -1125,10 +1125,10 @@
       await espera(450);
       if (fora()) return;
     }
-    // Mutretas da mão
+    // Truques da mão
     for (const c of [...P.mao]) {
       if (!temJogada()) break;
-      if (c.tipo !== 'mutreta' || c.sub === 'lugar' || !P.mao.includes(c)) continue;
+      if (c.tipo !== 'truque' || c.sub === 'lugar' || !P.mao.includes(c)) continue;
       let usar = false;
       if (c.fx === 'comprar2') usar = true;
       if (c.fx === 'curar') usar = P.paciencia <= cfg.paciencia - 1000;
@@ -1150,10 +1150,10 @@
         if (alvo) { await corrente({ carta: c, jogador: P, alvo }); await espera(400); if (fora()) return; }
       }
     }
-    // Baixar Indiretas e Rápidas
+    // Baixar Indiretas e Truques Rápidos
     for (const c of [...P.mao]) {
       if (podeBaixar(P)) break;
-      if (c.tipo === 'indireta' || (c.tipo === 'mutreta' && c.sub === 'rapida')) { await baixar(P, c); await espera(350); }
+      if (c.tipo === 'indireta' || (c.tipo === 'truque' && c.sub === 'rapida')) { await baixar(P, c); await espera(350); }
     }
     // Batalha
     if (!semAtaque()) {
@@ -1186,7 +1186,7 @@
       const valor = c => (c.tipo === 'parente' ? c.atk : 1500);
       fora = [...P.mao].sort((a, b) => valor(a) - valor(b)).slice(0, n);
     }
-    for (const c of fora) paraGeladeira(c);
+    for (const c of fora) paraCemiterio(c);
     log(`${P.nome} descartou ${n} carta${n > 1 ? 's' : ''} (mão cheia).`);
     await render();
   }
@@ -1268,7 +1268,7 @@
     seq = 0;
     const nomes = [cfg.eu, ...NOMES.filter(n => n !== cfg.eu).slice(0, cfg.adversarios)];
     S = {
-      jogadores: nomes.map((nome, id) => ({ id, nome, paciencia: cfg.paciencia, baralho: [], mao: [], monstros: [null, null, null], fundo: [null, null, null], geladeira: [], fora: false, atacadoPor: new Set(), palpite: null })),
+      jogadores: nomes.map((nome, id) => ({ id, nome, paciencia: cfg.paciencia, baralho: [], mao: [], monstros: [null, null, null], fundo: [null, null, null], cemiterio: [], fora: false, atacadoPor: new Set(), palpite: null })),
       todas: new Map(), lugar: null, centro: [], vez: 0, inicio: 0, turno: 0, volta: 1, fase: '', jogadas: 0, invocacoes: 0,
       log: [], ui: { botoes: [] }, fim: false, silencio: -1,
     };
@@ -1327,9 +1327,9 @@
     abrirCamada(`<div class="fundo-escuro">${htmlCarta(c, { cls: 'z-zoom', solta: true })}
       <div class="zoom-bts"><button class="bt" data-c="fechar">Fechar</button></div></div>`);
   }
-  function verGeladeira(P) {
-    abrirCamada(`<div class="fundo-escuro"><div class="painel"><h3>${ic('geladeira')} ${P.id === 0 ? 'Sua Geladeira' : 'Geladeira de ' + esc(P.nome)} (${P.geladeira.length})</h3>
-      ${P.geladeira.length ? `<div class="grade-cartas">${[...P.geladeira].reverse().map(c => htmlCarta(c, { solta: true })).join('')}</div>` : '<p style="color:var(--txt2)">Vazia.</p>'}
+  function verCemiterio(P) {
+    abrirCamada(`<div class="fundo-escuro"><div class="painel"><h3>${ic('cemiterio')} ${P.id === 0 ? 'Seu Cemitério' : 'Cemitério de ' + esc(P.nome)} (${P.cemiterio.length})</h3>
+      ${P.cemiterio.length ? `<div class="grade-cartas">${[...P.cemiterio].reverse().map(c => htmlCarta(c, { solta: true })).join('')}</div>` : '<p style="color:var(--txt2)">Vazia.</p>'}
       <button class="bt" data-c="fechar">Fechar</button></div></div>`);
   }
   function verLog() {
@@ -1392,8 +1392,8 @@
       if (a === 'menu') return verMenu();
       if (a === 'log') return verLog();
       if (a === 'tema') { trocarTema(); return; }
-      if (a === 'geladeira' && !cartaEl) return verGeladeira(J(+ac.dataset.jog));
-      if (a === 'geladeira' && cartaEl) return verGeladeira(J(+ac.dataset.jog));
+      if (a === 'cemiterio' && !cartaEl) return verCemiterio(J(+ac.dataset.jog));
+      if (a === 'cemiterio' && cartaEl) return verCemiterio(J(+ac.dataset.jog));
       if (S.vez === 0 && !ui.ocupado) {
         if (a === 'batalha') { S.fase = 'batalha'; ui.sel = null; render(); return; }
         if (a === 'principal2') { S.fase = 'principal2'; ui.sel = null; render(); return; }
@@ -1425,7 +1425,7 @@
   }
 
   /* ================= arrastar cartas =================
-     Da mão: Parente no seu campo = Invocar; Mutreta no meio = Ativar; Mutreta/Indireta atrás = Baixar.
+     Da mão: Parente no seu campo = Invocar; Truque no meio = Ativar; Truque/Indireta atrás = Baixar.
      Na Batalha: arraste o seu Parente até o alvo. */
   let arr = null, soltouEm = 0;
   function zonasDoArrasto(a) {
@@ -1433,8 +1433,8 @@
     const add = (el, fn) => { if (el) Z.push({ el, fn }); };
     if (a.tipo === 'mao') {
       if (c.tipo === 'parente' && !podeInvocar(P, c)) add(mesa.querySelector('.l-monstros'), () => humanoInvocar(c, false));
-      if (c.tipo === 'mutreta' && !podeAtivarDaMao(P, c)) add(mesa.querySelector('.centro'), () => humanoAtivarMao(c));
-      if ((c.tipo === 'indireta' || (c.tipo === 'mutreta' && c.sub !== 'lugar')) && !podeBaixar(P)) add(mesa.querySelector('.l-fundo'), () => acao(() => baixar(P, c)));
+      if (c.tipo === 'truque' && !podeAtivarDaMao(P, c)) add(mesa.querySelector('.centro'), () => humanoAtivarMao(c));
+      if ((c.tipo === 'indireta' || (c.tipo === 'truque' && c.sub !== 'lugar')) && !podeBaixar(P)) add(mesa.querySelector('.l-fundo'), () => acao(() => baixar(P, c)));
     } else {
       const al = alvosDeAtaque(P);
       al.uids.forEach(u => add(mesa.querySelector(`.carta[data-uid="${u}"]`), () => humanoAtacar(c, { uid: u })));

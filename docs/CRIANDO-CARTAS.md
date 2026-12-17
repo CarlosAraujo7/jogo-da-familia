@@ -4,7 +4,7 @@
 
 ```
  Pessoa  ──►  História  ──►  várias cartas  ──►  arte  ──►  teste na mesa
- (quem é)    (o que houve)   (Parente, Mutreta,   (descrição   (forte demais?
+ (quem é)    (o que houve)   (Parente, Truque,   (descrição   (forte demais?
                               Indireta, Lugar)     estilo anime) fraca demais?)
 ```
 
@@ -19,7 +19,7 @@ Uma boa história quase sempre rende **4 cartas**, uma de cada "momento":
 | Momento da história | Vira | Pergunta para fazer |
 |---|---|---|
 | **A pessoa** naquele momento | Parente | Como ela estava? Que poder ela teria ali? |
-| **A ação** que deu errado (ou certo) | Mutreta | O que alguém *fez*? |
+| **A ação** que deu errado (ou certo) | Truque | O que alguém *fez*? |
 | **A resposta / a virada** | Indireta | Qual foi a resposta na hora? O que pegou todo mundo de surpresa? |
 | **O lugar** | Lugar | Onde foi? Aquele lugar muda as regras? |
 
@@ -46,7 +46,7 @@ E se a história for muito boa, ainda rende um **Casamento** (se envolveu duas p
 > Uma vez por turno, quando um Parente chamado "Epifany" for atacado: o ataque é anulado ("ela não aceita ser chamada assim").
 > *Unhas feitas, cabelo ao vento, a comanda na mão. O nome estava errado. A diva estava certa.*
 
-**3. A ação — Mutreta Rápida**
+**3. A ação — Truque Rápido**
 
 > **Escreveram Errado na Comanda** ⚡
 > Escolha 1 Parente no campo. Até o fim do turno, o nome dele passa a ser "Epifany": ele deixa de contar como parte do arquétipo dele.
@@ -84,10 +84,10 @@ E se a história for muito boa, ainda rende um **Casamento** (se envolveu duas p
 > Se esta carta for destruída: perca 1000 de Paciência. Ele leva tudo junto.
 > *Arte: aura dourada, olhos brilhando em cifrão, moedas orbitando, carteira acorrentada ao peito.*
 
-**Mutreta do arquétipo:**
+**Truque do arquétipo:**
 
-> **"Tá Caro."** (Mutreta Normal)
-> O adversário escolhido não pode ativar Mutretas até o fim do próximo turno dele. Se você controla um Parente Mão-de-Vaca, coloque 1 Moeda nele.
+> **"Tá Caro."** (Truque Normal)
+> O adversário escolhido não pode ativar Truques até o fim do próximo turno dele. Se você controla um Parente Mão-de-Vaca, coloque 1 Moeda nele.
 
 **Indireta do arquétipo:**
 
@@ -109,8 +109,8 @@ O que preencher na aba **Cartas** da coletânea:
 | Campo | Exemplo | Observação |
 |---|---|---|
 | Nome | Tio Josenê, o Mão-de-Vaca | Curto o bastante para caber. |
-| Tipo | Parente de Efeito | Parente Normal, Parente de Efeito, Casamento, Mutreta, Indireta, Lugar. |
-| Subtipo | — | Para Mutretas e Indiretas: Normal, Rápida, Contínua, Equipamento, Resposta. |
+| Tipo | Parente de Efeito | Parente Normal, Parente de Efeito, Casamento, Truque, Indireta, Lugar. |
+| Subtipo | — | Truques: Normal, Rápido, Contínuo, Equipamento, Lugar. Indiretas: Normal, Contínua, Resposta. |
 | Nível | 4 | Só Parentes. |
 | Temperamento | 💰 Pão-duro | Só Parentes. |
 | Papel | Tio | Só Parentes. |
@@ -158,7 +158,7 @@ Para uma coleção de **300 cartas**:
 | Parentes Normais | 40 | Os retratos da família, sem regra complicada. Ótimos para iniciantes. |
 | Parentes de Efeito | 110 | O coração do jogo. Cerca de 2 a 4 por pessoa. |
 | Casamentos | 20 | Casais e combinações improváveis. |
-| Mutretas | 70 | Inclui as genéricas que todo baralho usa. |
+| Truques | 70 | Inclui as genéricas que todo baralho usa. |
 | Indiretas | 50 | As surpresas. |
 | Lugares | 10 | Poucos e marcantes. |
 
@@ -169,7 +169,7 @@ Para uma coleção de **300 cartas**:
 Para o modo "baralho sorteado", o aplicativo monta um baralho de 24 cartas seguindo esta receita, para nunca sair um baralho só de Indiretas:
 
 - 13 Parentes (9 de nível 1–4, 3 de nível 5–6, 1 de nível 7+)
-- 6 Mutretas
+- 6 Truques
 - 4 Indiretas
 - 1 Lugar
 - 2 Casamentos no Cartório, só se o baralho tiver os Parentes de pelo menos um deles.

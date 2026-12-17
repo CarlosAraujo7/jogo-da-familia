@@ -13,21 +13,21 @@ window.CARTAS = {
   churrasqueiro: { nome: 'Pai no Churrasco',   tipo: 'parente', nivel: 6, atk: 2300, def: 1800, temp: '🔥', papel: 'Pai',     arte: '🍖', sabor: 'Ninguém toca na churrasqueira. Ninguém.' },
   vo:            { nome: 'Vó Coruja',          tipo: 'parente', nivel: 7, atk: 2600, def: 2400, temp: '😇', papel: 'Vó',      arte: '👵', sabor: 'Você tá magro. Come mais. Leva marmita.' },
 
-  // ---------- Mutretas (magias) ----------
-  audio:     { nome: 'Áudio de 5 Minutos', tipo: 'mutreta', sub: 'normal', arte: '🎙️', fx: 'comprar2', efeito: 'Compre 2 cartas.', sabor: '"Oi, gente, é rapidinho…"' },
-  chinelada: { nome: 'Chinelada',          tipo: 'mutreta', sub: 'normal', arte: '🩴', fx: 'destruir', alvo: 'parenteAdv', efeito: 'Escolha 1 Parente de um adversário e mande para a Geladeira.', sabor: 'Lançamento de longa distância. Nunca erra.' },
-  marmita:   { nome: 'Marmita da Vó',      tipo: 'mutreta', sub: 'normal', arte: '🍱', fx: 'curar', efeito: 'Recupere 1000 de Paciência.', sabor: 'Tem comida pra semana. E pro vizinho.' },
-  pizza:     { nome: 'Chegou a Pizza',     tipo: 'mutreta', sub: 'rapida', arte: '🍕', gatilho: 'ataque', fx: 'pizza', alvo: 'parenteMeu', efeito: '1 Parente seu ganha 700 de ATQ até o fim do turno. Virada no campo, dá para usar quando te atacarem.', sabor: 'A briga para na hora.' },
-  pix:       { nome: 'Pix Errado',         tipo: 'mutreta', sub: 'rapida', arte: '💸', fx: 'pix', alvo: 'jogadorAdv', efeito: '1 adversário perde 500 de Paciência.', sabor: '"Manda de volta?" Visualizou e não respondeu.' },
-  fofoca:    { nome: 'Fofoca no Grupo',    tipo: 'mutreta', sub: 'normal', arte: '🤫', fx: 'coroa', efeito: 'O jogador com a Coroa (mais Paciência) perde 700. Se a Coroa for sua, não acontece nada.', sabor: '"Não fui eu que contei, tá?"' },
-  churrasco: { nome: 'Churrasco de Domingo', tipo: 'mutreta', sub: 'lugar', arte: '🔥', fx: 'lugar', efeito: 'Lugar. Todos os Parentes em campo ganham 300 de ATQ.', sabor: 'Começa ao meio-dia. Termina segunda.' },
-  arcond:    { nome: 'Sala com Ar no 16',  tipo: 'mutreta', sub: 'lugar', arte: '❄️', fx: 'lugar', efeito: 'Lugar. Todos os Parentes em campo ganham 500 de DEF.', sabor: 'Ninguém sai da sala. Ninguém mexe no controle.' },
+  // ---------- Truques (magias) ----------
+  audio:     { nome: 'Áudio de 5 Minutos', tipo: 'truque', sub: 'normal', arte: '🎙️', fx: 'comprar2', efeito: 'Compre 2 cartas.', sabor: '"Oi, gente, é rapidinho…"' },
+  chinelada: { nome: 'Chinelada',          tipo: 'truque', sub: 'normal', arte: '🩴', fx: 'destruir', alvo: 'parenteAdv', efeito: 'Escolha 1 Parente de um adversário e mande para o Cemitério.', sabor: 'Lançamento de longa distância. Nunca erra.' },
+  marmita:   { nome: 'Marmita da Vó',      tipo: 'truque', sub: 'normal', arte: '🍱', fx: 'curar', efeito: 'Recupere 1000 de Paciência.', sabor: 'Tem comida pra semana. E pro vizinho.' },
+  pizza:     { nome: 'Chegou a Pizza',     tipo: 'truque', sub: 'rapida', arte: '🍕', gatilho: 'ataque', fx: 'pizza', alvo: 'parenteMeu', efeito: '1 Parente seu ganha 700 de ATQ até o fim do turno. Virada no campo, dá para usar quando te atacarem.', sabor: 'A briga para na hora.' },
+  pix:       { nome: 'Pix Errado',         tipo: 'truque', sub: 'rapida', arte: '💸', fx: 'pix', alvo: 'jogadorAdv', efeito: '1 adversário perde 500 de Paciência.', sabor: '"Manda de volta?" Visualizou e não respondeu.' },
+  fofoca:    { nome: 'Fofoca no Grupo',    tipo: 'truque', sub: 'normal', arte: '🤫', fx: 'coroa', efeito: 'O jogador com a Coroa (mais Paciência) perde 700. Se a Coroa for sua, não acontece nada.', sabor: '"Não fui eu que contei, tá?"' },
+  churrasco: { nome: 'Churrasco de Domingo', tipo: 'truque', sub: 'lugar', arte: '🔥', fx: 'lugar', efeito: 'Lugar. Todos os Parentes em campo ganham 300 de ATQ.', sabor: 'Começa ao meio-dia. Termina segunda.' },
+  arcond:    { nome: 'Sala com Ar no 16',  tipo: 'truque', sub: 'lugar', arte: '❄️', fx: 'lugar', efeito: 'Lugar. Todos os Parentes em campo ganham 500 de DEF.', sabor: 'Ninguém sai da sala. Ninguém mexe no controle.' },
 
   // ---------- Indiretas (armadilhas) ----------
   pagodepois: { nome: 'Eu Pago Depois',          tipo: 'indireta', sub: 'normal',   arte: '🧾', gatilho: 'ataque',    fx: 'anularAtaque',     efeito: 'Quando um adversário atacar você: anule o ataque.', sabor: 'Ele nunca paga. E ninguém tem coragem de cobrar.' },
-  chamaamae:  { nome: 'Vou Chamar a Mãe',        tipo: 'indireta', sub: 'normal',   arte: '📢', gatilho: 'ataque',    fx: 'destruirAtacante', efeito: 'Quando um adversário atacar você: mande o Parente que atacou para a Geladeira.', sabor: '"MAAAÃE!"' },
-  climao:     { nome: 'Climão',                  tipo: 'indireta', sub: 'normal',   arte: '😶', gatilho: 'invocacao', fx: 'destruirInvocado', efeito: 'Quando um adversário Invocar um Parente com 1500 ou mais de ATQ: mande esse Parente para a Geladeira.', sabor: 'Chegou na festa e todo mundo ficou quieto.' },
-  naofoiisso: { nome: 'Não Foi Isso Que Eu Disse', tipo: 'indireta', sub: 'resposta', arte: '🙊', gatilho: 'ativacao',  fx: 'anularAtivacao',   efeito: 'Quando um adversário ativar uma Mutreta ou Indireta: anule a ativação e mande a carta para a Geladeira.', sabor: 'Você entendeu errado. Como sempre.' },
+  chamaamae:  { nome: 'Vou Chamar a Mãe',        tipo: 'indireta', sub: 'normal',   arte: '📢', gatilho: 'ataque',    fx: 'destruirAtacante', efeito: 'Quando um adversário atacar você: mande o Parente que atacou para o Cemitério.', sabor: '"MAAAÃE!"' },
+  climao:     { nome: 'Climão',                  tipo: 'indireta', sub: 'normal',   arte: '😶', gatilho: 'invocacao', fx: 'destruirInvocado', efeito: 'Quando um adversário Invocar um Parente com 1500 ou mais de ATQ: mande esse Parente para o Cemitério.', sabor: 'Chegou na festa e todo mundo ficou quieto.' },
+  naofoiisso: { nome: 'Não Foi Isso Que Eu Disse', tipo: 'indireta', sub: 'resposta', arte: '🙊', gatilho: 'ativacao',  fx: 'anularAtivacao',   efeito: 'Quando um adversário ativar um Truque ou Indireta: anule a ativação e mande a carta para o Cemitério.', sabor: 'Você entendeu errado. Como sempre.' },
   status:     { nome: 'Indireta no Status',      tipo: 'indireta', sub: 'normal',   arte: '💬', gatilho: 'livre',     fx: 'status', alvo: 'jogadorAdv', efeito: 'A qualquer momento: 1 adversário perde 600 de Paciência.', sabor: '"Tem gente que…" Todo mundo sabe quem é.' },
 };
 

@@ -42,7 +42,7 @@ Um arquétipo é um grupo de cartas com o mesmo tema e que se ajudam. É o que f
 
 ### 💰 Os Mão-de-Vaca *(a partir do Tio Josenê)*
 - **Mecânica:** **Moedas**. Cartas deste grupo ganham marcadores de Moeda sempre que alguém compra cartas ou ganha Paciência ("dinheiro dos outros também é meu"). Moedas viram ATQ, compras de carta e proteção.
-- **Fraqueza:** quase nunca deixam você gastar à toa: várias cartas proíbem usar Mutretas que "dão" algo para outro jogador.
+- **Fraqueza:** quase nunca deixam você gastar à toa: várias cartas proíbem usar Truques que "dão" algo para outro jogador.
 - **Frase do arquétipo:** *"Tá caro."*
 
 ### 🗣️ O Grupo da Família *(fofoca)*
@@ -82,7 +82,7 @@ O cenário compartilhado no meio da mesa. Todo Lugar precisa ter: **o que aconte
 
 Em vez de um bolo de 400 cartas soltas, a ideia é lançar o jogo em **coleções**, como os jogos de verdade. Cada uma tem por volta de 60 cartas e um tema:
 
-1. **Coleção Base — "A Família Reunida":** a carta principal de cada pessoa, os primeiros arquétipos, os Lugares básicos e as Mutretas e Indiretas genéricas.
+1. **Coleção Base — "A Família Reunida":** a carta principal de cada pessoa, os primeiros arquétipos, os Lugares básicos e os Truques e as Indiretas genéricas.
 2. **"Natal em Família":** amigo secreto, ceia, o tio do pavê, presentes ruins.
 3. **"Churrasco de Domingo":** vaquinha, quem assa, quem só come.
 4. **"Viagem de Fim de Ano":** quem atrasa, quem esquece, quem dorme no carro.

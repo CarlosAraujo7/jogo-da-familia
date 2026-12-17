@@ -34,6 +34,6 @@ Fase atual: **juntar histórias, pessoas e fotos** na Coletânea. As cartas vêm
 
 ## Quando chegar a fase das cartas
 
-- **Uma história não é uma carta só.** Cada história pode virar várias cartas: o personagem, uma magia ou "mutreta", um campo, uma frase famosa, uma reação. E uma carta pode juntar várias histórias. Organize pensando em tudo o que cada história rende.
+- **Uma história não é uma carta só.** Cada história pode virar várias cartas: o personagem, uma magia ou "truque", um campo, uma frase famosa, uma reação. E uma carta pode juntar várias histórias. Organize pensando em tudo o que cada história rende.
 - Rascunhos de regras e tom: `docs/REGRAS.md`, `docs/LORE.md` e `docs/CRIANDO-CARTAS.md`. As histórias reais da Coletânea valem mais que os exemplos desses documentos. Por exemplo, o apelido Epifany veio de uma comanda de jantar, e não de um copo do McDonald's.
 - Algumas informações são **contexto, não piada**: saúde (física ou mental), vícios, brigas de família e assuntos parecidos. Antes de virar carta, pergunte à família se e como pode zoar.

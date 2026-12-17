@@ -16,16 +16,16 @@ O jogo troca alguns nomes do Yu-Gi-Oh! por nomes da família. Quem conhece Yu-Gi
 |---|---|---|
 | **Paciência** | Life Points | Sua vida. Chegou a zero, você perdeu a paciência e saiu. |
 | **Parente** | Monstro | As pessoas da família (e amigos, agregados, pets). Atacam e defendem. |
-| **Mutreta** | Magia | Truques que você usa no seu turno. |
+| **Truque** | Magia | Cartas que você usa no seu turno. |
 | **Indireta** | Armadilha | Carta baixada virada para baixo que você revela na hora certa para pegar alguém. |
 | **Lugar** | Magia de Campo | Onde a treta acontece: Lanchonete, Casa da Vó, Churrasco… |
 | **Casamento** | Fusão | Dois Parentes viram um só, mais forte. Fica no **Cartório**. |
 | **Cartório** | Extra Deck | Pilha separada só com as cartas de Casamento. |
-| **Geladeira** | Cemitério | Para onde vão as cartas destruídas ou usadas ("botaram ele na geladeira"). |
+| **Cemitério** | Cemitério | Para onde vão as cartas destruídas ou usadas. |
 | **Bloqueado** | Banido | Fora do jogo de vez. Ninguém traz de volta (a não ser que desbloqueiem). |
-| **Na moita** | Baixar virado | Parente em defesa virado para baixo, ou Mutreta/Indireta baixada. |
+| **Na moita** | Baixar virado | Parente em defesa virado para baixo, ou Truque/Indireta baixados. |
 | **Revelação** | Flip | Efeito que acontece quando um Parente na moita é virado para cima. |
-| **Sacrifício** | Tributo | Mandar Parentes seus para a Geladeira para chamar um Parente de nível alto. |
+| **Sacrifício** | Tributo | Mandar Parentes seus para o Cemitério para chamar um Parente de nível alto. |
 | **Bate-boca** | Corrente (Chain) | Quando um efeito responde a outro. Resolve do último para o primeiro. |
 | **Mania** | Skill (Duel Links) | Habilidade pessoal de cada jogador, escolhida antes da partida. |
 
@@ -42,11 +42,11 @@ O jogo troca alguns nomes do Yu-Gi-Oh! por nomes da família. Quem conhece Yu-Gi
 
 ```
    [ Parente ] [ Parente ] [ Parente ]        ← 3 zonas de Parente
-   [ Mut/Ind ] [ Mut/Ind ] [ Mut/Ind ]        ← 3 zonas de Mutreta ou Indireta
-   Baralho · Geladeira · Cartório
+   [ Tru/Ind ] [ Tru/Ind ] [ Tru/Ind ]        ← 3 zonas de Truque ou Indireta
+   Baralho · Cemitério · Cartório
 ```
 
-E **no meio da mesa** existe **uma única zona de Lugar, compartilhada por todo mundo**. Se alguém joga um Lugar novo, o anterior vai para a Geladeira do dono. É a família inteira no mesmo ambiente: o efeito do Lugar vale para todos.
+E **no meio da mesa** existe **uma única zona de Lugar, compartilhada por todo mundo**. Se alguém joga um Lugar novo, o anterior vai para o Cemitério do dono. É a família inteira no mesmo ambiente: o efeito do Lugar vale para todos.
 
 ---
 
@@ -68,16 +68,16 @@ Cada Parente tem:
 - **Papel na família** (equivale ao Tipo): Tio/Tia, Primo/Prima, Vô/Vó, Pai/Mãe, Sogro/Sogra, Cunhado/Cunhada, Irmão/Irmã, Agregado (namorado, amigo), Criança, Pet.
 - **Normal ou de Efeito:** o Normal não tem efeito, só um texto engraçado (o "texto de sabor"). O de Efeito tem habilidade.
 
-### Mutretas (magias)
+### Truques (magias)
 
-Usadas no **seu** turno, nas Fases Principais.
+Usados no **seu** turno, nas Fases Principais.
 
 | Tipo | Ícone | Como funciona |
 |---|---|---|
-| Normal | — | Usa e vai para a Geladeira. |
-| Rápida | ⚡ | Pode ser usada em qualquer fase do seu turno. Se estiver baixada, pode ser usada **no turno dos outros** também. |
-| Contínua | ∞ | Fica no campo e vale enquanto estiver lá. |
-| Equipamento | ✚ | Fica "grudada" em um Parente e muda ele. |
+| Normal | — | Usa e vai para o Cemitério. |
+| Rápido | ⚡ | Pode ser usado em qualquer fase do seu turno. Se estiver baixado, pode ser usado **no turno dos outros** também. |
+| Contínuo | ∞ | Fica no campo e vale enquanto estiver lá. |
+| Equipamento | ✚ | Fica "grudado" em um Parente e muda ele. |
 | Lugar | 🏠 | Vai para a zona de Lugar do meio da mesa. |
 
 ### Indiretas (armadilhas)
@@ -86,13 +86,13 @@ Precisam ser **baixadas na moita primeiro**. Só podem ser reveladas **a partir 
 
 | Tipo | Como funciona |
 |---|---|
-| Normal | Revela, faz o efeito, vai para a Geladeira. |
+| Normal | Revela, faz o efeito, vai para o Cemitério. |
 | Contínua | Revela e fica no campo valendo. |
 | Resposta | Só pode responder a outra carta (equivale à Counter Trap). Rápida demais para alguém responder a ela, a não ser com outra Resposta. |
 
 ### Casamento (fusão)
 
-Fica no Cartório. Para chamar, use uma Mutreta de casamento (ex.: **"Casamento no Cartório"**) e mande para a Geladeira os Parentes indicados na carta (da sua mão ou do seu campo). Exemplos: um casal da família, ou dois tios que juntos viram uma coisa pior ainda.
+Fica no Cartório. Para chamar, use um Truque de casamento (ex.: **"Casamento no Cartório"**) e mande para o Cemitério os Parentes indicados na carta (da sua mão ou do seu campo). Exemplos: um casal da família, ou dois tios que juntos viram uma coisa pior ainda.
 
 ---
 
@@ -105,7 +105,7 @@ Cada turno tem 6 fases, nesta ordem:
 3. **Principal 1** — você pode, em qualquer ordem:
    - fazer **1 Invocação Normal** ou **baixar 1 Parente na moita** (as duas coisas contam como a mesma; é uma por turno);
    - quantas Invocações Especiais as cartas permitirem;
-   - usar Mutretas e baixar Mutretas/Indiretas na moita;
+   - usar Truques e baixar Truques/Indiretas na moita;
    - mudar a posição de cada Parente seu **uma vez** (não vale para quem entrou neste turno).
 4. **Batalha** — seus Parentes em ataque podem atacar, cada um **uma vez**.
 5. **Principal 2** — igual à Principal 1 (se ainda não invocou, ainda pode).
@@ -116,7 +116,7 @@ Cada turno tem 6 fases, nesta ordem:
 | Nível do Parente | O que precisa |
 |---|---|
 | 1 a 4 | Nada. Invoca direto. |
-| 5 ou 6 | 1 Sacrifício (1 Parente seu vai para a Geladeira). |
+| 5 ou 6 | 1 Sacrifício (1 Parente seu vai para o Cemitério). |
 | 7 ou mais | 2 Sacrifícios. |
 
 - **Em ataque:** virado para cima, de pé.
@@ -128,8 +128,8 @@ Cada turno tem 6 fases, nesta ordem:
 
 Igual ao Yu-Gi-Oh!:
 
-- **Ataque contra Parente em ataque:** quem tem mais ATQ vence. O perdedor vai para a Geladeira e o dono dele perde de Paciência **a diferença**. Empate: os dois vão para a Geladeira, ninguém perde Paciência.
-- **Ataque contra Parente em defesa:** se o ATQ for maior que a DEF, o defensor vai para a Geladeira (sem dano). Se for menor, quem atacou perde a diferença. Empate: nada acontece.
+- **Ataque contra Parente em ataque:** quem tem mais ATQ vence. O perdedor vai para o Cemitério e o dono dele perde de Paciência **a diferença**. Empate: os dois vão para o Cemitério, ninguém perde Paciência.
+- **Ataque contra Parente em defesa:** se o ATQ for maior que a DEF, o defensor vai para o Cemitério (sem dano). Se for menor, quem atacou perde a diferença. Empate: nada acontece.
 - **Ataque direto:** só é possível se o jogador alvo **não tiver nenhum Parente**. Ele perde o ATQ inteiro.
 - Atacar um Parente na moita vira ele para cima (e ativa a Revelação dele antes do cálculo).
 
@@ -196,7 +196,7 @@ Antes da partida cada jogador escolhe 1 Mania. Ela não é carta: fica ao lado d
 |---|---|
 | **"Eu avisei"** | Uma vez por partida: quando um Parente seu for destruído em batalha, compre 2 cartas. |
 | **"Só mais cinco minutinhos"** | Uma vez por partida: pule a sua Fase de Batalha e recupere 1000 de Paciência. |
-| **"Deixa que eu resolvo"** | Uma vez por partida: pegue 1 Indireta da sua Geladeira e baixe na moita. |
+| **"Deixa que eu resolvo"** | Uma vez por partida: pegue 1 Indireta do seu Cemitério e baixe na moita. |
 | **"Tô só olhando"** | Uma vez por partida: olhe a mão inteira de um adversário. |
 | **"Sempre atrasado"** | Seu primeiro turno é o último da rodada de chegada, mas você começa com 5 cartas na mão. |
 
