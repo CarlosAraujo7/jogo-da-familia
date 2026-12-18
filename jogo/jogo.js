@@ -292,7 +292,7 @@
     let b = 0;
     for (const L of P.fundo) {
       if (!L || L.moita) continue;
-      if (L.sub === 'lugar' && L.aura && L.aura[k] && (!L.aura.attr || L.aura.attr === c.attr)) b += L.aura[k];
+      if (L.sub === 'lugar' && L.aura && L.aura[k] && (!L.aura.attr || L.aura.attr === c.attr) && (!L.aura.nomes || L.aura.nomes.some(x => c.nome.includes(x)))) b += L.aura[k];
       if (L.sub === 'equip' && L.equipado === c.uid && L.equip) {
         const e = L.equip;
         b += (e.nomes && e.nomes.some(x => c.nome.includes(x)) && e[k + 'Nome']) || e[k] || 0;
