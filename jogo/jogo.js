@@ -2231,8 +2231,10 @@
     const r = z.getBoundingClientRect();
     return `translate(${r0.left + r0.width / 2 - (r.left + r.width / 2)}px,${r0.top + r0.height / 2 - (r.top + r.height / 2)}px) scale(${r0.width / r.width})`;
   }
+  let origemFixa = null; // a carta ampliada da mesa: de onde saiu e qual é (para escondê-la enquanto está no meio)
   function abrirCamada(html, fechaFora = true) {
-    const veioDe = origemDoToque(), r0 = veioDe && rectOrigem(veioDe);
+    const fixa = origemFixa; origemFixa = null;
+    const veioDe = fixa ? null : origemDoToque(), r0 = fixa ? fixa.r : veioDe && rectOrigem(veioDe);
     fecharCamada();
     const d = document.createElement('div');
     d.className = 'sobre';
@@ -2240,17 +2242,24 @@
     d.dataset.fecha = fechaFora ? '1' : '';
     camada.append(d);
     const fundo = d.firstElementChild, z = d.querySelector('.z-zoom');
-    fundo.animate([{ opacity: 0, backdropFilter: 'blur(0px)' }, { opacity: 1, backdropFilter: 'blur(6px)' }], { duration: 260, easing: 'ease-out' });
-    if (!z) return;
+    if (!z) { fundo.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 220, easing: 'ease-out' }); return; }
     som.abrir();
+    // a carta "sai" da mesa: a original fica escondida até a ampliada voltar para o lugar
+    const fonte = fixa ? elDe(S.todas.get(fixa.uid)) : veioDe;
+    if (fonte && fonte.closest('.mesa')) { fonte.style.visibility = 'hidden'; d.fonte = fixa ? fixa.uid : null; d.fonteEl = fonte; }
+    // o fundo escurece devagar enquanto a carta cresce (a carta não esmaece: ela vem inteira)
+    fundo.style.background = 'transparent';
+    const escuro = d.ownerDocument.createElement('div');
+    escuro.className = 'z-escuro';
+    fundo.prepend(escuro);
+    escuro.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 650, easing: 'ease-out' });
     // a carta sai de onde você tocou e para grande no meio (com um leve "quique")
     const de = r0 && r0.width ? deOndeVem(z, r0) : 'translateY(40px) scale(.6)';
     d.origem = r0 && r0.width ? r0 : null;
     z.animate([
-      { transform: de, opacity: r0 ? 1 : 0, filter: 'drop-shadow(0 4px 6px rgba(0,0,0,.4))' },
-      { transform: 'translateY(-6px) scale(1.04)', opacity: 1, offset: .7, filter: 'drop-shadow(0 26px 30px rgba(0,0,0,.6))' },
-      { transform: 'none', filter: 'drop-shadow(0 18px 24px rgba(0,0,0,.55))' }], { duration: 430, easing: 'cubic-bezier(.2,.8,.25,1)' });
-    d.querySelectorAll('.zoom-acoes, .zoom-bts, .gal-info').forEach((b, k) => b.animate([{ opacity: 0, transform: 'translateY(14px)' }, { opacity: 1, transform: 'none' }], { duration: 260, delay: 220 + k * 50, easing: 'ease-out', fill: 'backwards' }));
+      { transform: de, opacity: r0 ? 1 : 0, filter: 'drop-shadow(0 3px 4px rgba(0,0,0,.4))' },
+      { transform: 'none', opacity: 1, filter: 'drop-shadow(0 20px 26px rgba(0,0,0,.55))' }], { duration: 680, easing: 'cubic-bezier(.35,.6,.25,1)' });
+    d.querySelectorAll('.zoom-acoes, .zoom-bts, .gal-info').forEach((b, k) => b.animate([{ opacity: 0, transform: 'translateY(14px)' }, { opacity: 1, transform: 'none' }], { duration: 280, delay: 500 + k * 60, easing: 'ease-out', fill: 'backwards' }));
   }
   // fechar a carta ampliada: ela volta voando para o lugar de onde veio
   function fecharZoom() {
@@ -2258,10 +2267,15 @@
     if (!z || d.saindo) { fecharCamada(); return; }
     d.saindo = true;
     som.fechar();
-    const para = d.origem ? deOndeVem(z, d.origem) : 'translateY(30px) scale(.7)';
-    d.querySelectorAll('.zoom-acoes, .zoom-bts, .gal-info').forEach(b => b.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 120, fill: 'forwards' }));
-    z.animate([{ transform: 'none' }, { transform: para, opacity: d.origem ? 1 : 0 }], { duration: 280, easing: 'cubic-bezier(.5,0,.75,.4)', fill: 'forwards' });
-    d.firstElementChild.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 290, fill: 'forwards' }).finished.then(() => d.remove(), () => d.remove());
+    const alvo = d.fonte && S ? elDe(S.todas.get(d.fonte)) : d.fonteEl;
+    const rAlvo = alvo && alvo.isConnected ? rectOrigem(alvo) : d.origem;
+    const para = rAlvo && rAlvo.width ? deOndeVem(z, rAlvo) : 'translateY(30px) scale(.7)';
+    d.querySelectorAll('.zoom-acoes, .zoom-bts, .gal-info').forEach(b => b.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 140, fill: 'forwards' }));
+    const fim = () => { if (alvo) alvo.style.visibility = ''; if (d.fonteEl) d.fonteEl.style.visibility = ''; d.remove(); };
+    const escuro = d.querySelector('.z-escuro');
+    if (escuro) escuro.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 420, fill: 'forwards' });
+    z.animate([{ transform: 'none' }, { transform: para, opacity: rAlvo ? 1 : 0, filter: 'drop-shadow(0 3px 4px rgba(0,0,0,.4))' }], { duration: 420, easing: 'cubic-bezier(.45,0,.55,1)', fill: 'forwards' })
+      .finished.then(fim, fim);
   }
   // tocar na arte da carta grande: mostra a imagem inteira, sem cortes
   function verArte(src) {
@@ -2271,11 +2285,16 @@
     d.addEventListener('click', ev => { ev.stopPropagation(); d.remove(); });
     document.body.append(d);
   }
-  function fecharCamada() { camada.querySelectorAll('.sobre').forEach(x => x.remove()); }
+  function fecharCamada() {
+    camada.querySelectorAll('.sobre').forEach(x => { if (x.fonteEl) x.fonteEl.style.visibility = ''; x.remove(); });
+    mesa.querySelectorAll('.carta[style*="visibility: hidden"]').forEach(e => { e.style.visibility = ''; });
+  }
 
   function zoom(c, volta) {
     const daMao = c.dono === 0 && local(c) === 'mao';
+    const o = origemDoToque() || elDe(c), r0 = o && rectOrigem(o);
     if (S.ui.sel !== (daMao ? c.uid : null)) { S.ui.sel = daMao ? c.uid : null; render(); }
+    origemFixa = { r: r0, uid: c.uid };
     const L = c.dono === 0 && S.vez === 0 && !S.ui.ocupado && !S.fim && ['monstros', 'fundo'].includes(local(c)) ? acoesHumano(c).filter(a => !a.off) : [];
     S.ui.zoomBts = L.map(a => a.fn);
     const voltar = volta ? `<button class="bt" data-c="campo" data-jog="${volta}">${ic('expandir')} Voltar</button>` : '';
