@@ -493,3 +493,34 @@ button.instalar { cursor: pointer; background: var(--sup2); }
 .sel-foto { background: color-mix(in srgb, var(--perigo) 25%, transparent); color: var(--txt); }
 .sel-arte { background: var(--sup2); }
 .gal-info { max-width: 300px; text-align: center; font-size: 12px; color: #ddd; margin-top: 10px; }
+
+/* ---------- cartas especiais (os quatro): borda arco-íris e brilho holográfico ---------- */
+.especial .frente {
+  box-shadow: 0 0 0 2.3cqw rgba(0, 0, 0, .35) inset, 0 0 10px 1px rgba(255, 215, 120, .55), 0 1px 4px var(--sombra);
+}
+.especial .frente::before {
+  content: ""; position: absolute; inset: 0; z-index: 2; border-radius: inherit; padding: 2cqw; pointer-events: none;
+  background: conic-gradient(from var(--giro, 0deg), #ffd36a, #ff7ab6, #8c7bff, #5ee0ff, #7dffa8, #ffd36a);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask-composite: exclude;
+  animation: giraBorda 4s linear infinite;
+}
+.especial .c-arte::after {
+  content: ""; position: absolute; inset: 0; z-index: 1; pointer-events: none; mix-blend-mode: color-dodge; opacity: .55;
+  background: linear-gradient(115deg, transparent 25%, rgba(255, 120, 220, .45) 38%, rgba(120, 220, 255, .55) 46%, rgba(255, 240, 150, .5) 54%, transparent 68%);
+  background-size: 260% 100%; animation: holo 3.6s ease-in-out infinite;
+}
+.especial .c-topo { background: linear-gradient(180deg, rgba(40, 20, 60, .85), rgba(40, 20, 60, .45) 70%, transparent); }
+.especial .c-nome { color: #ffe9a8; }
+@property --giro { syntax: "<angle>"; inherits: false; initial-value: 0deg; }
+@keyframes giraBorda { to { --giro: 360deg; } }
+@keyframes holo { 0%, 100% { background-position: 100% 0; } 50% { background-position: 0 0; } }
+
+/* ataque de Personagem muito forte */
+.carta.carregando .face { box-shadow: 0 0 18px 6px #ffd24a, 0 0 40px 10px #ff7a2a88; }
+.estrondo { position: fixed; inset: 0; z-index: 120; pointer-events: none; display: grid; place-items: center;
+  background: radial-gradient(circle, rgba(255, 240, 200, .55), rgba(255, 120, 40, .25) 45%, rgba(0, 0, 0, .55) 80%); }
+.estrondo b { font: 900 clamp(48px, 18vw, 110px)/1 var(--fonte); color: #fff; letter-spacing: -.02em;
+  text-shadow: 0 0 18px #ffb000, 0 0 40px #ff5a00, 0 4px 0 #8a2b00; animation: pancada .5s cubic-bezier(.2,1.6,.4,1) both; }
+.estrondo.f2 { background: radial-gradient(circle, rgba(255, 255, 255, .8), rgba(255, 60, 60, .35) 45%, rgba(0, 0, 0, .7) 80%); }
+.estrondo.f2 b { font-size: clamp(60px, 24vw, 140px); text-shadow: 0 0 22px #ff2a2a, 0 0 60px #ff9a00, 0 5px 0 #600; }
+@keyframes pancada { from { transform: scale(3); opacity: 0; } }

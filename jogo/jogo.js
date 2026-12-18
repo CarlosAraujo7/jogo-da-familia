@@ -355,7 +355,7 @@
   function tipoClasse(c) { return c.sub === 'lugar' ? 'lugar' : c.tipo; }
 
   function frente(c) {
-    const tipo = c.tipo === 'parente' ? `Personagem${habs(c).length ? ' de Efeito' : ''} · ${ATRIBUTOS[c.attr] || ''} · ${c.papel}` : c.sub === 'lugar' ? `Lugar · ${ATRIBUTOS[c.bonus && c.bonus.attr] || 'todos'}` : `${c.tipo === 'truque' ? 'Truque' : 'Indireta'} ${SUB[c.sub]}`;
+    const tipo = c.tipo === 'parente' ? `${c.especial ? '★ ' : ''}Personagem${c.especial ? ' Especial' : habs(c).length ? ' de Efeito' : ''} · ${ATRIBUTOS[c.attr] || ''} · ${c.papel}` : c.sub === 'lugar' ? `Lugar · ${ATRIBUTOS[c.bonus && c.bonus.attr] || 'todos'}` : `${c.tipo === 'truque' ? 'Truque' : 'Indireta'} ${SUB[c.sub]}`;
     let nums;
     if (c.tipo === 'parente') {
       const a = atk(c), d = def(c);
@@ -373,6 +373,7 @@
     const virada = !!o.virada;
     const cls = ['carta', 'tp-' + tipoClasse(c)];
     if (o.cls) cls.push(o.cls);
+    if (c.especial) cls.push('especial');
     if (c.defesa && !o.semPos) cls.push('defesa');
     const ui = S ? S.ui : {};
     if (!o.solta) {
@@ -850,6 +851,7 @@
     S.invocacoes++; S.jogadas++;
     log(moita ? `${P.nome} baixou um Personagem na moita.` : `${P.nome} invocou ${c.nome} (ATQ ${atk(c)}).`);
     await render();
+    if (!moita && (c.especial || atk(c) >= 3000)) await entradaEpica(c);
     if (!moita) await usarHab(c, 'entrar');
     if (!moita && noCampo(c)) {
       const ev = { tipo: 'invocacao', de: P, carta: c };
@@ -895,6 +897,26 @@
     acabou(d.getAnimations()[0]).then(() => d.remove());
     return d;
   }
+  async function entradaEpica(c) {
+    const el = elDe(c);
+    if (!el) return;
+    impacto(el, true);
+    flutuar(el, c.especial ? '★ Carta especial!' : 'Chegou com tudo!', 'cura');
+    await acabou(el.animate([{ transform: 'scale(1.6)', filter: 'brightness(2.4)' }, { transform: 'scale(1)', filter: 'none' }], { duration: 650, easing: 'cubic-bezier(.2,.9,.3,1)' }));
+  }
+
+  async function estrondo(el, forca, valor) {
+    const d = document.createElement('div');
+    d.className = 'estrondo f' + forca;
+    d.innerHTML = `<b>${valor}</b>`;
+    camada.append(d);
+    for (let k = 0; k < forca + 1; k++) { await espera(110); impacto(el, true); }
+    mesa.animate([{ transform: 'none' }, { transform: 'translate(-12px,8px) rotate(-.6deg)' }, { transform: 'translate(10px,-9px) rotate(.6deg)' }, { transform: 'translate(-7px,5px)' }, { transform: 'translate(4px,-3px)' }, { transform: 'none' }], { duration: 520 + forca * 180 });
+    if (navigator.vibrate) navigator.vibrate(forca === 2 ? [80, 40, 120] : [70]);
+    await acabou(d.animate([{ opacity: 0 }, { opacity: 1, offset: .12 }, { opacity: 1, offset: .6 }, { opacity: 0 }], { duration: 900 + forca * 300 }));
+    d.remove();
+  }
+
   function impacto(el, forte = true) {
     if (!el) return;
     const [x, y] = meio(el), t = (dx, dy) => `translate(${x + dx}px,${y + dy}px)`;
@@ -951,7 +973,16 @@
     const k = Math.sqrt(R());
     const [x1, y1] = meio(el), [x2, y2] = meio(alvoEl);
     const dx = x2 - x1, dy = y2 - y1, giro = Math.max(-12, Math.min(12, dx / 18));
-    const prep = `translate(${-dx * .1}px,${-dy * .1}px) scale(1.15) rotate(${-giro}deg)`;
+    // Personagem muito forte: preparação mais longa, brilho e um estrondo na tela inteira
+    const forca = atk(a) >= 4000 ? 2 : atk(a) >= 3000 ? 1 : 0;
+    if (forca) {
+      el.classList.add('carregando');
+      flutuar(el, forca === 2 ? 'ATAQUE DEVASTADOR!' : 'Ataque pesado!', 'dano');
+      if (navigator.vibrate) navigator.vibrate(forca === 2 ? [30, 40, 30, 40, 60] : [30, 50, 30]);
+      await acabou(el.animate([{ transform: 'none', filter: 'none' }, { transform: `scale(${1.2 + forca * .1})`, filter: 'brightness(1.6) drop-shadow(0 0 12px #ffd24a)' }], { duration: 520 + forca * 280, easing: 'ease-in', fill: 'forwards' }));
+      el.classList.remove('carregando');
+    }
+    const prep = `translate(${-dx * .1}px,${-dy * .1}px) scale(${1.15 + forca * .15}) rotate(${-giro}deg)`;
     const bate = `translate(${dx * .84}px,${dy * .84}px) scale(1.06) rotate(${giro}deg)`;
     el.style.zIndex = 60;
     const a1 = el.animate([{ transform: 'none' }, { transform: prep }], { duration: 260 * k, easing: 'cubic-bezier(.3,0,.4,1)', fill: 'forwards' });
@@ -960,6 +991,7 @@
     rastro(el, 4, 35 * k);
     await acabou(a2);
     impacto(alvoEl, true);
+    if (forca >= 1) await estrondo(alvoEl, forca, atk(a));
     const a3 = el.animate([{ transform: bate }, { transform: `translate(${dx * .68}px,${dy * .68}px) scale(1.02)`, offset: .3 }, { transform: 'none' }], { duration: 430 * k, easing: 'cubic-bezier(.2,.8,.2,1)' });
     a1.cancel(); a2.cancel();
     await acabou(a3);
@@ -1110,6 +1142,7 @@
     destruirInvocado: async e => { if (noCampo(e.evento.carta)) await destruir(e.evento.carta); },
     anularAtivacao: async e => { e.evento.elo.anulado = true; },
     lugar: async () => {},
+    perder: async e => { if (!e.jogador.fora) await dano(e.jogador, N(e, 300)); },
     danoTodos: async e => { for (const x of adversarios(e.jogador)) await dano(x, N(e, 100)); },
     enfraquecerTodos: async e => {
       for (const x of adversarios(e.jogador)) for (const m of x.monstros) if (m) { m.buffAtk -= N(e, 300); flutuar(elDe(m), `−${N(e, 300)} ATQ`, 'dano'); }
@@ -1207,6 +1240,7 @@
   async function resolver(e) {
     const c = e.carta;
     await FX[c.fx](e);
+    for (const p of [].concat(c.mais || [])) if (!e.jogador.fora && FX[p.fx]) await FX[p.fx]({ ...e, carta: { ...c, ...p } });
     if (c.sub === 'lugar') {
       if (local(c)) {
         if (S.lugar) { log(`${S.lugar.nome} saiu da mesa.`); paraCemiterio(S.lugar); }
@@ -1464,6 +1498,8 @@
       if (c.fx === 'enfraquecer') usar = Math.random() < .4;
       if (c.fx === 'controlar') usar = P.monstros.includes(null);
       if (c.fx === 'acelerar') usar = Math.random() < .25;
+      if (c.fx === 'buscar') usar = true;
+      if (c.fx === 'perder') usar = P.paciencia > (c.n || 300) + 1500;
       if (!usar) continue;
       const alvo = c.alvo ? botAlvo(P, c) : undefined;
       if (c.alvo && !alvo) continue;
