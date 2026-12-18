@@ -2295,6 +2295,12 @@
     if (!z || d.saindo) { fecharCamada(); return; }
     d.saindo = true;
     som.fechar();
+    // a carta da mão desce de volta para o lugar normal (não fica levantada); a ampliada voa direto para lá
+    if (S && d.fonte && S.ui.sel === d.fonte) {
+      S.ui.sel = null; render();
+      const nova = elDe(S.todas.get(d.fonte));
+      if (nova) { nova.getAnimations({ subtree: true }).forEach(x => x.cancel()); nova.style.visibility = 'hidden'; }
+    }
     const alvo = d.fonte && S ? elDe(S.todas.get(d.fonte)) : d.fonteEl;
     const rAlvo = alvo && alvo.isConnected ? rectOrigem(alvo) : d.origem;
     const para = rAlvo && rAlvo.width ? deOndeVem(z, rAlvo) : 'translateY(30px) scale(.7)';
