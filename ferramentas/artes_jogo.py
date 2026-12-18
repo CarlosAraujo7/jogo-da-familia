@@ -1,6 +1,6 @@
 """Copia para o site (jogo/artes/) as artes que as cartas usam.
 
-Pega as artes prontas (N.jpeg, NNN-apelido.jpeg, carta-*.jpeg e lugar-*.jpeg) de uma pasta, por padrão acervo/artes (fora do Git),
+Pega as artes prontas (N.jpeg, NNN-apelido.jpeg, carta-*.jpeg e lugar-*.jpeg) de uma pasta, por padrão acervo/artes e suas subpastas geral/, fantasia/... (fora do Git),
 reduz para 760 px de largura (nítida no celular, que tem tela de alta densidade) e grava em jogo/artes/ só as que aparecem em jogo/cartas.js.
 Também escreve jogo/artes/lista.js, a lista que o jogo usa para saber quais artes existem.
 Cenários do tabuleiro: campo-<código>.jpeg (campo-mesa, campo-mesa-dia, campo-academia...) vão para jogo/campos/
@@ -45,6 +45,11 @@ def versao(pasta):
     return h.hexdigest()[:8]
 
 
+def arquivos():
+    """As artes ficam em subpastas: acervo/artes/geral, acervo/artes/fantasia... (descartadas fica de fora)."""
+    return sorted((f for f in ORIGEM.rglob('*') if f.is_file() and 'descartadas' not in f.parts), key=lambda f: f.name)
+
+
 LARGURA = 760  # a carta ampliada tem até 320 px na tela; celular tem 2 a 3 pixels por ponto
 
 
@@ -52,7 +57,7 @@ def main():
     DESTINO.mkdir(parents=True, exist_ok=True)
     querem = usadas()
     feitas = []
-    for arq in sorted(ORIGEM.iterdir()):
+    for arq in arquivos():
         if not arq.is_file() or not NOME.match(arq.name) or chave(arq.stem) not in querem:
             continue
         img = Image.open(arq).convert('RGB')
@@ -81,7 +86,7 @@ NOME_CAMPO = re.compile(r'^campo-([a-zA-Z0-9-]+)\.(jpe?g|png|webp)$', re.I)
 def campos():
     """Cenários do tabuleiro: só acrescenta ou troca (nunca apaga os que já estão no site)."""
     CAMPOS.mkdir(parents=True, exist_ok=True)
-    for arq in sorted(ORIGEM.iterdir()):
+    for arq in arquivos():
         m = NOME_CAMPO.match(arq.name)
         if not arq.is_file() or not m:
             continue

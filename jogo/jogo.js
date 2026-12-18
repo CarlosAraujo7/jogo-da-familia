@@ -11,6 +11,7 @@
     eu: 'Carlos', adversarios: 3, paciencia: 8000, baralho: 40, maoInicial: 4, compra: 2, limiteMao: 6,
     jogadas: 4, espacos: 8, invocacoes: 1, tempo: 12, ritmo: 'normal', chegada: true, dado: true, fimBaralho: 'reembaralhar', tema: 'escuro',
     tabuleiro: 'auto', som: true, tela: 'pe', layoutOps: 'faixas', apanhei: true, vitimismo: true, versao: 4,
+    mundo: 'familia', mundoRobos: 'familia',
   };
   const RITMO = { calmo: 1.5, normal: 1, rapido: 0.55 };
   const SUB = { normal: 'Normal', rapida: 'Rápido', lugar: 'Lugar', resposta: 'Resposta', equip: 'de Equipamento' };
@@ -128,6 +129,8 @@
     compra: ['Compra por turno', [[1, '1'], [2, '2'], [3, '3']]],
     limiteMao: ['Limite da mão', [[6, '6'], [7, '7'], [8, '8'], [0, '∞', 'sem limite']]],
     baralho: ['Tamanho do baralho', [[30, '30'], [40, '40'], [50, '50']]],
+    mundo: ['Seu baralho', [['familia', 'Família'], ['fantasia', 'Fantasia'], ['surpresa', 'Surpresa']], 'Família: as cartas reais, sorteadas. Fantasia: a família nos Reinos de Fantasia. Surpresa: sorteia um mundo.'],
+    mundoRobos: ['Baralho dos robôs', [['familia', 'Família'], ['fantasia', 'Fantasia'], ['surpresa', 'Surpresa']], 'Surpresa: cada robô sorteia o seu mundo.'],
     fimBaralho: ['Quando o baralho acaba', [['reembaralhar', 'Reembaralha'], ['perde', 'Perde']]],
     chegada: ['Rodada de chegada', [[true, 'Sim'], [false, 'Não']], 'Ninguém ataca na 1ª rodada.'],
     dado: ['Dado para a ordem', [[true, 'Sim'], [false, 'Não']], 'Antes do duelo, cada um rola um dado: quem tirar mais começa.'],
@@ -153,6 +156,8 @@
       <button data-passo="${k}" data-d="-1" aria-label="Menos">‹</button><b>${esc(o[1])}${o[2] ? `<i>${esc(o[2])}</i>` : ''}</b><button data-passo="${k}" data-d="1" aria-label="Mais">›</button>
     </div></div>`;
   }
+  // escolha do mundo do baralho (Família, Fantasia ou Surpresa)
+  const htmlMundo = k => `<div class="seg grande mundos">${OPCOES[k][1].map(([v, r]) => `<button class="${cfg[k] === v ? 'on' : ''}" data-k="${k}" data-v='${JSON.stringify(v)}'>${r}<small>${v === 'familia' ? 'cartas reais' : v === 'fantasia' ? 'Reinos de Fantasia' : 'sorteia'}</small></button>`).join('')}</div>`;
   function htmlChave(k) {
     const [rot, ops, nota] = OPCOES[k];
     const binario = ops.length === 2 && ops[0][0] === true;
@@ -176,7 +181,7 @@
     atualizarCampo();
     inicio.querySelectorAll('details[data-sec]').forEach(d => d.open ? abertos.add(d.dataset.sec) : abertos.delete(d.dataset.sec));
     const ops = NOMES.filter(n => n !== cfg.eu).slice(0, cfg.adversarios);
-    const resumo = [`${cfg.paciencia} de Paciência`, `mão de ${cfg.maoInicial}`, `compra ${cfg.compra}`, `${cfg.jogadas || 'sem limite de'} jogadas`].join(' · ');
+    const resumo = [`baralho ${rotulo('mundo')[1]}`, `${cfg.paciencia} de Paciência`, `mão de ${cfg.maoInicial}`, `compra ${cfg.compra}`, `${cfg.jogadas || 'sem limite de'} jogadas`].join(' · ');
     const sec = (id, titulo, sub, corpo) => `<details class="ini-sec" data-sec="${id}"${abertos.has(id) ? ' open' : ''}><summary><span><b>${titulo}</b><small>${esc(sub)}</small></span>${ic('fim', 'seta-sec')}</summary><div class="ini-corpo">${corpo}</div></details>`;
     const online = cfg.modo === 'online', s = REDE.sala, convidado = online && s && !REDE.host;
     const modos = `<div class="modos">${[['robos', 'Contra robôs', 'neste celular'], ['online', 'Online', 'cada um no seu']].map(([v, r, s2]) =>
@@ -189,10 +194,15 @@
         <div class="quem">${NOMES.map(n => `<button class="pessoa ${cfg.eu === n ? 'on' : ops.includes(n) ? 'robo' : 'fora'}" data-k="eu" data-v="${esc(JSON.stringify(n))}" style="--cor:${COR[n]}"><span class="av">${av(n)}</span><b>${n}</b><small>${cfg.eu === n ? 'você' : ops.includes(n) ? 'robô' : 'fora'}</small></button>`).join('')}</div>
         <h2>Contra quantos?</h2>
         <div class="seg grande">${OPCOES.adversarios[1].map(([v, r, s2]) => `<button class="${cfg.adversarios === v ? 'on' : ''}" data-k="adversarios" data-v="${v}">${r}<small>${s2}</small></button>`).join('')}</div>
+        <h2>Seu baralho</h2>
+        ${htmlMundo('mundo')}
+        <h2>Baralho dos robôs</h2>
+        ${htmlMundo('mundoRobos')}
       </section>
       <div class="comecar"><button class="btn-grande" data-acao="comecar">${ic('play')} Começar duelo</button><p>${esc(resumo)}</p></div>`}
       <nav class="ini-mais">
         ${convidado ? `<div class="ini-sec regras-sala"><div><b>Regras de quem criou a sala</b><small>${esc(resumoRegras(s.regras))}</small></div></div>` : sec('regras', 'Regras', resumo, `
+          ${online ? `<h2 class="ini-h2">Baralho das pessoas</h2>${htmlMundo('mundo')}<h2 class="ini-h2">Baralho dos robôs</h2>${htmlMundo('mundoRobos')}` : ''}
           <div class="passos">${['paciencia', 'jogadas', 'invocacoes', 'espacos', 'maoInicial', 'compra', 'limiteMao', 'baralho'].map(htmlPasso).join('')}</div>
           <p class="nota">Cada carta jogada ou baixada gasta 1 jogada. A Invocação Normal é 1 por turno; o Chamado (Invocação Especial) não conta nela. Com mais cartas que o limite no fim do turno, você descarta.</p>
           ${['chegada', 'dado', 'apanhei', 'vitimismo'].map(htmlChave).join('')}
@@ -201,7 +211,7 @@
         ${sec('tabuleiro', 'Tabuleiro', nomeTabuleiro(cfg.tabuleiro), `<p class="ini-nota">Um Lugar com cenário próprio troca o tabuleiro durante o duelo.</p><div class="tab-esc">${['auto', ...ordemTabuleiros()].map(id =>
           `<button class="${String(cfg.tabuleiro || 'auto') === id ? 'on' : ''}" data-k="tabuleiro" data-v='${JSON.stringify(id)}'><i style="background-image:url('${urlMini(id === 'auto' ? (cfg.tema === 'claro' && CAMPOS.has('mesa-dia') ? 'mesa-dia' : 'mesa') : id)}')"></i><small>${esc(nomeTabuleiro(id))}</small></button>`).join('')}</div>`)}
         ${sec('fotos', 'Fotos de perfil', 'Uma foto para cada jogador, guardada neste celular', `<div class="fotos-perfil">${NOMES.map(n => `<button class="foto-p" data-foto="${esc(n)}" style="--cor:${COR[n]}"><span class="av">${av(n)}</span><small>${FOTOS[n] ? 'trocar' : 'pôr foto'}</small></button>`).join('')}</div>`)}
-        <button class="ini-linha" data-acao="galeria">${ic('olho')}<span><b>Ver todas as cartas</b><small>${Object.keys(CARTAS).length} cartas da família</small></span>${ic('fim', 'seta-sec')}</button>
+        <button class="ini-linha" data-acao="galeria">${ic('olho')}<span><b>Ver todas as cartas</b><small>${Object.values(CARTAS).filter(c => !c.mundo).length} da família, ${Object.values(CARTAS).filter(c => c.mundo === 'fantasia').length} da Fantasia e ${Object.keys(window.FUSOES || {}).length} fusões</small></span>${ic('fim', 'seta-sec')}</button>
       </nav>
       ${htmlInstalar()}
       <a class="link" href="../coletanea/">Voltar para a Coletânea</a>`;
@@ -354,7 +364,10 @@
   let filtroGal = 'todas';
   const FILTROS = [
     ['todas', 'Todas', () => true],
-    ['parente', 'Personagens', c => c.tipo === 'parente'],
+    ['parente', 'Personagens', c => c.tipo === 'parente' && !c.fusao],
+    ['fusao', 'Fusões', c => c.fusao],
+    ['familia', 'Mundo Família', c => !c.mundo && !c.fusao],
+    ['fantasia', 'Mundo Fantasia', c => c.mundo === 'fantasia'],
     ['truque', 'Truques', c => c.tipo === 'truque' && c.sub !== 'lugar'],
     ['lugar', 'Lugares', c => c.sub === 'lugar'],
     ['equip', 'Equipamentos', c => c.sub === 'equip'],
@@ -365,9 +378,12 @@
     ['foto', 'Precisa foto', c => c.precisaFoto],
     ...Object.entries(ATRIBUTOS).map(([k, r]) => [k, r, c => c.attr === k || c.alvoAttr === k]),
   ];
-  const cartaGal = id => ({ uid: 'g-' + id, id, ...CARTAS[id], dono: 0, buffAtk: 0 });
+  // a galeria mostra as cartas do baralho e também as fusões (que ficam no Cartório, fora do baralho)
+  const catalogo = () => ({ ...CARTAS, ...Object.fromEntries(Object.entries(window.FUSOES || {}).map(([k, v]) => [k, { ...v, fusao: true }])) });
+  const cartaGal = id => ({ uid: 'g-' + id, id, ...catalogo()[id], dono: 0, buffAtk: 0 });
   function galeria() {
     mesa.hidden = true; inicio.hidden = false;
+    const CARTAS = catalogo();
     const f = (FILTROS.find(x => x[0] === filtroGal) || FILTROS[0])[2];
     const ids = Object.keys(CARTAS).filter(id => f(CARTAS[id]));
     inicio.innerHTML = `
@@ -379,7 +395,7 @@
     scrollTo(0, 0);
   }
   function verCartaGal(id) {
-    const c = CARTAS[id];
+    const c = catalogo()[id];
     abrirCamada(`<div class="fundo-escuro">${htmlCarta(cartaGal(id), { cls: 'z-zoom', solta: true })}
       <div class="gal-info">Código <b>${esc(id)}</b> · arte ${fotosDe(c).length ? fotosDe(c).map(f => `<b>${esc(f)}</b>${temArte(f) ? ' ✓' : ''}`).join(' ou ') : '<b>nenhuma ainda</b>'}${c.precisaFoto ? ' · precisa de uma foto da história' : ''}</div>
 </div>`);
@@ -1961,6 +1977,14 @@
   const danoJog = async e => { if (!e.alvo.fora) await dano(e.alvo, N(e, 500)); };
   const FX = {
     comprar: async e => comprar(e.jogador, N(e, 2)),
+    // Rolar o d20 (Fantasia): 1 a 9 compra 1, 10 a 19 compra 2, 20 compra 3
+    d20: async e => {
+      const r = 1 + Math.floor(sorte() * 20), n = r === 20 ? 3 : r >= 10 ? 2 : 1;
+      log(`${e.jogador.nome} rolou o d20: ${r}${r === 20 ? '. Crítico!' : r === 1 ? '. Falha crítica, mas compra 1 mesmo assim.' : '.'}`);
+      flutuar(elJog(e.jogador), `🎲 ${r}`, r >= 10 ? 'cura' : 'info');
+      await render(); await espera(500);
+      await comprar(e.jogador, n);
+    },
     destruir: async e => { if (noCampo(e.alvo)) await destruir(e.alvo); },
     curar: async e => curar(e.jogador, N(e, 1000)),
     buff, dano: danoJog,
@@ -2061,7 +2085,7 @@
     },
     buscar: async e => {
       const P = e.jogador, nomes = e.carta.nomes || [];
-      const k = P.baralho.findIndex(c => c.tipo === 'parente' && (!nomes.length || nomes.some(x => c.nome.includes(x))) && (!e.carta.attr || c.attr === e.carta.attr));
+      const k = P.baralho.findIndex(c => (e.carta.qualquer || c.tipo === 'parente') && (!nomes.length || nomes.some(x => c.nome.includes(x))) && (!e.carta.attr || c.attr === e.carta.attr));
       if (k < 0) { log('Não achou ninguém no baralho.'); return; }
       const [c] = P.baralho.splice(k, 1); P.mao.push(c);
       log(`${P.nome} buscou ${c.nome} no baralho.`);
@@ -2503,6 +2527,8 @@
       if (c.fx === 'controlar') usar = P.monstros.includes(null);
       if (c.fx === 'acelerar') usar = sorte() < .25;
       if (c.fx === 'buscar') usar = true;
+      if (c.fx === 'd20') usar = true;
+      if (c.fx === 'invocarDoBaralho') usar = P.monstros.includes(null);
       if (c.fx === 'chamarNome') usar = P.monstros.includes(null);
       if (c.fx === 'buffAttr') usar = P.monstros.some(m => m && !m.moita && m.attr === c.alvoAttr) && sorte() < .7;
       if (c.fx === 'perder') usar = P.paciencia > (c.n || 300) + 1500;
@@ -2664,7 +2690,7 @@
   const REDE = { on: false, host: false, jogo: false, peer: null, conns: new Map(), conn: null, eu: '', codigo: '', sala: null, buf: new Map(), saiu: new Set(), esperando: null, pendente: null, erro: '', estado: '', dessinc: 0, cfgAntes: null };
   if (location.hostname === 'localhost') window.__rede = REDE; // só para testes locais
   const PREFIXO = 'duelofamilia-';
-  const REGRAS = ['paciencia', 'espacos', 'jogadas', 'invocacoes', 'maoInicial', 'compra', 'limiteMao', 'baralho', 'fimBaralho', 'chegada', 'dado', 'apanhei', 'vitimismo', 'tempo'];
+  const REGRAS = ['mundo', 'mundoRobos', 'paciencia', 'espacos', 'jogadas', 'invocacoes', 'maoInicial', 'compra', 'limiteMao', 'baralho', 'fimBaralho', 'chegada', 'dado', 'apanhei', 'vitimismo', 'tempo'];
   const regrasDe = o => Object.fromEntries(REGRAS.map(k => [k, o[k]]));
   const resumoRegras = o => [`${o.paciencia} de Paciência`, `mão de ${o.maoInicial}`, `compra ${o.compra}`, `${o.jogadas || 'sem limite de'} jogadas`].join(' · ');
   function ser(v) {
@@ -2921,7 +2947,10 @@
       log: [], ui: { botoes: [] }, fim: false, nDec: 0,
       humanos: new Set(on ? on.humanos.map(n => nomes.indexOf(n)) : [0]),
     };
-    for (const P of S.jogadores) { const L = comSorte(() => montarBaralho(cfg.baralho)); P.attr = L.attr; P.baralho = embaralhar(L.map(id => novaCarta(id, P.id))); }
+    // cada um joga com o baralho do seu mundo (no online, quem criou a sala escolhe para as pessoas e para os robôs)
+    const mundoDe = P => { const m = S.humanos.has(P.id) ? cfg.mundo : cfg.mundoRobos; return m === 'surpresa' ? Object.keys(MUNDOS)[Math.floor(Math.random() * Object.keys(MUNDOS).length)] : (MUNDOS[m] ? m : 'familia'); };
+    for (const P of S.jogadores) { const L = comSorte(() => baralhoDoMundo(mundoDe(P), cfg.baralho)); P.attr = L.attr; P.mundo = L.mundo || 'familia'; P.baralho = embaralhar(L.map(id => novaCarta(id, P.id))); }
+    log(S.jogadores.map(P => `${P.nome}: ${MUNDOS[P.mundo]}`).join(' · ') + '.');
     for (const P of S.jogadores) P.cartorio = Object.keys(window.FUSOES || {}).map(id => novaFusao(id, P.id));
     S.inicio = S.vez = Math.floor(sorte() * S.jogadores.length);
     inicio.hidden = true; mesa.hidden = false;

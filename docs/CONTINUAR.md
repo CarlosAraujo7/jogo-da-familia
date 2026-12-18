@@ -1,13 +1,13 @@
 # Para continuar (passagem de bastão, 18/12/2026)
 
 Leia antes: `CLAUDE.md`, `docs/REGRAS.md`, `docs/COMBOS-E-FUSOES.md`, `docs/DECKS-TEMATICOS.md`.
-Mesa no ar: versão `?v=69` em `jogo/index.html`. Para testar localmente, sirva a pasta do repositório (ex.: `python -m http.server 8767`) e abra `http://localhost:8767/jogo/`. Em localhost, `window.__duelo()` devolve o estado `S` e `window.__render()` redesenha a mesa (útil para montar uma situação de teste).
+Mesa no ar: versão `?v=70` em `jogo/index.html`. Para testar localmente, sirva a pasta do repositório (ex.: `python -m http.server 8767`) e abra `http://localhost:8767/jogo/`. Em localhost, `window.__duelo()` devolve o estado `S` e `window.__render()` redesenha a mesa (útil para montar uma situação de teste).
 
 ## Prompt para o próximo agente
 
 > Continue o Duelo em Família (pasta `jogo/`, JavaScript puro). Responda em português.
 > Leia `CLAUDE.md` e `docs/CONTINUAR.md`. A cada mudança no jogo, aumente o `?v=N` em `jogo/index.html`, rode `node --check jogo/jogo.js` e teste no navegador em pé (375x812) e deitado, com 1 e com 3 adversários. Depois faça commit e push na main.
-> O duelo online e as fusões (Casamento) já existem. Próximo passo: as **artes novas das fusões** e os **efeitos novos** (item 3 de "O que falta").
+> O duelo online, as fusões e o deck Fantasia já existem. Próximo passo: os **ajustes da mesa pedidos pelo Carlos** (item 0 de "O que falta").
 
 ## Gosto do Carlos para a mesa (já combinado)
 
@@ -33,6 +33,12 @@ Mesa no ar: versão `?v=69` em `jogo/index.html`. Para testar localmente, sirva 
 
 ## O que falta
 
+0. **Ajustes da mesa pedidos pelo Carlos (18/12/2026, fazer primeiro):**
+   - Ao baixar e ao invocar, o botão não pode piscar nem "apertar várias vezes", e as cartas da mão não podem tremer.
+   - O efeito da carta acontece **junto** com a chegada dela ao campo, e não depois que ela assenta.
+   - Toda carta que dá para usar agora (na mão ou no campo: invocar, baixar, ativar efeito) ganha uma **energia amarela bem visível em volta**, mais forte que a borda dourada de hoje.
+   - No aviso de resposta ("Quer responder?"), o botão Ativar/Responder fica **amarelo** (nada de vermelho ou rosa) e o tempo para responder passa a **15 segundos**. Sem resposta nesse tempo, o jogo segue sozinho.
+   - **Foto de perfil** de Carlos, Virna, Pedro e Milena: um recorte do rosto de uma arte já pronta, bem centrado, no lugar da bolinha com a inicial (tela inicial e placar). O Pedro sem óculos.
 1. **Duelo online: feito (v60–63).** Como funciona:
    - Tela inicial: "Contra robôs" ou "Online". Online: **Criar sala** (código de 4 letras) ou **Entrar** com o código; o link `jogo/#sala-ABCD` (botão Convidar) entra direto. Cada um toca no seu nome; quem criou escolhe quantos robôs ocupam os lugares livres e começa. Vale a regra de quem criou (`REGRAS`), sem gravar no celular dos outros.
    - Lockstep: todos rodam o mesmo motor com a mesma `semente`. Toda decisão de pessoa passa por `decidir(P, tipo, fnLocal, fnRobo)`, numerada por `S.nDec`: a sua roda a tela e manda; a dos outros espera chegar. Tipos: `cmd` (ações da vez, executadas por `rodar(P, cmd)`: invocar, ativarMao, ativarCampo, baixar, atacar, efeito, posicao, encerrar), `resposta`, `alvo`, `descarte`, `palpite`. Cartas viajam como `uid`, jogadores como `id` (`ser`/`des`). O robô também joga por comandos (`jogar`).
@@ -44,7 +50,7 @@ Mesa no ar: versão `?v=69` em `jogo/index.html`. Para testar localmente, sirva 
    - Fusões: **Os Grandes Amores** (Carlos + Virna; cura 1500 e protege os outros Amor na batalha), **Pedro e Milena de Gala** (saiu do baralho; −500 nos adversários e ataque duplo), **Virna e as Gatas** (Virna + Amora ou Gata Mãe) e **O Quarteto** (os quatro; destrói os Personagens dos adversários).
    - As artes novas das fusões estão prontas (v69). Falta o Truque "Casamento no Cartório" (casar com um noivo da mão). O Quarteto ainda não apareceu num teste normal: confirme num duelo.
 3. **Efeitos novos** para o baralho de 40: Reforço, Vasculhar, Embalo e o limite de Invocações Especiais.
-4. **Decks temáticos:** o campo `mundo` e a escolha do baralho na tela inicial. Ver `docs/DECKS-TEMATICOS.md`.
+4. **Decks temáticos: Fantasia feito (v70).** Cartas com `mundo` ficam fora do sorteio da Família; cada mundo tem a coleção em `window.DECKS` e `baralhoDoMundo()` sorteia o baralho dela. Escolha na tela inicial ("Seu baralho" e "Baralho dos robôs"; no online, quem cria a sala escolhe). A galeria tem filtros "Mundo Família", "Mundo Fantasia" e "Fusões". Falta equilibrar Fantasia contra Família e fazer o segundo mundo.
 5. **Perguntas sem resposta:**
    - O que o Carlos quis dizer com "cerveja".
    - As artes sem carta. As de saúde precisam do OK da família.

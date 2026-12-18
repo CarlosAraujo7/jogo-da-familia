@@ -147,11 +147,31 @@ Indiretas (7):
 | **Contramágica** | ativarem algo | Anule a ativação (anularAtivacao). | 1 |
 | **Emboscada do Cavaleiro Negro** | invocarem um forte | Destrua o invocado (destruirInvocado). | 1 |
 | **A Conta do Dragão** | atacarem você | O atacante perde 800 de ATQ (enfraquecerAtacante). | 1 |
-| **Reforços da Guilda** | atacarem você | Invoque da mão um Personagem de nível 4 ou menos, em defesa, e ele vira o alvo **(novo)**. | 1 |
+| **Reforços da Guilda** | atacarem você | Anule o ataque, e um Personagem de nível 4 ou menos vem do baralho para o seu campo (anularAtaque + invocarDoBaralho). | 1 |
 
-**Artes:** 4 fichas de figurino + 33 cartas diferentes = **37 imagens**. Os prompts estão em `acervo/PROMPTS-FANTASIA.txt` (fora do Git, porque dizem qual foto anexar), já na ordem de gerar: primeiro as fichas, depois as cartas que mais aparecem.
+### Cartas extras (13, para fechar 50 imagens)
 
-**Para jogar:** falta programar o campo `mundo`, a lista fechada e a escolha do baralho na tela inicial (ordem de trabalho abaixo). O d20 e os Reforços podem esperar: o resto já funciona no motor.
+Entram na coleção com 1 cópia cada. A coleção da Fantasia tem **53 cartas**; o baralho da partida sai dela, sorteado no tamanho das regras.
+
+| Carta | Tipo | Efeito |
+|---|---|---|
+| **Pedro, o Guarda que Não Acorda** | Personagem 3 · 300/2300 · Resenha | Normal: um muro que dorme. |
+| **Carlos e a Rede Levitante** | Personagem 3 · 600/2000 · Estudo | No começo do seu turno, recupere 300 (soneca). |
+| **Carlotinho, o Golem de Pelúcia** | Personagem 4 · 1200/2000 · Bicho | Ao sair, compre 1. |
+| **Plácido, o Menestrel do Rock** | Personagem 4 · 1600/1000 · Resenha | Os outros Resenha ganham 300 de ATQ (aura). |
+| **Venâncio, o Ilusionista do Cristal Verde** | Personagem 4 · 1500/1300 · Estudo | Ao entrar, 1 Personagem de adversário perde 600. |
+| **Tia Rejane, a Mãe Orgulhosa do Reino** | Personagem 3 · 800/1600 · Família | As cartas da Milena ganham 500 de ATQ e 300 de DEF (aura). |
+| **A Senha do Wi-Fi Lendária** | Truque | Busque o Tio Zenê e compre 1. |
+| **A Marmita do Aventureiro** | Truque | Traga para a mão o Personagem mais forte do Cemitério (resgatar). |
+| **Grande Amor, Vem Aqui!** | Truque | Chame da mão ou do baralho um Carlos ou uma Virna (até nível 7) e recupere 500. |
+| **Banho de Emergência na Gata** | Truque | Destrua 1 Personagem de nível 4 ou menos de um adversário. |
+| **A Pizza Encantada da Guilda** | Truque Rápido | 1 Personagem seu ganha 700 de ATQ. |
+| **A Carruagem Estressada** | Indireta (atacarem você) | Destrua o atacante e quem atacou perde 300. |
+| **A Pergunta da Esfinge** | Indireta (invocarem) | O invocado volta para a mão do dono. |
+
+**Artes:** 4 fichas de figurino + 46 cartas diferentes = **50 imagens**, em `acervo/artes/fantasia/`. Os prompts estão em `acervo/PROMPTS-FANTASIA.txt` (fora do Git, porque dizem qual foto anexar), já na ordem de gerar: primeiro as fichas, depois as cartas que mais aparecem.
+
+**Para jogar: feito (v70).** As cartas estão em `jogo/cartas.js` com `mundo: 'fantasia'` (códigos `fant…`), a coleção em `window.DECKS.fantasia` e o sorteio em `baralhoDoMundo()`. Na tela inicial: "Seu baralho" e "Baralho dos robôs" (Família, Fantasia ou Surpresa).
 
 ---
 
@@ -193,8 +213,8 @@ Para cada um: a lore em uma frase, o que cada um faz (sugestão, para a família
 
 1. A família escolhe as classes da Fantasia (ou troca o mundo inicial) e a ordem dos outros mundos.
 2. Gerar as 4 fichas de figurino da Fantasia com as fotos neutras.
-3. ~~Gerar as artes~~: **feito (18/12/2026)**. As 37 (4 fichas e 33 cartas) estão em `acervo/artes/`. Ao programar as cartas, rode `ferramentas/artes_jogo.py` para levá-las ao jogo.
-4. Programar o campo `mundo`, a lista pronta e a escolha de baralho na tela inicial.
-5. Programar as mecânicas novas da Fantasia (Grupo, d20, Masmorra).
+3. ~~Gerar as artes~~: **feito (18/12/2026)**. As 50 (4 fichas e 46 cartas) estão em `acervo/artes/fantasia/`; as outras artes ficam em `acervo/artes/geral/`.
+4. ~~Programar o campo `mundo`, a lista pronta e a escolha de baralho~~: **feito (v70)**.
+5. ~~Mecânicas novas (d20, Masmorra, Reforços)~~: feito (v70). O "Grupo" ainda é só lore.
 6. Testar Fantasia contra Família na mesa de teste e equilibrar os números.
 7. Só então começar o segundo mundo.
