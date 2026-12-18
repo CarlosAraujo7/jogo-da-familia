@@ -719,6 +719,7 @@
       ${htmlFolhas()}`;
     mesa.querySelectorAll(':scope > .folha, :scope > .dica').forEach(e => { if (tinha.has(e.className)) e.classList.add('ja'); });
     mesa.classList.toggle('balao-ja', tinhaBalao);
+    mesa.classList.toggle('escolhendo', !!(S.ui.escolha && S.ui.escolha.uids && S.ui.escolha.uids.size));
     aproveitarSobra();
     atualizarCampo();
   }
@@ -1514,6 +1515,8 @@
     await render();
     // a sua carta você já viu ao tocar nela para ativar: não mostra de novo
     if (e.jogador.id === 0 && n === 1) return;
+    // Lugar e Equipamento já aparecem na casa do campo: não precisam vir para o meio
+    if (n === 1 && (c.sub === 'lugar' || c.sub === 'equip')) { await espera(350); return; }
     await destaque(c, e.jogador, n > 1 ? `Bate-boca · resposta ${n - 1}` : (e.alvo ? 'Alvo: ' + nomeAlvo(e.alvo) : ''));
   }
 
@@ -1844,7 +1847,7 @@
         if (chamaNomes(c).length) L.push({ rot: ic('invocar') + ' Chamado', fn: () => acao(() => invocar(P, c, false, [], true)), off: podeChamar(P, c), cls: 'forte' });
       } else if (c.tipo === 'truque') {
         L.push({ rot: ic('raio') + (c.sub === 'lugar' ? ' Jogar Lugar' : c.sub === 'equip' ? ' Equipar' : ' Ativar'), fn: () => humanoAtivarMao(c), off: podeAtivarDaMao(P, c), cls: 'forte' });
-        if (c.sub !== 'lugar' && c.sub !== 'equip') L.push({ rot: ic('moita') + ' Baixar virado', fn: () => acao(() => baixar(P, c)), off: podeBaixar(P) });
+        if (c.sub !== 'equip') L.push({ rot: ic('moita') + ' Baixar virado', fn: () => acao(() => baixar(P, c)), off: podeBaixar(P) });
       } else {
         L.push({ rot: ic('moita') + ' Baixar na moita', fn: () => acao(() => baixar(P, c)), off: podeBaixar(P), cls: 'forte' });
       }
@@ -2297,8 +2300,9 @@
     let ang = 0, w = c.offsetWidth, h = c.offsetHeight, e = c, esc = 1;
     for (; e && e !== document.body; e = e.parentElement) {
       const tf = getComputedStyle(e).transform;
-      if (tf && tf !== 'none') { const m = new DOMMatrix(tf); ang += Math.atan2(m.b, m.a); esc *= Math.hypot(m.a, m.b); }
+      if (tf && tf !== 'none') { const m = new DOMMatrix(tf); if (!m.is2D) continue; ang += Math.atan2(m.b, m.a); esc *= Math.hypot(m.a, m.b); }
     }
+    ang = Math.atan2(Math.sin(ang), Math.cos(ang)); // entre -180° e 180°: nunca dá a volta inteira
     w = w * esc || b.width; h = h * esc || b.height;
     return { left: b.left + b.width / 2 - w / 2, top: b.top + b.height / 2 - h / 2, width: w, height: h, ang: ang * 180 / Math.PI };
   }
@@ -2510,7 +2514,7 @@
       const c = S.todas.get(cartaEl.dataset.uid), f = ui.filtro;
       if (c && cartaEl.classList.contains('serve')) {
         ui.filtro = null; S.slotPref = f.k;
-        if (c.tipo !== 'parente' && (c.sub === 'lugar' || c.sub === 'equip')) humanoAtivarMao(c);
+        if (c.tipo !== 'parente' && c.sub === 'equip') humanoAtivarMao(c);
         else { S.ui.solta = c.uid; render(); }
         return;
       }

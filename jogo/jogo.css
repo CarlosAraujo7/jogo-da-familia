@@ -326,13 +326,9 @@ button { font: inherit; color: inherit; cursor: pointer; }
 /* estados */
 .carta.pode .face { box-shadow: 0 0 0 1px rgba(0, 0, 0, .2) inset, 0 0 12px 2px color-mix(in srgb, var(--acento) 70%, transparent); }
 .carta.alvo { cursor: pointer; }
-.carta.alvo .face, .carta.solta-aqui .face { box-shadow: 0 0 14px 3px color-mix(in srgb, var(--perigo) 85%, transparent); animation: brilhaAlvo 1s infinite; }
+
 .carta.mirando .face { box-shadow: 0 0 18px 5px color-mix(in srgb, var(--perigo) 85%, transparent); }
-.carta.mirado::after {
-  content: ""; position: absolute; inset: 18%; border-radius: 50%; z-index: 2; pointer-events: none;
-  border: 2px solid var(--perigo); box-shadow: 0 0 0 4px color-mix(in srgb, var(--perigo) 25%, transparent);
-  animation: mira .9s ease-in-out infinite;
-}
+
 .carta.sel .face { box-shadow: 0 0 0 1.5px var(--txt), 0 8px 20px var(--sombra); }
 /* carta marcada para descartar: sobe um pouco, fica em preto e branco e ganha um contorno */
 .carta.marcada .in { translate: 0 -24px; transition: translate .18s ease-out; }
@@ -1013,3 +1009,37 @@ body:has(.mesa:not([hidden])) { position: fixed; inset: 0; }
 .verso { transform: rotateY(180deg) translateZ(.6px); }
 .slot .carta .pos { will-change: transform; }
 .slot .carta .in { will-change: transform; }
+
+/* ---------- alvos: cantoneiras que "travam" na carta (giram junto com ela, inclusive em defesa) ---------- */
+.carta.alvo .pos::after, .carta.mirado .pos::after {
+  content: ""; position: absolute; inset: -7px; z-index: 6; pointer-events: none; --c: #fff1d6; --l: 26%; --e: 3px;
+  background:
+    linear-gradient(var(--c), var(--c)) left top / var(--l) var(--e) no-repeat,
+    linear-gradient(var(--c), var(--c)) left top / var(--e) var(--l) no-repeat,
+    linear-gradient(var(--c), var(--c)) right top / var(--l) var(--e) no-repeat,
+    linear-gradient(var(--c), var(--c)) right top / var(--e) var(--l) no-repeat,
+    linear-gradient(var(--c), var(--c)) left bottom / var(--l) var(--e) no-repeat,
+    linear-gradient(var(--c), var(--c)) left bottom / var(--e) var(--l) no-repeat,
+    linear-gradient(var(--c), var(--c)) right bottom / var(--l) var(--e) no-repeat,
+    linear-gradient(var(--c), var(--c)) right bottom / var(--e) var(--l) no-repeat;
+  filter: drop-shadow(0 0 4px var(--c)) drop-shadow(0 1px 2px rgba(0, 0, 0, .7));
+  animation: trava .45s cubic-bezier(.2, .9, .3, 1.15) both, respira 1.8s ease-in-out .45s infinite;
+}
+.carta.solta-aqui .pos::after { content: ""; position: absolute; z-index: 6; pointer-events: none; --l: 26%; background:
+    linear-gradient(var(--c), var(--c)) left top / var(--l) var(--e) no-repeat, linear-gradient(var(--c), var(--c)) left top / var(--e) var(--l) no-repeat,
+    linear-gradient(var(--c), var(--c)) right top / var(--l) var(--e) no-repeat, linear-gradient(var(--c), var(--c)) right top / var(--e) var(--l) no-repeat,
+    linear-gradient(var(--c), var(--c)) left bottom / var(--l) var(--e) no-repeat, linear-gradient(var(--c), var(--c)) left bottom / var(--e) var(--l) no-repeat,
+    linear-gradient(var(--c), var(--c)) right bottom / var(--l) var(--e) no-repeat, linear-gradient(var(--c), var(--c)) right bottom / var(--e) var(--l) no-repeat;
+  filter: drop-shadow(0 0 4px var(--c)) drop-shadow(0 1px 2px rgba(0, 0, 0, .7)); }
+.carta.solta-aqui .face, .carta.mirado .face { box-shadow: 0 0 0 2px #ff6a55, 0 0 22px 4px rgba(255, 90, 70, .55) !important; }
+.carta.mirado .pos::after, .carta.solta-aqui .pos::after { --c: #ff6a55; --e: 4px; inset: -9px; animation: trava .3s cubic-bezier(.2, .9, .3, 1.2) both; }
+.carta.alvo .face { box-shadow: 0 0 0 1.5px #fff1d6, 0 0 16px 2px rgba(255, 241, 214, .45); }
+.carta.mirado .face { box-shadow: 0 0 0 2px #ff6a55, 0 0 22px 4px rgba(255, 90, 70, .55); }
+@keyframes trava { from { inset: -26px; opacity: 0; } }
+@keyframes respira { 50% { inset: -11px; opacity: .7; } }
+/* escolhendo alvo: o resto da mesa apaga um pouco, os alvos ficam acesos e levantam */
+.mesa.escolhendo .slot .carta:not(.alvo) .face { filter: brightness(.45) saturate(.6); transition: filter .2s; }
+.mesa.escolhendo .slot .carta.alvo { z-index: 8; }
+.mesa.escolhendo .slot .carta.alvo .in { translate: 0 -4px; transition: translate .2s; }
+/* mira do ataque: sem o círculo que pulsa; a seta trava e o alvo ganha as cantoneiras vermelhas */
+.seta .mira, .seta.travou .mira { display: none; }
