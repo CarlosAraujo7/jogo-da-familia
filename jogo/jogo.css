@@ -334,8 +334,10 @@ button { font: inherit; color: inherit; cursor: pointer; }
   animation: mira .9s ease-in-out infinite;
 }
 .carta.sel .face { box-shadow: 0 0 0 1.5px var(--txt), 0 8px 20px var(--sombra); }
-.carta.marcada .face { filter: grayscale(.9) brightness(.55); }
-.carta.marcada::after { content: "✕"; position: absolute; inset: 0; display: grid; place-items: center; font: 900 46cqw/1 var(--fonte); color: var(--perigo); z-index: 2; }
+/* carta marcada para descartar: sobe um pouco, fica em preto e branco e ganha um contorno */
+.carta.marcada .in { translate: 0 -24px; transition: translate .18s ease-out; }
+.carta.marcada .face { filter: grayscale(1) brightness(.62) contrast(1.05); transition: filter .18s; }
+.carta.marcada .face.frente { box-shadow: 0 0 0 2px #c9b8a0, 0 8px 18px rgba(0, 0, 0, .55); border-radius: 4cqw; }
 @keyframes brilhaAlvo { 50% { box-shadow: 0 0 4px 1px color-mix(in srgb, var(--perigo) 45%, transparent); } }
 @keyframes alvoPulsa { 50% { box-shadow: 0 0 0 1.5px var(--perigo); } }
 @keyframes mira { 50% { transform: scale(.82); } }
@@ -980,3 +982,34 @@ body:has(.mesa:not([hidden])) { position: fixed; inset: 0; }
 .centro > .turno-bts { padding: 7px 8px; gap: 7px; }
 .centro > .turno-bts .bt { flex: 0 1 auto; min-width: 0; height: 26px; padding: 0 13px; font-size: 11px; border-radius: 999px; overflow: hidden; text-overflow: ellipsis; }
 .centro > .turno-bts .bt svg { width: 12px; height: 12px; flex: none; }
+
+/* avisos que já estavam na tela não entram de novo a cada toque */
+.folha.ja, .dica.ja { animation: none; }
+/* mão cheia */
+.desc-linha { display: flex; align-items: center; gap: 10px; }
+.desc-linha .bt { flex: 1; }
+.desc-pontos { display: flex; align-items: center; gap: 5px; font-size: 12px; color: var(--txt2); }
+.desc-pontos i { width: 10px; height: 10px; border-radius: 50%; box-shadow: inset 0 0 0 1.5px currentColor; opacity: .7; }
+.desc-pontos i.on { background: var(--perigo); box-shadow: none; opacity: 1; }
+.desc-pontos b { margin-left: 3px; font-variant-numeric: tabular-nums; }
+.folha.descarte h3 .ic { width: 16px; height: 16px; }
+/* balão de ATQ/DEF na batalha */
+.slot .balao { position: absolute; left: 50%; top: -11px; bottom: auto; right: auto; translate: -50% 0; flex-direction: row !important; width: auto !important; height: auto !important; z-index: 7; pointer-events: none;
+  display: flex; align-items: baseline; gap: 3px; padding: 2px 7px 3px; border-radius: 999px; white-space: nowrap;
+  font: 800 12px/1 var(--titulo); font-variant-numeric: tabular-nums; color: #fff; box-shadow: 0 3px 8px rgba(0, 0, 0, .5); }
+.slot .balao::after { content: ""; position: absolute; left: 50%; top: 100%; translate: -50% -1px; border: 5px solid transparent; border-top-color: inherit; border-top-color: var(--bc); }
+.slot .balao small { font: 700 8px/1 var(--fonte); letter-spacing: .06em; opacity: .85; }
+.slot .balao.meu { background: #a8792e; --bc: #a8792e; }
+.slot .balao.deles { background: #8e2f2a; --bc: #8e2f2a; }
+.slot .balao.def { background: #3c5f7d; --bc: #3c5f7d; }
+.slot .balao.oculto { background: #4a443c; --bc: #4a443c; }
+.mesa:not(.balao-ja) .slot .balao { animation: balao-pop .32s cubic-bezier(.3, 1.6, .5, 1) backwards; }
+@keyframes balao-pop { from { transform: translateY(8px) scale(.4); opacity: 0; } }
+.op .slot .balao { font-size: 9px; padding: 1px 5px 2px; }
+.op .slot .balao small { font-size: 6px; }
+/* cartas deitadas (defesa) piscavam no computador: a frente e o verso ficavam no mesmo plano em 3D e brigavam.
+   Separa as duas um tiquinho e dá a cada carta do campo a sua camada, para não redesenhar quando algo pulsa ao lado */
+.frente { transform: translateZ(.6px); }
+.verso { transform: rotateY(180deg) translateZ(.6px); }
+.slot .carta .pos { will-change: transform; }
+.slot .carta .in { will-change: transform; }

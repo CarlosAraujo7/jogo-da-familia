@@ -466,6 +466,11 @@
     let marca = '';
     if (!c.moita && c.sub === 'lugar' && c.lugar) marca = `<em class="cont">${(c.contador || 0) % cadaDe(c) || 0}/${cadaDe(c)}</em>`;
     if (!c.moita && c.sub === 'equip' && c.equipado) { const m = S.todas.get(c.equipado); if (m) marca = `<em class="cont">→ ${esc(m.nome.split(/[ ,]/)[0])}</em>`; }
+    // na batalha (Atacar ou um ataque acontecendo), cada Personagem mostra um balão com a força que conta agora
+    if (c.tipo === 'parente' && (S.batalha && S.vez === 0 || S.ui.mira)) {
+      if (c.moita) marca += `<em class="balao ${meu ? 'meu' : 'deles'} oculto">?</em>`;
+      else marca += `<em class="balao ${meu ? 'meu' : 'deles'} ${c.defesa ? 'def' : 'atq'}"><small>${c.defesa ? 'DEF' : 'ATQ'}</small>${c.defesa ? def(c) : atk(c)}</em>`;
+    }
     return `<div class="slot">${htmlCarta(c, { virada: c.moita, espiar: meu && c.moita, pos: c.defesa ? DEFESA : NORMAL, pode: o.pode && o.pode(c), ativavel: meu && ativavel(c) })}${marca}</div>`;
   }
 
@@ -604,8 +609,9 @@
       </div>`;
     } else if (ui.descarte) {
       const d = ui.descarte;
-      h += `<div class="folha descarte"><h3>Mão cheia</h3><p>Toque em ${d.n} carta${d.n > 1 ? 's' : ''} da mão para mandar para o Cemitério (${d.sel.size}/${d.n}).</p>
-        <div class="bts">${botao('Confirmar', () => d.ok(), { cls: 'forte', off: d.sel.size !== d.n ? ' ' : '' })}</div></div>`;
+      const pontos = Array.from({ length: d.n }, (_, i) => `<i class="${i < d.sel.size ? 'on' : ''}"></i>`).join('');
+      h += `<div class="folha descarte"><h3>${ic('cemiterio')} Mão cheia</h3><p>Escolha ${d.n} carta${d.n > 1 ? 's' : ''} para o Cemitério. Toque de novo para desmarcar.</p>
+        <div class="desc-linha"><span class="desc-pontos">${pontos}<b>${d.sel.size}/${d.n}</b></span>${botao(d.sel.size === d.n ? 'Descartar' : 'Escolha ' + (d.n - d.sel.size), () => d.ok(), { cls: 'perigo', off: d.sel.size !== d.n ? ' ' : '' })}</div></div>`;
     } else if (ui.solta) {
       const c = S.todas.get(ui.solta), P = eu();
       const op = (icone, titulo, sub, fn, off, cls = '') => {
@@ -701,6 +707,8 @@
     S.ui.botoes = [];
     tamanhos();
     const ops = S.jogadores.slice(1);
+    const tinha = new Set([...mesa.querySelectorAll(':scope > .folha, :scope > .dica')].map(e => e.className));
+    const tinhaBalao = !!mesa.querySelector('.balao');
     mesa.innerHTML = `
       <header class="j-topo"><button class="j-menu" data-acao="menu" aria-label="Menu">${ic('menu')}</button><button class="j-tema" data-acao="tema" aria-label="Tema">${ic(cfg.tema === 'claro' ? 'lua' : 'sol')}</button>
         <div class="j-log" data-acao="log">${esc(S.log[S.log.length - 1] || '')}</div><div class="j-volta">Rodada ${S.volta}</div></header>
@@ -709,6 +717,8 @@
       <section class="meu">${htmlMeu()}</section>
       <section class="mao">${htmlMao()}</section>
       ${htmlFolhas()}`;
+    mesa.querySelectorAll(':scope > .folha, :scope > .dica').forEach(e => { if (tinha.has(e.className)) e.classList.add('ja'); });
+    mesa.classList.toggle('balao-ja', tinhaBalao);
     aproveitarSobra();
     atualizarCampo();
   }
@@ -809,6 +819,18 @@
         if (peso >= 3) for (let i = 0; i < 9; i++) estalo(c, t + .05 + Math.random() * .35, .03 + Math.random() * .04, 'bandpass', 900 + Math.random() * 2200, .12 + Math.random() * .12);
       }),
       golpe: toca((c, t, forte) => { tom(c, t, .3, 110, 38, forte ? .9 : .6, 'triangle'); sopro(c, t, .18, 1400, 160, forte ? .6 : .4, .6); }),
+      // jogadas
+      marcar: toca((c, t) => { tom(c, t, .05, 1200, 900, .1, 'triangle'); estalo(c, t, .02, 'highpass', 3500, .15); }),
+      cemiterio: toca((c, t, n = 1) => { for (let i = 0; i < Math.min(n, 4); i++) { sopro(c, t + i * .08, .22, 1600, 300, .16, .9); estalo(c, t + i * .08 + .18, .05, 'lowpass', 900, .25); } }),
+      virar: toca((c, t) => { sopro(c, t, .1, 900, 2400, .16, 1.5); estalo(c, t + .08, .03, 'highpass', 2800, .3); }),
+      posicao: toca((c, t) => { sopro(c, t, .16, 700, 1500, .14, 1.2); estalo(c, t + .14, .04, 'lowpass', 1100, .2); }),
+      magia: toca((c, t) => { [660, 880, 1320, 1760].forEach((f, i) => tom(c, t + i * .05, .45, f, f * 1.01, .07, 'sine')); sopro(c, t, .5, 3000, 6000, .06, 3); }),
+      armadilha: toca((c, t) => { tom(c, t, .12, 300, 300, .14, 'square'); tom(c, t + .1, .25, 420, 210, .16, 'square'); estalo(c, t, .04, 'highpass', 2500, .3); }),
+      chamado: toca((c, t) => { tom(c, t, .5, 220, 880, .14, 'triangle'); sopro(c, t, .5, 400, 3000, .12, 2); }),
+      batalha: toca((c, t) => { tom(c, t, .35, 98, 98, .22, 'sawtooth'); tom(c, t + .02, .35, 147, 147, .12, 'sawtooth'); estalo(c, t, .15, 'lowpass', 600, .5); }),
+      fora: toca((c, t) => { [392, 330, 262, 196].forEach((f, i) => tom(c, t + i * .14, .3, f, f * .97, .14, 'triangle')); }),
+      vitoria: toca((c, t) => { [523, 659, 784, 1047].forEach((f, i) => tom(c, t + i * .12, i === 3 ? .8 : .25, f, f, .15, 'triangle')); }),
+      derrota: toca((c, t) => { [392, 370, 349, 262].forEach((f, i) => tom(c, t + i * .22, i === 3 ? .9 : .3, f, f * .98, .14, 'triangle')); }),
       // batalha
       carga: toca((c, t, forca = 1) => { tom(c, t, .5 + forca * .28, 60, 140 + forca * 40, .3, 'sawtooth'); sopro(c, t, .5 + forca * .28, 200, 1400, .18, 2); }),
       investida: toca((c, t) => sopro(c, t, .17, 600, 3200, .32, .9)),
@@ -1093,6 +1115,7 @@
   async function eliminar(P) {
     if (P.fora) return;
     P.fora = true; P.paciencia = Math.max(0, P.paciencia);
+    if (P.id !== 0) som.fora();
     for (const c of [...P.monstros, ...P.fundo, ...P.mao]) if (c) paraCemiterio(c);
     log(`${P.nome} perdeu a paciência e saiu do jogo!`);
     await render();
@@ -1243,8 +1266,8 @@
   }
 
   async function mudarPosicao(P, c) {
-    if (c.moita) { c.moita = false; c.defesa = false; log(`${P.nome} virou ${c.nome} para cima.`); }
-    else { c.defesa = !c.defesa; log(`${P.nome} pôs ${c.nome} em ${c.defesa ? 'defesa' : 'ataque'}.`); }
+    if (c.moita) { c.moita = false; c.defesa = false; som.virar(); log(`${P.nome} virou ${c.nome} para cima.`); }
+    else { som.posicao(); c.defesa = !c.defesa; log(`${P.nome} pôs ${c.nome} em ${c.defesa ? 'defesa' : 'ataque'}.`); }
     c.mudou = true;
     await render();
   }
@@ -1262,6 +1285,7 @@
   }
   /* a carta que chama "puxa" a outra: um fio de luz entre as duas e o nome do Chamado */
   async function chamadoFx(de, c) {
+    som.chamado();
     const a = elDe(de), b = elDe(c);
     if (!b) return;
     if (a) {
@@ -1401,7 +1425,7 @@
     await render();
     await animarAtaque(a, alvoC ? elDe(alvoC) : elJog(alvoJ));
     if (!alvoC) { await dano(alvoJ, atk(a)); return; }
-    if (alvoC.moita) { alvoC.moita = false; log(`Era ${alvoC.nome}!`); await render(); await espera(350); }
+    if (alvoC.moita) { alvoC.moita = false; som.virar(); log(`Era ${alvoC.nome}!`); await render(); await espera(350); }
     const A = atk(a);
     if (!alvoC.defesa) {
       const D = atk(alvoC);
@@ -1484,7 +1508,8 @@
 
   async function anunciar(e, n) {
     const c = e.carta;
-    if (local(c) === 'fundo' && c.moita) { c.moita = false; await render(); }
+    if (local(c) === 'fundo' && c.moita) { c.moita = false; som.virar(); if (c.tipo === 'indireta') som.armadilha(); await render(); }
+    if (c.tipo !== 'indireta' && c.tipo !== 'parente') som.magia();
     log(`${e.jogador.nome} ativou ${c.nome}${e.alvo ? ' em ' + nomeAlvo(e.alvo) : ''}.`);
     await render();
     // a sua carta você já viu ao tocar nela para ativar: não mostra de novo
@@ -1583,12 +1608,12 @@
     },
     descartar: async e => {
       const X = e.alvo; if (!X || X.fora || !X.mao.length) return;
-      for (let k = 0; k < N(e, 1) && X.mao.length; k++) { const c = X.mao[Math.floor(Math.random() * X.mao.length)]; paraCemiterio(c); log(`${X.nome} descartou ${c.nome}.`); }
+      for (let k = 0; k < N(e, 1) && X.mao.length; k++) { const c = X.mao[Math.floor(Math.random() * X.mao.length)]; paraCemiterio(c); som.cemiterio(); log(`${X.nome} descartou ${c.nome}.`); }
       await render();
     },
     descartarMeu: async e => {
       const X = e.jogador;
-      for (let k = 0; k < N(e, 1) && X.mao.length; k++) { const c = X.mao[Math.floor(Math.random() * X.mao.length)]; paraCemiterio(c); log(`${X.nome} descartou ${c.nome}.`); }
+      for (let k = 0; k < N(e, 1) && X.mao.length; k++) { const c = X.mao[Math.floor(Math.random() * X.mao.length)]; paraCemiterio(c); som.cemiterio(); log(`${X.nome} descartou ${c.nome}.`); }
       await render();
     },
     voltarMao: async e => {
@@ -2053,6 +2078,7 @@
       fora = [...P.mao].sort((a, b) => valor(a) - valor(b)).slice(0, n);
     }
     for (const c of fora) paraCemiterio(c);
+    if (fora.length) som.cemiterio(fora.length);
     log(`${P.nome} descartou ${n} carta${n > 1 ? 's' : ''} (mão cheia).`);
     await render();
   }
@@ -2246,6 +2272,7 @@
     render();
     const v = vivos();
     const venci = !eu().fora && v.length === 1;
+    (venci ? som.vitoria : som.derrota)();
     abrirCamada(`<div class="fundo-escuro fim">
       <h2>${venci ? ic('trofeu') + ' Você venceu!' : eu().fora ? ic('caveira') + ' Você perdeu a paciência' : 'Fim de jogo'}</h2>
       <p>${venci ? 'A família toda perdeu a paciência antes de você.' : v.length === 1 ? `Quem ganhou: ${esc(v[0].nome)}.` : ''}</p>
@@ -2452,6 +2479,7 @@
       if (cartaEl && t.closest('.mao')) {
         const u = cartaEl.dataset.uid, d = ui.descarte;
         if (d.sel.has(u)) d.sel.delete(u); else if (d.sel.size < d.n) d.sel.add(u);
+        som.marcar();
         render();
       }
       return;
@@ -2466,7 +2494,7 @@
       if (a === 'cemiterio' && cartaEl) return verCemiterio(J(+ac.dataset.jog));
       if (S.vez === 0 && !ui.ocupado) {
         if (a === 'encerrar') { ui.sel = null; if (S.fimTurnoHumano) S.fimTurnoHumano(); return; }
-        if (a === 'batalha') { ui.sel = null; S.batalha = true; render(); return; }
+        if (a === 'batalha') { ui.sel = null; S.batalha = true; som.batalha(); render(); return; }
         if (a === 'jogadas') { ui.sel = null; S.batalha = false; render(); return; }
       }
     }
