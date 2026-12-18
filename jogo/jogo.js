@@ -55,9 +55,12 @@
   const esc = s => String(s).replace(/[&<>"']/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]));
   const embaralhar = a => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
   const R = () => RITMO[cfg.ritmo] || 1;
+  /* enquadramento: em que altura da arte (0 = topo, 1 = pé) fica quem importa. Na carta com texto,
+     essa parte sobe para a faixa que aparece entre o nome e a caixa de texto. */
+  const FOCO = { '134': .72, '135': .62, '132': .66, '24': .68, '25': .62, '28': .7, '30': .68, '34': .58, '66': .62, '79': .6, '109': .62, '125': .62, '9': .55, '10': .5, '31': .5, '33': .5, '64': .5, '88': .5, '124': .48 };
   const espera = ms => new Promise(r => setTimeout(r, ms * R())).then(livre);
   /* enquanto você lê uma carta ampliada (ou o cemitério, o menu…), o jogo dos outros espera você fechar */
-  function lendo() { return !!(document.getElementById('camada') && document.getElementById('camada').querySelector('.sobre .z-zoom, .sobre .painel')) || !!document.querySelector('.ver-arte'); }
+  function lendo() { return !!(document.getElementById('camada') && document.getElementById('camada').querySelector('.sobre .z-zoom, .sobre .painel, .sobre .campo-zoom')) || !!document.querySelector('.ver-arte'); }
   async function livre() { while (lendo()) await new Promise(r => setTimeout(r, 150)); }
   const DUR = () => Math.round(430 * Math.sqrt(R()));
 
@@ -136,7 +139,7 @@
     const ops = NOMES.filter(n => n !== cfg.eu).slice(0, cfg.adversarios);
     const resumo = [`${cfg.adversarios === 1 ? 'X1' : cfg.adversarios + 1 + ' jogadores'}`, `${cfg.paciencia} de Paciência`, `${cfg.espacos} espaços`, `${cfg.jogadas || 'sem limite de'} jogadas`].join(' · ');
     inicio.innerHTML = `
-      <h1><small>Mesa de teste</small>Duelo em Família</h1>
+      <h1><small>Mesa de teste</small>Duelo</h1>
       <section class="cx principal">
         <h2>Quem joga</h2>
         <div class="quem">${NOMES.map(n => `<button class="pessoa ${cfg.eu === n ? 'on' : ''}" data-k="eu" data-v="${esc(JSON.stringify(n))}" style="--cor:${COR[n]}"><span class="av">${av(n)}</span>${n}${cfg.eu === n ? '<small>você</small>' : ops.includes(n) ? '<small>robô</small>' : '<small>fora</small>'}</button>`).join('')}</div>
@@ -388,7 +391,7 @@
       nums = `<div class="c-icone">${c.tipo === 'indireta' ? 'Indireta' : c.sub === 'lugar' ? 'Lugar' : c.sub === 'equip' ? 'Equip.' : c.sub === 'rapida' ? 'Rápido' : 'Truque'}</div>`;
     }
     const texto = (c.efeito ? esc(c.efeito) : habs(c).length ? habs(c).map(h => esc(h.texto)).join(' ') : '<b>Personagem Normal.</b>') + (c.gatilho ? '' : '') + (c.sabor ? `<i>${esc(c.sabor)}</i>` : '');
-    return `<div class="c-arte ${arteDe(c) ? 'foto' : ''}">${arteDe(c) ? `<img src="${urlArte(arteDe(c))}" alt="" draggable="false" loading="lazy">` : `<span>${c.arte}</span>`}${c.attr ? `<em title="${ATRIBUTOS[c.attr]}">${ATRIBUTOS[c.attr].split(' ')[0]}</em>` : ''}${c.tipo !== 'parente' ? `<b class="c-selo">${ic(c.tipo === 'indireta' ? 'armadilha' : c.sub === 'lugar' ? 'pino' : c.sub === 'equip' ? 'escudo' : c.sub === 'rapida' ? 'raio' : 'magia')}</b>` : ''}</div>
+    return `<div class="c-arte ${arteDe(c) ? 'foto' : ''}">${arteDe(c) ? `<img src="${urlArte(arteDe(c))}" alt="" draggable="false" loading="lazy"${FOCO[arteDe(c)] ? ` style="--fo:${FOCO[arteDe(c)] * 100}%;--fy:${(0.36 - FOCO[arteDe(c)]) * 100}%"` : ''}>` : `<span>${c.arte}</span>`}${c.attr ? `<em title="${ATRIBUTOS[c.attr]}">${ATRIBUTOS[c.attr].split(' ')[0]}</em>` : ''}${c.tipo !== 'parente' ? `<b class="c-selo">${ic(c.tipo === 'indireta' ? 'armadilha' : c.sub === 'lugar' ? 'pino' : c.sub === 'equip' ? 'escudo' : c.sub === 'rapida' ? 'raio' : 'magia')}</b>` : ''}</div>
       <div class="c-topo"><div class="c-nome">${esc(c.nome)}</div>${c.tipo === 'parente' ? `<div class="c-nivel">${'<i></i>'.repeat(c.nivel)}</div>` : ''}</div>
       <div class="c-base"><div class="c-tipo">${tipo}</div><div class="c-texto">${texto}</div>${nums}</div>`;
   }
@@ -451,9 +454,8 @@
     if (S.vez === P.id) cls.push('davez');
     if (ui.escolha && ui.escolha.jogs && ui.escolha.jogs.has(P.id)) cls.push('alvo');
     return `<div class="${cls.join(' ')}" data-jog="${P.id}" style="--cor:${COR[P.nome]}">
-      <button class="op-exp" data-acao="expandir" data-jog="${P.id}" aria-label="Ampliar o campo de ${esc(P.nome)}">${ic('expandir')}</button>
       <div class="op-info"><div class="op-cab"><span class="av">${P.fora ? ic('caveira') : av(P.nome)}</span>
-        <div class="op-nome"><b>${c === P ? ic('coroa', 'coroa') : ''}${esc(P.nome)}${!P.fora && apanhou(P) && vivos().length > 2 ? `<span class="selo">${ic('escudo')}Já apanhou</span>` : ''}${P.fora && cfg.palpiteiro ? '<span class="selo">Palpiteiro</span>' : ''}</b>${htmlPac(P)}</div></div>
+        <div class="op-nome"><b>${c === P ? ic('coroa', 'coroa') : ''}${esc(P.nome)}${!P.fora && apanhou(P) && vivos().length > 2 ? `<span class="selo">${ic('escudo')}Já apanhou</span>` : ''}${P.fora && cfg.palpiteiro ? '<span class="selo">Palpiteiro</span>' : ''}</b>${htmlPac(P)}</div><button class="op-exp" data-acao="expandir" data-jog="${P.id}" aria-label="Ampliar o campo de ${esc(P.nome)}">${ic('expandir')}</button></div>
       <div class="op-pilhas">
         <div class="op-mao">${P.mao.map(x => htmlCarta(x, { virada: true, cls: 'mini' })).join('')}</div>
         ${htmlBaralho(P)}${htmlGel(P)}
@@ -1825,7 +1827,7 @@
   async function partida() {
     try {
       await render();
-      await faixa('Duelo em Família', `Quem começa: ${J(S.vez).id === 0 ? 'você' : J(S.vez).nome}`);
+      await faixa('Duelo', `Quem começa: ${J(S.vez).id === 0 ? 'você' : J(S.vez).nome}`);
       for (const P of S.jogadores) P.mao.push(...P.baralho.splice(-cfg.maoInicial));
       log(`Todo mundo comprou ${cfg.maoInicial} cartas.`);
       log('Baralhos: ' + S.jogadores.map(P => `${P.nome} ${ATRIBUTOS[P.attr]}`).join(', ') + '.');
@@ -1875,27 +1877,37 @@
   }
   function fecharCamada() { camada.querySelectorAll('.sobre').forEach(x => x.remove()); }
 
-  function zoom(c) {
-    S.ui.sel = null; render();
+  function zoom(c, volta) {
+    if (S.ui.sel) { S.ui.sel = null; render(); }
+    const L = c.dono === 0 && S.vez === 0 && !S.ui.ocupado && !S.fim && ['monstros', 'fundo'].includes(local(c)) ? acoesHumano(c).filter(a => !a.off) : [];
+    S.ui.zoomBts = L.map(a => a.fn);
+    const voltar = volta ? `<button class="bt" data-c="campo" data-jog="${volta}">${ic('expandir')} Voltar</button>` : '';
     abrirCamada(`<div class="fundo-escuro">${htmlCarta(c, { cls: 'z-zoom', solta: true })}
-      <div class="zoom-bts"><button class="bt" data-c="fechar">Fechar</button></div></div>`);
+      ${L.length ? `<div class="zoom-acoes">${L.map((a, i) => `<button class="bt ${a.cls || ''}" data-zb="${i}">${a.rot}</button>`).join('')}</div>` : ''}
+      <div class="zoom-bts">${voltar}<button class="bt" data-c="fechar">Fechar</button></div></div>`);
   }
   function verCemiterio(P) {
     abrirCamada(`<div class="fundo-escuro"><div class="painel"><h3>${ic('cemiterio')} ${P.id === 0 ? 'Seu Cemitério' : 'Cemitério de ' + esc(P.nome)} (${P.cemiterio.length})</h3>
       ${P.cemiterio.length ? `<div class="grade-cartas">${[...P.cemiterio].reverse().map(c => `<div data-ver="${c.uid}">${htmlCarta(c, { solta: true })}</div>`).join('')}</div><p class="dica-pq">Toque numa carta para ver o efeito.</p>` : '<p style="color:var(--txt2)">Vazio.</p>'}
       <button class="bt" data-c="fechar">Fechar</button></div></div>`);
   }
-  // campo de um adversário em tamanho grande (o botão no canto do campo dele); tocar numa carta abre para ler
+  // campo de um adversário ampliado: o mesmo campo da mesa, só que grande (como um zoom); tocar numa carta abre para ler
   function verCampo(P) {
-    const lin = (L, nome) => `<div class="cg-linha"><span class="cg-rot">${nome}</span><div class="cg-cartas">${L.map(c => c
-      ? `<div class="cg-slot ${c.defesa ? 'deitada' : ''}" ${visivelPraMim(c) ? `data-ver="${c.uid}" data-volta="campo"` : ''}>${htmlCarta(c, { solta: true, virada: c.moita, pos: c.defesa ? DEFESA : NORMAL })}</div>`
-      : '<div class="cg-slot vazio"></div>').join('')}</div></div>`;
-    abrirCamada(`<div class="fundo-escuro"><div class="painel campo-grande" style="--cor:${COR[P.nome]}">
-      <button class="cg-fechar" data-c="fechar" aria-label="Recolher">${ic('recolher')}</button>
-      <h3><span class="av">${P.fora ? ic('caveira') : av(P.nome)}</span><span>${esc(P.nome)}<small>${Math.max(0, P.paciencia)} de Paciência · ${P.mao.length} na mão · ${P.baralho.length} no baralho</small></span></h3>
-      ${lin(P.fundo, 'Truques, Indiretas e Lugares')}${lin(P.monstros, 'Personagens')}
-      <div class="cg-pe"><button class="bt" data-c="cemiterio" data-jog="${P.id}">${ic('cemiterio')} Cemitério (${P.cemiterio.length})</button><button class="bt" data-c="fechar">Recolher</button></div>
-      </div></div>`);
+    const orig = mesa.querySelector(`.op[data-jog="${P.id}"]`);
+    if (!orig) return;
+    const r = orig.getBoundingClientRect();
+    abrirCamada(`<div class="fundo-escuro campo-zoom"><div class="cz-caixa ${orig.parentElement.className}"></div>
+      <div class="zoom-bts"><button class="bt" data-c="fechar">${ic('recolher')} Recolher</button></div></div>`);
+    const caixa = camada.querySelector('.cz-caixa');
+    const cl = orig.cloneNode(true);
+    cl.style.cssText += `;width:${r.width}px;height:${r.height}px;--ow:${getComputedStyle(orig).getPropertyValue('--ow')};--sw:${getComputedStyle(orig).getPropertyValue('--sw')}`;
+    cl.querySelectorAll('.op-exp').forEach(b => { b.dataset.c = 'fechar'; b.innerHTML = ic('recolher'); });
+    caixa.append(cl);
+    const k = Math.min((innerWidth - 16) / r.width, (innerHeight * .78) / r.height);
+    caixa.style.cssText = `width:${r.width * k}px;height:${r.height * k}px`;
+    cl.style.transform = `scale(${k})`;
+    cl.style.transformOrigin = '0 0';
+    caixa.dataset.jog = P.id;
   }
   function verLog() {
     abrirCamada(`<div class="fundo-escuro"><div class="painel"><h3>O que aconteceu</h3><ol reversed>${[...S.log].reverse().map(m => `<li>${esc(m)}</li>`).join('')}</ol>
@@ -1913,6 +1925,14 @@
   }
 
   camada.addEventListener('click', ev => {
+    const zb = ev.target.closest('[data-zb]');
+    if (zb && S && S.ui.zoomBts) { const fn = S.ui.zoomBts[+zb.dataset.zb]; fecharCamada(); if (fn) fn(); return; }
+    const cz = ev.target.closest('.cz-caixa');
+    if (cz && S && !ev.target.closest('[data-c]')) {
+      const el = ev.target.closest('.carta[data-uid]'), c = el && S.todas.get(el.dataset.uid);
+      if (c && visivelPraMim(c)) zoom(c, cz.dataset.jog); else fecharCamada();
+      return;
+    }
     const v = ev.target.closest('[data-ver]');
     if (v && S) { const c = S.todas.get(v.dataset.ver); if (c) { const P = J(c.dono); abrirCamada(`<div class="fundo-escuro">${htmlCarta(c, { cls: 'z-zoom', solta: true })}
       <div class="zoom-bts"><button class="bt" data-c="${v.dataset.volta === 'campo' ? 'campo' : 'cemiterio'}" data-jog="${P.id}">${v.dataset.volta === 'campo' ? ic('expandir') : ic('cemiterio')} Voltar</button><button class="bt" data-c="fechar">Fechar</button></div></div>`); } return; }
@@ -1981,13 +2001,8 @@
     if (cartaEl) {
       const c = S.todas.get(cartaEl.dataset.uid);
       if (!c) return;
-      // 1º toque: destaca a carta; 2º toque na mesma carta: ampliar (e na arte ampliada: só a foto). Jogar é arrastando.
-      if (ui.sel === c.uid) { if (visivelPraMim(c)) zoom(c); else { ui.sel = null; render(); } return; }
-      if (c.dono !== 0 && visivelPraMim(c)) { zoom(c); return; }
-      // carta minha no campo sem nada para fazer agora: abre direto para ler
-      if (c.dono === 0 && local(c) !== 'mao' && !acoesHumano(c).some(a => !a.off)) { zoom(c); return; }
-      ui.sel = c.uid;
-      render();
+      // um toque já amplia a carta (as suas do campo trazem embaixo o que dá para fazer). Jogar é arrastando.
+      if (visivelPraMim(c)) zoom(c);
       return;
     }
     if (ui.sel) { ui.sel = null; render(); }

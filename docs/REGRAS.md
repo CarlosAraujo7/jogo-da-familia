@@ -116,11 +116,11 @@ Cada turno tem 4 momentos, nesta ordem:
 
 ### Na mesa de teste (celular)
 
-- **Tocar** numa carta só destaca. **Tocar de novo** amplia para ler; tocar na arte ampliada mostra só a arte.
+- **Um toque** numa carta já amplia para ler; tocar na arte ampliada mostra só a arte. Nas suas cartas do campo, os botões do que dá para fazer (pôr em defesa, ativar, usar efeito) ficam logo abaixo da carta ampliada.
 - **Jogar é arrastando.** Ao soltar a carta num espaço, aparece a escolha: Personagem → *Invocar*, *Na moita* ou *Voltar para a mão*; Truque → *Ativar*, *Baixar virado* ou *Voltar para a mão*.
-- Carta sua no campo que dá para ativar agora ganha **borda dourada** (só você vê). Tocar nela mostra só os botões do que dá para fazer.
+- Carta sua no campo que dá para ativar agora ganha **borda dourada** (só você vê). 
 - Enquanto você lê uma carta ampliada, os outros jogadores **esperam** você fechar.
-- O botão no canto de cada adversário **amplia o campo dele**; tocar de novo recolhe.
+- O botão no canto de cada adversário **dá um zoom no campo dele**, do jeito que está na mesa; tocar de novo recolhe. Tocar numa carta do campo ampliado abre a carta.
 - Cada tipo tem um selo no canto da arte: Truque (verde), Indireta (vinho, triângulo de alerta), Lugar (alfinete), Equipamento (escudo), Rápido (raio).
 
 > Não existe Principal 1, Batalha e Principal 2 separadas como no Yu-Gi-Oh!: no celular, ficar trocando de fase só atrapalha. Onde uma carta disser "na Fase de Batalha", leia "quando atacar".
