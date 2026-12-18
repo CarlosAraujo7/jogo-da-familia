@@ -385,7 +385,7 @@
   const temJogada = () => !cfg.jogadas || S.jogadas < cfg.jogadas;
   /* Chamado (Invocação Especial): o Personagem cujo texto cita alguém entra da mão, sem sacrifício e sem
      gastar a Invocação Normal, se esse alguém estiver para cima no seu campo. Um Chamado por turno; gasta 1 jogada. */
-  const chamaNomes = c => c.tipo !== 'parente' ? [] : [...new Set([].concat(c.chama || [], ...habs(c).map(h => h.nomes || [])))];
+  const chamaNomes = c => c.tipo !== 'parente' ? [] : [...new Set([].concat(c.chama || [], ...habs(c).filter(h => h.fx === 'casal').map(h => h.nomes || [])))];
   const quemChama = (P, c) => P.monstros.find(m => m && m !== c && !m.moita && chamaNomes(c).some(n => m.nome.includes(n)));
   function podeChamar(P, c) {
     if (!chamaNomes(c).length) return 'Não tem Chamado';
@@ -451,7 +451,7 @@
       nums = `<div class="c-icone">${c.tipo === 'indireta' ? 'Indireta' : c.sub === 'lugar' ? 'Lugar' : c.sub === 'equip' ? 'Equip.' : c.sub === 'rapida' ? 'Rápido' : 'Truque'}</div>`;
     }
     const chama = chamaNomes(c);
-    const regraChamado = chama.length ? `<b class="c-chamado">Invocação Especial: com ${chama.map(esc).join(' ou ')} para cima no seu campo, entra da mão sem sacrifício.</b> ` : '';
+    const regraChamado = chama.length ? `<b class="c-chamado">Invocação Especial: com ${esc(chama[0])} no seu campo, entra da mão sem sacrifício.</b> ` : '';
     const texto = regraChamado + (c.efeito ? esc(c.efeito) : habs(c).length ? habs(c).map(h => esc(h.texto)).join(' ') : '<b>Personagem Normal.</b>') + (c.gatilho ? '' : '') + (c.sabor ? `<i>${esc(c.sabor)}</i>` : '');
     return `<div class="c-arte ${arteDe(c) ? 'foto' : ''}">${arteDe(c) ? `<img src="${urlArte(arteDe(c))}" alt="" draggable="false" decoding="async"${FOCO[arteDe(c)] ? ` style="--fo:${FOCO[arteDe(c)] * 100}%;--fy:${(0.36 - FOCO[arteDe(c)]) * 100}%"` : ''}>` : `<span class="sem-arte">${ic(c.tipo === 'parente' ? 'pessoa' : c.tipo === 'indireta' ? 'armadilha' : c.sub === 'lugar' ? 'pino' : 'magia')}</span>`}${c.attr && ICONES[c.attr] ? `<em class="c-attr at-${c.attr}" title="${ATRIBUTOS[c.attr]}">${ic(c.attr)}</em>` : ''}${c.tipo !== 'parente' ? `<b class="c-selo">${ic(c.tipo === 'indireta' ? 'armadilha' : c.sub === 'lugar' ? 'pino' : c.sub === 'equip' ? 'escudo' : c.sub === 'rapida' ? 'raio' : 'magia')}</b>` : ''}</div>
       <div class="c-topo"><div class="c-nome">${esc(c.nome)}</div>${c.tipo === 'parente' ? `<div class="c-nivel">${'<i></i>'.repeat(c.nivel)}</div>` : ''}</div>
@@ -659,7 +659,7 @@
       const c = S.todas.get(ui.solta), P = eu();
       const op = (icone, titulo, sub, fn, off, cls = '') => {
         S.ui.botoes.push({ fn: () => { S.ui.solta = null; fn(); }, off });
-        return `<button class="op-solta ${cls}" data-btn="${S.ui.botoes.length - 1}" ${off ? 'disabled' : ''}>${ic(icone)}<b>${titulo}</b><small>${esc(off || sub)}</small></button>`;
+        return `<button class="op-solta ${cls}" data-btn="${S.ui.botoes.length - 1}" ${off ? 'disabled' : ''}>${icone === 'baixar' ? '<i class="mini-verso"></i>' : ic(icone)}<b>${titulo}</b><small>${esc(off || sub)}</small></button>`;
       };
       let ops = '';
       if (c.tipo === 'parente') {
@@ -2679,7 +2679,7 @@
     const L = c.dono === EU && S.vez === EU && !S.ui.ocupado && !S.fim && !S.ui.solta && ['monstros', 'fundo', 'mao'].includes(local(c)) ? acoesHumano(c).filter(a => !a.off) : [];
     S.ui.zoomBts = L.map(a => a.fn);
     abrirCamada(`<div class="fundo-escuro"${volta != null ? ` data-volta="campo" data-jog="${volta}"` : ''}>${htmlCarta(c, { cls: 'z-zoom', solta: true })}
-      ${L.length ? `<div class="zoom-acoes">${L.map((a, i) => a.tit ? `<button class="bt z-op ${a.cls || ''}" data-zb="${i}"><span class="z-ic">${ic(a.ico)}</span><span class="z-tx"><b>${a.tit}</b><small>${esc(a.sub || '')}</small></span></button>` : `<button class="bt ${a.cls || ''}" data-zb="${i}">${a.rot}</button>`).join('')}</div>` : ''}</div>`);
+      ${L.length ? `<div class="zoom-acoes">${L.map((a, i) => a.tit ? `<button class="bt z-op ${a.cls || ''}" data-zb="${i}"><span class="z-ic">${a.ico === 'baixar' ? '<i class="mini-verso"></i>' : ic(a.ico)}</span><span class="z-tx"><b>${a.tit}</b><small>${esc(a.sub || '')}</small></span></button>` : `<button class="bt ${a.cls || ''}" data-zb="${i}">${a.rot}</button>`).join('')}</div>` : ''}</div>`);
   }
   function verCemiterio(P) {
     abrirCamada(`<div class="fundo-escuro"><div class="painel"><h3>${ic('cemiterio')} ${P.id === EU ? 'Seu Cemitério' : 'Cemitério de ' + esc(P.nome)} (${P.cemiterio.length})</h3>
