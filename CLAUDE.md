@@ -36,7 +36,8 @@ Fase atual: **juntar histórias, pessoas e fotos** na Coletânea. As cartas vêm
 ## Mesa de teste (jogo)
 
 - `jogo/` (GitHub Pages): protótipo do duelo no celular em pé, contra robôs. `cartas.js` tem as cartas da família; `jogo.js` tem o motor e as animações.
-- Cada carta liga a sua arte pelo campo `foto` (o nome do arquivo, sem extensão). As artes **nunca** entram no repositório: `python -I ferramentas/artes_jogo.py` faz cópias pequenas em `acervo/artes-jogo/`, e cada um carrega essas imagens no próprio aparelho, pela tela inicial da mesa (ficam guardadas só ali).
+- Cada carta liga a sua arte pelo campo `foto` (o nome do arquivo, sem extensão). As **artes** das cartas (os desenhos do Gemini) ficam no site, em `jogo/artes/`: o Carlos liberou (17/12/2026). As **fotos** originais continuam fora do repositório.
+- Depois de baixar artes novas, rode `python -I ferramentas/artes_jogo.py`: ele copia, reduzidas, só as artes que as cartas usam e atualiza `jogo/artes/lista.js`. Toda arte nova pede uma carta em `cartas.js`.
 - Carta de história sem foto boa leva `precisaFoto: true`. O que fotografar para cada uma está em `docs/FOTOS-PARA-CARTAS.md`.
 - Ao mudar arquivos do jogo, aumente o `?v=N` em `jogo/index.html`.
 

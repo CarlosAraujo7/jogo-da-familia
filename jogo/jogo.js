@@ -163,13 +163,18 @@
   });
 
   /* ================= artes das cartas =================
-     As artes são fotos da família: não podem ir para o repositório público.
-     Cada pessoa escolhe as imagens no próprio aparelho, e elas ficam guardadas só ali (IndexedDB).
+     As artes vêm com o site, em jogo/artes/ (lista em artes/lista.js, feita por ferramentas/artes_jogo.py).
+     Dá também para escolher imagens no aparelho (para testar uma arte nova antes de subir): essas ficam
+     guardadas só ali (IndexedDB) e têm prioridade sobre as do site.
      O nome do arquivo liga a arte à carta: 44.jpeg vai para a carta com foto: '44'. */
   const ARTES = new Map();
-  // foto pode ser uma lista: a primeira arte que existir no aparelho é a usada (ex.: a arte própria da carta, depois a da foto)
+  const SITE = new Set(window.ARTES_SITE || []);
+  const VERSAO = (document.currentScript && document.currentScript.src.split('?v=')[1]) || '';
+  const temArte = f => ARTES.has(f) || SITE.has(f);
+  const urlArte = f => ARTES.get(f) || `artes/${f}.jpg?v=${VERSAO}`;
+  // foto pode ser uma lista: vale a primeira arte que existir (ex.: a arte própria da carta, depois a da foto)
   const fotosDe = c => [].concat(c.foto || []).map(f => String(f).toLowerCase());
-  const arteDe = c => fotosDe(c).find(f => ARTES.has(f)) || null;
+  const arteDe = c => fotosDe(c).find(temArte) || null;
   let importando = '';
   const bancoArtes = () => new Promise((res, rej) => {
     const q = indexedDB.open('duelo-artes', 1);
@@ -216,9 +221,9 @@
   function htmlArtes() {
     const ids = Object.values(CARTAS), com = ids.filter(arteDe).length;
     return `<h2>Artes das cartas</h2>
-      <p class="nota">${importando || (ARTES.size ? `${ARTES.size} imagens neste aparelho · ${com} de ${ids.length} cartas com arte.` : `Nenhuma arte neste aparelho ainda: as cartas aparecem com emoji.`)}</p>
-      <p class="nota">As artes ficam só neste aparelho e não vão para a internet. Escolha as imagens da pasta de artes (nomes como <b>44.jpeg</b> ou <b>105-tio-zene.jpeg</b>).</p>
-      <div class="bts-artes"><button class="bt forte" data-acao="artes">${ic('baixar')} Escolher imagens</button>${ARTES.size ? '<button class="bt" data-acao="limpar-artes">Tirar daqui</button>' : ''}</div>`;
+      <p class="nota">${importando || `${com} de ${ids.length} cartas com arte.${ARTES.size ? ` ${ARTES.size} imagens escolhidas neste aparelho.` : ''}`}</p>
+      <p class="nota">As artes já vêm com o jogo. Para testar uma arte nova antes de subir, escolha a imagem aqui (nome como <b>44.jpeg</b> ou <b>carta-tapuru.jpeg</b>).</p>
+      <div class="bts-artes"><button class="bt forte" data-acao="artes">${ic('baixar')} Testar imagens</button>${ARTES.size ? '<button class="bt" data-acao="limpar-artes">Tirar daqui</button>' : ''}</div>`;
   }
   const arquivoArtes = Object.assign(document.createElement('input'), { type: 'file', accept: 'image/*', multiple: true, id: 'arquivo-artes', hidden: true });
   document.body.append(arquivoArtes);
@@ -246,7 +251,7 @@
     inicio.innerHTML = `
       <div class="gal-topo"><button class="bt" data-acao="voltar">‹ Voltar</button><h1><small>Mesa de teste</small>Todas as cartas</h1></div>
       <div class="gal-filtros">${FILTROS.map(([k, r, fn]) => `<button class="${filtroGal === k ? 'on' : ''}" data-filtro="${k}">${r} <i>${Object.values(CARTAS).filter(fn).length}</i></button>`).join('')}</div>
-      <p class="nota">${ids.length} carta${ids.length === 1 ? '' : 's'}. Toque numa carta para ver o texto inteiro.${ARTES.size ? '' : ' Sem artes neste aparelho: carregue na tela inicial para ver as imagens.'}</p>
+      <p class="nota">${ids.length} carta${ids.length === 1 ? '' : 's'}. Toque numa carta para ver o texto inteiro.</p>
       <div class="galeria">${ids.map(id => { const c = CARTAS[id]; return `<div class="gal-item" data-gal="${id}">${htmlCarta(cartaGal(id), { solta: true })}
         <small>${c.precisaFoto ? '<b class="sel-foto">precisa foto</b>' : ''}${!arteDe(c) ? '<b class="sel-arte">sem arte</b>' : ''}<span>${esc(arteDe(c) || fotosDe(c)[0] || '—')}</span></small></div>`; }).join('')}</div>`;
     scrollTo(0, 0);
@@ -254,7 +259,7 @@
   function verCartaGal(id) {
     const c = CARTAS[id];
     abrirCamada(`<div class="fundo-escuro">${htmlCarta(cartaGal(id), { cls: 'z-zoom', solta: true })}
-      <div class="gal-info">Código <b>${esc(id)}</b> · arte ${fotosDe(c).length ? fotosDe(c).map(f => `<b>${esc(f)}</b>${ARTES.has(f) ? ' ✓' : ''}`).join(' ou ') : '<b>nenhuma ainda</b>'}${c.precisaFoto ? ' · precisa de uma foto da história' : ''}</div>
+      <div class="gal-info">Código <b>${esc(id)}</b> · arte ${fotosDe(c).length ? fotosDe(c).map(f => `<b>${esc(f)}</b>${temArte(f) ? ' ✓' : ''}`).join(' ou ') : '<b>nenhuma ainda</b>'}${c.precisaFoto ? ' · precisa de uma foto da história' : ''}</div>
       <div class="zoom-bts"><button class="bt" data-c="fechar">Fechar</button></div></div>`);
   }
   addEventListener('hashchange', () => { if (location.hash === '#cartas') galeria(); else if (mesa.hidden) telaInicio(); });
@@ -330,7 +335,7 @@
     const texto = (c.efeito ? esc(c.efeito) : '<b>Parente Normal.</b>') + (c.gatilho ? '' : '') + (c.sabor ? `<i>${esc(c.sabor)}</i>` : '');
     return `<div class="c-nome">${esc(c.nome)}</div>
       ${c.tipo === 'parente' ? `<div class="c-nivel">${'<i></i>'.repeat(c.nivel)}</div>` : ''}
-      <div class="c-arte ${arteDe(c) ? 'foto' : ''}">${arteDe(c) ? `<img src="${ARTES.get(arteDe(c))}" alt="" draggable="false">` : `<span>${c.arte}</span>`}${c.temp ? `<em>${c.temp}</em>` : ''}</div>
+      <div class="c-arte ${arteDe(c) ? 'foto' : ''}">${arteDe(c) ? `<img src="${urlArte(arteDe(c))}" alt="" draggable="false" loading="lazy">` : `<span>${c.arte}</span>`}${c.temp ? `<em>${c.temp}</em>` : ''}</div>
       <div class="c-tipo">${tipo}</div>
       <div class="c-texto">${texto}</div>
       ${nums}`;
