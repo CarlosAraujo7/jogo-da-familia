@@ -750,6 +750,7 @@
   }
   function alvosPossiveis(P, tipo) {
     if (tipo === 'parenteAdv') return adversarios(P).flatMap(x => x.monstros.filter(Boolean));
+    if (tipo === 'parenteAdv4') return adversarios(P).flatMap(x => x.monstros.filter(m => m && (m.nivel || 4) <= 4));
     if (tipo === 'parenteMeu') return P.monstros.filter(Boolean);
     if (tipo === 'jogadorAdv') return adversarios(P);
     return [];
@@ -1074,6 +1075,39 @@
     destruirInvocado: async e => { if (noCampo(e.evento.carta)) await destruir(e.evento.carta); },
     anularAtivacao: async e => { e.evento.elo.anulado = true; },
     lugar: async () => {},
+    enfraquecer: async e => {
+      if (!noCampo(e.alvo)) return;
+      e.alvo.buffAtk -= N(e, 500);
+      log(`${e.alvo.nome} perdeu ${N(e, 500)} de ATQ até o fim do turno.`);
+      flutuar(elDe(e.alvo), `−${N(e, 500)} ATQ`, 'dano');
+      await render();
+    },
+    enfraquecerAtacante: async e => {
+      const a = e.evento.atacante;
+      if (!noCampo(a)) return;
+      a.buffAtk -= N(e, 800);
+      log(`${a.nome} perdeu ${N(e, 800)} de ATQ.`);
+      flutuar(elDe(a), `−${N(e, 800)} ATQ`, 'dano');
+      await render();
+    },
+    acelerar: async e => {
+      if (!noCampo(e.alvo)) return;
+      const de_novo = e.alvo.atacou;
+      e.alvo.atacou = false;
+      e.alvo.buffAtk += N(e, 300);
+      log(`${e.alvo.nome} acelerou: +${N(e, 300)} de ATQ${de_novo ? ' e pode atacar de novo' : ''}.`);
+      flutuar(elDe(e.alvo), `+${N(e, 300)} ATQ`, 'cura');
+      await render();
+    },
+    controlar: async e => {
+      const P = e.jogador, m = e.alvo;
+      if (!noCampo(m)) return;
+      const k = P.monstros.indexOf(null);
+      if (k < 0) { log('Não tinha espaço no campo para trazer o Parente.'); flutuar(elJog(P), 'Campo cheio', 'info'); await render(); return; }
+      tirar(m); m.dono = P.id; m.atacou = true; m.buffAtk = 0; P.monstros[k] = m;
+      log(`${P.nome} tomou o controle de ${m.nome}.`);
+      await render();
+    },
     coroa: async e => {
       const c = coroa();
       if (!c) { log('Ninguém está com a Coroa: não pegou em ninguém.'); flutuar(elDe(e.carta) || elJog(e.jogador), 'Sem Coroa', 'info'); await render(); return; }
@@ -1263,7 +1297,7 @@
       if (ev.tipo === 'ataque') {
         const A = atk(ev.atacante), V = ev.alvo ? valorMonstro(ev.alvo) : 0;
         const perde = !ev.alvo || ev.alvo.moita || A >= V;
-        if (c.fx === 'anularAtaque' || c.fx === 'destruirAtacante') quer = (perde && (!ev.alvo ? A >= 700 : true)) || Math.random() < .15;
+        if (c.fx === 'anularAtaque' || c.fx === 'destruirAtacante' || c.fx === 'enfraquecerAtacante') quer = (perde && (!ev.alvo ? A >= 700 : true)) || Math.random() < .15;
         if (c.fx === 'buff' || c.fx === 'pizza') quer = !!ev.alvo && !ev.alvo.defesa && !ev.alvo.moita && A >= atk(ev.alvo) && atk(ev.alvo) + (c.n || 700) > A;
       }
       if (ev.tipo === 'invocacao' && c.fx === 'destruirInvocado') quer = true;
@@ -1342,6 +1376,9 @@
       if (c.fx === 'destruir') usar = alvosPossiveis(P, 'parenteAdv').some(m => valorMonstro(m) >= 1200);
       if (ehDano(c)) usar = Math.random() < .5;
       if (c.fx === 'coroa') { const k = coroa(); usar = !!k && k !== P; }
+      if (c.fx === 'enfraquecer') usar = Math.random() < .4;
+      if (c.fx === 'controlar') usar = P.monstros.includes(null);
+      if (c.fx === 'acelerar') usar = Math.random() < .25;
       if (!usar) continue;
       const alvo = c.alvo ? botAlvo(P, c) : undefined;
       if (c.alvo && !alvo) continue;
