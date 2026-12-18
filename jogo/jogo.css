@@ -734,10 +734,11 @@ body, body:has(.mesa:not([hidden])) { background: transparent !important; }
 /* ---------- meu lado e o dos adversários ---------- */
 .meu { border-top: 0; position: relative; }
 .meu-grade { background: none !important; box-shadow: none !important; padding: 4px 2px; }
-.ops .op { background: var(--vidro) !important; box-shadow: inset 0 0 0 1px rgba(255, 236, 205, .1), 0 6px 18px rgba(0, 0, 0, .35) !important;
-  -webkit-backdrop-filter: blur(3px); backdrop-filter: blur(3px); }
+/* o campo do adversário fica igual ao seu: só as casas em cima do tabuleiro, sem caixa opaca em volta */
+.ops .op { background: none !important; box-shadow: none !important; -webkit-backdrop-filter: none; backdrop-filter: none; }
+.ops .op.alvo, .ops .op.solta-aqui { background: color-mix(in srgb, var(--perigo) 14%, transparent) !important; }
 .ops.faixas .op::before { width: 3px; top: 6px; bottom: 6px; opacity: .85; }
-.op.davez { box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--cor) 70%, transparent), 0 0 0 1px color-mix(in srgb, var(--cor) 35%, transparent), 0 6px 18px rgba(0, 0, 0, .35) !important; }
+.ops .op.davez { box-shadow: none !important; }
 
 /* linha do duelo: separa o lado deles do seu, com um medalhão no meio */
 .centro::before { content: ""; position: absolute; left: 4%; right: 4%; top: 50%; height: 1px; pointer-events: none;
@@ -1185,3 +1186,23 @@ html[data-giro="90"] .dd-caixa .btn-grande { padding: 10px; }
 html[data-giro="90"] .campo-img { background-size: cover !important; }
 html[data-giro="90"] .fim-campeao .av { width: 70px; height: 70px; }
 html[data-giro="90"] .fim-lista { flex-direction: row; flex-wrap: wrap; justify-content: center; width: min(640px, calc(94 * var(--vw))); }
+
+/* casa que deita com a carta em defesa: a casa some e um "tapete" deitado do mesmo jeito fica por baixo da carta */
+.slot.com-casa { background: none !important; box-shadow: none !important; }
+.slot > .casa { position: absolute; left: 50%; top: 50%; width: var(--sw); height: calc(var(--sw) * 1.4); translate: -50% -50%; border-radius: 4px; pointer-events: none; z-index: 0;
+  background: var(--vazio); }
+.slot > .casa.deitada { width: calc(var(--sw) * 1.4); height: var(--sw); }
+.l-m .slot > .casa, .l-monstros .slot > .casa { background: linear-gradient(160deg, rgba(224,180,106,.16), rgba(224,180,106,.05)); box-shadow: inset 0 0 0 1px rgba(224,180,106,.3), 0 0 10px rgba(224,180,106,.12); }
+:root[data-tema="claro"] .slot > .casa { background: rgba(255, 255, 255, .5); box-shadow: inset 0 0 0 1px rgba(60, 40, 20, .22); }
+.slot > .casa.mexeu { animation: casaGira .38s cubic-bezier(.3, .8, .3, 1.1); }
+.slot > .casa.deitada.mexeu { animation-name: casaDeita; }
+@keyframes casaDeita { from { rotate: -90deg; } }
+@keyframes casaGira { from { rotate: 90deg; } }
+.slot > .carta { position: relative; z-index: 1; }
+/* carta baixada que dá para usar agora: "respira" devagar, como quem diz "pode me tocar" */
+.slot .carta.ativavel .in { animation: respira-carta 2.4s ease-in-out infinite; }
+.slot .carta.ativavel .face { box-shadow: 0 0 0 1.5px rgba(232, 196, 138, .75), 0 0 12px 2px rgba(232, 196, 138, .35); }
+@keyframes respira-carta { 0%, 100% { scale: 1; } 50% { scale: 1.05; } }
+/* sem a caixa do campo, o nome e a Paciência do adversário ganham uma plaquinha igual à sua, para ler em cima do tabuleiro */
+.ops .op-cab { background: var(--vidro); border-radius: 999px; padding: 2px 8px 2px 2px; box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--cor) 45%, transparent), 0 3px 10px rgba(0, 0, 0, .3); box-sizing: border-box; }
+.ops .op.davez .op-cab { box-shadow: inset 0 0 0 1.5px var(--cor), 0 0 10px color-mix(in srgb, var(--cor) 45%, transparent); }

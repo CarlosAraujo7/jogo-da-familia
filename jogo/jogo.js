@@ -487,7 +487,11 @@
       // carta virada não mostra força: ninguém sabe o que tem ali até ela virar
       if (!c.moita) marca += `<em class="balao ${meu ? 'meu' : 'deles'} ${c.defesa ? 'def' : 'atq'}"><small>${c.defesa ? 'DEF' : 'ATQ'}</small>${c.defesa ? def(c) : atk(c)}</em>`;
     }
-    return `<div class="slot">${htmlCarta(c, { virada: c.moita, espiar: meu && c.moita, pos: c.defesa ? DEFESA : NORMAL, pode: o.pode && o.pode(c), ativavel: meu && ativavel(c) })}${marca}</div>`;
+    // a casa deita junto com o Personagem em defesa (e levanta quando ele volta ao ataque ou sai)
+    const emDef = c.tipo === 'parente' && c.defesa;
+    if (emDef) defAgora.add(c.uid);
+    const casa = emDef ? `<i class="casa deitada${defAntes.has(c.uid) ? '' : ' mexeu'}"></i>` : defAntes.has(c.uid) ? '<i class="casa mexeu"></i>' : '';
+    return `<div class="slot${casa ? ' com-casa' : ''}">${casa}${htmlCarta(c, { virada: c.moita, espiar: meu && c.moita, pos: c.defesa ? DEFESA : NORMAL, pode: o.pode && o.pode(c), ativavel: meu && ativavel(c) })}${marca}</div>`;
   }
 
   const efsLugar = c => [].concat(c.lugar || []);
@@ -778,8 +782,10 @@
     mesa.style.setProperty('--ow', ow.toFixed(1) + 'px');
   }
 
+  let defAntes = new Set(), defAgora = new Set();
   function desenhar() {
     S.ui.botoes = [];
+    defAgora = new Set();
     tamanhos();
     const ops = outros();
     const tinha = new Set([...mesa.querySelectorAll(':scope > .folha, :scope > .dica')].map(e => e.className));
@@ -794,6 +800,7 @@
       ${htmlFolhas()}`;
     mesa.querySelectorAll(':scope > .folha, :scope > .dica').forEach(e => { if (tinha.has(e.className)) e.classList.add('ja'); });
     mesa.classList.toggle('balao-ja', tinhaBalao);
+    defAntes = defAgora;
     mesa.classList.toggle('escolhendo', !!(S.ui.escolha && S.ui.escolha.uids && S.ui.escolha.uids.size));
     aproveitarSobra();
     atualizarCampo();
