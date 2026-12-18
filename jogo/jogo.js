@@ -448,6 +448,7 @@
       if (ui.descarte && ui.descarte.sel.has(c.uid)) cls.push('marcada');
       if (ui.mira && ui.mira.a === c.uid) cls.push('mirando');
       if (ui.mira && ui.mira.alvo === c.uid) cls.push('mirado');
+      if (ui.resposta && ui.resposta.cand.includes(c)) cls.push('responde');
       if (o.pode) cls.push('pode');
       if (o.ativavel) cls.push('ativavel');
     }
@@ -602,10 +603,14 @@
     }
     if (ui.resposta && !ui.escolha) {
       const r = ui.resposta, rest = r.ms ? Math.max(0, r.ms - (Date.now() - r.t0)) : 0;
-      h += `<div class="folha resposta"><h3>${ic('raio')} Quer responder?</h3><p>${esc(r.texto)}</p>
+      // a carta que provocou a pergunta, o que está acontecendo, e as suas cartas que podem responder
+      const ori = r.origem, um = r.cand.length === 1;
+      h += `<div class="folha resposta">
+        <div class="r-topo"><span class="r-icone">${ic('raio')}</span><div><b>Quer responder?</b><small>${r.cand.length} carta${um ? '' : 's'} sua${um ? '' : 's'} pode${um ? '' : 'm'} entrar agora</small></div></div>
         ${r.ms ? `<div class="tempo"><i style="animation-duration:${rest}ms"></i></div>` : ''}
-        ${r.cand.map(c => `<div class="cand">${htmlCarta(c, { solta: true })}<div class="txt"><b>${esc(c.nome)}</b>${esc(c.efeito)}</div>${botao('Ativar', () => r.ativar(c), { cls: 'perigo' })}</div>`).join('')}
-        <div class="bts" style="margin-top:8px">${botao('Deixar passar', () => r.passar(), { cls: 'forte' })}${botao('Não perguntar neste turno', () => r.silenciar())}</div>
+        <div class="r-evento">${ori ? `<div class="r-ori">${htmlCarta(ori, { solta: true, virada: false })}</div>` : ''}<p>${esc(r.texto)}</p></div>
+        <div class="r-cands">${r.cand.map(c => `<div class="r-cand">${htmlCarta(c, { solta: true })}<div class="txt"><b>${esc(c.nome)}</b><span>${esc(c.efeito)}</span></div>${botao(ic('raio') + ' Ativar', () => r.ativar(c), { cls: 'perigo' })}</div>`).join('')}</div>
+        <div class="r-bts">${botao('Deixar passar', () => r.passar(), { cls: 'forte' })}${botao('Não perguntar neste turno', () => r.silenciar(), { cls: 'fino' })}</div>
       </div>`;
     } else if (ui.descarte) {
       const d = ui.descarte;
@@ -1890,7 +1895,7 @@
   function perguntarHumano(P, ev, cand) {
     return new Promise(res => {
       const ms = cfg.tempo * 1000;
-      const r = { texto: descEvento(ev), cand, ms, t0: Date.now() };
+      const r = { texto: descEvento(ev), cand, ms, t0: Date.now(), origem: ev.atacante || ev.carta || (ev.elo && ev.elo.carta) || null };
       let timer = null;
       const liga = resto => { clearTimeout(timer); if (ms) timer = setTimeout(() => fim(null), resto); };
       function fim(v) { clearTimeout(timer); S.ui.resposta = null; render(); res(v); }
@@ -1906,6 +1911,7 @@
       S.ui.sel = null;
       liga(ms);
       if (navigator.vibrate) navigator.vibrate([40, 60, 40]);
+      som.armadilha();
       render();
     });
   }

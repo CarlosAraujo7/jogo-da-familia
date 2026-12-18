@@ -1046,3 +1046,33 @@ body:has(.mesa:not([hidden])) { position: fixed; inset: 0; }
 /* sacrifício: fagulhas claras subindo da carta que se desfaz */
 .fx.brasa { position: fixed; left: -2px; top: -2px; width: 4px; height: 4px; border-radius: 50%; pointer-events: none; z-index: 120;
   background: #fff6e6; box-shadow: 0 0 6px 2px rgba(255, 236, 200, .8); }
+/* ---------- "Quer responder?": o que aconteceu em cima, as suas cartas que podem entrar embaixo ---------- */
+.folha.resposta { padding: 0; overflow: hidden; max-height: 72vh; display: flex; flex-direction: column;
+  background: linear-gradient(180deg, #2a1d17, #1d1612); color: #f3e9da; box-shadow: 0 -6px 40px rgba(0, 0, 0, .6), 0 0 0 1px rgba(255, 120, 100, .35); }
+:root[data-tema="claro"] .folha.resposta { background: linear-gradient(180deg, #fffaf2, #f3e9da); color: #2a1d17; box-shadow: 0 -6px 30px rgba(60, 30, 10, .3), 0 0 0 1px rgba(180, 60, 40, .35); }
+.r-topo { display: flex; align-items: center; gap: 10px; padding: 10px 12px 6px; }
+.r-topo b { display: block; font: 700 17px/1.1 var(--titulo); letter-spacing: .02em; }
+.r-topo small { font-size: 11px; opacity: .7; }
+.r-icone { width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center; flex: none; background: var(--perigo); color: #fff; box-shadow: 0 0 0 4px color-mix(in srgb, var(--perigo) 25%, transparent); animation: rIcone 1.4s ease-in-out infinite; }
+.r-icone .ic { width: 17px; height: 17px; }
+@keyframes rIcone { 50% { box-shadow: 0 0 0 7px color-mix(in srgb, var(--perigo) 10%, transparent); } }
+.folha.resposta .tempo { margin: 0 12px 8px; height: 4px; }
+.r-evento { display: flex; align-items: center; gap: 10px; margin: 0 12px 10px; padding: 8px 10px; border-radius: 8px; background: rgba(0, 0, 0, .25); }
+:root[data-tema="claro"] .r-evento { background: rgba(90, 50, 20, .08); }
+.r-evento p { margin: 0; font-size: 13px; line-height: 1.35; color: inherit; opacity: .92; }
+.r-ori { flex: none; }
+.r-ori .carta { --w: 42px; }
+.r-ori .c-topo, .r-ori .c-base, .r-cand .carta .c-topo, .r-cand .carta .c-base { display: none; }
+.r-cands { overflow-y: auto; padding: 0 12px; display: flex; flex-direction: column; gap: 8px; }
+.r-cand { display: flex; align-items: center; gap: 10px; padding: 8px; border-radius: 10px; background: rgba(255, 255, 255, .05); box-shadow: inset 0 0 0 1px rgba(255, 140, 120, .3); }
+:root[data-tema="claro"] .r-cand { background: #fff; box-shadow: inset 0 0 0 1px rgba(180, 60, 40, .25); }
+.r-cand > .carta { --w: 58px; flex: none; }
+.r-cand .txt { flex: 1; min-width: 0; }
+.r-cand .txt b { display: block; font: 700 14px/1.15 var(--titulo); margin-bottom: 2px; }
+.r-cand .txt span { display: -webkit-box; -webkit-line-clamp: 4; -webkit-box-orient: vertical; overflow: hidden; font-size: 11.5px; line-height: 1.3; opacity: .8; }
+.r-cand .bt { flex: none; height: 40px; padding: 0 14px; border-radius: 999px; }
+.r-bts { display: flex; flex-direction: column; align-items: stretch; gap: 2px; padding: 10px 12px 10px; }
+.r-bts .bt.forte { height: 40px; border-radius: 999px; }
+.r-bts .bt.fino { color: inherit; opacity: .6; font-size: 12px; }
+/* no campo, a carta que pode responder brilha */
+.carta.responde .face { animation: cintila 1.1s ease-in-out infinite; }
