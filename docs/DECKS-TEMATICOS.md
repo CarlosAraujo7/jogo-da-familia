@@ -193,7 +193,7 @@ Para cada um: a lore em uma frase, o que cada um faz (sugestão, para a família
 
 1. A família escolhe as classes da Fantasia (ou troca o mundo inicial) e a ordem dos outros mundos.
 2. Gerar as 4 fichas de figurino da Fantasia com as fotos neutras.
-3. Gerar as artes: são 37 (4 fichas e 33 cartas), com os prompts de `acervo/PROMPTS-FANTASIA.txt`.
+3. ~~Gerar as artes~~: **feito (18/12/2026)**. As 37 (4 fichas e 33 cartas) estão em `acervo/artes/`. Ao programar as cartas, rode `ferramentas/artes_jogo.py` para levá-las ao jogo.
 4. Programar o campo `mundo`, a lista pronta e a escolha de baralho na tela inicial.
 5. Programar as mecânicas novas da Fantasia (Grupo, d20, Masmorra).
 6. Testar Fantasia contra Família na mesa de teste e equilibrar os números.
