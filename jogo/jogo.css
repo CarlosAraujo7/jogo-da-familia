@@ -977,5 +977,6 @@ body:has(.mesa:not([hidden])) { position: fixed; inset: 0; }
 
 /* botões do turno: sempre numa linha, dentro da moldura do meio */
 .centro > .turno-bts { flex-wrap: nowrap; max-width: calc(100% - 8px); box-sizing: border-box; }
-.centro > .turno-bts .bt { flex: 0 1 auto; min-width: 0; height: 30px; padding: 0 11px; font-size: 12px; overflow: hidden; text-overflow: ellipsis; }
-.centro > .turno-bts .bt svg { width: 13px; height: 13px; flex: none; }
+.centro > .turno-bts { padding: 7px 8px; gap: 7px; }
+.centro > .turno-bts .bt { flex: 0 1 auto; min-width: 0; height: 26px; padding: 0 13px; font-size: 11px; border-radius: 999px; overflow: hidden; text-overflow: ellipsis; }
+.centro > .turno-bts .bt svg { width: 12px; height: 12px; flex: none; }

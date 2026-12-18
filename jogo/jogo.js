@@ -788,13 +788,26 @@
       g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(vol, t + .008); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
       o.connect(g).connect(c.destination); o.start(t); o.stop(t + dur + .02);
     }
+    // estalo seco: ruído que começa no volume máximo e some rápido (o "tac" de uma batida)
+    function estalo(c, t, dur, tipo, freq, vol) {
+      const s = c.createBufferSource(), f = c.createBiquadFilter(), g = c.createGain();
+      s.buffer = ruido; f.type = tipo; f.frequency.value = freq; f.Q.value = .7;
+      g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+      s.connect(f).connect(g).connect(c.destination); s.start(t, Math.random() * .5); s.stop(t + dur + .02);
+    }
     const toca = fn => (...a) => { const c = pronto(); if (c) fn(c, c.currentTime + .005, ...a); };
     return {
       abrir: toca((c, t) => sopro(c, t, .26, 500, 2600, .22)),
       fechar: toca((c, t) => sopro(c, t, .2, 2200, 600, .12)),
       compra: toca((c, t) => sopro(c, t, .14, 1800, 3800, .08, 2)),
       voo: toca((c, t) => sopro(c, t, .32, 350, 1800, .25)),
-      baque: toca((c, t, forte) => { tom(c, t, .22, forte ? 140 : 170, 45, forte ? .7 : .5); sopro(c, t, .12, 900, 200, forte ? .35 : .22, .7); }),
+      baque: toca((c, t, peso = 1) => {
+        const k = [.6, .8, 1, 1.15][peso] || 1;
+        estalo(c, t, .03, 'highpass', 2500, .5 * k);          // o tac da carta na mesa
+        estalo(c, t, .09 + peso * .03, 'lowpass', 1400, .7 * k); // a pancada
+        tom(c, t, .09 + peso * .04, 120, 50, .45 * k);         // o peso, curto (sem ecoar oco)
+        if (peso >= 3) for (let i = 0; i < 9; i++) estalo(c, t + .05 + Math.random() * .35, .03 + Math.random() * .04, 'bandpass', 900 + Math.random() * 2200, .12 + Math.random() * .12);
+      }),
       golpe: toca((c, t, forte) => { tom(c, t, .3, 110, 38, forte ? .9 : .6, 'triangle'); sopro(c, t, .18, 1400, 160, forte ? .6 : .4, .6); }),
       cura: toca((c, t) => { tom(c, t, .35, 660, 660, .18); tom(c, t + .09, .45, 990, 990, .14); }),
       vez: toca((c, t) => { tom(c, t, .16, 440, 440, .12, 'triangle'); tom(c, t + .11, .3, 660, 660, .12, 'triangle'); }),
@@ -896,8 +909,7 @@
     setTimeout(() => {
       if (!el.isConnected) return;
       const peso = pesoDe(el), casa = el.closest('.slot') || el;
-      som.baque(peso >= 2);
-      if (peso >= 3) setTimeout(() => som.golpe(true), 30);
+      som.baque(peso);
       const inn = el.querySelector('.in'), base = inn ? getComputedStyle(inn).transform : 'none', b = base === 'none' ? '' : base + ' ';
       if (inn) inn.animate([{ transform: b + 'scale(1.06,.9)' }, { transform: b + 'scale(.98,1.03)', offset: .5 }, { transform: base }], { duration: 200, easing: 'ease-out' });
       const [x, y] = meio(casa), w = casa.getBoundingClientRect().width;
@@ -2231,10 +2243,21 @@
   let toque = { el: null, t: 0 };
   addEventListener('pointerdown', e => { toque = { el: e.target.closest('.carta, [data-gal], [data-ver]'), t: Date.now() }; }, true);
   const origemDoToque = () => toque.el && toque.el.isConnected && Date.now() - toque.t < 1500 ? toque.el : null;
-  function rectOrigem(o) { const c = o.matches('.carta') ? o : o.querySelector('.carta') || o; return c.getBoundingClientRect(); }
+  // onde a carta está de verdade: centro, largura sem o giro e o ângulo (as cartas da mão ficam inclinadas no leque)
+  function rectOrigem(o) {
+    const k = o.matches('.carta') ? o : o.querySelector('.carta') || o, c = k.querySelector('.in') || k;
+    const b = c.getBoundingClientRect();
+    let ang = 0, w = c.offsetWidth, h = c.offsetHeight, e = c, esc = 1;
+    for (; e && e !== document.body; e = e.parentElement) {
+      const tf = getComputedStyle(e).transform;
+      if (tf && tf !== 'none') { const m = new DOMMatrix(tf); ang += Math.atan2(m.b, m.a); esc *= Math.hypot(m.a, m.b); }
+    }
+    w = w * esc || b.width; h = h * esc || b.height;
+    return { left: b.left + b.width / 2 - w / 2, top: b.top + b.height / 2 - h / 2, width: w, height: h, ang: ang * 180 / Math.PI };
+  }
   function deOndeVem(z, r0) {
     const r = z.getBoundingClientRect();
-    return `translate(${r0.left + r0.width / 2 - (r.left + r.width / 2)}px,${r0.top + r0.height / 2 - (r.top + r.height / 2)}px) scale(${r0.width / r.width})`;
+    return `translate(${r0.left + r0.width / 2 - (r.left + r.width / 2)}px,${r0.top + r0.height / 2 - (r.top + r.height / 2)}px) rotate(${(r0.ang || 0).toFixed(2)}deg) scale(${r0.width / r.width})`;
   }
   let origemFixa = null; // a carta ampliada da mesa: de onde saiu e qual é (para escondê-la enquanto está no meio)
   function abrirCamada(html, fechaFora = true) {
@@ -2257,14 +2280,14 @@
     const escuro = d.ownerDocument.createElement('div');
     escuro.className = 'z-escuro';
     fundo.prepend(escuro);
-    escuro.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 650, easing: 'ease-out' });
+    escuro.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 480, easing: 'ease-out' });
     // a carta sai de onde você tocou e para grande no meio (com um leve "quique")
     const de = r0 && r0.width ? deOndeVem(z, r0) : 'translateY(40px) scale(.6)';
     d.origem = r0 && r0.width ? r0 : null;
     z.animate([
       { transform: de, opacity: r0 ? 1 : 0, filter: 'drop-shadow(0 3px 4px rgba(0,0,0,.4))' },
-      { transform: 'none', opacity: 1, filter: 'drop-shadow(0 20px 26px rgba(0,0,0,.55))' }], { duration: 680, easing: 'cubic-bezier(.35,.6,.25,1)' });
-    d.querySelectorAll('.zoom-acoes, .zoom-bts, .gal-info').forEach((b, k) => b.animate([{ opacity: 0, transform: 'translateY(14px)' }, { opacity: 1, transform: 'none' }], { duration: 280, delay: 500 + k * 60, easing: 'ease-out', fill: 'backwards' }));
+      { transform: 'none', opacity: 1, filter: 'drop-shadow(0 20px 26px rgba(0,0,0,.55))' }], { duration: 500, easing: 'cubic-bezier(.3,.65,.25,1)' });
+    d.querySelectorAll('.zoom-acoes, .zoom-bts, .gal-info').forEach((b, k) => b.animate([{ opacity: 0, transform: 'translateY(14px)' }, { opacity: 1, transform: 'none' }], { duration: 260, delay: 360 + k * 50, easing: 'ease-out', fill: 'backwards' }));
   }
   // fechar a carta ampliada: ela volta voando para o lugar de onde veio
   function fecharZoom() {
