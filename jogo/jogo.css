@@ -1114,3 +1114,6 @@ body:has(.mesa:not([hidden])) { position: fixed; inset: 0; }
 .aviso-girar b { font: 700 16px/1.2 var(--titulo); }
 .aviso-girar small { font-size: 12px; opacity: .7; }
 @keyframes girarIc { from { rotate: 0deg; } to { rotate: -90deg; } }
+/* deitado: o Truque que está se resolvendo aparece no meio do tabuleiro, e não na coluna da esquerda */
+.mesa.deitado .centro .ativando { position: fixed; z-index: 20; left: calc(168px + 18px + (100vw - 168px - var(--mw) - 14px - 48px) / 2); top: 50%; translate: -50% -50%; filter: drop-shadow(0 8px 18px rgba(0, 0, 0, .55)); }
+.mesa.deitado .centro .ativando .carta { --w: calc(var(--fw) * .9); }

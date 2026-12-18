@@ -715,7 +715,14 @@
   const larguraCol = () => deitado() ? Math.min(innerWidth - HUD - maoCol() - 36, 640) : Math.min(innerWidth, 520);
   function tamanhos() {
     const W = larguraCol(), H = innerHeight;
-    mesa.classList.toggle('deitado', deitado());
+    const era = mesa.classList.contains('deitado'), agora = deitado();
+    mesa.classList.toggle('deitado', agora);
+    // virou o celular (ou mudou no menu): a mesa entra girando, com um "vush"
+    if (era !== agora && mesa.dataset.ja) {
+      mesa.animate([{ transform: `rotate(${agora ? 90 : -90}deg) scale(.5)`, opacity: 0, filter: 'blur(8px)' }, { transform: `rotate(${agora ? -6 : 6}deg) scale(1.02)`, opacity: 1, filter: 'blur(0)', offset: .7 }, { transform: 'none', opacity: 1 }], { duration: 560, easing: 'cubic-bezier(.2,.8,.3,1)' });
+      som.voo();
+    }
+    mesa.dataset.ja = 1;
     const nOps = S.jogadores.length - 1, N = nEsp();
     const faixas = emFaixas();
     // Cada tamanho começa no máximo que cabe na largura; depois tudo encolhe junto até caber na altura.
@@ -1329,7 +1336,12 @@
   async function ativarDaMao(P, c, alvo) {
     tirar(c);
     // Lugar e Equipamento vão direto para a casa do campo (não passam pelo meio); o resto se resolve no meio
-    const k = c.sub === 'lugar' || c.sub === 'equip' ? espaco(P, P.fundo) : -1;
+    let k = c.sub === 'lugar' || c.sub === 'equip' ? espaco(P, P.fundo) : -1;
+    // fundo cheio e já tem um Lugar: o novo toma o lugar do velho, direto na casa
+    if (k < 0 && c.sub === 'lugar') {
+      const v = P.fundo.findIndex(x => x && x.sub === 'lugar' && !x.moita);
+      if (v >= 0) { const velho = P.fundo[v]; log(`${P.nome} saiu de ${velho.nome}.`); paraCemiterio(velho); k = v; }
+    }
     if (k >= 0) { c.moita = false; P.fundo[k] = c; } else S.centro.push(c);
     S.jogadas++;
     await render();
