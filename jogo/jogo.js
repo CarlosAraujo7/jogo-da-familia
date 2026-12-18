@@ -10,7 +10,7 @@
   const PADRAO = {
     eu: 'Carlos', adversarios: 3, paciencia: 8000, baralho: 30, maoInicial: 4, compra: 2, limiteMao: 6,
     jogadas: 4, espacos: 8, invocacoes: 1, tempo: 12, ritmo: 'normal', chegada: true, dado: true, fimBaralho: 'reembaralhar', tema: 'escuro',
-    tabuleiro: 'auto', layoutOps: 'faixas', apanhei: true, vitimismo: true, versao: 3,
+    tabuleiro: 'auto', som: true, layoutOps: 'faixas', apanhei: true, vitimismo: true, versao: 3,
   };
   const RITMO = { calmo: 1.5, normal: 1, rapido: 0.55 };
   const SUB = { normal: 'Normal', rapida: 'Rápido', lugar: 'Lugar', resposta: 'Resposta', equip: 'de Equipamento' };
@@ -33,6 +33,8 @@
     coroa: '<path d="m3 8 4.5 4L12 5l4.5 7L21 8l-2 11H5Z"/>',
     raio: '<path d="M13 2 4 14h7l-1 8 9-12h-7l1-8Z"/>',
     caveira: '<path d="M12 3a8 8 0 0 0-5 14.2V21h10v-3.8A8 8 0 0 0 12 3Z"/><circle cx="9" cy="11" r="1.6"/><circle cx="15" cy="11" r="1.6"/><path d="M10 21v-2M14 21v-2"/>',
+    som: '<path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"/><path d="M15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11"/>',
+    'som-off': '<path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"/><path d="M16 9.5l5 5M21 9.5l-5 5"/>',
     sol: '<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>',
     lua: '<path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5Z"/>',
     play: '<path d="M7 4.5v15l12-7.5Z"/>',
@@ -117,12 +119,13 @@
     tempo: ['Tempo para responder', [[8, '8 s'], [12, '12 s'], [20, '20 s'], [0, '∞', 'sem limite']]],
     ritmo: ['Velocidade dos robôs', [['calmo', 'Calma'], ['normal', 'Normal'], ['rapido', 'Rápida']]],
     tema: ['Tema', [['escuro', 'Escuro'], ['claro', 'Claro']]],
+    som: ['Sons', [[true, 'Ligados'], [false, 'Desligados']]],
     layoutOps: ['Adversários na tela', [['faixas', 'Faixas'], ['grade', 'Lado a lado']]],
   };
   const GRUPOS = [
     ['A mesa', ['paciencia', 'espacos', 'jogadas', 'invocacoes'], 'Cada carta jogada ou baixada gasta 1 jogada. Ativar carta que já está no campo não gasta.'],
     ['As cartas', ['maoInicial', 'compra', 'limiteMao', 'baralho', 'fimBaralho']],
-    ['Tela e ritmo', ['tempo', 'ritmo', 'tema', 'layoutOps']],
+    ['Tela e ritmo', ['tempo', 'ritmo', 'tema', 'som', 'layoutOps']],
   ];
   const rotulo = (k, v = cfg[k]) => { const o = OPCOES[k][1].find(x => String(x[0]) === String(v)) || OPCOES[k][1][0]; return o; };
 
@@ -170,7 +173,7 @@
           <p class="nota">Cada carta jogada ou baixada gasta 1 jogada. A Invocação Normal é 1 por turno; o Chamado (Invocação Especial) não conta nela. Com mais cartas que o limite no fim do turno, você descarta.</p>
           ${['chegada', 'dado', 'apanhei', 'vitimismo'].map(htmlChave).join('')}
           ${htmlChave('fimBaralho')}`)}
-        ${sec('tela', 'Tela e ritmo', `${cfg.tema === 'claro' ? 'Claro' : 'Escuro'} · robôs ${rotulo('ritmo')[1].toLowerCase()}`, `<div class="passos">${['tempo', 'ritmo', 'tema', 'layoutOps'].map(htmlPasso).join('')}</div>`)}
+        ${sec('tela', 'Tela e ritmo', `${cfg.tema === 'claro' ? 'Claro' : 'Escuro'} · robôs ${rotulo('ritmo')[1].toLowerCase()}`, `<div class="passos">${['tempo', 'ritmo', 'tema', 'som', 'layoutOps'].map(htmlPasso).join('')}</div>`)}
         ${sec('tabuleiro', 'Tabuleiro', nomeTabuleiro(cfg.tabuleiro), `<p class="ini-nota">Um Lugar com cenário próprio troca o tabuleiro durante o duelo.</p><div class="tab-esc">${['auto', ...ordemTabuleiros()].map(id =>
           `<button class="${String(cfg.tabuleiro || 'auto') === id ? 'on' : ''}" data-k="tabuleiro" data-v='${JSON.stringify(id)}'><i style="background-image:url('${urlMini(id === 'auto' ? (cfg.tema === 'claro' && CAMPOS.has('mesa-dia') ? 'mesa-dia' : 'mesa') : id)}')"></i><small>${esc(nomeTabuleiro(id))}</small></button>`).join('')}</div>`)}
         ${sec('fotos', 'Fotos de perfil', 'Uma foto para cada jogador, guardada neste celular', `<div class="fotos-perfil">${NOMES.map(n => `<button class="foto-p" data-foto="${esc(n)}" style="--cor:${COR[n]}"><span class="av">${av(n)}</span><small>${FOTOS[n] ? 'trocar' : 'pôr foto'}</small></button>`).join('')}</div>`)}
@@ -759,10 +762,49 @@
   }
 
   /* ---------- animação FLIP: cada carta voa de onde estava para onde foi ---------- */
+  /* ================= sons: feitos na hora pelo Web Audio (sem arquivos para baixar) ================= */
+  const som = (() => {
+    let ctx = null, ruido = null;
+    const pronto = () => {
+      if (cfg.som === false) return null;
+      if (!ctx) { try { ctx = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) { return null; } }
+      if (ctx.state === 'suspended') ctx.resume();
+      if (!ruido) { ruido = ctx.createBuffer(1, ctx.sampleRate, ctx.sampleRate); const d = ruido.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; }
+      return ctx;
+    };
+    addEventListener('pointerdown', pronto, { once: true });
+    // um sopro de ruído filtrado (o "fush")
+    function sopro(c, t, dur, f0, f1, vol, q = 1.2) {
+      const s = c.createBufferSource(), f = c.createBiquadFilter(), g = c.createGain();
+      s.buffer = ruido; f.type = 'bandpass'; f.Q.value = q;
+      f.frequency.setValueAtTime(f0, t); f.frequency.exponentialRampToValueAtTime(f1, t + dur);
+      g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(vol, t + dur * .3); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+      s.connect(f).connect(g).connect(c.destination); s.start(t, Math.random() * .5); s.stop(t + dur + .02);
+    }
+    function tom(c, t, dur, f0, f1, vol, tipo = 'sine') {
+      const o = c.createOscillator(), g = c.createGain();
+      o.type = tipo; o.frequency.setValueAtTime(f0, t); o.frequency.exponentialRampToValueAtTime(f1, t + dur);
+      g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(vol, t + .008); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+      o.connect(g).connect(c.destination); o.start(t); o.stop(t + dur + .02);
+    }
+    const toca = fn => (...a) => { const c = pronto(); if (c) fn(c, c.currentTime + .005, ...a); };
+    return {
+      abrir: toca((c, t) => sopro(c, t, .26, 500, 2600, .22)),
+      fechar: toca((c, t) => sopro(c, t, .2, 2200, 600, .12)),
+      compra: toca((c, t) => sopro(c, t, .14, 1800, 3800, .08, 2)),
+      voo: toca((c, t) => sopro(c, t, .32, 350, 1800, .25)),
+      baque: toca((c, t, forte) => { tom(c, t, .22, forte ? 140 : 170, 45, forte ? .7 : .5); sopro(c, t, .12, 900, 200, forte ? .35 : .22, .7); }),
+      golpe: toca((c, t, forte) => { tom(c, t, .3, 110, 38, forte ? .9 : .6, 'triangle'); sopro(c, t, .18, 1400, 160, forte ? .6 : .4, .6); }),
+      cura: toca((c, t) => { tom(c, t, .35, 660, 660, .18); tom(c, t + .09, .45, 990, 990, .14); }),
+      vez: toca((c, t) => { tom(c, t, .16, 440, 440, .12, 'triangle'); tom(c, t + .11, .3, 660, 660, .12, 'triangle'); }),
+      dado: toca((c, t) => { for (let k = 0; k < 5; k++) { const tt = t + k * (.05 + Math.random() * .05); tom(c, tt, .04, 1600 + Math.random() * 900, 900, .1, 'square'); sopro(c, tt, .04, 3000, 2000, .1, 3); } }),
+    };
+  })();
+
   function capturar() {
     const cartas = new Map(), baralhos = {}, pacs = {};
     mesa.querySelectorAll('.carta[data-uid]').forEach(el => {
-      cartas.set(el.dataset.uid, { r: el.getBoundingClientRect(), pos: el.querySelector('.pos').style.transform, virada: el.dataset.virada });
+      cartas.set(el.dataset.uid, { r: el.getBoundingClientRect(), pos: el.querySelector('.pos').style.transform, virada: el.dataset.virada, casa: !!el.closest('.slot') });
     });
     mesa.querySelectorAll('[data-baralho]').forEach(el => { baralhos[el.dataset.baralho] = el.getBoundingClientRect(); });
     mesa.querySelectorAll('[data-pac]').forEach(el => { pacs[el.dataset.pac] = el.querySelector('i').style.width; });
@@ -790,6 +832,7 @@
           maior = Math.max(maior, dur * 1.2);
         }
         if (mexeu) maior = Math.max(maior, dur);
+        if (mexeu && !a.casa && el.closest('.slot')) { pousar(el, dur); maior = Math.max(maior, dur + 260); }
       } else {
         const b = antes.baralhos[el.dataset.dono];
         const k = novosPorDono[el.dataset.dono] = (novosPorDono[el.dataset.dono] || 0) + 1;
@@ -798,6 +841,8 @@
           const dx = b.left - r.left, dy = b.top - r.top, sx = b.width / r.width, sy = b.height / r.height;
           el.animate([{ transform: `translate(${dx}px,${dy}px) scale(${sx},${sy})`, transformOrigin: '0 0', zIndex: 60 }, { transform: 'none', transformOrigin: '0 0', zIndex: 60 }], { duration: dur, delay: atraso, easing: ease, fill: 'backwards' });
           if (virada === '0') inn.animate([{ transform: 'rotateY(180deg)' }, { transform: 'rotateY(180deg)', offset: .35 }, { transform: 'rotateY(0deg)' }], { duration: dur * 1.3, delay: atraso, easing: 'ease-in-out', fill: 'backwards' });
+          if (el.closest('.slot')) pousar(el, dur + atraso);
+          else if (el.dataset.dono === '0') setTimeout(som.compra, atraso);
         } else {
           el.animate([{ opacity: 0, transform: 'scale(.6)' }, { opacity: 1, transform: 'none' }], { duration: dur, delay: atraso, fill: 'backwards' });
         }
@@ -809,6 +854,29 @@
       if (w0 && w0 !== i.style.width) i.animate([{ width: w0 }, { width: i.style.width }], { duration: 600, easing: 'ease-out' });
     });
     return new Promise(r => setTimeout(r, maior));
+  }
+
+  // carta baixada no campo: chega no alto, desce com peso e levanta poeira (com o "tum")
+  function pousar(el, atraso) {
+    const inn = el.querySelector('.in');
+    if (!inn) return;
+    setTimeout(som.voo, Math.max(0, atraso - 300));
+    setTimeout(() => {
+      if (!el.isConnected) return;
+      const forte = el.closest('.l-monstros, .l-m') && el.dataset.virada === '0';
+      som.baque(forte);
+      inn.animate([{ transform: getComputedStyle(inn).transform === 'none' ? 'scale(1.22)' : getComputedStyle(inn).transform + ' scale(1.22)', filter: 'drop-shadow(0 14px 10px rgba(0,0,0,.55))' },
+        { transform: getComputedStyle(inn).transform === 'none' ? 'scale(.96)' : getComputedStyle(inn).transform + ' scale(.96)', filter: 'drop-shadow(0 1px 2px rgba(0,0,0,.5))', offset: .55 },
+        { transform: getComputedStyle(inn).transform, filter: 'none' }], { duration: 260, easing: 'cubic-bezier(.5,0,.6,1)' });
+      const [x, y] = meio(el.closest('.slot') || el);
+      fx('pouso', [{ transform: `translate(${x}px,${y}px) translate(-50%,-50%) scale(.4)`, opacity: .9 }, { transform: `translate(${x}px,${y}px) translate(-50%,-50%) scale(1.9)`, opacity: 0 }], { duration: 480, easing: 'cubic-bezier(.1,.7,.3,1)' });
+      for (let k = 0; k < 10; k++) {
+        const ang = Math.random() * Math.PI * 2, d = 22 + Math.random() * 30;
+        fx('poeira', [{ transform: `translate(${x}px,${y}px) scale(1)`, opacity: .8 }, { transform: `translate(${x + Math.cos(ang) * d}px,${y + Math.sin(ang) * d * .6}px) scale(.3)`, opacity: 0 }], { duration: 420 + Math.random() * 200, easing: 'ease-out' });
+      }
+      if (forte) mesa.animate([{ transform: 'translate(0,0)' }, { transform: 'translate(0,2px)' }, { transform: 'translate(0,-1px)' }, { transform: 'none' }], { duration: 180 });
+      if (forte && navigator.vibrate) navigator.vibrate(12);
+    }, atraso);
   }
 
   function render() {
@@ -844,6 +912,7 @@
     if (cor) d.style.setProperty('--cor', cor);
     d.innerHTML = `<b>${esc(txt)}</b>${sub ? `<span>${esc(sub)}</span>` : ''}`;
     camada.append(d);
+    som.vez();
     await acabou(d.animate([{ transform: 'translateX(-100%)', opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 320, easing: 'cubic-bezier(.2,.9,.3,1)' }));
     await espera(550);
     await acabou(d.animate([{ transform: 'none', opacity: 1 }, { transform: 'translateX(100%)', opacity: 0 }], { duration: 260, easing: 'ease-in' }));
@@ -903,6 +972,7 @@
     log(`${P.nome} perdeu ${n} de Paciência.`);
     const el = elJog(P), g = GRITOS.find(([m]) => n >= m);
     numero(el, '−' + n, 'dano', n >= 2000);
+    som.golpe(n >= 1000);
     if (g) golpe(el, g[1], n >= 2000 ? 'forte' : 'dano');
     tremer(el, n >= 1000);
     if (P.id === 0) fx('ferida', [{ opacity: 0 }, { opacity: n >= 2000 ? 1 : .7, offset: .15 }, { opacity: 0 }], { duration: 700 });
@@ -915,6 +985,7 @@
     P.paciencia += n;
     log(`${P.nome} recuperou ${n} de Paciência.`);
     numero(elJog(P), '+' + n, 'cura');
+    som.cura();
     await render();
     contar(P, antes);
   }
@@ -2057,7 +2128,8 @@
       { transform: 'translateY(0) scale(1)' }, { transform: 'translateY(-46px) scale(1.18)', offset: .28, easing: 'ease-in' },
       { transform: 'translateY(0) scale(1)', offset: .56, easing: 'ease-out' }, { transform: 'translateY(-12px) scale(1.04)', offset: .7, easing: 'ease-in' },
       { transform: 'translateY(0) scale(1)', offset: .82, easing: 'ease-out' }, { transform: 'translateY(-3px)', offset: .9 }, { transform: 'translateY(0)' }], { duration: dur });
-    setTimeout(() => navigator.vibrate && navigator.vibrate(12), dur * .56);
+    setTimeout(() => { som.dado(); if (navigator.vibrate) navigator.vibrate(12); }, dur * .56);
+    setTimeout(som.dado, dur * .82);
     await Promise.all([acabou(giro), acabou(salto)]);
     el.dataset.v = fim;
     if (navigator.vibrate) navigator.vibrate(15);
@@ -2114,14 +2186,46 @@
   }
 
   /* ================= sobreposições ================= */
+  // de onde veio o toque: a carta ampliada sai dali voando e volta para lá ao fechar
+  let toque = { el: null, t: 0 };
+  addEventListener('pointerdown', e => { toque = { el: e.target.closest('.carta, [data-gal], [data-ver]'), t: Date.now() }; }, true);
+  const origemDoToque = () => toque.el && toque.el.isConnected && Date.now() - toque.t < 1500 ? toque.el : null;
+  function rectOrigem(o) { const c = o.matches('.carta') ? o : o.querySelector('.carta') || o; return c.getBoundingClientRect(); }
+  function deOndeVem(z, r0) {
+    const r = z.getBoundingClientRect();
+    return `translate(${r0.left + r0.width / 2 - (r.left + r.width / 2)}px,${r0.top + r0.height / 2 - (r.top + r.height / 2)}px) scale(${r0.width / r.width})`;
+  }
   function abrirCamada(html, fechaFora = true) {
+    const veioDe = origemDoToque(), r0 = veioDe && rectOrigem(veioDe);
     fecharCamada();
     const d = document.createElement('div');
     d.className = 'sobre';
     d.innerHTML = html;
     d.dataset.fecha = fechaFora ? '1' : '';
     camada.append(d);
-    d.firstElementChild.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 180 });
+    const fundo = d.firstElementChild, z = d.querySelector('.z-zoom');
+    fundo.animate([{ opacity: 0, backdropFilter: 'blur(0px)' }, { opacity: 1, backdropFilter: 'blur(6px)' }], { duration: 260, easing: 'ease-out' });
+    if (!z) return;
+    som.abrir();
+    // a carta sai de onde você tocou, gira um pouco no ar e para grande no meio (com um leve "quique")
+    const de = r0 && r0.width ? deOndeVem(z, r0) : 'translateY(40px) scale(.6)';
+    d.origem = r0 && r0.width ? r0 : null;
+    z.animate([
+      { transform: `${de} rotateY(-35deg) rotateZ(-4deg)`, opacity: r0 ? 1 : 0, filter: 'drop-shadow(0 4px 6px rgba(0,0,0,.4))' },
+      { transform: 'translateY(-6px) scale(1.04) rotateY(6deg)', opacity: 1, offset: .7, filter: 'drop-shadow(0 26px 30px rgba(0,0,0,.6))' },
+      { transform: 'none', filter: 'drop-shadow(0 18px 24px rgba(0,0,0,.55))' }], { duration: 430, easing: 'cubic-bezier(.2,.8,.25,1)' });
+    d.querySelectorAll('.zoom-acoes, .zoom-bts, .gal-info').forEach((b, k) => b.animate([{ opacity: 0, transform: 'translateY(14px)' }, { opacity: 1, transform: 'none' }], { duration: 260, delay: 220 + k * 50, easing: 'ease-out', fill: 'backwards' }));
+  }
+  // fechar a carta ampliada: ela volta voando para o lugar de onde veio
+  function fecharZoom() {
+    const d = camada.querySelector('.sobre'), z = d && d.querySelector('.z-zoom');
+    if (!z || d.saindo) { fecharCamada(); return; }
+    d.saindo = true;
+    som.fechar();
+    const para = d.origem ? deOndeVem(z, d.origem) + ' rotateY(25deg)' : 'translateY(30px) scale(.7)';
+    d.querySelectorAll('.zoom-acoes, .zoom-bts, .gal-info').forEach(b => b.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 120, fill: 'forwards' }));
+    z.animate([{ transform: 'none' }, { transform: para, opacity: d.origem ? 1 : 0 }], { duration: 280, easing: 'cubic-bezier(.5,0,.75,.4)', fill: 'forwards' });
+    d.firstElementChild.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 290, fill: 'forwards' }).finished.then(() => d.remove(), () => d.remove());
   }
   // tocar na arte da carta grande: mostra a imagem inteira, sem cortes
   function verArte(src) {
@@ -2174,6 +2278,7 @@
     abrirCamada(`<div class="fundo-escuro"><div class="painel"><h3>Menu</h3>
       <button class="bt" data-c="fechar">${ic('play')} Continuar</button>
       <button class="bt" data-c="denovo">${ic('refazer')} Recomeçar o duelo</button>
+      <button class="bt" data-c="som">${ic(cfg.som === false ? 'som-off' : 'som')} Sons ${cfg.som === false ? 'desligados' : 'ligados'}</button>
       <button class="bt" data-c="tema">${ic(cfg.tema === 'claro' ? 'lua' : 'sol')} Tema ${cfg.tema === 'claro' ? 'escuro' : 'claro'}</button>
       ${!noApp() && document.documentElement.requestFullscreen && !document.fullscreenElement ? `<button class="bt" data-c="telacheia">${ic('telacheia')} Tela cheia</button>` : ''}
       ${S && S.jogadores.length > 2 ? `<button class="bt" data-c="layout">${ic(cfg.layoutOps === 'grade' ? 'faixas' : 'colunas')} Adversários ${cfg.layoutOps === 'grade' ? 'em faixas' : 'lado a lado'}</button>` : ''}
@@ -2197,21 +2302,22 @@
     const sobre = ev.target.closest('.sobre');
     if (b) {
       const c = b.dataset.c;
-      if (c === 'fechar') fecharCamada();
+      if (c === 'fechar') fecharZoom();
       if (c === 'cemiterio') verCemiterio(J(+b.dataset.jog));
       if (c === 'campo') verCampo(J(+b.dataset.jog));
       if (c === 'layout') { cfg.layoutOps = cfg.layoutOps === 'grade' ? 'faixas' : 'grade'; salvarCfg(); fecharCamada(); render(); }
       if (c === 'telacheia') { telaCheia(); fecharCamada(); }
       if (c === 'tema') { trocarTema(); fecharCamada(); }
+      if (c === 'som') { cfg.som = cfg.som === false; salvarCfg(); verMenu(); if (cfg.som) som.abrir(); }
       if (c === 'denovo') { sessionStorage.setItem('duelo-auto', '1'); location.reload(); }
       if (c === 'opcoes') { sessionStorage.removeItem('duelo-auto'); location.reload(); }
       if (c === 'coletanea') location.href = '../coletanea/';
       return;
     }
-    if (sobre && sobre.dataset.fecha && ev.target.classList.contains('fundo-escuro')) fecharCamada();
+    if (sobre && sobre.dataset.fecha && ev.target.classList.contains('fundo-escuro')) { fecharZoom(); return; }
     const arteZoom = ev.target.closest('.z-zoom .c-arte.foto');
     if (arteZoom && !ev.target.closest('.c-base, .c-topo')) { verArte(arteZoom.querySelector('img').src); return; }
-    if (sobre && sobre.dataset.fecha && ev.target.closest('.z-zoom')) fecharCamada();
+    if (sobre && sobre.dataset.fecha && ev.target.closest('.z-zoom')) fecharZoom();
   });
 
   /* ================= toques na mesa ================= */
