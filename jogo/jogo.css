@@ -17,6 +17,9 @@
   --escuro: rgba(8, 9, 11, .7);
   --verso1: #2b2930;
   --verso2: #34313a;
+  --titulo: "Cinzel", Georgia, "Times New Roman", serif;
+  --cond: "Barlow Condensed", "Arial Narrow", system-ui, sans-serif;
+  --serifa: "Crimson Pro", Georgia, serif;
   --fonte: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   color-scheme: dark;
 }
@@ -162,7 +165,7 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .ops.faixas .carta.mini { --w: calc(var(--ow) * .36); }
 .ops.faixas .op-mao .carta + .carta { margin-left: calc(var(--ow) * -.27); }
 .ops.faixas .op-mao { justify-content: flex-start; }
-.op-campo { display: flex; flex-direction: column; gap: 4px; flex: none; padding-left: 12px; }
+.op-campo { display: flex; flex-direction: column; gap: 4px; flex: none; }
 .ops.faixas .op-campo { flex: 1; align-items: center; }
 .op .l-f { --sw: calc(var(--ow) * .62); }
 .meu .l-fundo { --sw: calc(var(--fw) * .7); }
@@ -189,7 +192,7 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .pips { font-size: 11px; color: var(--txt2); white-space: nowrap; display: flex; align-items: center; gap: 3px; }
 .pips i { width: 7px; height: 7px; border-radius: 2px; background: var(--acento); }
 .pips i.usada { background: var(--vazio); }
-.meu-grade { display: grid; grid-template-columns: 1fr auto; gap: 6px 8px; align-items: center; padding-left: 12px; }
+.meu-grade { display: grid; grid-template-columns: 1fr auto; gap: 6px 8px; align-items: center; }
 .meu-grade .linha { gap: 8px; padding: 2px 0; }
 .lado { --sw: calc(var(--fw) * .7); display: flex; flex-direction: column; align-items: center; font-size: 9px; color: var(--txt2); gap: 2px; }
 .solta-ok { background: color-mix(in srgb, var(--acento) 14%, transparent); }
@@ -253,11 +256,12 @@ button { font: inherit; color: inherit; cursor: pointer; }
   display: grid; place-items: center;
 }
 .verso::after {
-  content: "DF"; font: 800 13cqw/1 Georgia, "Times New Roman", serif; color: #d6b878; letter-spacing: -.5cqw;
-  width: 34cqw; height: 34cqw; display: grid; place-items: center; border-radius: 50%; background: var(--verso1); box-shadow: 0 0 0 1cqw #c9a96a66;
+  content: ""; width: 44cqw; height: 44cqw; border-radius: 50%;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cg fill='none' stroke='%23d6b878' stroke-width='3'%3E%3Ccircle cx='50' cy='50' r='46'/%3E%3Ccircle cx='50' cy='50' r='33' stroke-width='1.5' opacity='.6'/%3E%3C/g%3E%3Cpath fill='%23d6b878' d='M50 14 58 42 86 50 58 58 50 86 42 58 14 50 42 42Z'/%3E%3Cpath fill='%23d6b878' opacity='.45' d='M50 30 54 46 70 50 54 54 50 70 46 54 30 50 46 46Z' transform='rotate(45 50 50)'/%3E%3Ccircle cx='50' cy='50' r='5' fill='%232a2118'/%3E%3C/svg%3E") center / 100% no-repeat, radial-gradient(circle, var(--verso1) 60%, transparent 61%);
+  filter: drop-shadow(0 0 2cqw #d6b87855);
 }
 .verso .espia { position: absolute; top: 6cqw; left: 7cqw; font-size: 22cqw; opacity: .75; }
-.verso:has(.espia)::after { opacity: .45; }
+.verso:has(.espia)::after { opacity: .35; }
 
 .frente {
   /* arte de ponta a ponta (as artes são 3:4, quase o formato da carta), nome em cima e texto embaixo */
@@ -292,8 +296,9 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .c-tipo { font: 800 4.6cqw/1.15 var(--fonte); text-transform: uppercase; letter-spacing: .03em; opacity: .7; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .c-texto { font: 500 4.8cqw/1.25 var(--fonte); max-height: 25cqw; overflow: hidden; }
 .c-texto i { display: block; margin-top: 1cqw; opacity: .72; }
-.c-num { display: flex; justify-content: flex-end; gap: 2cqw; font: 850 7.2cqw/1 var(--fonte); white-space: nowrap; border-top: .4cqw solid rgba(0, 0, 0, .22); padding-top: 1.4cqw; }
-.c-num b small { font-size: .62em; font-weight: 800; opacity: .6; margin-right: .8cqw; }
+.c-num { display: flex; justify-content: flex-end; gap: 2.4cqw; font: 700 6.4cqw/1 var(--fonte); letter-spacing: -.01em; white-space: nowrap; border-top: .4cqw solid rgba(0, 0, 0, .22); padding-top: 1.4cqw; }
+.c-num b { font-weight: 700; }
+.c-num b small { font-size: .62em; font-weight: 600; opacity: .55; margin-right: .8cqw; }
 .c-num i { display: none; }
 .c-num .up { color: #1d7a42; }
 .c-num .down { color: #a32b22; }
@@ -303,12 +308,6 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .gel .c-topo, .gel .c-base, .mini .c-topo, .mini .c-base,
 .cand .c-topo, .cand .c-base, .grade-cartas .c-tipo, .grade-cartas .c-texto { display: none; }
 .gel .c-arte em, .cand .c-arte em { display: none; }
-.slot .c-tipo, .slot .c-texto { display: none; }
-.slot .c-nome { font-size: 11cqw; -webkit-line-clamp: 2; }
-.slot .c-num { font-size: 11.5cqw; border: 0; padding-top: 0; justify-content: space-between; }
-.slot .c-num b small { font-size: .55em; }
-.slot .c-base { padding: 2cqw 3cqw; }
-.slot .c-icone { font-size: 9cqw; }
 
 /* carta grande (zoom e destaque) */
 .z-zoom { --w: min(78vw, 320px); }
@@ -539,11 +538,71 @@ button.instalar { cursor: pointer; background: var(--sup2); }
 .seta.travou .mira { stroke: #ffd24a; opacity: 1; animation: mira .6s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
 @keyframes setaAnda { to { stroke-dashoffset: -23; } }
 
-/* símbolo ao lado de cada fileira do campo: Personagens (espada) e Truques/Indiretas (raio) */
-.l-m, .l-monstros, .l-f, .l-fundo { position: relative; }
-.l-m::before, .l-monstros::before, .l-f::before, .l-fundo::before {
-  position: absolute; right: 100%; top: 50%; transform: translateY(-50%); margin-right: 3px;
-  font-size: 9px; line-height: 1; color: var(--txt2); opacity: .75; width: 10px; text-align: center;
+/* ícone ao lado da 1ª casa de cada fileira: Personagens / Truques e companhia */
+.rot { flex: none; width: 12px; display: grid; place-items: center; color: var(--txt2); opacity: .7; margin-right: -2px; }
+.rot svg { width: 11px; height: 11px; }
+.l-m .rot svg, .l-monstros .rot svg { color: #e0b46a; }
+.l-f .rot svg, .l-fundo .rot svg { color: #8fc1b0; }
+
+/* campos com fundo: um "tapete" com a cor do dono e casas desenhadas */
+.op, .meu-grade {
+  background:
+    radial-gradient(120% 70% at 50% 0%, color-mix(in srgb, var(--cor, #c9a96a) 13%, transparent), transparent 70%),
+    repeating-linear-gradient(45deg, rgba(255,255,255,.018) 0 6px, transparent 6px 12px),
+    var(--sup);
 }
-.l-m::before, .l-monstros::before { content: "⚔"; }
-.l-f::before, .l-fundo::before { content: "✦"; }
+.meu-grade { border-radius: 10px; padding: 6px 4px; }
+.l-m .slot, .l-monstros .slot { background: linear-gradient(160deg, rgba(224,180,106,.10), rgba(224,180,106,.03)); box-shadow: inset 0 0 0 1px rgba(224,180,106,.22); }
+.l-f .slot, .l-fundo .slot { background: linear-gradient(160deg, rgba(143,193,176,.10), rgba(143,193,176,.03)); box-shadow: inset 0 0 0 1px rgba(143,193,176,.2); }
+.l-m .slot:empty::after, .l-monstros .slot:empty::after, .l-f .slot:empty::after, .l-fundo .slot:empty::after {
+  content: ""; width: 38%; height: 38%; opacity: .22; background: currentColor;
+  -webkit-mask: var(--m) center / contain no-repeat; mask: var(--m) center / contain no-repeat;
+}
+.l-m .slot:empty, .l-monstros .slot:empty { color: #e0b46a; --m: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2'%3E%3Ccircle cx='12' cy='7.5' r='3.5'/%3E%3Cpath d='M5 20c.6-3.6 3.4-5.5 7-5.5s6.4 1.9 7 5.5'/%3E%3C/svg%3E"); }
+.l-f .slot:empty, .l-fundo .slot:empty { color: #8fc1b0; --m: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2'%3E%3Crect x='6' y='3' width='12' height='18' rx='2'/%3E%3C/svg%3E"); }
+/* soltar: só as casas livres acendem */
+.slot.solta-ok { box-shadow: inset 0 0 0 2px var(--acento) !important; animation: alvoPulsa 1s infinite; }
+.slot.solta-aqui { background: color-mix(in srgb, var(--acento) 35%, transparent) !important; transform: scale(1.06); }
+
+/* folha de ações de carta do campo: sobe para não cobrir a carta */
+.folha.acoes.no-alto { bottom: auto; top: calc(46px + env(safe-area-inset-top)); }
+
+/* foto de perfil */
+.av img { width: 100%; height: 100%; object-fit: cover; border-radius: inherit; display: block; }
+.av:has(img) { padding: 0; overflow: hidden; }
+.fotos-perfil { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin: 10px 0 2px; font-size: 12px; }
+.fotos-perfil b { flex-basis: 100%; font-size: 12px; color: var(--txt2); font-weight: 600; }
+.foto-p { border: 0; background: none; color: var(--txt2); display: flex; flex-direction: column; align-items: center; gap: 2px; font-size: 10px; padding: 0; }
+.foto-p .av { width: 38px; height: 38px; font-size: 16px; }
+
+/* ---------- tipografia: títulos com serifa (Cinzel), números e rótulos condensados, sabor em itálico ---------- */
+.inicio h1, .gal-topo h1 { font-family: var(--titulo); font-weight: 800; letter-spacing: .01em; }
+.inicio h1 small, .cx h2, .j-volta, .pips, .fase b { font-family: var(--cond); font-weight: 700; letter-spacing: .08em; }
+.cx h2 { font-size: 14px; }
+.btn-grande, .turno-bts .bt, .faixa b, .dq-quem { font-family: var(--titulo); letter-spacing: .02em; }
+.faixa b { font-weight: 800; }
+.vezinfo b { font-family: var(--titulo); font-weight: 800; letter-spacing: .02em; }
+.c-nome { font-family: var(--titulo); font-weight: 700; font-size: 7.8cqw; letter-spacing: 0; text-shadow: 0 .3cqw .8cqw rgba(0,0,0,.85); }
+.c-tipo { font-family: var(--cond); font-weight: 600; font-size: 5.2cqw; letter-spacing: .05em; }
+.c-num { font-family: var(--cond); font-weight: 600; font-size: 7.4cqw; letter-spacing: .02em; }
+.c-num b small { font-weight: 500; }
+.c-icone { font-family: var(--cond); font-weight: 700; font-size: 5.8cqw; letter-spacing: .08em; }
+.c-texto i { font-family: var(--serifa); font-size: 1.12em; line-height: 1.15; }
+.estrondo b, .flut, .pac span { font-family: var(--cond); }
+.flut { font-weight: 700; letter-spacing: .02em; }
+.ver-todas, .bt { font-family: inherit; }
+
+/* ---------- ambiente: mesa com textura de pano e luz no centro, sem brilho "neon" ---------- */
+body:has(.mesa:not([hidden])) {
+  background:
+    radial-gradient(90% 55% at 50% 45%, rgba(201,169,106,.07), transparent 70%),
+    repeating-linear-gradient(0deg, rgba(255,255,255,.012) 0 1px, transparent 1px 3px),
+    repeating-linear-gradient(90deg, rgba(0,0,0,.05) 0 1px, transparent 1px 3px),
+    var(--fundo);
+}
+.centro { position: relative; }
+.centro::before {
+  content: ""; position: absolute; left: 8%; right: 8%; top: 50%; height: 1px; pointer-events: none;
+  background: linear-gradient(90deg, transparent, rgba(201,169,106,.35), transparent);
+}
+.centro > * { position: relative; }

@@ -21,6 +21,8 @@
 
   const ICONES = {
     menu: '<path d="M4 6h16M4 12h16M4 18h16"/>',
+    pessoa: '<circle cx="12" cy="7.5" r="3.5"/><path d="M5 20c.6-3.6 3.4-5.5 7-5.5s6.4 1.9 7 5.5"/>',
+    magia: '<rect x="6" y="3" width="12" height="18" rx="2"/><path d="m12 8 1.1 2.4 2.6.3-1.9 1.8.5 2.6L12 13.8l-2.3 1.3.5-2.6-1.9-1.8 2.6-.3z"/>',
     espada: '<path d="M14.5 17.5 3 6V3h3l11.5 11.5"/><path d="m13 19 6-6"/><path d="m16 16 4 4"/><path d="m19 21 2-2"/>',
     olho: '<path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/>',
     cemiterio: '<path d="M6 21V9a6 6 0 0 1 12 0v12Z"/><path d="M3 21h18M12 9v6M9.5 11.5h5"/>',
@@ -90,11 +92,11 @@
     baralho: ['Tamanho do baralho', [[24, '24'], [30, '30'], [40, '40']]],
     maoVazia: ['Turno sem cartas na mão', [[true, 'Compra 5'], [false, 'Normal']]],
     fimBaralho: ['Quando o baralho acaba', [['reembaralhar', 'Reembaralha'], ['perde', 'Perde']]],
-    chegada: ['Rodada de chegada', [[true, 'Sim'], [false, 'Não']], 'Ninguém ataca na 1ª volta.'],
+    chegada: ['Rodada de chegada', [[true, 'Sim'], [false, 'Não']], 'Ninguém ataca na 1ª rodada.'],
     apanhei: ['"Já apanhei hoje"', [[true, 'Sim'], [false, 'Não']], 'Com 3 ou mais: quem já apanhou de 2 jogadores diferentes fica protegido até a vez dele.'],
     vitimismo: ['Vitimismo', [[true, 'Sim'], [false, 'Não']], 'Quem tem a menor Paciência (até metade da Coroa) compra 1 a mais.'],
-    palpiteiro: ['Quem sai vira Palpiteiro', [[true, 'Sim'], [false, 'Não']], 'A cada volta, quem saiu tira 200 de alguém (sem repetir).'],
-    tarde: ['"Tá tarde, gente"', [[8, '8ª'], [10, '10ª'], [0, 'Não']], 'A partir dessa volta, cada um perde 300 no começo da vez.'],
+    palpiteiro: ['Quem sai vira Palpiteiro', [[true, 'Sim'], [false, 'Não']], 'A cada rodada, quem saiu tira 200 de alguém (sem repetir).'],
+    tarde: ['"Tá tarde, gente"', [[8, '8ª'], [10, '10ª'], [0, 'Não']], 'A partir dessa rodada, cada um perde 300 no começo da vez.'],
     tempo: ['Tempo para responder', [[8, '8 s'], [12, '12 s'], [20, '20 s'], [0, '∞', 'sem limite']]],
     ritmo: ['Velocidade dos robôs', [['calmo', 'Calma'], ['normal', 'Normal'], ['rapido', 'Rápida']]],
     tema: ['Tema', [['escuro', 'Escuro'], ['claro', 'Claro']]],
@@ -130,7 +132,8 @@
       <h1><small>Mesa de teste</small>Duelo em Família</h1>
       <section class="cx principal">
         <h2>Quem joga</h2>
-        <div class="quem">${NOMES.map(n => `<button class="pessoa ${cfg.eu === n ? 'on' : ''}" data-k="eu" data-v="${esc(JSON.stringify(n))}" style="--cor:${COR[n]}"><span class="av">${n[0]}</span>${n}${cfg.eu === n ? '<small>você</small>' : ops.includes(n) ? '<small>robô</small>' : '<small>fora</small>'}</button>`).join('')}</div>
+        <div class="quem">${NOMES.map(n => `<button class="pessoa ${cfg.eu === n ? 'on' : ''}" data-k="eu" data-v="${esc(JSON.stringify(n))}" style="--cor:${COR[n]}"><span class="av">${av(n)}</span>${n}${cfg.eu === n ? '<small>você</small>' : ops.includes(n) ? '<small>robô</small>' : '<small>fora</small>'}</button>`).join('')}</div>
+        <div class="fotos-perfil"><b>Fotos de perfil</b>${NOMES.map(n => `<button class="foto-p" data-foto="${esc(n)}" style="--cor:${COR[n]}"><span class="av">${av(n)}</span><small>${FOTOS[n] ? 'trocar' : 'pôr foto'}</small></button>`).join('')}</div>
         <div class="contra"><b>Contra quantos?</b><div class="seg grande">${OPCOES.adversarios[1].map(([v, r, s2]) => `<button class="${cfg.adversarios === v ? 'on' : ''}" data-k="adversarios" data-v="${v}">${r}<small>${s2}</small></button>`).join('')}</div></div>
       </section>
       <div class="colunas">
@@ -153,6 +156,8 @@
     if (chip) { cfg[chip.dataset.k] = JSON.parse(chip.dataset.v); salvarCfg(); aplicarTema(); telaInicio(); return; }
     if (ev.target.closest('[data-acao="galeria"]')) { location.hash = 'cartas'; return; }
     if (ev.target.closest('[data-acao="voltar"]')) { location.hash = ''; return; }
+    const fp = ev.target.closest('[data-foto]');
+    if (fp) { escolherFoto(fp.dataset.foto); return; }
     const gf = ev.target.closest('[data-filtro]');
     if (gf) { filtroGal = gf.dataset.filtro; galeria(); return; }
     const gc = ev.target.closest('[data-gal]');
@@ -404,8 +409,9 @@
       </div></div></div>`;
   }
 
+  const rot = i => `<i class="rot" title="${i === 'pessoa' ? 'Personagens' : 'Truques, Indiretas, Lugares e Equipamentos'}">${ic(i)}</i>`;
   function slot(c, dono, o = {}) {
-    if (!c) return '<div class="slot"></div>';
+    if (!c) return `<div class="slot"${o.k != null ? ` data-k="${o.k}"` : ''}></div>`;
     const meu = dono === 0;
     let marca = '';
     if (!c.moita && c.sub === 'lugar' && c.lugar) marca = `<em class="cont">${(c.contador || 0) % cadaDe(c) || 0}/${cadaDe(c)}</em>`;
@@ -437,13 +443,13 @@
     if (S.vez === P.id) cls.push('davez');
     if (ui.escolha && ui.escolha.jogs && ui.escolha.jogs.has(P.id)) cls.push('alvo');
     return `<div class="${cls.join(' ')}" data-jog="${P.id}" style="--cor:${COR[P.nome]}">
-      <div class="op-info"><div class="op-cab"><span class="av">${P.fora ? ic('caveira') : P.nome[0]}</span>
+      <div class="op-info"><div class="op-cab"><span class="av">${P.fora ? ic('caveira') : av(P.nome)}</span>
         <div class="op-nome"><b>${c === P ? ic('coroa', 'coroa') : ''}${esc(P.nome)}${!P.fora && apanhou(P) && vivos().length > 2 ? `<span class="selo">${ic('escudo')}Já apanhou</span>` : ''}${P.fora && cfg.palpiteiro ? '<span class="selo">Palpiteiro</span>' : ''}</b>${htmlPac(P)}</div></div>
       <div class="op-pilhas">
         <div class="op-mao">${P.mao.map(x => htmlCarta(x, { virada: true, cls: 'mini' })).join('')}</div>
         ${htmlBaralho(P)}${htmlGel(P)}
       </div></div>
-      <div class="op-campo"><div class="linha l-f">${P.fundo.map(x => slot(x, P.id)).join('')}</div><div class="linha l-m">${P.monstros.map(x => slot(x, P.id)).join('')}</div></div>
+      <div class="op-campo"><div class="linha l-f">${rot('magia')}${P.fundo.map(x => slot(x, P.id)).join('')}</div><div class="linha l-m">${rot('pessoa')}${P.monstros.map(x => slot(x, P.id)).join('')}</div></div>
     </div>`;
   }
 
@@ -483,13 +489,13 @@
     const ui = S.ui;
     return `
       <div class="meu-info ${ui.escolha && ui.escolha.jogs && ui.escolha.jogs.has(0) ? 'alvo' : ''}" data-jog="0" style="--cor:${COR[P.nome]}">
-        <span class="av">${P.fora ? ic('caveira') : P.nome[0]}</span><b>${c === P ? ic('coroa', 'coroa') : ''}${esc(P.nome)}${!P.fora && apanhou(P) && vivos().length > 2 ? `<span class="selo">${ic('escudo')}Já apanhei</span>` : ''}${P.fora ? '<span class="selo">Palpiteiro</span>' : ''}</b>${htmlPac(P)}
+        <span class="av">${P.fora ? ic('caveira') : av(P.nome)}</span><b>${c === P ? ic('coroa', 'coroa') : ''}${esc(P.nome)}${!P.fora && apanhou(P) && vivos().length > 2 ? `<span class="selo">${ic('escudo')}Já apanhei</span>` : ''}${P.fora ? '<span class="selo">Palpiteiro</span>' : ''}</b>${htmlPac(P)}
         ${S.vez === 0 ? `<span class="pips">Jogadas ${pips}</span>` : ''}
       </div>
       <div class="meu-grade">
-        <div class="linha l-monstros">${P.monstros.map(x => slot(x, 0, { pode: podeAgir })).join('')}</div>
+        <div class="linha l-monstros">${rot('pessoa')}${P.monstros.map((x, k) => slot(x, 0, { pode: podeAgir, k })).join('')}</div>
         <div class="lado">${htmlBaralho(P)}</div>
-        <div class="linha l-fundo">${P.fundo.map(x => slot(x, 0, { pode: c => !!(ui.resposta && ui.resposta.cand.includes(c)) })).join('')}</div>
+        <div class="linha l-fundo">${rot('magia')}${P.fundo.map((x, k) => slot(x, 0, { pode: c => !!(ui.resposta && ui.resposta.cand.includes(c)), k })).join('')}</div>
         <div class="lado">${htmlGel(P)}</div>
       </div>`;
   }
@@ -513,7 +519,7 @@
   function htmlBarra() {
     if (S.vez !== 0) {
       const P = J(S.vez);
-      return `<div class="aguarde"><span class="av" style="--cor:${COR[P.nome]}">${P.nome[0]}</span>${esc(P.nome)} está jogando…</div>`;
+      return `<div class="aguarde"><span class="av" style="--cor:${COR[P.nome]}">${av(P.nome)}</span>${esc(P.nome)} está jogando…</div>`;
     }
     const oc = S.ui.ocupado ? 'disabled' : '';
     let bts = '';
@@ -568,12 +574,34 @@
       const c = S.todas.get(ui.sel);
       if (c) {
         const L = acoesHumano(c);
-        h += `<div class="folha acoes"><h3>${esc(visivelPraMim(c) ? c.nome : 'Carta virada')}</h3>
+        h += `<div class="folha acoes ${['monstros', 'fundo'].includes(local(c)) && c.dono === 0 ? 'no-alto' : ''}"><h3>${esc(visivelPraMim(c) ? c.nome : 'Carta virada')}</h3>
           ${visivelPraMim(c) ? `<p>${esc(c.efeito || (c.tipo === 'parente' ? `Personagem Normal · ATQ ${atk(c)} / DEF ${def(c)}` : ''))}</p>` : '<p>Você não sabe o que é.</p>'}
           <div class="bts">${L.map(a => botao(a.rot, a.fn, { off: a.off, cls: a.cls })).join('')}</div></div>`;
       }
     }
     return h;
+  }
+  /* fotos de perfil: guardadas neste aparelho (localStorage), uma por jogador */
+  let FOTOS = {};
+  try { FOTOS = JSON.parse(localStorage.getItem('duelo-fotos') || '{}'); } catch (e) { FOTOS = {}; }
+  const av = (nome, extra = '') => FOTOS[nome] ? `<img src="${FOTOS[nome]}" alt="">` : extra || esc(nome[0]);
+  function escolherFoto(nome) {
+    const inp = Object.assign(document.createElement('input'), { type: 'file', accept: 'image/*' });
+    inp.onchange = () => {
+      const f = inp.files[0]; if (!f) return;
+      const img = new Image();
+      img.onload = () => {
+        const cv = document.createElement('canvas'), s = Math.min(img.width, img.height);
+        cv.width = cv.height = 128;
+        cv.getContext('2d').drawImage(img, (img.width - s) / 2, (img.height - s) / 2, s, s, 0, 0, 128, 128);
+        FOTOS[nome] = cv.toDataURL('image/jpeg', .85);
+        try { localStorage.setItem('duelo-fotos', JSON.stringify(FOTOS)); } catch (e) {}
+        URL.revokeObjectURL(img.src);
+        if (S && !mesa.hidden) desenhar(); else telaInicio();
+      };
+      img.src = URL.createObjectURL(f);
+    };
+    inp.click();
   }
   const visivelPraMim = c => c.dono === 0 || !(c.moita || local(c) === 'mao');
 
@@ -607,7 +635,7 @@
     const ops = S.jogadores.slice(1);
     mesa.innerHTML = `
       <header class="j-topo"><button class="j-menu" data-acao="menu" aria-label="Menu">${ic('menu')}</button><button class="j-tema" data-acao="tema" aria-label="Tema">${ic(cfg.tema === 'claro' ? 'lua' : 'sol')}</button>
-        <div class="j-log" data-acao="log">${esc(S.log[S.log.length - 1] || '')}</div><div class="j-volta">Volta ${S.volta}</div></header>
+        <div class="j-log" data-acao="log">${esc(S.log[S.log.length - 1] || '')}</div><div class="j-volta">Rodada ${S.volta}</div></header>
       <section class="ops n${ops.length} ${emFaixas() ? 'faixas' : ''}">${ops.map(htmlOp).join('')}</section>
       <section class="centro">${htmlCentro()}</section>
       <section class="meu">${htmlMeu()}</section>
@@ -782,7 +810,7 @@
     log(`${P.nome} perdeu a paciência e saiu do jogo!`);
     await render();
     const assiste = P.id === 0 && cfg.palpiteiro && vivos().length >= 2;
-    await faixa(P.id === 0 ? 'Você perdeu a paciência!' : `${P.nome} perdeu a paciência!`, assiste ? 'Agora você é Palpiteiro: a cada volta, tira 200 de alguém' : cfg.palpiteiro && vivos().length >= 2 ? 'Saiu do jogo e virou Palpiteiro' : 'Saiu do jogo');
+    await faixa(P.id === 0 ? 'Você perdeu a paciência!' : `${P.nome} perdeu a paciência!`, assiste ? 'Agora você é Palpiteiro: a cada rodada, tira 200 de alguém' : cfg.palpiteiro && vivos().length >= 2 ? 'Saiu do jogo e virou Palpiteiro' : 'Saiu do jogo');
     if ((P.id === 0 && !assiste) || vivos().length <= 1) throw new FimDeJogo();
     if (P.id === 0 && S.vez === 0 && S.fimTurnoHumano) S.fimTurnoHumano();
   }
@@ -878,7 +906,7 @@
       log(`${P.nome} sacrificou ${tribs.map(t => t.nome).join(' e ')}.`);
       await render();
     }
-    const k = P.monstros.indexOf(null);
+    const k = espaco(P, P.monstros);
     if (k < 0) return;
     if (S.semTrib === S.turno && (c.nivel || 0) >= 5) { S.semTrib = -1; log(`${c.nome} entrou sem sacrifício.`); }
     tirar(c);
@@ -896,8 +924,14 @@
     }
   }
 
+  // o espaço onde você soltou a carta (se estiver livre); se não, o primeiro livre
+  function espaco(P, L) {
+    const k = P.id === 0 ? S.slotPref : null;
+    S.slotPref = null;
+    return k != null && L[k] === null ? k : L.indexOf(null);
+  }
   async function baixar(P, c) {
-    const k = P.fundo.indexOf(null);
+    const k = espaco(P, P.fundo);
     if (k < 0) return;
     tirar(c);
     Object.assign(c, { moita: true, defesa: false, baixadaTurno: S.turno });
@@ -1326,11 +1360,11 @@
     if (c.sub === 'lugar' && local(c) && !P.fora) {
       const velho = P.fundo.find(x => x && x.sub === 'lugar' && !x.moita);
       if (velho) { log(`${P.nome} saiu de ${velho.nome}.`); paraCemiterio(velho); }
-      const k = P.fundo.indexOf(null);
+      const k = espaco(P, P.fundo);
       if (k < 0) paraCemiterio(c);
       else { tirar(c); Object.assign(c, { moita: false, contador: 0 }); P.fundo[k] = c; log(`${P.nome} agora está em: ${c.nome}.`); }
     } else if (c.sub === 'equip' && local(c) && !P.fora) {
-      const k = P.fundo.indexOf(null);
+      const k = espaco(P, P.fundo);
       if (k < 0 || !noCampo(e.alvo) || e.alvo.dono !== P.id) paraCemiterio(c);
       else { tirar(c); Object.assign(c, { moita: false, equipado: e.alvo.uid }); P.fundo[k] = c; log(`${e.alvo.nome} agora está com ${c.nome}.`); }
     } else if (local(c)) {
@@ -1936,11 +1970,20 @@
     const P = eu(), c = a.c, Z = [];
     const add = (sel, fn) => { const el = mesa.querySelector(sel); if (el) Z.push({ el, fn }); };
     const escolha = () => { S.ui.solta = c.uid; render(); };
+    // cada espaço vazio da fileira certa vira um alvo; soltar nele guarda qual espaço foi
+    const vagas = (fila, fn) => {
+      const els = [...mesa.querySelectorAll(`.meu .${fila} .slot[data-k]`)];
+      if (!els.length) { add(`.meu .${fila}`, fn); return; }
+      els.forEach(el => Z.push({ el, fn: () => { S.slotPref = +el.dataset.k; fn(); } }));
+    };
     if (a.tipo === 'mao') {
-      if (c.tipo === 'parente') { if (!podeInvocar(P, c)) add('.meu', escolha); }
-      else if (c.sub === 'lugar' || c.sub === 'equip') { if (!podeAtivarDaMao(P, c)) { add('.centro', () => humanoAtivarMao(c)); add('.meu', () => humanoAtivarMao(c)); } }
-      else if (c.tipo === 'indireta') { if (!podeBaixar(P)) add('.meu', () => acao(() => baixar(P, c))); }
-      else if (!podeAtivarDaMao(P, c) || !podeBaixar(P)) { add('.meu', escolha); add('.centro', escolha); }
+      if (c.tipo === 'parente') { if (!podeInvocar(P, c)) vagas('l-monstros', escolha); }
+      else if (c.sub === 'lugar' || c.sub === 'equip') { if (!podeAtivarDaMao(P, c)) vagas('l-fundo', () => humanoAtivarMao(c)); }
+      else if (c.tipo === 'indireta') { if (!podeBaixar(P)) vagas('l-fundo', () => acao(() => baixar(P, c))); }
+      else {
+        if (!podeAtivarDaMao(P, c)) add('.centro', () => humanoAtivarMao(c));
+        if (!podeBaixar(P)) vagas('l-fundo', () => acao(() => baixar(P, c)));
+      }
     } else {
       const al = alvosDeAtaque(P);
       al.uids.forEach(u => { const el = mesa.querySelector(`.carta[data-uid="${u}"]`); if (el) Z.push({ el, fn: () => humanoAtacar(c, { uid: u }) }); });
@@ -1989,6 +2032,7 @@
     if (lc === 'mao' && S.fase === 'principal' && !S.batalha) tipo = 'mao';
     else if (lc === 'monstros' && S.fase === 'principal' && !podeAtacar(eu(), c)) tipo = 'ataque';
     if (!tipo) return;
+    S.slotPref = null;
     arr = { c, el, tipo, x0: ev.clientX, y0: ev.clientY, ativo: false, zonas: [], sobre: null };
   });
   addEventListener('pointermove', ev => {
