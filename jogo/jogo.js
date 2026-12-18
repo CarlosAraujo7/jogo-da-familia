@@ -809,6 +809,22 @@
         if (peso >= 3) for (let i = 0; i < 9; i++) estalo(c, t + .05 + Math.random() * .35, .03 + Math.random() * .04, 'bandpass', 900 + Math.random() * 2200, .12 + Math.random() * .12);
       }),
       golpe: toca((c, t, forte) => { tom(c, t, .3, 110, 38, forte ? .9 : .6, 'triangle'); sopro(c, t, .18, 1400, 160, forte ? .6 : .4, .6); }),
+      // batalha
+      carga: toca((c, t, forca = 1) => { tom(c, t, .5 + forca * .28, 60, 140 + forca * 40, .3, 'sawtooth'); sopro(c, t, .5 + forca * .28, 200, 1400, .18, 2); }),
+      investida: toca((c, t) => sopro(c, t, .17, 600, 3200, .32, .9)),
+      choque: toca((c, t, forte) => {
+        estalo(c, t, .04, 'highpass', 3000, .55);
+        tom(c, t, .09, 900, 380, .16, 'square'); tom(c, t, .12, 1350, 600, .09, 'square'); // o "clang" de carta batendo em carta
+        estalo(c, t, .12, 'lowpass', 1200, forte ? .9 : .65);
+        tom(c, t, .14, 110, 45, forte ? .6 : .4);
+      }),
+      quebra: toca((c, t) => {
+        estalo(c, t, .05, 'highpass', 2200, .5);
+        for (let i = 0; i < 16; i++) estalo(c, t + .02 + Math.random() * .3, .02 + Math.random() * .05, 'bandpass', 2500 + Math.random() * 4500, .08 + Math.random() * .12);
+        sopro(c, t, .4, 3000, 500, .14, .8);
+        tom(c, t, .16, 160, 55, .3);
+      }),
+      bloqueio: toca((c, t) => { estalo(c, t, .1, 'lowpass', 700, .7); tom(c, t, .18, 220, 150, .22, 'triangle'); tom(c, t + .01, .25, 330, 300, .08, 'square'); }),
       cura: toca((c, t) => { tom(c, t, .35, 660, 660, .18); tom(c, t + .09, .45, 990, 990, .14); }),
       vez: toca((c, t) => { tom(c, t, .16, 440, 440, .12, 'triangle'); tom(c, t + .11, .3, 660, 660, .12, 'triangle'); }),
       dado: toca((c, t) => { for (let k = 0; k < 5; k++) { const tt = t + k * (.05 + Math.random() * .05); tom(c, tt, .04, 1600 + Math.random() * 900, 900, .1, 'square'); sopro(c, tt, .04, 3000, 2000, .1, 3); } }),
@@ -1093,6 +1109,7 @@
       if (!el) return null;
       tremer(el, true);
       estilhacar(el, c);
+      som.quebra();
       return acabou(el.animate([{ filter: 'none', transform: 'none' }, { filter: 'brightness(2.2) saturate(0)', transform: 'scale(1.06)', offset: .3 }, { filter: 'brightness(1.3)', transform: 'scale(.9)', opacity: .25 }], { duration: 380 }));
     }));
     for (const c of cs) { log(`${c.nome} foi para o Cemitério.`); paraCemiterio(c); }
@@ -1338,6 +1355,7 @@
       el.classList.add('carregando');
       flutuar(el, forca === 2 ? 'ATAQUE DEVASTADOR!' : 'Ataque pesado!', 'dano');
       if (navigator.vibrate) navigator.vibrate(forca === 2 ? [30, 40, 30, 40, 60] : [30, 50, 30]);
+      som.carga(forca);
       await acabou(el.animate([{ transform: 'none', filter: 'none' }, { transform: `scale(${1.2 + forca * .1})`, filter: 'brightness(1.6) drop-shadow(0 0 12px #ffd24a)' }], { duration: 520 + forca * 280, easing: 'ease-in', fill: 'forwards' }));
       el.classList.remove('carregando');
     }
@@ -1348,7 +1366,9 @@
     await acabou(a1);
     const a2 = el.animate([{ transform: prep }, { transform: bate }], { duration: 150 * k, easing: 'cubic-bezier(.7,0,1,.6)', fill: 'forwards' });
     rastro(el, 4, 35 * k);
+    som.investida();
     await acabou(a2);
+    som.choque(forca >= 1);
     impacto(alvoEl, true);
     if (forca >= 1) await estrondo(alvoEl, forca, atk(a));
     const a3 = el.animate([{ transform: bate }, { transform: `translate(${dx * .68}px,${dy * .68}px) scale(1.02)`, offset: .3 }, { transform: 'none' }], { duration: 430 * k, easing: 'cubic-bezier(.2,.8,.2,1)' });
@@ -1388,13 +1408,13 @@
       flutuar(elDe(alvoC), `${A} × ${D}`, 'info');
       if (A > D) { await destruir(alvoC); await dano(alvoJ, A - D); }
       else if (A < D) { await destruir(a); await dano(P, D - A); }
-      else await destruir(a, alvoC);
+      else { flutuar(elDe(a), 'Empate!', 'info'); await destruir(a, alvoC); }
     } else {
       const D = def(alvoC);
       flutuar(elDe(alvoC), `${A} × DEF ${D}`, 'info');
       if (A > D) await destruir(alvoC);
-      else if (A < D) await dano(P, D - A);
-      else log('Empate: ninguém se machucou.');
+      else if (A < D) { som.bloqueio(); flutuar(elDe(alvoC), 'Segurou!', 'info'); await dano(P, D - A); }
+      else { som.bloqueio(); flutuar(elDe(alvoC), 'Empate!', 'info'); log('Empate: ninguém se machucou.'); }
     }
   }
 
