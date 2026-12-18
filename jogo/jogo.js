@@ -96,7 +96,7 @@
 
   let cfg = carregarCfg();
   let S = null;
-  if (location.hostname === "localhost") window.__duelo = () => S; // só para testes locais
+  if (location.hostname === "localhost") { window.__duelo = () => S; window.__render = () => render(); } // só para testes locais
   let seq = 0;
 
   function carregarCfg() {
@@ -397,6 +397,12 @@
     S.todas.set(c.uid, c);
     return c;
   }
+  // as fusões de cada jogador nascem no Cartório (fora do baralho); casa = de quem é o Cartório
+  function novaFusao(id, dono) {
+    const c = { uid: 'c' + (++seq), id, ...FUSOES[id], fusao: true, casa: dono, dono, moita: false, defesa: false, buffAtk: 0, turnoEntrou: -1, mudou: false, atacou: false, baixadaTurno: -1 };
+    S.todas.set(c.uid, c);
+    return c;
+  }
   const J = i => S.jogadores[i];
   // quem está neste celular: 0 na mesa de teste; no duelo online, o lugar desta pessoa na ordem da mesa
   let EU = 0;
@@ -463,6 +469,29 @@
     if (!quemChama(P, c)) return `Precisa de ${chamaNomes(c).join(' ou ')} no campo`;
     return '';
   }
+  /* Casamento (fusão): os materiais são Personagens para cima no seu campo, um diferente para cada material.
+     com: a carta que você tocou entra entre os materiais; os outros são os mais fracos que servem. */
+  const serveDe = (m, nomes) => m && !m.moita && !m.fusao && m.tipo === 'parente' && nomes.some(n => m.nome.includes(n));
+  function materiais(P, F, com) {
+    const campo = P.monstros.filter(m => m && !m.moita && !m.fusao).sort((a, b) => (a === com ? -1 : b === com ? 1 : atk(a) - atk(b)));
+    const usados = [];
+    const ir = i => {
+      if (i === F.materiais.length) return !com || usados.includes(com);
+      for (const m of campo) if (!usados.includes(m) && serveDe(m, F.materiais[i])) { usados.push(m); if (ir(i + 1)) return true; usados.pop(); }
+      return false;
+    };
+    return ir(0) ? [...usados] : null;
+  }
+  // as fusões do Cartório que esta carta ajuda a formar (só as que dá para fazer agora, com o que está no campo)
+  const casamentos = (P, c) => (P.cartorio || []).filter(F => F.materiais.some(L => serveDe(c, L)) && materiais(P, F, c));
+  function podeCasar(P, F) {
+    if (S.fase !== 'principal') return 'Espere a sua vez';
+    if (!temJogada()) return 'Acabaram as jogadas';
+    if (!P.cartorio.includes(F)) return 'Já está no campo';
+    if (!materiais(P, F)) return 'Faltam os noivos no campo';
+    return '';
+  }
+  const nomeCurto = m => m.nome.split(/[ ,]/)[0];
   const semAtaque = () => cfg.chegada && S.volta === 1;
   const nTrib = c => (S && S.semTrib === S.turno && c.dono === S.vez ? 0 : c.nivel >= 7 ? 2 : c.nivel >= 5 ? 1 : 0);
   const log = m => { S.log.push(m); if (S.log.length > 300) S.log.shift(); };
@@ -474,6 +503,7 @@
     if (P.fundo.includes(c)) return 'fundo';
     if (S.centro.includes(c)) return 'centro';
     if (P.cemiterio.includes(c)) return 'cemiterio';
+    if (P.cartorio && P.cartorio.includes(c)) return 'cartorio';
     return null;
   }
   const noCampo = c => !!c && J(c.dono).monstros.includes(c);
@@ -488,10 +518,13 @@
     if ((k = P.fundo.indexOf(c)) >= 0) P.fundo[k] = null;
     if ((k = S.centro.indexOf(c)) >= 0) S.centro.splice(k, 1);
     if ((k = P.cemiterio.indexOf(c)) >= 0) P.cemiterio.splice(k, 1);
+    if (P.cartorio && (k = P.cartorio.indexOf(c)) >= 0) P.cartorio.splice(k, 1);
   }
   function paraCemiterio(c) {
     tirar(c);
-    Object.assign(c, { moita: false, defesa: false, buffAtk: 0, atacou: false, mudou: false, equipado: null, contador: 0 });
+    Object.assign(c, { moita: false, defesa: false, buffAtk: 0, atacou: false, mudou: false, equipado: null, contador: 0, duas: false });
+    // a fusão não vai para o Cemitério: volta para o Cartório de quem casou (e pode casar de novo)
+    if (c.fusao) { c.dono = c.casa; J(c.casa).cartorio.push(c); log(`${c.nome} voltou para o Cartório.`); return; }
     J(c.dono).cemiterio.push(c);
   }
   function coroa() {
@@ -510,7 +543,7 @@
   function tipoClasse(c) { return c.sub === 'lugar' ? 'lugar' : c.tipo; }
 
   function frente(c) {
-    const tipo = c.tipo === 'parente' ? `${c.especial ? '★ ' : ''}Personagem${c.especial ? ' Especial' : habs(c).length ? ' de Efeito' : ''} · ${ATRIBUTOS[c.attr] || ''} · ${c.papel}` : c.sub === 'lugar' ? `Lugar · ${ATRIBUTOS[c.alvoAttr] || 'todos'}` : c.sub === 'equip' ? 'Truque de Equipamento' : `${c.tipo === 'truque' ? 'Truque' : 'Indireta'} ${SUB[c.sub]}`;
+    const tipo = c.fusao ? `💍 Fusão · ${ATRIBUTOS[c.attr] || ''} · ${c.papel}` : c.tipo === 'parente' ? `${c.especial ? '★ ' : ''}Personagem${c.especial ? ' Especial' : habs(c).length ? ' de Efeito' : ''} · ${ATRIBUTOS[c.attr] || ''} · ${c.papel}` : c.sub === 'lugar' ? `Lugar · ${ATRIBUTOS[c.alvoAttr] || 'todos'}` : c.sub === 'equip' ? 'Truque de Equipamento' : `${c.tipo === 'truque' ? 'Truque' : 'Indireta'} ${SUB[c.sub]}`;
     let nums;
     if (c.tipo === 'parente') {
       const a = atk(c), d = def(c);
@@ -520,7 +553,8 @@
     }
     const chama = chamaNomes(c);
     const regraChamado = chama.length ? `<b class="c-chamado">Invocação Especial: com ${esc(chama[0])} no seu campo, entra da mão sem sacrifício.</b> ` : '';
-    const texto = regraChamado + (c.efeito ? esc(c.efeito) : habs(c).length ? habs(c).map(h => esc(h.texto)).join(' ') : '<b>Personagem Normal.</b>') + (c.gatilho ? '' : '') + (c.sabor ? `<i>${esc(c.sabor)}</i>` : '');
+    const regraFusao = c.fusao ? `<b class="c-chamado">Casamento: ${c.materiais.map(L => esc(L[0])).join(' + ')}. Não ataca no turno em que entra.</b> ` : '';
+    const texto = regraFusao + regraChamado + (c.efeito ? esc(c.efeito) : habs(c).length ? habs(c).map(h => esc(h.texto)).join(' ') : '<b>Personagem Normal.</b>') + (c.gatilho ? '' : '') + (c.sabor ? `<i>${esc(c.sabor)}</i>` : '');
     return `<div class="c-arte ${arteDe(c) ? 'foto' : ''}">${arteDe(c) ? `<img src="${urlArte(arteDe(c))}" alt="" draggable="false" decoding="async"${FOCO[arteDe(c)] ? ` style="--fo:${FOCO[arteDe(c)] * 100}%;--fy:${(0.36 - FOCO[arteDe(c)]) * 100}%"` : ''}>` : `<span class="sem-arte">${ic(c.tipo === 'parente' ? 'pessoa' : c.tipo === 'indireta' ? 'armadilha' : c.sub === 'lugar' ? 'pino' : 'magia')}</span>`}${c.attr && ICONES[c.attr] ? `<em class="c-attr at-${c.attr}" title="${ATRIBUTOS[c.attr]}">${ic(c.attr)}</em>` : ''}${c.tipo !== 'parente' ? `<b class="c-selo">${ic(c.tipo === 'indireta' ? 'armadilha' : c.sub === 'lugar' ? 'pino' : c.sub === 'equip' ? 'escudo' : c.sub === 'rapida' ? 'raio' : 'magia')}</b>` : ''}</div>
       <div class="c-topo"><div class="c-nome">${esc(c.nome)}</div>${c.tipo === 'parente' ? `<div class="c-nivel">${'<i></i>'.repeat(c.nivel)}</div>` : ''}</div>
       <div class="c-base"><div class="c-tipo">${tipo}</div><div class="c-texto">${texto}</div>${nums}</div>`;
@@ -531,6 +565,7 @@
     const cls = ['carta', 'tp-' + tipoClasse(c)];
     if (o.cls) cls.push(o.cls);
     if (c.especial) cls.push('especial');
+    if (c.fusao) cls.push('fusao');
     if (c.defesa && !o.semPos) cls.push('defesa');
     const ui = S ? S.ui : {};
     if (!o.solta) {
@@ -1079,6 +1114,13 @@
         }
         if (mexeu) maior = Math.max(maior, dur);
       } else {
+        const cf = S.todas.get(el.dataset.uid);
+        if (cf && cf.fusao && el.closest('.slot')) {
+          el.animate([{ opacity: 0, transform: 'scale(1.9)', filter: 'brightness(3)', zIndex: 60 }, { opacity: 1, transform: 'scale(1.25)', filter: 'brightness(1.8)', offset: .6, zIndex: 60 }, { opacity: 1, transform: 'none', filter: 'none', zIndex: 60 }], { duration: dur * 1.4, easing: 'cubic-bezier(.5,0,.8,.4)' });
+          pousar(el, dur * 1.4);
+          maior = Math.max(maior, dur * 1.4 + 300);
+          return;
+        }
         const b = antes.baralhos[el.dataset.dono];
         const k = novosPorDono[el.dataset.dono] = (novosPorDono[el.dataset.dono] || 0) + 1;
         const atraso = (k - 1) * 110;
@@ -1357,6 +1399,16 @@
     if ((P.id === EU && !assiste && !REDE.on) || vivos().length <= 1) throw new FimDeJogo();
   }
 
+  // Os Grandes Amores: enquanto estão no campo, os Personagens Amor do dono não são destruídos em batalha
+  function protegidoBatalha(c) {
+    const P = J(c.dono);
+    const F = P.monstros.find(m => m && m !== c && !m.moita && habs(m).some(h => h.fx === 'protegeAttr' && h.attr === c.attr));
+    if (!F || c.moita) return false;
+    flutuar(elDe(c), 'Protegido!', 'cura');
+    log(`${c.nome} não foi destruído: ${F.nome} protegem.`);
+    return true;
+  }
+  const destruirBatalha = (...cs) => destruir(...cs.filter(c => !protegidoBatalha(c)));
   async function destruir(...cs) {
     cs = cs.filter(noCampo);
     await Promise.all(cs.map(c => {
@@ -1404,7 +1456,7 @@
   function podeMudar(c) {
     if (c.turnoEntrou === S.turno) return 'Entrou neste turno';
     if (c.mudou) return 'Já mudou neste turno';
-    if (c.atacou) return 'Já atacou';
+    if (c.atacou || c.duas) return 'Já atacou';
     return '';
   }
   const apanhou = x => cfg.apanhei && x.atacadoPor.size >= 2;
@@ -1424,6 +1476,7 @@
     if (P.id === EU && !S.batalha) return 'Toque em Atacar primeiro';
     if (c.defesa) return 'Está em defesa';
     if (c.atacou) return 'Já atacou';
+    if (c.fusao && c.turnoEntrou === S.turno) return 'Acabou de casar: ataca no próximo turno';
     if (presoNaRede(c)) return 'Não sai da rede';
     const a = alvosDeAtaque(P);
     if (!a.uids.size && !a.jogs.size) return adversarios(P).some(x => protegido(x, P)) ? 'Todo mundo já apanhou hoje' : 'Ninguém para atacar';
@@ -1552,6 +1605,54 @@
     if (!moita && noCampo(c)) {
       const ev = { tipo: 'invocacao', de: P, carta: c };
       const r = await perguntar(ev);
+      if (r) await corrente(r);
+    }
+  }
+
+  /* Casamento: os noivos se levantam e voam um para o outro, clarão dourado, e a fusão cai com peso no lugar do primeiro */
+  async function casarFx(mats) {
+    const els = mats.map(elDe).filter(Boolean);
+    if (!els.length) return;
+    som.chamado();
+    const pts = els.map(meio), cx = pts.reduce((s, p) => s + p[0], 0) / pts.length, cy = pts.reduce((s, p) => s + p[1], 0) / pts.length;
+    const w = els[0].getBoundingClientRect().width;
+    await Promise.all(els.map((el, i) => {
+      el.style.zIndex = 60;
+      const [x, y] = pts[i], dx = cx - x, dy = cy - y;
+      return acabou(el.animate([
+        { transform: 'none', filter: 'none' },
+        { transform: `translate(${dx * .1}px,${dy * .1 - 22}px) scale(1.1)`, filter: 'brightness(1.3) drop-shadow(0 0 8px #ffd27a)', offset: .35 },
+        { transform: `translate(${dx}px,${dy}px) rotate(${i % 2 ? 9 : -9}deg) scale(.75)`, filter: 'brightness(2.6) drop-shadow(0 0 18px #ffd27a)', opacity: .85 }],
+        { duration: 760, easing: 'cubic-bezier(.5,0,.6,1)', fill: 'forwards' }));
+    }));
+    const T = s => `translate(${cx}px,${cy}px) translate(-50%,-50%) scale(${s})`;
+    fx('selo', [{ transform: T(.2), opacity: 0 }, { transform: T(1), opacity: 1, offset: .3 }, { transform: T(1.5), opacity: 0 }], { duration: 900, easing: 'cubic-bezier(.2,.8,.3,1)' }, `--cor:#ffd27a;width:${w * 2.6}px;height:${w * 2.6}px`);
+    for (let k = 0; k < 16; k++) {
+      const a = k / 16 * 360;
+      fx('raio-luz', [{ transform: `translate(${cx}px,${cy}px) rotate(${a}deg) translateX(${w * .2}px) scaleX(.2)`, opacity: 0 }, { transform: `translate(${cx}px,${cy}px) rotate(${a}deg) translateX(${w * .6}px) scaleX(1)`, opacity: 1, offset: .3 }, { transform: `translate(${cx}px,${cy}px) rotate(${a}deg) translateX(${w * 1.4}px) scaleX(.4)`, opacity: 0 }],
+        { duration: 640, easing: 'ease-out' }, `--cor:#ffd27a;width:${w * .6}px`);
+    }
+    fx('clarao', [{ opacity: .9 }, { opacity: 0 }], { duration: 420, easing: 'ease-out' });
+  }
+  async function casar(P, F, mats) {
+    if (!P.cartorio.includes(F) || !mats || mats.length !== F.materiais.length || mats.some(m => !noCampo(m) || m.moita || J(m.dono) !== P)) return;
+    const k = P.monstros.indexOf(mats[0]);
+    log(`Casamento! ${mats.map(m => m.nome).join(' + ')} viraram ${F.nome}.`);
+    await casarFx(mats);
+    for (const m of mats) paraCemiterio(m);
+    tirar(F);
+    Object.assign(F, { dono: P.id, moita: false, defesa: false, buffAtk: 0, turnoEntrou: S.turno, mudou: false, atacou: false, duas: false });
+    P.monstros[k] = F;
+    S.jogadas++;
+    await render();
+    const el = elDe(F);
+    if (el) golpe(el, 'Casamento!', 'chamado');
+    if (P.id !== EU) await destaque(F, P, mats.map(nomeCurto).join(' + '), 'fez um Casamento');
+    await seloFx(F);
+    await entradaEpica(F);
+    await usarHab(F, 'entrar');
+    if (noCampo(F)) {
+      const r = await perguntar({ tipo: 'invocacao', de: P, carta: F });
       if (r) await corrente(r);
     }
   }
@@ -1725,8 +1826,11 @@
     el.style.zIndex = '';
   }
 
+  const temHab = (c, fx) => habs(c).some(h => h.fx === fx);
   async function atacar(P, a, alvoJ, alvoC) {
-    a.atacou = true;
+    // ataque duplo (fusão de Gala): o primeiro ataque num adversário com 2 ou mais Personagens deixa atacar de novo
+    if (temHab(a, 'ataqueDuplo') && !a.duas && alvoJ.monstros.filter(Boolean).length >= 2) { a.duas = true; log(`${a.nome} pode atacar mais uma vez neste turno.`); }
+    else a.atacou = true;
     const antes = apanhou(alvoJ);
     alvoJ.atacadoPor.add(P.id);
     S.ui.mira = { a: a.uid, alvo: alvoC ? alvoC.uid : null };
@@ -1754,13 +1858,13 @@
     if (!alvoC.defesa) {
       const D = atk(alvoC);
       flutuar(elDe(alvoC), `${A} × ${D}`, 'info');
-      if (A > D) { await destruir(alvoC); await dano(alvoJ, A - D); }
-      else if (A < D) { await destruir(a); await dano(P, D - A); }
-      else { flutuar(elDe(a), 'Empate!', 'info'); await destruir(a, alvoC); }
+      if (A > D) { await destruirBatalha(alvoC); await dano(alvoJ, A - D); }
+      else if (A < D) { await destruirBatalha(a); await dano(P, D - A); }
+      else { flutuar(elDe(a), 'Empate!', 'info'); await destruirBatalha(a, alvoC); }
     } else {
       const D = def(alvoC);
       flutuar(elDe(alvoC), `${A} × DEF ${D}`, 'info');
-      if (A > D) await destruir(alvoC);
+      if (A > D) await destruirBatalha(alvoC);
       else if (A < D) { som.bloqueio(); flutuar(elDe(alvoC), 'Segurou!', 'info'); await dano(P, D - A); }
       else { som.bloqueio(); flutuar(elDe(alvoC), 'Empate!', 'info'); log('Empate: ninguém se machucou.'); }
     }
@@ -1925,12 +2029,14 @@
     devolverInvocado: async e => {
       const c = e.evento && e.evento.carta;
       if (!noCampo(c)) return;
+      if (c.fusao) { paraCemiterio(c); await render(); return; }
       const X = J(c.dono); tirar(c); Object.assign(c, { moita: false, defesa: false, buffAtk: 0 }); X.mao.push(c);
       log(`${c.nome} voltou para a mão de ${X.nome}.`);
       await render();
     },
     perder: async e => { if (!e.jogador.fora) await dano(e.jogador, N(e, 300)); },
     danoTodos: async e => { for (const x of adversarios(e.jogador)) await dano(x, N(e, 100)); },
+    destruirTodosAdv: async e => { const L = adversarios(e.jogador).flatMap(x => x.monstros.filter(Boolean)); if (L.length) await destruir(...L); },
     enfraquecerTodos: async e => {
       for (const x of adversarios(e.jogador)) for (const m of x.monstros) if (m) { m.buffAtk -= N(e, 300); flutuar(elDe(m), `−${N(e, 300)} ATQ`, 'dano'); }
       log(`Os Personagens dos adversários perderam ${N(e, 300)} de ATQ até o fim do turno.`);
@@ -2026,7 +2132,7 @@
     if (!S || c.dono !== EU || S.vez !== EU || S.ui.ocupado || S.fase !== 'principal' || S.fim) return false;
     const lc = local(c);
     if (lc === 'fundo') return c.moita && !podeAtivarNoCampo(eu(), c);
-    if (lc === 'monstros') return !!habAtivar(c) && !podeUsarEfeito(c);
+    if (lc === 'monstros') return (!!habAtivar(c) && !podeUsarEfeito(c)) || (!S.batalha && !c.moita && !c.fusao && temJogada() && casamentos(eu(), c).length > 0);
     // na mão: Truque que dá para ativar/equipar agora, ou Personagem que dá para chamar (Invocação Especial)
     if (lc === 'mao' && !S.batalha) {
       if (c.tipo === 'truque') return !podeAtivarDaMao(eu(), c);
@@ -2127,6 +2233,7 @@
     else if (cmd.a === 'atacar') await atacar(P, c, cmd.alvoJ, cmd.alvoC || null);
     else if (cmd.a === 'efeito') await usarEfeito(P, c);
     else if (cmd.a === 'posicao') await mudarPosicao(P, c);
+    else if (cmd.a === 'casar') await casar(P, c, cmd.mats);
     S.slotPref = null;
   }
   // robô (ou você no modo ?robo): no online, a sua jogada automática também vai para a rede
@@ -2223,6 +2330,10 @@
       }
     } else if (lc === 'monstros') {
       if (principal && !c.defesa) L.push({ rot: ic('espada') + '<small>Atacar</small>', fn: () => humanoAtacar(c), off: podeAtacar(P, c), cls: 'bt-turno' });
+      if (principal && !S.batalha && !c.moita && !c.fusao) for (const F of casamentos(P, c)) {
+        const outros_ = materiais(P, F, c).filter(m => m !== c);
+        L.push({ ico: 'amor', tit: 'Casar', sub: `com ${outros_.map(nomeCurto).join(', ')} → ${F.nome}`, fn: () => acao(() => comando({ a: 'casar', c: F, mats: materiais(P, F, c) })), off: podeCasar(P, F), cls: 'forte especial casar' });
+      }
       if (principal && habAtivar(c)) L.push({ rot: ic('raio') + ' Usar efeito', fn: () => acao(() => comando({ a: 'efeito', c })), off: podeUsarEfeito(c), cls: 'forte especial' });
       if (principal) L.push({ rot: ic(c.moita ? 'olho' : c.defesa ? 'espada' : 'escudo') + `<small>${c.moita ? 'Virar para cima' : c.defesa ? 'Pôr em ataque' : 'Pôr em defesa'}</small>`, cls: 'bt-turno', fn: () => acao(() => comando({ a: 'posicao', c })), off: podeMudar(c) });
     } else if (lc === 'fundo' && c.moita) {
@@ -2415,6 +2526,12 @@
       if (podeBaixar(P)) break;
       if (c.tipo === 'indireta' || (c.tipo === 'truque' && c.sub === 'rapida')) { await jogar(P, { a: 'baixar', c }); await espera(350); }
     }
+    // Casamento: se tem os noivos no campo, quase sempre casa (a fusão mais forte primeiro)
+    for (const F of [...P.cartorio].sort((a, b) => b.atk - a.atk)) {
+      if (podeCasar(P, F) || sorte() < .15) continue;
+      await jogar(P, { a: 'casar', c: F, mats: materiais(P, F) }); await espera(450);
+      if (fora()) return;
+    }
     // Efeitos de Personagem que dá para ativar
     for (const m of [...P.monstros]) {
       if (!m || podeUsarEfeito(m) || sorte() < .2) continue;
@@ -2456,7 +2573,7 @@
   async function turno() {
     const P = J(S.vez);
     S.turno++; S.fase = 'compra'; S.jogadas = 0; S.invocacoes = 0; S.ui.sel = null; S.ui.filtro = null; S.batalha = false;
-    for (const m of P.monstros) if (m) { m.atacou = false; m.mudou = false; }
+    for (const m of P.monstros) if (m) { m.atacou = false; m.mudou = false; m.duas = false; }
     P.atacadoPor.clear();
     const tarde = cfg.tarde && S.volta >= cfg.tarde;
     await render();
@@ -2805,6 +2922,7 @@
       humanos: new Set(on ? on.humanos.map(n => nomes.indexOf(n)) : [0]),
     };
     for (const P of S.jogadores) { const L = comSorte(() => montarBaralho(cfg.baralho)); P.attr = L.attr; P.baralho = embaralhar(L.map(id => novaCarta(id, P.id))); }
+    for (const P of S.jogadores) P.cartorio = Object.keys(window.FUSOES || {}).map(id => novaFusao(id, P.id));
     S.inicio = S.vez = Math.floor(sorte() * S.jogadores.length);
     inicio.hidden = true; mesa.hidden = false;
     partida();
@@ -3065,6 +3183,13 @@
     abrirCamada(`<div class="fundo-escuro"${volta != null ? ` data-volta="campo" data-jog="${volta}"` : ''}>${htmlCarta(c, { cls: 'z-zoom', solta: true })}
       ${L.length ? `<div class="zoom-acoes">${L.map((a, i) => a.tit ? `<button class="bt z-op ${a.cls || ''}" data-zb="${i}"><span class="z-ic">${a.ico === 'baixar' ? '<i class="mini-verso"></i>' : ic(a.ico)}</span><span class="z-tx"><b>${a.tit}</b><small>${esc(a.sub || '')}</small></span></button>` : `<button class="bt ${a.cls || ''}" data-zb="${i}">${a.rot}</button>`).join('')}</div>` : ''}</div>`);
   }
+  // o Cartório: as fusões que você pode fazer (as que estão no campo aparecem como "casados")
+  function verCartorio(P) {
+    const todas = [...S.todas.values()].filter(c => c.fusao && c.casa === P.id);
+    abrirCamada(`<div class="fundo-escuro"><div class="painel"><h3>${ic('amor')} Cartório</h3>
+      <p class="dica-pq">Na sua vez, com os noivos para cima no campo, toque num deles e em Casar. A fusão entra no lugar dele, não ataca no turno em que entra e, quando sai, volta para cá.</p>
+      <div class="grade-cartas">${todas.map(c => `<div data-ver="${c.uid}">${htmlCarta(c, { solta: true })}<small class="cart-mat">${local(c) === 'cartorio' ? c.materiais.map(L => esc(L.join(' ou '))).join(' + ') : 'Casados: no campo'}</small></div>`).join('')}</div></div></div>`);
+  }
   function verCemiterio(P) {
     abrirCamada(`<div class="fundo-escuro"><div class="painel"><h3>${ic('cemiterio')} ${P.id === EU ? 'Seu Cemitério' : 'Cemitério de ' + esc(P.nome)} (${P.cemiterio.length})</h3>
       ${P.cemiterio.length ? `<div class="grade-cartas">${[...P.cemiterio].reverse().map(c => `<div data-ver="${c.uid}">${htmlCarta(c, { solta: true })}</div>`).join('')}</div><p class="dica-pq">Toque numa carta para ver o efeito.</p>` : '<p style="color:var(--txt2)">Vazio.</p>'}</div></div>`);
@@ -3094,6 +3219,7 @@
     abrirCamada(`<div class="fundo-escuro"><div class="painel"><h3>Menu</h3>
       <button class="bt" data-c="fechar">${ic('play')} Continuar</button>
       ${REDE.on ? '' : `<button class="bt" data-c="denovo">${ic('refazer')} Recomeçar o duelo</button>`}
+      ${S && eu() && eu().cartorio ? `<button class="bt" data-c="cartorio">${ic('amor')} Cartório (fusões)</button>` : ''}
       <button class="bt" data-c="tela">${ic('girar')} Celular ${cfg.tela === 'deitado' ? 'deitado' : 'em pé'}</button>
       <button class="bt" data-c="som">${ic(cfg.som === false ? 'som-off' : 'som')} Sons ${cfg.som === false ? 'desligados' : 'ligados'}</button>
       <button class="bt" data-c="tema">${ic(cfg.tema === 'claro' ? 'lua' : 'sol')} Tema ${cfg.tema === 'claro' ? 'escuro' : 'claro'}</button>
@@ -3120,6 +3246,7 @@
       const c = b.dataset.c;
       if (c === 'fechar') fecharZoom();
       if (c === 'cemiterio') verCemiterio(J(+b.dataset.jog));
+      if (c === 'cartorio') verCartorio(eu());
       if (c === 'campo') verCampo(J(+b.dataset.jog));
       if (c === 'layout') { cfg.layoutOps = cfg.layoutOps === 'grade' ? 'faixas' : 'grade'; salvarCfg(); fecharCamada(); render(); }
       if (c === 'telacheia') { telaCheia(); fecharCamada(); }

@@ -1,13 +1,13 @@
 # Para continuar (passagem de bastão, 18/12/2026)
 
 Leia antes: `CLAUDE.md`, `docs/REGRAS.md`, `docs/COMBOS-E-FUSOES.md`, `docs/DECKS-TEMATICOS.md`.
-Mesa no ar: versão `?v=63` em `jogo/index.html`. Para testar localmente, sirva a pasta do repositório (ex.: `python -m http.server 8767`) e abra `http://localhost:8767/jogo/`. Em localhost, `window.__duelo()` devolve o estado `S`.
+Mesa no ar: versão `?v=68` em `jogo/index.html`. Para testar localmente, sirva a pasta do repositório (ex.: `python -m http.server 8767`) e abra `http://localhost:8767/jogo/`. Em localhost, `window.__duelo()` devolve o estado `S` e `window.__render()` redesenha a mesa (útil para montar uma situação de teste).
 
 ## Prompt para o próximo agente
 
 > Continue o Duelo em Família (pasta `jogo/`, JavaScript puro). Responda em português.
 > Leia `CLAUDE.md` e `docs/CONTINUAR.md`. A cada mudança no jogo, aumente o `?v=N` em `jogo/index.html`, rode `node --check jogo/jogo.js` e teste no navegador em pé (375x812) e deitado, com 1 e com 3 adversários. Depois faça commit e push na main.
-> O duelo online já existe (seção "Duelo online" abaixo). Próximo passo: as **fusões (Casamento)** de `docs/COMBOS-E-FUSOES.md`.
+> O duelo online e as fusões (Casamento) já existem. Próximo passo: as **artes novas das fusões** e os **efeitos novos** (item 3 de "O que falta").
 
 ## Gosto do Carlos para a mesa (já combinado)
 
@@ -28,6 +28,8 @@ Mesa no ar: versão `?v=63` em `jogo/index.html`. Para testar localmente, sirva 
 - **Atacar, Passar a vez, Jogadas** (no centro) e **Atacar / Pôr em defesa** (na carta ampliada) são **só ícone e nome, sem fundo e sem vermelho** (`.bt-turno`), como no Master Duel.
 - A invocação normal também acende ao pousar (`seloFx`).
 - Ao ampliar uma carta, o fundo escurece inteiro logo no começo (220 ms).
+- **Fusões:** nada de carta dividida com metade de uma arte e metade de outra. Cada fusão tem **uma arte nova** dela (gerada no Gemini). Enquanto não existe, usa uma arte provisória que já existe (segundo item do campo `foto`).
+- Os materiais da fusão são **por pessoa, não por carta**: qualquer carta do Pedro com qualquer carta da Milena, qualquer Carlos com qualquer Virna.
 
 ## O que falta
 
@@ -38,7 +40,9 @@ Mesa no ar: versão `?v=63` em `jogo/index.html`. Para testar localmente, sirva 
    - Transporte: PeerJS 1.5.4 (unpkg) no broker público; anfitrião `duelofamilia-CÓDIGO` repassa tudo (estrela). Quem sai no meio passa a vez dali em diante (mensagem `saiu`, igual em todos). Se o anfitrião cai, o duelo para. Revanche: botão do anfitrião no placar.
    - Teste em localhost: `?robo` faz o seu lado jogar sozinho (e mandar as decisões). `window.__rede` mostra o estado da rede. Testado: 2 celulares (iframes) + 1 robô até o fim, sem desencontro; revanche; uma pessoa saindo no meio.
    - **Falta:** reconectar quem caiu (hoje vira "só passa a vez"); trocar o anfitrião se ele cair; testar em 2 celulares de verdade em redes diferentes (alguns 4G precisam de servidor TURN, que o PeerJS público não dá).
-2. **Fusões (Casamento):** o Cartório e o botão dourado "Casar". Ver `docs/COMBOS-E-FUSOES.md`.
+2. **Fusões (Casamento): feito (v65–68).** As fusões ficam em `window.FUSOES` (`cartas.js`), no Cartório de cada jogador (`P.cartorio`), fora do baralho. Com os noivos para cima no campo, a carta deles brilha e, na carta ampliada, aparece o botão dourado **Casar** (comando `casar`, que também passa pela rede). Os noivos voam um para o outro, clarão dourado e a fusão cai com peso no lugar do primeiro. Gasta 1 jogada, não gasta a Invocação Normal e a fusão não ataca no turno em que entra. Quando sai do campo (destruída ou devolvida), volta para o Cartório. O robô casa quando pode. O Cartório aparece no Menu.
+   - Fusões: **Os Grandes Amores** (Carlos + Virna; cura 1500 e protege os outros Amor na batalha), **Pedro e Milena de Gala** (saiu do baralho; −500 nos adversários e ataque duplo), **Virna e as Gatas** (Virna + Amora ou Gata Mãe) e **O Quarteto** (os quatro; destrói os Personagens dos adversários).
+   - Falta: as **artes novas** `carta-grandes-amores`, `carta-virna-gatas` e `carta-quarteto` (prompts em `acervo/PROMPTS-ARTE.txt`) e o Truque "Casamento no Cartório" (casar com um noivo da mão). O Quarteto ainda não apareceu num teste normal: confirme num duelo.
 3. **Efeitos novos** para o baralho de 40: Reforço, Vasculhar, Embalo e o limite de Invocações Especiais.
 4. **Decks temáticos:** o campo `mundo` e a escolha do baralho na tela inicial. Ver `docs/DECKS-TEMATICOS.md`.
 5. **Perguntas sem resposta:**
