@@ -79,7 +79,6 @@ Usados no **seu** turno, quando você quiser.
 | Normal | — | Usa e vai para o Cemitério. |
 | Rápido | ⚡ | Pode ser usado em qualquer fase do seu turno. Se estiver baixado, pode ser usado **no turno dos outros** também. |
 | Contínuo | ∞ | Fica no campo e vale enquanto estiver lá. |
-| Equipamento | ✚ | Fica "grudado" em um Personagem e muda ele. |
 | Truque de atributo | ✨ | Fortalece até o fim do turno os seus Personagens do atributo da carta. |
 | Lugar | 🏛️ | Fica para cima atrás. Pode fortalecer um atributo enquanto estiver lá e solta um efeito a cada N turnos seus. |
 | Equipamento | 👕 | Escolha um Personagem seu; fica para cima atrás, preso a ele. |
