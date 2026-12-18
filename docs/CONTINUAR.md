@@ -1,13 +1,13 @@
 # Para continuar (passagem de bastão, 18/12/2026)
 
 Leia antes: `CLAUDE.md`, `docs/REGRAS.md`, `docs/COMBOS-E-FUSOES.md`, `docs/DECKS-TEMATICOS.md`.
-Mesa no ar: versão `?v=73` em `jogo/index.html`. Para testar localmente, sirva a pasta do repositório (ex.: `python -m http.server 8767`) e abra `http://localhost:8767/jogo/`. Em localhost, `window.__duelo()` devolve o estado `S` e `window.__render()` redesenha a mesa (útil para montar uma situação de teste).
+Mesa no ar: versão `?v=75` em `jogo/index.html`. Para testar localmente, sirva a pasta do repositório (ex.: `python -m http.server 8767`) e abra `http://localhost:8767/jogo/`. Em localhost, `window.__duelo()` devolve o estado `S` e `window.__render()` redesenha a mesa (útil para montar uma situação de teste).
 
 ## Prompt para o próximo agente
 
 > Continue o Duelo em Família (pasta `jogo/`, JavaScript puro). Responda em português.
 > Leia `CLAUDE.md` e `docs/CONTINUAR.md`. A cada mudança no jogo, aumente o `?v=N` em `jogo/index.html`, rode `node --check jogo/jogo.js` e teste no navegador em pé (375x812) e deitado, com 1 e com 3 adversários. Depois faça commit e push na main.
-> O duelo online, as fusões, o deck Fantasia e as cartas do deck Música já existem. Próximo passo: terminar as artes da Música e ligar o mundo (item 4 de "O que falta"), depois o equilíbrio com 3 e 4 jogadores (item 7).
+> O duelo online, as fusões, o deck Fantasia e as cartas do deck Música já existem. Próximo passo: o equilíbrio com 3 e 4 jogadores (item 7) e mundo contra mundo (item 4).
 
 ## Gosto do Carlos para a mesa (já combinado)
 
@@ -50,7 +50,7 @@ Mesa no ar: versão `?v=73` em `jogo/index.html`. Para testar localmente, sirva 
    - As artes novas das fusões estão prontas (v69). Falta o Truque "Casamento no Cartório" (casar com um noivo da mão). O Quarteto ainda não apareceu num teste normal: confirme num duelo.
 3. **Efeitos novos** para o baralho de 40: Reforço, Vasculhar, Embalo e o limite de Invocações Especiais.
 4. **Decks temáticos: Fantasia feito (v70).** Cartas com `mundo` ficam fora do sorteio da Família; cada mundo tem a coleção em `window.DECKS` e `baralhoDoMundo()` sorteia o baralho dela. Escolha na tela inicial ("Seu baralho" e "Baralho dos robôs"; no online, quem cria a sala escolhe). A galeria tem filtros "Mundo Família", "Mundo Fantasia" e "Fusões". Falta equilibrar Fantasia contra Família.
-   - **Mundo Música (Turnê da Família), v73:** as 36 cartas estão em `cartas.js` (`mundo: 'musica'`, 52 cópias), com a mecânica **Setlist** (Truques com `crescendo` ganham força a cada Truque que você já ativou no turno) e o efeito `buffTodos` (Palco). O mundo **só aparece para escolher quando todas as artes dele estão no jogo** (`window.mundoPronto`). Artes: `acervo/artes/musica/` (detalhes em `docs/DECKS-TEMATICOS.md`). Quando faltar só rodar, rode `python -I ferramentas/artes_jogo.py` e o mundo aparece sozinho. Num teste de Música contra Música (com o mundo forçado), o Pedro e a Milena da banda casaram em **Pedro e Milena de Gala** cedo: as fusões valem para todos os mundos, de propósito.
+   - **Mundo Música (Turnê da Família), v75, jogável:** as 36 cartas estão em `cartas.js` (`mundo: 'musica'`, 52 cópias), com a mecânica **Setlist** (Truques com `crescendo` ganham força a cada Truque que você já ativou no turno) e o efeito `buffTodos` (Palco). As 40 artes estão prontas. Um mundo novo **só aparece para escolher quando todas as artes dele estão no jogo** (`window.mundoPronto`). Artes: `acervo/artes/musica/` (detalhes em `docs/DECKS-TEMATICOS.md`). Quando faltar só rodar, rode `python -I ferramentas/artes_jogo.py` e o mundo aparece sozinho. Num teste de Música contra Música (com o mundo forçado), o Pedro e a Milena da banda casaram em **Pedro e Milena de Gala** cedo: as fusões valem para todos os mundos, de propósito.
 5. **Perguntas sem resposta:**
    - O que o Carlos quis dizer com "cerveja".
    - As artes sem carta. As de saúde precisam do OK da família.
