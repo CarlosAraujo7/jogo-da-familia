@@ -671,7 +671,8 @@
     const faixas = emFaixas();
     // Cada tamanho começa no máximo que cabe na largura; depois tudo encolhe junto até caber na altura.
     // A mão encolhe mais devagar (precisa dar para ler); as fileiras de trás são menores que as da frente.
-    let fw = Math.min(76, (W - 20 - (N - 1) * 8) / (N + 0.7));
+    // largura do seu campo: ícone da fileira + N casas com 8 px entre elas + a coluna do baralho (70%) + bordas da mesa
+    let fw = Math.min(76, (W - 36 - N * 8) / (N + 0.7));
     let mw = Math.min(118, W / 3.4);
     let ow = nOps === 1 ? Math.min(60, (W - 20 - 12 - (N - 1) * 10) / N)
       : faixas ? Math.min(66, (W - 12 - 12 - 80 - 6 - 12 - (N - 1) * 4) / N)
@@ -1204,7 +1205,9 @@
 
   async function ativarDaMao(P, c, alvo) {
     tirar(c);
-    S.centro.push(c);
+    // Lugar e Equipamento vão direto para a casa do campo (não passam pelo meio); o resto se resolve no meio
+    const k = c.sub === 'lugar' || c.sub === 'equip' ? espaco(P, P.fundo) : -1;
+    if (k >= 0) { c.moita = false; P.fundo[k] = c; } else S.centro.push(c);
     S.jogadas++;
     await render();
     await corrente({ carta: c, jogador: P, alvo });
@@ -1677,14 +1680,16 @@
     for (const p of [].concat(c.mais || [])) if (!e.jogador.fora && FX[p.fx]) await FX[p.fx]({ ...e, carta: { ...c, ...p } });
     const P = e.jogador;
     if (c.sub === 'lugar' && local(c) && !P.fora) {
-      const velho = P.fundo.find(x => x && x.sub === 'lugar' && !x.moita);
+      const velho = P.fundo.find(x => x && x !== c && x.sub === 'lugar' && !x.moita);
       if (velho) { log(`${P.nome} saiu de ${velho.nome}.`); paraCemiterio(velho); }
-      const k = espaco(P, P.fundo);
-      if (k < 0) paraCemiterio(c);
+      const k = local(c) === 'fundo' ? -2 : espaco(P, P.fundo);
+      if (k === -2) { Object.assign(c, { moita: false, contador: 0 }); log(`${P.nome} agora está em: ${c.nome}.`); }
+      else if (k < 0) paraCemiterio(c);
       else { tirar(c); Object.assign(c, { moita: false, contador: 0 }); P.fundo[k] = c; log(`${P.nome} agora está em: ${c.nome}.`); }
     } else if (c.sub === 'equip' && local(c) && !P.fora) {
-      const k = espaco(P, P.fundo);
-      if (k < 0 || !noCampo(e.alvo) || e.alvo.dono !== P.id) paraCemiterio(c);
+      const k = local(c) === 'fundo' ? -2 : espaco(P, P.fundo);
+      if (k === -1 || !noCampo(e.alvo) || e.alvo.dono !== P.id) paraCemiterio(c);
+      else if (k === -2) { Object.assign(c, { moita: false, equipado: e.alvo.uid }); log(`${e.alvo.nome} agora está com ${c.nome}.`); }
       else { tirar(c); Object.assign(c, { moita: false, equipado: e.alvo.uid }); P.fundo[k] = c; log(`${e.alvo.nome} agora está com ${c.nome}.`); }
     } else if (local(c)) {
       paraCemiterio(c);

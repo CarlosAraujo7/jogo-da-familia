@@ -305,9 +305,9 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .c-icone { align-self: flex-end; font: 850 5.2cqw/1 var(--fonte); text-transform: uppercase; letter-spacing: .05em; color: #fff; background: var(--moldura); border-radius: 1.4cqw; padding: 1.2cqw 2.4cqw; }
 
 /* no campo: a carta inteira, como na mão (só o que não cabe some) */
-.gel .c-topo, .gel .c-base, .mini .c-topo, .mini .c-base,
+.mini .c-topo, .mini .c-base,
 .cand .c-topo, .cand .c-base, .grade-cartas .c-tipo, .grade-cartas .c-texto { display: none; }
-.gel .c-arte em, .cand .c-arte em { display: none; }
+.cand .c-arte em { display: none; }
 
 /* carta grande (zoom e destaque) */
 .z-zoom { --w: min(78vw, 320px); }
@@ -617,7 +617,7 @@ body:has(.mesa:not([hidden])) {
 }
 .c-selo .ic { width: 9.5cqw; height: 9.5cqw; stroke-width: 2.4; }
 .tp-indireta .c-selo { border-radius: 3cqw; }
-.gel .c-selo, .cand .c-selo { display: none; }
+.cand .c-selo { display: none; }
 .tp-truque .c-topo { background: linear-gradient(180deg, rgba(22, 92, 62, .92), rgba(22, 92, 62, .5) 70%, transparent); }
 .tp-indireta .c-topo { background: linear-gradient(180deg, rgba(120, 30, 72, .92), rgba(120, 30, 72, .5) 70%, transparent); }
 .tp-lugar .c-topo { background: linear-gradient(180deg, rgba(78, 98, 30, .92), rgba(78, 98, 30, .5) 70%, transparent); }
@@ -802,7 +802,7 @@ body, body:has(.mesa:not([hidden])) { background: transparent !important; }
 .at-resenha { --at: #c0702c; } .at-amor { --at: #c23b6a; } .at-familia { --at: #4f7f3a; } .at-estudo { --at: #3a5f9e; } .at-bicho { --at: #8a6a3e; }
 .c-arte .sem-arte { color: rgba(60, 40, 20, .35); }
 .c-arte .sem-arte .ic { width: 40cqw; height: 40cqw; stroke-width: 1.4; }
-.mini .c-attr, .gel .c-attr { display: none !important; }
+.mini .c-attr { display: none !important; }
 
 /* ---------- dado para a ordem ---------- */
 .dados { position: fixed; inset: 0; display: grid; place-items: center; padding: 20px; background: rgba(0, 0, 0, .72); }
@@ -974,3 +974,8 @@ body:has(.mesa:not([hidden])) { position: fixed; inset: 0; }
 .fx.racha .r-sombra path { stroke: rgba(10, 6, 2, .85); stroke-width: 2.6; }
 .fx.racha .r-luz path { stroke: rgba(255, 228, 180, .35); stroke-width: .8; transform: translate(.8px, .8px); }
 :root[data-tema="claro"] .fx.racha .r-sombra path { stroke: rgba(60, 35, 10, .7); }
+
+/* botões do turno: sempre numa linha, dentro da moldura do meio */
+.centro > .turno-bts { flex-wrap: nowrap; max-width: calc(100% - 8px); box-sizing: border-box; }
+.centro > .turno-bts .bt { flex: 0 1 auto; min-width: 0; height: 30px; padding: 0 11px; font-size: 12px; overflow: hidden; text-overflow: ellipsis; }
+.centro > .turno-bts .bt svg { width: 13px; height: 13px; flex: none; }
