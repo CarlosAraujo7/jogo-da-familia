@@ -20,6 +20,10 @@
   const CANCELA = Symbol('cancela');
 
   const ICONES = {
+    expandir: '<path d="M14 4h6v6M10 20H4v-6M20 4l-6.5 6.5M4 20l6.5-6.5"/>',
+    recolher: '<path d="M4 14h6v6M20 10h-6V4M14 10l6.5-6.5M10 14l-6.5 6.5"/>',
+    armadilha: '<path d="M12 3.5 2.8 19.5h18.4z"/><path d="M12 10v4.2M12 16.8v.2"/>',
+    pino: '<path d="M12 21s-6.5-5.6-6.5-10.5a6.5 6.5 0 0 1 13 0C18.5 15.4 12 21 12 21z"/><circle cx="12" cy="10.5" r="2.2"/>',
     menu: '<path d="M4 6h16M4 12h16M4 18h16"/>',
     pessoa: '<circle cx="12" cy="7.5" r="3.5"/><path d="M5 20c.6-3.6 3.4-5.5 7-5.5s6.4 1.9 7 5.5"/>',
     magia: '<rect x="6" y="3" width="12" height="18" rx="2"/><path d="m12 8 1.1 2.4 2.6.3-1.9 1.8.5 2.6L12 13.8l-2.3 1.3.5-2.6-1.9-1.8 2.6-.3z"/>',
@@ -51,7 +55,10 @@
   const esc = s => String(s).replace(/[&<>"']/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]));
   const embaralhar = a => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
   const R = () => RITMO[cfg.ritmo] || 1;
-  const espera = ms => new Promise(r => setTimeout(r, ms * R()));
+  const espera = ms => new Promise(r => setTimeout(r, ms * R())).then(livre);
+  /* enquanto você lê uma carta ampliada (ou o cemitério, o menu…), o jogo dos outros espera você fechar */
+  function lendo() { return !!(document.getElementById('camada') && document.getElementById('camada').querySelector('.sobre .z-zoom, .sobre .painel')) || !!document.querySelector('.ver-arte'); }
+  async function livre() { while (lendo()) await new Promise(r => setTimeout(r, 150)); }
   const DUR = () => Math.round(430 * Math.sqrt(R()));
 
   class FimDeJogo extends Error {}
@@ -381,7 +388,7 @@
       nums = `<div class="c-icone">${c.tipo === 'indireta' ? 'Indireta' : c.sub === 'lugar' ? 'Lugar' : c.sub === 'equip' ? 'Equip.' : c.sub === 'rapida' ? 'Rápido' : 'Truque'}</div>`;
     }
     const texto = (c.efeito ? esc(c.efeito) : habs(c).length ? habs(c).map(h => esc(h.texto)).join(' ') : '<b>Personagem Normal.</b>') + (c.gatilho ? '' : '') + (c.sabor ? `<i>${esc(c.sabor)}</i>` : '');
-    return `<div class="c-arte ${arteDe(c) ? 'foto' : ''}">${arteDe(c) ? `<img src="${urlArte(arteDe(c))}" alt="" draggable="false" loading="lazy">` : `<span>${c.arte}</span>`}${c.attr ? `<em title="${ATRIBUTOS[c.attr]}">${ATRIBUTOS[c.attr].split(' ')[0]}</em>` : ''}</div>
+    return `<div class="c-arte ${arteDe(c) ? 'foto' : ''}">${arteDe(c) ? `<img src="${urlArte(arteDe(c))}" alt="" draggable="false" loading="lazy">` : `<span>${c.arte}</span>`}${c.attr ? `<em title="${ATRIBUTOS[c.attr]}">${ATRIBUTOS[c.attr].split(' ')[0]}</em>` : ''}${c.tipo !== 'parente' ? `<b class="c-selo">${ic(c.tipo === 'indireta' ? 'armadilha' : c.sub === 'lugar' ? 'pino' : c.sub === 'equip' ? 'escudo' : c.sub === 'rapida' ? 'raio' : 'magia')}</b>` : ''}</div>
       <div class="c-topo"><div class="c-nome">${esc(c.nome)}</div>${c.tipo === 'parente' ? `<div class="c-nivel">${'<i></i>'.repeat(c.nivel)}</div>` : ''}</div>
       <div class="c-base"><div class="c-tipo">${tipo}</div><div class="c-texto">${texto}</div>${nums}</div>`;
   }
@@ -400,12 +407,13 @@
       if (ui.mira && ui.mira.a === c.uid) cls.push('mirando');
       if (ui.mira && ui.mira.alvo === c.uid) cls.push('mirado');
       if (o.pode) cls.push('pode');
+      if (o.ativavel) cls.push('ativavel');
     }
-    const mostrar = !virada || o.espiar;
+    if (virada && o.espiar) cls.push('espiavel');
     return `<div class="${cls.join(' ')}" ${o.solta ? '' : `data-uid="${c.uid}"`} data-dono="${c.dono}" data-virada="${virada ? 1 : 0}" ${o.estilo ? `style="${o.estilo}"` : ''}>
       <div class="pos" style="transform:${o.pos || NORMAL}"><div class="in" style="transform:rotateY(${virada ? 180 : 0}deg)">
         <div class="face frente">${!virada ? frente(c) : ''}</div>
-        <div class="face verso">${virada && o.espiar ? `<span class="espia">${c.arte}</span>` : ''}</div>
+        <div class="face verso"></div>
       </div></div></div>`;
   }
 
@@ -416,7 +424,7 @@
     let marca = '';
     if (!c.moita && c.sub === 'lugar' && c.lugar) marca = `<em class="cont">${(c.contador || 0) % cadaDe(c) || 0}/${cadaDe(c)}</em>`;
     if (!c.moita && c.sub === 'equip' && c.equipado) { const m = S.todas.get(c.equipado); if (m) marca = `<em class="cont">→ ${esc(m.nome.split(/[ ,]/)[0])}</em>`; }
-    return `<div class="slot">${htmlCarta(c, { virada: c.moita, espiar: meu && c.moita, pos: c.defesa ? DEFESA : NORMAL, pode: o.pode && o.pode(c) })}${marca}</div>`;
+    return `<div class="slot">${htmlCarta(c, { virada: c.moita, espiar: meu && c.moita, pos: c.defesa ? DEFESA : NORMAL, pode: o.pode && o.pode(c), ativavel: meu && ativavel(c) })}${marca}</div>`;
   }
 
   const efsLugar = c => [].concat(c.lugar || []);
@@ -443,6 +451,7 @@
     if (S.vez === P.id) cls.push('davez');
     if (ui.escolha && ui.escolha.jogs && ui.escolha.jogs.has(P.id)) cls.push('alvo');
     return `<div class="${cls.join(' ')}" data-jog="${P.id}" style="--cor:${COR[P.nome]}">
+      <button class="op-exp" data-acao="expandir" data-jog="${P.id}" aria-label="Ampliar o campo de ${esc(P.nome)}">${ic('expandir')}</button>
       <div class="op-info"><div class="op-cab"><span class="av">${P.fora ? ic('caveira') : av(P.nome)}</span>
         <div class="op-nome"><b>${c === P ? ic('coroa', 'coroa') : ''}${esc(P.nome)}${!P.fora && apanhou(P) && vivos().length > 2 ? `<span class="selo">${ic('escudo')}Já apanhou</span>` : ''}${P.fora && cfg.palpiteiro ? '<span class="selo">Palpiteiro</span>' : ''}</b>${htmlPac(P)}</div></div>
       <div class="op-pilhas">
@@ -571,12 +580,11 @@
         <div class="solta-ops">${ops}</div>
         <button class="bt fino" data-acao="cancelar-solta">Voltar para a mão</button></div></div>`;
     } else if (ui.sel && !ui.escolha) {
+      // tocar numa carta só destaca; no campo, aparecem só os botões do que dá para fazer agora
       const c = S.todas.get(ui.sel);
-      if (c) {
-        const L = acoesHumano(c);
-        h += `<div class="folha acoes ${['monstros', 'fundo'].includes(local(c)) && c.dono === 0 ? 'no-alto' : ''}"><h3>${esc(visivelPraMim(c) ? c.nome : 'Carta virada')}</h3>
-          ${visivelPraMim(c) ? `<p>${esc(c.efeito || (c.tipo === 'parente' ? `Personagem Normal · ATQ ${atk(c)} / DEF ${def(c)}` : ''))}</p>` : '<p>Você não sabe o que é.</p>'}
-          <div class="bts">${L.map(a => botao(a.rot, a.fn, { off: a.off, cls: a.cls })).join('')}</div></div>`;
+      if (c && c.dono === 0 && local(c) !== 'mao') {
+        const L = acoesHumano(c).filter(a => !a.off);
+        if (L.length) h += `<div class="folha acoes curtas no-alto"><div class="bts">${L.map(a => botao(a.rot, a.fn, { cls: a.cls })).join('')}</div><small>Toque de novo na carta para ler</small></div>`;
       }
     }
     return h;
@@ -736,6 +744,7 @@
   }
 
   async function faixa(txt, sub = '') {
+    await livre();
     const d = document.createElement('div');
     d.className = 'faixa';
     d.innerHTML = `<b>${esc(txt)}</b>${sub ? `<span>${esc(sub)}</span>` : ''}`;
@@ -747,6 +756,7 @@
   }
 
   async function destaque(c, quem, extra) {
+    await livre();
     const el = elDe(c), r = el && el.getBoundingClientRect();
     const d = document.createElement('div');
     d.className = 'destaque';
@@ -1164,7 +1174,8 @@
         log(`${e.carta.nome} foi anulada.`);
         flutuar(elDe(e.carta), 'Anulada!', 'info');
         await espera(300);
-        if (local(e.carta)) paraCemiterio(e.carta);
+        if (local(e.carta) && e.devolver) { const X = J(e.carta.dono); tirar(e.carta); e.carta.moita = false; X.mao.push(e.carta); log(`${e.carta.nome} voltou para a mão de ${X.nome}: não pode jogar lixo no lixo.`); }
+        else if (local(e.carta)) paraCemiterio(e.carta);
         await render();
         continue;
       }
@@ -1210,7 +1221,8 @@
     anularAtaque: async e => { e.evento.anulado = true; },
     destruirAtacante: async e => { if (noCampo(e.evento.atacante)) await destruir(e.evento.atacante); },
     destruirInvocado: async e => { if (noCampo(e.evento.carta)) await destruir(e.evento.carta); },
-    anularAtivacao: async e => { e.evento.elo.anulado = true; },
+    anularAtivacao: async e => { e.evento.elo.anulado = true; if (e.carta.devolve) e.evento.elo.devolver = true; },
+    turbo: async e => { const m = e.carta.fonte; if (m && noCampo(m)) { m.buffAtk = (m.buffAtk || 0) + N(e, 300); flutuar(elDe(m), `+${N(e, 300)} ATQ`, 'cura'); await render(); } },
     lugar: async () => {},
     equipar: async () => {},
     semSacrificio: async e => { S.semTrib = S.turno; log(`${e.jogador.nome} pode invocar 1 Personagem sem sacrifício neste turno.`); flutuar(elJog(e.jogador), 'Sem sacrifício!', 'cura'); await render(); },
@@ -1320,6 +1332,32 @@
   };
   // nomes antigos (cartas de teste)
   Object.assign(FX, { comprar2: FX.comprar, pizza: buff, pix: danoJog, status: async e => { if (!e.alvo.fora) await dano(e.alvo, N(e, 600)); } });
+  /* efeito de Personagem que você ativa (hab com quando: 'ativar'): uma vez por turno, na sua vez.
+     cansa: true = no fim do turno ele fica em defesa. */
+  const habAtivar = c => habs(c).find(h => h.quando === 'ativar');
+  function podeUsarEfeito(c) {
+    const h = habAtivar(c);
+    if (!h) return 'Sem efeito para ativar';
+    if (!noCampo(c) || c.moita) return 'Precisa estar para cima';
+    if (S.fase !== 'principal' || S.vez !== c.dono) return 'Só na sua vez';
+    if (c.usouEfeito === S.turno) return 'Já usou neste turno';
+    if (h.alvo && !alvosPossiveis(J(c.dono), h.alvo).length) return 'Não tem alvo';
+    return '';
+  }
+  async function usarEfeito(P, c) {
+    const h = habAtivar(c);
+    c.usouEfeito = S.turno;
+    if (h.cansa) c.cansado = S.turno;
+    await usarHab(c, 'ativar');
+  }
+  // brilho dourado: o que dá para ativar agora (só você vê nas suas cartas)
+  function ativavel(c) {
+    if (!S || c.dono !== 0 || S.vez !== 0 || S.ui.ocupado || S.fase !== 'principal' || S.fim) return false;
+    const lc = local(c);
+    if (lc === 'fundo') return c.moita && !podeAtivarNoCampo(eu(), c);
+    if (lc === 'monstros') return !!habAtivar(c) && !podeUsarEfeito(c);
+    return false;
+  }
   const ehDano = c => c.fx === 'dano' || c.fx === 'pix' || c.fx === 'status' || c.fx === 'tigrinho';
 
   async function usarHab(c, quando, lista) {
@@ -1468,6 +1506,7 @@
       }
     } else if (lc === 'monstros') {
       if (principal && !c.defesa) L.push({ rot: ic('espada') + ' Atacar', fn: () => humanoAtacar(c), off: podeAtacar(P, c), cls: 'perigo' });
+      if (principal && habAtivar(c)) L.push({ rot: ic('raio') + ' Usar efeito', fn: () => acao(() => usarEfeito(P, c)), off: podeUsarEfeito(c), cls: 'forte' });
       if (principal) L.push({ rot: c.moita ? 'Virar para cima' : (c.defesa ? 'Pôr em ataque' : 'Pôr em defesa'), fn: () => acao(() => mudarPosicao(P, c)), off: podeMudar(c) });
     } else if (lc === 'fundo' && c.moita) {
       if (minhaVez) L.push({ rot: 'Ativar', fn: () => humanoAtivarCampo(c), off: podeAtivarNoCampo(P, c), cls: 'forte' });
@@ -1650,6 +1689,12 @@
       if (podeBaixar(P)) break;
       if (c.tipo === 'indireta' || (c.tipo === 'truque' && c.sub === 'rapida')) { await baixar(P, c); await espera(350); }
     }
+    // Efeitos de Personagem que dá para ativar
+    for (const m of [...P.monstros]) {
+      if (!m || podeUsarEfeito(m) || Math.random() < .2) continue;
+      await usarEfeito(P, m); await espera(350);
+      if (fora()) return;
+    }
     // Batalha
     if (!semAtaque()) {
       await espera(350);
@@ -1692,7 +1737,7 @@
     P.atacadoPor.clear();
     const tarde = cfg.tarde && S.volta >= cfg.tarde;
     await render();
-    await faixa(P.id === 0 ? 'Sua vez!' : `Vez de ${P.nome}`, `Volta ${S.volta}${semAtaque() ? ' · rodada de chegada, ninguém ataca' : tarde ? ' · tá tarde, gente' : ''}`);
+    await faixa(P.id === 0 ? 'Sua vez!' : `Vez de ${P.nome}`, `Rodada ${S.volta}${semAtaque() ? ' · rodada de chegada, ninguém ataca' : tarde ? ' · tá tarde, gente' : ''}`);
     if (tarde) {
       log(`Tá tarde, gente: ${P.nome} perde 300.`);
       await dano(P, 300);
@@ -1721,6 +1766,7 @@
       await botTurno(P);
     }
     S.fase = 'fim'; S.ui.sel = null;
+    for (const m of P.monstros) if (m && m.cansado === S.turno) { m.cansado = null; if (!m.defesa && !m.moita) { m.defesa = true; log(`${m.nome} cansou e ficou em defesa.`); } }
     await render();
     if (!P.fora) await descartarExcesso(P);
     for (const x of S.jogadores) for (const m of x.monstros) if (m) m.buffAtk = 0;
@@ -1839,6 +1885,18 @@
       ${P.cemiterio.length ? `<div class="grade-cartas">${[...P.cemiterio].reverse().map(c => `<div data-ver="${c.uid}">${htmlCarta(c, { solta: true })}</div>`).join('')}</div><p class="dica-pq">Toque numa carta para ver o efeito.</p>` : '<p style="color:var(--txt2)">Vazio.</p>'}
       <button class="bt" data-c="fechar">Fechar</button></div></div>`);
   }
+  // campo de um adversário em tamanho grande (o botão no canto do campo dele); tocar numa carta abre para ler
+  function verCampo(P) {
+    const lin = (L, nome) => `<div class="cg-linha"><span class="cg-rot">${nome}</span><div class="cg-cartas">${L.map(c => c
+      ? `<div class="cg-slot ${c.defesa ? 'deitada' : ''}" ${visivelPraMim(c) ? `data-ver="${c.uid}" data-volta="campo"` : ''}>${htmlCarta(c, { solta: true, virada: c.moita, pos: c.defesa ? DEFESA : NORMAL })}</div>`
+      : '<div class="cg-slot vazio"></div>').join('')}</div></div>`;
+    abrirCamada(`<div class="fundo-escuro"><div class="painel campo-grande" style="--cor:${COR[P.nome]}">
+      <button class="cg-fechar" data-c="fechar" aria-label="Recolher">${ic('recolher')}</button>
+      <h3><span class="av">${P.fora ? ic('caveira') : av(P.nome)}</span><span>${esc(P.nome)}<small>${Math.max(0, P.paciencia)} de Paciência · ${P.mao.length} na mão · ${P.baralho.length} no baralho</small></span></h3>
+      ${lin(P.fundo, 'Truques, Indiretas e Lugares')}${lin(P.monstros, 'Personagens')}
+      <div class="cg-pe"><button class="bt" data-c="cemiterio" data-jog="${P.id}">${ic('cemiterio')} Cemitério (${P.cemiterio.length})</button><button class="bt" data-c="fechar">Recolher</button></div>
+      </div></div>`);
+  }
   function verLog() {
     abrirCamada(`<div class="fundo-escuro"><div class="painel"><h3>O que aconteceu</h3><ol reversed>${[...S.log].reverse().map(m => `<li>${esc(m)}</li>`).join('')}</ol>
       <button class="bt" data-c="fechar">Fechar</button></div></div>`);
@@ -1857,13 +1915,14 @@
   camada.addEventListener('click', ev => {
     const v = ev.target.closest('[data-ver]');
     if (v && S) { const c = S.todas.get(v.dataset.ver); if (c) { const P = J(c.dono); abrirCamada(`<div class="fundo-escuro">${htmlCarta(c, { cls: 'z-zoom', solta: true })}
-      <div class="zoom-bts"><button class="bt" data-c="cemiterio" data-jog="${P.id}">${ic('cemiterio')} Voltar</button><button class="bt" data-c="fechar">Fechar</button></div></div>`); } return; }
+      <div class="zoom-bts"><button class="bt" data-c="${v.dataset.volta === 'campo' ? 'campo' : 'cemiterio'}" data-jog="${P.id}">${v.dataset.volta === 'campo' ? ic('expandir') : ic('cemiterio')} Voltar</button><button class="bt" data-c="fechar">Fechar</button></div></div>`); } return; }
     const b = ev.target.closest('[data-c]');
     const sobre = ev.target.closest('.sobre');
     if (b) {
       const c = b.dataset.c;
       if (c === 'fechar') fecharCamada();
       if (c === 'cemiterio') verCemiterio(J(+b.dataset.jog));
+      if (c === 'campo') verCampo(J(+b.dataset.jog));
       if (c === 'layout') { cfg.layoutOps = cfg.layoutOps === 'grade' ? 'faixas' : 'grade'; salvarCfg(); fecharCamada(); render(); }
       if (c === 'telacheia') { telaCheia(); fecharCamada(); }
       if (c === 'tema') { trocarTema(); fecharCamada(); }
@@ -1910,6 +1969,7 @@
       if (a === 'menu') return verMenu();
       if (a === 'log') return verLog();
       if (a === 'tema') { trocarTema(); return; }
+      if (a === 'expandir') return verCampo(J(+ac.dataset.jog));
       if (a === 'cemiterio' && !cartaEl) return verCemiterio(J(+ac.dataset.jog));
       if (a === 'cemiterio' && cartaEl) return verCemiterio(J(+ac.dataset.jog));
       if (S.vez === 0 && !ui.ocupado) {
@@ -1921,9 +1981,11 @@
     if (cartaEl) {
       const c = S.todas.get(cartaEl.dataset.uid);
       if (!c) return;
-      // 1º toque: opções da carta; 2º toque na mesma carta: ampliar (e na arte ampliada: só a foto)
+      // 1º toque: destaca a carta; 2º toque na mesma carta: ampliar (e na arte ampliada: só a foto). Jogar é arrastando.
       if (ui.sel === c.uid) { if (visivelPraMim(c)) zoom(c); else { ui.sel = null; render(); } return; }
       if (c.dono !== 0 && visivelPraMim(c)) { zoom(c); return; }
+      // carta minha no campo sem nada para fazer agora: abre direto para ler
+      if (c.dono === 0 && local(c) !== 'mao' && !acoesHumano(c).some(a => !a.off)) { zoom(c); return; }
       ui.sel = c.uid;
       render();
       return;
@@ -1982,7 +2044,7 @@
       else if (c.tipo === 'indireta') { if (!podeBaixar(P)) vagas('l-fundo', () => acao(() => baixar(P, c))); }
       else {
         if (!podeAtivarDaMao(P, c)) add('.centro', () => humanoAtivarMao(c));
-        if (!podeBaixar(P)) vagas('l-fundo', () => acao(() => baixar(P, c)));
+        if (!podeBaixar(P) || !podeAtivarDaMao(P, c)) vagas('l-fundo', escolha);
       }
     } else {
       const al = alvosDeAtaque(P);

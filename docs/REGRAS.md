@@ -69,6 +69,7 @@ Cada Personagem tem:
 - Cada baralho sorteado tem um **atributo principal**: vem com mais Personagens desse atributo e com os Truques de atributo que fortalecem ele.
 - **Papel na família** (equivale ao Tipo): Tio/Tia, Primo/Prima, Vô/Vó, Pai/Mãe, Sogro/Sogra, Cunhado/Cunhada, Irmão/Irmã, Agregado (namorado, amigo), Criança, Pet.
 - **Normal ou de Efeito:** o Normal não tem efeito, só um texto engraçado (o "texto de sabor"). O de Efeito tem habilidade.
+- **Efeito que você ativa:** alguns Personagens têm um efeito que o dono escolhe a hora de usar, **1 vez por turno**, só na própria vez (ex.: ganhar ATQ até o fim do turno). Muitos cobram um preço: no fim do turno, o Personagem **cansa e fica em defesa**.
 
 ### Truques (magias)
 
@@ -112,6 +113,15 @@ Cada turno tem 4 momentos, nesta ordem:
    - mudar a posição de cada Personagem seu **uma vez** (não vale para quem entrou neste turno, nem para quem já atacou);
    - atacar com cada Personagem em ataque **uma vez**. Dá para atacar, jogar mais cartas e atacar de novo com outro Personagem.
 4. **Fim** — se tiver mais de **6 cartas** na mão, descarte até ficar com 6. Passa a vez.
+
+### Na mesa de teste (celular)
+
+- **Tocar** numa carta só destaca. **Tocar de novo** amplia para ler; tocar na arte ampliada mostra só a arte.
+- **Jogar é arrastando.** Ao soltar a carta num espaço, aparece a escolha: Personagem → *Invocar*, *Na moita* ou *Voltar para a mão*; Truque → *Ativar*, *Baixar virado* ou *Voltar para a mão*.
+- Carta sua no campo que dá para ativar agora ganha **borda dourada** (só você vê). Tocar nela mostra só os botões do que dá para fazer.
+- Enquanto você lê uma carta ampliada, os outros jogadores **esperam** você fechar.
+- O botão no canto de cada adversário **amplia o campo dele**; tocar de novo recolhe.
+- Cada tipo tem um selo no canto da arte: Truque (verde), Indireta (vinho, triângulo de alerta), Lugar (alfinete), Equipamento (escudo), Rápido (raio).
 
 > Não existe Principal 1, Batalha e Principal 2 separadas como no Yu-Gi-Oh!: no celular, ficar trocando de fase só atrapalha. Onde uma carta disser "na Fase de Batalha", leia "quando atacar".
 
