@@ -1045,7 +1045,7 @@
     const g = c.tipo === 'indireta' ? c.gatilho : (c.sub === 'rapida' ? (c.gatilho || 'livre') : null);
     if (!g) return false;
     if (g === 'ataque' && !(ev.tipo === 'ataque' && ev.alvoJogador === P)) return false;
-    if (g === 'invocacao' && !(ev.tipo === 'invocacao' && atk(ev.carta) >= 1500)) return false;
+    if (g === 'invocacao' && !(ev.tipo === 'invocacao' && atk(ev.carta) >= (c.minAtk || 0))) return false;
     if (g === 'ativacao' && ev.tipo !== 'ativacao') return false;
     return temAlvo(P, c);
   }
@@ -1142,6 +1142,16 @@
     destruirInvocado: async e => { if (noCampo(e.evento.carta)) await destruir(e.evento.carta); },
     anularAtivacao: async e => { e.evento.elo.anulado = true; },
     lugar: async () => {},
+    revidar: async e => { const X = e.evento && e.evento.de; if (X && !X.fora) await dano(X, N(e, 300)); },
+    multarAtivador: async e => { const X = e.evento && e.evento.elo && e.evento.elo.jogador; if (X && !X.fora) await dano(X, N(e, 300)); },
+    defesaAtacante: async e => { const a = e.evento.atacante; if (noCampo(a)) { a.defesa = true; log(`${a.nome} ficou em defesa.`); await render(); } },
+    devolverInvocado: async e => {
+      const c = e.evento.carta;
+      if (!noCampo(c)) return;
+      const X = J(c.dono); tirar(c); Object.assign(c, { moita: false, defesa: false, buffAtk: 0 }); X.mao.push(c);
+      log(`${c.nome} voltou para a mão de ${X.nome}.`);
+      await render();
+    },
     perder: async e => { if (!e.jogador.fora) await dano(e.jogador, N(e, 300)); },
     danoTodos: async e => { for (const x of adversarios(e.jogador)) await dano(x, N(e, 100)); },
     enfraquecerTodos: async e => {
@@ -1419,7 +1429,9 @@
         if (c.fx === 'anularAtaque' || c.fx === 'destruirAtacante' || c.fx === 'enfraquecerAtacante') quer = (perde && (!ev.alvo ? A >= 700 : true)) || Math.random() < .15;
         if (c.fx === 'buff' || c.fx === 'pizza') quer = !!ev.alvo && !ev.alvo.defesa && !ev.alvo.moita && A >= atk(ev.alvo) && atk(ev.alvo) + (c.n || 700) > A;
       }
-      if (ev.tipo === 'invocacao' && c.fx === 'destruirInvocado') quer = true;
+      if (ev.tipo === 'invocacao' && (c.fx === 'destruirInvocado' || c.fx === 'devolverInvocado')) quer = atk(ev.carta) >= 1200 || Math.random() < .4;
+      if (ev.tipo === 'ataque' && c.fx === 'defesaAtacante') quer = true;
+      if (c.gatilho === 'livre' && !ehDano(c)) quer = Math.random() < .15;
       if (ev.tipo === 'ativacao' && c.fx === 'anularAtivacao') quer = prejudica(P, ev.elo) ? Math.random() < .85 : Math.random() < .08;
       if (ehDano(c)) quer = Math.random() < .18;
       if (!quer) continue;
