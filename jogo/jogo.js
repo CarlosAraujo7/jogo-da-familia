@@ -490,8 +490,8 @@
     return `<div class="pilha ${P.baralho.length ? '' : 'vazia'}" data-baralho="${P.id}">${P.baralho.length ? '<i class="pilha-verso"></i>' : ''}<b>${P.baralho.length}</b></div>`;
   }
 
-  const colsOps = () => Math.min(2, S.jogadores.length - 1);
-  const emFaixas = () => S.jogadores.length > 2 && cfg.layoutOps !== 'grade';
+  const colsOps = () => deitado() ? S.jogadores.length - 1 : Math.min(2, S.jogadores.length - 1);
+  const emFaixas = () => S.jogadores.length > 2 && cfg.layoutOps !== 'grade' && !deitado();
   function htmlOp(P) {
     const ui = S.ui, c = coroa();
     const cls = ['op'];
@@ -563,6 +563,17 @@
     const passo = n > 1 ? Math.min(mw + 4, (disp - mw) / (n - 1)) : 0;
     const rot = Math.min(5, 28 / Math.max(n, 1));
     const meio = (n - 1) / 2;
+    if (deitado()) {
+      const mh = mw * 1.4, passoV = n > 1 ? Math.min(mh + 4, (innerHeight - 30 - 12 - mh) / (n - 1)) : 0;
+      return P.mao.filter(c => c.uid !== S.ui.solta).map((c, k) => {
+        const sel = S.ui.sel === c.uid;
+        const pos = `rotate(0deg) translateY(0px) translateX(${sel ? -22 : 0}px) scale(1)`;
+        const estilo = `margin-top:${k ? (passoV - mh).toFixed(1) : 0}px;z-index:${sel ? 30 : k + 1}`;
+        const pode = S.vez === 0 && !S.ui.ocupado && !S.batalha && podeJogarDaMao(c);
+        const f = S.ui.filtro, serve = f && pode && (f.fila === 'monstros' ? c.tipo === 'parente' : c.tipo !== 'parente');
+        return htmlCarta(c, { pos, estilo, pode: pode && !f, cls: f ? (serve ? 'serve' : 'nao-serve') : '' });
+      }).join('');
+    }
     return P.mao.filter(c => c.uid !== S.ui.solta).map((c, k, L) => {
       const d = k - (L.length - 1) / 2;
       const lift = S.ui.sel === c.uid ? -22 : 0;
@@ -674,7 +685,9 @@
 
   // celular deitado: adversários à esquerda, o seu lado e a mão à direita
   const deitado = () => innerWidth > innerHeight && innerHeight < 620;
-  const larguraCol = () => deitado() ? Math.min((innerWidth - 24) / 2, 520) : Math.min(innerWidth, 520);
+  // deitado: placar e botões à esquerda (HUD), os campos no meio, a mão empilhada à direita
+  const HUD = 168, maoCol = () => Math.min(130, Math.max(96, innerWidth * .14));
+  const larguraCol = () => deitado() ? Math.min(innerWidth - HUD - maoCol() - 36, 640) : Math.min(innerWidth, 520);
   function tamanhos() {
     const W = larguraCol(), H = innerHeight;
     mesa.classList.toggle('deitado', deitado());
@@ -685,24 +698,26 @@
     // largura do seu campo: ícone da fileira + N casas com 8 px entre elas + a coluna do baralho (70%) + bordas da mesa
     let fw = Math.min(76, (W - 36 - N * 8) / (N + 0.7));
     let mw = Math.min(118, W / 3.4);
-    let ow = nOps === 1 ? Math.min(60, (W - 20 - 12 - (N - 1) * 10) / N)
+    let ow = deitado() ? Math.min(nOps === 1 ? 62 : 56, ((W - (nOps - 1) * 6) / nOps - 26 - (N - 1) * (nOps === 1 ? 10 : 4)) / N)
+      : nOps === 1 ? Math.min(60, (W - 20 - 12 - (N - 1) * 10) / N)
       : faixas ? Math.min(66, (W - 12 - 12 - 80 - 6 - 12 - (N - 1) * 4) / N)
       : Math.min(52, ((W - 12 - (colsOps() - 1) * 6) / colsOps() - 8 - 12 - (N - 1) * 4) / N);
     const altCampo = () => ow * 1.4 * 1.62 + 4; // a fileira de trás dos adversários é menor (62%)
     const linOps = Math.ceil(nOps / colsOps());
-    const altOps = () => faixas ? nOps * (altCampo() + 12) + (nOps - 1) * 5 : linOps * (altCampo() + ow * .55 * 1.4 + 48) + (linOps - 1) * 6;
+    const altOps = () => deitado() ? altCampo() + 30 + 10 : faixas ? nOps * (altCampo() + 12) + (nOps - 1) * 5 : linOps * (altCampo() + ow * .55 * 1.4 + 48) + (linOps - 1) * 6;
     for (let k = 0; k < 60; k++) {
       if (deitado()) {
-        const esq = 34 + altOps() + 8, dir = 34 + 44 + (fw * 1.4 * 1.7 + 58) + (mw * 1.4 + 22) + 8;
-        if (esq <= H && dir <= H) break;
-        if (dir > H) { fw *= .97; mw *= .985; }
-        if (esq > H) ow *= .975;
+        // altura: topo + adversários + o seu campo (Personagens e fundo); a mão fica na coluna da direita
+        const tot = 30 + altOps() + 10 + (fw * 1.4 * 1.7 + 16) + 6;
+        if (tot <= H) break;
+        if (fw > ow * 1.15) fw *= .97; else { fw *= .97; ow *= .975; }
         continue;
       }
       const tot = 34 + altOps() + (fw * .62 * 1.4 + 12) + (fw * 1.4 * 1.7 + 58) + (mw * 1.4 + 30) + 8;
       if (tot <= H) break;
       fw *= .97; ow *= .975; mw *= .985;
     }
+    if (deitado()) mw = maoCol() - 14;
     mesa.style.setProperty('--fw', fw.toFixed(1) + 'px');
     mesa.style.setProperty('--mw', mw.toFixed(1) + 'px');
     mesa.style.setProperty('--ow', ow.toFixed(1) + 'px');

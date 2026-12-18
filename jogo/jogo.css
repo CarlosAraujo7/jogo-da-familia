@@ -310,7 +310,7 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .cand .c-arte em { display: none; }
 
 /* carta grande (zoom e destaque) */
-.z-zoom { --w: min(78vw, 320px); }
+.z-zoom { --w: min(78vw, 320px, calc((100vh - 110px) / 1.4)); }
 .z-zoom .c-texto { max-height: 40cqw; overflow: auto; }
 .z-zoom .c-arte.foto { cursor: zoom-in; }
 .z-zoom .c-arte.foto::after {
@@ -937,15 +937,27 @@ body:has(.mesa:not([hidden])) { position: fixed; inset: 0; }
 .tab-esc button:first-child i { position: relative; }
 .tab-esc button:first-child i::after { content: "Auto"; position: absolute; inset: auto 0 6px; font: 400 12px/1 var(--impacto); letter-spacing: .08em; text-transform: uppercase; color: #fff; text-shadow: 0 1px 3px #000; }
 
-/* ===== celular deitado: adversários à esquerda; você, os botões e a mão à direita ===== */
-.mesa.deitado { max-width: none; display: grid; column-gap: 12px; padding-left: max(6px, env(safe-area-inset-left)); padding-right: max(6px, env(safe-area-inset-right));
-  grid-template-columns: 1fr 1fr; grid-template-rows: 34px auto 1fr auto;
-  grid-template-areas: "topo topo" "ops centro" "ops meu" "ops mao"; }
+/* ===== celular deitado: placar e botões à esquerda, os campos no meio, a mão empilhada à direita ===== */
+.mesa.deitado { max-width: none; display: grid; column-gap: 12px; row-gap: 6px; padding: 0 max(6px, env(safe-area-inset-right)) 6px max(6px, env(safe-area-inset-left));
+  grid-template-columns: 168px 1fr calc(var(--mw) + 14px); grid-template-rows: 30px auto 1fr auto;
+  grid-template-areas: "topo topo topo" "centro ops mao" "centro meu mao" "info meu mao"; }
 .mesa.deitado > .j-topo { grid-area: topo; }
-.mesa.deitado > .ops { grid-area: ops; align-self: center; }
-.mesa.deitado > .centro { grid-area: centro; min-height: 0; padding: 4px 0; }
-.mesa.deitado > .meu { grid-area: meu; align-self: end; }
-.mesa.deitado > .mao { grid-area: mao; }
+.mesa.deitado > .ops { grid-area: ops; align-self: start; grid-template-columns: repeat(var(--nops, 1), 1fr); }
+.mesa.deitado > .ops.n2 { --nops: 2; } .mesa.deitado > .ops.n3 { --nops: 3; }
+.mesa.deitado > .centro { grid-area: centro; min-height: 0; flex-direction: column; justify-content: center; gap: 8px; padding: 0; }
+.mesa.deitado > .centro > .turno-bts { flex-direction: column; flex-wrap: nowrap; width: 100%; max-width: none; border-radius: 18px; padding: 7px; }
+.mesa.deitado > .centro > .turno-bts .bt { width: 100%; justify-content: center; height: 32px; }
+.mesa.deitado > .centro > .vezinfo { min-width: 0; width: 100%; box-sizing: border-box; }
+.mesa.deitado > .meu { display: contents; }
+.mesa.deitado .meu-info { grid-area: info; align-self: end; flex-wrap: wrap; border-radius: 16px; padding: 6px 10px; row-gap: 2px; }
+.mesa.deitado .meu-info .pac { flex-basis: 100%; order: 3; }
+.mesa.deitado .meu-info .pips { order: 4; }
+.mesa.deitado .meu-grade { grid-area: meu; align-self: end; justify-self: center; }
+.mesa.deitado > .mao { grid-area: mao; flex-direction: column; justify-content: flex-start; align-items: center; height: auto; padding: 4px 0 0; overflow: visible; }
+.mesa.deitado .mao .carta .pos { transition: transform .18s ease-out; }
+.mesa.deitado .mao .carta.serve .pos { translate: -12px 0; }
+.mesa.deitado .folha.acoes, .mesa.deitado .folha.descarte { bottom: 8px; left: calc(50% - var(--mw) / 2); }
+.mesa.deitado .folha.resposta { max-height: calc(100vh - 16px); }
 @media (orientation: landscape) and (max-height: 620px) {
   .dd-caixa { width: min(100%, 560px); padding: 12px 14px; }
   .dd-caixa h2 { font-size: 22px; }
@@ -1076,3 +1088,21 @@ body:has(.mesa:not([hidden])) { position: fixed; inset: 0; }
 .r-bts .bt.fino { color: inherit; opacity: .6; font-size: 12px; }
 /* no campo, a carta que pode responder brilha */
 .carta.responde .face { animation: cintila 1.1s ease-in-out infinite; }
+
+/* deitado: o cabeçalho de cada adversário numa linha só (nome, paciência, mão, baralho e cemitério pequenos) */
+.mesa.deitado .op { padding: 4px 6px 6px; }
+.mesa.deitado .op-info { flex-direction: row; align-items: center; gap: 6px; }
+.mesa.deitado .op-cab { flex: 1; }
+.mesa.deitado .op-pilhas { width: auto; min-height: 0; flex: none; gap: 3px; }
+.mesa.deitado .op .pilha, .mesa.deitado .op .gel { --sw: 18px; font-size: 7px; }
+.mesa.deitado .op .pilha > b { font-size: 8px; }
+.mesa.deitado .op .gel em { font-size: 8px; }
+.mesa.deitado .op .carta.mini { --w: 11px; }
+.mesa.deitado .op-mao { flex: none; }
+.mesa.deitado .op-mao .carta + .carta { margin-left: -6px; }
+.mesa.deitado .op-exp { display: none; }
+.mesa.deitado > .ops.n2, .mesa.deitado > .ops.n3 { grid-template-columns: repeat(var(--nops), minmax(0, 1fr)); }
+.mesa.deitado > .ops.n3 .op:last-child { grid-column: auto; width: auto; justify-self: stretch; }
+/* com 2 ou 3 adversários as cartas deles são pequenas: o balão mostra só o número (a cor já diz se é ATQ ou DEF) */
+.ops:not(.n1) .slot .balao { font-size: 8px; padding: 1px 4px 2px; top: -8px; }
+.ops:not(.n1) .slot .balao small { display: none; }
