@@ -30,7 +30,7 @@ Seu baralho:  [ Família (sorteado) ]  [ Reinos de Fantasia ]  [ Turnê ]  [ Esp
 
 ## Regras de nome e de tom (iguais às do jogo)
 
-- **Só Carlos, Virna, Pedro e Milena aparecem com o nome real.** Nos temas, os outros personagens são **inventados** (o Taverneiro, o Dragão do Aluguel…), não parentes com apelido. Assim nenhum tema precisa da tabela de apelidos.
+- **Só Carlos, Virna, Pedro e Milena aparecem com o nome real.** Decisão do Carlos (18/12/2026): os temas usam **as pessoas que já temos, com o mesmo apelido do jogo** (o Tio Zenê vira o dragão, a Tia Rosely a taverneira…), e as fotos que já estão no acervo. Personagem inventado só quando não houver ninguém que encaixe.
 - Os pets podem entrar com o nome do jogo: Amora e a Gata Mãe.
 - O tom é o mesmo da LORE: **épico sobre coisas pequenas**. O dragão não guarda ouro, guarda a senha do Wi-Fi.
 - Antes de usar um traço de alguém (profissão, mania), confirmar com a pessoa. Nada de saúde, vícios ou briga.
@@ -69,73 +69,89 @@ de cima da imagem, espaço livre embaixo.
 
 ---
 
-## Mundo 1: Reinos de Fantasia (o mais detalhado, para começar)
+## Mundo 1: Reinos de Fantasia (o primeiro a gerar)
 
-**A lore.** Num reino onde tudo é épico, a maior ameaça não é o dragão. É a **Conta**: uma maldição antiga que divide a despesa da taverna sempre errado. Quatro aventureiros formam o grupo que vai acabar com ela. Cada um é a versão heroica do que já é.
+**A lore.** Num reino onde tudo é épico, a maior ameaça é o **Dragão do Aluguel**: o Tio Zenê, que guarda uma montanha de ouro e sente dor no peito para gastar uma moeda. Carlos, Virna, Pedro e Milena são o grupo de aventureiros. A família e os amigos são os personagens do reino, cada um na versão heroica do que já é nas cartas.
 
-### O grupo (sugestões de classe, para a família escolher)
+### O grupo
 
-| Herói | Classe sugerida | Por quê (traço que já está nas cartas) | Atributo |
+| Herói | Classe | Por quê (traço que já está nas cartas) | Atributo |
 |---|---|---|---|
 | **Carlos** | Mago Erudito | o pesquisador, o mestrando | Estudo |
 | **Virna** | Clériga do Coração, com a familiar **Amora** | o grande amor, a gata | Amor |
-| **Pedro** | Paladino de Ferro (ou Artífice, a versão engenheiro) | o determinado, o engenheiro | Resenha |
+| **Pedro** | Paladino de Ferro e Artífice | o determinado, o engenheiro | Resenha |
 | **Milena** | Domadora de Feras, montada numa **lhama de guerra** | as lhamas | Bicho |
 
-### Mecânicas do mundo
+### O reino (quem é quem)
 
-- **Grupo de aventureiros (novo):** se no seu campo houver Personagens de **classes diferentes**, todos ganham +200 de ATQ por classe a mais. Isso premia montar o grupo inteiro.
-- **Rolar o d20 (novo):** algumas cartas rolam o dado (a mesma animação do "Quem começa?"). Com 15 ou mais, o efeito vem dobrado; com 1, dá errado de um jeito engraçado.
-- **Masmorra (Lugar com progresso):** a cada turno seu ela sobe um andar (o contador que os Lugares já têm). No 3º andar você compra 2 cartas; no 5º, invoca o chefe do mundo.
+| Pessoa (apelido) | No reino | Vem do traço |
+|---|---|---|
+| **Tio Zenê** | o **Dragão do Aluguel**, o chefe | mão de vaca, casas de aluguel |
+| **Tia Rosely** | a Taverneira | "qualquer R$ 100 já ajuda"; rendida pelo Tio Zenê |
+| **Tia Bibia** | a Esfinge das Perguntas | as mesmas perguntas de sempre |
+| **Dona Lucymar** | a Vigia da Torre | vigia a filha de madrugada |
+| **Heitor** | o Cavaleiro Negro | irmão mais velho, de preto e de muque |
+| **Paulo Solares** | o Sábio da Torre | responde na hora, some na hora da carta |
+| **Good End** | o Grão-Mestre da Guilda | o orientador que bancou a viagem |
+| **Caíque** | o Bardo do Coração Partido | levou a namorada no rodízio |
+| **Kauã e Ian** | os Recrutas da Guilda | os amigos do Carlos |
+| **Gata Mãe e Amora** | Guardiã do Portão e Gata Arcana | as gatas |
 
-### Lista do baralho (40 cartas)
+### Lista do baralho (40 cartas: 23 Personagens, 10 Truques, 7 Indiretas)
 
-Personagens (22):
+Feita quase toda com efeitos que o motor já tem (nome técnico entre parênteses), para jogar logo. **(novo)** precisa ser programado.
 
-| Carta | Nív | ATQ/DEF | Efeito | Cópias |
-|---|---|---|---|---|
-| **Carlos, Mago Erudito** | 4 | 1600/1400 | Ao entrar: compre 1 carta (comprar). | 2 |
-| **Carlos, Arquimago da Biblioteca** | 7 | 2700/2300 | Ao entrar: um Personagem de um adversário perde 800 de ATQ (enfraquecer). Com a Virna no campo, +500 (casal). | 1 |
-| **Virna, Clériga do Coração** | 4 | 1200/1800 | Ao entrar: recupere 800 de Paciência (curar). | 2 |
-| **Virna e Amora, a Familiar** | 6 | 2200/2000 | Sempre: +300 de ATQ por Bicho no seu campo (porAliado). | 1 |
-| **Pedro, Paladino de Ferro** | 4 | 1800/1500 | 1 vez por turno: +600 de ATQ neste turno, depois cansa (turbo, igual ao Pedro, o Determinado). | 2 |
-| **Pedro, Artífice Engenheiro** | 6 | 2400/1900 | Ao entrar: traga um Truque de Equipamento do baralho para a mão (buscar). | 1 |
-| **Milena, Domadora de Feras** | 4 | 1700/1300 | Ao entrar: um Bicho do baralho vem para a mão (buscar). | 2 |
-| **Milena na Lhama de Guerra** | 7 | 2800/2100 | Com o Pedro no campo, +500 (casal). Ao entrar: os Personagens dos adversários perdem 400 de ATQ (enfraquecerTodos). | 1 |
-| **Lhama de Guerra** | 3 | 1300/1100 | Bicho. Com a Milena no campo, +400. | 2 |
-| **O Taverneiro** | 2 | 600/1500 | Ao sair: compre 1 carta. | 1 |
-| **Goblin da Conta Errada** | 3 | 1400/600 | Ao entrar: um adversário descarta 1 carta aleatória (descartar). | 1 |
-| **Bardo Viajante** | 3 | 1100/1000 | Ao entrar: compre 1 carta (comprar). | 2 |
-| **Recruta da Guilda** | 2 | 800/800 | Ao ser destruído: invoque do baralho um Personagem de nível 4 ou menos (invocarDoBaralho). | 2 |
-| **Amora, Gata Arcana** | 3 | 1000/1200 | Bicho. Com a Virna no campo, entra por Invocação Especial (Chamado). | 1 |
-| **Gata Mãe, Guardiã do Portão** | 4 | 900/2100 | Bicho. Enquanto estiver em defesa, os seus outros Personagens não podem ser atacados **(novo)**. | 1 |
+Personagens (23):
 
-Truques (11):
+| Carta | Nív | ATQ/DEF | Attr | Efeito | Cópias |
+|---|---|---|---|---|---|
+| **Carlos, Mago Erudito** | 4 | 1600/1400 | Estudo | Ao entrar: compre 1 carta (comprar). | 2 |
+| **Carlos, Arquimago da Biblioteca** | 7 | 2700/2300 | Estudo | Ao entrar: 1 Personagem de adversário perde 800 de ATQ (enfraquecer). Com a Virna no campo, +500 (casal). | 1 |
+| **Virna, Clériga do Coração** | 4 | 1200/1800 | Amor | Ao entrar: recupere 800 (curar). | 2 |
+| **Virna e Amora, a Familiar** | 6 | 2200/2000 | Bicho | +300 de ATQ por outro Bicho (porAliado). Com o Carlos no campo, +500 (casal). | 1 |
+| **Pedro, Paladino de Ferro** | 4 | 1800/1500 | Resenha | 1 vez por turno: +600 neste turno, depois cansa (turbo). | 2 |
+| **Pedro, Artífice Engenheiro** | 6 | 2400/1900 | Estudo | Ao entrar: busque a Espada Longa de Família (buscar). Com a Milena no campo, +500 (casal). | 1 |
+| **Milena, Domadora de Feras** | 4 | 1700/1300 | Bicho | Ao entrar: busque a Lhama de Guerra (buscar). | 2 |
+| **Milena na Lhama de Guerra** | 7 | 2800/2100 | Bicho | Ao entrar: os Personagens dos adversários perdem 400 (enfraquecerTodos). Com o Pedro no campo, +500 (casal). | 1 |
+| **Lhama de Guerra** | 3 | 1300/1100 | Bicho | Com a Milena no campo, +400 (casal). | 1 |
+| **Amora, Gata Arcana** | 3 | 1000/1200 | Bicho | Entra pelo Chamado da Virna. Ao entrar: 1 Personagem de adversário perde 500 (enfraquecer). | 1 |
+| **Gata Mãe, Guardiã do Portão** | 4 | 900/2100 | Bicho | Sete vidas: do Cemitério volta para a mão (voltarMao). | 1 |
+| **Tio Zenê, o Dragão do Aluguel** | 8 | 3200/2800 | Família | Entra pelo Chamado da Tia Rosely, sem sacrifício. Mão de Vaca: +100 de ATQ por carta na sua mão (maoCheia). Ao entrar: cada adversário perde 500 (danoTodos). | 1 |
+| **Tia Rosely, a Taverneira** | 3 | 800/1600 | Família | Ao entrar: "qualquer R$ 100 já ajuda" (cem). Com o Tio Zenê no campo, +600 (casal). | 1 |
+| **Tia Bibia, a Esfinge das Perguntas** | 3 | 1000/1500 | Família | No começo do seu turno: cada adversário perde 100 (danoTodos). | 1 |
+| **Dona Lucymar, a Vigia da Torre** | 4 | 1000/2000 | Família | Os Personagens com "Virna" no nome ganham 700 de DEF e 200 de ATQ (aura). | 1 |
+| **Heitor, o Cavaleiro Negro** | 5 | 2100/1600 | Família | +400 de ATQ por cada Carlos no campo (porAliado). | 1 |
+| **Paulo Solares, o Sábio da Torre** | 4 | 1500/1500 | Estudo | Ao entrar: compre 2. Ao sair: descarte 2 aleatórias. | 1 |
+| **Good End, o Grão-Mestre da Guilda** | 6 | 2200/2200 | Estudo | Os seus outros Personagens Estudo ganham 500 de ATQ (aura). | 1 |
+| **Caíque, o Bardo do Coração Partido** | 3 | 1100/800 | Amor | Se for o único Personagem no seu campo, +800 (sozinho). | 1 |
+
+Truques (10):
 
 | Carta | Tipo | Efeito | Cópias |
 |---|---|---|---|
-| **Bola de Fogo Acadêmica** | Truque | Um Personagem de um adversário perde 700 de ATQ (enfraquecer). | 2 |
-| **Poção de Vida** | Rápido | Recupere 1000 de Paciência (curar). | 2 |
-| **Rolar o d20** | Truque | Role o dado: 1 a 9, compre 1 carta; 10 a 19, compre 2; 20, compre 3 **(novo)**. | 1 |
-| **Espada Longa de Família** | Equipamento | +500 de ATQ; num Paladino, +1000 (equipar). | 1 |
-| **Masmorra da Senha do Wi-Fi** | Lugar | Masmorra (ver acima). | 1 |
-| **Taverna do Fim da Noite** | Lugar | Em todo turno seu, recupere 250 (lugar com curar). | 1 |
-| **Chamado da Guilda** | Truque | Invoque do baralho um Personagem de nível 4 ou menos (invocarDoBaralho). | 1 |
+| **Bola de Fogo Acadêmica** | Truque | 1 Personagem de adversário perde 700 de ATQ (enfraquecer). | 2 |
+| **Poção de Vida** | Rápido | Recupere 1000 (curar). | 2 |
 | **Pergaminho Antigo** | Truque | Compre 2 cartas (comprar). | 1 |
-| **Ressurreição no Templo** | Truque | Traga do seu Cemitério para o campo o Personagem mais forte **(novo: hoje o resgatar leva para a mão)**. | 1 |
+| **Sino da Guilda** | Truque | Invoque do baralho um Personagem de nível 4 ou menos (invocarDoBaralho). | 1 |
+| **Espada Longa de Família** | Equipamento | +500 de ATQ; num Pedro, +1000 (equipar). | 1 |
+| **Taverna da Tia Rosely** | Lugar | Em todo turno seu, recupere 250 (lugar com curar). | 1 |
+| **Masmorra da Senha do Wi-Fi** | Lugar | A cada 3 turnos seus, compre 2 (lugar com comprar). | 1 |
+| **Rolar o d20** | Truque | Role o dado: 1 a 9, compre 1; 10 a 19, compre 2; 20, compre 3 **(novo)**. | 1 |
 
 Indiretas (7):
 
 | Carta | Quando | Efeito | Cópias |
 |---|---|---|---|
 | **Escudo Arcano** | atacarem você | Anule o ataque (anularAtaque). | 2 |
-| **Armadilha do Baú Falso** | atacarem você | Destrua o atacante (destruirAtacante). | 1 |
+| **Baú Falso** | atacarem você | Destrua o atacante (destruirAtacante). | 1 |
 | **Contramágica** | ativarem algo | Anule a ativação (anularAtivacao). | 1 |
-| **Emboscada na Estrada** | invocarem um forte | Destrua o invocado (destruirInvocado). | 1 |
-| **Dividir a Conta Errado** | atacarem você | O atacante perde 800 de ATQ (enfraquecerAtacante). | 1 |
-| **Reforços!** | atacarem você | Invoque da mão um Personagem de nível 4 ou menos, em defesa, e ele vira o alvo do ataque **(novo)**. | 1 |
+| **Emboscada do Cavaleiro Negro** | invocarem um forte | Destrua o invocado (destruirInvocado). | 1 |
+| **A Conta do Dragão** | atacarem você | O atacante perde 800 de ATQ (enfraquecerAtacante). | 1 |
+| **Reforços da Guilda** | atacarem você | Invoque da mão um Personagem de nível 4 ou menos, em defesa, e ele vira o alvo **(novo)**. | 1 |
 
-Chefe do mundo: **O Dragão do Aluguel** (nível 8, 3200/2800). Fica fora das 40 cartas e só entra pela Masmorra. Ao entrar, cada adversário perde 500 de Paciência (danoTodos).
+**Artes:** 4 fichas de figurino + 33 cartas diferentes = **37 imagens**. Os prompts estão em `acervo/PROMPTS-FANTASIA.txt` (fora do Git, porque dizem qual foto anexar), já na ordem de gerar: primeiro as fichas, depois as cartas que mais aparecem.
+
+**Para jogar:** falta programar o campo `mundo`, a lista fechada e a escolha do baralho na tela inicial (ordem de trabalho abaixo). O d20 e os Reforços podem esperar: o resto já funciona no motor.
 
 ---
 
@@ -177,7 +193,7 @@ Para cada um: a lore em uma frase, o que cada um faz (sugestão, para a família
 
 1. A família escolhe as classes da Fantasia (ou troca o mundo inicial) e a ordem dos outros mundos.
 2. Gerar as 4 fichas de figurino da Fantasia com as fotos neutras.
-3. Gerar as artes: são 31 diferentes (30 cartas do baralho, já descontando as cópias, mais o Dragão).
+3. Gerar as artes: são 37 (4 fichas e 33 cartas), com os prompts de `acervo/PROMPTS-FANTASIA.txt`.
 4. Programar o campo `mundo`, a lista pronta e a escolha de baralho na tela inicial.
 5. Programar as mecânicas novas da Fantasia (Grupo, d20, Masmorra).
 6. Testar Fantasia contra Família na mesa de teste e equilibrar os números.
