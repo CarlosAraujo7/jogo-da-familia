@@ -705,7 +705,8 @@ body:has(.mesa:not([hidden])) { background: radial-gradient(ellipse at 50% 40%, 
   background: radial-gradient(120% 75% at 50% 50%, rgba(8, 6, 4, .58), rgba(8, 6, 4, .38) 60%, rgba(0, 0, 0, .55) 100%); }
 .campo-img.lugar { filter: saturate(.9); }
 .campo-bg:has(.lugar:last-child)::after { background: radial-gradient(120% 75% at 50% 50%, rgba(6, 6, 8, .66), rgba(6, 6, 8, .5) 60%, rgba(0, 0, 0, .7)); }
-@media (min-width: 560px) { .campo-img { background-size: auto 100%; } }
+/* tela larga: a imagem ocupa a altura, mas nunca fica mais estreita que a mesa (520 px + folga); antes os lados ficavam pretos */
+@media (min-width: 560px) { .campo-img { background-size: auto max(100%, 900px); } }
 :root[data-tema="claro"] .campo-bg::after { background: radial-gradient(120% 75% at 50% 50%, rgba(255, 250, 240, .35), rgba(255, 250, 240, .15) 60%, rgba(40, 25, 10, .25)); }
 /* na tela inicial o campo fica desfocado atrás do menu */
 body:has(#inicio:not([hidden])) .campo-img { filter: blur(10px) brightness(.55); transform: scale(1.1); }
