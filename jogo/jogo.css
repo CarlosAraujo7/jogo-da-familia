@@ -92,7 +92,8 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .chave.on { background: var(--acento); }
 .chave.on i { transform: translateX(18px); background: var(--acento-txt); }
 .bts-artes { display: flex; gap: 6px; margin-top: 10px; }
-.comecar { position: sticky; bottom: 0; padding: 10px 0 max(10px, env(safe-area-inset-bottom)); background: linear-gradient(transparent, var(--fundo2) 30%); }
+.comecar { position: sticky; bottom: 0; z-index: 5; margin: 0 -14px; padding: 8px 14px max(10px, env(safe-area-inset-bottom)); background: color-mix(in srgb, var(--fundo2) 92%, transparent); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); border-top: 1px solid var(--linha); box-shadow: 0 -8px 18px rgba(0,0,0,.25); }
+.comecar p { margin: 0 0 6px; }
 .comecar p { margin: 0 0 6px; text-align: center; font-size: 12px; color: var(--txt2); }
 .btn-grande {
   display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; padding: 14px; border: 0; border-radius: 8px;
@@ -131,7 +132,8 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .ops { flex: none; display: grid; gap: 6px; }
 .ops.n1 { grid-template-columns: 1fr; }
 .ops.n2 { grid-template-columns: 1fr 1fr; }
-.ops.n3 { grid-template-columns: 1fr 1fr 1fr; }
+.ops.n3 { grid-template-columns: 1fr 1fr; }
+.ops.n3:not(.faixas) .op:last-child { grid-column: 1 / -1; justify-self: center; width: calc(50% - 3px); }
 .op {
   --sw: var(--ow); position: relative;
   border-radius: 8px; background: var(--sup);
@@ -160,7 +162,7 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .ops.faixas .carta.mini { --w: calc(var(--ow) * .36); }
 .ops.faixas .op-mao .carta + .carta { margin-left: calc(var(--ow) * -.27); }
 .ops.faixas .op-mao { justify-content: flex-start; }
-.op-campo { display: flex; flex-direction: column; gap: 4px; flex: none; }
+.op-campo { display: flex; flex-direction: column; gap: 4px; flex: none; padding-left: 12px; }
 .ops.faixas .op-campo { flex: 1; align-items: center; }
 .op .l-f { --sw: calc(var(--ow) * .62); }
 .meu .l-fundo { --sw: calc(var(--fw) * .7); }
@@ -187,7 +189,7 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .pips { font-size: 11px; color: var(--txt2); white-space: nowrap; display: flex; align-items: center; gap: 3px; }
 .pips i { width: 7px; height: 7px; border-radius: 2px; background: var(--acento); }
 .pips i.usada { background: var(--vazio); }
-.meu-grade { display: grid; grid-template-columns: 1fr auto; gap: 6px 8px; align-items: center; }
+.meu-grade { display: grid; grid-template-columns: 1fr auto; gap: 6px 8px; align-items: center; padding-left: 12px; }
 .meu-grade .linha { gap: 8px; padding: 2px 0; }
 .lado { --sw: calc(var(--fw) * .7); display: flex; flex-direction: column; align-items: center; font-size: 9px; color: var(--txt2); gap: 2px; }
 .solta-ok { background: color-mix(in srgb, var(--acento) 14%, transparent); }
@@ -521,8 +523,10 @@ button.instalar { cursor: pointer; background: var(--sup2); }
 
 /* ---------- botões do turno no meio da mesa ---------- */
 .turno-bts { display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; }
-.turno-bts .bt { min-height: 40px; padding: 6px 14px; font-size: 14px; flex-direction: column; }
-.turno-bts .bt .motivo { font-size: 9px; font-weight: 500; opacity: .85; }
+.turno-bts { flex-wrap: wrap; row-gap: 2px; }
+.turno-bts .bt { flex-direction: row; white-space: nowrap; height: 32px; padding: 0 12px; font-size: 13px; gap: 5px; }
+.turno-bts .bt svg { width: 15px; height: 15px; }
+.turno-bts .sem-atq { font-size: 10px; color: var(--txt2); }
 .vezinfo b.batalha { color: var(--perigo); display: flex; align-items: center; gap: 4px; justify-content: center; }
 
 /* ---------- seta de ataque ---------- */
@@ -534,3 +538,12 @@ button.instalar { cursor: pointer; background: var(--sup2); }
 .seta.travou marker path { fill: #ffd24a; }
 .seta.travou .mira { stroke: #ffd24a; opacity: 1; animation: mira .6s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
 @keyframes setaAnda { to { stroke-dashoffset: -23; } }
+
+/* símbolo ao lado de cada fileira do campo: Personagens (espada) e Truques/Indiretas (raio) */
+.l-m, .l-monstros, .l-f, .l-fundo { position: relative; }
+.l-m::before, .l-monstros::before, .l-f::before, .l-fundo::before {
+  position: absolute; right: 100%; top: 50%; transform: translateY(-50%); margin-right: 3px;
+  font-size: 9px; line-height: 1; color: var(--txt2); opacity: .75; width: 10px; text-align: center;
+}
+.l-m::before, .l-monstros::before { content: "⚔"; }
+.l-f::before, .l-fundo::before { content: "✦"; }

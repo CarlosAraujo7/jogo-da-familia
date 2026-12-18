@@ -1,7 +1,7 @@
 """Copia para o site (jogo/artes/) as artes que as cartas usam.
 
 Pega as artes prontas (N.jpeg, NNN-apelido.jpeg e carta-*.jpeg) de uma pasta, por padrão a Downloads,
-reduz para 420 px de largura e grava em jogo/artes/ só as que aparecem em jogo/cartas.js.
+reduz para 760 px de largura (nítida no celular, que tem tela de alta densidade) e grava em jogo/artes/ só as que aparecem em jogo/cartas.js.
 Também escreve jogo/artes/lista.js, a lista que o jogo usa para saber quais artes existem.
 Rode de novo sempre que fizer artes novas ou mudar as cartas, e aumente o ?v=N em jogo/index.html.
 
@@ -34,6 +34,9 @@ def usadas():
     return nomes
 
 
+LARGURA = 760  # a carta ampliada tem até 320 px na tela; celular tem 2 a 3 pixels por ponto
+
+
 def main():
     DESTINO.mkdir(parents=True, exist_ok=True)
     querem = usadas()
@@ -42,9 +45,9 @@ def main():
         if not arq.is_file() or not NOME.match(arq.name) or chave(arq.stem) not in querem:
             continue
         img = Image.open(arq).convert('RGB')
-        if img.width > 420:
-            img = img.resize((420, round(img.height * 420 / img.width)), Image.LANCZOS)
-        img.save(DESTINO / (chave(arq.stem) + '.jpg'), quality=82)
+        if img.width > LARGURA:
+            img = img.resize((LARGURA, round(img.height * LARGURA / img.width)), Image.LANCZOS)
+        img.save(DESTINO / (chave(arq.stem) + '.jpg'), quality=84, optimize=True, progressive=True)
         feitas.append(chave(arq.stem))
     for velho in DESTINO.glob('*.jpg'):
         if velho.stem not in feitas:

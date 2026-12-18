@@ -18,7 +18,9 @@ O jogo troca alguns nomes do Yu-Gi-Oh! por nomes da família. Quem conhece Yu-Gi
 | **Personagem** | Monstro | As pessoas da família (e amigos, agregados, pets). Atacam e defendem. |
 | **Truque** | Magia | Cartas que você usa no seu turno. |
 | **Indireta** | Armadilha | Carta baixada virada para baixo que você revela na hora certa para pegar alguém. |
-| **Truque de atributo** | (antiga Magia de Campo) | Lugares da história (a Praia, a Casa de Russas…) viram Truques: fortalecem por um turno os seus Personagens de um atributo. |
+| **Lugar** | Magia Contínua de Campo | Um lugar real da família (a UFC de Russas, a Casa de Russas, a Praia…). Fica para cima atrás, no seu campo, e solta um efeito a cada tantos turnos seus. |
+| **Equipamento** | Magia de Equipamento | Presa a um Personagem seu (a camiseta "Valoriza o Teu Gordinho", a Rede). Se ele sai do campo, ela vai junto. |
+| **Truque de atributo** | Magia Normal | Eventos (festas, Natais, aniversários): fortalecem por um turno os seus Personagens de um atributo. |
 | **Casamento** | Fusão | Dois Personagens viram um só, mais forte. Fica no **Cartório**. |
 | **Cartório** | Extra Deck | Pilha separada só com as cartas de Casamento. |
 | **Cemitério** | Cemitério | Para onde vão as cartas destruídas ou usadas. |
@@ -46,7 +48,7 @@ O jogo troca alguns nomes do Yu-Gi-Oh! por nomes da família. Quem conhece Yu-Gi
    Baralho · Cemitério · Cartório
 ```
 
-**Não existe mais zona de Lugar** (testamos e ficou estranho). Os Lugares viraram Truques de atributo, e o meio da mesa fica livre para as cartas sendo ativadas.
+**Não existe zona de Lugar no meio.** Cada um joga os seus Lugares e Equipamentos na própria fileira de trás, virados para cima, ocupando um espaço como Truques e Indiretas. Cada jogador tem no máximo 1 Lugar: jogar outro manda o antigo para o Cemitério. O Lugar conta os turnos do dono (aparece "1/3" na carta) e solta o efeito quando o contador fecha.
 
 ---
 
@@ -79,6 +81,8 @@ Usados no **seu** turno, quando você quiser.
 | Contínuo | ∞ | Fica no campo e vale enquanto estiver lá. |
 | Equipamento | ✚ | Fica "grudado" em um Personagem e muda ele. |
 | Truque de atributo | ✨ | Fortalece até o fim do turno os seus Personagens do atributo da carta. |
+| Lugar | 🏛️ | Fica para cima atrás. Pode fortalecer um atributo enquanto estiver lá e solta um efeito a cada N turnos seus. |
+| Equipamento | 👕 | Escolha um Personagem seu; fica para cima atrás, preso a ele. |
 
 ### Indiretas (armadilhas)
 
@@ -234,5 +238,5 @@ Para jogar presencialmente, todo mundo junto. Algumas cartas têm o selo 🍻 e 
 - 4000 de Paciência está curto ou longo para 4 jogadores?
 - A regra "Já apanhei hoje" protege demais?
 - Baralho de 20 a 30 cartas é bom, ou fazemos 30 a 40?
-- Os Truques de atributo (os antigos Lugares) estão fortes ou fracos demais?
+- Os Lugares (efeito a cada N turnos) e os Equipamentos estão fortes ou fracos demais?
 - O Palpiteiro (200 por volta) é pouco, muito, ou dá para ele ter cartas próprias?

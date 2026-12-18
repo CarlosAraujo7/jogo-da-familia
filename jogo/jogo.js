@@ -13,7 +13,7 @@
     layoutOps: 'faixas', apanhei: true, vitimismo: true, palpiteiro: true, tarde: 10, versao: 2,
   };
   const RITMO = { calmo: 1.5, normal: 1, rapido: 0.55 };
-  const SUB = { normal: 'Normal', rapida: 'Rápido', lugar: 'Lugar', resposta: 'Resposta' };
+  const SUB = { normal: 'Normal', rapida: 'Rápido', lugar: 'Lugar', resposta: 'Resposta', equip: 'de Equipamento' };
   const GATILHO = { ataque: 'quando te atacarem', invocacao: 'quando alguém invocar', ativacao: 'quando alguém ativar uma carta', livre: 'a qualquer momento' };
   const NORMAL = 'rotate(0deg) translateY(0px) scale(1)';
   const DEFESA = 'rotate(90deg) translateY(0px) scale(0.74)';
@@ -136,7 +136,7 @@
       <div class="colunas">
         ${GRUPOS.map(([t, ks, nota]) => `<section class="cx"><h2>${t}</h2><div class="passos">${ks.map(htmlPasso).join('')}</div>${nota ? `<p class="nota">${nota}</p>` : ''}</section>`).join('')}
         <section class="cx regras"><h2>Regras da família</h2>${['chegada', 'apanhei', 'vitimismo', 'palpiteiro', 'tarde'].map(htmlChave).join('')}</section>
-        <section class="cx">${htmlArtes()}<button class="bt ver-todas" data-acao="galeria">${ic('olho')} Ver todas as cartas</button></section>
+        <section class="cx"><button class="bt ver-todas" data-acao="galeria">${ic('olho')} Ver todas as cartas</button></section>
       </div>
       <div class="comecar"><p>${esc(resumo)}</p><button class="btn-grande" data-acao="comecar">${ic('play')} Começar duelo</button></div>
       ${htmlInstalar()}
@@ -239,6 +239,8 @@
     ['todas', 'Todas', () => true],
     ['parente', 'Personagens', c => c.tipo === 'parente'],
     ['truque', 'Truques', c => c.tipo === 'truque' && c.sub !== 'lugar'],
+    ['lugar', 'Lugares', c => c.sub === 'lugar'],
+    ['equip', 'Equipamentos', c => c.sub === 'equip'],
     ['tema', 'Truques de atributo', c => c.fx === 'buffAttr'],
     ['indireta', 'Indiretas', c => c.tipo === 'indireta'],
     ['semarte', 'Sem arte', c => !arteDe(c)],
@@ -277,15 +279,23 @@
   const eu = () => S.jogadores[0];
   const vivos = () => S.jogadores.filter(x => !x.fora);
   const adversarios = P => vivos().filter(x => x !== P);
-  // O Lugar só fortalece os Personagens do atributo dele que estão no campo de quem jogou o Lugar.
+  /* Lugares (ficam para cima atrás, no campo de quem jogou) com aura fortalecem os Personagens do atributo deles;
+     Equipamentos fortalecem o Personagem em que estão presos. */
   const bonusLugar = (c, k) => {
-    const L = S && S.lugar, b = L && L.bonus;
-    if (!b || !b[k]) return 0;
-    if (b.attr && b.attr !== c.attr) return 0;
-    if (L.dono !== c.dono) return 0;
-    const P = S.jogadores && S.jogadores[c.dono];
-    return P && P.monstros.includes(c) ? b[k] : 0;
+    const P = S && S.jogadores && S.jogadores[c.dono];
+    if (!P || !P.monstros.includes(c)) return 0;
+    let b = 0;
+    for (const L of P.fundo) {
+      if (!L || L.moita) continue;
+      if (L.sub === 'lugar' && L.aura && L.aura[k] && (!L.aura.attr || L.aura.attr === c.attr)) b += L.aura[k];
+      if (L.sub === 'equip' && L.equipado === c.uid && L.equip) {
+        const e = L.equip;
+        b += (e.nomes && e.nomes.some(x => c.nome.includes(x)) && e[k + 'Nome']) || e[k] || 0;
+      }
+    }
+    return b;
   };
+  const presoNaRede = c => { const P = J(c.dono); return P.fundo.some(L => L && L.sub === 'equip' && L.equipado === c.uid && L.equip.semAtaque); };
   /* Efeitos de Personagem (campo hab, um objeto ou uma lista):
      quando 'entrar' (ao ser invocado com a cara para cima), 'sair' (ao ir do campo para o Cemitério),
      'turno' (no começo de cada turno do dono) ou 'sempre' (passivo, enquanto estiver no campo, para cima). */
@@ -311,7 +321,7 @@
   const nEsp = () => Math.max(3, Math.round((cfg.espacos || 8) / 2));
   const temJogada = () => !cfg.jogadas || S.jogadas < cfg.jogadas;
   const semAtaque = () => cfg.chegada && S.volta === 1;
-  const nTrib = c => (c.nivel >= 7 ? 2 : c.nivel >= 5 ? 1 : 0);
+  const nTrib = c => (S && S.semTrib === S.turno && c.dono === S.vez ? 0 : c.nivel >= 7 ? 2 : c.nivel >= 5 ? 1 : 0);
   const log = m => { S.log.push(m); if (S.log.length > 300) S.log.shift(); };
 
   function local(c) {
@@ -319,7 +329,6 @@
     if (P.mao.includes(c)) return 'mao';
     if (P.monstros.includes(c)) return 'monstros';
     if (P.fundo.includes(c)) return 'fundo';
-    if (S.lugar === c) return 'lugar';
     if (S.centro.includes(c)) return 'centro';
     if (P.cemiterio.includes(c)) return 'cemiterio';
     return null;
@@ -328,15 +337,18 @@
   function tirar(c) {
     const P = J(c.dono); let k;
     if ((k = P.mao.indexOf(c)) >= 0) P.mao.splice(k, 1);
-    if ((k = P.monstros.indexOf(c)) >= 0) P.monstros[k] = null;
+    if ((k = P.monstros.indexOf(c)) >= 0) {
+      P.monstros[k] = null;
+      // o Equipamento cai junto com o Personagem
+      for (const X of S.jogadores) for (const L of X.fundo) if (L && L.sub === 'equip' && L.equipado === c.uid) { log(`${L.nome} caiu junto.`); paraCemiterio(L); }
+    }
     if ((k = P.fundo.indexOf(c)) >= 0) P.fundo[k] = null;
-    if (S.lugar === c) S.lugar = null;
     if ((k = S.centro.indexOf(c)) >= 0) S.centro.splice(k, 1);
     if ((k = P.cemiterio.indexOf(c)) >= 0) P.cemiterio.splice(k, 1);
   }
   function paraCemiterio(c) {
     tirar(c);
-    Object.assign(c, { moita: false, defesa: false, buffAtk: 0, atacou: false, mudou: false });
+    Object.assign(c, { moita: false, defesa: false, buffAtk: 0, atacou: false, mudou: false, equipado: null, contador: 0 });
     J(c.dono).cemiterio.push(c);
   }
   function coroa() {
@@ -355,13 +367,13 @@
   function tipoClasse(c) { return c.sub === 'lugar' ? 'lugar' : c.tipo; }
 
   function frente(c) {
-    const tipo = c.tipo === 'parente' ? `${c.especial ? '★ ' : ''}Personagem${c.especial ? ' Especial' : habs(c).length ? ' de Efeito' : ''} · ${ATRIBUTOS[c.attr] || ''} · ${c.papel}` : c.sub === 'lugar' ? `Lugar · ${ATRIBUTOS[c.bonus && c.bonus.attr] || 'todos'}` : `${c.tipo === 'truque' ? 'Truque' : 'Indireta'} ${SUB[c.sub]}`;
+    const tipo = c.tipo === 'parente' ? `${c.especial ? '★ ' : ''}Personagem${c.especial ? ' Especial' : habs(c).length ? ' de Efeito' : ''} · ${ATRIBUTOS[c.attr] || ''} · ${c.papel}` : c.sub === 'lugar' ? `Lugar · ${ATRIBUTOS[c.alvoAttr] || 'todos'}` : c.sub === 'equip' ? 'Truque de Equipamento' : `${c.tipo === 'truque' ? 'Truque' : 'Indireta'} ${SUB[c.sub]}`;
     let nums;
     if (c.tipo === 'parente') {
       const a = atk(c), d = def(c);
       nums = `<div class="c-num"><b class="a ${a > c.atk ? 'up' : a < c.atk ? 'down' : ''}"><small>ATQ</small>${a}</b><i>/</i><b class="d ${d > c.def ? 'up' : d < c.def ? 'down' : ''}"><small>DEF</small>${d}</b></div>`;
     } else {
-      nums = `<div class="c-icone">${c.tipo === 'indireta' ? 'Indireta' : c.sub === 'lugar' ? 'Lugar' : c.sub === 'rapida' ? 'Rápido' : 'Truque'}</div>`;
+      nums = `<div class="c-icone">${c.tipo === 'indireta' ? 'Indireta' : c.sub === 'lugar' ? 'Lugar' : c.sub === 'equip' ? 'Equip.' : c.sub === 'rapida' ? 'Rápido' : 'Truque'}</div>`;
     }
     const texto = (c.efeito ? esc(c.efeito) : habs(c).length ? habs(c).map(h => esc(h.texto)).join(' ') : '<b>Personagem Normal.</b>') + (c.gatilho ? '' : '') + (c.sabor ? `<i>${esc(c.sabor)}</i>` : '');
     return `<div class="c-arte ${arteDe(c) ? 'foto' : ''}">${arteDe(c) ? `<img src="${urlArte(arteDe(c))}" alt="" draggable="false" loading="lazy">` : `<span>${c.arte}</span>`}${c.attr ? `<em title="${ATRIBUTOS[c.attr]}">${ATRIBUTOS[c.attr].split(' ')[0]}</em>` : ''}</div>
@@ -395,9 +407,14 @@
   function slot(c, dono, o = {}) {
     if (!c) return '<div class="slot"></div>';
     const meu = dono === 0;
-    return `<div class="slot">${htmlCarta(c, { virada: c.moita, espiar: meu && c.moita, pos: c.defesa ? DEFESA : NORMAL, pode: o.pode && o.pode(c) })}</div>`;
+    let marca = '';
+    if (!c.moita && c.sub === 'lugar' && c.lugar) marca = `<em class="cont">${(c.contador || 0) % cadaDe(c) || 0}/${cadaDe(c)}</em>`;
+    if (!c.moita && c.sub === 'equip' && c.equipado) { const m = S.todas.get(c.equipado); if (m) marca = `<em class="cont">→ ${esc(m.nome.split(/[ ,]/)[0])}</em>`; }
+    return `<div class="slot">${htmlCarta(c, { virada: c.moita, espiar: meu && c.moita, pos: c.defesa ? DEFESA : NORMAL, pode: o.pode && o.pode(c) })}${marca}</div>`;
   }
 
+  const efsLugar = c => [].concat(c.lugar || []);
+  const cadaDe = c => Math.min(...efsLugar(c).map(h => h.cada || 1));
   function htmlPac(P) {
     const pct = Math.max(0, Math.min(100, P.paciencia / cfg.paciencia * 100));
     return `<div class="pac ${pct <= 30 ? 'baixa' : ''}" data-pac="${P.id}"><b class="trilho"><i style="width:${pct}%"></i></b><span>${Math.max(0, P.paciencia)}</span></div>`;
@@ -411,6 +428,7 @@
     return `<div class="pilha ${P.baralho.length ? '' : 'vazia'}" data-baralho="${P.id}">${P.baralho.length}</div>`;
   }
 
+  const colsOps = () => Math.min(2, S.jogadores.length - 1);
   const emFaixas = () => S.jogadores.length > 2 && cfg.layoutOps !== 'grade';
   function htmlOp(P) {
     const ui = S.ui, c = coroa();
@@ -443,8 +461,8 @@
       return `
       <div class="turno-bts">
         ${S.batalha
-          ? `<button class="bt" data-acao="jogadas" ${oc}>‹ Jogadas</button><div class="vezinfo"><b class="batalha">${ic('espada')} Batalha</b><span>Arraste um Personagem até o alvo</span></div>`
-          : `<button class="bt perigo" data-acao="batalha" ${oc || (semAtq ? 'disabled' : '')}>${ic('espada')} Atacar${semAtq ? `<span class="motivo">${semAtq}</span>` : ''}</button>`}
+          ? `<button class="bt" data-acao="jogadas" ${oc}>‹ Jogadas</button><div class="vezinfo"><b class="batalha">${ic('espada')} Batalha</b><span>Arraste até o alvo</span></div>`
+          : `<button class="bt perigo" data-acao="batalha" ${oc || (semAtq ? 'disabled' : '')} title="${semAtq}">${ic('espada')} Atacar</button>${semAtq ? `<span class="sem-atq">${semAtq}</span>` : ''}`}
         <button class="bt forte" data-acao="encerrar" ${oc}>Passar a vez ${ic('fim')}</button>
       </div>
       <div class="ativando">${S.centro.map(c => htmlCarta(c)).join('')}</div>`;
@@ -567,11 +585,12 @@
     // A mão encolhe mais devagar (precisa dar para ler); as fileiras de trás são menores que as da frente.
     let fw = Math.min(76, (W - 20 - (N - 1) * 8) / (N + 0.7));
     let mw = Math.min(118, W / 3.4);
-    let ow = nOps === 1 ? Math.min(60, (W - 20 - (N - 1) * 10) / N)
-      : faixas ? Math.min(66, (W - 12 - 12 - 80 - 6 - (N - 1) * 4) / N)
-      : Math.min(46, ((W - 12 - (nOps - 1) * 6) / nOps - 8 - (N - 1) * 4) / N);
+    let ow = nOps === 1 ? Math.min(60, (W - 20 - 12 - (N - 1) * 10) / N)
+      : faixas ? Math.min(66, (W - 12 - 12 - 80 - 6 - 12 - (N - 1) * 4) / N)
+      : Math.min(52, ((W - 12 - (colsOps() - 1) * 6) / colsOps() - 8 - 12 - (N - 1) * 4) / N);
     const altCampo = () => ow * 1.4 * 1.62 + 4; // a fileira de trás dos adversários é menor (62%)
-    const altOps = () => faixas ? nOps * (altCampo() + 12) + (nOps - 1) * 5 : altCampo() + ow * .55 * 1.4 + 48;
+    const linOps = Math.ceil(nOps / colsOps());
+    const altOps = () => faixas ? nOps * (altCampo() + 12) + (nOps - 1) * 5 : linOps * (altCampo() + ow * .55 * 1.4 + 48) + (linOps - 1) * 6;
     for (let k = 0; k < 60; k++) {
       const tot = 34 + altOps() + (fw * .62 * 1.4 + 12) + (fw * 1.4 * 1.7 + 58) + (mw * 1.4 + 30) + 8;
       if (tot <= H) break;
@@ -603,9 +622,9 @@
     const fw = parseFloat(mesa.style.getPropertyValue('--fw')), ow = parseFloat(mesa.style.getPropertyValue('--ow'));
     const sobra = ce.getBoundingClientRect().height - (fw * .62 * 1.4 + 12) - 6;
     if (sobra < 6) return;
-    const porOw = emFaixas() ? nOps * 1.4 * 1.62 : 1.4 * (1.62 + .55);
+    const porOw = emFaixas() ? nOps * 1.4 * 1.62 : Math.ceil(nOps / colsOps()) * 1.4 * (1.62 + .55);
     const W = Math.min(innerWidth, 520), N = nEsp();
-    const teto = nOps === 1 ? (W - 20 - (N - 1) * 10) / N : emFaixas() ? (W - 110 - (N - 1) * 4) / N : ((W - 12 - (nOps - 1) * 6) / nOps - 8 - (N - 1) * 4) / N;
+    const teto = nOps === 1 ? (W - 32 - (N - 1) * 10) / N : emFaixas() ? (W - 122 - (N - 1) * 4) / N : ((W - 12 - (colsOps() - 1) * 6) / colsOps() - 20 - (N - 1) * 4) / N;
     mesa.style.setProperty('--ow', Math.min(teto, ow + sobra / porOw).toFixed(1) + 'px');
   }
 
@@ -805,6 +824,8 @@
   const temAlvo = (P, c) => !c.alvo || alvosPossiveis(P, c.alvo).length > 0;
   function podeAtivarDaMao(P, c) {
     if (!temJogada()) return 'Acabaram as jogadas';
+    if (c.sub === 'lugar' && !P.fundo.includes(null) && !P.fundo.some(x => x && x.sub === 'lugar' && !x.moita)) return 'Sem espaço atrás';
+    if (c.sub === 'equip' && !P.fundo.includes(null)) return 'Sem espaço atrás';
     if (!temAlvo(P, c)) return 'Não tem alvo';
     return '';
   }
@@ -831,6 +852,7 @@
     if (P.id === 0 && !S.batalha) return 'Toque em Atacar primeiro';
     if (c.defesa) return 'Está em defesa';
     if (c.atacou) return 'Já atacou';
+    if (presoNaRede(c)) return 'Não sai da rede';
     const a = alvosDeAtaque(P);
     if (!a.uids.size && !a.jogs.size) return adversarios(P).some(x => protegido(x, P)) ? 'Todo mundo já apanhou hoje' : 'Ninguém para atacar';
     return '';
@@ -847,7 +869,7 @@
     if (S.fase !== 'principal') return false;
     if (c.tipo === 'parente') return !podeInvocar(eu(), c);
     if (c.tipo === 'indireta') return !podeBaixar(eu());
-    return !podeAtivarDaMao(eu(), c) || (c.sub !== 'lugar' && !podeBaixar(eu()));
+    return !podeAtivarDaMao(eu(), c) || (c.sub !== 'lugar' && c.sub !== 'equip' && !podeBaixar(eu()));
   }
 
   async function invocar(P, c, moita, tribs = []) {
@@ -858,6 +880,7 @@
     }
     const k = P.monstros.indexOf(null);
     if (k < 0) return;
+    if (S.semTrib === S.turno && (c.nivel || 0) >= 5) { S.semTrib = -1; log(`${c.nome} entrou sem sacrifício.`); }
     tirar(c);
     Object.assign(c, { moita, defesa: moita, turnoEntrou: S.turno, mudou: false, atacou: false });
     P.monstros[k] = c;
@@ -1155,8 +1178,25 @@
     destruirInvocado: async e => { if (noCampo(e.evento.carta)) await destruir(e.evento.carta); },
     anularAtivacao: async e => { e.evento.elo.anulado = true; },
     lugar: async () => {},
+    equipar: async () => {},
+    semSacrificio: async e => { S.semTrib = S.turno; log(`${e.jogador.nome} pode invocar 1 Personagem sem sacrifício neste turno.`); flutuar(elJog(e.jogador), 'Sem sacrifício!', 'cura'); await render(); },
+    invocarDoBaralho: async e => {
+      const P = e.jogador, h = e.carta, k = P.monstros.indexOf(null);
+      const i = P.baralho.findIndex(c => c.tipo === 'parente' && (!h.attr || c.attr === h.attr) && (c.nivel || 4) <= (h.nivelMax || 4));
+      if (k < 0 || i < 0) { log(k < 0 ? 'Campo cheio: ninguém entrou.' : 'Não achou ninguém no baralho.'); return; }
+      const [c] = P.baralho.splice(i, 1);
+      Object.assign(c, { moita: false, defesa: false, turnoEntrou: S.turno, mudou: false, atacou: false });
+      P.monstros[k] = c;
+      log(`${c.nome} veio do baralho direto para o campo de ${P.nome}.`);
+      await render();
+      await usarHab(c, 'entrar');
+    },
+    abandonar: async e => {
+      const L = e.carta.fonte;
+      if (L && local(L) === 'fundo') { log(`${L.nome} foi abandonada. Até a próxima.`); paraCemiterio(L); await render(); }
+    },
     buffAttr: async e => {
-      const L = e.jogador.monstros.filter(m => m && !m.moita && m.attr === e.carta.alvoAttr);
+      const L = e.jogador.monstros.filter(m => m && !m.moita && m.attr === (e.carta.attrBuff || e.carta.alvoAttr));
       if (!L.length) { log('Não tinha ninguém desse atributo no campo.'); flutuar(elJog(e.jogador), 'Ninguém para fortalecer', 'info'); await render(); return; }
       for (const m of L) { m.buffAtk += N(e, 500); flutuar(elDe(m), `+${N(e, 500)} ATQ`, 'cura'); }
       log(`${L.map(m => m.nome).join(', ')} ganhou ${N(e, 500)} de ATQ até o fim do turno.`);
@@ -1198,7 +1238,7 @@
     },
     buscar: async e => {
       const P = e.jogador, nomes = e.carta.nomes || [];
-      const k = P.baralho.findIndex(c => c.tipo === 'parente' && nomes.some(x => c.nome.includes(x)));
+      const k = P.baralho.findIndex(c => c.tipo === 'parente' && (!nomes.length || nomes.some(x => c.nome.includes(x))) && (!e.carta.attr || c.attr === e.carta.attr));
       if (k < 0) { log('Não achou ninguém no baralho.'); return; }
       const [c] = P.baralho.splice(k, 1); P.mao.push(c);
       log(`${P.nome} buscou ${c.nome} no baralho.`);
@@ -1248,9 +1288,9 @@
   Object.assign(FX, { comprar2: FX.comprar, pizza: buff, pix: danoJog, status: async e => { if (!e.alvo.fora) await dano(e.alvo, N(e, 600)); } });
   const ehDano = c => c.fx === 'dano' || c.fx === 'pix' || c.fx === 'status' || c.fx === 'tigrinho';
 
-  async function usarHab(c, quando) {
-    for (const h of habs(c)) {
-      if (h.quando !== quando || !FX[h.fx]) continue;
+  async function usarHab(c, quando, lista) {
+    for (const h of lista || habs(c)) {
+      if ((!lista && h.quando !== quando) || !FX[h.fx]) continue;
       const P = J(c.dono);
       if (P.fora) return;
       const fonte = { ...h, nome: c.nome, uid: c.uid, dono: c.dono, fonte: c };
@@ -1263,7 +1303,18 @@
       log(`Efeito de ${c.nome}: ${h.texto || ''}`.replace(/: $/, '.'));
       flutuar(elDe(c) || elJog(P), 'Efeito!', 'info');
       await FX[h.fx]({ carta: fonte, jogador: P, alvo });
+      for (const p of [].concat(h.mais || [])) if (!P.fora && FX[p.fx]) await FX[p.fx]({ carta: { ...fonte, ...p }, jogador: P, alvo });
       await render();
+    }
+  }
+  // Lugares: contam os turnos do dono e soltam o efeito a cada "cada" turnos
+  async function usarLugares(P) {
+    for (const L of [...P.fundo]) {
+      if (!L || L.moita || L.sub !== 'lugar' || !L.lugar || P.fora) continue;
+      L.contador = (L.contador || 0) + 1;
+      const prontos = efsLugar(L).filter(h => L.contador % (h.cada || 1) === 0);
+      if (prontos.length) await usarHab(L, null, prontos);
+      else await render();
     }
   }
 
@@ -1271,12 +1322,17 @@
     const c = e.carta;
     await FX[c.fx](e);
     for (const p of [].concat(c.mais || [])) if (!e.jogador.fora && FX[p.fx]) await FX[p.fx]({ ...e, carta: { ...c, ...p } });
-    if (c.sub === 'lugar') {
-      if (local(c)) {
-        if (S.lugar) { log(`${S.lugar.nome} saiu da mesa.`); paraCemiterio(S.lugar); }
-        tirar(c); S.lugar = c;
-        log(`Agora todo mundo está em: ${c.nome}.`);
-      }
+    const P = e.jogador;
+    if (c.sub === 'lugar' && local(c) && !P.fora) {
+      const velho = P.fundo.find(x => x && x.sub === 'lugar' && !x.moita);
+      if (velho) { log(`${P.nome} saiu de ${velho.nome}.`); paraCemiterio(velho); }
+      const k = P.fundo.indexOf(null);
+      if (k < 0) paraCemiterio(c);
+      else { tirar(c); Object.assign(c, { moita: false, contador: 0 }); P.fundo[k] = c; log(`${P.nome} agora está em: ${c.nome}.`); }
+    } else if (c.sub === 'equip' && local(c) && !P.fora) {
+      const k = P.fundo.indexOf(null);
+      if (k < 0 || !noCampo(e.alvo) || e.alvo.dono !== P.id) paraCemiterio(c);
+      else { tirar(c); Object.assign(c, { moita: false, equipado: e.alvo.uid }); P.fundo[k] = c; log(`${e.alvo.nome} agora está com ${c.nome}.`); }
     } else if (local(c)) {
       paraCemiterio(c);
     }
@@ -1371,8 +1427,8 @@
         L.push({ rot: ic('invocar') + (nTrib(c) ? ` Invocar (${nTrib(c)} sacrifício${nTrib(c) > 1 ? 's' : ''})` : ' Invocar'), fn: () => humanoInvocar(c, false), off: m, cls: 'forte' });
         L.push({ rot: ic('moita') + ' Na moita', fn: () => humanoInvocar(c, true), off: m });
       } else if (c.tipo === 'truque') {
-        L.push({ rot: ic('raio') + (c.sub === 'lugar' ? ' Jogar Lugar' : ' Ativar'), fn: () => humanoAtivarMao(c), off: podeAtivarDaMao(P, c), cls: 'forte' });
-        if (c.sub !== 'lugar') L.push({ rot: ic('moita') + ' Baixar virado', fn: () => acao(() => baixar(P, c)), off: podeBaixar(P) });
+        L.push({ rot: ic('raio') + (c.sub === 'lugar' ? ' Jogar Lugar' : c.sub === 'equip' ? ' Equipar' : ' Ativar'), fn: () => humanoAtivarMao(c), off: podeAtivarDaMao(P, c), cls: 'forte' });
+        if (c.sub !== 'lugar' && c.sub !== 'equip') L.push({ rot: ic('moita') + ' Baixar virado', fn: () => acao(() => baixar(P, c)), off: podeBaixar(P) });
       } else {
         L.push({ rot: ic('moita') + ' Baixar na moita', fn: () => acao(() => baixar(P, c)), off: podeBaixar(P), cls: 'forte' });
       }
@@ -1503,8 +1559,8 @@
     // Lugar
     for (const c of P.mao.filter(x => x.sub === 'lugar')) {
       if (!temJogada()) break;
-      if (S.lugar && S.lugar.dono === P.id) break;
-      if (Math.random() < .65) { await ativarDaMao(P, c, undefined); await espera(400); break; }
+      if (P.fundo.some(x => x && x.sub === 'lugar' && !x.moita) || podeAtivarDaMao(P, c)) break;
+      if (Math.random() < .75) { await ativarDaMao(P, c, undefined); await espera(400); break; }
     }
     if (fora()) return;
     // Invocação
@@ -1520,6 +1576,13 @@
       if (!temJogada()) break;
       if (c.tipo !== 'truque' || c.sub === 'lugar' || !P.mao.includes(c)) continue;
       let usar = false;
+      if (c.sub === 'equip') {
+        if (podeAtivarDaMao(P, c)) continue;
+        const ms = P.monstros.filter(m => m && !m.moita && !P.fundo.some(L => L && L.equipado === m.uid));
+        const m = c.equip.semAtaque ? [...ms].sort((a, b) => atk(a) - atk(b))[0] : [...ms].sort((a, b) => atk(b) - atk(a))[0];
+        if (!m || Math.random() < .3) continue;
+        await ativarDaMao(P, c, m); await espera(400); continue;
+      }
       if (c.fx === 'comprar' || c.fx === 'comprar2') usar = true;
       if (c.fx === 'curar') usar = P.paciencia <= cfg.paciencia - (c.n || 1000);
       if (c.fx === 'cem') usar = true;
@@ -1612,6 +1675,8 @@
     if (n) { log(`${P.nome} comprou ${n} carta${n > 1 ? 's' : ''}.`); await comprar(P, n); }
     if (P.fora) return;
     for (const m of [...P.monstros]) if (m && !m.moita) await usarHab(m, 'turno');
+    if (P.fora) return;
+    await usarLugares(P);
     if (P.fora) return;
     S.fase = 'principal';
     await render();
@@ -1873,7 +1938,7 @@
     const escolha = () => { S.ui.solta = c.uid; render(); };
     if (a.tipo === 'mao') {
       if (c.tipo === 'parente') { if (!podeInvocar(P, c)) add('.meu', escolha); }
-      else if (c.sub === 'lugar') { if (!podeAtivarDaMao(P, c)) { add('.centro', () => humanoAtivarMao(c)); add('.meu', () => humanoAtivarMao(c)); } }
+      else if (c.sub === 'lugar' || c.sub === 'equip') { if (!podeAtivarDaMao(P, c)) { add('.centro', () => humanoAtivarMao(c)); add('.meu', () => humanoAtivarMao(c)); } }
       else if (c.tipo === 'indireta') { if (!podeBaixar(P)) add('.meu', () => acao(() => baixar(P, c))); }
       else if (!podeAtivarDaMao(P, c) || !podeBaixar(P)) { add('.meu', escolha); add('.centro', escolha); }
     } else {
