@@ -42,7 +42,8 @@ Seu baralho:  [ Família (sorteado) ]  [ Reinos de Fantasia ]  [ Turnê ]  [ Esp
 O que muda no código é pouco:
 
 1. **Campo novo nas cartas: `mundo`**. As cartas de hoje ficam com `mundo: 'familia'`. As novas recebem `mundo: 'fantasia'`, `'musica'` etc.
-2. **Cada mundo tem uma lista pronta** de 30 cartas, com as cópias já decididas, em vez do sorteio de hoje.
+2. **Cada mundo tem uma lista pronta de 40 cartas** (o mesmo tamanho do baralho padrão do jogo, que passou para 40), com as cópias já decididas, em vez do sorteio de hoje.
+   Com 40 cartas o jogo compra bastante, então cada mundo traz **mais efeitos de comprar e de Invocação Especial** (ver `docs/COMBOS-E-FUSOES.md`).
 3. **Os atributos continuam os 5** (Resenha, Amor, Família, Estudo, Bicho). Assim as cartas de um tema combinam entre si e os efeitos de hoje ("todos os Personagens Estudo ganham 300") funcionam sem mudar nada.
 4. **As artes** ficam em `jogo/artes/` como as outras (o nome do arquivo vai no campo `foto`).
 5. **Efeitos:** a maioria dos efeitos abaixo já existe no motor (o nome técnico vai entre parênteses). Os que dizem **(novo)** precisam ser programados.
@@ -87,9 +88,9 @@ de cima da imagem, espaço livre embaixo.
 - **Rolar o d20 (novo):** algumas cartas rolam o dado (a mesma animação do "Quem começa?"). Com 15 ou mais, o efeito vem dobrado; com 1, dá errado de um jeito engraçado.
 - **Masmorra (Lugar com progresso):** a cada turno seu ela sobe um andar (o contador que os Lugares já têm). No 3º andar você compra 2 cartas; no 5º, invoca o chefe do mundo.
 
-### Lista do baralho (30 cartas)
+### Lista do baralho (40 cartas)
 
-Personagens (16):
+Personagens (22):
 
 | Carta | Nív | ATQ/DEF | Efeito | Cópias |
 |---|---|---|---|---|
@@ -104,8 +105,12 @@ Personagens (16):
 | **Lhama de Guerra** | 3 | 1300/1100 | Bicho. Com a Milena no campo, +400. | 2 |
 | **O Taverneiro** | 2 | 600/1500 | Ao sair: compre 1 carta. | 1 |
 | **Goblin da Conta Errada** | 3 | 1400/600 | Ao entrar: um adversário descarta 1 carta aleatória (descartar). | 1 |
+| **Bardo Viajante** | 3 | 1100/1000 | Ao entrar: compre 1 carta (comprar). | 2 |
+| **Recruta da Guilda** | 2 | 800/800 | Ao ser destruído: invoque do baralho um Personagem de nível 4 ou menos (invocarDoBaralho). | 2 |
+| **Amora, Gata Arcana** | 3 | 1000/1200 | Bicho. Com a Virna no campo, entra por Invocação Especial (Chamado). | 1 |
+| **Gata Mãe, Guardiã do Portão** | 4 | 900/2100 | Bicho. Enquanto estiver em defesa, os seus outros Personagens não podem ser atacados **(novo)**. | 1 |
 
-Truques (8):
+Truques (11):
 
 | Carta | Tipo | Efeito | Cópias |
 |---|---|---|---|
@@ -115,8 +120,11 @@ Truques (8):
 | **Espada Longa de Família** | Equipamento | +500 de ATQ; num Paladino, +1000 (equipar). | 1 |
 | **Masmorra da Senha do Wi-Fi** | Lugar | Masmorra (ver acima). | 1 |
 | **Taverna do Fim da Noite** | Lugar | Em todo turno seu, recupere 250 (lugar com curar). | 1 |
+| **Chamado da Guilda** | Truque | Invoque do baralho um Personagem de nível 4 ou menos (invocarDoBaralho). | 1 |
+| **Pergaminho Antigo** | Truque | Compre 2 cartas (comprar). | 1 |
+| **Ressurreição no Templo** | Truque | Traga do seu Cemitério para o campo o Personagem mais forte **(novo: hoje o resgatar leva para a mão)**. | 1 |
 
-Indiretas (6):
+Indiretas (7):
 
 | Carta | Quando | Efeito | Cópias |
 |---|---|---|---|
@@ -125,8 +133,9 @@ Indiretas (6):
 | **Contramágica** | ativarem algo | Anule a ativação (anularAtivacao). | 1 |
 | **Emboscada na Estrada** | invocarem um forte | Destrua o invocado (destruirInvocado). | 1 |
 | **Dividir a Conta Errado** | atacarem você | O atacante perde 800 de ATQ (enfraquecerAtacante). | 1 |
+| **Reforços!** | atacarem você | Invoque da mão um Personagem de nível 4 ou menos, em defesa, e ele vira o alvo do ataque **(novo)**. | 1 |
 
-Chefe do mundo: **O Dragão do Aluguel** (nível 8, 3200/2800). Fica fora das 30 cartas e só entra pela Masmorra. Ao entrar, cada adversário perde 500 de Paciência (danoTodos).
+Chefe do mundo: **O Dragão do Aluguel** (nível 8, 3200/2800). Fica fora das 40 cartas e só entra pela Masmorra. Ao entrar, cada adversário perde 500 de Paciência (danoTodos).
 
 ---
 
@@ -155,11 +164,20 @@ Para cada um: a lore em uma frase, o que cada um faz (sugestão, para a família
 
 ---
 
+### Mais ideias de mundo (40 cartas cada)
+
+- **Vila Ninja:** a família num anime de ninjas. Vale a vibe (clãs, técnicas com selos de mão, o grupo de quatro com um mestre), mas **sem nada do Naruto em si**: nada de nomes, vilas, bandanas, símbolos ou personagens dele. Os clãs, as técnicas e os vilões são nossos. Mecânica: **Selos de mão (novo)**, em que cada Truque ninja pede de 1 a 3 cartas descartadas como "selos", e quanto mais selos, mais forte.
+- **Liga de Heróis do Bairro:** super-heróis com poderes de coisas pequenas (a Visão de Raio-X para Achar o Controle). Mecânica: **Identidade secreta**, com Personagens que entram virados e ficam muito mais fortes quando viram.
+- **Piratas do Açude:** navio, tesouro e a disputa pelo melhor lugar na rede. Mecânica: **Saque**, em que destruir um Personagem rouba uma carta aleatória da mão do dono.
+- **Cozinha de Domingo:** competição de culinária. Mecânica: **Receita**, em que juntar 3 ingredientes (Truques) no campo libera um prato (um Personagem forte).
+- **Copa da Família:** futebol de várzea. Mecânica: **Escalação**, com bônus para cada posição diferente no campo (goleiro, zagueiro, atacante…).
+- **Cyberpunk Fortaleza:** um futuro de neon (só na lore: na arte, cores sóbrias, como pede o visual do jogo). Mecânica: **Hackear**, que vira uma carta do adversário por um turno.
+
 ## Ordem de trabalho sugerida
 
-1. A família escolhe as classes da Fantasia (ou troca o mundo inicial).
+1. A família escolhe as classes da Fantasia (ou troca o mundo inicial) e a ordem dos outros mundos.
 2. Gerar as 4 fichas de figurino da Fantasia com as fotos neutras.
-3. Gerar as artes: são 23 diferentes (22 cartas do baralho, já descontando as cópias, mais o Dragão).
+3. Gerar as artes: são 31 diferentes (30 cartas do baralho, já descontando as cópias, mais o Dragão).
 4. Programar o campo `mundo`, a lista pronta e a escolha de baralho na tela inicial.
 5. Programar as mecânicas novas da Fantasia (Grupo, d20, Masmorra).
 6. Testar Fantasia contra Família na mesa de teste e equilibrar os números.

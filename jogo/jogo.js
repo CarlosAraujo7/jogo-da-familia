@@ -8,9 +8,9 @@
   const NOMES = ['Carlos', 'Virna', 'Pedro', 'Milena'];
   const COR = { Carlos: '#4a8fe0', Virna: '#e0557f', Pedro: '#3fb26f', Milena: '#a36be0' };
   const PADRAO = {
-    eu: 'Carlos', adversarios: 3, paciencia: 8000, baralho: 30, maoInicial: 4, compra: 2, limiteMao: 6,
+    eu: 'Carlos', adversarios: 3, paciencia: 8000, baralho: 40, maoInicial: 4, compra: 2, limiteMao: 6,
     jogadas: 4, espacos: 8, invocacoes: 1, tempo: 12, ritmo: 'normal', chegada: true, dado: true, fimBaralho: 'reembaralhar', tema: 'escuro',
-    tabuleiro: 'auto', som: true, tela: 'pe', layoutOps: 'faixas', apanhei: true, vitimismo: true, versao: 3,
+    tabuleiro: 'auto', som: true, tela: 'pe', layoutOps: 'faixas', apanhei: true, vitimismo: true, versao: 4,
   };
   const RITMO = { calmo: 1.5, normal: 1, rapido: 0.55 };
   const SUB = { normal: 'Normal', rapida: 'Rápido', lugar: 'Lugar', resposta: 'Resposta', equip: 'de Equipamento' };
@@ -101,6 +101,8 @@
       if ((salvo.versao || 1) < 2) { delete salvo.jogadas; delete salvo.espacos; salvo.versao = 2; }
       // versão 3 (18/12/2026): 8000 de vida, mão de 4, compra 2, limite 6, 4 jogadas, dado para a ordem
       if (salvo.versao < 3) { for (const k of ['paciencia', 'maoInicial', 'compra', 'limiteMao', 'jogadas', 'invocacoes', 'maoVazia', 'palpiteiro', 'tarde', 'chegada', 'apanhei', 'vitimismo']) delete salvo[k]; salvo.versao = 3; }
+      // versão 4 (18/12/2026): baralho padrão de 40 cartas
+      if (salvo.versao < 4) { delete salvo.baralho; salvo.versao = 4; }
       delete salvo.maoVazia; delete salvo.palpiteiro; delete salvo.tarde;
       if (salvo.tela !== 'pe' && salvo.tela !== 'deitado') delete salvo.tela; // não existe mais "automático"
       return { ...PADRAO, ...salvo };
@@ -119,7 +121,7 @@
     maoInicial: ['Mão no começo', [[4, '4'], [5, '5'], [6, '6'], [7, '7']]],
     compra: ['Compra por turno', [[1, '1'], [2, '2'], [3, '3']]],
     limiteMao: ['Limite da mão', [[6, '6'], [7, '7'], [8, '8'], [0, '∞', 'sem limite']]],
-    baralho: ['Tamanho do baralho', [[24, '24'], [30, '30'], [40, '40']]],
+    baralho: ['Tamanho do baralho', [[30, '30'], [40, '40'], [50, '50']]],
     fimBaralho: ['Quando o baralho acaba', [['reembaralhar', 'Reembaralha'], ['perde', 'Perde']]],
     chegada: ['Rodada de chegada', [[true, 'Sim'], [false, 'Não']], 'Ninguém ataca na 1ª rodada.'],
     dado: ['Dado para a ordem', [[true, 'Sim'], [false, 'Não']], 'Antes do duelo, cada um rola um dado: quem tirar mais começa.'],
@@ -318,7 +320,7 @@
     const c = CARTAS[id];
     abrirCamada(`<div class="fundo-escuro">${htmlCarta(cartaGal(id), { cls: 'z-zoom', solta: true })}
       <div class="gal-info">Código <b>${esc(id)}</b> · arte ${fotosDe(c).length ? fotosDe(c).map(f => `<b>${esc(f)}</b>${temArte(f) ? ' ✓' : ''}`).join(' ou ') : '<b>nenhuma ainda</b>'}${c.precisaFoto ? ' · precisa de uma foto da história' : ''}</div>
-      <div class="zoom-bts"><button class="bt" data-c="fechar">Fechar</button></div></div>`);
+</div>`);
   }
   addEventListener('hashchange', () => { if (location.hash === '#cartas') galeria(); else if (mesa.hidden) telaInicio(); });
 
@@ -656,7 +658,7 @@
       let ops = '';
       if (c.tipo === 'parente') {
         const m = podeInvocar(P, c), t = nTrib(c);
-        ops = (chamaNomes(c).length && !podeChamar(P, c) ? op('invocar', 'Chamado', `${quemChama(P, c).nome.split(/[ ,]/)[0]} chama · Invocação Especial`, () => acao(() => invocar(P, c, false, [], true)), '', 'forte') : '')
+        ops = (chamaNomes(c).length && !podeChamar(P, c) ? op('invocar', 'Invocação Especial', `${quemChama(P, c).nome.split(/[ ,]/)[0]} chama · não gasta a invocação do turno`, () => acao(() => invocar(P, c, false, [], true)), '', 'forte ativa') : '')
           + op('invocar', 'Invocar', t ? `Em ataque · ${t} sacrifício${t > 1 ? 's' : ''}` : 'Em ataque, para cima', () => humanoInvocar(c, false), m, chamaNomes(c).length && !podeChamar(P, c) ? '' : 'forte')
           + op('moita', 'Na moita', 'Em defesa, virado para baixo', () => humanoInvocar(c, true), m);
       } else if (c.tipo === 'indireta') {
@@ -1129,12 +1131,12 @@
     d.remove();
   }
 
-  async function destaque(c, quem, extra) {
+  async function destaque(c, quem, extra, acao = 'ativou') {
     await livre();
     const el = elDe(c), r = el && el.getBoundingClientRect();
     const d = document.createElement('div');
     d.className = 'destaque';
-    d.innerHTML = `<div class="dq-fundo"></div><div class="dq-box"><div class="dq-quem" style="--cor:${COR[quem.nome]}">${quem.id === EU ? 'Você ativou' : esc(quem.nome) + ' ativou'}</div>${htmlCarta(c, { cls: 'z-zoom', solta: true })}${extra ? `<div class="dq-extra">${esc(extra)}</div>` : ''}</div>`;
+    d.innerHTML = `<div class="dq-fundo"></div><div class="dq-box"><div class="dq-quem" style="--cor:${COR[quem.nome]}">${quem.id === EU ? 'Você ' + acao : esc(quem.nome) + ' ' + acao}</div>${htmlCarta(c, { cls: 'z-zoom', solta: true })}${extra ? `<div class="dq-extra">${esc(extra)}</div>` : ''}</div>`;
     camada.append(d);
     const box = d.querySelector('.dq-box'), carta = box.querySelector('.carta');
     const b = carta.getBoundingClientRect();
@@ -1457,6 +1459,7 @@
     const quem = especial && quemChama(P, c);
     log(moita ? `${P.nome} baixou um Personagem na moita.` : especial ? `Chamado: ${quem ? quem.nome : P.nome} chamou ${c.nome} (Invocação Especial, ATQ ${atk(c)}).` : `${P.nome} invocou ${c.nome} (ATQ ${atk(c)}).`);
     await render();
+    if (especial && P.id !== EU) await destaque(c, P, `Chamado por ${quem ? quem.nome : P.nome}`, 'fez uma Invocação Especial');
     if (especial) await chamadoFx(quem, c);
     if (!moita && (c.especial || atk(c) >= 3000)) await entradaEpica(c);
     if (!moita) await usarHab(c, 'entrar');
@@ -1487,8 +1490,9 @@
 
   async function ativarDaMao(P, c, alvo) {
     tirar(c);
-    // Lugar e Equipamento vão direto para a casa do campo (não passam pelo meio); o resto se resolve no meio
-    let k = c.sub === 'lugar' || c.sub === 'equip' ? espaco(P, P.fundo) : -1;
+    // todo Truque ativado da mão vai para uma casa livre da sua fileira de Truques e se resolve ali
+    // (só vai para o meio se a fileira estiver cheia)
+    let k = espaco(P, P.fundo);
     // fundo cheio e já tem um Lugar: o novo toma o lugar do velho, direto na casa
     if (k < 0 && c.sub === 'lugar') {
       const v = P.fundo.findIndex(x => x && x.sub === 'lugar' && !x.moita);
@@ -1527,8 +1531,9 @@
       const L = Math.hypot(x2 - x1, y2 - y1), ang = Math.atan2(y2 - y1, x2 - x1) * 180 / Math.PI;
       fx('elo', [{ transform: `translate(${x1}px,${y1}px) rotate(${ang}deg) scaleX(0)`, opacity: 1 }, { transform: `translate(${x1}px,${y1}px) rotate(${ang}deg) scaleX(${L / 100})`, opacity: 1, offset: .45 }, { transform: `translate(${x1}px,${y1}px) rotate(${ang}deg) scaleX(${L / 100})`, opacity: 0 }], { duration: 750, easing: 'cubic-bezier(.2,.8,.2,1)' });
     }
-    golpe(b, 'Chamado!', 'chamado');
+    golpe(b, 'Invocação Especial!', 'chamado');
     await acabou(b.animate([{ transform: 'translateY(-40px) scale(1.3)', opacity: 0, filter: 'brightness(2)' }, { transform: 'none', opacity: 1, filter: 'none' }], { duration: 560, easing: 'cubic-bezier(.2,.9,.3,1.2)' }));
+    await seloFx(c); // o mesmo selo de luz de quando se ativa um efeito, em dourado
   }
 
   async function entradaEpica(c) {
@@ -2080,7 +2085,7 @@
         const m = podeInvocar(P, c);
         L.push({ rot: ic('invocar') + (nTrib(c) ? ` Invocar (${nTrib(c)} sacrifício${nTrib(c) > 1 ? 's' : ''})` : ' Invocar'), fn: () => humanoInvocar(c, false), off: m, cls: 'forte' });
         L.push({ rot: ic('moita') + ' Na moita', fn: () => humanoInvocar(c, true), off: m });
-        if (chamaNomes(c).length) L.push({ rot: ic('invocar') + ' Chamado', fn: () => acao(() => invocar(P, c, false, [], true)), off: podeChamar(P, c), cls: 'forte' });
+        if (chamaNomes(c).length) L.push({ rot: ic('invocar') + ' Invocação Especial', fn: () => acao(() => invocar(P, c, false, [], true)), off: podeChamar(P, c), cls: 'forte especial' });
       } else if (c.tipo === 'truque') {
         L.push({ rot: ic('raio') + (c.sub === 'lugar' ? ' Jogar Lugar' : c.sub === 'equip' ? ' Equipar' : ' Ativar'), fn: () => humanoAtivarMao(c), off: podeAtivarDaMao(P, c), cls: 'forte' });
         if (c.sub !== 'equip') L.push({ rot: ic('moita') + ' Baixar virado', fn: () => acao(() => baixar(P, c)), off: podeBaixar(P) });
@@ -2610,6 +2615,9 @@
   }
   // fechar a carta ampliada: ela volta voando para o lugar de onde veio
   function fecharZoom() {
+    // carta aberta a partir do Cemitério ou do campo ampliado: tocar fora volta para lá (sem botão "Voltar")
+    const fe = camada.querySelector('.fundo-escuro[data-volta]');
+    if (fe && S) { const P = J(+fe.dataset.jog); if (fe.dataset.volta === 'campo') verCampo(P); else verCemiterio(P); return; }
     const d = camada.querySelector('.sobre'), z = d && d.querySelector('.z-zoom');
     if (!z || d.saindo) { fecharCamada(); return; }
     d.saindo = true;
@@ -2650,15 +2658,12 @@
     origemFixa = { r: r0, uid: c.uid };
     const L = c.dono === EU && S.vez === EU && !S.ui.ocupado && !S.fim && !S.ui.solta && ['monstros', 'fundo', 'mao'].includes(local(c)) ? acoesHumano(c).filter(a => !a.off) : [];
     S.ui.zoomBts = L.map(a => a.fn);
-    const voltar = volta ? `<button class="bt" data-c="campo" data-jog="${volta}">${ic('expandir')} Voltar</button>` : '';
-    abrirCamada(`<div class="fundo-escuro">${htmlCarta(c, { cls: 'z-zoom', solta: true })}
-      ${L.length ? `<div class="zoom-acoes">${L.map((a, i) => `<button class="bt ${a.cls || ''}" data-zb="${i}">${a.rot}</button>`).join('')}</div>` : ''}
-      ${voltar ? `<div class="zoom-bts">${voltar}</div>` : ''}</div>`);
+    abrirCamada(`<div class="fundo-escuro"${volta != null ? ` data-volta="campo" data-jog="${volta}"` : ''}>${htmlCarta(c, { cls: 'z-zoom', solta: true })}
+      ${L.length ? `<div class="zoom-acoes">${L.map((a, i) => `<button class="bt ${a.cls || ''}" data-zb="${i}">${a.rot}</button>`).join('')}</div>` : ''}</div>`);
   }
   function verCemiterio(P) {
     abrirCamada(`<div class="fundo-escuro"><div class="painel"><h3>${ic('cemiterio')} ${P.id === EU ? 'Seu Cemitério' : 'Cemitério de ' + esc(P.nome)} (${P.cemiterio.length})</h3>
-      ${P.cemiterio.length ? `<div class="grade-cartas">${[...P.cemiterio].reverse().map(c => `<div data-ver="${c.uid}">${htmlCarta(c, { solta: true })}</div>`).join('')}</div><p class="dica-pq">Toque numa carta para ver o efeito.</p>` : '<p style="color:var(--txt2)">Vazio.</p>'}
-      <button class="bt" data-c="fechar">Fechar</button></div></div>`);
+      ${P.cemiterio.length ? `<div class="grade-cartas">${[...P.cemiterio].reverse().map(c => `<div data-ver="${c.uid}">${htmlCarta(c, { solta: true })}</div>`).join('')}</div><p class="dica-pq">Toque numa carta para ver o efeito.</p>` : '<p style="color:var(--txt2)">Vazio.</p>'}</div></div>`);
   }
   // campo de um adversário ampliado: o mesmo campo da mesa, só que grande (como um zoom); tocar numa carta abre para ler
   function verCampo(P) {
@@ -2666,7 +2671,7 @@
     if (!orig) return;
     const r = orig.getBoundingClientRect();
     abrirCamada(`<div class="fundo-escuro campo-zoom"><div class="cz-caixa ${orig.parentElement.className}"></div>
-      <div class="zoom-bts"><button class="bt" data-c="fechar">${ic('recolher')} Recolher</button></div></div>`);
+</div>`);
     const caixa = camada.querySelector('.cz-caixa');
     const cl = orig.cloneNode(true);
     cl.style.cssText += `;width:${r.width}px;height:${r.height}px;--ow:${getComputedStyle(orig).getPropertyValue('--ow')};--sw:${getComputedStyle(orig).getPropertyValue('--sw')}`;
@@ -2679,8 +2684,7 @@
     caixa.dataset.jog = P.id;
   }
   function verLog() {
-    abrirCamada(`<div class="fundo-escuro"><div class="painel"><h3>O que aconteceu</h3><ol reversed>${[...S.log].reverse().map(m => `<li>${esc(m)}</li>`).join('')}</ol>
-      <button class="bt" data-c="fechar">Fechar</button></div></div>`);
+    abrirCamada(`<div class="fundo-escuro"><div class="painel"><h3>O que aconteceu</h3><ol reversed>${[...S.log].reverse().map(m => `<li>${esc(m)}</li>`).join('')}</ol></div></div>`);
   }
   function verMenu() {
     abrirCamada(`<div class="fundo-escuro"><div class="painel"><h3>Menu</h3>
@@ -2705,8 +2709,7 @@
       return;
     }
     const v = ev.target.closest('[data-ver]');
-    if (v && S) { const c = S.todas.get(v.dataset.ver); if (c) { const P = J(c.dono); abrirCamada(`<div class="fundo-escuro">${htmlCarta(c, { cls: 'z-zoom', solta: true })}
-      <div class="zoom-bts"><button class="bt" data-c="${v.dataset.volta === 'campo' ? 'campo' : 'cemiterio'}" data-jog="${P.id}">${v.dataset.volta === 'campo' ? ic('expandir') : ic('cemiterio')} Voltar</button><button class="bt" data-c="fechar">Fechar</button></div></div>`); } return; }
+    if (v && S) { const c = S.todas.get(v.dataset.ver); if (c) { const P = J(c.dono); abrirCamada(`<div class="fundo-escuro" data-volta="${v.dataset.volta === 'campo' ? 'campo' : 'cemiterio'}" data-jog="${P.id}">${htmlCarta(c, { cls: 'z-zoom', solta: true })}</div>`); } return; }
     const b = ev.target.closest('[data-c]');
     const sobre = ev.target.closest('.sobre');
     if (b) {

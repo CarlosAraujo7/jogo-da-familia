@@ -782,7 +782,7 @@ body, body:has(.mesa:not([hidden])) { background: transparent !important; }
   font: 400 34px/1 var(--gibi); letter-spacing: .04em; color: #ffe066; paint-order: stroke fill; -webkit-text-stroke: 6px #2a0d00;
   text-shadow: 3px 4px 0 #c8361e, 0 8px 16px rgba(0, 0, 0, .55); }
 .golpe.forte { font-size: 50px; color: #fff3b0; text-shadow: 4px 5px 0 #d21f12, 0 10px 22px rgba(0, 0, 0, .6); }
-.golpe.chamado { font-size: 30px; color: #fff; -webkit-text-stroke-color: #1b2a3a; text-shadow: 3px 4px 0 #3f7fc9, 0 8px 16px rgba(0, 0, 0, .5); }
+.golpe.chamado { font-size: 24px; color: #fff; -webkit-text-stroke-color: #3a2608; text-shadow: 3px 4px 0 #c9973f, 0 8px 16px rgba(0, 0, 0, .5); }
 .flut { font-family: var(--gibi) !important; font-weight: 400 !important; letter-spacing: .04em; paint-order: stroke fill; -webkit-text-stroke: 4px #160a04; }
 .flut.dano { font-family: var(--impacto) !important; }
 .estrondo b { font-family: var(--impacto) !important; font-weight: 400 !important; letter-spacing: .02em; }
@@ -966,7 +966,7 @@ body:has(.mesa:not([hidden])) { position: fixed; inset: 0; }
 /* ===== v37: carta que voa ao abrir, pouso no campo ===== */
 .sobre .fundo-escuro { isolation: isolate; }
 /* o escuro e o desfoque atrás da carta ampliada chegam aos poucos, enquanto ela cresce */
-.z-escuro { position: absolute; inset: 0; z-index: -1; background: var(--escuro); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); pointer-events: none; }
+.z-escuro { position: absolute; inset: 0; z-index: -1; background: var(--escuro); pointer-events: none; } /* sem desfoque: só escurece um pouco */
 .sobre .z-zoom { transform-style: preserve-3d; will-change: transform; }
 .fx.pouso { position: fixed; left: 0; top: 0; width: 70px; height: 70px; border-radius: 50%; pointer-events: none;
   border: 2px solid rgba(255, 240, 210, .75); box-shadow: 0 0 14px rgba(255, 230, 190, .35), inset 0 0 10px rgba(255, 230, 190, .3); }
@@ -1206,3 +1206,13 @@ html[data-giro="90"] .fim-lista { flex-direction: row; flex-wrap: wrap; justify-
 /* sem a caixa do campo, o nome e a Paciência do adversário ganham uma plaquinha igual à sua, para ler em cima do tabuleiro */
 .ops .op-cab { background: var(--vidro); border-radius: 999px; padding: 2px 8px 2px 2px; box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--cor) 45%, transparent), 0 3px 10px rgba(0, 0, 0, .3); box-sizing: border-box; }
 .ops .op.davez .op-cab { box-shadow: inset 0 0 0 1.5px var(--cor), 0 0 10px color-mix(in srgb, var(--cor) 45%, transparent); }
+/* Invocação Especial: botão dourado, como o Ativar */
+.bt.especial { background: linear-gradient(115deg, #a8792e, #d9b15e 45%, #f3dc9a 52%, #c9973f 60%, #a8792e) !important; background-size: 240% 100% !important; color: #2a1a08 !important;
+  box-shadow: 0 0 0 1px #f3dc9a88, 0 0 14px rgba(217, 177, 94, .55) !important; animation: brilhoAtivar 2.4s ease-in-out infinite; }
+.golpe.chamado { white-space: nowrap; }
+/* "Quer responder?" no dourado das ativações (antes era um vermelho rosado) */
+.folha.resposta { box-shadow: 0 -6px 40px rgba(0, 0, 0, .6), 0 0 0 1px rgba(232, 196, 138, .55) !important; }
+:root[data-tema="claro"] .folha.resposta { box-shadow: 0 -6px 30px rgba(60, 30, 10, .3), 0 0 0 1px rgba(176, 128, 50, .55) !important; }
+.folha.resposta .r-icone { background: linear-gradient(135deg, #e8c48a, #b8873a); color: #2a1a08; box-shadow: 0 0 0 4px rgba(232, 196, 138, .25); animation-name: rIconeOuro; }
+@keyframes rIconeOuro { 50% { box-shadow: 0 0 0 7px rgba(232, 196, 138, .1); } }
+.folha.resposta h3 .ic { color: #c9973f; }

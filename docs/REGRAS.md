@@ -35,7 +35,7 @@ O jogo troca alguns nomes do Yu-Gi-Oh! por nomes da família. Quem conhece Yu-Gi
 
 ## 2. O que cada jogador tem
 
-- **Baralho:** de **20 a 30 cartas**. No máximo **3 cópias** de cada carta, e no máximo **1 cópia** de cada carta Lendária.
+- **Baralho:** **40 cartas** (padrão desde 18/12/2026; dá para escolher 30 ou 50 nas opções). No máximo **3 cópias** de cada carta, e no máximo **1 cópia** de cada carta Lendária.
 - **Cartório:** até **5 cartas de Casamento**, separadas do baralho.
 - **Mania:** 1 habilidade pessoal, escolhida antes de começar (veja a seção 9).
 - **Paciência inicial:** depende do modo (seção 6, 7 e 8).
@@ -96,6 +96,8 @@ Precisam ser **baixadas na moita primeiro**. Só podem ser reveladas **a partir 
 
 ### Casamento (fusão)
 
+Proposta nova, com o botão **Casar** direto do campo: ver `docs/COMBOS-E-FUSOES.md`.
+
 Fica no Cartório. Para chamar, use um Truque de casamento (ex.: **"Casamento no Cartório"**) e mande para o Cemitério os Personagens indicados na carta (da sua mão ou do seu campo). Exemplos: um casal da família, ou dois tios que juntos viram uma coisa pior ainda.
 
 ---
@@ -138,6 +140,8 @@ Cada turno tem 4 momentos, nesta ordem:
 - **Na moita:** virado para baixo, de lado (defesa). Quando for virado para cima (por ataque ou porque você mudou a posição), ativa o efeito de **Revelação**, se tiver.
 
 ### Invocação Especial: o Chamado
+
+- Na mesa, o botão se chama **Invocação Especial** e fica dourado, como o Ativar. Quando outro jogador faz uma, ela é anunciada com destaque.
 
 - Um Personagem cujo texto **cita alguém** (ex.: "Com a Virna no seu campo…") pode entrar **da mão, sem sacrifício**, se essa pessoa estiver **para cima no seu campo**: ela "chama" o outro.
 - O Chamado **não gasta a Invocação Normal** (dá para chamar e ainda invocar), mas gasta 1 jogada. É **1 Chamado por turno**.
@@ -252,6 +256,5 @@ Para jogar presencialmente, todo mundo junto. Algumas cartas têm o selo 🍻 e 
 
 - 8000 de Paciência com 4 jogadas por turno deixa a partida longa demais?
 - A regra "Já apanhei hoje" protege demais?
-- Baralho de 20 a 30 cartas é bom, ou fazemos 30 a 40?
 - Os Lugares (efeito a cada N turnos) e os Equipamentos estão fortes ou fracos demais?
 - O Chamado (1 Invocação Especial por turno) está fácil demais?
