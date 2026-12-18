@@ -179,11 +179,13 @@ Entram na coleção com 1 cópia cada. A coleção da Fantasia tem **53 cartas**
 
 Para cada um: a lore em uma frase, o que cada um faz (sugestão, para a família escolher) e a mecânica que dá a cara do mundo.
 
-### Mundo 2: Turnê da Família (música)
+### Mundo 2: Turnê da Família (música), em produção (18/12/2026)
 - **Lore:** a família é uma banda em turnê, e o maior inimigo é o som do vizinho.
-- **Papéis:** cada um escolhe o seu instrumento e estilo. Perguntar a cada um, porque gosto musical é pessoal.
-- **Mecânica, Setlist (novo):** cada Truque ativado no mesmo turno aumenta o efeito do próximo (+100, +200, +300…), como uma música que vai crescendo. O Lugar **Palco** dá +300 de ATQ a quem estiver em ataque.
-- **Inimigos inventados:** o Vizinho da Caixa de Som, o Técnico de Som Atrasado, a Plateia que Pede "Toca Raul".
+- **Papéis (sugestão minha, a família pode trocar):** Carlos tecladista e maestro (camisa azul-marinho, colete preto, óculos), Virna vocalista (vestido rosa-queimado, jaqueta branca), Pedro baterista (regata preta, munhequeiras vermelhas, **sem óculos**), Milena guitarrista (jaqueta de couro verde, guitarra vermelha). Gosto musical é pessoal: se alguém quiser outro instrumento, refaço a ficha e as cartas dele.
+- **Mecânica, Setlist (programada):** cada Truque que você ativa no turno conta na Setlist. Os Truques com **crescendo** (Microfonia!, Passagem de Som, O Lanche do Camarim) ganham +200 por Truque que você já ativou no mesmo turno. **A Setlist Rabiscada** compra 2 e abre a sequência.
+- **Lugares:** **O Palco Principal** dá +300 de ATQ a todos os seus Personagens em todo turno seu; **Ensaio na Garagem** compra 1 carta a cada 2 turnos.
+- **Baralho:** 36 cartas diferentes, 52 cópias (o jogo sorteia 40): a banda (4 básicas, 4 fortes com "casal" entre Carlos/Virna e Pedro/Milena), a turnê (Plácido, Tio Zenê, Tia Rosely, Tia Bibia, Dona Lucymar, Heitor, Paulo, Good End, Caíque, Venâncio, Tia Rejane, os Roadies Kauã e Ian), os mascotes (Amora, Gata Mãe, Carlotinho), o inimigo inventado (O Vizinho da Caixa de Som), 8 Truques e 4 Indiretas ("Toca Raul!", O Cabo Solto, Acabou a Luz, O Síndico Reclamou).
+- **Onde está:** as cartas já estão em `jogo/cartas.js` (`mundo: 'musica'`). O mundo **só aparece para escolher quando todas as artes estiverem no jogo** (`mundoPronto`), então dá para ir publicando aos poucos. Prompts em `acervo/PROMPTS-MUSICA.txt`; artes em `acervo/artes/musica/`.
 
 ### Mundo 3: Nave Família (espaço)
 - **Lore:** uma nave em que ninguém concorda com o ar-condicionado.
@@ -217,4 +219,4 @@ Para cada um: a lore em uma frase, o que cada um faz (sugestão, para a família
 4. ~~Programar o campo `mundo`, a lista pronta e a escolha de baralho~~: **feito (v70)**.
 5. ~~Mecânicas novas (d20, Masmorra, Reforços)~~: feito (v70). O "Grupo" ainda é só lore.
 6. Testar Fantasia contra Família na mesa de teste e equilibrar os números.
-7. Só então começar o segundo mundo.
+7. ~~Começar o segundo mundo~~: Música em produção (18/12/2026). Falta terminar as artes, rodar `artes_jogo.py` e testar.

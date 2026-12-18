@@ -620,7 +620,7 @@ body:has(.mesa:not([hidden])) {
 .carta.espiavel .verso { box-shadow: 0 0 0 1.5cqw color-mix(in srgb, var(--moldura) 85%, transparent) inset, 0 1px 4px var(--sombra); }
 
 /* dá para ativar agora: borda dourada que cintila */
-.carta.ativavel .face { animation: cintila 1.4s ease-in-out infinite; }
+.carta.ativavel .face { animation: cintila 2.4s ease-in-out var(--fase, 0s) infinite; }
 @keyframes cintila {
   0%, 100% { box-shadow: 0 0 0 1.5px #e9c46a, 0 0 6px 1px rgba(233, 196, 106, .55); }
   50% { box-shadow: 0 0 0 2px #ffe6a3, 0 0 14px 4px rgba(233, 196, 106, .85); }
@@ -1201,7 +1201,7 @@ html[data-giro="90"] .fim-lista { flex-direction: row; flex-wrap: wrap; justify-
 @keyframes casaGira { from { rotate: 90deg; } }
 .slot > .carta { position: relative; z-index: 1; }
 /* carta baixada que dá para usar agora: "respira" devagar, como quem diz "pode me tocar" */
-.slot .carta.ativavel .in { animation: respira-carta 2.4s ease-in-out infinite; }
+.slot .carta.ativavel .in { animation: respira-carta 2.4s ease-in-out var(--fase, 0s) infinite; }
 .slot .carta.ativavel .face { box-shadow: 0 0 0 1.5px rgba(232, 196, 138, .75), 0 0 12px 2px rgba(232, 196, 138, .35); }
 @keyframes respira-carta { 0%, 100% { scale: 1; } 50% { scale: 1.05; } }
 /* sem a caixa do campo, o nome e a Paciência do adversário ganham uma plaquinha igual à sua, para ler em cima do tabuleiro */
@@ -1336,3 +1336,34 @@ html[data-giro="90"] .fim-lista { flex-direction: row; flex-wrap: wrap; justify-
 .ini-corpo .seg.grande.mundos { display: flex; background: var(--vidro); border-radius: 12px; padding: 4px; margin-bottom: 6px; }
 .ini-corpo .seg.grande.mundos button { flex: 1; border-radius: 9px; padding: 7px 4px; }
 .ini-corpo .seg.grande.mundos button.on { background: var(--acento); color: var(--acento-txt); }
+
+/* ---------- carta que dá para usar agora (mão ou campo): energia amarela forte em volta ----------
+   As animações seguem o relógio (--fase, posto a cada desenho), então redesenhar a mesa não as faz recomeçar. */
+.mao .carta.ativavel .face, .slot .carta.ativavel .face {
+  box-shadow: 0 0 0 2.5px #ffd23f, 0 0 14px 4px rgba(255, 205, 50, .85), 0 0 34px 12px rgba(255, 190, 30, .4) !important;
+  animation: energia 2.4s ease-in-out var(--fase, 0s) infinite !important; }
+@keyframes energia {
+  0%, 100% { box-shadow: 0 0 0 2.5px #ffd23f, 0 0 14px 4px rgba(255, 205, 50, .85), 0 0 30px 10px rgba(255, 190, 30, .35); }
+  50% { box-shadow: 0 0 0 3px #ffe680, 0 0 22px 8px rgba(255, 215, 70, .95), 0 0 48px 18px rgba(255, 190, 30, .5); } }
+.mao .carta.ativavel { z-index: 2; }
+/* botão apertado: afunda uma vez e fica afundado até a ação acontecer (sem piscar) */
+.apertado { transform: translateY(2px) scale(.95) !important; filter: brightness(.92); transition-duration: .06s !important; }
+/* o Ativar do "Quer responder?" é amarelo, como todo Ativar */
+.folha.resposta .r-cand .bt.especial { min-width: 92px; }
+
+/* com foto de perfil, quem está fora fica só um pouco apagado (dá para ver o rosto) */
+.pessoa .av:has(img) { opacity: .8; }
+/* Ativar é amarelo (pedido do Carlos, 18/12/2026): botões de ativar, o ícone e a barra de tempo do "Quer responder?" */
+.bt.especial { background: linear-gradient(115deg, #e0a800, #ffcf33 45%, #ffe98a 52%, #f5bc12 60%, #e0a800) !important; background-size: 240% 100% !important; color: #2a1a00 !important;
+  box-shadow: 0 0 0 1px #ffe68a, 0 0 16px rgba(255, 200, 40, .6) !important; animation-delay: var(--fase, 0s); }
+.folha.resposta .r-icone { background: linear-gradient(135deg, #ffd84a, #f0b400) !important; color: #2a1a00 !important; box-shadow: 0 0 0 4px rgba(255, 210, 60, .3) !important; }
+.folha.resposta .tempo i { background: linear-gradient(90deg, #f0b400, #ffd84a); }
+.zoom-acoes .bt.z-op.especial .z-ic { color: #ffd84a; }
+/* quem lidera: a coroa fica em cima da foto, sem tirar espaço do nome */
+.op-cab .av, .meu-info .av { position: relative; overflow: visible; }
+.coroa-av { position: absolute; left: 50%; top: -9px; translate: -50% 0; width: 13px; height: 13px; color: #ffd24a; filter: drop-shadow(0 1px 1px rgba(0, 0, 0, .7)); z-index: 2; }
+/* v74: com 4 mundos (Família, Fantasia, Música, Surpresa) a escolha cabe no celular em pé; as seções não alargam a tela */
+.ini-sec { min-width: 0; max-width: 100%; }
+.ini-sec summary { box-sizing: border-box; }
+.ini-quem .seg.grande.mundos button { min-width: 0; padding-left: 2px; padding-right: 2px; font-size: clamp(14px, 4.4vw, 18px); }
+.ini-quem .seg.grande.mundos button small { letter-spacing: .02em; font-size: 9.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }

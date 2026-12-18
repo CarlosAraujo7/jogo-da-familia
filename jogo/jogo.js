@@ -9,8 +9,8 @@
   const COR = { Carlos: '#4a8fe0', Virna: '#e0557f', Pedro: '#3fb26f', Milena: '#a36be0' };
   const PADRAO = {
     eu: 'Carlos', adversarios: 3, paciencia: 8000, baralho: 40, maoInicial: 4, compra: 2, limiteMao: 6,
-    jogadas: 4, espacos: 8, invocacoes: 1, tempo: 12, ritmo: 'normal', chegada: true, dado: true, fimBaralho: 'reembaralhar', tema: 'escuro',
-    tabuleiro: 'auto', som: true, tela: 'pe', layoutOps: 'faixas', apanhei: true, vitimismo: true, versao: 4,
+    jogadas: 4, espacos: 8, invocacoes: 1, tempo: 15, ritmo: 'normal', chegada: true, dado: true, fimBaralho: 'reembaralhar', tema: 'escuro',
+    tabuleiro: 'auto', som: true, tela: 'pe', layoutOps: 'faixas', apanhei: true, vitimismo: true, versao: 5,
     mundo: 'familia', mundoRobos: 'familia',
   };
   const RITMO = { calmo: 1.5, normal: 1, rapido: 0.55 };
@@ -109,6 +109,7 @@
       if (salvo.versao < 3) { for (const k of ['paciencia', 'maoInicial', 'compra', 'limiteMao', 'jogadas', 'invocacoes', 'maoVazia', 'palpiteiro', 'tarde', 'chegada', 'apanhei', 'vitimismo']) delete salvo[k]; salvo.versao = 3; }
       // versão 4 (18/12/2026): baralho padrão de 40 cartas
       if (salvo.versao < 4) { delete salvo.baralho; salvo.versao = 4; }
+      if (salvo.versao < 5) { if (salvo.tempo === 12) salvo.tempo = 15; salvo.versao = 5; } // o tempo para responder passou a 15 s
       delete salvo.maoVazia; delete salvo.palpiteiro; delete salvo.tarde;
       if (salvo.tela !== 'pe' && salvo.tela !== 'deitado') delete salvo.tela; // não existe mais "automático"
       return { ...PADRAO, ...salvo };
@@ -118,6 +119,8 @@
   function salvarCfg() { localStorage.setItem('duelo-cfg', JSON.stringify(REDE.on && REDE.cfgAntes ? { ...cfg, ...REDE.cfgAntes } : cfg)); }
 
   /* ================= tela inicial ================= */
+  /* um mundo novo só aparece para escolher quando todas as artes dele já estão no jogo */
+  const prontoM = m => !window.mundoPronto || window.mundoPronto(m);
   const OPCOES = {
     eu: ['Quem é você?', NOMES.map(n => [n, n])],
     adversarios: ['Contra quantos?', [[1, '1', 'X1'], [2, '2', 'trio'], [3, '3', 'os quatro']]],
@@ -129,14 +132,14 @@
     compra: ['Compra por turno', [[1, '1'], [2, '2'], [3, '3']]],
     limiteMao: ['Limite da mão', [[6, '6'], [7, '7'], [8, '8'], [0, '∞', 'sem limite']]],
     baralho: ['Tamanho do baralho', [[30, '30'], [40, '40'], [50, '50']]],
-    mundo: ['Seu baralho', [['familia', 'Família'], ['fantasia', 'Fantasia'], ['surpresa', 'Surpresa']], 'Família: as cartas reais, sorteadas. Fantasia: a família nos Reinos de Fantasia. Surpresa: sorteia um mundo.'],
-    mundoRobos: ['Baralho dos robôs', [['familia', 'Família'], ['fantasia', 'Fantasia'], ['surpresa', 'Surpresa']], 'Surpresa: cada robô sorteia o seu mundo.'],
+    mundo: ['Seu baralho', [['familia', 'Família'], ['fantasia', 'Fantasia'], ...(prontoM('musica') ? [['musica', 'Música']] : []), ['surpresa', 'Surpresa']], 'Família: as cartas reais, sorteadas. Fantasia: a família nos Reinos de Fantasia.' + (prontoM('musica') ? ' Música: a família em turnê com a banda.' : '') + ' Surpresa: sorteia um mundo.'],
+    mundoRobos: ['Baralho dos robôs', [['familia', 'Família'], ['fantasia', 'Fantasia'], ...(prontoM('musica') ? [['musica', 'Música']] : []), ['surpresa', 'Surpresa']], 'Surpresa: cada robô sorteia o seu mundo.'],
     fimBaralho: ['Quando o baralho acaba', [['reembaralhar', 'Reembaralha'], ['perde', 'Perde']]],
     chegada: ['Rodada de chegada', [[true, 'Sim'], [false, 'Não']], 'Ninguém ataca na 1ª rodada.'],
     dado: ['Dado para a ordem', [[true, 'Sim'], [false, 'Não']], 'Antes do duelo, cada um rola um dado: quem tirar mais começa.'],
     apanhei: ['"Já apanhei hoje"', [[true, 'Sim'], [false, 'Não']], 'Com 3 ou mais: quem já apanhou de 2 jogadores diferentes fica protegido até a vez dele.'],
     vitimismo: ['Vitimismo', [[true, 'Sim'], [false, 'Não']], 'Quem tem a menor Paciência (até metade da Coroa) compra 1 a mais.'],
-    tempo: ['Tempo para responder', [[8, '8 s'], [12, '12 s'], [20, '20 s'], [0, '∞', 'sem limite']]],
+    tempo: ['Tempo para responder', [[8, '8 s'], [15, '15 s'], [20, '20 s'], [0, '∞', 'sem limite']]],
     ritmo: ['Velocidade dos robôs', [['calmo', 'Calma'], ['normal', 'Normal'], ['rapido', 'Rápida']]],
     tema: ['Tema', [['escuro', 'Escuro'], ['claro', 'Claro']]],
     som: ['Sons', [[true, 'Ligados'], [false, 'Desligados']]],
@@ -157,7 +160,7 @@
     </div></div>`;
   }
   // escolha do mundo do baralho (Família, Fantasia ou Surpresa)
-  const htmlMundo = k => `<div class="seg grande mundos">${OPCOES[k][1].map(([v, r]) => `<button class="${cfg[k] === v ? 'on' : ''}" data-k="${k}" data-v='${JSON.stringify(v)}'>${r}<small>${v === 'familia' ? 'cartas reais' : v === 'fantasia' ? 'Reinos de Fantasia' : 'sorteia'}</small></button>`).join('')}</div>`;
+  const htmlMundo = k => `<div class="seg grande mundos">${OPCOES[k][1].map(([v, r]) => `<button class="${cfg[k] === v ? 'on' : ''}" data-k="${k}" data-v='${JSON.stringify(v)}'>${r}<small>${v === 'familia' ? 'cartas reais' : v === 'fantasia' ? 'Reinos de Fantasia' : v === 'musica' ? 'turnê da banda' : 'sorteia'}</small></button>`).join('')}</div>`;
   function htmlChave(k) {
     const [rot, ops, nota] = OPCOES[k];
     const binario = ops.length === 2 && ops[0][0] === true;
@@ -210,7 +213,7 @@
         ${sec('tela', 'Tela e ritmo', `${cfg.tema === 'claro' ? 'Claro' : 'Escuro'} · robôs ${rotulo('ritmo')[1].toLowerCase()}`, `<div class="passos">${['tempo', 'ritmo', 'tema', 'som', 'tela', 'layoutOps'].map(htmlPasso).join('')}</div>`)}
         ${sec('tabuleiro', 'Tabuleiro', nomeTabuleiro(cfg.tabuleiro), `<p class="ini-nota">Um Lugar com cenário próprio troca o tabuleiro durante o duelo.</p><div class="tab-esc">${['auto', ...ordemTabuleiros()].map(id =>
           `<button class="${String(cfg.tabuleiro || 'auto') === id ? 'on' : ''}" data-k="tabuleiro" data-v='${JSON.stringify(id)}'><i style="background-image:url('${urlMini(id === 'auto' ? (cfg.tema === 'claro' && CAMPOS.has('mesa-dia') ? 'mesa-dia' : 'mesa') : id)}')"></i><small>${esc(nomeTabuleiro(id))}</small></button>`).join('')}</div>`)}
-        ${sec('fotos', 'Fotos de perfil', 'Uma foto para cada jogador, guardada neste celular', `<div class="fotos-perfil">${NOMES.map(n => `<button class="foto-p" data-foto="${esc(n)}" style="--cor:${COR[n]}"><span class="av">${av(n)}</span><small>${FOTOS[n] ? 'trocar' : 'pôr foto'}</small></button>`).join('')}</div>`)}
+        ${sec('fotos', 'Fotos de perfil', 'Uma foto para cada jogador, guardada neste celular', `<div class="fotos-perfil">${NOMES.map(n => `<button class="foto-p" data-foto="${esc(n)}" style="--cor:${COR[n]}"><span class="av">${av(n)}</span><small>${FOTOS[n] ? 'trocar' : 'pôr a sua'}</small></button>`).join('')}</div>`)}
         <button class="ini-linha" data-acao="galeria">${ic('olho')}<span><b>Ver todas as cartas</b><small>${Object.values(CARTAS).filter(c => !c.mundo).length} da família, ${Object.values(CARTAS).filter(c => c.mundo === 'fantasia').length} da Fantasia e ${Object.keys(window.FUSOES || {}).length} fusões</small></span>${ic('fim', 'seta-sec')}</button>
       </nav>
       ${htmlInstalar()}
@@ -368,6 +371,7 @@
     ['fusao', 'Fusões', c => c.fusao],
     ['familia', 'Mundo Família', c => !c.mundo && !c.fusao],
     ['fantasia', 'Mundo Fantasia', c => c.mundo === 'fantasia'],
+    ['musica', 'Mundo Música', c => c.mundo === 'musica'],
     ['truque', 'Truques', c => c.tipo === 'truque' && c.sub !== 'lugar'],
     ['lugar', 'Lugares', c => c.sub === 'lugar'],
     ['equip', 'Equipamentos', c => c.sub === 'equip'],
@@ -645,8 +649,8 @@
     if (S.vez === P.id) cls.push('davez');
     if (ui.escolha && ui.escolha.jogs && ui.escolha.jogs.has(P.id)) cls.push('alvo');
     return `<div class="${cls.join(' ')}" data-jog="${P.id}" style="--cor:${COR[P.nome]}">
-      <div class="op-info"><div class="op-cab"><span class="av">${P.fora ? ic('caveira') : av(P.nome)}</span>
-        <div class="op-nome"><b>${c === P ? ic('coroa', 'coroa') : ''}${esc(P.nome)}${!P.fora && apanhou(P) && vivos().length > 2 ? `<span class="selo">${ic('escudo')}Já apanhou</span>` : ''}${P.fora && cfg.palpiteiro ? '<span class="selo">Palpiteiro</span>' : ''}</b>${htmlPac(P)}</div><button class="op-exp" data-acao="expandir" data-jog="${P.id}" aria-label="Ampliar o campo de ${esc(P.nome)}">${ic('expandir')}</button></div>
+      <div class="op-info"><div class="op-cab"><span class="av">${P.fora ? ic('caveira') : av(P.nome)}${c === P ? ic('coroa', 'coroa-av') : ''}</span>
+        <div class="op-nome"><b>${esc(P.nome)}${!P.fora && apanhou(P) && vivos().length > 2 ? `<span class="selo">${ic('escudo')}Já apanhou</span>` : ''}${P.fora && cfg.palpiteiro ? '<span class="selo">Palpiteiro</span>' : ''}</b>${htmlPac(P)}</div><button class="op-exp" data-acao="expandir" data-jog="${P.id}" aria-label="Ampliar o campo de ${esc(P.nome)}">${ic('expandir')}</button></div>
       <div class="op-pilhas">
         <div class="op-mao">${P.mao.map(x => htmlCarta(x, { virada: true, cls: 'mini' })).join('')}</div>
         ${htmlBaralho(P)}${htmlGel(P)}
@@ -691,7 +695,7 @@
     const ui = S.ui;
     return `
       <div class="meu-info ${ui.escolha && ui.escolha.jogs && ui.escolha.jogs.has(EU) ? 'alvo' : ''}" data-jog="${EU}" style="--cor:${COR[P.nome]}">
-        <span class="av">${P.fora ? ic('caveira') : av(P.nome)}</span><b>${c === P ? ic('coroa', 'coroa') : ''}${esc(P.nome)}${!P.fora && apanhou(P) && vivos().length > 2 ? `<span class="selo">${ic('escudo')}Já apanhei</span>` : ''}</b>${htmlPac(P)}
+        <span class="av">${P.fora ? ic('caveira') : av(P.nome)}${c === P ? ic('coroa', 'coroa-av') : ''}</span><b>${esc(P.nome)}${!P.fora && apanhou(P) && vivos().length > 2 ? `<span class="selo">${ic('escudo')}Já apanhei</span>` : ''}</b>${htmlPac(P)}
         ${S.vez === EU ? `<span class="pips">Jogadas ${pips}</span>` : ''}
       </div>
       <div class="meu-grade">
@@ -768,7 +772,7 @@
         <div class="r-topo"><span class="r-icone">${ic('raio')}</span><div><b>Quer responder?</b><small>${r.cand.length} carta${um ? '' : 's'} sua${um ? '' : 's'} pode${um ? '' : 'm'} entrar agora</small></div></div>
         ${r.ms ? `<div class="tempo"><i style="animation-duration:${rest}ms"></i></div>` : ''}
         <div class="r-evento">${ori ? `<div class="r-ori">${htmlCarta(ori, { solta: true, virada: false })}</div>` : ''}<p>${esc(r.texto)}</p></div>
-        <div class="r-cands">${r.cand.map(c => `<div class="r-cand">${htmlCarta(c, { solta: true })}<div class="txt"><b>${esc(c.nome)}</b><span>${esc(c.efeito)}</span></div>${botao(ic('raio') + ' Ativar', () => r.ativar(c), { cls: 'perigo' })}</div>`).join('')}</div>
+        <div class="r-cands">${r.cand.map(c => `<div class="r-cand">${htmlCarta(c, { solta: true })}<div class="txt"><b>${esc(c.nome)}</b><span>${esc(c.efeito)}</span></div>${botao(ic('raio') + ' Ativar', () => r.ativar(c), { cls: 'forte especial' })}</div>`).join('')}</div>
         <div class="r-bts">${botao('Deixar passar', () => r.passar(), { cls: 'forte' })}${botao('Não perguntar neste turno', () => r.silenciar(), { cls: 'fino' })}</div>
       </div>`;
     } else if (ui.descarte) {
@@ -813,7 +817,10 @@
   /* fotos de perfil: guardadas neste aparelho (localStorage), uma por jogador */
   let FOTOS = {};
   try { FOTOS = JSON.parse(localStorage.getItem('duelo-fotos') || '{}'); } catch (e) { FOTOS = {}; }
-  const av = (nome, extra = '') => FOTOS[nome] ? `<img src="${FOTOS[nome]}" alt="">` : extra || esc(nome[0]);
+  // foto padrão de cada um: o rosto recortado de uma arte do jogo (jogo/perfis/). Uma foto posta no celular tem preferência.
+  const PERFIS = { Carlos: 'perfis/carlos.jpg?v=1', Virna: 'perfis/virna.jpg?v=1', Pedro: 'perfis/pedro.jpg?v=1', Milena: 'perfis/milena.jpg?v=1' };
+  const fotoDe = nome => FOTOS[nome] || PERFIS[nome];
+  const av = (nome, extra = '') => fotoDe(nome) ? `<img src="${fotoDe(nome)}" alt="">` : extra || esc(nome[0]);
   function escolherFoto(nome) {
     const inp = Object.assign(document.createElement('input'), { type: 'file', accept: 'image/*' });
     inp.onchange = () => {
@@ -1117,7 +1124,10 @@
         } else if (mexeu) {
           el.animate([{ transform: `translate(${dx}px,${dy}px) scale(${sx},${sy})`, transformOrigin: '0 0', zIndex: 60 }, { transform: 'none', transformOrigin: '0 0', zIndex: 60 }], { duration: dur, easing: ease });
         }
-        if (!pousa && a.pos && a.pos !== pos.style.transform) {
+        if (!pousa && a.pos && a.pos !== pos.style.transform && !el.closest('.slot')) {
+          // na mão, o leque só se reacomoda (a inclinação muda quando entra ou sai carta): desliza, sem o giro da defesa
+          pos.animate([{ transform: a.pos }, { transform: pos.style.transform }], { duration: dur, easing: ease });
+        } else if (!pousa && a.pos && a.pos !== pos.style.transform) {
           // defesa em pé: a carta dá um girinho (encolhe, vira um pouco e assenta); deitada: gira até deitar e quica
           // gira até a posição nova, levanta um pouco no meio do giro e assenta com um quique
           const para = pos.style.transform, deita = para === DEFESA;
@@ -1236,6 +1246,7 @@
   function render() {
     if (!S) return Promise.resolve();
     const antes = capturar();
+    document.documentElement.style.setProperty('--fase', -Math.round(performance.now() % 2400) + 'ms');
     desenhar();
     return animar(antes);
   }
@@ -1615,7 +1626,7 @@
     await render();
     if (especial && P.id !== EU) await destaque(c, P, `Chamado por ${quem ? quem.nome : P.nome}`, 'fez uma Invocação Especial');
     if (especial) await chamadoFx(quem, c);
-    else if (!moita) await seloFx(c); // invocação normal também acende ao pousar
+    else if (!moita) seloFx(c); // acende ao pousar, junto com o efeito de entrada (sem esperar o brilho acabar)
     if (!moita && (c.especial || atk(c) >= 3000)) await entradaEpica(c);
     if (!moita) await usarHab(c, 'entrar');
     if (!moita && noCampo(c)) {
@@ -1966,7 +1977,7 @@
     await destaque(c, e.jogador, n > 1 ? `Bate-boca · resposta ${n - 1}` : (e.alvo ? 'Alvo: ' + nomeAlvo(e.alvo) : ''));
   }
 
-  const N = (e, padrao) => e.carta.n || padrao;
+  const N = (e, padrao) => (e.carta.n || padrao) + (e.carta.crescendo && e.jogador && S.setlist && S.setlist.turno === S.turno ? e.carta.crescendo * (S.setlist[e.jogador.id] || 0) : 0);
   const buff = async e => {
     if (!noCampo(e.alvo)) return;
     e.alvo.buffAtk += N(e, 700);
@@ -2039,6 +2050,13 @@
     abandonar: async e => {
       const L = e.carta.fonte;
       if (L && local(L) === 'fundo') { log(`${L.nome} foi abandonada. Até a próxima.`); paraCemiterio(L); await render(); }
+    },
+    buffTodos: async e => {
+      const L = e.jogador.monstros.filter(m => m && !m.moita);
+      if (!L.length) return;
+      for (const m of L) { m.buffAtk += N(e, 300); flutuar(elDe(m), `+${N(e, 300)} ATQ`, 'cura'); }
+      log(`Os Personagens de ${e.jogador.nome} ganharam ${N(e, 300)} de ATQ até o fim do turno.`);
+      await render();
     },
     buffAttr: async e => {
       const L = e.jogador.monstros.filter(m => m && !m.moita && m.attr === (e.carta.attrBuff || e.carta.alvoAttr));
@@ -2157,11 +2175,8 @@
     const lc = local(c);
     if (lc === 'fundo') return c.moita && !podeAtivarNoCampo(eu(), c);
     if (lc === 'monstros') return (!!habAtivar(c) && !podeUsarEfeito(c)) || (!S.batalha && !c.moita && !c.fusao && temJogada() && casamentos(eu(), c).length > 0);
-    // na mão: Truque que dá para ativar/equipar agora, ou Personagem que dá para chamar (Invocação Especial)
-    if (lc === 'mao' && !S.batalha) {
-      if (c.tipo === 'truque') return !podeAtivarDaMao(eu(), c);
-      if (c.tipo === 'parente') return chamaNomes(c).length > 0 && !podeChamar(eu(), c);
-    }
+    // na mão: toda carta que dá para jogar agora (invocar, baixar, ativar, equipar ou chamar) ganha a energia amarela
+    if (lc === 'mao' && !S.batalha) return podeJogarDaMao(c);
     return false;
   }
   const ehDano = c => c.fx === 'dano' || c.fx === 'pix' || c.fx === 'status' || c.fx === 'tigrinho';
@@ -2202,6 +2217,8 @@
     await FX[c.fx](e);
     for (const p of [].concat(c.mais || [])) if (!e.jogador.fora && FX[p.fx]) await FX[p.fx]({ ...e, carta: { ...c, ...p } });
     const P = e.jogador;
+    // Setlist: conta os Truques que cada um ativou neste turno (a música vai crescendo)
+    if (c.tipo === 'truque') { if (!S.setlist || S.setlist.turno !== S.turno) S.setlist = { turno: S.turno }; S.setlist[P.id] = (S.setlist[P.id] || 0) + 1; if (c.crescendo || P.mao.some(x => x.crescendo)) flutuar(elJog(P), `Setlist ×${S.setlist[P.id]}`, 'info'); }
     if (c.sub === 'lugar' && local(c) && !P.fora) {
       const velho = P.fundo.find(x => x && x !== c && x.sub === 'lugar' && !x.moita);
       if (velho) { log(`${P.nome} saiu de ${velho.nome}.`); paraCemiterio(velho); }
@@ -2466,7 +2483,9 @@
     for (const x of adversarios(P)) {
       if (protegido(x, P)) continue;
       const ms = x.monstros.filter(Boolean);
-      const bonus = (c === x ? 250 : 0) + (x.paciencia <= A ? 2000 : 0);
+      // com 3 ou mais, os robôs espalham os ataques: preferem o líder e evitam quem já apanhou nesta rodada (se não for para acabar com ele)
+      const varios = vivos().length > 2;
+      const bonus = (c === x ? (varios ? 600 : 250) : 0) + (x.paciencia <= A ? 2000 : 0) - (varios && x.paciencia > A ? 450 * x.atacadoPor.size + (x.paciencia < 3000 ? 300 : 0) : 0);
       if (!ms.length) { const n = A + bonus + sorte() * 300; if (!melhor || n > melhor.n) melhor = { n, jog: x, carta: null }; continue; }
       for (const m of ms) {
         let n = -1;
@@ -2528,6 +2547,7 @@
       if (c.fx === 'acelerar') usar = sorte() < .25;
       if (c.fx === 'buscar') usar = true;
       if (c.fx === 'd20') usar = true;
+      if (c.fx === 'enfraquecerTodos') usar = adversarios(P).some(x => x.monstros.some(Boolean)) && sorte() < .6;
       if (c.fx === 'invocarDoBaralho') usar = P.monstros.includes(null);
       if (c.fx === 'chamarNome') usar = P.monstros.includes(null);
       if (c.fx === 'buffAttr') usar = P.monstros.some(m => m && !m.moita && m.attr === c.alvoAttr) && sorte() < .7;
@@ -2948,7 +2968,8 @@
       humanos: new Set(on ? on.humanos.map(n => nomes.indexOf(n)) : [0]),
     };
     // cada um joga com o baralho do seu mundo (no online, quem criou a sala escolhe para as pessoas e para os robôs)
-    const mundoDe = P => { const m = S.humanos.has(P.id) ? cfg.mundo : cfg.mundoRobos; return m === 'surpresa' ? Object.keys(MUNDOS)[Math.floor(Math.random() * Object.keys(MUNDOS).length)] : (MUNDOS[m] ? m : 'familia'); };
+    const prontos = Object.keys(MUNDOS).filter(prontoM);
+    const mundoDe = P => { const m = S.humanos.has(P.id) ? cfg.mundo : cfg.mundoRobos; return m === 'surpresa' ? prontos[Math.floor(Math.random() * prontos.length)] : (MUNDOS[m] && prontoM(m) ? m : 'familia'); };
     for (const P of S.jogadores) { const L = comSorte(() => baralhoDoMundo(mundoDe(P), cfg.baralho)); P.attr = L.attr; P.mundo = L.mundo || 'familia'; P.baralho = embaralhar(L.map(id => novaCarta(id, P.id))); }
     log(S.jogadores.map(P => `${P.nome}: ${MUNDOS[P.mundo]}`).join(' · ') + '.');
     for (const P of S.jogadores) P.cartorio = Object.keys(window.FUSOES || {}).map(id => novaFusao(id, P.id));
@@ -3063,11 +3084,11 @@
     const venci = V && V.id === EU;
     (venci ? som.vitoria : som.derrota)();
     const saidas = S.saidas || [];
-    const ordem = [...(V ? [V] : v), ...saidas.slice().reverse().map(s => J(s.id))].filter((x, i, a) => x && a.indexOf(x) === i);
+    const ordem = [...(V ? [V] : [...v].sort((a, b) => b.paciencia - a.paciencia)), ...saidas.slice().reverse().map(s => J(s.id))].filter((x, i, a) => x && a.indexOf(x) === i);
     const nome = P => P.id === EU ? 'Você' : esc(P.nome);
     const linha = (P, i) => {
       const s = saidas.find(x => x.id === P.id);
-      return `<li style="--cor:${COR[P.nome]};--i:${i}"><em>${i + 1}º</em><span class="av">${av(P.nome)}</span><b>${nome(P)}</b><small>${s ? `saiu na rodada ${s.volta}` : P === V ? `${Math.max(0, P.paciencia)} de Paciência` : 'ficou até o fim'}</small></li>`;
+      return `<li style="--cor:${COR[P.nome]};--i:${i}"><em>${i + 1}º</em><span class="av">${av(P.nome)}</span><b>${nome(P)}</b><small>${s ? `saiu na rodada ${s.volta}` : `${Math.max(0, P.paciencia)} de Paciência`}</small></li>`;
     };
     const titulo = venci ? 'Você venceu!' : V ? `${esc(V.nome)} venceu!` : 'Fim de jogo';
     const sub = venci ? 'A família toda perdeu a paciência antes de você.' : eu().fora ? 'Você perdeu a paciência.' : '';
@@ -3162,8 +3183,8 @@
     if (el.dataset.apertando) return;
     el.dataset.apertando = '1';
     som.clique && som.clique();
-    el.animate([{ transform: 'none' }, { transform: 'translateY(3px) scale(.93)', filter: 'brightness(.9)', offset: .45 }, { transform: 'scale(1.03)', offset: .8 }, { transform: 'none' }], { duration: 200, easing: 'ease-out' });
-    setTimeout(fn, 170);
+    el.classList.add('apertado');
+    setTimeout(fn, 120);
   }
   function fecharZoom() {
     // carta aberta a partir do Cemitério ou do campo ampliado: tocar fora volta para lá (sem botão "Voltar")
