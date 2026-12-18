@@ -239,12 +239,12 @@
     ['todas', 'Todas', () => true],
     ['parente', 'Personagens', c => c.tipo === 'parente'],
     ['truque', 'Truques', c => c.tipo === 'truque' && c.sub !== 'lugar'],
-    ['lugar', 'Lugares', c => c.sub === 'lugar'],
+    ['tema', 'Truques de atributo', c => c.fx === 'buffAttr'],
     ['indireta', 'Indiretas', c => c.tipo === 'indireta'],
     ['semarte', 'Sem arte', c => !arteDe(c)],
     ['efeito', 'Com efeito', c => !!c.hab],
     ['foto', 'Precisa foto', c => c.precisaFoto],
-    ...Object.entries(ATRIBUTOS).map(([k, r]) => [k, r, c => c.attr === k || (c.bonus && c.bonus.attr === k)]),
+    ...Object.entries(ATRIBUTOS).map(([k, r]) => [k, r, c => c.attr === k || c.alvoAttr === k]),
   ];
   const cartaGal = id => ({ uid: 'g-' + id, id, ...CARTAS[id], dono: 0, buffAtk: 0 });
   function galeria() {
@@ -436,7 +436,6 @@
   function htmlCentro() {
     const P = J(S.vez);
     return `
-      <div class="lugar-slot"><div class="slot">${S.lugar ? htmlCarta(S.lugar) : ''}</div>Lugar</div>
       <div class="vezinfo"><b style="color:${COR[P.nome]}">${P.id === 0 ? 'Sua vez' : 'Vez de ' + esc(P.nome)}</b><span>${nomeFase()}${semAtaque() ? ' · chegada' : ''}</span></div>
       <div class="ativando">${S.centro.map(c => htmlCarta(c)).join('')}</div>`;
   }
@@ -1142,6 +1141,13 @@
     destruirInvocado: async e => { if (noCampo(e.evento.carta)) await destruir(e.evento.carta); },
     anularAtivacao: async e => { e.evento.elo.anulado = true; },
     lugar: async () => {},
+    buffAttr: async e => {
+      const L = e.jogador.monstros.filter(m => m && !m.moita && m.attr === e.carta.alvoAttr);
+      if (!L.length) { log('Não tinha ninguém desse atributo no campo.'); flutuar(elJog(e.jogador), 'Ninguém para fortalecer', 'info'); await render(); return; }
+      for (const m of L) { m.buffAtk += N(e, 500); flutuar(elDe(m), `+${N(e, 500)} ATQ`, 'cura'); }
+      log(`${L.map(m => m.nome).join(', ')} ganhou ${N(e, 500)} de ATQ até o fim do turno.`);
+      await render();
+    },
     revidar: async e => { const X = e.evento && e.evento.de; if (X && !X.fora) await dano(X, N(e, 300)); },
     multarAtivador: async e => { const X = e.evento && e.evento.elo && e.evento.elo.jogador; if (X && !X.fora) await dano(X, N(e, 300)); },
     defesaAtacante: async e => { const a = e.evento.atacante; if (noCampo(a)) { a.defesa = true; log(`${a.nome} ficou em defesa.`); await render(); } },
@@ -1511,6 +1517,7 @@
       if (c.fx === 'controlar') usar = P.monstros.includes(null);
       if (c.fx === 'acelerar') usar = Math.random() < .25;
       if (c.fx === 'buscar') usar = true;
+      if (c.fx === 'buffAttr') usar = P.monstros.some(m => m && !m.moita && m.attr === c.alvoAttr) && Math.random() < .7;
       if (c.fx === 'perder') usar = P.paciencia > (c.n || 300) + 1500;
       if (!usar) continue;
       const alvo = c.alvo ? botAlvo(P, c) : undefined;

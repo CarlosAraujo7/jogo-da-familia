@@ -172,7 +172,6 @@ button { font: inherit; color: inherit; cursor: pointer; }
   flex: 1; min-height: calc(var(--fw) * .62 * 1.4 + 12px); display: flex; align-items: center; justify-content: center; gap: 12px;
   --sw: calc(var(--fw) * .62); position: relative; border-radius: 8px; transition: background .15s;
 }
-.lugar-slot { display: flex; flex-direction: column; align-items: center; gap: 2px; font-size: 8px; color: var(--txt2); text-transform: uppercase; letter-spacing: .08em; }
 .centro .ativando { display: flex; gap: 6px; }
 .centro .ativando .carta { --w: calc(var(--fw) * .62); }
 .vezinfo { text-align: center; min-width: 96px; }
@@ -298,21 +297,16 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .c-num .down { color: #a32b22; }
 .c-icone { align-self: flex-end; font: 850 5.2cqw/1 var(--fonte); text-transform: uppercase; letter-spacing: .05em; color: #fff; background: var(--moldura); border-radius: 1.4cqw; padding: 1.2cqw 2.4cqw; }
 
-/* no campo (cartas pequenas): só a arte e os números num selo */
-.slot .c-topo, .slot .c-tipo, .slot .c-texto, .gel .c-topo, .gel .c-base, .mini .c-topo, .mini .c-base,
-.cand .c-topo, .cand .c-base, .centro .c-nivel, .grade-cartas .c-tipo, .grade-cartas .c-texto { display: none; }
-.slot .c-arte em, .gel .c-arte em, .cand .c-arte em { display: none; }
-.slot .c-arte:not(.foto) span { transform: none; }
-.slot .c-base { margin: 0 3cqw 3cqw; padding: 1.5cqw 2cqw; border-radius: 2.5cqw; align-self: center; }
-.slot .c-num { border: 0; padding: 0; font-size: 17cqw; justify-content: center; }
-.slot .c-num b small { display: none; }
-.slot .c-num i { display: inline; opacity: .45; font-style: normal; }
-.op .slot .c-num { font-size: 22cqw; }
-.op .slot .c-num i, .op .slot .c-num .d, .op .slot .defesa .c-num .a { display: none; }
-.op .slot .defesa .c-num .d { display: inline; }
-.slot .c-icone { font-size: 13cqw; padding: 1.5cqw 3cqw; align-self: center; }
-.slot .c-base:has(.c-icone) { background: none; box-shadow: none; }
-.op .slot .c-icone { font-size: 16cqw; }
+/* no campo: a carta inteira, como na mão (só o que não cabe some) */
+.gel .c-topo, .gel .c-base, .mini .c-topo, .mini .c-base,
+.cand .c-topo, .cand .c-base, .grade-cartas .c-tipo, .grade-cartas .c-texto { display: none; }
+.gel .c-arte em, .cand .c-arte em { display: none; }
+.slot .c-tipo, .slot .c-texto { display: none; }
+.slot .c-nome { font-size: 11cqw; -webkit-line-clamp: 2; }
+.slot .c-num { font-size: 11.5cqw; border: 0; padding-top: 0; justify-content: space-between; }
+.slot .c-num b small { font-size: .55em; }
+.slot .c-base { padding: 2cqw 3cqw; }
+.slot .c-icone { font-size: 9cqw; }
 
 /* carta grande (zoom e destaque) */
 .z-zoom { --w: min(78vw, 320px); }

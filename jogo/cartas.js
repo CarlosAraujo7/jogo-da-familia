@@ -6,7 +6,7 @@
    precisaFoto: a carta ainda espera uma foto que combine com a história (lista em docs/FOTOS-PARA-CARTAS.md).
    Efeitos (fx) que o motor entende: comprar, curar, buff, dano, coroa, cem, tigrinho, resgatar, lugar,
    hab: efeito do Personagem: { quando: entrar|sair|turno|sempre, fx, n, alvo, nomes, attr, texto } (ou uma lista).
-   attr: atributo do Personagem (veja ATRIBUTOS lá embaixo). Lugar: bonus.attr diz quem ele fortalece.
+   attr: atributo do Personagem (veja ATRIBUTOS lá embaixo). Truque de atributo: fx buffAttr + alvoAttr.
    anularAtaque, destruirAtacante, destruirInvocado, anularAtivacao, destruir,
    enfraquecer, enfraquecerAtacante, acelerar, controlar (alvo parenteAdv4 = nível 4 ou menos). n = quanto. */
 window.CARTAS = {
@@ -46,10 +46,10 @@ window.CARTAS = {
   batman:      { nome: 'O Batman nos Vingadores', tipo: 'truque', sub: 'normal', arte: '🦇', foto: 'carta-batman', precisaFoto: true, fx: 'coroa', n: 700, efeito: 'O jogador com a Coroa (mais Paciência) perde 700. Se a Coroa for sua, não acontece nada.', sabor: '"Esse daí não vai participar de Vingadores: Doutor Destino não." Disse a Planeta, super séria.' },
 
   // ---------- Lugares ----------
-  carneCara:     { nome: 'Valoriza o Teu Gordinho', tipo: 'truque', sub: 'lugar', arte: '👕', foto: '65', fx: 'lugar', bonus: { attr: 'amor', def: 500 }, efeito: 'Lugar. Seus Personagens 💘 Amor em campo ganham 500 de DEF.', sabor: 'Porque a carne tá cara.' },
-  churrascoMato: { nome: 'Churrasco no Mato', tipo: 'truque', sub: 'lugar', arte: '🔥', foto: '14', fx: 'lugar', bonus: { attr: 'resenha', atk: 300 }, efeito: 'Lugar. Seus Personagens 🍻 Resenha em campo ganham 300 de ATQ.', sabor: 'Na casa antiga do Pedro, no meio do mato.' },
-  academia:      { nome: 'Estamos de Volta', tipo: 'truque', sub: 'lugar', arte: '🏋️', foto: '116', fx: 'lugar', bonus: { attr: 'resenha', atk: 400, def: -200 }, efeito: 'Lugar. Seus Personagens 🍻 Resenha em campo ganham 400 de ATQ e perdem 200 de DEF.', sabor: 'A academia roxa recebe os dois de volta. De novo.' },
-  quinzeAnos:    { nome: 'Festa de 15 Anos', tipo: 'truque', sub: 'lugar', arte: '🎈', foto: '120', fx: 'lugar', bonus: { attr: 'familia', atk: 200, def: 200 }, efeito: 'Lugar. Seus Personagens 🏠 Família em campo ganham 200 de ATQ e ganham 200 de DEF.', sabor: 'Balão roxo até o teto e os irmãos fazendo muque.' },
+  carneCara:     { nome: 'Valoriza o Teu Gordinho', tipo: 'truque', sub: 'normal', arte: '👕', foto: '65', fx: 'buffAttr', alvoAttr: 'amor', n: 700, efeito: 'Seus Personagens 💘 Amor no campo ganham 700 de ATQ até o fim do turno.', sabor: 'Porque a carne tá cara.' },
+  churrascoMato: { nome: 'Churrasco no Mato', tipo: 'truque', sub: 'normal', arte: '🔥', foto: '14', fx: 'buffAttr', alvoAttr: 'resenha', n: 500, efeito: 'Seus Personagens 🍻 Resenha no campo ganham 500 de ATQ até o fim do turno.', sabor: 'Na casa antiga do Pedro, no meio do mato.' },
+  academia:      { nome: 'Estamos de Volta', tipo: 'truque', sub: 'normal', arte: '🏋️', foto: '116', fx: 'buffAttr', alvoAttr: 'resenha', n: 600, efeito: 'Seus Personagens 🍻 Resenha no campo ganham 600 de ATQ até o fim do turno.', sabor: 'A academia roxa recebe os dois de volta. De novo.' },
+  quinzeAnos:    { nome: 'Festa de 15 Anos', tipo: 'truque', sub: 'normal', arte: '🎈', foto: '120', fx: 'buffAttr', alvoAttr: 'familia', n: 400, efeito: 'Seus Personagens 🏠 Família no campo ganham 400 de ATQ até o fim do turno.', sabor: 'Balão roxo até o teto e os irmãos fazendo muque.' },
 
   // ---------- Indiretas (armadilhas) ----------
   lixo: { nome: 'Proibido Jogar Lixo', tipo: 'indireta', sub: 'resposta', arte: '🚯', foto: '115', gatilho: 'ativacao', fx: 'anularAtivacao', mais: { fx: 'multarAtivador', n: 400 }, efeito: 'Quando um adversário ativar um Truque ou Indireta: anule a ativação, mande a carta para o Cemitério e multe quem jogou em 400 de Paciência.', sabor: 'Ele mesmo segurou a placa. Fiscal da rua.' },
@@ -131,24 +131,24 @@ window.CARTAS = {
   pePnaEstrada: { nome: 'Pé na Estrada', tipo: 'truque', sub: 'normal', arte: '🚌', foto: '109', fx: 'resgatar', efeito: 'Traga de volta para a mão o Personagem mais forte do seu Cemitério.', sabor: 'Carlos e Virna de ônibus. Quem ficou para trás vem junto.' },
 
   // ---------- Lugares (leva 2) ----------
-  biblioteca: { nome: 'Biblioteca da Escola', tipo: 'truque', sub: 'lugar', arte: '📚', foto: '8', fx: 'lugar', bonus: { attr: 'estudo', def: 300 }, efeito: 'Lugar. Seus Personagens 🎓 Estudo em campo ganham 300 de DEF.', sabor: 'Pedro e Jônatas estudando. Ou fingindo.' },
-  familiaAltoSanto: { nome: 'A Família de Alto Santo', tipo: 'truque', sub: 'lugar', arte: '👨‍👩‍👧‍👦', foto: '10', fx: 'lugar', bonus: { attr: 'familia', atk: 100, def: 300 }, efeito: 'Lugar. Seus Personagens 🏠 Família em campo ganham 100 de ATQ e ganham 300 de DEF.', sabor: 'Todo mundo junto na foto.' },
-  comercio: { nome: 'O Comércio da Família', tipo: 'truque', sub: 'lugar', arte: '🏪', foto: '15', fx: 'lugar', bonus: { attr: 'familia', atk: 100, def: 200 }, efeito: 'Lugar. Seus Personagens 🏠 Família em campo ganham 100 de ATQ e ganham 200 de DEF.', sabor: 'Atrás do balcão, de olho em tudo (e na criança subindo no pilar).' },
-  politica: { nome: 'Época de Política em Alto Santo', tipo: 'truque', sub: 'lugar', arte: '📣', foto: '18', fx: 'lugar', bonus: { attr: 'resenha', atk: 500, def: -300 }, efeito: 'Lugar. Seus Personagens 🍻 Resenha em campo ganham 500 de ATQ e perdem 300 de DEF.', sabor: 'Carro de som, bandeira e muita resenha.' },
-  redeSoneca: { nome: 'A Rede da Soneca', tipo: 'truque', sub: 'lugar', arte: '🛏️', foto: '22', fx: 'lugar', bonus: { attr: 'bicho', atk: -100, def: 400 }, efeito: 'Lugar. Seus Personagens 🐾 Bicho em campo perdem 100 de ATQ e ganham 400 de DEF.', sabor: 'Carlos na rede com a Gata Mãe. Ninguém se mexe.' },
-  casaRussas: { nome: 'A Casa de Russas', tipo: 'truque', sub: 'lugar', arte: '🏠', foto: '27', fx: 'lugar', bonus: { attr: 'estudo', atk: 300, def: 100 }, efeito: 'Lugar. Seus Personagens 🎓 Estudo em campo ganham 300 de ATQ e ganham 100 de DEF.', sabor: 'A república da faculdade.' },
-  festaRussas: { nome: 'Festa na Casa de Russas', tipo: 'truque', sub: 'lugar', arte: '🍻', foto: '36', fx: 'lugar', bonus: { attr: 'resenha', atk: 600, def: -400 }, efeito: 'Lugar. Seus Personagens 🍻 Resenha em campo ganham 600 de ATQ e perdem 400 de DEF.', sabor: 'Quando a festa começa, a defesa vai embora.' },
-  natalRussas: { nome: 'Natal em Russas', tipo: 'truque', sub: 'lugar', arte: '🎄', foto: '40', fx: 'lugar', bonus: { attr: 'resenha', atk: 100, def: 300 }, efeito: 'Lugar. Seus Personagens 🍻 Resenha em campo ganham 100 de ATQ e ganham 300 de DEF.', sabor: 'Natal na antiga casa de Russas.' },
-  praia: { nome: 'A Praia', tipo: 'truque', sub: 'lugar', arte: '🏖️', foto: '48', fx: 'lugar', bonus: { attr: 'amor', atk: 100, def: 400 }, efeito: 'Lugar. Seus Personagens 💘 Amor em campo ganham 100 de ATQ e ganham 400 de DEF.', sabor: 'Carlos e Virna na praia. Sol, vento e paz.' },
-  lanchonete: { nome: 'A Lanchonete de Sempre', tipo: 'truque', sub: 'lugar', arte: '🍔', foto: '50', fx: 'lugar', bonus: { attr: 'amor', atk: 200, def: 300 }, efeito: 'Lugar. Seus Personagens 💘 Amor em campo ganham 200 de ATQ e ganham 300 de DEF.', sabor: 'Os quatro na lanchonete de sempre.' },
-  casaLucymar: { nome: 'Casa da Dona Lucymar', tipo: 'truque', sub: 'lugar', arte: '🏡', foto: '60', fx: 'lugar', bonus: { attr: 'familia', atk: -200, def: 600 }, efeito: 'Lugar. Seus Personagens 🏠 Família em campo perdem 200 de ATQ e ganham 600 de DEF.', sabor: 'Aqui a vigia nunca dorme.' },
-  rodizio: { nome: 'O Rodízio', tipo: 'truque', sub: 'lugar', arte: '🍖', foto: '64', fx: 'lugar', bonus: { attr: 'amor', atk: 300, def: 100 }, efeito: 'Lugar. Seus Personagens 💘 Amor em campo ganham 300 de ATQ e ganham 100 de DEF.', sabor: 'Pode trazer mais. Pode trazer tudo.' },
-  natalCasa: { nome: 'Natal em Casa', tipo: 'truque', sub: 'lugar', arte: '🎄', foto: '69', fx: 'lugar', bonus: { attr: 'amor', atk: 200, def: 300 }, efeito: 'Lugar. Seus Personagens 💘 Amor em campo ganham 200 de ATQ e ganham 300 de DEF.', sabor: 'Pedro e Milena montaram a árvore.' },
-  resenha: { nome: 'A Resenha dos Amigos', tipo: 'truque', sub: 'lugar', arte: '🍺', foto: '73', fx: 'lugar', bonus: { attr: 'resenha', atk: 400, def: -100 }, efeito: 'Lugar. Seus Personagens 🍻 Resenha em campo ganham 400 de ATQ e perdem 100 de DEF.', sabor: 'Kauã, Kalebe e Carlos. Só mais uma.' },
-  colacao: { nome: 'Colação de Grau', tipo: 'truque', sub: 'lugar', arte: '🎓', foto: '76', fx: 'lugar', bonus: { attr: 'estudo', atk: 300, def: 300 }, efeito: 'Lugar. Seus Personagens 🎓 Estudo em campo ganham 300 de ATQ e ganham 300 de DEF.', sabor: 'O dia da conquista, com o pai e a mãe do lado.' },
-  natalAmor: { nome: 'Natal do Grande Amor', tipo: 'truque', sub: 'lugar', arte: '🎁', foto: '92', fx: 'lugar', bonus: { attr: 'amor', atk: 200, def: 200 }, efeito: 'Lugar. Seus Personagens 💘 Amor em campo ganham 200 de ATQ e ganham 200 de DEF.', sabor: 'Carlos e Virna no Natal.' },
-  niverVirna: { nome: 'Aniversário da Virna', tipo: 'truque', sub: 'lugar', arte: '🎂', foto: '105', fx: 'lugar', bonus: { attr: 'familia', atk: 300, def: 200 }, efeito: 'Lugar. Seus Personagens 🏠 Família em campo ganham 300 de ATQ e ganham 200 de DEF.', sabor: 'Os 25 anos da Virna, com os tios.' },
-  niverFamilia: { nome: 'Aniversário em Família', tipo: 'truque', sub: 'lugar', arte: '🍰', foto: '112', fx: 'lugar', bonus: { attr: 'familia', def: 400 }, efeito: 'Lugar. Seus Personagens 🏠 Família em campo ganham 400 de DEF.', sabor: 'Bolo, parabéns e as tias todas.' },
+  biblioteca: { nome: 'Biblioteca da Escola', tipo: 'truque', sub: 'normal', arte: '📚', foto: '8', fx: 'buffAttr', alvoAttr: 'estudo', n: 500, efeito: 'Seus Personagens 🎓 Estudo no campo ganham 500 de ATQ até o fim do turno.', sabor: 'Pedro e Jônatas estudando. Ou fingindo.' },
+  familiaAltoSanto: { nome: 'A Família de Alto Santo', tipo: 'truque', sub: 'normal', arte: '👨‍👩‍👧‍👦', foto: '10', fx: 'buffAttr', alvoAttr: 'familia', n: 500, efeito: 'Seus Personagens 🏠 Família no campo ganham 500 de ATQ até o fim do turno.', sabor: 'Todo mundo junto na foto.' },
+  comercio: { nome: 'O Comércio da Família', tipo: 'truque', sub: 'normal', arte: '🏪', foto: '15', fx: 'buffAttr', alvoAttr: 'familia', n: 400, efeito: 'Seus Personagens 🏠 Família no campo ganham 400 de ATQ até o fim do turno.', sabor: 'Atrás do balcão, de olho em tudo (e na criança subindo no pilar).' },
+  politica: { nome: 'Época de Política em Alto Santo', tipo: 'truque', sub: 'normal', arte: '📣', foto: '18', fx: 'buffAttr', alvoAttr: 'resenha', n: 700, efeito: 'Seus Personagens 🍻 Resenha no campo ganham 700 de ATQ até o fim do turno.', sabor: 'Carro de som, bandeira e muita resenha.' },
+  redeSoneca: { nome: 'A Rede da Soneca', tipo: 'truque', sub: 'normal', arte: '🛏️', foto: '22', fx: 'buffAttr', alvoAttr: 'bicho', n: 600, efeito: 'Seus Personagens 🐾 Bicho no campo ganham 600 de ATQ até o fim do turno.', sabor: 'Carlos na rede com a Gata Mãe. Ninguém se mexe.' },
+  casaRussas: { nome: 'A Casa de Russas', tipo: 'truque', sub: 'normal', arte: '🏠', foto: '27', fx: 'buffAttr', alvoAttr: 'estudo', n: 500, efeito: 'Seus Personagens 🎓 Estudo no campo ganham 500 de ATQ até o fim do turno.', sabor: 'A república da faculdade.' },
+  festaRussas: { nome: 'Festa na Casa de Russas', tipo: 'truque', sub: 'normal', arte: '🍻', foto: '36', fx: 'buffAttr', alvoAttr: 'resenha', n: 800, efeito: 'Seus Personagens 🍻 Resenha no campo ganham 800 de ATQ até o fim do turno.', sabor: 'Quando a festa começa, a defesa vai embora.' },
+  natalRussas: { nome: 'Natal em Russas', tipo: 'truque', sub: 'normal', arte: '🎄', foto: '40', fx: 'buffAttr', alvoAttr: 'resenha', n: 500, efeito: 'Seus Personagens 🍻 Resenha no campo ganham 500 de ATQ até o fim do turno.', sabor: 'Natal na antiga casa de Russas.' },
+  praia: { nome: 'A Praia', tipo: 'truque', sub: 'normal', arte: '🏖️', foto: '48', fx: 'buffAttr', alvoAttr: 'amor', n: 600, efeito: 'Seus Personagens 💘 Amor no campo ganham 600 de ATQ até o fim do turno.', sabor: 'Carlos e Virna na praia. Sol, vento e paz.' },
+  lanchonete: { nome: 'A Lanchonete de Sempre', tipo: 'truque', sub: 'normal', arte: '🍔', foto: '50', fx: 'buffAttr', alvoAttr: 'amor', n: 500, efeito: 'Seus Personagens 💘 Amor no campo ganham 500 de ATQ até o fim do turno.', sabor: 'Os quatro na lanchonete de sempre.' },
+  casaLucymar: { nome: 'Casa da Dona Lucymar', tipo: 'truque', sub: 'normal', arte: '🏡', foto: '60', fx: 'buffAttr', alvoAttr: 'familia', n: 800, efeito: 'Seus Personagens 🏠 Família no campo ganham 800 de ATQ até o fim do turno.', sabor: 'Aqui a vigia nunca dorme.' },
+  rodizio: { nome: 'O Rodízio', tipo: 'truque', sub: 'normal', arte: '🍖', foto: '64', fx: 'buffAttr', alvoAttr: 'amor', n: 500, efeito: 'Seus Personagens 💘 Amor no campo ganham 500 de ATQ até o fim do turno.', sabor: 'Pode trazer mais. Pode trazer tudo.' },
+  natalCasa: { nome: 'Natal em Casa', tipo: 'truque', sub: 'normal', arte: '🎄', foto: '69', fx: 'buffAttr', alvoAttr: 'amor', n: 500, efeito: 'Seus Personagens 💘 Amor no campo ganham 500 de ATQ até o fim do turno.', sabor: 'Pedro e Milena montaram a árvore.' },
+  resenha: { nome: 'A Resenha dos Amigos', tipo: 'truque', sub: 'normal', arte: '🍺', foto: '73', fx: 'buffAttr', alvoAttr: 'resenha', n: 600, efeito: 'Seus Personagens 🍻 Resenha no campo ganham 600 de ATQ até o fim do turno.', sabor: 'Kauã, Kalebe e Carlos. Só mais uma.' },
+  colacao: { nome: 'Colação de Grau', tipo: 'truque', sub: 'normal', arte: '🎓', foto: '76', fx: 'buffAttr', alvoAttr: 'estudo', n: 500, efeito: 'Seus Personagens 🎓 Estudo no campo ganham 500 de ATQ até o fim do turno.', sabor: 'O dia da conquista, com o pai e a mãe do lado.' },
+  natalAmor: { nome: 'Natal do Grande Amor', tipo: 'truque', sub: 'normal', arte: '🎁', foto: '92', fx: 'buffAttr', alvoAttr: 'amor', n: 400, efeito: 'Seus Personagens 💘 Amor no campo ganham 400 de ATQ até o fim do turno.', sabor: 'Carlos e Virna no Natal.' },
+  niverVirna: { nome: 'Aniversário da Virna', tipo: 'truque', sub: 'normal', arte: '🎂', foto: '105', fx: 'buffAttr', alvoAttr: 'familia', n: 500, efeito: 'Seus Personagens 🏠 Família no campo ganham 500 de ATQ até o fim do turno.', sabor: 'Os 25 anos da Virna, com os tios.' },
+  niverFamilia: { nome: 'Aniversário em Família', tipo: 'truque', sub: 'normal', arte: '🍰', foto: '112', fx: 'buffAttr', alvoAttr: 'familia', n: 600, efeito: 'Seus Personagens 🏠 Família no campo ganham 600 de ATQ até o fim do turno.', sabor: 'Bolo, parabéns e as tias todas.' },
 
   // ---------- Indiretas (leva 2) ----------
   bocaDormente: { nome: 'Boca Dormente', tipo: 'indireta', sub: 'normal', arte: '🦷', foto: '42', gatilho: 'ataque', fx: 'enfraquecerAtacante', n: 1000, efeito: 'Quando um adversário atacar você: o Personagem que atacou perde 1000 de ATQ. Saiu do dentista sem sentir a boca.', sabor: 'Metade do rosto dormindo. A outra metade também.' },
@@ -157,24 +157,24 @@ window.CARTAS = {
   recomendacao: { nome: 'A Carta de Recomendação', tipo: 'indireta', sub: 'normal', arte: '✉️', foto: '39', gatilho: 'invocacao', minAtk: 2000, fx: 'devolverInvocado', mais: { fx: 'revidar', n: 300 }, efeito: 'Quando um adversário Invocar um Personagem com 2000 ou mais de ATQ: a carta demorou. O Personagem volta para a mão do dono, e o dono perde 300 esperando.', sabor: 'Enquanto você publica, ele responde na hora. Na hora da carta, some.' },
 };
 
-/* Atributos dos Personagens. Cada Lugar fortalece só os Personagens do seu atributo, e só os de quem jogou o Lugar. */
+/* Atributos dos Personagens. Os Truques de atributo (os antigos Lugares, campo alvoAttr) fortalecem só os seus Personagens daquele atributo. */
 window.ATRIBUTOS = { resenha: '🍻 Resenha', amor: '💘 Amor', familia: '🏠 Família', estudo: '🎓 Estudo', bicho: '🐾 Bicho' };
 
 /* Baralho sorteado com um atributo principal: uns 55% de Personagens (a maioria do atributo principal),
-   20% de Truques, 12% de Indiretas e 10% de Lugares, quase todos do atributo principal.
+   20% de Truques, 12% de Indiretas e 10% de Truques do atributo principal, quase todos do atributo principal.
    Cada carta entra no máximo 2 vezes. Devolve a lista de códigos; o atributo fica em lista.attr. */
 window.montarBaralho = function (tamanho, attr) {
   tamanho = tamanho || 30;
   const ids = Object.keys(CARTAS);
   const at = attr || Object.keys(ATRIBUTOS)[Math.floor(Math.random() * 5)];
   const de = f => ids.filter(id => f(CARTAS[id]));
-  const doAt = c => c.attr === at || (c.bonus && c.bonus.attr === at);
+  const doAt = c => c.attr === at || c.alvoAttr === at;
   const grupos = [
-    [de(c => c.sub === 'lugar' && doAt(c)), .1],
+    [de(c => c.fx === 'buffAttr' && doAt(c)), .1],
     [de(c => c.tipo === 'parente' && c.nivel <= 4 && doAt(c)), .3],
     [de(c => c.tipo === 'parente' && c.nivel <= 4 && !doAt(c)), .15],
     [de(c => c.tipo === 'parente' && c.nivel >= 5), .1],
-    [de(c => c.tipo === 'truque' && c.sub !== 'lugar'), .2],
+    [de(c => c.tipo === 'truque' && c.fx !== 'buffAttr'), .2],
     [de(c => c.tipo === 'indireta'), .12],
   ];
   const cont = {}, out = [];

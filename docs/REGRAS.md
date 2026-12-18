@@ -18,7 +18,7 @@ O jogo troca alguns nomes do Yu-Gi-Oh! por nomes da família. Quem conhece Yu-Gi
 | **Personagem** | Monstro | As pessoas da família (e amigos, agregados, pets). Atacam e defendem. |
 | **Truque** | Magia | Cartas que você usa no seu turno. |
 | **Indireta** | Armadilha | Carta baixada virada para baixo que você revela na hora certa para pegar alguém. |
-| **Lugar** | Magia de Campo | Onde a treta acontece: Lanchonete, Casa da Vó, Churrasco… |
+| **Truque de atributo** | (antiga Magia de Campo) | Lugares da história (a Praia, a Casa de Russas…) viram Truques: fortalecem por um turno os seus Personagens de um atributo. |
 | **Casamento** | Fusão | Dois Personagens viram um só, mais forte. Fica no **Cartório**. |
 | **Cartório** | Extra Deck | Pilha separada só com as cartas de Casamento. |
 | **Cemitério** | Cemitério | Para onde vão as cartas destruídas ou usadas. |
@@ -46,7 +46,7 @@ O jogo troca alguns nomes do Yu-Gi-Oh! por nomes da família. Quem conhece Yu-Gi
    Baralho · Cemitério · Cartório
 ```
 
-E **no meio da mesa** existe **uma única zona de Lugar, compartilhada por todo mundo**. Se alguém joga um Lugar novo, o anterior vai para o Cemitério do dono. É a família inteira no mesmo ambiente, mas cada Lugar fortalece **só os Personagens do atributo dele que estão no campo de quem jogou o Lugar** (por exemplo, a Festa na Casa de Russas só ajuda os seus Personagens 🍻 Resenha).
+**Não existe mais zona de Lugar** (testamos e ficou estranho). Os Lugares viraram Truques de atributo, e o meio da mesa fica livre para as cartas sendo ativadas.
 
 ---
 
@@ -64,7 +64,7 @@ Cada Personagem tem:
   - 🏠 **Família**: tios, tias, pais, irmãos, infância.
   - 🎓 **Estudo**: escola, faculdade, congresso, orientadores.
   - 🐾 **Bicho**: os pets e quem está com eles.
-- Cada baralho sorteado tem um **atributo principal**: vem com mais Personagens desse atributo e com os Lugares que fortalecem ele.
+- Cada baralho sorteado tem um **atributo principal**: vem com mais Personagens desse atributo e com os Truques de atributo que fortalecem ele.
 - **Papel na família** (equivale ao Tipo): Tio/Tia, Primo/Prima, Vô/Vó, Pai/Mãe, Sogro/Sogra, Cunhado/Cunhada, Irmão/Irmã, Agregado (namorado, amigo), Criança, Pet.
 - **Normal ou de Efeito:** o Normal não tem efeito, só um texto engraçado (o "texto de sabor"). O de Efeito tem habilidade.
 
@@ -78,7 +78,7 @@ Usados no **seu** turno, quando você quiser.
 | Rápido | ⚡ | Pode ser usado em qualquer fase do seu turno. Se estiver baixado, pode ser usado **no turno dos outros** também. |
 | Contínuo | ∞ | Fica no campo e vale enquanto estiver lá. |
 | Equipamento | ✚ | Fica "grudado" em um Personagem e muda ele. |
-| Lugar | 🏠 | Vai para a zona de Lugar do meio da mesa. |
+| Truque de atributo | ✨ | Fortalece até o fim do turno os seus Personagens do atributo da carta. |
 
 ### Indiretas (armadilhas)
 
@@ -167,7 +167,7 @@ O problema de todo jogo de 4 é a panelinha: três se juntam e massacram um. Est
 
 ### Quem sai
 
-- Ao chegar a 0 de Paciência (ou não ter carta para comprar), o jogador sai. Todas as cartas dele saem do jogo (o Lugar do meio fica, se for dele).
+- Ao chegar a 0 de Paciência (ou não ter carta para comprar), o jogador sai. Todas as cartas dele saem do jogo.
 - 👻 **Palpiteiro:** quem saiu não fica só olhando. No início de cada volta da mesa, ele escolhe **1 jogador para perder 200 de Paciência** (não pode ser o mesmo da volta anterior). Fazer parte da família é palpitar mesmo depois de sair da conversa.
 
 ### Fim de jogo
@@ -234,5 +234,5 @@ Para jogar presencialmente, todo mundo junto. Algumas cartas têm o selo 🍻 e 
 - 4000 de Paciência está curto ou longo para 4 jogadores?
 - A regra "Já apanhei hoje" protege demais?
 - Baralho de 20 a 30 cartas é bom, ou fazemos 30 a 40?
-- O Lugar compartilhado no meio é divertido ou bagunça demais?
+- Os Truques de atributo (os antigos Lugares) estão fortes ou fracos demais?
 - O Palpiteiro (200 por volta) é pouco, muito, ou dá para ele ter cartas próprias?
