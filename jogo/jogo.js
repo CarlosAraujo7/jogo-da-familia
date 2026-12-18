@@ -57,7 +57,7 @@
   const R = () => RITMO[cfg.ritmo] || 1;
   /* enquadramento: em que altura da arte (0 = topo, 1 = pé) fica quem importa. Na carta com texto,
      essa parte sobe para a faixa que aparece entre o nome e a caixa de texto. */
-  const FOCO = { '134': .72, '135': .52, '132': .66, '28': .5, '30': .52, '34': .46, '66': .46, '79': .46, '109': .52, '125': .62, '9': .5, '10': .5, '31': .5, '33': .5, '64': .5, '88': .5, '124': .48 };
+  const FOCO = { 'carta-marmita': .58, 'carta-milimovel': .5, '134': .72, '135': .52, '132': .66, '28': .5, '30': .52, '34': .46, '66': .46, '79': .46, '109': .52, '125': .62, '9': .5, '10': .5, '31': .5, '33': .5, '64': .5, '88': .5, '124': .48 };
   const espera = ms => new Promise(r => setTimeout(r, ms * R())).then(livre);
   /* enquanto você lê uma carta ampliada (ou o cemitério, o menu…), o jogo dos outros espera você fechar */
   function lendo() { return !!(document.getElementById('camada') && document.getElementById('camada').querySelector('.sobre .z-zoom, .sobre .painel, .sobre .campo-zoom')) || !!document.querySelector('.ver-arte'); }
