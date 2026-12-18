@@ -77,6 +77,8 @@
   /* Espera a animação acabar, mas nunca trava o jogo: se o navegador parar de desenhar
      (aba em segundo plano), segue mesmo assim depois do tempo dela. */
   const acabou = an => new Promise(res => {
+    // animação que termina sumindo: fica sumida até o elemento sair (senão ele pisca de volta por um quadro)
+    try { const kf = an.effect.getKeyframes(), u = kf[kf.length - 1]; if (u && String(u.opacity) === '0') an.effect.updateTiming({ fill: 'forwards' }); } catch (e) {}
     const t = an.effect && an.effect.getComputedTiming ? an.effect.getComputedTiming().endTime || 0 : 0;
     const id = setTimeout(res, t + 80);
     an.finished.then(() => { clearTimeout(id); res(); }, () => { clearTimeout(id); res(); });
@@ -471,8 +473,8 @@
     if (!c.moita && c.sub === 'equip' && c.equipado) { const m = S.todas.get(c.equipado); if (m) marca = `<em class="cont">→ ${esc(m.nome.split(/[ ,]/)[0])}</em>`; }
     // na batalha (Atacar ou um ataque acontecendo), cada Personagem mostra um balão com a força que conta agora
     if (c.tipo === 'parente' && (S.batalha && S.vez === 0 || S.ui.mira)) {
-      if (c.moita) marca += `<em class="balao ${meu ? 'meu' : 'deles'} oculto">?</em>`;
-      else marca += `<em class="balao ${meu ? 'meu' : 'deles'} ${c.defesa ? 'def' : 'atq'}"><small>${c.defesa ? 'DEF' : 'ATQ'}</small>${c.defesa ? def(c) : atk(c)}</em>`;
+      // carta virada não mostra força: ninguém sabe o que tem ali até ela virar
+      if (!c.moita) marca += `<em class="balao ${meu ? 'meu' : 'deles'} ${c.defesa ? 'def' : 'atq'}"><small>${c.defesa ? 'DEF' : 'ATQ'}</small>${c.defesa ? def(c) : atk(c)}</em>`;
     }
     return `<div class="slot">${htmlCarta(c, { virada: c.moita, espiar: meu && c.moita, pos: c.defesa ? DEFESA : NORMAL, pode: o.pode && o.pode(c), ativavel: meu && ativavel(c) })}${marca}</div>`;
   }
@@ -871,6 +873,10 @@
         estalo(c, t, .1 + peso * .05, 'lowpass', 300, .8 * k);   // o peso, de ruído (sem tom oco)
         if (peso >= 3) for (let i = 0; i < 9; i++) estalo(c, t + .05 + Math.random() * .35, .03 + Math.random() * .04, 'bandpass', 900 + Math.random() * 2200, .12 + Math.random() * .12);
       }),
+      // o tremor depois da pancada forte: um ronco grave de ruído e cascalho caindo
+      estrondo: toca((c, t) => { estalo(c, t + .02, .7, 'lowpass', 140, 1); estalo(c, t, .25, 'lowpass', 420, .7); for (let i = 0; i < 14; i++) estalo(c, t + .12 + Math.random() * .7, .02 + Math.random() * .03, 'bandpass', 1200 + Math.random() * 2600, .06 + Math.random() * .1); }),
+      acerto: toca((c, t) => { estalo(c, t, .02, 'highpass', 3000, .4); sopro(c, t, .25, 2400, 500, .14, 1.2); estalo(c, t + .01, .09, 'bandpass', 1100, .35); }),
+      desfaz: toca((c, t) => { sopro(c, t, .55, 900, 5200, .1, 1.1); for (let i = 0; i < 8; i++) estalo(c, t + .05 + Math.random() * .4, .015, 'highpass', 4000 + Math.random() * 2500, .07); }),
       golpe: toca((c, t, forte) => { estalo(c, t, .03, 'highpass', 1800, .7); estalo(c, t, .1, 'bandpass', 700, .9); estalo(c, t, forte ? .3 : .18, 'lowpass', 260, forte ? 1 : .7); }),
       // jogadas
       marcar: toca((c, t) => { tom(c, t, .05, 1200, 900, .1, 'triangle'); estalo(c, t, .02, 'highpass', 3500, .15); }),
@@ -907,7 +913,10 @@
       bloqueio: toca((c, t) => { estalo(c, t, .02, 'highpass', 2200, .5); estalo(c, t, .09, 'bandpass', 600, .9); estalo(c, t, .12, 'lowpass', 400, .6); }),
       cura: toca((c, t) => { tom(c, t, .35, 660, 660, .18); tom(c, t + .09, .45, 990, 990, .14); }),
       vez: toca((c, t) => { tom(c, t, .16, 440, 440, .12, 'triangle'); tom(c, t + .11, .3, 660, 660, .12, 'triangle'); }),
-      dado: toca((c, t) => { for (let k = 0; k < 5; k++) { const tt = t + k * (.05 + Math.random() * .05); tom(c, tt, .04, 1600 + Math.random() * 900, 900, .1, 'square'); sopro(c, tt, .04, 3000, 2000, .1, 3); } }),
+      // dado de plástico: estalo seco e curto na mesa (sem tom), um chacoalhar na mão e o rolar perdendo força
+      dado: toca((c, t, f = 1) => { estalo(c, t, .012, 'highpass', 3200, .5 * f); estalo(c, t, .025, 'bandpass', 1900, .45 * f); estalo(c, t + .004, .04, 'bandpass', 650, .3 * f); }),
+      chacoalho: toca((c, t, n = 1) => { const v = Math.min(1, .55 + n * .15); for (let i = 0; i < 9; i++) { const tt = t + i * .032 + Math.random() * .02; estalo(c, tt, .01, 'highpass', 2600 + Math.random() * 1500, .22 * v); estalo(c, tt, .02, 'bandpass', 1500 + Math.random() * 800, .14 * v); } }),
+      rolar: toca((c, t, dur = .5) => { let tt = 0, g = .06; for (let i = 0; tt < dur && i < 14; i++) { const v = .32 * Math.pow(.8, i); estalo(c, t + tt, .012, 'highpass', 3000 + Math.random() * 1200, v); estalo(c, t + tt, .02, 'bandpass', 1700 + Math.random() * 600, v * .8); tt += g; g *= 1.18; } }),
     };
   })();
 
@@ -984,20 +993,39 @@
     const n = c.nivel || 0, a = atk(c);
     return n >= 7 || a >= 2800 ? 3 : n >= 5 || a >= 2000 ? 2 : 1;
   }
+  // chão rachado: rachaduras tortas que correm do centro para fora, com galhos, um afundado no meio e lascas.
+  // Fica um tempo no tabuleiro e some devagar.
   function rachadura(x, y, tam) {
     const d = document.createElement('div');
     d.className = 'fx racha';
-    const linhas = [];
-    for (let k = 0, n = 7 + Math.floor(Math.random() * 3); k < n; k++) {
-      let ang = (k / n) * Math.PI * 2 + Math.random() * .5, px = 50, py = 50, p = 'M50 50';
-      for (let s = 0; s < 4; s++) { ang += Math.random() * .7 - .35; const L = 6 + Math.random() * 7; px += Math.cos(ang) * L; py += Math.sin(ang) * L * .8; p += ` L${px.toFixed(1)} ${py.toFixed(1)}`; }
-      linhas.push(`<path d="${p}"/>`);
-    }
-    d.innerHTML = `<svg viewBox="0 0 100 100"><g class="r-sombra">${linhas.join('')}</g><g class="r-luz">${linhas.join('')}</g></svg>`;
+    const seg = [], R = () => Math.random();
+    const galho = (px, py, ang, comp, larg, atraso, nivel) => {
+      for (let s = 0, n = 3 + Math.floor(R() * 3); s < n && comp > 2; s++) {
+        ang += (R() - .5) * .9;
+        const L = comp / n * (.7 + R() * .6), qx = px + Math.cos(ang) * L, qy = py + Math.sin(ang) * L * .78;
+        seg.push({ d: `M${px.toFixed(1)} ${py.toFixed(1)} L${qx.toFixed(1)} ${qy.toFixed(1)}`, w: larg, t: atraso });
+        if (nivel < 2 && R() < .3) galho(qx, qy, ang + (R() < .5 ? -1 : 1) * (.5 + R() * .6), comp * .45, larg * .6, atraso + 40, nivel + 1);
+        px = qx; py = qy; larg *= .72; atraso += 26 + R() * 22;
+      }
+    };
+    for (let k = 0, n = 6 + Math.floor(R() * 3); k < n; k++) galho(50 + (R() - .5) * 4, 50 + (R() - .5) * 4, (k / n) * Math.PI * 2 + R() * .6, 28 + R() * 22, 2.6 + R() * 1.2, R() * 30, 0);
+    const linhas = cls => seg.map(s => `<path pathLength="1" class="${cls}" style="stroke-width:${s.w.toFixed(2)};animation-delay:${s.t | 0}ms" d="${s.d}"/>`).join('');
+    const lascas = Array.from({ length: 7 }, () => { const a = R() * Math.PI * 2, r = 4 + R() * 9; return `<rect x="${(50 + Math.cos(a) * r).toFixed(1)}" y="${(50 + Math.sin(a) * r * .8).toFixed(1)}" width="${(1 + R() * 1.6).toFixed(1)}" height="${(.8 + R()).toFixed(1)}" transform="rotate(${R() * 90 | 0} 50 50)"/>`; }).join('');
+    d.innerHTML = `<svg viewBox="0 0 100 100"><ellipse class="r-buraco" cx="50" cy="50" rx="14" ry="11"/><g class="r-sombra">${linhas('')}</g><g class="r-luz">${linhas('')}</g><g class="r-lasca">${lascas}</g></svg>`;
     d.style.cssText = `width:${tam}px;height:${tam}px;transform:translate(${x - tam / 2}px,${y - tam / 2}px)`;
     campoEl.after(d); // no chão: fica por baixo das cartas
-    d.animate([{ opacity: 0, clipPath: 'circle(0% at 50% 50%)' }, { opacity: 1, clipPath: 'circle(70% at 50% 50%)', offset: .12 }, { opacity: 1, offset: .7 }, { opacity: 0 }], { duration: 1700, easing: 'ease-out' })
-      .finished.then(() => d.remove(), () => d.remove());
+    sumir(d, d.animate([{ opacity: 1 }, { opacity: 1, offset: .78 }, { opacity: 0 }], { duration: 4200, easing: 'ease-in', fill: 'forwards' }));
+  }
+  // a pancada no tabuleiro: as outras cartas pulam com a onda (as mais perto pulam mais e antes)
+  function sacudirCampo(x, y, fonte, forca) {
+    mesa.querySelectorAll('.slot .carta').forEach(el => {
+      if (el === fonte) return;
+      const [cx, cy] = meio(el), dist = Math.hypot(cx - x, cy - y), meu = !!el.closest('.meu');
+      const k = Math.max(meu ? .35 : .12, 1 - dist / 520) * forca * (meu ? 1 : .55);
+      el.animate([{ transform: 'none' }, { transform: `translateY(${-14 * k}px) rotate(${(Math.random() - .5) * 8 * k}deg)`, offset: .3, easing: 'ease-in' },
+        { transform: `translateY(${2 * k}px) rotate(${(Math.random() - .5) * 2 * k}deg)`, offset: .62 }, { transform: `translateY(${-3 * k}px)`, offset: .8 }, { transform: 'none' }],
+        { duration: 420, delay: dist * .4, easing: 'ease-out' });
+    });
   }
   // carta baixada no campo: no fim do voo, bate na mesa com peso (anel, poeira, "tum"); as fortes racham o chão e tremem a mesa
   function pousar(el, atraso) {
@@ -1015,11 +1043,19 @@
         const ang = Math.random() * Math.PI * 2, d = (22 + Math.random() * 30) * k;
         fx('poeira', [{ transform: `translate(${x}px,${y}px) scale(${k})`, opacity: .85 }, { transform: `translate(${x + Math.cos(ang) * d}px,${y + Math.sin(ang) * d * .6}px) scale(.3)`, opacity: 0 }], { duration: 420 + Math.random() * 250 + peso * 60, easing: 'ease-out' });
       }
-      if (peso >= 3) rachadura(x, y, w * 2.4);
-      if (peso >= 2) {
-        const m = peso >= 3 ? 5 : 2;
-        mesa.animate([{ transform: 'none' }, { transform: `translate(${-m}px,${m}px)` }, { transform: `translate(${m}px,${-m / 2}px)` }, { transform: `translate(${-m / 2}px,${m / 2}px)` }, { transform: 'none' }], { duration: peso >= 3 ? 340 : 200 });
-        if (navigator.vibrate) navigator.vibrate(peso >= 3 ? [30, 30, 50] : 15);
+      if (peso >= 3) {
+        // pancada de verdade: racha o chão, uma onda corre pela mesa, as outras cartas pulam e a mesa sacode forte
+        rachadura(x, y, w * 3.2);
+        som.estrondo();
+        fx('onda', [{ transform: `translate(${x}px,${y}px) translate(-50%,-50%) scale(.3)`, opacity: .9 }, { transform: `translate(${x}px,${y}px) translate(-50%,-50%) scale(7)`, opacity: 0 }], { duration: 650, easing: 'cubic-bezier(.1,.7,.3,1)' });
+        fx('clarao', [{ opacity: .55 }, { opacity: 0 }], { duration: 260, easing: 'ease-out' });
+        sacudirCampo(x, y, el, 1);
+        mesa.animate([{ transform: 'none' }, { transform: 'translate(-9px,11px) rotate(-.4deg)' }, { transform: 'translate(8px,-7px) rotate(.35deg)' }, { transform: 'translate(-6px,5px)' }, { transform: 'translate(4px,-3px)' }, { transform: 'translate(-2px,1px)' }, { transform: 'none' }], { duration: 560, easing: 'ease-out' });
+        if (navigator.vibrate) navigator.vibrate([60, 30, 90, 20, 40]);
+      } else if (peso >= 2) {
+        sacudirCampo(x, y, el, .35);
+        mesa.animate([{ transform: 'none' }, { transform: 'translate(-3px,3px)' }, { transform: 'translate(3px,-2px)' }, { transform: 'translate(-1px,1px)' }, { transform: 'none' }], { duration: 240 });
+        if (navigator.vibrate) navigator.vibrate(18);
       }
     }, atraso);
   }
@@ -1034,6 +1070,8 @@
   const elDe = c => c && mesa.querySelector(`.carta[data-uid="${c.uid}"]`);
   const elJog = P => mesa.querySelector(P.id === 0 ? '.meu-info' : `.op[data-jog="${P.id}"]`);
 
+  // tira o efeito da tela no fim da animação, sem voltar ao estado sem animação (era isso que fazia o texto piscar)
+  function sumir(d, an) { const fora = () => d.remove(); an.finished.then(fora, fora); return an; }
   function flutuar(el, texto, tipo = 'info') {
     if (!el) return;
     const r = el.getBoundingClientRect();
@@ -1041,8 +1079,7 @@
     d.className = 'flut ' + tipo; d.textContent = texto;
     d.style.left = (r.left + r.width / 2) + 'px'; d.style.top = (r.top + r.height / 2) + 'px';
     camada.append(d);
-    d.animate([{ transform: 'translate(-50%,-50%) scale(.6)', opacity: 0 }, { transform: 'translate(-50%,-90%) scale(1.15)', opacity: 1, offset: .2 }, { transform: 'translate(-50%,-200%) scale(1)', opacity: 0 }], { duration: 1300, easing: 'ease-out' });
-    setTimeout(() => d.remove(), 1400);
+    sumir(d, d.animate([{ transform: 'translate(-50%,-50%) scale(.6)', opacity: 0 }, { transform: 'translate(-50%,-90%) scale(1.15)', opacity: 1, offset: .2 }, { transform: 'translate(-50%,-200%) scale(1)', opacity: 0 }], { duration: 1300, easing: 'ease-out', fill: 'forwards' }));
   }
   function tremer(el, forte) {
     if (!el) return;
@@ -1114,6 +1151,7 @@
     if (n <= 0 || P.fora) return;
     const antes = P.paciencia;
     P.paciencia -= n;
+    if (!S.maiorDano || n > S.maiorDano.n) S.maiorDano = { n, id: P.id, nome: P.nome };
     log(`${P.nome} perdeu ${n} de Paciência.`);
     const el = elJog(P), g = GRITOS.find(([m]) => n >= m);
     numero(el, '−' + n, 'dano', n >= 2000);
@@ -1142,9 +1180,25 @@
     d.className = `num ${tipo}${grande ? ' grande' : ''}`; d.textContent = txt;
     d.style.left = x + 'px'; d.style.top = y + 'px';
     camada.append(d);
-    d.animate([{ transform: 'translate(-50%,-50%) scale(2.2)', opacity: 0 }, { transform: 'translate(-50%,-50%) scale(1)', opacity: 1, offset: .15 }, { transform: 'translate(-50%,-70%) scale(1)', opacity: 1, offset: .7 }, { transform: 'translate(-50%,-140%) scale(.9)', opacity: 0 }], { duration: 1500, easing: 'cubic-bezier(.2,.8,.3,1)' });
-    setTimeout(() => d.remove(), 1550);
+    // lapada: chega batendo, recua, assenta, segura e some encolhendo (sem subir flutuando)
+    const T = 'translate(-50%,-50%)';
+    sumir(d, d.animate(tipo === 'dano' ? [
+      { transform: `${T} scale(2.8)`, opacity: 0 },
+      { transform: `${T} scale(.82)`, opacity: 1, offset: .09 },
+      { transform: `${T} translate(-4px,2px) scale(1.12)`, offset: .15 },
+      { transform: `${T} translate(3px,-1px) scale(.97)`, offset: .21 },
+      { transform: `${T} scale(1)`, opacity: 1, offset: .27 },
+      { transform: `${T} scale(1)`, opacity: 1, offset: .8 },
+      { transform: `${T} scale(.7)`, opacity: 0 }
+    ] : [
+      { transform: `${T} scale(.5)`, opacity: 0 },
+      { transform: `${T} scale(1.1)`, opacity: 1, offset: .15 },
+      { transform: `${T} scale(1)`, opacity: 1, offset: .25 },
+      { transform: `${T} translateY(-14px) scale(1)`, opacity: 1, offset: .8 },
+      { transform: `${T} translateY(-22px) scale(.9)`, opacity: 0 }
+    ], { duration: 1400, easing: 'ease-out', fill: 'forwards' }));
   }
+
   // palavra de impacto (estilo gibi): "Pancada!", "Chamado!"…
   function golpe(el, txt, tipo = 'dano') {
     if (!el) return;
@@ -1153,8 +1207,7 @@
     d.className = 'golpe ' + tipo; d.textContent = txt;
     d.style.left = x + 'px'; d.style.top = (y - 26) + 'px';
     camada.append(d);
-    d.animate([{ transform: 'translate(-50%,-50%) scale(2.6) rotate(-14deg)', opacity: 0 }, { transform: 'translate(-50%,-50%) scale(1) rotate(-7deg)', opacity: 1, offset: .16 }, { transform: 'translate(-50%,-56%) scale(1.04) rotate(-7deg)', opacity: 1, offset: .72 }, { transform: 'translate(-50%,-80%) scale(.9) rotate(-7deg)', opacity: 0 }], { duration: 1250, easing: 'ease-out' });
-    setTimeout(() => d.remove(), 1300);
+    sumir(d, d.animate([{ transform: 'translate(-50%,-50%) scale(2.6) rotate(-14deg)', opacity: 0 }, { transform: 'translate(-50%,-50%) scale(.92) rotate(-7deg)', opacity: 1, offset: .1 }, { transform: 'translate(-50%,-50%) scale(1.06) rotate(-7deg)', opacity: 1, offset: .17 }, { transform: 'translate(-50%,-50%) scale(1) rotate(-7deg)', opacity: 1, offset: .24 }, { transform: 'translate(-50%,-54%) scale(1) rotate(-7deg)', opacity: 1, offset: .78 }, { transform: 'translate(-50%,-54%) scale(.6) rotate(-7deg)', opacity: 0 }], { duration: 1250, easing: 'ease-out', fill: 'forwards' }));
   }
   // o número da Paciência roda até o valor novo
   function contar(P, de) {
@@ -1174,6 +1227,12 @@
     if (P.fora) return;
     P.fora = true; P.paciencia = Math.max(0, P.paciencia);
     if (P.id !== 0) som.fora();
+    (S.saidas = S.saidas || []).push({ id: P.id, volta: S.volta });
+    // quem sai: as cartas do campo apagam e se desfazem, e o lugar da pessoa fica cinza com um "Saiu!" carimbado
+    await espera(900); // deixa o número do dano terminar antes do carimbo
+    const area = elJog(P), els = [...P.monstros, ...P.fundo].filter(Boolean).map(elDe).filter(Boolean);
+    if (area) { golpe(area, 'Saiu!', 'forte'); area.animate([{ filter: 'none' }, { filter: 'grayscale(1) brightness(.7)' }], { duration: 700, fill: 'forwards' }); }
+    await Promise.all(els.map((el, i) => espera(i * 70).then(() => acabou(el.animate([{ filter: 'none', opacity: 1 }, { filter: 'grayscale(1) brightness(.55)', opacity: 1, offset: .4 }, { filter: 'grayscale(1) brightness(.3) blur(2px)', transform: 'translateY(10px) scale(.9)', opacity: 0 }], { duration: 560, easing: 'ease-in', fill: 'forwards' })))));
     for (const c of [...P.monstros, ...P.fundo, ...P.mao]) if (c) paraCemiterio(c);
     log(`${P.nome} perdeu a paciência e saiu do jogo!`);
     await render();
@@ -1269,6 +1328,56 @@
     return !podeAtivarDaMao(eu(), c) || (c.sub !== 'lugar' && c.sub !== 'equip' && !podeBaixar(eu()));
   }
 
+  /* ---------- Truque e Indireta: um selo de luz na carta ao ativar, um raio até o alvo e, no fim, a carta se desfaz ---------- */
+  const corDe = c => c.tipo === 'indireta' ? '#c0587a' : c.tipo === 'parente' ? '#e8c48a' : '#5fb894';
+  async function seloFx(c) {
+    const el = elDe(c);
+    if (!el || !el.getBoundingClientRect().width) return;
+    const cor = corDe(c), [x, y] = meio(el), w = el.getBoundingClientRect().width;
+    const T = s => `translate(${x}px,${y}px) translate(-50%,-50%) scale(${s})`;
+    fx('selo', [{ transform: T(.2), opacity: 0 }, { transform: T(1), opacity: 1, offset: .35 }, { transform: T(1.25), opacity: 0 }], { duration: 760, easing: 'cubic-bezier(.2,.8,.3,1)' }, `--cor:${cor};width:${w * 1.9}px;height:${w * 1.9}px`);
+    for (let k = 0; k < 12; k++) {
+      const a = k / 12 * 360 + Math.random() * 12;
+      fx('raio-luz', [{ transform: `translate(${x}px,${y}px) rotate(${a}deg) translateX(${w * .3}px) scaleX(.2)`, opacity: 0 }, { transform: `translate(${x}px,${y}px) rotate(${a}deg) translateX(${w * .55}px) scaleX(1)`, opacity: 1, offset: .3 }, { transform: `translate(${x}px,${y}px) rotate(${a}deg) translateX(${w * 1.1}px) scaleX(.4)`, opacity: 0 }],
+        { duration: 560, delay: 60, easing: 'ease-out', fill: 'backwards' }, `--cor:${cor};width:${w * .5}px`);
+    }
+    await acabou(el.animate([{ filter: 'none', transform: 'none' }, { filter: `brightness(1.5) drop-shadow(0 0 12px ${cor}) drop-shadow(0 0 4px ${cor})`, transform: 'scale(1.1)', offset: .3 }, { filter: 'none', transform: 'none' }], { duration: 620, easing: 'ease-out' }));
+  }
+  // a luz sai da carta e acerta o alvo (carta ou jogador)
+  async function raioFx(c, alvoEl) {
+    const el = elDe(c);
+    if (!el || !alvoEl || !el.getBoundingClientRect().width || !alvoEl.getBoundingClientRect().width) return;
+    const cor = corDe(c), [x1, y1] = meio(el), [x2, y2] = meio(alvoEl);
+    const dur = Math.min(420, 180 + Math.hypot(x2 - x1, y2 - y1) * .5);
+    for (let k = 0; k < 7; k++) fx('bala', [{ transform: `translate(${x1}px,${y1}px) scale(${1 - k * .11})`, opacity: 0 }, { transform: `translate(${x1}px,${y1}px) scale(${1 - k * .11})`, opacity: 1, offset: .05 }, { transform: `translate(${x2}px,${y2}px) scale(${1 - k * .11})`, opacity: 1 }],
+      { duration: dur, delay: k * 18, easing: 'cubic-bezier(.5,0,.8,.6)' }, `--cor:${cor}`);
+    await espera(dur);
+    som.acerto();
+    fx('pouso', [{ transform: `translate(${x2}px,${y2}px) translate(-50%,-50%) scale(.3)`, opacity: 1 }, { transform: `translate(${x2}px,${y2}px) translate(-50%,-50%) scale(2.2)`, opacity: 0 }], { duration: 420, easing: 'cubic-bezier(.1,.7,.3,1)' }, `border-color:${cor};box-shadow:0 0 18px ${cor}`);
+    for (let k = 0; k < 12; k++) { const a = Math.random() * Math.PI * 2, d = 20 + Math.random() * 34; fx('brasa', [{ transform: `translate(${x2}px,${y2}px)`, opacity: 1 }, { transform: `translate(${x2 + Math.cos(a) * d}px,${y2 + Math.sin(a) * d}px) scale(.3)`, opacity: 0 }], { duration: 380 + Math.random() * 200, easing: 'ease-out' }, `background:#fff;box-shadow:0 0 6px 2px ${cor}`); }
+    alvoEl.animate([{ filter: 'none' }, { filter: `brightness(1.8) drop-shadow(0 0 10px ${cor})`, offset: .2 }, { filter: 'none' }], { duration: 480 });
+    await espera(160);
+  }
+  // a carta usada se desfaz em faíscas da cor dela antes de ir para o Cemitério
+  async function desfazerFx(c) {
+    const el = elDe(c);
+    if (!el || !el.getBoundingClientRect().width) return;
+    const cor = corDe(c), r = el.getBoundingClientRect();
+    som.desfaz();
+    for (let k = 0; k < 18; k++) {
+      const x = r.left + Math.random() * r.width, y = r.top + Math.random() * r.height, a = Math.random() * Math.PI * 2, d = 18 + Math.random() * 40;
+      fx('brasa', [{ transform: `translate(${x}px,${y}px)`, opacity: 0 }, { transform: `translate(${x}px,${y}px)`, opacity: 1, offset: .2 }, { transform: `translate(${x + Math.cos(a) * d}px,${y + Math.sin(a) * d - 20}px) scale(.3)`, opacity: 0 }],
+        { duration: 600 + Math.random() * 300, delay: Math.random() * 220, easing: 'ease-out', fill: 'backwards' }, `background:#fff;box-shadow:0 0 6px 2px ${cor}`);
+    }
+    el.style.zIndex = 50;
+    await acabou(el.animate([{ filter: 'none', transform: 'none', opacity: 1 }, { filter: `brightness(2) saturate(.5) drop-shadow(0 0 12px ${cor})`, transform: 'scale(1.05)', opacity: 1, offset: .35 }, { filter: `brightness(2.6) saturate(0) blur(3px)`, transform: 'scale(.9)', opacity: 0 }], { duration: 560, easing: 'ease-in', fill: 'forwards' }));
+  }
+  const elAlvo = e => {
+    const a = e.alvo || (e.evento && (e.evento.atacante || e.evento.carta || (e.evento.elo && e.evento.elo.carta)));
+    if (!a) return null;
+    if (a.uid) return noCampo(a) ? elDe(a) : null;
+    return a.id != null ? elJog(a) : null;
+  };
   async function sacrificioFx(tribs) {
     som.sacrificio();
     await Promise.all(tribs.map(async (c, i) => {
@@ -1289,13 +1398,16 @@
     }));
   }
   async function invocar(P, c, moita, tribs = [], especial = false) {
+    // o Personagem forte entra na casa de quem foi sacrificado (mais impacto: ele toma o lugar)
+    const kTrib = tribs.length ? P.monstros.indexOf(tribs[0]) : -1;
     if (tribs.length) {
       await sacrificioFx(tribs);
       for (const t of tribs) paraCemiterio(t);
       log(`${P.nome} sacrificou ${tribs.map(t => t.nome).join(' e ')}.`);
       await render();
     }
-    const k = espaco(P, P.monstros);
+    let k = espaco(P, P.monstros);
+    if (kTrib >= 0 && P.monstros[kTrib] === null) k = kTrib;
     if (k < 0) return;
     if (S.semTrib === S.turno && (c.nivel || 0) >= 5) { S.semTrib = -1; log(`${c.nome} entrou sem sacrifício.`); }
     tirar(c);
@@ -1362,8 +1474,7 @@
     d.className = 'fx ' + cls;
     if (estilo) d.style.cssText = estilo;
     camada.append(d);
-    d.animate(kf, op);
-    acabou(d.getAnimations()[0]).then(() => d.remove());
+    sumir(d, d.animate(kf, { fill: 'forwards', ...op }));
     return d;
   }
   /* a carta que chama "puxa" a outra: um fio de luz entre as duas e o nome do Chamado */
@@ -1443,8 +1554,7 @@
         g.classList.add('fx');
         g.style.cssText = `width:${r.width}px;height:${r.height}px;--w:${r.width}px;margin:0;z-index:55;opacity:.35`;
         camada.append(g);
-        g.animate([{ transform: `translate(${r.left}px,${r.top}px)`, opacity: .4 }, { transform: `translate(${r.left}px,${r.top}px) scale(.96)`, opacity: 0 }], { duration: 260 });
-        setTimeout(() => g.remove(), 300);
+        sumir(g, g.animate([{ transform: `translate(${r.left}px,${r.top}px)`, opacity: .4 }, { transform: `translate(${r.left}px,${r.top}px) scale(.96)`, opacity: 0 }], { duration: 260, fill: 'forwards' }));
       }, k * passo);
     }
   }
@@ -1595,6 +1705,7 @@
     if (c.tipo !== 'indireta' && c.tipo !== 'parente') som.magia();
     log(`${e.jogador.nome} ativou ${c.nome}${e.alvo ? ' em ' + nomeAlvo(e.alvo) : ''}.`);
     await render();
+    if (c.tipo !== 'parente') await seloFx(c);
     // a sua carta você já viu ao tocar nela para ativar: não mostra de novo
     if (e.jogador.id === 0 && n === 1) return;
     // Lugar e Equipamento já aparecem na casa do campo: não precisam vir para o meio
@@ -1818,6 +1929,7 @@
 
   async function resolver(e) {
     const c = e.carta;
+    if (c.tipo !== 'parente' && c.sub !== 'lugar') await raioFx(c, elAlvo(e));
     await FX[c.fx](e);
     for (const p of [].concat(c.mais || [])) if (!e.jogador.fora && FX[p.fx]) await FX[p.fx]({ ...e, carta: { ...c, ...p } });
     const P = e.jogador;
@@ -1834,7 +1946,8 @@
       else if (k === -2) { Object.assign(c, { moita: false, equipado: e.alvo.uid }); log(`${e.alvo.nome} agora está com ${c.nome}.`); }
       else { tirar(c); Object.assign(c, { moita: false, equipado: e.alvo.uid }); P.fundo[k] = c; log(`${e.alvo.nome} agora está com ${c.nome}.`); }
     } else if (local(c)) {
-      paraCemiterio(c);
+      await desfazerFx(c);
+      if (local(c)) paraCemiterio(c);
     }
     await render();
   }
@@ -2313,8 +2426,10 @@
       { transform: 'translateY(0) scale(1)' }, { transform: 'translateY(-46px) scale(1.18)', offset: .28, easing: 'ease-in' },
       { transform: 'translateY(0) scale(1)', offset: .56, easing: 'ease-out' }, { transform: 'translateY(-12px) scale(1.04)', offset: .7, easing: 'ease-in' },
       { transform: 'translateY(0) scale(1)', offset: .82, easing: 'ease-out' }, { transform: 'translateY(-3px)', offset: .9 }, { transform: 'translateY(0)' }], { duration: dur });
-    setTimeout(() => { som.dado(); if (navigator.vibrate) navigator.vibrate(12); }, dur * .56);
-    setTimeout(som.dado, dur * .82);
+    // o som acompanha o pulo: bate na mesa ao cair, quica, rola e assenta
+    setTimeout(() => { som.dado(1); if (navigator.vibrate) navigator.vibrate(12); }, dur * .56);
+    setTimeout(() => som.dado(.6), dur * .82);
+    setTimeout(() => som.rolar(dur * .1 / 1000 + .12), dur * .86);
     await Promise.all([acabou(giro), acabou(salto)]);
     el.dataset.v = fim;
     if (navigator.vibrate) navigator.vibrate(15);
@@ -2335,6 +2450,7 @@
     let quem = [...S.jogadores];
     const linha = P => d.querySelector(`.dd-j[data-j="${P.id}"]`);
     for (;;) {
+      som.chacoalho(quem.length);
       const v = await Promise.all(quem.map(P => rolarUm(linha(P).querySelector('.dado'))));
       const max = Math.max(...v), top = quem.filter((P, i) => v[i] === max);
       quem.forEach((P, i) => linha(P).classList.add(v[i] === max ? 'ganhou' : 'perdeu'));
@@ -2352,18 +2468,46 @@
     d.remove();
   }
 
+  /* fim de partida: o campeão no meio, com a foto, confete nas cores da família e a classificação de quem saiu quando */
   function fimDeJogo() {
     S.fim = true;
     S.ui = { botoes: [] };
     render();
-    const v = vivos();
-    const venci = !eu().fora && v.length === 1;
+    const v = vivos(), V = v.length === 1 ? v[0] : null;
+    const venci = V && V.id === 0;
     (venci ? som.vitoria : som.derrota)();
-    abrirCamada(`<div class="fundo-escuro fim">
-      <h2>${venci ? ic('trofeu') + ' Você venceu!' : eu().fora ? ic('caveira') + ' Você perdeu a paciência' : 'Fim de jogo'}</h2>
-      <p>${venci ? 'A família toda perdeu a paciência antes de você.' : v.length === 1 ? `Quem ganhou: ${esc(v[0].nome)}.` : ''}</p>
+    const saidas = S.saidas || [];
+    const ordem = [...(V ? [V] : v), ...saidas.slice().reverse().map(s => J(s.id))].filter((x, i, a) => x && a.indexOf(x) === i);
+    const nome = P => P.id === 0 ? 'Você' : esc(P.nome);
+    const linha = (P, i) => {
+      const s = saidas.find(x => x.id === P.id);
+      return `<li style="--cor:${COR[P.nome]};--i:${i}"><em>${i + 1}º</em><span class="av">${av(P.nome)}</span><b>${nome(P)}</b><small>${s ? `saiu na rodada ${s.volta}` : P === V ? `${Math.max(0, P.paciencia)} de Paciência` : 'ficou até o fim'}</small></li>`;
+    };
+    const titulo = venci ? 'Você venceu!' : V ? `${esc(V.nome)} venceu!` : 'Fim de jogo';
+    const sub = venci ? 'A família toda perdeu a paciência antes de você.' : eu().fora ? 'Você perdeu a paciência.' : '';
+    const md = S.maiorDano;
+    abrirCamada(`<div class="fundo-escuro fim${venci ? ' venci' : ''}">
+      <div class="fim-luz" style="--cor:${V ? COR[V.nome] : '#888'}"></div>
+      ${V ? `<div class="fim-campeao" style="--cor:${COR[V.nome]}"><i class="fim-coroa">${ic('coroa')}</i><span class="av">${av(V.nome)}</span></div>` : ''}
+      <h2>${titulo}</h2>${sub ? `<p>${sub}</p>` : ''}
+      <ol class="fim-lista">${ordem.map(linha).join('')}</ol>
+      <p class="fim-numeros">${S.volta} rodada${S.volta > 1 ? 's' : ''}${md ? ` · maior pancada: −${md.n} em ${md.id === 0 ? 'você' : esc(md.nome)}` : ''}</p>
       <div class="zoom-bts"><button class="bt forte" data-c="denovo">Jogar de novo</button><button class="bt" data-c="opcoes">Mudar as opções</button></div>
     </div>`, false);
+    const f = document.querySelector('.fim');
+    if (!f) return;
+    const camp = f.querySelector('.fim-campeao');
+    if (camp) camp.animate([{ transform: 'scale(.2) translateY(60px)', opacity: 0 }, { transform: 'scale(1.12)', opacity: 1, offset: .6 }, { transform: 'scale(1)' }], { duration: 700, easing: 'cubic-bezier(.2,.9,.3,1.2)' });
+    f.querySelector('h2').animate([{ transform: 'scale(1.8)', opacity: 0 }, { transform: 'scale(1)', opacity: 1 }], { duration: 420, delay: 380, easing: 'cubic-bezier(.2,.9,.3,1.3)', fill: 'backwards' });
+    // confete só quando você ganha (perder já dói)
+    if (venci) {
+      const cores = Object.values(COR).concat('#f3e9da', '#e6c48a');
+      for (let k = 0; k < 90; k++) {
+        const x = Math.random() * innerWidth, d = 1800 + Math.random() * 1800, w = 5 + Math.random() * 6, dx = (Math.random() - .5) * 160, gira = (Math.random() - .5) * 900;
+        fx('confete', [{ transform: `translate(${x}px,-20px) rotate(0deg)`, opacity: 1 }, { transform: `translate(${x + dx}px,${innerHeight + 30}px) rotate(${gira}deg)`, opacity: .9 }],
+          { duration: d, delay: 300 + Math.random() * 1200, easing: 'cubic-bezier(.3,.1,.7,1)', fill: 'backwards' }, `width:${w}px;height:${w * .45}px;background:${cores[k % cores.length]}`);
+      }
+    }
   }
 
   function mostrarErro(e) {
@@ -2463,7 +2607,7 @@
     const o = origemDoToque() || elDe(c), r0 = o && rectOrigem(o);
     if (S.ui.sel !== (daMao ? c.uid : null)) { S.ui.sel = daMao ? c.uid : null; render(); }
     origemFixa = { r: r0, uid: c.uid };
-    const L = c.dono === 0 && S.vez === 0 && !S.ui.ocupado && !S.fim && ['monstros', 'fundo'].includes(local(c)) ? acoesHumano(c).filter(a => !a.off) : [];
+    const L = c.dono === 0 && S.vez === 0 && !S.ui.ocupado && !S.fim && ['monstros', 'fundo', 'mao'].includes(local(c)) ? acoesHumano(c).filter(a => !a.off) : [];
     S.ui.zoomBts = L.map(a => a.fn);
     const voltar = volta ? `<button class="bt" data-c="campo" data-jog="${volta}">${ic('expandir')} Voltar</button>` : '';
     abrirCamada(`<div class="fundo-escuro">${htmlCarta(c, { cls: 'z-zoom', solta: true })}

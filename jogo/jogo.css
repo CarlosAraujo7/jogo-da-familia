@@ -981,9 +981,18 @@ body:has(.mesa:not([hidden])) { position: fixed; inset: 0; }
 .fx.racha { position: fixed; left: 0; top: 0; pointer-events: none; z-index: -1; }
 .fx.racha svg { width: 100%; height: 100%; overflow: visible; }
 .fx.racha path { fill: none; stroke-linecap: round; stroke-linejoin: round; }
-.fx.racha .r-sombra path { stroke: rgba(10, 6, 2, .85); stroke-width: 2.6; }
-.fx.racha .r-luz path { stroke: rgba(255, 228, 180, .35); stroke-width: .8; transform: translate(.8px, .8px); }
-:root[data-tema="claro"] .fx.racha .r-sombra path { stroke: rgba(60, 35, 10, .7); }
+.fx.racha path { stroke-dasharray: 1; stroke-dashoffset: 1; animation: rachar .11s ease-out forwards; }
+.fx.racha .r-sombra path { stroke: rgba(12, 7, 2, .9); }
+.fx.racha .r-luz path { stroke: rgba(255, 228, 180, .32); transform: translate(.5px, .6px); stroke-width: .5 !important; }
+.fx.racha .r-buraco { fill: rgba(0, 0, 0, .38); filter: blur(2.5px); animation: buraco .25s ease-out both; transform-origin: 50px 50px; }
+.fx.racha .r-lasca { fill: rgba(25, 15, 5, .8); animation: buraco .2s ease-out both; transform-origin: 50px 50px; }
+:root[data-tema="claro"] .fx.racha .r-sombra path { stroke: rgba(55, 32, 10, .8); }
+:root[data-tema="claro"] .fx.racha .r-buraco { fill: rgba(60, 35, 10, .3); }
+@keyframes rachar { to { stroke-dashoffset: 0; } }
+@keyframes buraco { from { transform: scale(.2); opacity: 0; } }
+.fx.onda { position: fixed; left: 0; top: 0; width: 80px; height: 80px; border-radius: 50%; pointer-events: none; border: 3px solid rgba(255, 236, 200, .55); box-shadow: 0 0 22px rgba(255, 220, 160, .35); scale: 1 .62; }
+:root[data-tema="claro"] .fx.onda { border-color: rgba(120, 80, 30, .45); }
+.fx.clarao { position: fixed; inset: 0; pointer-events: none; background: radial-gradient(circle, rgba(255, 245, 225, .5), transparent 65%); z-index: 3; }
 
 /* botões do turno: sempre numa linha, dentro da moldura do meio */
 .centro > .turno-bts { flex-wrap: nowrap; max-width: calc(100% - 8px); box-sizing: border-box; }
@@ -1002,19 +1011,19 @@ body:has(.mesa:not([hidden])) { position: fixed; inset: 0; }
 .desc-pontos b { margin-left: 3px; font-variant-numeric: tabular-nums; }
 .folha.descarte h3 .ic { width: 16px; height: 16px; }
 /* balão de ATQ/DEF na batalha */
-.slot .balao { position: absolute; left: 50%; top: -11px; bottom: auto; right: auto; translate: -50% 0; flex-direction: row !important; width: auto !important; height: auto !important; z-index: 7; pointer-events: none;
-  display: flex; align-items: baseline; gap: 3px; padding: 2px 7px 3px; border-radius: 999px; white-space: nowrap;
-  font: 800 12px/1 var(--titulo); font-variant-numeric: tabular-nums; color: #fff; box-shadow: 0 3px 8px rgba(0, 0, 0, .5); }
-.slot .balao::after { content: ""; position: absolute; left: 50%; top: 100%; translate: -50% -1px; border: 5px solid transparent; border-top-color: inherit; border-top-color: var(--bc); }
-.slot .balao small { font: 700 8px/1 var(--fonte); letter-spacing: .06em; opacity: .85; }
+.slot .balao { position: absolute; left: 50%; top: -8px; bottom: auto; right: auto; translate: -50% 0; flex-direction: row !important; width: auto !important; height: auto !important; z-index: 7; pointer-events: none;
+  display: flex; align-items: baseline; gap: 2px; padding: 1px 5px 2px; border-radius: 999px; white-space: nowrap;
+  font: 800 9.5px/1 var(--titulo); font-variant-numeric: tabular-nums; color: #fff; box-shadow: 0 3px 8px rgba(0, 0, 0, .5); }
+.slot .balao::after { content: ""; position: absolute; left: 50%; top: 100%; translate: -50% -1px; border: 3.5px solid transparent; border-top-color: inherit; border-top-color: var(--bc); }
+.slot .balao small { font: 700 6.5px/1 var(--fonte); letter-spacing: .06em; opacity: .85; }
 .slot .balao.meu { background: #a8792e; --bc: #a8792e; }
 .slot .balao.deles { background: #8e2f2a; --bc: #8e2f2a; }
 .slot .balao.def { background: #3c5f7d; --bc: #3c5f7d; }
 .slot .balao.oculto { background: #4a443c; --bc: #4a443c; }
 .mesa:not(.balao-ja) .slot .balao { animation: balao-pop .32s cubic-bezier(.3, 1.6, .5, 1) backwards; }
 @keyframes balao-pop { from { transform: translateY(8px) scale(.4); opacity: 0; } }
-.op .slot .balao { font-size: 9px; padding: 1px 5px 2px; }
-.op .slot .balao small { font-size: 6px; }
+.op .slot .balao { font-size: 8px; padding: 1px 4px 1.5px; }
+.op .slot .balao small { font-size: 5.5px; }
 /* cartas deitadas (defesa) piscavam no computador: a frente e o verso ficavam no mesmo plano em 3D e brigavam.
    Separa as duas um tiquinho e dá a cada carta do campo a sua camada, para não redesenhar quando algo pulsa ao lado */
 .frente { transform: translateZ(.6px); }
@@ -1117,3 +1126,46 @@ body:has(.mesa:not([hidden])) { position: fixed; inset: 0; }
 /* deitado: o Truque que está se resolvendo aparece no meio do tabuleiro, e não na coluna da esquerda */
 .mesa.deitado .centro .ativando { position: fixed; z-index: 20; left: calc(168px + 18px + (100vw - 168px - var(--mw) - 14px - 48px) / 2); top: 50%; translate: -50% -50%; filter: drop-shadow(0 8px 18px rgba(0, 0, 0, .55)); }
 .mesa.deitado .centro .ativando .carta { --w: calc(var(--fw) * .9); }
+
+/* ---------- Truque e Indireta: selo de luz, raios, a luz até o alvo ---------- */
+.fx.selo { position: fixed; left: 0; top: 0; border-radius: 50%; pointer-events: none; z-index: 60;
+  background: radial-gradient(circle, transparent 38%, color-mix(in srgb, var(--cor) 55%, transparent) 40%, transparent 43%, transparent 52%, color-mix(in srgb, var(--cor) 35%, transparent) 54%, transparent 56%, transparent 64%, color-mix(in srgb, var(--cor) 30%, transparent) 70%, transparent 71%);
+  box-shadow: 0 0 30px color-mix(in srgb, var(--cor) 40%, transparent); }
+.fx.raio-luz { position: fixed; left: 0; top: -1.5px; height: 3px; border-radius: 3px; pointer-events: none; z-index: 61; transform-origin: 0 50%;
+  background: linear-gradient(90deg, transparent, #fff 40%, var(--cor)); box-shadow: 0 0 6px var(--cor); }
+.fx.bala { position: fixed; left: -7px; top: -7px; width: 14px; height: 14px; border-radius: 50%; pointer-events: none; z-index: 62;
+  background: radial-gradient(circle, #fff 30%, var(--cor) 65%, transparent 72%); box-shadow: 0 0 14px 4px color-mix(in srgb, var(--cor) 70%, transparent); }
+
+/* ---------- fim de partida ---------- */
+.fundo-escuro.fim { background: radial-gradient(ellipse at 50% 30%, rgba(40, 30, 22, .9), rgba(10, 7, 5, .96) 70%); gap: 10px; overflow: hidden; }
+.fim-luz { position: absolute; left: 50%; top: 22%; width: 520px; height: 520px; translate: -50% -50%; border-radius: 50%; pointer-events: none; z-index: -1;
+  background: radial-gradient(circle, color-mix(in srgb, var(--cor) 45%, transparent), transparent 60%); animation: fimLuz 3s ease-in-out infinite alternate; }
+@keyframes fimLuz { from { opacity: .55; scale: .92; } to { opacity: 1; scale: 1.05; } }
+.fim-campeao { position: relative; }
+.fim-campeao .av { width: 104px; height: 104px; border-radius: 50%; display: grid; place-items: center; overflow: hidden; font: 800 44px/1 var(--titulo); color: #fff;
+  background: var(--cor); box-shadow: 0 0 0 4px #f3e9da, 0 0 0 8px var(--cor), 0 10px 40px rgba(0, 0, 0, .6); }
+.fim-campeao .av img { width: 100%; height: 100%; object-fit: cover; }
+.fim-coroa { position: absolute; left: 50%; top: -30px; translate: -50% 0; rotate: -8deg; color: #e6c48a; filter: drop-shadow(0 3px 6px rgba(0, 0, 0, .6)); }
+.fim-coroa .ic { width: 40px; height: 40px; }
+.fim h2 { font-size: 30px; }
+.fim-lista { list-style: none; margin: 4px 0 0; padding: 0; display: flex; flex-direction: column; gap: 5px; width: min(300px, 86vw); }
+.fim-lista li { display: flex; align-items: center; gap: 9px; padding: 6px 10px; border-radius: 12px; background: rgba(255, 255, 255, .07); color: #f3e9da;
+  animation: fimLinha .35s cubic-bezier(.2, .9, .3, 1.1) backwards; animation-delay: calc(.7s + var(--i) * .12s); }
+.fim-lista li:first-child { background: color-mix(in srgb, var(--cor) 30%, rgba(255, 255, 255, .06)); }
+.fim-lista em { font: 800 13px/1 var(--titulo); font-style: normal; width: 22px; opacity: .8; }
+.fim-lista .av { width: 26px; height: 26px; border-radius: 50%; overflow: hidden; display: grid; place-items: center; background: var(--cor); color: #fff; font: 700 12px/1 var(--titulo); flex: none; }
+.fim-lista .av img { width: 100%; height: 100%; object-fit: cover; }
+.fim-lista b { flex: 1; font-size: 14px; }
+.fim-lista small { font-size: 11px; opacity: .7; }
+@keyframes fimLinha { from { transform: translateX(-24px); opacity: 0; } }
+.fim-numeros { font-size: 12px !important; opacity: .75; }
+.fx.confete { position: fixed; left: 0; top: 0; z-index: 400; border-radius: 1px; pointer-events: none; }
+.mesa.deitado ~ * .fim-campeao .av, .deitado .fim-campeao .av { width: 76px; height: 76px; }
+@media (max-height: 520px) { .fim-campeao .av { width: 70px; height: 70px; } .fim-lista { flex-direction: row; flex-wrap: wrap; justify-content: center; width: min(640px, 94vw); } .fim-lista li { flex: 0 1 auto; } .fim h2 { font-size: 24px; } }
+
+/* deitado: o "Quer responder?" fica na coluna da direita (por cima da mão), e o tabuleiro continua à vista */
+.mesa.deitado .folha.resposta { left: auto; right: 8px; top: 38px; bottom: 8px; transform: none; width: min(360px, 46vw); max-height: none; overflow-y: auto; animation-name: entraLado; }
+.mesa.deitado .folha.resposta.ja { animation: none; }
+@keyframes entraLado { from { transform: translateX(40px); opacity: 0; } }
+.fim .zoom-bts .bt:not(.forte) { color: #f3e9da; background: rgba(255, 255, 255, .1); box-shadow: 0 0 0 1px rgba(255, 255, 255, .25); }
+.fim .zoom-bts .bt.forte { background: #f3e9da; color: #2a1d17; }
