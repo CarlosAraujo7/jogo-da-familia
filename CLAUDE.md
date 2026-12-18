@@ -30,7 +30,7 @@ Fase atual: **juntar histórias, pessoas e fotos** na Coletânea. As cartas vêm
 - Resumo do método:
   - Gere só no site do Gemini, pelo **Claude in Chrome**: o navegador do app abre "Salvar como" a cada download.
   - Use até 4 abas ao mesmo tempo e não interrompa geração lenta.
-  - Baixe uma imagem por vez e renomeie em Downloads com `acervo/renomear.ps1 <nome>` (ex.: `44`, `039-paulo`).
+  - Baixe uma imagem por vez e rode `acervo/renomear.ps1 <nome>` (ex.: `44`, `039-paulo`): ele renomeia e leva a arte da Downloads para `acervo/artes/`, onde ficam todas as artes prontas.
 - Recortes de pessoas sem foto sozinha vão para `acervo/fotos/NNN-apelido.jpg` (sempre o **apelido**, porque o nome do arquivo vai para o `jogo/cartas.js`), com um bloco próprio em `PROMPTS-ARTE.txt` logo depois do bloco da foto de origem.
 
 ## Mesa de teste (jogo)

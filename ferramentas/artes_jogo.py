@@ -1,6 +1,6 @@
 """Copia para o site (jogo/artes/) as artes que as cartas usam.
 
-Pega as artes prontas (N.jpeg, NNN-apelido.jpeg, carta-*.jpeg e lugar-*.jpeg) de uma pasta, por padrão a Downloads,
+Pega as artes prontas (N.jpeg, NNN-apelido.jpeg, carta-*.jpeg e lugar-*.jpeg) de uma pasta, por padrão acervo/artes (fora do Git),
 reduz para 760 px de largura (nítida no celular, que tem tela de alta densidade) e grava em jogo/artes/ só as que aparecem em jogo/cartas.js.
 Também escreve jogo/artes/lista.js, a lista que o jogo usa para saber quais artes existem.
 Cenários do tabuleiro: campo-<código>.jpeg (campo-mesa, campo-mesa-dia, campo-academia...) vão para jogo/campos/
@@ -18,7 +18,7 @@ from pathlib import Path
 from PIL import Image
 
 RAIZ = Path(__file__).resolve().parent.parent
-ORIGEM = Path(sys.argv[1]) if len(sys.argv) > 1 else Path.home() / 'Downloads'
+ORIGEM = Path(sys.argv[1]) if len(sys.argv) > 1 else RAIZ / 'acervo' / 'artes'
 DESTINO = RAIZ / 'jogo' / 'artes'
 NOME = re.compile(r'^(\d{1,3}(-[a-z0-9-]+)?|(?:carta|lugar)-[a-z0-9-]+)\.(jpe?g|png|webp)$', re.I)
 
