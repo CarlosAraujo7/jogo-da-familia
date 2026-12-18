@@ -104,11 +104,12 @@ Fica no Cartório. Para chamar, use um Truque de casamento (ex.: **"Casamento no
 
 Cada turno tem 4 momentos, nesta ordem:
 
-1. **Compra** — compre 1 carta. (Quem começa a partida não compra no primeiro turno.)
+1. **Compra** — compre **2 cartas**. (Quem começa a partida não compra no primeiro turno.) Sem cartas na mão, a compra é a mesma: 2.
 2. **Preparação** — alguns efeitos acontecem aqui ("na sua Fase de Preparação…"). Também é aqui que entram as regras de quem está perdendo (seção 7).
 3. **Sua jogada** — tudo livre, **em qualquer ordem**, até você passar a vez:
    - fazer **1 Invocação Normal** ou **baixar 1 Personagem na moita** (as duas coisas contam como a mesma; é uma por turno);
-   - quantas Invocações Especiais as cartas permitirem;
+   - **1 Chamado** (Invocação Especial, veja abaixo) e quantas outras Invocações Especiais as cartas permitirem;
+   - no máximo **4 jogadas** no turno: cada carta jogada ou baixada gasta 1 (ativar o que já está no campo não gasta);
    - usar Truques e baixar Truques/Indiretas na moita;
    - mudar a posição de cada Personagem seu **uma vez** (não vale para quem entrou neste turno, nem para quem já atacou);
    - atacar com cada Personagem em ataque **uma vez**. Dá para atacar, jogar mais cartas e atacar de novo com outro Personagem.
@@ -136,6 +137,12 @@ Cada turno tem 4 momentos, nesta ordem:
 - **Em ataque:** virado para cima, de pé.
 - **Na moita:** virado para baixo, de lado (defesa). Quando for virado para cima (por ataque ou porque você mudou a posição), ativa o efeito de **Revelação**, se tiver.
 
+### Invocação Especial: o Chamado
+
+- Um Personagem cujo texto **cita alguém** (ex.: "Com a Virna no seu campo…") pode entrar **da mão, sem sacrifício**, se essa pessoa estiver **para cima no seu campo**: ela "chama" o outro.
+- O Chamado **não gasta a Invocação Normal** (dá para chamar e ainda invocar), mas gasta 1 jogada. É **1 Chamado por turno**.
+- Algumas cartas também fazem Invocação Especial: **Grande Amor, Vem Aqui!** chama uma carta do Carlos ou da Virna da mão ou do baralho; os Lugares que trazem gente do baralho também contam.
+
 ---
 
 ## 5. Batalha
@@ -151,8 +158,8 @@ Igual ao Yu-Gi-Oh!:
 
 ## 6. Modo X1 (1 contra 1)
 
-- **Paciência:** 4000 cada.
-- Quem começa (sorteio) **não compra e não ataca** no primeiro turno.
+- **Paciência:** 8000 cada.
+- **Dado:** antes do duelo, cada um rola um dado; quem tirar mais começa (empate rola de novo). Quem começa **não compra e não ataca** no primeiro turno.
 - Mão inicial: 4 cartas.
 - Vence quem zerar a Paciência do outro, ou se o outro precisar comprar e não tiver cartas no baralho.
 
@@ -164,7 +171,8 @@ O modo principal. Cada um por si, sentados em roda (sentido horário, ordem sort
 
 ### Básico
 
-- **Paciência:** 4000 cada. Mão inicial: 4 cartas.
+- **Paciência:** 8000 cada. Mão inicial: 4 cartas. Compra 2 por turno. Limite da mão: 6 (com 7, descarta 1 no fim do turno).
+- **Dado:** antes do duelo, todo mundo rola um dado; quem tirar mais começa e a roda segue dali (empate rola de novo).
 - **Rodada de chegada:** na primeira volta da mesa, **ninguém ataca** (todo mundo ainda está cumprimentando a família). Quem começa também não compra.
 - **Atacar:** a cada ataque, você escolhe **qual jogador** e qual Personagem dele vai atacar. Dá para atacar jogadores diferentes no mesmo turno.
 - **"O adversário" nas cartas:** quando uma carta fala "o adversário", **você escolhe 1** adversário. "Todos os adversários" ou "cada jogador" valem para todos.
@@ -181,12 +189,10 @@ O problema de todo jogo de 4 é a panelinha: três se juntam e massacram um. Est
 ### Quem sai
 
 - Ao chegar a 0 de Paciência (ou não ter carta para comprar), o jogador sai. Todas as cartas dele saem do jogo.
-- 👻 **Palpiteiro:** quem saiu não fica só olhando. No início de cada volta da mesa, ele escolhe **1 jogador para perder 200 de Paciência** (não pode ser o mesmo da volta anterior). Fazer parte da família é palpitar mesmo depois de sair da conversa.
 
 ### Fim de jogo
 
 - Vence o **último com Paciência**.
-- ⏰ **"Tá tarde, gente":** se a partida chegar à **10ª volta** da mesa, a partir dali cada jogador perde **300 de Paciência** no início do próprio turno. Ninguém fica até as 3 da manhã.
 
 ---
 
@@ -242,10 +248,10 @@ Para jogar presencialmente, todo mundo junto. Algumas cartas têm o selo 🍻 e 
 
 ## 12. Perguntas para decidir depois de testar
 
-> Na mesa de teste (`jogo/`) já dá para ligar e desligar "Já apanhei hoje", Vitimismo, Palpiteiro e "Tá tarde, gente" (na 8ª ou 10ª volta) na tela inicial. A Coroa aparece ao lado do nome de quem tem mais Paciência, e a carta de teste **Fofoca no Grupo** tira 700 de quem está com ela.
+> Na mesa de teste (`jogo/`) já dá para ligar e desligar a Rodada de chegada, o Dado, "Já apanhei hoje" e o Vitimismo em Regras, na tela inicial (Palpiteiro e "Tá tarde, gente" saíram em 18/12/2026). A Coroa aparece ao lado do nome de quem tem mais Paciência, e a carta de teste **Fofoca no Grupo** tira 700 de quem está com ela.
 
-- 4000 de Paciência está curto ou longo para 4 jogadores?
+- 8000 de Paciência com 4 jogadas por turno deixa a partida longa demais?
 - A regra "Já apanhei hoje" protege demais?
 - Baralho de 20 a 30 cartas é bom, ou fazemos 30 a 40?
 - Os Lugares (efeito a cada N turnos) e os Equipamentos estão fortes ou fracos demais?
-- O Palpiteiro (200 por volta) é pouco, muito, ou dá para ele ter cartas próprias?
+- O Chamado (1 Invocação Especial por turno) está fácil demais?

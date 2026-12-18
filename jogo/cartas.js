@@ -36,7 +36,7 @@ window.CARTAS = {
   amora:             { nome: 'Amora', tipo: 'parente', nivel: 1, atk: 300, def: 700, attr: 'bicho', papel: 'Pet', arte: '🫐', foto: '106-amora', hab: { quando: 'entrar', fx: 'enfraquecer', n: 500, alvo: 'parenteAdv', texto: 'Ao entrar: olha todo mundo de cima. 1 Personagem de adversário perde 500 de ATQ até o fim do turno.' }, sabor: 'Acabou de chegar e já olha todo mundo de cima.' },
 
   // ---------- Truques (magias) ----------
-  grandeAmor:  { nome: 'Grande Amor, Vem Aqui!', tipo: 'truque', sub: 'normal', arte: '💞', foto: ['carta-grande-amor', '48'], fx: 'buscar', n: 1000, efeito: 'Busque no baralho uma carta do Carlos ou da Virna e recupere 500 de Paciência.', nomes: ['Virna', 'Carlos'], mais: { fx: 'curar', n: 500 }, sabor: 'Ninguém nesta casa chama o outro pelo nome.' },
+  grandeAmor:  { nome: 'Grande Amor, Vem Aqui!', tipo: 'truque', sub: 'normal', arte: '💞', foto: ['carta-grande-amor', '48'], fx: 'chamarNome', efeito: 'Invocação Especial: chame da mão ou do baralho uma carta do Carlos ou da Virna (até nível 6) e recupere 500 de Paciência.', nomes: ['Virna', 'Carlos'], mais: { fx: 'curar', n: 500 }, sabor: 'Ninguém nesta casa chama o outro pelo nome.' },
   grupoChaves: { nome: 'Grupo Chaves', tipo: 'truque', sub: 'normal', arte: '🔑', foto: ['carta-grupo-chaves', '54'], fx: 'buscar', n: 2, efeito: 'Busque no baralho uma carta de um dos quatro do grupo e compre 1 carta.', nomes: ['Carlos', 'Virna', 'Pedro', 'Milena'], mais: { fx: 'comprar', n: 1 }, sabor: 'Criado para uma dúvida sobre a chave de casa. Virou o grupo oficial dos quatro.' },
   aniversario: { nome: 'Aniversário do Carlos', tipo: 'truque', sub: 'normal', arte: '🎂', foto: '107', fx: 'curar', n: 700, efeito: 'Recupere 700 de Paciência. Cada adversário perde 100 (ninguém foi convidado).', mais: { fx: 'danoTodos', n: 100 }, sabor: 'Um bolo, duas garrafas e muita pose. Festa épica.' },
   cemReais:    { nome: 'Qualquer R$ 100 Já Ajuda', tipo: 'truque', sub: 'normal', arte: '💵', foto: ['carta-cem-reais', '097-tia-rosely'], fx: 'cem', n: 100, efeito: 'Cada adversário perde 100 de Paciência, e você recupera 100 por cada um.', sabor: '"É bom assim mesmo, que qualquer R$ 100 já ajuda." Com a faculdade de R$ 10.000.' },
@@ -184,7 +184,7 @@ window.CARTAS = {
 };
 
 /* Atributos dos Personagens. Os Truques de atributo (os antigos Lugares, campo alvoAttr) fortalecem só os seus Personagens daquele atributo. */
-window.ATRIBUTOS = { resenha: '🍻 Resenha', amor: '💘 Amor', familia: '🏠 Família', estudo: '🎓 Estudo', bicho: '🐾 Bicho' };
+window.ATRIBUTOS = { resenha: 'Resenha', amor: 'Amor', familia: 'Família', estudo: 'Estudo', bicho: 'Bicho' };
 
 /* Baralho sorteado com um atributo principal: uns 55% de Personagens (a maioria do atributo principal),
    20% de Truques, 12% de Indiretas e 10% de Truques do atributo principal, quase todos do atributo principal.
