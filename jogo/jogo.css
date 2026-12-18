@@ -1,5 +1,5 @@
 /* Duelo em Família · mesa de teste (celular em pé). Temas: escuro (padrão) e claro. */
-:root {
+:root { --vw: 1vw; --vh: 1vh;
   --fundo1: #000;
   --fundo2: #000;
   --sup: transparent;
@@ -106,7 +106,7 @@ button { font: inherit; color: inherit; cursor: pointer; }
 
 /* ---------- mesa ---------- */
 .mesa {
-  height: 100vh; height: 100dvh; max-width: 520px; margin: 0 auto;
+  height: calc(100 * var(--vh)); height: calc(100 * var(--vh)); max-width: 520px; margin: 0 auto;
   display: flex; flex-direction: column;
   padding: env(safe-area-inset-top) 6px env(safe-area-inset-bottom);
 }
@@ -310,14 +310,9 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .cand .c-arte em { display: none; }
 
 /* carta grande (zoom e destaque) */
-.z-zoom { --w: min(78vw, 320px, calc((100vh - 110px) / 1.4)); }
+.z-zoom { --w: min(calc(78 * var(--vw)), 320px, calc((calc(100 * var(--vh)) - 110px) / 1.4)); }
 .z-zoom .c-texto { max-height: 40cqw; overflow: auto; }
 .z-zoom .c-arte.foto { cursor: zoom-in; }
-.z-zoom .c-arte.foto::after {
-  content: "toque para ver a arte inteira"; position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%);
-  font: 700 3.6cqw/1 var(--fonte); color: #fff; background: rgba(0, 0, 0, .45); padding: 1.4cqw 2.4cqw; border-radius: 2cqw;
-  opacity: 0; animation: dicaArte 3s 1s ease forwards; pointer-events: none;
-}
 @keyframes dicaArte { 15%, 70% { opacity: 1; } 100% { opacity: 0; } }
 .ver-arte { position: fixed; inset: 0; z-index: 300; background: rgba(0, 0, 0, .92); display: grid; place-items: center; padding: 14px; cursor: zoom-out; }
 .ver-arte img { max-width: 100%; max-height: 100%; border-radius: 10px; box-shadow: 0 10px 40px #000; }
@@ -377,7 +372,7 @@ button { font: inherit; color: inherit; cursor: pointer; }
 #camada > .fx, #camada > .flut { pointer-events: none !important; }
 .fundo-escuro { position: fixed; inset: 0; background: var(--escuro); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; padding: 20px; }
 .zoom-bts { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; max-width: 320px; }
-.painel { width: min(100%, 420px); max-height: 80vh; overflow: auto; background: var(--folha); border-radius: 10px; padding: 14px; box-shadow: 0 10px 40px var(--sombra); }
+.painel { width: min(100%, 420px); max-height: calc(80 * var(--vh)); overflow: auto; background: var(--folha); border-radius: 10px; padding: 14px; box-shadow: 0 10px 40px var(--sombra); }
 .painel h3 { margin: 0 0 10px; display: flex; align-items: center; gap: 8px; }
 .painel .bt { display: flex; flex-direction: row; justify-content: flex-start; width: 100%; margin-top: 6px; padding: 10px 12px; }
 .painel ol { margin: 0; padding-left: 20px; font-size: 13px; color: var(--txt2); }
@@ -419,7 +414,7 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .fundo-solta { position: fixed; inset: 0; z-index: 39; background: color-mix(in srgb, var(--fundo1) 55%, transparent); animation: aparece .2s; }
 .folha.solta { top: 50%; bottom: auto; transform: translate(-50%, -50%); display: flex; gap: 12px; align-items: flex-start; animation: surge .22s cubic-bezier(.2, .9, .3, 1); }
 .solta-carta { flex: none; }
-.solta-carta .carta { --w: min(30vw, 130px); }
+.solta-carta .carta { --w: min(calc(30 * var(--vw)), 130px); }
 .solta-lado { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 8px; }
 .solta-lado p { margin: 0; font-size: 12px; }
 .solta-ops { display: flex; flex-direction: column; gap: 6px; }
@@ -502,10 +497,10 @@ button.instalar { cursor: pointer; background: var(--sup2); }
 .carta.carregando .face { box-shadow: 0 0 18px 6px #ffd24a, 0 0 40px 10px #ff7a2a88; }
 .estrondo { position: fixed; inset: 0; z-index: 120; pointer-events: none; display: grid; place-items: center;
   background: radial-gradient(circle, rgba(255, 240, 200, .55), rgba(255, 120, 40, .25) 45%, rgba(0, 0, 0, .55) 80%); }
-.estrondo b { font: 900 clamp(48px, 18vw, 110px)/1 var(--fonte); color: #fff; letter-spacing: -.02em;
+.estrondo b { font: 900 clamp(48px, calc(18 * var(--vw)), 110px)/1 var(--fonte); color: #fff; letter-spacing: -.02em;
   text-shadow: 0 0 18px #ffb000, 0 0 40px #ff5a00, 0 4px 0 #8a2b00; animation: pancada .5s cubic-bezier(.2,1.6,.4,1) both; }
 .estrondo.f2 { background: radial-gradient(circle, rgba(255, 255, 255, .8), rgba(255, 60, 60, .35) 45%, rgba(0, 0, 0, .7) 80%); }
-.estrondo.f2 b { font-size: clamp(60px, 24vw, 140px); text-shadow: 0 0 22px #ff2a2a, 0 0 60px #ff9a00, 0 5px 0 #600; }
+.estrondo.f2 b { font-size: clamp(60px, calc(24 * var(--vw)), 140px); text-shadow: 0 0 22px #ff2a2a, 0 0 60px #ff9a00, 0 5px 0 #600; }
 @keyframes pancada { from { transform: scale(3); opacity: 0; } }
 
 /* ---------- botões do turno no meio da mesa ---------- */
@@ -517,7 +512,7 @@ button.instalar { cursor: pointer; background: var(--sup2); }
 .vezinfo b.batalha { color: var(--perigo); display: flex; align-items: center; gap: 4px; justify-content: center; }
 
 /* ---------- seta de ataque ---------- */
-.seta { position: fixed; inset: 0; width: 100vw; height: 100vh; z-index: 95; pointer-events: none; overflow: visible; }
+.seta { position: fixed; inset: 0; width: calc(100 * var(--vw)); height: calc(100 * var(--vh)); z-index: 95; pointer-events: none; overflow: visible; }
 .seta .corpo { fill: none; stroke: #ff5a4a; stroke-width: 7; stroke-linecap: round; stroke-dasharray: 14 9; filter: drop-shadow(0 0 5px #ff2a1a); animation: setaAnda .5s linear infinite; }
 .seta marker path { fill: #ff5a4a; }
 .seta .mira { fill: none; stroke: #ff5a4a; stroke-width: 3; opacity: .5; }
@@ -645,7 +640,7 @@ body:has(.mesa:not([hidden])) {
 }
 .op-exp .ic { width: 12px; height: 12px; }
 .op-exp:active { opacity: 1; background: var(--sup2); }
-.painel.campo-grande { position: relative; width: min(100%, 500px); max-height: 92vh; }
+.painel.campo-grande { position: relative; width: min(100%, 500px); max-height: calc(92 * var(--vh)); }
 .campo-grande h3 { display: flex; align-items: center; gap: 8px; margin: 0 30px 10px 0; }
 .campo-grande h3 .av { width: 30px; height: 30px; flex: none; }
 .campo-grande h3 small { display: block; font: 600 11px/1.3 var(--cond); letter-spacing: .04em; color: var(--txt2); }
@@ -957,7 +952,7 @@ body:has(.mesa:not([hidden])) { position: fixed; inset: 0; }
 .mesa.deitado .mao .carta .pos { transition: transform .18s ease-out; }
 .mesa.deitado .mao .carta.serve .pos { translate: -12px 0; }
 .mesa.deitado .folha.acoes, .mesa.deitado .folha.descarte { bottom: 8px; left: calc(50% - var(--mw) / 2); }
-.mesa.deitado .folha.resposta { max-height: calc(100vh - 16px); }
+.mesa.deitado .folha.resposta { max-height: calc(calc(100 * var(--vh)) - 16px); }
 @media (orientation: landscape) and (max-height: 620px) {
   .dd-caixa { width: min(100%, 560px); padding: 12px 14px; }
   .dd-caixa h2 { font-size: 22px; }
@@ -1068,7 +1063,7 @@ body:has(.mesa:not([hidden])) { position: fixed; inset: 0; }
 .fx.brasa { position: fixed; left: -2px; top: -2px; width: 4px; height: 4px; border-radius: 50%; pointer-events: none; z-index: 120;
   background: #fff6e6; box-shadow: 0 0 6px 2px rgba(255, 236, 200, .8); }
 /* ---------- "Quer responder?": o que aconteceu em cima, as suas cartas que podem entrar embaixo ---------- */
-.folha.resposta { padding: 0; overflow: hidden; max-height: 72vh; display: flex; flex-direction: column;
+.folha.resposta { padding: 0; overflow: hidden; max-height: calc(72 * var(--vh)); display: flex; flex-direction: column;
   background: linear-gradient(180deg, #2a1d17, #1d1612); color: #f3e9da; box-shadow: 0 -6px 40px rgba(0, 0, 0, .6), 0 0 0 1px rgba(255, 120, 100, .35); }
 :root[data-tema="claro"] .folha.resposta { background: linear-gradient(180deg, #fffaf2, #f3e9da); color: #2a1d17; box-shadow: 0 -6px 30px rgba(60, 30, 10, .3), 0 0 0 1px rgba(180, 60, 40, .35); }
 .r-topo { display: flex; align-items: center; gap: 10px; padding: 10px 12px 6px; }
@@ -1124,7 +1119,7 @@ body:has(.mesa:not([hidden])) { position: fixed; inset: 0; }
 .aviso-girar small { font-size: 12px; opacity: .7; }
 @keyframes girarIc { from { rotate: 0deg; } to { rotate: -90deg; } }
 /* deitado: o Truque que está se resolvendo aparece no meio do tabuleiro, e não na coluna da esquerda */
-.mesa.deitado .centro .ativando { position: fixed; z-index: 20; left: calc(168px + 18px + (100vw - 168px - var(--mw) - 14px - 48px) / 2); top: 50%; translate: -50% -50%; filter: drop-shadow(0 8px 18px rgba(0, 0, 0, .55)); }
+.mesa.deitado .centro .ativando { position: fixed; z-index: 20; left: calc(168px + 18px + (calc(100 * var(--vw)) - 168px - var(--mw) - 14px - 48px) / 2); top: 50%; translate: -50% -50%; filter: drop-shadow(0 8px 18px rgba(0, 0, 0, .55)); }
 .mesa.deitado .centro .ativando .carta { --w: calc(var(--fw) * .9); }
 
 /* ---------- Truque e Indireta: selo de luz, raios, a luz até o alvo ---------- */
@@ -1148,7 +1143,7 @@ body:has(.mesa:not([hidden])) { position: fixed; inset: 0; }
 .fim-coroa { position: absolute; left: 50%; top: -30px; translate: -50% 0; rotate: -8deg; color: #e6c48a; filter: drop-shadow(0 3px 6px rgba(0, 0, 0, .6)); }
 .fim-coroa .ic { width: 40px; height: 40px; }
 .fim h2 { font-size: 30px; }
-.fim-lista { list-style: none; margin: 4px 0 0; padding: 0; display: flex; flex-direction: column; gap: 5px; width: min(300px, 86vw); }
+.fim-lista { list-style: none; margin: 4px 0 0; padding: 0; display: flex; flex-direction: column; gap: 5px; width: min(300px, calc(86 * var(--vw))); }
 .fim-lista li { display: flex; align-items: center; gap: 9px; padding: 6px 10px; border-radius: 12px; background: rgba(255, 255, 255, .07); color: #f3e9da;
   animation: fimLinha .35s cubic-bezier(.2, .9, .3, 1.1) backwards; animation-delay: calc(.7s + var(--i) * .12s); }
 .fim-lista li:first-child { background: color-mix(in srgb, var(--cor) 30%, rgba(255, 255, 255, .06)); }
@@ -1161,11 +1156,32 @@ body:has(.mesa:not([hidden])) { position: fixed; inset: 0; }
 .fim-numeros { font-size: 12px !important; opacity: .75; }
 .fx.confete { position: fixed; left: 0; top: 0; z-index: 400; border-radius: 1px; pointer-events: none; }
 .mesa.deitado ~ * .fim-campeao .av, .deitado .fim-campeao .av { width: 76px; height: 76px; }
-@media (max-height: 520px) { .fim-campeao .av { width: 70px; height: 70px; } .fim-lista { flex-direction: row; flex-wrap: wrap; justify-content: center; width: min(640px, 94vw); } .fim-lista li { flex: 0 1 auto; } .fim h2 { font-size: 24px; } }
+@media (max-height: 520px) { .fim-campeao .av { width: 70px; height: 70px; } .fim-lista { flex-direction: row; flex-wrap: wrap; justify-content: center; width: min(640px, calc(94 * var(--vw))); } .fim-lista li { flex: 0 1 auto; } .fim h2 { font-size: 24px; } }
 
 /* deitado: o "Quer responder?" fica na coluna da direita (por cima da mão), e o tabuleiro continua à vista */
-.mesa.deitado .folha.resposta { left: auto; right: 8px; top: 38px; bottom: 8px; transform: none; width: min(360px, 46vw); max-height: none; overflow-y: auto; animation-name: entraLado; }
+.mesa.deitado .folha.resposta { left: auto; right: 8px; top: 38px; bottom: 8px; transform: none; width: min(360px, calc(46 * var(--vw))); max-height: none; overflow-y: auto; animation-name: entraLado; }
 .mesa.deitado .folha.resposta.ja { animation: none; }
 @keyframes entraLado { from { transform: translateX(40px); opacity: 0; } }
 .fim .zoom-bts .bt:not(.forte) { color: #f3e9da; background: rgba(255, 255, 255, .1); box-shadow: 0 0 0 1px rgba(255, 255, 255, .25); }
 .fim .zoom-bts .bt.forte { background: #f3e9da; color: #2a1d17; }
+
+/* Ativar no menu de soltar: dourado que brilha, para ficar claro que vai ativar */
+.op-solta.forte.ativa { background: linear-gradient(115deg, #a8792e, #d9b15e 45%, #f3dc9a 52%, #c9973f 60%, #a8792e); background-size: 240% 100%; color: #2a1a08;
+  box-shadow: 0 0 0 1px #f3dc9a88, 0 0 14px rgba(217, 177, 94, .55); animation: brilhoAtivar 2.4s ease-in-out infinite; }
+.op-solta.forte.ativa:disabled { animation: none; background: var(--sup2); color: var(--txt); box-shadow: none; }
+@keyframes brilhoAtivar { 0%, 100% { background-position: 100% 0; } 50% { background-position: 0 0; } }
+.solta-carta .carta { cursor: zoom-in; }
+
+/* página girada pelo próprio jogo (celular numa posição, mesa escolhida na outra) */
+html[data-giro] body { position: fixed; left: 0; top: 0; right: auto; bottom: auto; inset: auto; width: calc(100 * var(--vw)); height: calc(100 * var(--vh)); transform-origin: 0 0; overflow: hidden; }
+html[data-giro="90"] body { transform: rotate(90deg) translateY(-100%); }
+html[data-giro="-90"] body { transform: rotate(-90deg) translateX(-100%); }
+/* girada para deitado: vale o mesmo que o celular deitado de verdade */
+html[data-giro="90"] .dd-caixa { width: min(100%, 560px); padding: 12px 14px; }
+html[data-giro="90"] .dd-caixa h2 { font-size: 22px; }
+html[data-giro="90"] .dd-caixa p { margin: 4px 0 8px; min-height: 0; }
+html[data-giro="90"] .dd-lista { grid-template-columns: 1fr 1fr; margin-bottom: 10px; }
+html[data-giro="90"] .dd-caixa .btn-grande { padding: 10px; }
+html[data-giro="90"] .campo-img { background-size: cover !important; }
+html[data-giro="90"] .fim-campeao .av { width: 70px; height: 70px; }
+html[data-giro="90"] .fim-lista { flex-direction: row; flex-wrap: wrap; justify-content: center; width: min(640px, calc(94 * var(--vw))); }
