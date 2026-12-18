@@ -16,7 +16,8 @@
   const SUB = { normal: 'Normal', rapida: 'Rápido', lugar: 'Lugar', resposta: 'Resposta', equip: 'de Equipamento' };
   const GATILHO = { ataque: 'quando te atacarem', invocacao: 'quando alguém invocar', ativacao: 'quando alguém ativar uma carta', livre: 'a qualquer momento' };
   const NORMAL = 'rotate(0deg) translateY(0px) scale(1)';
-  const DEFESA = 'rotate(90deg) translateY(0px) scale(0.74)';
+  // defesa: a carta deita do mesmo tamanho que tem em pé (a casa dela alarga e a fileira abre espaço)
+  const DEFESA = 'rotate(90deg) translateY(0px) scale(1)';
   const CANCELA = Symbol('cancela');
 
   const ICONES = {
@@ -112,7 +113,8 @@
       return { ...PADRAO, ...salvo };
     } catch { return { ...PADRAO }; }
   }
-  function salvarCfg() { localStorage.setItem('duelo-cfg', JSON.stringify(cfg)); }
+  // no duelo online, as regras do anfitrião não ficam guardadas no seu celular
+  function salvarCfg() { localStorage.setItem('duelo-cfg', JSON.stringify(REDE.on && REDE.cfgAntes ? { ...cfg, ...REDE.cfgAntes } : cfg)); }
 
   /* ================= tela inicial ================= */
   const OPCOES = {
@@ -169,23 +171,28 @@
   const abertos = new Set();
   function telaInicio() {
     mesa.hidden = true; inicio.hidden = false;
+    if (REDE.host && REDE.sala) mandarSala(); // regras mudadas por quem criou a sala chegam a todos
     aplicarGiro();
     atualizarCampo();
     inicio.querySelectorAll('details[data-sec]').forEach(d => d.open ? abertos.add(d.dataset.sec) : abertos.delete(d.dataset.sec));
     const ops = NOMES.filter(n => n !== cfg.eu).slice(0, cfg.adversarios);
     const resumo = [`${cfg.paciencia} de Paciência`, `mão de ${cfg.maoInicial}`, `compra ${cfg.compra}`, `${cfg.jogadas || 'sem limite de'} jogadas`].join(' · ');
     const sec = (id, titulo, sub, corpo) => `<details class="ini-sec" data-sec="${id}"${abertos.has(id) ? ' open' : ''}><summary><span><b>${titulo}</b><small>${esc(sub)}</small></span>${ic('fim', 'seta-sec')}</summary><div class="ini-corpo">${corpo}</div></details>`;
+    const online = cfg.modo === 'online', s = REDE.sala, convidado = online && s && !REDE.host;
+    const modos = `<div class="modos">${[['robos', 'Contra robôs', 'neste celular'], ['online', 'Online', 'cada um no seu']].map(([v, r, s2]) =>
+      `<button class="${(cfg.modo || 'robos') === v ? 'on' : ''}" data-modo="${v}"${REDE.sala && v === 'robos' ? ' disabled' : ''}><b>${r}</b><small>${s2}</small></button>`).join('')}</div>`;
     inicio.innerHTML = `
-      <header class="ini-topo"><img src="icones/icone-192.png?v=4" alt=""><div><small>Mesa de teste</small><h1>Duelo</h1></div></header>
-      <section class="ini-quem">
+      <header class="ini-topo"><img src="icones/icone-192.png?v=4" alt=""><div><small>${online ? 'Duelo online' : 'Mesa de teste'}</small><h1>Duelo</h1></div></header>
+      ${modos}
+      ${online ? htmlOnline() : `<section class="ini-quem">
         <h2>Quem é você?</h2>
         <div class="quem">${NOMES.map(n => `<button class="pessoa ${cfg.eu === n ? 'on' : ops.includes(n) ? 'robo' : 'fora'}" data-k="eu" data-v="${esc(JSON.stringify(n))}" style="--cor:${COR[n]}"><span class="av">${av(n)}</span><b>${n}</b><small>${cfg.eu === n ? 'você' : ops.includes(n) ? 'robô' : 'fora'}</small></button>`).join('')}</div>
         <h2>Contra quantos?</h2>
         <div class="seg grande">${OPCOES.adversarios[1].map(([v, r, s2]) => `<button class="${cfg.adversarios === v ? 'on' : ''}" data-k="adversarios" data-v="${v}">${r}<small>${s2}</small></button>`).join('')}</div>
       </section>
-      <div class="comecar"><button class="btn-grande" data-acao="comecar">${ic('play')} Começar duelo</button><p>${esc(resumo)}</p></div>
+      <div class="comecar"><button class="btn-grande" data-acao="comecar">${ic('play')} Começar duelo</button><p>${esc(resumo)}</p></div>`}
       <nav class="ini-mais">
-        ${sec('regras', 'Regras', resumo, `
+        ${convidado ? `<div class="ini-sec regras-sala"><div><b>Regras de quem criou a sala</b><small>${esc(resumoRegras(s.regras))}</small></div></div>` : sec('regras', 'Regras', resumo, `
           <div class="passos">${['paciencia', 'jogadas', 'invocacoes', 'espacos', 'maoInicial', 'compra', 'limiteMao', 'baralho'].map(htmlPasso).join('')}</div>
           <p class="nota">Cada carta jogada ou baixada gasta 1 jogada. A Invocação Normal é 1 por turno; o Chamado (Invocação Especial) não conta nela. Com mais cartas que o limite no fim do turno, você descarta.</p>
           ${['chegada', 'dado', 'apanhei', 'vitimismo'].map(htmlChave).join('')}
@@ -199,7 +206,58 @@
       ${htmlInstalar()}
       <a class="link" href="../coletanea/">Voltar para a Coletânea</a>`;
   }
+  /* Online: sem sala, criar ou entrar com o código; na sala, cada um toca no seu nome e quem criou começa. */
+  function htmlOnline() {
+    const s = REDE.sala, erro = REDE.erro ? `<p class="sala-erro">${esc(REDE.erro)}</p>` : '';
+    if (!s) {
+      const ocupado = REDE.estado === 'abrindo' || REDE.estado === 'entrando';
+      return `<section class="ini-quem sala">
+        <p class="sala-nota">Cada um no seu celular, sem precisar estar na mesma rede. Um cria a sala e passa o código para os outros.</p>
+        <button class="btn-grande" data-acao="criar-sala" ${ocupado ? 'disabled' : ''}>${REDE.estado === 'abrindo' ? 'Abrindo a sala…' : `${ic('play')} Criar sala`}</button>
+        <h2>Ou entre numa sala</h2>
+        <div class="sala-entrar"><input id="cod-sala" maxlength="4" placeholder="CÓDIGO" autocomplete="off" autocapitalize="characters" spellcheck="false" value="${esc(REDE.codigo || '')}">
+          <button class="bt forte" data-acao="entrar-sala" ${ocupado ? 'disabled' : ''}>${REDE.estado === 'entrando' ? 'Entrando…' : 'Entrar'}</button></div>
+        ${erro}
+      </section>`;
+    }
+    const nomes = salaJogadores(s), livres = NOMES.filter(n => !s.assentos[n]);
+    const lugar = n => {
+      const d = s.assentos[n], meu = d === REDE.eu, robo = !d && nomes.includes(n);
+      return `<button class="pessoa ${meu ? 'on' : d ? 'ocupado' : robo ? 'robo' : 'livre'}" data-assento="${n}" style="--cor:${COR[n]}" ${d && !meu ? 'disabled' : ''}><span class="av">${av(n)}</span><b>${n}</b><small>${meu ? 'você' : d ? 'chegou' : robo ? 'robô' : 'livre'}</small></button>`;
+    };
+    const falta = nomes.length < 2 ? 'Precisa de pelo menos 2 jogadores' : s.semLugar ? `Falta ${s.semLugar > 1 ? s.semLugar + ' pessoas escolherem' : 'alguém escolher'} o lugar` : '';
+    return `<section class="ini-quem sala">
+      <div class="sala-cod"><div><small>Código da sala</small><b>${esc(s.codigo)}</b></div><button class="bt" data-acao="convidar">${REDE.aviso || 'Convidar'}</button></div>
+      <h2>Toque no seu nome</h2>
+      <div class="quem">${NOMES.map(lugar).join('')}</div>
+      <p class="sala-nota">${s.pessoas} ${s.pessoas > 1 ? 'pessoas' : 'pessoa'} na sala${s.jogando ? ' · o duelo está rolando' : ''}</p>
+      ${REDE.host && livres.length ? `<h2>Robôs nos lugares livres</h2><div class="seg grande">${Array.from({ length: livres.length + 1 }, (_, k) => `<button class="${(s.robos || 0) === k ? 'on' : ''}" data-robos="${k}">${k}</button>`).join('')}</div>` : ''}
+      ${erro}
+    </section>
+    <div class="comecar">${REDE.host
+      ? `<button class="btn-grande" data-acao="comecar-sala" ${falta || s.jogando ? 'disabled' : ''}>${ic('play')} Começar duelo</button><p>${esc(falta || `${nomes.length} jogadores · ${resumoRegras(cfg)}`)}</p>`
+      : `<div class="sala-espera">${s.jogando ? 'O duelo já começou sem você.' : 'Esperando quem criou a sala começar…'}</div>`}
+      <button class="link sair-sala" data-acao="sair-sala">Sair da sala</button></div>`;
+  }
+  inicio.addEventListener('keydown', ev => { if (ev.key === 'Enter' && ev.target.id === 'cod-sala') entrarSala(ev.target.value); });
   inicio.addEventListener('click', ev => {
+    const md = ev.target.closest('[data-modo]');
+    if (md) { if (!md.disabled) { cfg.modo = md.dataset.modo; REDE.erro = ''; salvarCfg(); telaInicio(); } return; }
+    const ac0 = ev.target.closest('[data-acao]'), a0 = ac0 && ac0.dataset.acao;
+    if (a0 === 'criar-sala') { criarSala(); return; }
+    if (a0 === 'entrar-sala') { entrarSala(($('#cod-sala') || {}).value); return; }
+    if (a0 === 'sair-sala') { sairSala(); REDE.erro = ''; telaInicio(); return; }
+    if (a0 === 'convidar') { convidar(); return; }
+    if (a0 === 'comecar-sala') { comecarSala(); return; }
+    const as = ev.target.closest('[data-assento]');
+    if (as && REDE.sala) {
+      const n = as.dataset.assento;
+      cfg.eu = n; salvarCfg();
+      if (REDE.host) { pegarAssento(REDE.eu, n); mandarSala(); telaInicio(); } else mandar({ t: 'assento', nome: n });
+      return;
+    }
+    const rb = ev.target.closest('[data-robos]');
+    if (rb && REDE.host) { REDE.sala.robos = +rb.dataset.robos; mandarSala(); telaInicio(); return; }
     const p = ev.target.closest('[data-passo]');
     if (p) {
       const k = p.dataset.passo, L = OPCOES[k][1], i = L.findIndex(x => String(x[0]) === String(cfg[k]));
@@ -326,7 +384,12 @@
       <div class="gal-info">Código <b>${esc(id)}</b> · arte ${fotosDe(c).length ? fotosDe(c).map(f => `<b>${esc(f)}</b>${temArte(f) ? ' ✓' : ''}`).join(' ou ') : '<b>nenhuma ainda</b>'}${c.precisaFoto ? ' · precisa de uma foto da história' : ''}</div>
 </div>`);
   }
-  addEventListener('hashchange', () => { if (location.hash === '#cartas') galeria(); else if (mesa.hidden) telaInicio(); });
+  addEventListener('hashchange', () => {
+    const link = /^#sala-([A-Za-z]{4})$/.exec(location.hash);
+    if (location.hash === '#cartas') galeria();
+    else if (link && mesa.hidden && !REDE.sala) { cfg.modo = 'online'; entrarSala(link[1]); }
+    else if (mesa.hidden) telaInicio();
+  });
 
   /* ================= estado ================= */
   function novaCarta(id, dono) {
@@ -338,6 +401,11 @@
   // quem está neste celular: 0 na mesa de teste; no duelo online, o lugar desta pessoa na ordem da mesa
   let EU = 0;
   const eu = () => S.jogadores[EU];
+  // só para testar em localhost: ?robo faz o seu lado jogar sozinho (e, no duelo online, mandar as decisões pela rede)
+  const AUTO = location.hostname === 'localhost' && /[?&]robo\b/.test(location.search);
+  /* Quem decide por si: na mesa de teste, só você; no duelo online, cada lugar ocupado por uma pessoa.
+     Os robôs decidem com a sorte da partida (a mesma em todo celular), então não precisam mandar nada. */
+  const humano = P => REDE.on ? S.humanos.has(P.id) : P.id === EU;
   // os outros, na ordem da mesa a partir de quem vem depois de você
   const outros = () => { const n = S.jogadores.length; return Array.from({ length: n - 1 }, (_, k) => S.jogadores[(EU + 1 + k) % n]); };
   const vivos = () => S.jogadores.filter(x => !x.fora);
@@ -499,7 +567,7 @@
     const emDef = c.tipo === 'parente' && c.defesa;
     if (emDef) defAgora.add(c.uid);
     const casa = emDef ? `<i class="casa deitada${defAntes.has(c.uid) ? '' : ' mexeu'}"></i>` : defAntes.has(c.uid) ? '<i class="casa mexeu"></i>' : '';
-    return `<div class="slot${casa ? ' com-casa' : ''}">${casa}${htmlCarta(c, { virada: c.moita, espiar: meu && c.moita, pos: c.defesa ? DEFESA : NORMAL, pode: o.pode && o.pode(c), ativavel: meu && ativavel(c) })}${marca}</div>`;
+    return `<div class="slot${casa ? ' com-casa' : ''}${emDef ? ' def' : ''}">${casa}${htmlCarta(c, { virada: c.moita, espiar: meu && c.moita, pos: c.defesa ? DEFESA : NORMAL, pode: o.pode && o.pode(c), ativavel: meu && ativavel(c) })}${marca}</div>`;
   }
 
   const efsLugar = c => [].concat(c.lugar || []);
@@ -550,9 +618,9 @@
       return `
       <div class="turno-bts">
         ${S.batalha
-          ? `<button class="bt" data-acao="jogadas" ${oc}>‹ Jogadas</button><div class="vezinfo"><b class="batalha">${ic('espada')} Batalha</b><span>Arraste até o alvo</span></div>`
-          : `<button class="bt perigo" data-acao="batalha" ${oc || (semAtq ? 'disabled' : '')} title="${semAtq}">${ic('espada')} Atacar</button>${semAtq ? `<span class="sem-atq">${semAtq}</span>` : ''}`}
-        <button class="bt forte" data-acao="encerrar" ${oc}>Passar a vez ${ic('fim')}</button>
+          ? `<button class="bt-turno" data-acao="jogadas" ${oc}>${ic('magia')}<small>Jogadas</small></button><div class="vezinfo"><b class="batalha">${ic('espada')} Batalha</b><span>Arraste até o alvo</span></div>`
+          : `<button class="bt-turno" data-acao="batalha" ${oc || (semAtq ? 'disabled' : '')} title="${semAtq}">${ic('espada')}<small>Atacar</small></button>${semAtq ? `<span class="sem-atq">${semAtq}</span>` : ''}`}
+        <button class="bt-turno" data-acao="encerrar" ${oc}>${ic('fim')}<small>Passar a vez</small></button>
       </div>
       <div class="ativando">${S.centro.map(c => htmlCarta(c)).join('')}</div>`;
     }
@@ -571,14 +639,14 @@
     const pips = cfg.jogadas ? '<i></i>'.repeat(Math.max(0, cfg.jogadas - S.jogadas)) + '<i class="usada"></i>'.repeat(Math.min(cfg.jogadas, S.jogadas)) : 'sem limite';
     const ui = S.ui;
     return `
-      <div class="meu-info ${ui.escolha && ui.escolha.jogs && ui.escolha.jogs.has(0) ? 'alvo' : ''}" data-jog="0" style="--cor:${COR[P.nome]}">
+      <div class="meu-info ${ui.escolha && ui.escolha.jogs && ui.escolha.jogs.has(EU) ? 'alvo' : ''}" data-jog="${EU}" style="--cor:${COR[P.nome]}">
         <span class="av">${P.fora ? ic('caveira') : av(P.nome)}</span><b>${c === P ? ic('coroa', 'coroa') : ''}${esc(P.nome)}${!P.fora && apanhou(P) && vivos().length > 2 ? `<span class="selo">${ic('escudo')}Já apanhei</span>` : ''}</b>${htmlPac(P)}
         ${S.vez === EU ? `<span class="pips">Jogadas ${pips}</span>` : ''}
       </div>
       <div class="meu-grade">
-        <div class="linha l-monstros">${rot('pessoa')}${P.monstros.map((x, k) => slot(x, 0, { pode: podeAgir, k, fila: 'monstros' })).join('')}</div>
+        <div class="linha l-monstros">${rot('pessoa')}${P.monstros.map((x, k) => slot(x, EU, { pode: podeAgir, k, fila: 'monstros' })).join('')}</div>
         <div class="lado">${htmlBaralho(P)}</div>
-        <div class="linha l-fundo">${rot('magia')}${P.fundo.map((x, k) => slot(x, 0, { pode: c => !!(ui.resposta && ui.resposta.cand.includes(c)), k, fila: 'fundo' })).join('')}</div>
+        <div class="linha l-fundo">${rot('magia')}${P.fundo.map((x, k) => slot(x, EU, { pode: c => !!(ui.resposta && ui.resposta.cand.includes(c)), k, fila: 'fundo' })).join('')}</div>
         <div class="lado">${htmlGel(P)}</div>
       </div>`;
   }
@@ -632,6 +700,8 @@
   function htmlFolhas() {
     const ui = S.ui;
     let h = '';
+    // duelo online: esperando outra pessoa decidir (responder, escolher um alvo, descartar)
+    if (ui.esperaRede != null && !S.fim) { const X = J(ui.esperaRede); h += `<div class="espera-rede" style="--cor:${COR[X.nome]}"><span class="av">${av(X.nome)}</span>${esc(X.nome)} está decidindo…</div>`; }
     if (ui.filtro && !ui.escolha && !ui.solta) {
       const n = eu().mao.filter(c => podeJogarDaMao(c) && (ui.filtro.fila === 'monstros' ? c.tipo === 'parente' : c.tipo !== 'parente')).length;
       h += `<div class="dica">${n ? `${n} carta${n > 1 ? 's' : ''} da mão cabe${n > 1 ? 'm' : ''} aqui: toque numa para jogar` : `Nenhuma carta da mão pode ir para ${ui.filtro.fila === 'monstros' ? 'os Personagens' : 'o fundo'} agora`}<button data-acao="cancelar-filtro">Ok</button></div>`;
@@ -664,15 +734,15 @@
       let ops = '';
       if (c.tipo === 'parente') {
         const m = podeInvocar(P, c), t = nTrib(c);
-        ops = (chamaNomes(c).length && !podeChamar(P, c) ? op('estrela', 'Invocação Especial', `${quemChama(P, c).nome.split(/[ ,]/)[0]} chama · não gasta a invocação do turno`, () => acao(() => invocar(P, c, false, [], true)), '', 'forte ativa') : '')
+        ops = (chamaNomes(c).length && !podeChamar(P, c) ? op('estrela', 'Invocação Especial', `${quemChama(P, c).nome.split(/[ ,]/)[0]} chama · não gasta a invocação do turno`, () => humanoChamar(c), '', 'forte ativa') : '')
           + op(t ? 'sacrificio' : 'invocar', 'Invocar', t ? `Em ataque · ${t} sacrifício${t > 1 ? 's' : ''}` : 'Em ataque, para cima', () => humanoInvocar(c, false), m, chamaNomes(c).length && !podeChamar(P, c) ? '' : 'forte')
           + op('baixar', 'Baixar', 'Virado, em defesa', () => humanoInvocar(c, true), m);
       } else if (c.tipo === 'indireta') {
         // Indireta não se ativa direto: fica virada esperando a hora de responder
-        ops = op('baixar', 'Baixar', 'Fica virada; aparece quando der para responder', () => acao(() => baixar(P, c)), podeBaixar(P), 'forte');
+        ops = op('baixar', 'Baixar', 'Fica virada; aparece quando der para responder', () => humanoBaixar(c), podeBaixar(P), 'forte');
       } else {
         ops = op(c.sub === 'equip' ? 'equipar' : 'raio', c.sub === 'lugar' ? 'Jogar Lugar' : c.sub === 'equip' ? 'Equipar' : 'Ativar', c.sub === 'equip' ? 'Num Personagem seu' : 'Usa o efeito agora', () => humanoAtivarMao(c), podeAtivarDaMao(P, c), 'forte ativa')
-          + (c.sub === 'equip' ? '' : op('baixar', 'Baixar', c.sub === 'rapida' ? 'Dá para usar até na vez dos outros' : 'Para usar depois', () => acao(() => baixar(P, c)), podeBaixar(P)));
+          + (c.sub === 'equip' ? '' : op('baixar', 'Baixar', c.sub === 'rapida' ? 'Dá para usar até na vez dos outros' : 'Para usar depois', () => humanoBaixar(c), podeBaixar(P)));
       }
       h += `<div class="fundo-solta" data-acao="cancelar-solta"></div><div class="folha solta">
         <div class="solta-carta">${htmlCarta(c)}</div>
@@ -763,12 +833,15 @@
     // Cada tamanho começa no máximo que cabe na largura; depois tudo encolhe junto até caber na altura.
     // A mão encolhe mais devagar (precisa dar para ler); as fileiras de trás são menores que as da frente.
     // largura do seu campo: ícone da fileira + N casas com 8 px entre elas + a coluna do baralho (70%) + bordas da mesa
-    let fw = Math.min(76, (W - 36 - N * 8) / (N + 0.7));
+    // carta em defesa deita do mesmo tamanho: a casa dela fica 40% mais larga, e a fileira encolhe um pouco para caber
+    const deit = P => P.monstros.filter(m => m && m.defesa).length * .4;
+    const dMeu = deit(eu()), dOps = Math.max(0, ...outros().map(deit)), No = N + dOps;
+    let fw = Math.min(76, (W - 36 - N * 8) / (N + 0.7 + dMeu));
     let mw = Math.min(118, W / 3.4);
-    let ow = deitado() ? Math.min(nOps === 1 ? 62 : 56, ((W - (nOps - 1) * 6) / nOps - 26 - (N - 1) * (nOps === 1 ? 10 : 4)) / N)
-      : nOps === 1 ? Math.min(60, (W - 20 - 12 - (N - 1) * 10) / N)
-      : faixas ? Math.min(66, (W - 12 - 12 - 80 - 6 - 12 - (N - 1) * 4) / N)
-      : Math.min(52, ((W - 12 - (colsOps() - 1) * 6) / colsOps() - 8 - 12 - (N - 1) * 4) / N);
+    let ow = deitado() ? Math.min(nOps === 1 ? 62 : 56, ((W - (nOps - 1) * 6) / nOps - 26 - (N - 1) * (nOps === 1 ? 10 : 4)) / No)
+      : nOps === 1 ? Math.min(60, (W - 20 - 12 - (N - 1) * 10) / No)
+      : faixas ? Math.min(66, (W - 12 - 12 - 80 - 6 - 12 - (N - 1) * 4) / No)
+      : Math.min(52, ((W - 12 - (colsOps() - 1) * 6) / colsOps() - 8 - 12 - (N - 1) * 4) / No);
     const altCampo = () => ow * 1.4 * 1.62 + 4; // a fileira de trás dos adversários é menor (62%)
     const linOps = Math.ceil(nOps / colsOps());
     const altOps = () => deitado() ? altCampo() + 30 + 10 : faixas ? nOps * (altCampo() + 12) + (nOps - 1) * 5 : linOps * (altCampo() + ow * .55 * 1.4 + 48) + (linOps - 1) * 6;
@@ -858,8 +931,8 @@
     const sobra = ce.getBoundingClientRect().height - (fw * .62 * 1.4 + 12) - 6;
     if (sobra < 6) return;
     const porOw = emFaixas() ? nOps * 1.4 * 1.62 : Math.ceil(nOps / colsOps()) * 1.4 * (1.62 + .55);
-    const W = larguraCol(), N = nEsp();
-    const teto = nOps === 1 ? (W - 32 - (N - 1) * 10) / N : emFaixas() ? (W - 122 - (N - 1) * 4) / N : ((W - 12 - (colsOps() - 1) * 6) / colsOps() - 20 - (N - 1) * 4) / N;
+    const W = larguraCol(), N = nEsp(), No = N + Math.max(0, ...outros().map(P => P.monstros.filter(m => m && m.defesa).length * .4));
+    const teto = nOps === 1 ? (W - 32 - (N - 1) * 10) / No : emFaixas() ? (W - 122 - (N - 1) * 4) / No : ((W - 12 - (colsOps() - 1) * 6) / colsOps() - 20 - (N - 1) * 4) / No;
     mesa.style.setProperty('--ow', Math.min(teto, ow + sobra / porOw).toFixed(1) + 'px');
   }
 
@@ -993,7 +1066,13 @@
         } else if (mexeu) {
           el.animate([{ transform: `translate(${dx}px,${dy}px) scale(${sx},${sy})`, transformOrigin: '0 0', zIndex: 60 }, { transform: 'none', transformOrigin: '0 0', zIndex: 60 }], { duration: dur, easing: ease });
         }
-        if (!pousa && a.pos && a.pos !== pos.style.transform) pos.animate([{ transform: a.pos }, { transform: pos.style.transform }], { duration: dur, easing: ease });
+        if (!pousa && a.pos && a.pos !== pos.style.transform) {
+          // defesa em pé: a carta dá um girinho (encolhe, vira um pouco e assenta); deitada: gira até deitar e quica
+          // gira até a posição nova, levanta um pouco no meio do giro e assenta com um quique
+          const para = pos.style.transform, deita = para === DEFESA;
+          pos.animate([{ transform: a.pos }, { transform: `rotate(${deita ? 50 : 40}deg) translateY(0px) scale(1.12)`, offset: .45 }, { transform: `rotate(${deita ? 95 : -5}deg) translateY(0px) scale(1.02)`, offset: .8 }, { transform: para }],
+            { duration: dur * 1.3, easing: 'cubic-bezier(.3,.7,.3,1)' });
+        }
         if (!pousa && a.virada !== virada) {
           inn.animate([{ transform: `rotateY(${a.virada === '1' ? 180 : 0}deg)` }, { transform: `rotateY(${virada === '1' ? 180 : 0}deg)` }], { duration: dur * 1.2, easing: 'ease-in-out' });
           maior = Math.max(maior, dur * 1.2);
@@ -1008,7 +1087,7 @@
           el.animate([{ transform: `translate(${dx}px,${dy}px) scale(${sx},${sy})`, transformOrigin: '0 0', zIndex: 60 }, { transform: 'none', transformOrigin: '0 0', zIndex: 60 }], { duration: dur, delay: atraso, easing: ease, fill: 'backwards' });
           if (virada === '0' && !el.closest('.slot')) inn.animate([{ transform: 'rotateY(180deg)' }, { transform: 'rotateY(180deg)', offset: .35 }, { transform: 'rotateY(0deg)' }], { duration: dur * 1.3, delay: atraso, easing: 'ease-in-out', fill: 'backwards' });
           if (el.closest('.slot')) pousar(el, dur + atraso);
-          else if (el.dataset.dono === '0') setTimeout(som.compra, atraso);
+          else if (el.dataset.dono === String(EU)) setTimeout(som.compra, atraso);
         } else {
           el.animate([{ opacity: 0, transform: 'scale(.6)' }, { opacity: 1, transform: 'none' }], { duration: dur, delay: atraso, fill: 'backwards' });
         }
@@ -1274,8 +1353,8 @@
     await render();
     const assiste = P.id === EU && cfg.palpiteiro && vivos().length >= 2;
     await faixa(P.id === EU ? 'Você perdeu a paciência!' : `${P.nome} perdeu a paciência!`, assiste ? 'Agora você é Palpiteiro: a cada rodada, tira 200 de alguém' : cfg.palpiteiro && vivos().length >= 2 ? 'Saiu do jogo e virou Palpiteiro' : 'Saiu do jogo');
-    if ((P.id === EU && !assiste) || vivos().length <= 1) throw new FimDeJogo();
-    if (P.id === EU && S.vez === EU && S.fimTurnoHumano) S.fimTurnoHumano();
+    // no duelo online, quem sai continua assistindo (o celular segue o jogo para não perder o passo dos outros)
+    if ((P.id === EU && !assiste && !REDE.on) || vivos().length <= 1) throw new FimDeJogo();
   }
 
   async function destruir(...cs) {
@@ -1467,6 +1546,7 @@
     await render();
     if (especial && P.id !== EU) await destaque(c, P, `Chamado por ${quem ? quem.nome : P.nome}`, 'fez uma Invocação Especial');
     if (especial) await chamadoFx(quem, c);
+    else if (!moita) await seloFx(c); // invocação normal também acende ao pousar
     if (!moita && (c.especial || atk(c) >= 3000)) await entradaEpica(c);
     if (!moita) await usarHab(c, 'entrar');
     if (!moita && noCampo(c)) {
@@ -1476,9 +1556,9 @@
     }
   }
 
-  // o espaço onde você soltou a carta (se estiver livre); se não, o primeiro livre
+  // o espaço onde a pessoa soltou a carta (vem no comando; se não estiver livre, o primeiro livre)
   function espaco(P, L) {
-    const k = P.id === EU ? S.slotPref : null;
+    const k = S.slotPref;
     S.slotPref = null;
     return k != null && L[k] === null ? k : L.indexOf(null);
   }
@@ -1699,7 +1779,8 @@
   function elegiveis(P, ev) {
     if (P.fora) return [];
     let L = P.fundo.filter(c => c && c.moita && c.baixadaTurno < S.turno && serve(P, c, ev));
-    if (P.id === EU && S.silencio === S.turno) L = L.filter(c => c.gatilho === 'ataque' && ev.tipo === 'ataque');
+    // "Não perguntar neste turno": vale por jogador (no online, todos os celulares precisam saber)
+    if (P.silencio === S.turno) L = L.filter(c => c.gatilho === 'ataque' && ev.tipo === 'ataque');
     return L;
   }
 
@@ -1707,7 +1788,8 @@
     for (const P of ordemApos(ev.de)) {
       const cand = elegiveis(P, ev);
       if (!cand.length) continue;
-      const r = P.id === EU ? await perguntarHumano(P, ev, cand) : botResponde(P, ev, cand);
+      let r = humano(P) ? await decidir(P, 'resposta', () => perguntarHumano(P, ev, cand), () => botResponde(P, ev, cand)) : botResponde(P, ev, cand);
+      if (r && r.silenciar) { P.silencio = S.turno; r = null; }
       if (r) { r.evento = ev; if (P.id !== EU) await espera(350); return r; }
     }
     return null;
@@ -1963,7 +2045,7 @@
       let alvo;
       if (h.alvo) {
         if (!alvosPossiveis(P, h.alvo).length) continue;
-        alvo = P.id === EU && !S.auto ? await escolherAlvo(P, fonte) : botAlvo(P, fonte);
+        alvo = humano(P) ? await decidir(P, 'alvo', () => escolherAlvo(P, fonte), () => botAlvo(P, fonte)) : botAlvo(P, fonte);
         if (!alvo || alvo === CANCELA) continue;
       }
       log(`Efeito de ${c.nome}: ${h.texto || ''}`.replace(/: $/, '.'));
@@ -2010,17 +2092,50 @@
   }
 
   /* ================= você ================= */
+  /* Na sua vez, o jogo espera um comando seu (S.esperaCmd). acao() roda a parte de escolher na tela
+     (sacrifício, alvo…) e termina mandando o comando com comando(); quem executa é o turno (rodar). */
   function acao(fn) {
-    if (S.ui.ocupado || S.fim) return;
+    if (S.ui.ocupado || S.fim || !S.esperaCmd) return;
     S.ui.ocupado = true; S.ui.sel = null;
     fecharCamada();
     Promise.resolve().then(fn).catch(erro).finally(() => {
-      S.ui.ocupado = false;
-      if (!S.fim) render();
+      // se mandou um comando, o turno é quem libera a tela quando ele acabar
+      // se mandou um comando, o turno é quem libera a tela e redesenha (redesenhar aqui junto cortava a animação dele)
+      S.ui.ocupado = !S.esperaCmd;
+      if (!S.fim && S.esperaCmd) render();
     });
   }
+  function comando(cmd) {
+    const res = S.esperaCmd;
+    if (!res) return;
+    S.esperaCmd = null;
+    S.ui.ocupado = true; S.ui.sel = null; S.ui.solta = null; S.ui.filtro = null;
+    if (cmd.k === undefined) cmd.k = S.ui.slotPref == null ? null : S.ui.slotPref;
+    S.ui.slotPref = null;
+    fecharCamada();
+    res(cmd);
+  }
+  // executa um comando (seu, de outra pessoa pela rede ou de um robô): é o mesmo caminho para todos
+  async function rodar(P, cmd) {
+    const c = cmd.c;
+    if (cmd.a !== 'encerrar' && !c) { console.warn('comando sem carta', cmd); return; }
+    S.slotPref = cmd.k == null ? null : cmd.k;
+    if (cmd.a === 'invocar') await invocar(P, c, !!cmd.moita, cmd.tribs || [], !!cmd.esp);
+    else if (cmd.a === 'ativarMao') await ativarDaMao(P, c, cmd.alvo);
+    else if (cmd.a === 'ativarCampo') await corrente({ carta: c, jogador: P, alvo: cmd.alvo });
+    else if (cmd.a === 'baixar') await baixar(P, c);
+    else if (cmd.a === 'atacar') await atacar(P, c, cmd.alvoJ, cmd.alvoC || null);
+    else if (cmd.a === 'efeito') await usarEfeito(P, c);
+    else if (cmd.a === 'posicao') await mudarPosicao(P, c);
+    S.slotPref = null;
+  }
+  // robô (ou você no modo ?robo): no online, a sua jogada automática também vai para a rede
+  async function jogar(P, cmd) {
+    if (humano(P)) cmd = await decidir(P, 'cmd', null, () => cmd);
+    await rodar(P, cmd);
+  }
   function erro(e) {
-    if (e instanceof FimDeJogo) { if (S.rejeitar) S.rejeitar(e); return; }
+    if (e instanceof FimDeJogo) return;
     console.error(e);
     mostrarErro(e);
   }
@@ -2053,21 +2168,23 @@
         if (!v) return;
         tribs.push(S.todas.get(v.uid));
       }
-      await invocar(P, c, moita, tribs);
+      comando({ a: 'invocar', c, moita, tribs });
     });
   }
+  const humanoChamar = c => acao(() => comando({ a: 'invocar', c, moita: false, tribs: [], esp: true }));
+  const humanoBaixar = c => acao(() => comando({ a: 'baixar', c }));
   function humanoAtivarMao(c) {
     acao(async () => {
       const alvo = await escolherAlvo(eu(), c);
       if (alvo === CANCELA) return;
-      await ativarDaMao(eu(), c, alvo);
+      comando({ a: 'ativarMao', c, alvo });
     });
   }
   function humanoAtivarCampo(c) {
     acao(async () => {
       const alvo = await escolherAlvo(eu(), c);
       if (alvo === CANCELA) return;
-      await corrente({ carta: c, jogador: eu(), alvo });
+      comando({ a: 'ativarCampo', c, alvo });
     });
   }
   function humanoAtacar(c, pronto) {
@@ -2079,8 +2196,8 @@
       else if (a.uids.size + a.jogs.size === 1) v = a.uids.size ? { uid: [...a.uids][0] } : { jog: [...a.jogs][0] };
       else v = await escolher(`Atacar quem com ${c.nome}?`, a);
       if (!v) return;
-      if (v.uid) { const t = S.todas.get(v.uid); await atacar(P, c, J(t.dono), t); }
-      else await atacar(P, c, J(v.jog), null);
+      if (v.uid) { const t = S.todas.get(v.uid); comando({ a: 'atacar', c, alvoJ: J(t.dono), alvoC: t }); }
+      else comando({ a: 'atacar', c, alvoJ: J(v.jog), alvoC: null });
     });
   }
 
@@ -2095,19 +2212,19 @@
       if (c.tipo === 'parente') {
         const m = podeInvocar(P, c);
         const t = nTrib(c);
-        if (chamaNomes(c).length) L.push({ ico: 'estrela', tit: 'Invocação Especial', sub: `${quemChama(P, c) ? quemChama(P, c).nome.split(/[ ,]/)[0] + ' chama' : 'Chamado'} · sem sacrifício`, fn: () => acao(() => invocar(P, c, false, [], true)), off: podeChamar(P, c), cls: 'forte especial' });
+        if (chamaNomes(c).length) L.push({ ico: 'estrela', tit: 'Invocação Especial', sub: `${quemChama(P, c) ? quemChama(P, c).nome.split(/[ ,]/)[0] + ' chama' : 'Chamado'} · sem sacrifício`, fn: () => humanoChamar(c), off: podeChamar(P, c), cls: 'forte especial' });
         L.push({ ico: t ? 'sacrificio' : 'invocar', tit: 'Invocar', sub: t ? `${t} sacrifício${t > 1 ? 's' : ''}` : 'Em ataque', fn: () => humanoInvocar(c, false), off: m, cls: 'forte' });
         L.push({ ico: 'baixar', tit: 'Baixar', sub: 'Virado, em defesa', fn: () => humanoInvocar(c, true), off: m });
       } else if (c.tipo === 'truque') {
         L.push({ ico: c.sub === 'equip' ? 'equipar' : 'raio', tit: c.sub === 'lugar' ? 'Jogar Lugar' : c.sub === 'equip' ? 'Equipar' : 'Ativar', sub: c.sub === 'equip' ? 'Num Personagem seu' : 'Usa o efeito agora', fn: () => humanoAtivarMao(c), off: podeAtivarDaMao(P, c), cls: 'forte especial' });
-        if (c.sub !== 'equip') L.push({ ico: 'baixar', tit: 'Baixar', sub: c.sub === 'rapida' ? 'Dá para usar na vez dos outros' : 'Virado, para usar depois', fn: () => acao(() => baixar(P, c)), off: podeBaixar(P) });
+        if (c.sub !== 'equip') L.push({ ico: 'baixar', tit: 'Baixar', sub: c.sub === 'rapida' ? 'Dá para usar na vez dos outros' : 'Virado, para usar depois', fn: () => humanoBaixar(c), off: podeBaixar(P) });
       } else {
-        L.push({ ico: 'baixar', tit: 'Baixar', sub: 'Aparece quando der para responder', fn: () => acao(() => baixar(P, c)), off: podeBaixar(P), cls: 'forte' });
+        L.push({ ico: 'baixar', tit: 'Baixar', sub: 'Aparece quando der para responder', fn: () => humanoBaixar(c), off: podeBaixar(P), cls: 'forte' });
       }
     } else if (lc === 'monstros') {
-      if (principal && !c.defesa) L.push({ rot: ic('espada') + ' Atacar', fn: () => humanoAtacar(c), off: podeAtacar(P, c), cls: 'perigo' });
-      if (principal && habAtivar(c)) L.push({ rot: ic('raio') + ' Usar efeito', fn: () => acao(() => usarEfeito(P, c)), off: podeUsarEfeito(c), cls: 'forte especial' });
-      if (principal) L.push({ rot: c.moita ? 'Virar para cima' : (c.defesa ? 'Pôr em ataque' : 'Pôr em defesa'), fn: () => acao(() => mudarPosicao(P, c)), off: podeMudar(c) });
+      if (principal && !c.defesa) L.push({ rot: ic('espada') + '<small>Atacar</small>', fn: () => humanoAtacar(c), off: podeAtacar(P, c), cls: 'bt-turno' });
+      if (principal && habAtivar(c)) L.push({ rot: ic('raio') + ' Usar efeito', fn: () => acao(() => comando({ a: 'efeito', c })), off: podeUsarEfeito(c), cls: 'forte especial' });
+      if (principal) L.push({ rot: ic(c.moita ? 'olho' : c.defesa ? 'espada' : 'escudo') + `<small>${c.moita ? 'Virar para cima' : c.defesa ? 'Pôr em ataque' : 'Pôr em defesa'}</small>`, cls: 'bt-turno', fn: () => acao(() => comando({ a: 'posicao', c })), off: podeMudar(c) });
     } else if (lc === 'fundo' && c.moita) {
       if (minhaVez) L.push({ rot: ic('raio') + ' Ativar', fn: () => humanoAtivarCampo(c), off: podeAtivarNoCampo(P, c), cls: 'forte especial' });
       else L.push({ rot: 'Ativar', fn: () => {}, off: c.tipo === 'indireta' ? 'Vai aparecer quando der para usar' : 'Espere a sua vez' });
@@ -2123,7 +2240,7 @@
       const liga = resto => { clearTimeout(timer); if (ms) timer = setTimeout(() => fim(null), resto); };
       function fim(v) { clearTimeout(timer); S.ui.resposta = null; render(); res(v); }
       r.passar = () => fim(null);
-      r.silenciar = () => { S.silencio = S.turno; fim(null); };
+      r.silenciar = () => fim({ silenciar: true });
       r.ativar = async c => {
         clearTimeout(timer);
         const alvo = await escolherAlvo(P, c);
@@ -2234,21 +2351,21 @@
     for (const c of P.mao.filter(x => x.sub === 'lugar')) {
       if (!temJogada()) break;
       if (P.fundo.some(x => x && x.sub === 'lugar' && !x.moita) || podeAtivarDaMao(P, c)) break;
-      if (sorte() < .75) { await ativarDaMao(P, c, undefined); await espera(400); break; }
+      if (sorte() < .75) { await jogar(P, { a: 'ativarMao', c }); await espera(400); break; }
     }
     if (fora()) return;
     // Invocação
     while (temJogada() && (!cfg.invocacoes || S.invocacoes < cfg.invocacoes)) {
       const inv = escolhaInvocacao(P);
       if (!inv) break;
-      await invocar(P, inv.c, inv.moita, inv.tribs);
+      await jogar(P, { a: 'invocar', c: inv.c, moita: inv.moita, tribs: inv.tribs });
       await espera(450);
       if (fora()) return;
     }
     // Chamado (Invocação Especial)
     for (const c of [...P.mao].sort((a, b) => b.atk - a.atk)) {
       if (!P.mao.includes(c) || podeChamar(P, c)) continue;
-      await invocar(P, c, false, [], true); await espera(450);
+      await jogar(P, { a: 'invocar', c, moita: false, tribs: [], esp: true }); await espera(450);
       if (fora()) return;
       break;
     }
@@ -2262,7 +2379,7 @@
         const ms = P.monstros.filter(m => m && !m.moita && !P.fundo.some(L => L && L.equipado === m.uid));
         const m = c.equip.semAtaque ? [...ms].sort((a, b) => atk(a) - atk(b))[0] : [...ms].sort((a, b) => atk(b) - atk(a))[0];
         if (!m || sorte() < .3) continue;
-        await ativarDaMao(P, c, m); await espera(400); continue;
+        await jogar(P, { a: 'ativarMao', c, alvo: m }); await espera(400); continue;
       }
       if (c.fx === 'comprar' || c.fx === 'comprar2') usar = true;
       if (c.fx === 'curar') usar = P.paciencia <= cfg.paciencia - (c.n || 1000);
@@ -2281,7 +2398,7 @@
       if (!usar) continue;
       const alvo = c.alvo ? botAlvo(P, c) : undefined;
       if (c.alvo && !alvo) continue;
-      await ativarDaMao(P, c, alvo);
+      await jogar(P, { a: 'ativarMao', c, alvo });
       await espera(400);
       if (fora()) return;
     }
@@ -2290,18 +2407,18 @@
       if (!c || !c.moita || c.baixadaTurno >= S.turno) continue;
       if (ehDano(c)) {
         const alvo = botAlvo(P, c);
-        if (alvo) { await corrente({ carta: c, jogador: P, alvo }); await espera(400); if (fora()) return; }
+        if (alvo) { await jogar(P, { a: 'ativarCampo', c, alvo }); await espera(400); if (fora()) return; }
       }
     }
     // Baixar Indiretas e Truques Rápidos
     for (const c of [...P.mao]) {
       if (podeBaixar(P)) break;
-      if (c.tipo === 'indireta' || (c.tipo === 'truque' && c.sub === 'rapida')) { await baixar(P, c); await espera(350); }
+      if (c.tipo === 'indireta' || (c.tipo === 'truque' && c.sub === 'rapida')) { await jogar(P, { a: 'baixar', c }); await espera(350); }
     }
     // Efeitos de Personagem que dá para ativar
     for (const m of [...P.monstros]) {
       if (!m || podeUsarEfeito(m) || sorte() < .2) continue;
-      await usarEfeito(P, m); await espera(350);
+      await jogar(P, { a: 'efeito', c: m }); await espera(350);
       if (fora()) return;
     }
     // Batalha
@@ -2312,7 +2429,7 @@
         if (!a || !noCampo(a) || a.defesa || a.atacou) continue;
         const t = alvoDeAtaqueBot(P, a);
         if (!t) continue;
-        await atacar(P, a, t.jog, t.carta);
+        await jogar(P, { a: 'atacar', c: a, alvoJ: t.jog, alvoC: t.carta });
         await espera(450);
       }
     }
@@ -2324,17 +2441,13 @@
     const lim = cfg.limiteMao;
     if (!lim || P.mao.length <= lim) return;
     const n = P.mao.length - lim;
-    let fora;
-    if (P.id === EU) {
-      fora = await new Promise(res => {
-        const d = { n, sel: new Set(), ok: () => { S.ui.descarte = null; res([...d.sel].map(u => S.todas.get(u))); } };
-        S.ui.descarte = d; render();
-      });
-    } else {
-      const valor = c => (c.tipo === 'parente' ? c.atk : 1500);
-      fora = [...P.mao].sort((a, b) => valor(a) - valor(b)).slice(0, n);
-    }
-    for (const c of fora) paraCemiterio(c);
+    const valor = c => (c.tipo === 'parente' ? c.atk : 1500);
+    const robo = () => [...P.mao].sort((a, b) => valor(a) - valor(b)).slice(0, n);
+    const fora = humano(P) ? await decidir(P, 'descarte', () => new Promise(res => {
+      const d = { n, sel: new Set(), ok: () => { S.ui.descarte = null; res([...d.sel].map(u => S.todas.get(u))); } };
+      S.ui.descarte = d; render();
+    }), robo) : robo();
+    for (const c of fora) if (c) paraCemiterio(c);
     if (fora.length) som.cemiterio(fora.length);
     log(`${P.nome} descartou ${n} carta${n > 1 ? 's' : ''} (mão cheia).`);
     await render();
@@ -2369,17 +2482,27 @@
     if (P.fora) return;
     S.fase = 'principal';
     await render();
-    if (P.id === EU) {
-      await new Promise((res, rej) => { S.fimTurnoHumano = res; S.rejeitar = rej; });
-      S.fimTurnoHumano = null;
-    } else {
-      await botTurno(P);
-    }
-    S.fase = 'fim'; S.ui.sel = null;
+    if (!humano(P)) await botTurno(P);
+    else if (P.id === EU && AUTO) { await botTurno(P); await decidir(P, 'cmd', null, () => ({ a: 'encerrar' })); }
+    else await turnoHumano(P);
+    S.fase = 'fim'; S.ui.sel = null; S.ui.ocupado = false;
     for (const m of P.monstros) if (m && m.cansado === S.turno) { m.cansado = null; if (!m.defesa && !m.moita) { m.defesa = true; log(`${m.nome} cansou e ficou em defesa.`); } }
     await render();
     if (!P.fora) await descartarExcesso(P);
     for (const x of S.jogadores) for (const m of x.monstros) if (m) m.buffAtk = 0;
+  }
+
+  /* A vez de uma pessoa: um comando de cada vez (seu, pela tela; de outra pessoa, pela rede), até "Passar a vez".
+     Se a pessoa saiu da sala no meio do duelo, ela só passa a vez. */
+  async function turnoHumano(P) {
+    for (;;) {
+      if (P.fora || S.fim) break;
+      if (P.id === EU) { S.ui.ocupado = false; await render(); }
+      const cmd = await decidir(P, 'cmd', () => new Promise(res => { S.esperaCmd = res; }), () => ({ a: 'encerrar' }));
+      S.esperaCmd = null;
+      if (!cmd || cmd.a === 'encerrar') break;
+      await rodar(P, cmd);
+    }
   }
 
   function proximo() {
@@ -2400,16 +2523,15 @@
       if (!P.fora || vivos().length < 2) continue;
       let L = vivos().filter(x => x.id !== P.palpite);
       if (!L.length) L = vivos();
+      const robo = () => { const k = coroa(); return k && L.includes(k) ? k : L.slice().sort((a, b) => b.paciencia - a.paciencia)[sorte() < .7 ? 0 : Math.floor(sorte() * L.length)]; };
       let alvo;
-      if (P.id === EU) {
-        await faixa('Palpiteiro', 'Escolha quem perde 200');
-        const v = await escolher('Palpiteiro: toque em quem vai perder 200', { jogs: new Set(L.map(x => x.id)), cancelavel: false });
-        alvo = J(v.jog);
-      } else {
-        const k = coroa();
-        alvo = k && L.includes(k) ? k : L.slice().sort((a, b) => b.paciencia - a.paciencia)[sorte() < .7 ? 0 : Math.floor(sorte() * L.length)];
-        await espera(400);
-      }
+      if (humano(P)) {
+        alvo = await decidir(P, 'palpite', async () => {
+          await faixa('Palpiteiro', 'Escolha quem perde 200');
+          const v = await escolher('Palpiteiro: toque em quem vai perder 200', { jogs: new Set(L.map(x => x.id)), cancelavel: false });
+          return J(v.jog);
+        }, robo);
+      } else { alvo = robo(); await espera(400); }
       P.palpite = alvo.id;
       log(`${P.nome} palpitou: ${alvo.id === EU ? 'você perde' : alvo.nome + ' perde'} 200.`);
       flutuar(elJog(P) || elJog(alvo), 'Palpite!', 'info');
@@ -2417,14 +2539,270 @@
     }
   }
 
-  function novoJogo() {
-    salvarCfg();
+  /* ================= duelo online =================
+     Todo celular roda o mesmo jogo, com a mesma semente. Só as decisões das pessoas viajam pela rede,
+     numeradas na ordem em que acontecem (S.nDec): quem decide manda; os outros esperam aquele número chegar.
+     As cartas viajam pelo uid e os jogadores pelo id. Transporte: PeerJS, no broker público;
+     o anfitrião (id "duelofamilia-" + código) repassa tudo para todos (estrela). */
+  const REDE = { on: false, host: false, jogo: false, peer: null, conns: new Map(), conn: null, eu: '', codigo: '', sala: null, buf: new Map(), saiu: new Set(), esperando: null, pendente: null, erro: '', estado: '', dessinc: 0, cfgAntes: null };
+  if (location.hostname === 'localhost') window.__rede = REDE; // só para testes locais
+  const PREFIXO = 'duelofamilia-';
+  const REGRAS = ['paciencia', 'espacos', 'jogadas', 'invocacoes', 'maoInicial', 'compra', 'limiteMao', 'baralho', 'fimBaralho', 'chegada', 'dado', 'apanhei', 'vitimismo', 'tempo'];
+  const regrasDe = o => Object.fromEntries(REGRAS.map(k => [k, o[k]]));
+  const resumoRegras = o => [`${o.paciencia} de Paciência`, `mão de ${o.maoInicial}`, `compra ${o.compra}`, `${o.jogadas || 'sem limite de'} jogadas`].join(' · ');
+  function ser(v) {
+    if (v === undefined || v === null) return null;
+    if (v === CANCELA) return { $x: 1 };
+    if (typeof v !== 'object') return v;
+    if (Array.isArray(v)) return v.map(ser);
+    if (typeof v.uid === 'string' && S.todas.get(v.uid) === v) return { $c: v.uid };
+    if (S.jogadores.includes(v)) return { $j: v.id };
+    const o = {};
+    for (const k of Object.keys(v)) if (typeof v[k] !== 'function') o[k] = ser(v[k]);
+    return o;
+  }
+  function des(v) {
+    if (v === null || typeof v !== 'object') return v;
+    if (Array.isArray(v)) return v.map(des);
+    if (v.$x) return CANCELA;
+    if (v.$c) return S.todas.get(v.$c) || null;
+    if (v.$j != null) return J(v.$j);
+    const o = {};
+    for (const k of Object.keys(v)) o[k] = des(v[k]);
+    return o;
+  }
+  // um retrato curto do jogo: se dois celulares chegam à mesma decisão com retratos diferentes, eles se desencontraram
+  const assinatura = () => S.jogadores.map(P => `${P.paciencia}.${P.mao.length}.${P.baralho.length}.${P.cemiterio.length}.${P.monstros.filter(Boolean).length}`).join('|') + '|' + seq;
+
+  /* Toda decisão de uma pessoa passa por aqui. Sua: roda a tela (ou o robô, no modo ?robo) e manda.
+     De outra pessoa: espera chegar. Se a pessoa saiu da sala, o robô decide (igual em todo celular). */
+  async function decidir(P, tipo, fnLocal, fnRobo) {
+    const n = S.nDec++, h = assinatura();
+    if (P.id === EU) {
+      const v = await (AUTO || !fnLocal ? fnRobo : fnLocal)();
+      if (REDE.on) mandar({ t: 'd', n, de: P.id, tipo, v: ser(v), h });
+      return v;
+    }
+    const aviso = setTimeout(() => { if (S && !S.fim && tipo !== 'cmd') { S.ui.esperaRede = P.id; render(); } }, 450);
+    const m = await receber(n, P.id);
+    clearTimeout(aviso);
+    if (S.ui.esperaRede != null) { S.ui.esperaRede = null; render(); }
+    if (m.saiu) return fnRobo();
+    if (m.de !== P.id || m.tipo !== tipo || m.h !== h) {
+      REDE.dessinc++;
+      console.warn('duelo online: celulares desencontrados', { n, esperava: { de: P.id, tipo, h }, chegou: m });
+      if (REDE.dessinc === 1) log('Atenção: este celular se desencontrou dos outros. Se algo ficar estranho, recomecem o duelo.');
+    }
+    return des(m.v);
+  }
+  function receber(n, id) {
+    return new Promise(res => {
+      if (REDE.buf.has(n)) { const m = REDE.buf.get(n); REDE.buf.delete(n); res(m); return; }
+      if (REDE.saiu.has(id)) { res({ saiu: true }); return; }
+      REDE.esperando = { n, id, res };
+    });
+  }
+  // mensagens do jogo (já repassadas pelo anfitrião)
+  function chegouJogo(m) {
+    if (REDE.pendente) { REDE.pendente.fila.push(m); return; }
+    if (!REDE.on) return;
+    const e = REDE.esperando;
+    if (m.t === 'd') {
+      if (e && e.n === m.n) { REDE.esperando = null; e.res(m); } else REDE.buf.set(m.n, m);
+    } else if (m.t === 'saiu') {
+      REDE.saiu.add(m.id);
+      const P = S && S.jogadores[m.id];
+      if (P) { log(`${P.nome} saiu da sala: daqui para a frente, só passa a vez.`); if (!S.fim) faixa(`${P.nome} saiu da sala`, 'Daqui para a frente, só passa a vez', COR[P.nome]); }
+      if (e && e.id === m.id && !REDE.buf.has(e.n)) { REDE.esperando = null; e.res({ saiu: true }); }
+    }
+  }
+  function mandar(m) {
+    if (REDE.host) { for (const c of REDE.conns.values()) if (c.open) c.send(m); }
+    else if (REDE.conn && REDE.conn.open) REDE.conn.send(m);
+  }
+
+  const carregarPeer = () => window.Peer ? Promise.resolve() : new Promise((res, rej) => {
+    const s = document.createElement('script');
+    s.src = 'https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js';
+    s.onload = res; s.onerror = () => rej(new Error('Não deu para abrir a sala. Confira a internet.'));
+    document.head.append(s);
+  });
+  const abrirPeer = id => new Promise((res, rej) => {
+    const p = id ? new window.Peer(id) : new window.Peer();
+    const t = setTimeout(() => rej(new Error('O servidor das salas não respondeu. Tente de novo.')), 15000);
+    p.once('open', () => { clearTimeout(t); res(p); });
+    p.once('error', e => { clearTimeout(t); p.destroy(); rej(e); });
+  });
+  function vigiarPeer(p) {
+    p.on('error', e => console.warn('rede', e.type, e));
+    // perder o servidor das salas não derruba quem já está conectado; só tenta voltar
+    p.on('disconnected', () => { if (!p.destroyed) try { p.reconnect(); } catch (e) {} });
+  }
+  const msgErro = e => ({ 'peer-unavailable': 'Sala não encontrada. Confira o código.', 'browser-incompatible': 'Este navegador não faz duelo online.', network: 'Sem conexão com o servidor das salas.', 'server-error': 'O servidor das salas falhou. Tente de novo.', 'socket-error': 'Sem conexão com o servidor das salas.' }[e && e.type] || (e && e.message) || 'Algo deu errado.');
+  const novoCodigo = () => Array.from({ length: 4 }, () => 'ABCDEFGHJKLMNPQRSTUVWXYZ'[Math.floor(Math.random() * 24)]).join('');
+  const salaJogadores = s => { const robos = NOMES.filter(n => !s.assentos[n]).slice(0, s.robos || 0); return NOMES.filter(n => s.assentos[n] || robos.includes(n)); };
+
+  async function criarSala() {
+    REDE.erro = ''; REDE.estado = 'abrindo'; telaInicio();
+    try {
+      await carregarPeer();
+      let p = null, cod = '';
+      for (let k = 0; k < 6 && !p; k++) {
+        cod = novoCodigo();
+        try { p = await abrirPeer(PREFIXO + cod); } catch (e) { if (e.type !== 'unavailable-id') throw e; }
+      }
+      if (!p) throw new Error('Não deu para criar a sala. Tente de novo.');
+      vigiarPeer(p);
+      Object.assign(REDE, { host: true, peer: p, eu: p.id, codigo: cod, estado: 'sala' });
+      REDE.sala = { codigo: cod, assentos: { [cfg.eu]: p.id }, robos: 0, pessoas: 1, semLugar: 0, regras: regrasDe(cfg), jogando: false };
+      p.on('connection', conn => {
+        conn.on('open', () => { REDE.conns.set(conn.peer, conn); mandarSala(); telaInicioSeSala(); });
+        conn.on('data', m => hostRecebe(conn, m));
+        conn.on('close', () => hostPerdeu(conn));
+        conn.on('error', () => hostPerdeu(conn));
+      });
+    } catch (e) { REDE.estado = ''; REDE.erro = msgErro(e); }
+    telaInicio();
+  }
+  function mandarSala() {
+    const s = REDE.sala;
+    if (!REDE.host || !s) return;
+    const comLugar = new Set(Object.values(s.assentos));
+    s.pessoas = REDE.conns.size + 1;
+    s.semLugar = [...REDE.conns.keys()].filter(id => !comLugar.has(id)).length;
+    s.robos = Math.min(s.robos || 0, NOMES.filter(n => !s.assentos[n]).length);
+    s.regras = regrasDe(cfg);
+    s.jogando = REDE.jogo && S && !S.fim;
+    for (const c of REDE.conns.values()) if (c.open) c.send({ t: 'sala', sala: s });
+  }
+  function pegarAssento(dono, nome) {
+    const s = REDE.sala;
+    if (!s || (REDE.jogo && S && !S.fim)) return;
+    if (nome && s.assentos[nome] && s.assentos[nome] !== dono) return; // ocupado
+    for (const n of NOMES) if (s.assentos[n] === dono) delete s.assentos[n];
+    if (nome) s.assentos[nome] = dono;
+  }
+  function hostRecebe(conn, m) {
+    if (!m || typeof m !== 'object') return;
+    if (m.t === 'assento') { pegarAssento(conn.peer, NOMES.includes(m.nome) ? m.nome : null); mandarSala(); telaInicioSeSala(); return; }
+    if (m.t === 'd') { for (const c of REDE.conns.values()) if (c !== conn && c.open) c.send(m); chegouJogo(m); }
+  }
+  function hostPerdeu(conn) {
+    if (!REDE.conns.has(conn.peer)) return;
+    REDE.conns.delete(conn.peer);
+    const nome = NOMES.find(n => REDE.sala && REDE.sala.assentos[n] === conn.peer);
+    if (nome) delete REDE.sala.assentos[nome];
+    if (REDE.on && S && !S.fim && nome) {
+      const P = S.jogadores.find(x => x.nome === nome);
+      if (P && S.humanos.has(P.id)) { const m = { t: 'saiu', id: P.id }; mandar(m); chegouJogo(m); }
+    }
+    mandarSala(); telaInicioSeSala();
+  }
+  const telaInicioSeSala = () => { if (mesa.hidden && location.hash !== '#cartas') telaInicio(); };
+
+  async function entrarSala(cod) {
+    cod = String(cod || '').toUpperCase().replace(/[^A-Z]/g, '').slice(0, 4);
+    REDE.erro = '';
+    if (cod.length !== 4) { REDE.erro = 'O código tem 4 letras.'; telaInicio(); return; }
+    REDE.estado = 'entrando'; telaInicio();
+    let p = null;
+    try {
+      await carregarPeer();
+      p = await abrirPeer();
+      const conn = p.connect(PREFIXO + cod, { reliable: true });
+      await new Promise((res, rej) => {
+        const t = setTimeout(() => rej(new Error('A sala não respondeu. Confira o código.')), 15000);
+        conn.on('open', () => { clearTimeout(t); res(); });
+        p.once('error', e => { clearTimeout(t); rej(e); });
+      });
+      vigiarPeer(p);
+      Object.assign(REDE, { host: false, peer: p, conn, eu: p.id, codigo: cod, estado: 'sala' });
+      conn.on('data', convidadoRecebe);
+      conn.on('close', caiuSala);
+      conn.send({ t: 'assento', nome: cfg.eu }); // já tenta o seu lugar de costume
+    } catch (e) { if (p) p.destroy(); REDE.estado = ''; REDE.erro = msgErro(e); }
+    telaInicio();
+  }
+  function convidadoRecebe(m) {
+    if (!m || typeof m !== 'object') return;
+    if (m.t === 'sala') { REDE.sala = m.sala; telaInicioSeSala(); }
+    else if (m.t === 'comecar') comecarOnline(m);
+    else if (m.t === 'fechou') caiuSala();
+    else chegouJogo(m);
+  }
+  function caiuSala() {
+    if (!REDE.peer) return;
+    const jogando = REDE.on && S && !S.fim && !mesa.hidden;
+    sairSala();
+    if (jogando) {
+      abrirCamada(`<div class="fundo-escuro"><div class="painel"><h3>A sala caiu</h3><p style="color:var(--txt2);font-size:13px">Quem criou a sala saiu ou perdeu a conexão. O duelo parou aqui.</p>
+        <button class="bt forte" data-c="opcoes">Voltar para o começo</button></div></div>`, false);
+    } else { REDE.erro = 'A sala fechou.'; telaInicioSeSala(); }
+  }
+  function sairSala() {
+    try { if (REDE.host) mandar({ t: 'fechou' }); } catch (e) {}
+    try { if (REDE.conn) REDE.conn.close(); } catch (e) {}
+    try { if (REDE.peer) REDE.peer.destroy(); } catch (e) {}
+    Object.assign(REDE, { on: false, host: false, jogo: false, peer: null, conn: null, eu: '', codigo: '', sala: null, esperando: null, pendente: null, estado: '' });
+    REDE.conns.clear(); REDE.buf.clear(); REDE.saiu.clear();
+    if (/^#sala-/.test(location.hash)) history.replaceState(null, '', location.pathname + location.search);
+  }
+  addEventListener('pagehide', () => { if (REDE.peer) sairSala(); });
+
+  // o anfitrião começa: todos recebem a mesma semente, as regras dele e quem senta onde
+  function comecarSala() {
+    const s = REDE.sala;
+    if (!REDE.host || !s) return;
+    const nomes = salaJogadores(s);
+    if (nomes.length < 2 || s.semLugar) return;
+    const m = { t: 'comecar', semente: (Math.random() * 2 ** 32) >>> 0, regras: regrasDe(cfg), nomes, humanos: nomes.filter(n => s.assentos[n]), donos: { ...s.assentos } };
+    mandar(m);
+    comecarOnline(m);
+  }
+  function comecarOnline(m) {
+    const meu = Object.keys(m.donos).find(n => m.donos[n] === REDE.eu);
+    if (!meu || !m.nomes.includes(meu)) { REDE.erro = 'O duelo começou sem você (escolha um lugar antes).'; telaInicioSeSala(); return; }
+    // ainda terminando o duelo anterior: começa a revanche quando ele acabar
+    if (REDE.jogo && S && !S.fim) { if (!REDE.pendente) REDE.pendente = { m, fila: [] }; return; }
+    const fila = REDE.pendente ? REDE.pendente.fila : [];
+    REDE.pendente = null;
+    Object.assign(REDE, { on: true, jogo: true, esperando: null, dessinc: 0 });
+    REDE.buf.clear(); REDE.saiu.clear();
+    fecharCamada();
+    telaCheia();
+    novoJogo({ semente: m.semente, regras: m.regras, nomes: m.nomes, humanos: m.humanos, eu: meu });
+    fila.forEach(chegouJogo);
+    if (REDE.host) mandarSala();
+  }
+  async function convidar() {
+    const url = location.origin + location.pathname + '#sala-' + REDE.codigo;
+    try {
+      if (navigator.share) { await navigator.share({ title: 'Duelo em Família', text: `Entra no duelo! Código da sala: ${REDE.codigo}`, url }); return; }
+      await navigator.clipboard.writeText(url);
+      REDE.aviso = 'Link copiado'; telaInicio(); setTimeout(() => { REDE.aviso = ''; telaInicioSeSala(); }, 1800);
+    } catch (e) {}
+  }
+
+  function novoJogo(on) {
     seq = 0;
-    const nomes = [cfg.eu, ...NOMES.filter(n => n !== cfg.eu).slice(0, cfg.adversarios)];
+    let nomes;
+    if (on) {
+      // as regras do anfitrião valem só para este duelo (as suas continuam guardadas)
+      if (!REDE.cfgAntes) REDE.cfgAntes = regrasDe(cfg);
+      cfg = { ...cfg, ...on.regras };
+      semente = on.semente >>> 0;
+      nomes = on.nomes;
+      EU = nomes.indexOf(on.eu);
+    } else {
+      salvarCfg();
+      EU = 0;
+      nomes = [cfg.eu, ...NOMES.filter(n => n !== cfg.eu).slice(0, cfg.adversarios)];
+    }
     S = {
-      jogadores: nomes.map((nome, id) => ({ id, nome, paciencia: cfg.paciencia, baralho: [], mao: [], monstros: Array(nEsp()).fill(null), fundo: Array(nEsp()).fill(null), cemiterio: [], fora: false, atacadoPor: new Set(), palpite: null })),
+      jogadores: nomes.map((nome, id) => ({ id, nome, paciencia: cfg.paciencia, baralho: [], mao: [], monstros: Array(nEsp()).fill(null), fundo: Array(nEsp()).fill(null), cemiterio: [], fora: false, atacadoPor: new Set(), palpite: null, silencio: -1 })),
       todas: new Map(), lugar: null, centro: [], vez: 0, inicio: 0, turno: 0, volta: 1, fase: '', jogadas: 0, invocacoes: 0,
-      log: [], ui: { botoes: [] }, fim: false, silencio: -1,
+      log: [], ui: { botoes: [] }, fim: false, nDec: 0,
+      humanos: new Set(on ? on.humanos.map(n => nomes.indexOf(n)) : [0]),
     };
     for (const P of S.jogadores) { const L = comSorte(() => montarBaralho(cfg.baralho)); P.attr = L.attr; P.baralho = embaralhar(L.map(id => novaCarta(id, P.id))); }
     S.inicio = S.vez = Math.floor(sorte() * S.jogadores.length);
@@ -2530,6 +2908,9 @@
   function fimDeJogo() {
     S.fim = true;
     S.ui = { botoes: [] };
+    if (REDE.host) mandarSala();
+    // a revanche chegou enquanto este celular ainda terminava o duelo: começa logo depois do placar
+    if (REDE.pendente) { const p = REDE.pendente; setTimeout(() => { REDE.pendente = null; comecarOnline(p.m); p.fila.forEach(chegouJogo); }, 2500); }
     render();
     const v = vivos(), V = v.length === 1 ? v[0] : null;
     const venci = V && V.id === EU;
@@ -2550,7 +2931,9 @@
       <h2>${titulo}</h2>${sub ? `<p>${sub}</p>` : ''}
       <ol class="fim-lista">${ordem.map(linha).join('')}</ol>
       <p class="fim-numeros">${S.volta} rodada${S.volta > 1 ? 's' : ''}${md ? ` · maior pancada: −${md.n} em ${md.id === EU ? 'você' : esc(md.nome)}` : ''}</p>
-      <div class="zoom-bts"><button class="bt forte" data-c="denovo">Jogar de novo</button><button class="bt" data-c="opcoes">Mudar as opções</button></div>
+      <div class="zoom-bts">${!REDE.on ? '<button class="bt forte" data-c="denovo">Jogar de novo</button><button class="bt" data-c="opcoes">Mudar as opções</button>'
+        : REDE.host ? '<button class="bt forte" data-c="revanche">Revanche</button><button class="bt" data-c="opcoes">Sair da sala</button>'
+        : '<p class="fim-espera">Quem criou a sala pode pedir revanche.</p><button class="bt" data-c="opcoes">Sair da sala</button>'}</div>
     </div>`, false);
     const f = document.querySelector('.fim');
     if (!f) return;
@@ -2570,7 +2953,7 @@
 
   function mostrarErro(e) {
     abrirCamada(`<div class="fundo-escuro"><div class="painel"><h3>Ops, deu um erro</h3><p style="color:var(--txt2);font-size:13px">${esc(e && e.message || e)}</p>
-      <button class="bt forte" data-c="denovo">Recomeçar</button><button class="bt" data-c="opcoes">Opções</button></div></div>`, false);
+      ${REDE.on ? '' : '<button class="bt forte" data-c="denovo">Recomeçar</button>'}<button class="bt" data-c="opcoes">${REDE.on ? 'Sair da sala' : 'Opções'}</button></div></div>`, false);
   }
 
   /* ================= sobreposições ================= */
@@ -2616,7 +2999,8 @@
     const escuro = d.ownerDocument.createElement('div');
     escuro.className = 'z-escuro';
     fundo.prepend(escuro);
-    escuro.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 480, easing: 'ease-out' });
+    // escurece a tela inteira logo no começo (devagar, as laterais claras da toalha ficavam aparecendo enquanto a carta crescia)
+    escuro.animate([{ opacity: 0 }, { opacity: .85, offset: .5 }, { opacity: 1 }], { duration: 220, easing: 'ease-out' });
     // a carta sai de onde você tocou e para grande no meio (com um leve "quique")
     const de = r0 && r0.width ? deOndeVem(z, r0) : 'translateY(40px) scale(.6)';
     d.origem = r0 && r0.width ? r0 : null;
@@ -2709,13 +3093,13 @@
   function verMenu() {
     abrirCamada(`<div class="fundo-escuro"><div class="painel"><h3>Menu</h3>
       <button class="bt" data-c="fechar">${ic('play')} Continuar</button>
-      <button class="bt" data-c="denovo">${ic('refazer')} Recomeçar o duelo</button>
+      ${REDE.on ? '' : `<button class="bt" data-c="denovo">${ic('refazer')} Recomeçar o duelo</button>`}
       <button class="bt" data-c="tela">${ic('girar')} Celular ${cfg.tela === 'deitado' ? 'deitado' : 'em pé'}</button>
       <button class="bt" data-c="som">${ic(cfg.som === false ? 'som-off' : 'som')} Sons ${cfg.som === false ? 'desligados' : 'ligados'}</button>
       <button class="bt" data-c="tema">${ic(cfg.tema === 'claro' ? 'lua' : 'sol')} Tema ${cfg.tema === 'claro' ? 'escuro' : 'claro'}</button>
       ${!noApp() && document.documentElement.requestFullscreen && !document.fullscreenElement ? `<button class="bt" data-c="telacheia">${ic('telacheia')} Tela cheia</button>` : ''}
       ${S && S.jogadores.length > 2 ? `<button class="bt" data-c="layout">${ic(cfg.layoutOps === 'grade' ? 'faixas' : 'colunas')} Adversários ${cfg.layoutOps === 'grade' ? 'em faixas' : 'lado a lado'}</button>` : ''}
-      <button class="bt" data-c="opcoes">${ic('ajustes')} Mudar as opções</button>
+      <button class="bt" data-c="opcoes">${ic('ajustes')} ${REDE.on ? 'Sair do duelo online' : 'Mudar as opções'}</button>
       <button class="bt" data-c="coletanea">${ic('livro')} Voltar para a Coletânea</button></div></div>`);
   }
 
@@ -2743,7 +3127,8 @@
       if (c === 'tela') { cfg.tela = cfg.tela === 'deitado' ? 'pe' : 'deitado'; salvarCfg(); verMenu(); girarTela(); return; }
       if (c === 'som') { cfg.som = cfg.som === false; salvarCfg(); verMenu(); if (cfg.som) som.abrir(); }
       if (c === 'denovo') { sessionStorage.setItem('duelo-auto', '1'); location.reload(); }
-      if (c === 'opcoes') { sessionStorage.removeItem('duelo-auto'); location.reload(); }
+      if (c === 'opcoes') { if (REDE.peer) sairSala(); sessionStorage.removeItem('duelo-auto'); location.reload(); }
+      if (c === 'revanche') { fecharCamada(); comecarSala(); }
       if (c === 'coletanea') location.href = '../coletanea/';
       return;
     }
@@ -2794,9 +3179,10 @@
       if (a === 'cemiterio' && !cartaEl) return verCemiterio(J(+ac.dataset.jog));
       if (a === 'cemiterio' && cartaEl) return verCemiterio(J(+ac.dataset.jog));
       if (S.vez === EU && !ui.ocupado) {
-        if (a === 'encerrar') { ui.sel = null; if (S.fimTurnoHumano) S.fimTurnoHumano(); return; }
-        if (a === 'batalha') { ui.sel = null; S.batalha = true; som.batalha(); render(); return; }
-        if (a === 'jogadas') { ui.sel = null; S.batalha = false; render(); return; }
+        // os botões do turno afundam e voltam antes de agir
+        if (a === 'encerrar') { apertar(ac, () => comando({ a: 'encerrar' })); return; }
+        if (a === 'batalha') { apertar(ac, () => { ui.sel = null; S.batalha = true; som.batalha(); render(); }); return; }
+        if (a === 'jogadas') { apertar(ac, () => { ui.sel = null; S.batalha = false; render(); }); return; }
       }
     }
     if (ac && ac.dataset.acao === 'cancelar-filtro') { ui.filtro = null; render(); return; }
@@ -2810,7 +3196,7 @@
     if (cartaEl && ui.filtro && t.closest('.mao')) {
       const c = S.todas.get(cartaEl.dataset.uid), f = ui.filtro;
       if (c && cartaEl.classList.contains('serve')) {
-        ui.filtro = null; S.slotPref = f.k;
+        ui.filtro = null; ui.slotPref = f.k;
         if (c.tipo !== 'parente' && c.sub === 'equip') humanoAtivarMao(c);
         else { S.ui.solta = c.uid; render(); }
         return;
@@ -2870,12 +3256,12 @@
     const vagas = (fila, fn) => {
       const els = [...mesa.querySelectorAll(`.meu .${fila} .slot[data-k]`)];
       if (!els.length) { add(`.meu .${fila}`, fn); return; }
-      els.forEach(el => Z.push({ el, fn: () => { S.slotPref = +el.dataset.k; fn(); } }));
+      els.forEach(el => Z.push({ el, fn: () => { S.ui.slotPref = +el.dataset.k; fn(); } }));
     };
     if (a.tipo === 'mao') {
       if (c.tipo === 'parente') { if (!podeInvocar(P, c) || !podeChamar(P, c)) vagas('l-monstros', escolha); }
       else if (c.sub === 'lugar' || c.sub === 'equip') { if (!podeAtivarDaMao(P, c)) vagas('l-fundo', () => humanoAtivarMao(c)); }
-      else if (c.tipo === 'indireta') { if (!podeBaixar(P)) vagas('l-fundo', () => acao(() => baixar(P, c))); }
+      else if (c.tipo === 'indireta') { if (!podeBaixar(P)) vagas('l-fundo', () => humanoBaixar(c)); }
       else {
         if (!podeAtivarDaMao(P, c)) add('.centro', () => humanoAtivarMao(c));
         if (!podeBaixar(P) || !podeAtivarDaMao(P, c)) vagas('l-fundo', escolha);
@@ -2928,7 +3314,7 @@
     if (lc === 'mao' && S.fase === 'principal' && !S.batalha) tipo = 'mao';
     else if (lc === 'monstros' && S.fase === 'principal' && !podeAtacar(eu(), c)) tipo = 'ataque';
     if (!tipo) return;
-    S.slotPref = null;
+    S.ui.slotPref = null;
     arr = { c, el, tipo, x0: ponto(ev)[0], y0: ponto(ev)[1], ativo: false, zonas: [], sobre: null };
   });
   addEventListener('pointermove', ev => {
@@ -2981,7 +3367,9 @@
     addEventListener('pointerup', primeiro);
   }
   lerArtes().then(() => {
-    if (sessionStorage.getItem('duelo-auto')) { sessionStorage.removeItem('duelo-auto'); novoJogo(); }
+    const link = /^#sala-([A-Za-z]{4})$/.exec(location.hash);
+    if (link) { cfg.modo = 'online'; telaInicio(); entrarSala(link[1]); }
+    else if (sessionStorage.getItem('duelo-auto')) { sessionStorage.removeItem('duelo-auto'); novoJogo(); }
     else if (location.hash === '#cartas') galeria();
     else telaInicio();
   });

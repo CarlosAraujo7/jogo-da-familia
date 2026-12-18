@@ -1256,3 +1256,69 @@ html[data-giro="90"] .fim-lista { flex-direction: row; flex-wrap: wrap; justify-
 .op-solta .mini-verso { grid-row: span 2; width: 22px; height: 30px; justify-self: center; }
 /* carta ampliada: a sombra fica depois que ela chega (antes sumia no fim da subida e piscava) */
 .sobre .z-zoom { filter: drop-shadow(0 20px 26px rgba(0, 0, 0, .55)); }
+
+/* ---------- duelo online: escolha do modo e a sala ---------- */
+.modos { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; background: var(--vidro); border-radius: 14px; padding: 4px; margin: 0 0 16px; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .06); }
+.modos button { border: 0; background: none; border-radius: 10px; padding: 9px 4px 8px; color: var(--txt); display: flex; flex-direction: column; align-items: center; gap: 2px; }
+.modos button b { font: 400 20px/1.05 var(--impacto); letter-spacing: .05em; text-transform: uppercase; }
+.modos button small { font: 600 11px/1.2 var(--cond); letter-spacing: .08em; text-transform: uppercase; color: var(--txt2); }
+.modos button.on { background: var(--acento); color: var(--acento-txt); }
+.modos button.on small { color: inherit; opacity: .75; }
+.modos button:disabled { opacity: .4; }
+.sala .btn-grande { margin: 4px 0 0; }
+.sala .btn-grande:disabled { opacity: .55; }
+.sala-nota { font-size: 13px; color: var(--txt2); margin: 0 0 12px; line-height: 1.4; }
+.sala .quem + .sala-nota { margin: 10px 0 0; text-align: center; }
+.sala-entrar { display: flex; gap: 8px; }
+.sala-entrar input { flex: 1; min-width: 0; border: 0; border-radius: 12px; background: var(--vidro); color: var(--txt); padding: 12px 14px; font: 400 26px/1 var(--impacto); letter-spacing: .3em; text-transform: uppercase; text-align: center; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .1); }
+.sala-entrar input::placeholder { color: var(--txt2); opacity: .6; letter-spacing: .2em; }
+.sala-entrar .bt { padding: 0 18px; border-radius: 12px; font-size: 15px; }
+.sala-erro { margin: 10px 0 0; padding: 8px 12px; border-radius: 10px; font-size: 13px; background: color-mix(in srgb, var(--perigo) 22%, transparent); color: var(--txt); }
+.sala-cod { display: flex; align-items: center; justify-content: space-between; gap: 12px; background: var(--vidro); border-radius: 14px; padding: 10px 12px 10px 16px; margin-bottom: 16px; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .07); }
+.sala-cod small { display: block; font: 600 11px/1 var(--cond); letter-spacing: .12em; text-transform: uppercase; color: var(--txt2); }
+.sala-cod b { display: block; font: 400 40px/1.05 var(--impacto); letter-spacing: .22em; margin-top: 4px; }
+.sala-cod .bt { border-radius: 10px; padding: 10px 14px; }
+.sala .pessoa.livre .av { opacity: .35; }
+.sala .pessoa.livre { box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .12), inset 0 0 0 2px transparent; }
+.sala .pessoa.ocupado { background: color-mix(in srgb, var(--cor) 14%, var(--vidro)); opacity: 1; }
+.sala .pessoa.ocupado .av { box-shadow: 0 0 0 2px var(--cor); }
+.sala .pessoa.ocupado small { color: var(--cor); }
+.sala .pessoa:disabled { cursor: default; }
+.sala-espera { text-align: center; padding: 14px; border-radius: 14px; background: var(--vidro); font-size: 14px; color: var(--txt2); }
+.inicio .sair-sala { border: 0; background: none; width: 100%; margin: 10px 0 0; padding: 6px; }
+.regras-sala { padding: 13px 14px; }
+.regras-sala b { display: block; font-size: 15px; }
+.regras-sala small { display: block; font-size: 12px; color: var(--txt2); }
+/* esperando outra pessoa decidir */
+.espera-rede {
+  position: fixed; top: calc(40px + env(safe-area-inset-top)); left: 50%; transform: translateX(-50%); z-index: 44;
+  display: flex; align-items: center; gap: 8px; padding: 5px 14px 5px 5px; border-radius: 999px; white-space: nowrap;
+  background: var(--folha); font-size: 13px; font-weight: 700; box-shadow: 0 6px 20px var(--sombra), 0 0 0 1px var(--cor);
+  animation: respira-rede 1.6s ease-in-out infinite;
+}
+.espera-rede .av { width: 24px; height: 24px; border-radius: 50%; overflow: hidden; display: grid; place-items: center; background: var(--cor); color: #fff; font-size: 12px; }
+.espera-rede .av img { width: 100%; height: 100%; object-fit: cover; }
+@keyframes respira-rede { 50% { box-shadow: 0 6px 20px var(--sombra), 0 0 0 3px var(--cor); } }
+.fim-espera { width: 100%; text-align: center; margin: 0 0 4px; font-size: 13px; color: #d9cfbf; }
+
+/* ---------- botões do turno (Atacar, Passar a vez, Jogadas): só o ícone e o nome, sem fundo, como no Master Duel ---------- */
+.centro > .turno-bts { background: none; box-shadow: none; padding: 0; gap: 22px; }
+.bt-turno { border: 0; background: none; color: #f3e9da; display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 2px 6px; cursor: pointer;
+  filter: drop-shadow(0 1px 2px rgba(0, 0, 0, .9)) drop-shadow(0 0 6px rgba(0, 0, 0, .5)); }
+.bt-turno .ic { width: 24px; height: 24px; stroke-width: 1.8; }
+.bt-turno small { font: 700 10px/1 var(--cond); letter-spacing: .1em; text-transform: uppercase; white-space: nowrap; }
+.bt-turno:disabled { opacity: .35; cursor: default; }
+:root[data-tema="claro"] .bt-turno { color: #2a1d17; filter: drop-shadow(0 0 4px rgba(255, 250, 240, .9)); }
+.mesa.deitado > .centro > .turno-bts { background: none; box-shadow: none; gap: 14px; }
+.mesa.deitado > .centro > .turno-bts .bt-turno .ic { width: 26px; height: 26px; }
+
+/* ---------- defesa: a carta deita do mesmo tamanho; a casa dela alarga (a fileira encolhe um pouco para caber) ---------- */
+.slot.def { width: calc(var(--sw) * 1.4); transition: width .3s ease; }
+.slot > .casa.deitada { width: calc(var(--sw) * 1.4); height: var(--sw); }
+/* Atacar e mudar posição, na carta ampliada e no toque: ícone e nome, sem fundo (igual aos botões do turno) */
+.bt.bt-turno { background: none; box-shadow: none; border: 0; min-width: 0; height: auto; width: auto; padding: 4px 10px; flex-direction: column; gap: 3px; color: #f3e9da; }
+.bt.bt-turno .ic { width: 26px; height: 26px; stroke-width: 1.8; }
+.bt.bt-turno:disabled { opacity: .35; }
+.zoom-acoes:has(.bt-turno) { display: flex; flex-wrap: wrap; justify-content: center; column-gap: 26px; }
+.zoom-acoes:has(.bt-turno) .bt.z-op { flex-basis: 100%; }
+.folha.acoes .bt.bt-turno { color: var(--txt); }
