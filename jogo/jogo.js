@@ -63,6 +63,7 @@
 
   let cfg = carregarCfg();
   let S = null;
+  if (location.hostname === "localhost") window.__duelo = () => S; // só para testes locais
   let seq = 0;
 
   function carregarCfg() {
@@ -241,6 +242,7 @@
     ['lugar', 'Lugares', c => c.sub === 'lugar'],
     ['indireta', 'Indiretas', c => c.tipo === 'indireta'],
     ['semarte', 'Sem arte', c => !arteDe(c)],
+    ['efeito', 'Com efeito', c => !!c.hab],
     ['foto', 'Precisa foto', c => c.precisaFoto],
     ...Object.entries(ATRIBUTOS).map(([k, r]) => [k, r, c => c.attr === k || (c.bonus && c.bonus.attr === k)]),
   ];
@@ -284,8 +286,28 @@
     const P = S.jogadores && S.jogadores[c.dono];
     return P && P.monstros.includes(c) ? b[k] : 0;
   };
-  const atk = c => Math.max(0, c.atk + (c.buffAtk || 0) + bonusLugar(c, 'atk'));
-  const def = c => Math.max(0, c.def + bonusLugar(c, 'def'));
+  /* Efeitos de Personagem (campo hab, um objeto ou uma lista):
+     quando 'entrar' (ao ser invocado com a cara para cima), 'sair' (ao ir do campo para o Cemitério),
+     'turno' (no começo de cada turno do dono) ou 'sempre' (passivo, enquanto estiver no campo, para cima). */
+  const habs = c => [].concat(c.hab || []);
+  const confere = (h, m) => (!h.attr || m.attr === h.attr) && (!h.nomes || h.nomes.some(x => m.nome.includes(x)));
+  const ativos = c => { const P = S && S.jogadores && S.jogadores[c.dono]; return P && P.monstros.includes(c) && !c.moita; };
+  function bonusHab(c, k) {
+    if (!ativos(c)) return 0;
+    const P = S.jogadores[c.dono], outros = P.monstros.filter(m => m && m !== c && !m.moita);
+    let b = 0;
+    for (const h of habs(c)) {
+      if (h.quando !== 'sempre') continue;
+      if (h.fx === 'maoCheia' && k === 'atk') b += h.n * P.mao.length;
+      if (h.fx === 'porAliado' && k === 'atk') b += h.n * outros.filter(m => confere(h, m)).length;
+      if (h.fx === 'casal' && outros.some(m => confere(h, m))) b += h.n;
+      if (h.fx === 'sozinho' && k === 'atk' && !outros.length) b += h.n;
+    }
+    for (const m of outros) for (const h of habs(m)) if (h.quando === 'sempre' && h.fx === 'aura' && h[k] && confere(h, c)) b += h[k];
+    return b;
+  }
+  const atk = c => Math.max(0, c.atk + (c.buffAtk || 0) + bonusLugar(c, 'atk') + bonusHab(c, 'atk'));
+  const def = c => Math.max(0, c.def + bonusLugar(c, 'def') + bonusHab(c, 'def'));
   const nEsp = () => Math.max(3, Math.round((cfg.espacos || 8) / 2));
   const temJogada = () => !cfg.jogadas || S.jogadas < cfg.jogadas;
   const semAtaque = () => cfg.chegada && S.volta === 1;
@@ -333,7 +355,7 @@
   function tipoClasse(c) { return c.sub === 'lugar' ? 'lugar' : c.tipo; }
 
   function frente(c) {
-    const tipo = c.tipo === 'parente' ? `Personagem · ${ATRIBUTOS[c.attr] || ''} · ${c.papel}` : c.sub === 'lugar' ? `Lugar · ${ATRIBUTOS[c.bonus && c.bonus.attr] || 'todos'}` : `${c.tipo === 'truque' ? 'Truque' : 'Indireta'} ${SUB[c.sub]}`;
+    const tipo = c.tipo === 'parente' ? `Personagem${habs(c).length ? ' de Efeito' : ''} · ${ATRIBUTOS[c.attr] || ''} · ${c.papel}` : c.sub === 'lugar' ? `Lugar · ${ATRIBUTOS[c.bonus && c.bonus.attr] || 'todos'}` : `${c.tipo === 'truque' ? 'Truque' : 'Indireta'} ${SUB[c.sub]}`;
     let nums;
     if (c.tipo === 'parente') {
       const a = atk(c), d = def(c);
@@ -341,7 +363,7 @@
     } else {
       nums = `<div class="c-icone">${c.tipo === 'indireta' ? 'Indireta' : c.sub === 'lugar' ? 'Lugar' : c.sub === 'rapida' ? 'Rápido' : 'Truque'}</div>`;
     }
-    const texto = (c.efeito ? esc(c.efeito) : '<b>Personagem Normal.</b>') + (c.gatilho ? '' : '') + (c.sabor ? `<i>${esc(c.sabor)}</i>` : '');
+    const texto = (c.efeito ? esc(c.efeito) : habs(c).length ? habs(c).map(h => esc(h.texto)).join(' ') : '<b>Personagem Normal.</b>') + (c.gatilho ? '' : '') + (c.sabor ? `<i>${esc(c.sabor)}</i>` : '');
     return `<div class="c-arte ${arteDe(c) ? 'foto' : ''}">${arteDe(c) ? `<img src="${urlArte(arteDe(c))}" alt="" draggable="false" loading="lazy">` : `<span>${c.arte}</span>`}${c.attr ? `<em title="${ATRIBUTOS[c.attr]}">${ATRIBUTOS[c.attr].split(' ')[0]}</em>` : ''}</div>
       <div class="c-topo"><div class="c-nome">${esc(c.nome)}</div>${c.tipo === 'parente' ? `<div class="c-nivel">${'<i></i>'.repeat(c.nivel)}</div>` : ''}</div>
       <div class="c-base"><div class="c-tipo">${tipo}</div><div class="c-texto">${texto}</div>${nums}</div>`;
@@ -744,6 +766,7 @@
     }));
     for (const c of cs) { log(`${c.nome} foi para o Cemitério.`); paraCemiterio(c); }
     if (cs.length) await render();
+    for (const c of cs) await usarHab(c, 'sair');
   }
 
   function podeInvocar(P, c) {
@@ -827,7 +850,8 @@
     S.invocacoes++; S.jogadas++;
     log(moita ? `${P.nome} baixou um Personagem na moita.` : `${P.nome} invocou ${c.nome} (ATQ ${atk(c)}).`);
     await render();
-    if (!moita) {
+    if (!moita) await usarHab(c, 'entrar');
+    if (!moita && noCampo(c)) {
       const ev = { tipo: 'invocacao', de: P, carta: c };
       const r = await perguntar(ev);
       if (r) await corrente(r);
@@ -1086,6 +1110,37 @@
     destruirInvocado: async e => { if (noCampo(e.evento.carta)) await destruir(e.evento.carta); },
     anularAtivacao: async e => { e.evento.elo.anulado = true; },
     lugar: async () => {},
+    danoTodos: async e => { for (const x of adversarios(e.jogador)) await dano(x, N(e, 100)); },
+    enfraquecerTodos: async e => {
+      for (const x of adversarios(e.jogador)) for (const m of x.monstros) if (m) { m.buffAtk -= N(e, 300); flutuar(elDe(m), `−${N(e, 300)} ATQ`, 'dano'); }
+      log(`Os Personagens dos adversários perderam ${N(e, 300)} de ATQ até o fim do turno.`);
+      await render();
+    },
+    descartar: async e => {
+      const X = e.alvo; if (!X || X.fora || !X.mao.length) return;
+      for (let k = 0; k < N(e, 1) && X.mao.length; k++) { const c = X.mao[Math.floor(Math.random() * X.mao.length)]; paraCemiterio(c); log(`${X.nome} descartou ${c.nome}.`); }
+      await render();
+    },
+    descartarMeu: async e => {
+      const X = e.jogador;
+      for (let k = 0; k < N(e, 1) && X.mao.length; k++) { const c = X.mao[Math.floor(Math.random() * X.mao.length)]; paraCemiterio(c); log(`${X.nome} descartou ${c.nome}.`); }
+      await render();
+    },
+    voltarMao: async e => {
+      const c = e.carta.fonte, P = e.jogador;
+      if (!c || !P.cemiterio.includes(c)) return;
+      tirar(c); c.buffAtk = 0; P.mao.push(c);
+      log(`${c.nome} voltou para a mão de ${P.nome}.`);
+      await render();
+    },
+    buscar: async e => {
+      const P = e.jogador, nomes = e.carta.nomes || [];
+      const k = P.baralho.findIndex(c => c.tipo === 'parente' && nomes.some(x => c.nome.includes(x)));
+      if (k < 0) { log('Não achou ninguém no baralho.'); return; }
+      const [c] = P.baralho.splice(k, 1); P.mao.push(c);
+      log(`${P.nome} buscou ${c.nome} no baralho.`);
+      await render();
+    },
     enfraquecer: async e => {
       if (!noCampo(e.alvo)) return;
       e.alvo.buffAtk -= N(e, 500);
@@ -1129,6 +1184,25 @@
   // nomes antigos (cartas de teste)
   Object.assign(FX, { comprar2: FX.comprar, pizza: buff, pix: danoJog, status: async e => { if (!e.alvo.fora) await dano(e.alvo, N(e, 600)); } });
   const ehDano = c => c.fx === 'dano' || c.fx === 'pix' || c.fx === 'status' || c.fx === 'tigrinho';
+
+  async function usarHab(c, quando) {
+    for (const h of habs(c)) {
+      if (h.quando !== quando || !FX[h.fx]) continue;
+      const P = J(c.dono);
+      if (P.fora) return;
+      const fonte = { ...h, nome: c.nome, uid: c.uid, dono: c.dono, fonte: c };
+      let alvo;
+      if (h.alvo) {
+        if (!alvosPossiveis(P, h.alvo).length) continue;
+        alvo = P.id === 0 && !S.auto ? await escolherAlvo(P, fonte) : botAlvo(P, fonte);
+        if (!alvo || alvo === CANCELA) continue;
+      }
+      log(`Efeito de ${c.nome}: ${h.texto || ''}`.replace(/: $/, '.'));
+      flutuar(elDe(c) || elJog(P), 'Efeito!', 'info');
+      await FX[h.fx]({ carta: fonte, jogador: P, alvo });
+      await render();
+    }
+  }
 
   async function resolver(e) {
     const c = e.carta;
@@ -1467,6 +1541,8 @@
       flutuar(elJog(P), '+1 carta', 'cura');
     }
     if (n) { log(`${P.nome} comprou ${n} carta${n > 1 ? 's' : ''}.`); await comprar(P, n); }
+    if (P.fora) return;
+    for (const m of [...P.monstros]) if (m && !m.moita) await usarHab(m, 'turno');
     if (P.fora) return;
     S.fase = 'principal';
     await render();
