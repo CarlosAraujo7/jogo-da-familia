@@ -1106,3 +1106,11 @@ body:has(.mesa:not([hidden])) { position: fixed; inset: 0; }
 /* com 2 ou 3 adversários as cartas deles são pequenas: o balão mostra só o número (a cor já diz se é ATQ ou DEF) */
 .ops:not(.n1) .slot .balao { font-size: 8px; padding: 1px 4px 2px; top: -8px; }
 .ops:not(.n1) .slot .balao small { display: none; }
+/* aviso para virar o celular (quando o navegador não gira sozinho) */
+.aviso-girar { position: fixed; left: 50%; top: 50%; translate: -50% -50%; z-index: 300; pointer-events: none; display: flex; flex-direction: column; align-items: center; gap: 6px;
+  padding: 18px 22px; border-radius: 16px; background: rgba(20, 15, 12, .92); color: #f3e9da; text-align: center; box-shadow: 0 10px 40px rgba(0, 0, 0, .6); animation: avisoEntra .25s ease-out; }
+@keyframes avisoEntra { from { opacity: 0; scale: .9; } }
+.aviso-girar .ic { width: 40px; height: 40px; animation: girarIc 1.2s ease-in-out infinite alternate; }
+.aviso-girar b { font: 700 16px/1.2 var(--titulo); }
+.aviso-girar small { font-size: 12px; opacity: .7; }
+@keyframes girarIc { from { rotate: 0deg; } to { rotate: -90deg; } }

@@ -10,7 +10,7 @@
   const PADRAO = {
     eu: 'Carlos', adversarios: 3, paciencia: 8000, baralho: 30, maoInicial: 4, compra: 2, limiteMao: 6,
     jogadas: 4, espacos: 8, invocacoes: 1, tempo: 12, ritmo: 'normal', chegada: true, dado: true, fimBaralho: 'reembaralhar', tema: 'escuro',
-    tabuleiro: 'auto', som: true, layoutOps: 'faixas', apanhei: true, vitimismo: true, versao: 3,
+    tabuleiro: 'auto', som: true, tela: 'auto', layoutOps: 'faixas', apanhei: true, vitimismo: true, versao: 3,
   };
   const RITMO = { calmo: 1.5, normal: 1, rapido: 0.55 };
   const SUB = { normal: 'Normal', rapida: 'Rápido', lugar: 'Lugar', resposta: 'Resposta', equip: 'de Equipamento' };
@@ -34,6 +34,7 @@
     raio: '<path d="M13 2 4 14h7l-1 8 9-12h-7l1-8Z"/>',
     caveira: '<path d="M12 3a8 8 0 0 0-5 14.2V21h10v-3.8A8 8 0 0 0 12 3Z"/><circle cx="9" cy="11" r="1.6"/><circle cx="15" cy="11" r="1.6"/><path d="M10 21v-2M14 21v-2"/>',
     som: '<path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"/><path d="M15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11"/>',
+    girar: '<rect x="7" y="3" width="10" height="18" rx="2"/><path d="M3 14a9 9 0 0 0 6 6.5M21 10a9 9 0 0 0-6-6.5"/><path d="M3 11v3h3M21 13v-3h-3"/>',
     'som-off': '<path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"/><path d="M16 9.5l5 5M21 9.5l-5 5"/>',
     sol: '<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>',
     lua: '<path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5Z"/>',
@@ -120,12 +121,13 @@
     ritmo: ['Velocidade dos robôs', [['calmo', 'Calma'], ['normal', 'Normal'], ['rapido', 'Rápida']]],
     tema: ['Tema', [['escuro', 'Escuro'], ['claro', 'Claro']]],
     som: ['Sons', [[true, 'Ligados'], [false, 'Desligados']]],
+    tela: ['Celular', [['auto', 'Automático'], ['pe', 'Em pé'], ['deitado', 'Deitado']], 'Automático segue o celular. Em pé ou Deitado fixam a mesa (no Android o jogo gira a tela sozinho; no iPhone, vire o celular).'],
     layoutOps: ['Adversários na tela', [['faixas', 'Faixas'], ['grade', 'Lado a lado']]],
   };
   const GRUPOS = [
     ['A mesa', ['paciencia', 'espacos', 'jogadas', 'invocacoes'], 'Cada carta jogada ou baixada gasta 1 jogada. Ativar carta que já está no campo não gasta.'],
     ['As cartas', ['maoInicial', 'compra', 'limiteMao', 'baralho', 'fimBaralho']],
-    ['Tela e ritmo', ['tempo', 'ritmo', 'tema', 'som', 'layoutOps']],
+    ['Tela e ritmo', ['tempo', 'ritmo', 'tema', 'som', 'tela', 'layoutOps']],
   ];
   const rotulo = (k, v = cfg[k]) => { const o = OPCOES[k][1].find(x => String(x[0]) === String(v)) || OPCOES[k][1][0]; return o; };
 
@@ -173,7 +175,7 @@
           <p class="nota">Cada carta jogada ou baixada gasta 1 jogada. A Invocação Normal é 1 por turno; o Chamado (Invocação Especial) não conta nela. Com mais cartas que o limite no fim do turno, você descarta.</p>
           ${['chegada', 'dado', 'apanhei', 'vitimismo'].map(htmlChave).join('')}
           ${htmlChave('fimBaralho')}`)}
-        ${sec('tela', 'Tela e ritmo', `${cfg.tema === 'claro' ? 'Claro' : 'Escuro'} · robôs ${rotulo('ritmo')[1].toLowerCase()}`, `<div class="passos">${['tempo', 'ritmo', 'tema', 'som', 'layoutOps'].map(htmlPasso).join('')}</div>`)}
+        ${sec('tela', 'Tela e ritmo', `${cfg.tema === 'claro' ? 'Claro' : 'Escuro'} · robôs ${rotulo('ritmo')[1].toLowerCase()}`, `<div class="passos">${['tempo', 'ritmo', 'tema', 'som', 'tela', 'layoutOps'].map(htmlPasso).join('')}</div>`)}
         ${sec('tabuleiro', 'Tabuleiro', nomeTabuleiro(cfg.tabuleiro), `<p class="ini-nota">Um Lugar com cenário próprio troca o tabuleiro durante o duelo.</p><div class="tab-esc">${['auto', ...ordemTabuleiros()].map(id =>
           `<button class="${String(cfg.tabuleiro || 'auto') === id ? 'on' : ''}" data-k="tabuleiro" data-v='${JSON.stringify(id)}'><i style="background-image:url('${urlMini(id === 'auto' ? (cfg.tema === 'claro' && CAMPOS.has('mesa-dia') ? 'mesa-dia' : 'mesa') : id)}')"></i><small>${esc(nomeTabuleiro(id))}</small></button>`).join('')}</div>`)}
         ${sec('fotos', 'Fotos de perfil', 'Uma foto para cada jogador, guardada neste celular', `<div class="fotos-perfil">${NOMES.map(n => `<button class="foto-p" data-foto="${esc(n)}" style="--cor:${COR[n]}"><span class="av">${av(n)}</span><small>${FOTOS[n] ? 'trocar' : 'pôr foto'}</small></button>`).join('')}</div>`)}
@@ -684,7 +686,30 @@
   const visivelPraMim = c => c.dono === 0 || !(c.moita || local(c) === 'mao');
 
   // celular deitado: adversários à esquerda, o seu lado e a mão à direita
-  const deitado = () => innerWidth > innerHeight && innerHeight < 620;
+  // mesa deitada: automático (celular deitado), ou fixa pelo menu (Em pé / Deitado; no computador, Deitado vale com a janela larga)
+  const deitado = () => cfg.tela === 'pe' ? false : cfg.tela === 'deitado' ? innerWidth > innerHeight : innerWidth > innerHeight && innerHeight < 620;
+  async function girarTela() {
+    document.querySelectorAll('.aviso-girar').forEach(x => x.remove());
+    const o = screen.orientation;
+    try {
+      if (cfg.tela === 'auto') { if (o && o.unlock) o.unlock(); }
+      else if (o && o.lock) {
+        if (!document.fullscreenElement && document.documentElement.requestFullscreen && !noApp()) await document.documentElement.requestFullscreen();
+        await o.lock(cfg.tela === 'pe' ? 'portrait' : 'landscape');
+      }
+    } catch (e) { /* iPhone e alguns navegadores não deixam girar sozinho */ }
+    await new Promise(r => setTimeout(r, 300));
+    const errado = (cfg.tela === 'deitado' && innerWidth < innerHeight) || (cfg.tela === 'pe' && innerWidth > innerHeight && innerHeight < 620);
+    if (errado) {
+      const d = document.createElement('div');
+      d.className = 'aviso-girar';
+      d.innerHTML = `${ic('girar')}<b>Vire o celular ${cfg.tela === 'pe' ? 'em pé' : 'deitado'}</b><small>Com a rotação automática da tela ligada</small>`;
+      document.body.append(d);
+      setTimeout(() => d.remove(), 2600);
+      if (cfg.tela === 'deitado') addEventListener('resize', () => d.remove(), { once: true });
+    }
+    if (S && !mesa.hidden) desenhar();
+  }
   // deitado: placar e botões à esquerda (HUD), os campos no meio, a mão empilhada à direita
   const HUD = 168, maoCol = () => Math.min(130, Math.max(96, innerWidth * .14));
   const larguraCol = () => deitado() ? Math.min(innerWidth - HUD - maoCol() - 36, 640) : Math.min(innerWidth, 520);
@@ -2464,6 +2489,7 @@
     abrirCamada(`<div class="fundo-escuro"><div class="painel"><h3>Menu</h3>
       <button class="bt" data-c="fechar">${ic('play')} Continuar</button>
       <button class="bt" data-c="denovo">${ic('refazer')} Recomeçar o duelo</button>
+      <button class="bt" data-c="tela">${ic('girar')} Celular ${{ auto: 'automático', pe: 'em pé', deitado: 'deitado' }[cfg.tela || 'auto']}</button>
       <button class="bt" data-c="som">${ic(cfg.som === false ? 'som-off' : 'som')} Sons ${cfg.som === false ? 'desligados' : 'ligados'}</button>
       <button class="bt" data-c="tema">${ic(cfg.tema === 'claro' ? 'lua' : 'sol')} Tema ${cfg.tema === 'claro' ? 'escuro' : 'claro'}</button>
       ${!noApp() && document.documentElement.requestFullscreen && !document.fullscreenElement ? `<button class="bt" data-c="telacheia">${ic('telacheia')} Tela cheia</button>` : ''}
@@ -2494,6 +2520,7 @@
       if (c === 'layout') { cfg.layoutOps = cfg.layoutOps === 'grade' ? 'faixas' : 'grade'; salvarCfg(); fecharCamada(); render(); }
       if (c === 'telacheia') { telaCheia(); fecharCamada(); }
       if (c === 'tema') { trocarTema(); fecharCamada(); }
+      if (c === 'tela') { cfg.tela = { auto: 'pe', pe: 'deitado', deitado: 'auto' }[cfg.tela || 'auto']; salvarCfg(); verMenu(); girarTela(); return; }
       if (c === 'som') { cfg.som = cfg.som === false; salvarCfg(); verMenu(); if (cfg.som) som.abrir(); }
       if (c === 'denovo') { sessionStorage.setItem('duelo-auto', '1'); location.reload(); }
       if (c === 'opcoes') { sessionStorage.removeItem('duelo-auto'); location.reload(); }
