@@ -1043,3 +1043,6 @@ body:has(.mesa:not([hidden])) { position: fixed; inset: 0; }
 .mesa.escolhendo .slot .carta.alvo .in { translate: 0 -4px; transition: translate .2s; }
 /* mira do ataque: sem o círculo que pulsa; a seta trava e o alvo ganha as cantoneiras vermelhas */
 .seta .mira, .seta.travou .mira { display: none; }
+/* sacrifício: fagulhas claras subindo da carta que se desfaz */
+.fx.brasa { position: fixed; left: -2px; top: -2px; width: 4px; height: 4px; border-radius: 50%; pointer-events: none; z-index: 120;
+  background: #fff6e6; box-shadow: 0 0 6px 2px rgba(255, 236, 200, .8); }

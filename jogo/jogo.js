@@ -814,12 +814,12 @@
       voo: toca((c, t) => sopro(c, t, .32, 350, 1800, .25)),
       baque: toca((c, t, peso = 1) => {
         const k = [.6, .8, 1, 1.15][peso] || 1;
-        estalo(c, t, .03, 'highpass', 2500, .5 * k);          // o tac da carta na mesa
-        estalo(c, t, .09 + peso * .03, 'lowpass', 1400, .7 * k); // a pancada
-        tom(c, t, .09 + peso * .04, 120, 50, .45 * k);         // o peso, curto (sem ecoar oco)
+        estalo(c, t, .03, 'highpass', 2500, .6 * k);          // o tac da carta na mesa
+        estalo(c, t, .08 + peso * .03, 'bandpass', 900, .8 * k); // a pancada
+        estalo(c, t, .1 + peso * .05, 'lowpass', 300, .8 * k);   // o peso, de ruído (sem tom oco)
         if (peso >= 3) for (let i = 0; i < 9; i++) estalo(c, t + .05 + Math.random() * .35, .03 + Math.random() * .04, 'bandpass', 900 + Math.random() * 2200, .12 + Math.random() * .12);
       }),
-      golpe: toca((c, t, forte) => { tom(c, t, .3, 110, 38, forte ? .9 : .6, 'triangle'); sopro(c, t, .18, 1400, 160, forte ? .6 : .4, .6); }),
+      golpe: toca((c, t, forte) => { estalo(c, t, .03, 'highpass', 1800, .7); estalo(c, t, .1, 'bandpass', 700, .9); estalo(c, t, forte ? .3 : .18, 'lowpass', 260, forte ? 1 : .7); }),
       // jogadas
       marcar: toca((c, t) => { tom(c, t, .05, 1200, 900, .1, 'triangle'); estalo(c, t, .02, 'highpass', 3500, .15); }),
       cemiterio: toca((c, t, n = 1) => { for (let i = 0; i < Math.min(n, 4); i++) { sopro(c, t + i * .08, .22, 1600, 300, .16, .9); estalo(c, t + i * .08 + .18, .05, 'lowpass', 900, .25); } }),
@@ -834,20 +834,25 @@
       derrota: toca((c, t) => { [392, 370, 349, 262].forEach((f, i) => tom(c, t + i * .22, i === 3 ? .9 : .3, f, f * .98, .14, 'triangle')); }),
       // batalha
       carga: toca((c, t, forca = 1) => { tom(c, t, .5 + forca * .28, 60, 140 + forca * 40, .3, 'sawtooth'); sopro(c, t, .5 + forca * .28, 200, 1400, .18, 2); }),
-      investida: toca((c, t) => sopro(c, t, .17, 600, 3200, .32, .9)),
+      investida: toca((c, t) => { sopro(c, t, .16, 1800, 500, .22, .6); }),
+      // "pá": estalo largo e seco, sem tom (o que soava oco eram os tons)
       choque: toca((c, t, forte) => {
-        estalo(c, t, .04, 'highpass', 3000, .55);
-        tom(c, t, .09, 900, 380, .16, 'square'); tom(c, t, .12, 1350, 600, .09, 'square'); // o "clang" de carta batendo em carta
-        estalo(c, t, .12, 'lowpass', 1200, forte ? .9 : .65);
-        tom(c, t, .14, 110, 45, forte ? .6 : .4);
+        estalo(c, t, .025, 'highpass', 1500, .9);
+        estalo(c, t, .07, 'bandpass', 1100, .9);
+        estalo(c, t, forte ? .22 : .14, 'lowpass', 500, forte ? 1 : .8);
+        if (forte) estalo(c, t + .03, .35, 'lowpass', 180, .7);
       }),
+      // destruição: explosão curta que abafa + cacos
       quebra: toca((c, t) => {
-        estalo(c, t, .05, 'highpass', 2200, .5);
-        for (let i = 0; i < 16; i++) estalo(c, t + .02 + Math.random() * .3, .02 + Math.random() * .05, 'bandpass', 2500 + Math.random() * 4500, .08 + Math.random() * .12);
-        sopro(c, t, .4, 3000, 500, .14, .8);
-        tom(c, t, .16, 160, 55, .3);
+        estalo(c, t, .03, 'highpass', 2000, .8);
+        const s = c.createBufferSource(), f = c.createBiquadFilter(), g = c.createGain();
+        s.buffer = ruido; f.type = 'lowpass'; f.frequency.setValueAtTime(5000, t); f.frequency.exponentialRampToValueAtTime(200, t + .5);
+        g.gain.setValueAtTime(.9, t); g.gain.exponentialRampToValueAtTime(0.0001, t + .55);
+        s.connect(f).connect(g).connect(c.destination); s.start(t, Math.random() * .3); s.stop(t + .6);
+        for (let i = 0; i < 14; i++) estalo(c, t + .04 + Math.random() * .35, .02 + Math.random() * .04, 'bandpass', 3000 + Math.random() * 4000, .06 + Math.random() * .1);
       }),
-      bloqueio: toca((c, t) => { estalo(c, t, .1, 'lowpass', 700, .7); tom(c, t, .18, 220, 150, .22, 'triangle'); tom(c, t + .01, .25, 330, 300, .08, 'square'); }),
+      sacrificio: toca((c, t) => { sopro(c, t, .9, 300, 4000, .16, 1.4); [523, 784, 1047].forEach((f, i) => tom(c, t + .2 + i * .12, .6, f, f, .05)); }),
+      bloqueio: toca((c, t) => { estalo(c, t, .02, 'highpass', 2200, .5); estalo(c, t, .09, 'bandpass', 600, .9); estalo(c, t, .12, 'lowpass', 400, .6); }),
       cura: toca((c, t) => { tom(c, t, .35, 660, 660, .18); tom(c, t + .09, .45, 990, 990, .14); }),
       vez: toca((c, t) => { tom(c, t, .16, 440, 440, .12, 'triangle'); tom(c, t + .11, .3, 660, 660, .12, 'triangle'); }),
       dado: toca((c, t) => { for (let k = 0; k < 5; k++) { const tt = t + k * (.05 + Math.random() * .05); tom(c, tt, .04, 1600 + Math.random() * 900, 900, .1, 'square'); sopro(c, tt, .04, 3000, 2000, .1, 3); } }),
@@ -1201,7 +1206,7 @@
     if (!c.moita) return 'Já está ativa';
     const rapida = c.tipo === 'truque';
     if (c.tipo === 'truque' && c.sub === 'normal') return temAlvo(P, c) ? '' : 'Não tem alvo';
-    if (c.baixadaTurno >= S.turno) return 'Só a partir do próximo turno';
+    if (c.baixadaTurno >= S.turno && c.sub !== 'lugar' && c.sub !== 'equip') return 'Só a partir do próximo turno';
     if (!rapida && c.gatilho !== 'livre') return 'Só ' + GATILHO[c.gatilho];
     return temAlvo(P, c) ? '' : 'Não tem alvo';
   }
@@ -1212,8 +1217,28 @@
     return !podeAtivarDaMao(eu(), c) || (c.sub !== 'lugar' && c.sub !== 'equip' && !podeBaixar(eu()));
   }
 
+  async function sacrificioFx(tribs) {
+    som.sacrificio();
+    await Promise.all(tribs.map(async (c, i) => {
+      const el = elDe(c);
+      if (!el) return;
+      await espera(i * 160);
+      const r = el.getBoundingClientRect();
+      for (let k = 0; k < 22; k++) {
+        const x = r.left + Math.random() * r.width, y = r.top + r.height * (.3 + Math.random() * .7), sobe = 50 + Math.random() * 90;
+        fx('brasa', [{ transform: `translate(${x}px,${y}px) scale(1)`, opacity: 0 }, { transform: `translate(${x}px,${y - sobe * .3}px) scale(1)`, opacity: 1, offset: .25 }, { transform: `translate(${x + (Math.random() * 30 - 15)}px,${y - sobe}px) scale(.3)`, opacity: 0 }],
+          { duration: 700 + Math.random() * 500, delay: 150 + Math.random() * 450, easing: 'ease-out', fill: 'backwards' });
+      }
+      el.style.zIndex = 50;
+      await acabou(el.animate([
+        { filter: 'none', transform: 'none', opacity: 1 },
+        { filter: 'brightness(1.8) saturate(.4) drop-shadow(0 0 10px #fff1d6)', transform: 'translateY(-6px) scale(1.04)', opacity: 1, offset: .35 },
+        { filter: 'brightness(2.6) saturate(0) blur(3px) drop-shadow(0 0 16px #fff1d6)', transform: 'translateY(-24px) scale(.94)', opacity: 0 }], { duration: 900, easing: 'ease-in', fill: 'forwards' }));
+    }));
+  }
   async function invocar(P, c, moita, tribs = [], especial = false) {
     if (tribs.length) {
+      await sacrificioFx(tribs);
       for (const t of tribs) paraCemiterio(t);
       log(`${P.nome} sacrificou ${tribs.map(t => t.nome).join(' e ')}.`);
       await render();
@@ -2338,7 +2363,7 @@
     z.animate([
       { transform: de, opacity: r0 ? 1 : 0, filter: 'drop-shadow(0 3px 4px rgba(0,0,0,.4))' },
       { transform: 'none', opacity: 1, filter: 'drop-shadow(0 20px 26px rgba(0,0,0,.55))' }], { duration: 500, easing: 'cubic-bezier(.3,.65,.25,1)' });
-    d.querySelectorAll('.zoom-acoes, .zoom-bts, .gal-info').forEach((b, k) => b.animate([{ opacity: 0, transform: 'translateY(14px)' }, { opacity: 1, transform: 'none' }], { duration: 260, delay: 360 + k * 50, easing: 'ease-out', fill: 'backwards' }));
+    d.querySelectorAll('.zoom-acoes, .zoom-bts, .gal-info').forEach((b, k) => b.animate([{ opacity: 0, transform: 'translateY(14px)' }, { opacity: 1, transform: 'none' }], { duration: 200, delay: 120 + k * 40, easing: 'ease-out', fill: 'backwards' }));
   }
   // fechar a carta ampliada: ela volta voando para o lugar de onde veio
   function fecharZoom() {
@@ -2385,7 +2410,7 @@
     const voltar = volta ? `<button class="bt" data-c="campo" data-jog="${volta}">${ic('expandir')} Voltar</button>` : '';
     abrirCamada(`<div class="fundo-escuro">${htmlCarta(c, { cls: 'z-zoom', solta: true })}
       ${L.length ? `<div class="zoom-acoes">${L.map((a, i) => `<button class="bt ${a.cls || ''}" data-zb="${i}">${a.rot}</button>`).join('')}</div>` : ''}
-      <div class="zoom-bts">${voltar}<button class="bt" data-c="fechar">Fechar</button></div></div>`);
+      ${voltar ? `<div class="zoom-bts">${voltar}</div>` : ''}</div>`);
   }
   function verCemiterio(P) {
     abrirCamada(`<div class="fundo-escuro"><div class="painel"><h3>${ic('cemiterio')} ${P.id === 0 ? 'Seu Cemitério' : 'Cemitério de ' + esc(P.nome)} (${P.cemiterio.length})</h3>
