@@ -823,16 +823,27 @@
       if (a) {
         const dx = a.r.left - r.left, dy = a.r.top - r.top, sx = a.r.width / r.width, sy = a.r.height / r.height;
         const mexeu = Math.abs(dx) + Math.abs(dy) > 1 || Math.abs(sx - 1) > .02;
-        if (mexeu) {
+        // da mão (ou do meio) para uma casa do campo: sai da mão subindo, viaja reta e cai pesada, sem girar
+        const pousa = mexeu && !a.casa && !!el.closest('.slot');
+        if (pousa) {
+          const voo = dur * 1.5, cx = r.width / 2, cy = r.height / 2;
+          const alto = Math.max(sx, 1) * 1.28;
+          el.animate([
+            { transform: `translate(${dx}px,${dy}px) scale(${sx},${sy})`, transformOrigin: '0 0', zIndex: 60, filter: 'drop-shadow(0 2px 3px rgba(0,0,0,.4))' },
+            { transform: `translate(${dx - cx * (alto - sx)}px,${dy - 34 - cy * (alto - sy)}px) scale(${alto})`, transformOrigin: '0 0', zIndex: 60, offset: .25, filter: 'drop-shadow(0 22px 16px rgba(0,0,0,.5))', easing: 'ease-in-out' },
+            { transform: `translate(${-cx * .3}px,${-cy * .3 - 26}px) scale(1.3)`, transformOrigin: '0 0', zIndex: 60, offset: .78, filter: 'drop-shadow(0 26px 18px rgba(0,0,0,.5))', easing: 'cubic-bezier(.6,0,1,.6)' },
+            { transform: 'none', transformOrigin: '0 0', zIndex: 60, filter: 'drop-shadow(0 1px 2px rgba(0,0,0,.5))' }], { duration: voo });
+          pousar(el, voo);
+          maior = Math.max(maior, voo + 300);
+        } else if (mexeu) {
           el.animate([{ transform: `translate(${dx}px,${dy}px) scale(${sx},${sy})`, transformOrigin: '0 0', zIndex: 60 }, { transform: 'none', transformOrigin: '0 0', zIndex: 60 }], { duration: dur, easing: ease });
         }
-        if (a.pos && a.pos !== pos.style.transform) pos.animate([{ transform: a.pos }, { transform: pos.style.transform }], { duration: dur, easing: ease });
-        if (a.virada !== virada) {
+        if (!pousa && a.pos && a.pos !== pos.style.transform) pos.animate([{ transform: a.pos }, { transform: pos.style.transform }], { duration: dur, easing: ease });
+        if (!pousa && a.virada !== virada) {
           inn.animate([{ transform: `rotateY(${a.virada === '1' ? 180 : 0}deg)` }, { transform: `rotateY(${virada === '1' ? 180 : 0}deg)` }], { duration: dur * 1.2, easing: 'ease-in-out' });
           maior = Math.max(maior, dur * 1.2);
         }
         if (mexeu) maior = Math.max(maior, dur);
-        if (mexeu && !a.casa && el.closest('.slot')) { pousar(el, dur); maior = Math.max(maior, dur + 260); }
       } else {
         const b = antes.baralhos[el.dataset.dono];
         const k = novosPorDono[el.dataset.dono] = (novosPorDono[el.dataset.dono] || 0) + 1;
@@ -840,7 +851,7 @@
         if (b && b.width) {
           const dx = b.left - r.left, dy = b.top - r.top, sx = b.width / r.width, sy = b.height / r.height;
           el.animate([{ transform: `translate(${dx}px,${dy}px) scale(${sx},${sy})`, transformOrigin: '0 0', zIndex: 60 }, { transform: 'none', transformOrigin: '0 0', zIndex: 60 }], { duration: dur, delay: atraso, easing: ease, fill: 'backwards' });
-          if (virada === '0') inn.animate([{ transform: 'rotateY(180deg)' }, { transform: 'rotateY(180deg)', offset: .35 }, { transform: 'rotateY(0deg)' }], { duration: dur * 1.3, delay: atraso, easing: 'ease-in-out', fill: 'backwards' });
+          if (virada === '0' && !el.closest('.slot')) inn.animate([{ transform: 'rotateY(180deg)' }, { transform: 'rotateY(180deg)', offset: .35 }, { transform: 'rotateY(0deg)' }], { duration: dur * 1.3, delay: atraso, easing: 'ease-in-out', fill: 'backwards' });
           if (el.closest('.slot')) pousar(el, dur + atraso);
           else if (el.dataset.dono === '0') setTimeout(som.compra, atraso);
         } else {
@@ -856,26 +867,51 @@
     return new Promise(r => setTimeout(r, maior));
   }
 
-  // carta baixada no campo: chega no alto, desce com peso e levanta poeira (com o "tum")
+  // força do pouso: Personagem forte racha o chão; cartas viradas e de trás pousam leve
+  function pesoDe(el) {
+    const c = S && S.todas.get(el.dataset.uid);
+    if (!c || c.tipo !== 'parente' || el.dataset.virada === '1') return 0;
+    const n = c.nivel || 0, a = atk(c);
+    return n >= 7 || a >= 2800 ? 3 : n >= 5 || a >= 2000 ? 2 : 1;
+  }
+  function rachadura(x, y, tam) {
+    const d = document.createElement('div');
+    d.className = 'fx racha';
+    const linhas = [];
+    for (let k = 0, n = 7 + Math.floor(Math.random() * 3); k < n; k++) {
+      let ang = (k / n) * Math.PI * 2 + Math.random() * .5, px = 50, py = 50, p = 'M50 50';
+      for (let s = 0; s < 4; s++) { ang += Math.random() * .7 - .35; const L = 6 + Math.random() * 7; px += Math.cos(ang) * L; py += Math.sin(ang) * L * .8; p += ` L${px.toFixed(1)} ${py.toFixed(1)}`; }
+      linhas.push(`<path d="${p}"/>`);
+    }
+    d.innerHTML = `<svg viewBox="0 0 100 100"><g class="r-sombra">${linhas.join('')}</g><g class="r-luz">${linhas.join('')}</g></svg>`;
+    d.style.cssText = `width:${tam}px;height:${tam}px;transform:translate(${x - tam / 2}px,${y - tam / 2}px)`;
+    campoEl.after(d); // no chão: fica por baixo das cartas
+    d.animate([{ opacity: 0, clipPath: 'circle(0% at 50% 50%)' }, { opacity: 1, clipPath: 'circle(70% at 50% 50%)', offset: .12 }, { opacity: 1, offset: .7 }, { opacity: 0 }], { duration: 1700, easing: 'ease-out' })
+      .finished.then(() => d.remove(), () => d.remove());
+  }
+  // carta baixada no campo: no fim do voo, bate na mesa com peso (anel, poeira, "tum"); as fortes racham o chão e tremem a mesa
   function pousar(el, atraso) {
-    const inn = el.querySelector('.in');
-    if (!inn) return;
-    setTimeout(som.voo, Math.max(0, atraso - 300));
+    setTimeout(som.voo, Math.max(0, atraso * .2));
     setTimeout(() => {
       if (!el.isConnected) return;
-      const forte = el.closest('.l-monstros, .l-m') && el.dataset.virada === '0';
-      som.baque(forte);
-      inn.animate([{ transform: getComputedStyle(inn).transform === 'none' ? 'scale(1.22)' : getComputedStyle(inn).transform + ' scale(1.22)', filter: 'drop-shadow(0 14px 10px rgba(0,0,0,.55))' },
-        { transform: getComputedStyle(inn).transform === 'none' ? 'scale(.96)' : getComputedStyle(inn).transform + ' scale(.96)', filter: 'drop-shadow(0 1px 2px rgba(0,0,0,.5))', offset: .55 },
-        { transform: getComputedStyle(inn).transform, filter: 'none' }], { duration: 260, easing: 'cubic-bezier(.5,0,.6,1)' });
-      const [x, y] = meio(el.closest('.slot') || el);
-      fx('pouso', [{ transform: `translate(${x}px,${y}px) translate(-50%,-50%) scale(.4)`, opacity: .9 }, { transform: `translate(${x}px,${y}px) translate(-50%,-50%) scale(1.9)`, opacity: 0 }], { duration: 480, easing: 'cubic-bezier(.1,.7,.3,1)' });
-      for (let k = 0; k < 10; k++) {
-        const ang = Math.random() * Math.PI * 2, d = 22 + Math.random() * 30;
-        fx('poeira', [{ transform: `translate(${x}px,${y}px) scale(1)`, opacity: .8 }, { transform: `translate(${x + Math.cos(ang) * d}px,${y + Math.sin(ang) * d * .6}px) scale(.3)`, opacity: 0 }], { duration: 420 + Math.random() * 200, easing: 'ease-out' });
+      const peso = pesoDe(el), casa = el.closest('.slot') || el;
+      som.baque(peso >= 2);
+      if (peso >= 3) setTimeout(() => som.golpe(true), 30);
+      const inn = el.querySelector('.in'), base = inn ? getComputedStyle(inn).transform : 'none', b = base === 'none' ? '' : base + ' ';
+      if (inn) inn.animate([{ transform: b + 'scale(1.06,.9)' }, { transform: b + 'scale(.98,1.03)', offset: .5 }, { transform: base }], { duration: 200, easing: 'ease-out' });
+      const [x, y] = meio(casa), w = casa.getBoundingClientRect().width;
+      const k = [0.8, 1, 1.35, 1.9][peso];
+      fx('pouso', [{ transform: `translate(${x}px,${y}px) translate(-50%,-50%) scale(.4)`, opacity: .9 }, { transform: `translate(${x}px,${y}px) translate(-50%,-50%) scale(${1.9 * k})`, opacity: 0 }], { duration: 480 + peso * 80, easing: 'cubic-bezier(.1,.7,.3,1)' });
+      for (let i = 0, n = [6, 10, 16, 26][peso]; i < n; i++) {
+        const ang = Math.random() * Math.PI * 2, d = (22 + Math.random() * 30) * k;
+        fx('poeira', [{ transform: `translate(${x}px,${y}px) scale(${k})`, opacity: .85 }, { transform: `translate(${x + Math.cos(ang) * d}px,${y + Math.sin(ang) * d * .6}px) scale(.3)`, opacity: 0 }], { duration: 420 + Math.random() * 250 + peso * 60, easing: 'ease-out' });
       }
-      if (forte) mesa.animate([{ transform: 'translate(0,0)' }, { transform: 'translate(0,2px)' }, { transform: 'translate(0,-1px)' }, { transform: 'none' }], { duration: 180 });
-      if (forte && navigator.vibrate) navigator.vibrate(12);
+      if (peso >= 3) rachadura(x, y, w * 2.4);
+      if (peso >= 2) {
+        const m = peso >= 3 ? 5 : 2;
+        mesa.animate([{ transform: 'none' }, { transform: `translate(${-m}px,${m}px)` }, { transform: `translate(${m}px,${-m / 2}px)` }, { transform: `translate(${-m / 2}px,${m / 2}px)` }, { transform: 'none' }], { duration: peso >= 3 ? 340 : 200 });
+        if (navigator.vibrate) navigator.vibrate(peso >= 3 ? [30, 30, 50] : 15);
+      }
     }, atraso);
   }
 
@@ -2207,12 +2243,12 @@
     fundo.animate([{ opacity: 0, backdropFilter: 'blur(0px)' }, { opacity: 1, backdropFilter: 'blur(6px)' }], { duration: 260, easing: 'ease-out' });
     if (!z) return;
     som.abrir();
-    // a carta sai de onde você tocou, gira um pouco no ar e para grande no meio (com um leve "quique")
+    // a carta sai de onde você tocou e para grande no meio (com um leve "quique")
     const de = r0 && r0.width ? deOndeVem(z, r0) : 'translateY(40px) scale(.6)';
     d.origem = r0 && r0.width ? r0 : null;
     z.animate([
-      { transform: `${de} rotateY(-35deg) rotateZ(-4deg)`, opacity: r0 ? 1 : 0, filter: 'drop-shadow(0 4px 6px rgba(0,0,0,.4))' },
-      { transform: 'translateY(-6px) scale(1.04) rotateY(6deg)', opacity: 1, offset: .7, filter: 'drop-shadow(0 26px 30px rgba(0,0,0,.6))' },
+      { transform: de, opacity: r0 ? 1 : 0, filter: 'drop-shadow(0 4px 6px rgba(0,0,0,.4))' },
+      { transform: 'translateY(-6px) scale(1.04)', opacity: 1, offset: .7, filter: 'drop-shadow(0 26px 30px rgba(0,0,0,.6))' },
       { transform: 'none', filter: 'drop-shadow(0 18px 24px rgba(0,0,0,.55))' }], { duration: 430, easing: 'cubic-bezier(.2,.8,.25,1)' });
     d.querySelectorAll('.zoom-acoes, .zoom-bts, .gal-info').forEach((b, k) => b.animate([{ opacity: 0, transform: 'translateY(14px)' }, { opacity: 1, transform: 'none' }], { duration: 260, delay: 220 + k * 50, easing: 'ease-out', fill: 'backwards' }));
   }
@@ -2222,7 +2258,7 @@
     if (!z || d.saindo) { fecharCamada(); return; }
     d.saindo = true;
     som.fechar();
-    const para = d.origem ? deOndeVem(z, d.origem) + ' rotateY(25deg)' : 'translateY(30px) scale(.7)';
+    const para = d.origem ? deOndeVem(z, d.origem) : 'translateY(30px) scale(.7)';
     d.querySelectorAll('.zoom-acoes, .zoom-bts, .gal-info').forEach(b => b.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 120, fill: 'forwards' }));
     z.animate([{ transform: 'none' }, { transform: para, opacity: d.origem ? 1 : 0 }], { duration: 280, easing: 'cubic-bezier(.5,0,.75,.4)', fill: 'forwards' });
     d.firstElementChild.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 290, fill: 'forwards' }).finished.then(() => d.remove(), () => d.remove());
