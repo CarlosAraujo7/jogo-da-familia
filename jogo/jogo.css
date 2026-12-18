@@ -1,11 +1,11 @@
 /* Duelo em Família · mesa de teste (celular em pé). Temas: escuro (padrão) e claro. */
 :root {
-  --fundo1: #1d1f23;
-  --fundo2: #131417;
-  --sup: rgba(255, 255, 255, .035);
-  --sup2: rgba(255, 255, 255, .07);
-  --linha: rgba(255, 255, 255, .08);
-  --vazio: rgba(255, 255, 255, .035);
+  --fundo1: #000;
+  --fundo2: #000;
+  --sup: transparent;
+  --sup2: rgba(255, 255, 255, .09);
+  --linha: rgba(255, 255, 255, .12);
+  --vazio: transparent;
   --txt: #ecebe8;
   --txt2: #9d9a93;
   --acento: #d6a24a;
@@ -13,10 +13,10 @@
   --perigo: #d4574a;
   --ok: #63b383;
   --sombra: rgba(0, 0, 0, .45);
-  --folha: #24262b;
+  --folha: #101010;
   --escuro: rgba(8, 9, 11, .7);
-  --verso1: #2b2930;
-  --verso2: #34313a;
+  --verso1: #1e1e1e;
+  --verso2: #262626;
   --titulo: "Cinzel", Georgia, "Times New Roman", serif;
   --cond: "Barlow Condensed", "Arial Narrow", system-ui, sans-serif;
   --serifa: "Crimson Pro", Georgia, serif;
@@ -695,4 +695,7 @@ body:has(.mesa:not([hidden])) { background: radial-gradient(ellipse at 50% 40%, 
 .carta:not(.gel):not(.mini):not(.cand) .c-arte img[style*="--fy"] { transform: translateY(var(--fy)); transform-origin: 50% var(--fo); }
 .grade-cartas .c-arte img, .cz-caixa .c-arte img { transform: none !important; }
 .cz-caixa .op { background: var(--folha); box-shadow: 0 10px 40px var(--sombra), inset 0 0 0 1px var(--linha); }
-.ops.faixas .op-exp { position: absolute; top: 2px; right: 2px; z-index: 5; }
+.ops.faixas .op-exp { display: none; }
+
+/* na mão, nenhuma borda colorida: dá para jogar é só arrastar */
+.mao .carta.pode .face { box-shadow: 0 1px 4px var(--sombra); }

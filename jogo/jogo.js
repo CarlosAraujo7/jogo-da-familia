@@ -57,7 +57,7 @@
   const R = () => RITMO[cfg.ritmo] || 1;
   /* enquadramento: em que altura da arte (0 = topo, 1 = pé) fica quem importa. Na carta com texto,
      essa parte sobe para a faixa que aparece entre o nome e a caixa de texto. */
-  const FOCO = { '134': .72, '135': .62, '132': .66, '24': .68, '25': .62, '28': .7, '30': .68, '34': .58, '66': .62, '79': .6, '109': .62, '125': .62, '9': .55, '10': .5, '31': .5, '33': .5, '64': .5, '88': .5, '124': .48 };
+  const FOCO = { '134': .72, '135': .52, '132': .66, '28': .5, '30': .52, '34': .46, '66': .46, '79': .46, '109': .52, '125': .62, '9': .5, '10': .5, '31': .5, '33': .5, '64': .5, '88': .5, '124': .48 };
   const espera = ms => new Promise(r => setTimeout(r, ms * R())).then(livre);
   /* enquanto você lê uma carta ampliada (ou o cemitério, o menu…), o jogo dos outros espera você fechar */
   function lendo() { return !!(document.getElementById('camada') && document.getElementById('camada').querySelector('.sobre .z-zoom, .sobre .painel, .sobre .campo-zoom')) || !!document.querySelector('.ver-arte'); }
@@ -1190,6 +1190,8 @@
     if (local(c) === 'fundo' && c.moita) { c.moita = false; await render(); }
     log(`${e.jogador.nome} ativou ${c.nome}${e.alvo ? ' em ' + nomeAlvo(e.alvo) : ''}.`);
     await render();
+    // a sua carta você já viu ao tocar nela para ativar: não mostra de novo
+    if (e.jogador.id === 0 && n === 1) return;
     await destaque(c, e.jogador, n > 1 ? `Bate-boca · resposta ${n - 1}` : (e.alvo ? 'Alvo: ' + nomeAlvo(e.alvo) : ''));
   }
 
