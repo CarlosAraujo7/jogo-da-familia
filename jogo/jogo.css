@@ -518,3 +518,19 @@ button.instalar { cursor: pointer; background: var(--sup2); }
 .estrondo.f2 { background: radial-gradient(circle, rgba(255, 255, 255, .8), rgba(255, 60, 60, .35) 45%, rgba(0, 0, 0, .7) 80%); }
 .estrondo.f2 b { font-size: clamp(60px, 24vw, 140px); text-shadow: 0 0 22px #ff2a2a, 0 0 60px #ff9a00, 0 5px 0 #600; }
 @keyframes pancada { from { transform: scale(3); opacity: 0; } }
+
+/* ---------- botões do turno no meio da mesa ---------- */
+.turno-bts { display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; }
+.turno-bts .bt { min-height: 40px; padding: 6px 14px; font-size: 14px; flex-direction: column; }
+.turno-bts .bt .motivo { font-size: 9px; font-weight: 500; opacity: .85; }
+.vezinfo b.batalha { color: var(--perigo); display: flex; align-items: center; gap: 4px; justify-content: center; }
+
+/* ---------- seta de ataque ---------- */
+.seta { position: fixed; inset: 0; width: 100vw; height: 100vh; z-index: 95; pointer-events: none; overflow: visible; }
+.seta .corpo { fill: none; stroke: #ff5a4a; stroke-width: 7; stroke-linecap: round; stroke-dasharray: 14 9; filter: drop-shadow(0 0 5px #ff2a1a); animation: setaAnda .5s linear infinite; }
+.seta marker path { fill: #ff5a4a; }
+.seta .mira { fill: none; stroke: #ff5a4a; stroke-width: 3; opacity: .5; }
+.seta.travou .corpo { stroke: #ffd24a; filter: drop-shadow(0 0 8px #ff9a00); }
+.seta.travou marker path { fill: #ffd24a; }
+.seta.travou .mira { stroke: #ffd24a; opacity: 1; animation: mira .6s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
+@keyframes setaAnda { to { stroke-dashoffset: -23; } }

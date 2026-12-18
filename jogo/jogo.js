@@ -435,8 +435,22 @@
 
   function htmlCentro() {
     const P = J(S.vez);
+    // na sua vez, os botões do turno ficam aqui no meio (como no Master Duel): Atacar e Passar a vez
+    if (P.id === 0 && S.fase === 'principal' && !S.fim) {
+      const oc = S.ui.ocupado ? 'disabled' : '';
+      const atacantes = P.monstros.filter(m => m && !m.moita && !m.defesa && !m.atacou).length;
+      const semAtq = semAtaque() ? 'Rodada de chegada' : !atacantes ? 'Ninguém pode atacar' : '';
+      return `
+      <div class="turno-bts">
+        ${S.batalha
+          ? `<button class="bt" data-acao="jogadas" ${oc}>‹ Jogadas</button><div class="vezinfo"><b class="batalha">${ic('espada')} Batalha</b><span>Arraste um Personagem até o alvo</span></div>`
+          : `<button class="bt perigo" data-acao="batalha" ${oc || (semAtq ? 'disabled' : '')}>${ic('espada')} Atacar${semAtq ? `<span class="motivo">${semAtq}</span>` : ''}</button>`}
+        <button class="bt forte" data-acao="encerrar" ${oc}>Passar a vez ${ic('fim')}</button>
+      </div>
+      <div class="ativando">${S.centro.map(c => htmlCarta(c)).join('')}</div>`;
+    }
     return `
-      <div class="vezinfo"><b style="color:${COR[P.nome]}">${P.id === 0 ? 'Sua vez' : 'Vez de ' + esc(P.nome)}</b><span>${nomeFase()}${semAtaque() ? ' · chegada' : ''}</span></div>
+      <div class="vezinfo"><b style="color:${COR[P.nome]}">${P.id === 0 ? 'Sua vez' : 'Vez de ' + esc(P.nome)}</b><span>${P.id === 0 ? nomeFase() : esc(P.nome) + ' está jogando…'}${semAtaque() ? ' · chegada' : ''}</span></div>
       <div class="ativando">${S.centro.map(c => htmlCarta(c)).join('')}</div>`;
   }
 
@@ -474,7 +488,7 @@
       const lift = S.ui.sel === c.uid ? -22 : 0;
       const pos = `rotate(${(d * rot).toFixed(2)}deg) translateY(${(Math.abs(d) * Math.abs(d) * 1.1 + lift).toFixed(1)}px) scale(1)`;
       const estilo = `margin-left:${k ? (passo - mw).toFixed(1) : 0}px;z-index:${S.ui.sel === c.uid ? 30 : k + 1}`;
-      return htmlCarta(c, { pos, estilo, pode: S.vez === 0 && !S.ui.ocupado && podeJogarDaMao(c) });
+      return htmlCarta(c, { pos, estilo, pode: S.vez === 0 && !S.ui.ocupado && !S.batalha && podeJogarDaMao(c) });
     }).join('');
   }
 
@@ -486,7 +500,7 @@
     const oc = S.ui.ocupado ? 'disabled' : '';
     let bts = '';
     if (S.fase === 'principal') bts = `<button class="bt forte" data-acao="encerrar" ${oc}><span class="l">Passar a vez ${ic('fim')}</span></button>`;
-    const dica = S.fase !== 'principal' ? '' : semAtaque() ? 'Rodada de chegada: sem ataques' : 'Arraste cartas para jogar e Personagens para atacar';
+    const dica = S.fase !== 'principal' ? '' : semAtaque() ? 'Rodada de chegada: sem ataques' : 'Arraste cartas para jogar; toque em Atacar para a Batalha';
     return `<div class="fase"><b>${S.fase === 'principal' ? 'Sua jogada' : nomeFase()}</b>${dica}</div>${bts}`;
   }
 
@@ -559,7 +573,7 @@
     const altCampo = () => ow * 1.4 * 1.62 + 4; // a fileira de trás dos adversários é menor (62%)
     const altOps = () => faixas ? nOps * (altCampo() + 12) + (nOps - 1) * 5 : altCampo() + ow * .55 * 1.4 + 48;
     for (let k = 0; k < 60; k++) {
-      const tot = 34 + altOps() + (fw * .62 * 1.4 + 12) + (fw * 1.4 * 1.7 + 58) + (mw * 1.4 + 30) + 46;
+      const tot = 34 + altOps() + (fw * .62 * 1.4 + 12) + (fw * 1.4 * 1.7 + 58) + (mw * 1.4 + 30) + 8;
       if (tot <= H) break;
       fw *= .97; ow *= .975; mw *= .985;
     }
@@ -579,7 +593,6 @@
       <section class="centro">${htmlCentro()}</section>
       <section class="meu">${htmlMeu()}</section>
       <section class="mao">${htmlMao()}</section>
-      <footer class="barra">${htmlBarra()}</footer>
       ${htmlFolhas()}`;
     aproveitarSobra();
   }
@@ -815,6 +828,7 @@
   function podeAtacar(P, c) {
     if (S.fase !== 'principal') return 'Espere a sua vez';
     if (semAtaque()) return 'Rodada de chegada';
+    if (P.id === 0 && !S.batalha) return 'Toque em Atacar primeiro';
     if (c.defesa) return 'Está em defesa';
     if (c.atacou) return 'Já atacou';
     const a = alvosDeAtaque(P);
@@ -1348,10 +1362,10 @@
     const P = eu(), L = [], lc = local(c);
     const minhaVez = S.vez === 0 && !S.ui.ocupado;
     const principal = minhaVez && S.fase === 'principal';
-    if (visivelPraMim(c)) L.push({ rot: ic('olho') + ' Ver', fn: () => zoom(c) });
     if (c.dono !== 0) return L;
     if (lc === 'mao') {
       if (!principal) { L.push({ rot: 'Jogar', fn: () => {}, off: minhaVez ? 'Espere a compra' : 'Espere a sua vez' }); return L; }
+      if (S.batalha) { L.push({ rot: 'Jogar', fn: () => {}, off: 'Na Batalha: volte para as Jogadas' }); return L; }
       if (c.tipo === 'parente') {
         const m = podeInvocar(P, c);
         L.push({ rot: ic('invocar') + (nTrib(c) ? ` Invocar (${nTrib(c)} sacrifício${nTrib(c) > 1 ? 's' : ''})` : ' Invocar'), fn: () => humanoInvocar(c, false), off: m, cls: 'forte' });
@@ -1576,7 +1590,7 @@
 
   async function turno() {
     const P = J(S.vez);
-    S.turno++; S.fase = 'compra'; S.jogadas = 0; S.invocacoes = 0; S.ui.sel = null;
+    S.turno++; S.fase = 'compra'; S.jogadas = 0; S.invocacoes = 0; S.ui.sel = null; S.batalha = false;
     for (const m of P.monstros) if (m) { m.atacou = false; m.mudou = false; }
     P.atacadoPor.clear();
     const tarde = cfg.tarde && S.volta >= cfg.tarde;
@@ -1801,12 +1815,16 @@
       if (a === 'cemiterio' && cartaEl) return verCemiterio(J(+ac.dataset.jog));
       if (S.vez === 0 && !ui.ocupado) {
         if (a === 'encerrar') { ui.sel = null; if (S.fimTurnoHumano) S.fimTurnoHumano(); return; }
+        if (a === 'batalha') { ui.sel = null; S.batalha = true; render(); return; }
+        if (a === 'jogadas') { ui.sel = null; S.batalha = false; render(); return; }
       }
     }
     if (cartaEl) {
       const c = S.todas.get(cartaEl.dataset.uid);
       if (!c) return;
-      if (ui.sel === c.uid) { ui.sel = null; render(); return; }
+      // 1º toque: opções da carta; 2º toque na mesma carta: ampliar (e na arte ampliada: só a foto)
+      if (ui.sel === c.uid) { if (visivelPraMim(c)) zoom(c); else { ui.sel = null; render(); } return; }
+      if (c.dono !== 0 && visivelPraMim(c)) { zoom(c); return; }
       ui.sel = c.uid;
       render();
       return;
@@ -1869,6 +1887,21 @@
     }
     return Z;
   }
+  // ataque: a carta fica no lugar e sai uma seta dela até o alvo
+  function desenharSeta(a, [x2, y2], travou) {
+    if (!a.seta) {
+      a.seta = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+      a.seta.setAttribute('class', 'seta');
+      a.seta.innerHTML = '<defs><marker id="ponta" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="4" markerHeight="4" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z"/></marker></defs><path class="corpo" marker-end="url(#ponta)"/><circle class="mira" r="14"/>';
+      document.body.append(a.seta);
+    }
+    const [x1, y1] = meio(a.el);
+    const cx = (x1 + x2) / 2 + (y2 - y1) * .15, cy = (y1 + y2) / 2 - Math.abs(x2 - x1) * .15 - 30;
+    a.seta.querySelector('.corpo').setAttribute('d', `M${x1},${y1} Q${cx},${cy} ${x2},${y2}`);
+    const m = a.seta.querySelector('.mira');
+    m.setAttribute('cx', x2); m.setAttribute('cy', y2);
+    a.seta.classList.toggle('travou', travou);
+  }
   function zonaEm(x, y) {
     let melhor = null;
     for (const z of arr.zonas) {
@@ -1888,7 +1921,7 @@
     if (!c || c.dono !== 0) return;
     const lc = local(c);
     let tipo = null;
-    if (lc === 'mao' && S.fase === 'principal') tipo = 'mao';
+    if (lc === 'mao' && S.fase === 'principal' && !S.batalha) tipo = 'mao';
     else if (lc === 'monstros' && S.fase === 'principal' && !podeAtacar(eu(), c)) tipo = 'ataque';
     if (!tipo) return;
     arr = { c, el, tipo, x0: ev.clientX, y0: ev.clientY, ativo: false, zonas: [], sobre: null };
@@ -1908,10 +1941,11 @@
       }
       arr.zonas = zonasDoArrasto(arr);
       arr.zonas.forEach(z => z.el.classList.add(z.el.classList.contains('carta') || z.el.classList.contains('op') ? 'alvo' : 'solta-ok'));
-      arr.el.classList.add('arrastando');
+      if (arr.tipo === 'mao') arr.el.classList.add('arrastando'); else arr.el.classList.add('mirando');
     }
-    arr.el.style.transform = `translate(${dx}px,${dy}px) scale(${arr.tipo === 'mao' ? 1.08 : 1.05})`;
     const z = zonaEm(ev.clientX, ev.clientY);
+    if (arr.tipo === 'mao') arr.el.style.transform = `translate(${dx}px,${dy}px) scale(1.08)`;
+    else desenharSeta(arr, z ? meio(z.el) : [ev.clientX, ev.clientY], !!z);
     if (z !== arr.sobre) {
       if (arr.sobre) arr.sobre.el.classList.remove('solta-aqui');
       arr.sobre = z;
@@ -1924,6 +1958,8 @@
     if (!a || !a.ativo) return;
     soltouEm = Date.now();
     a.zonas.forEach(z => z.el.classList.remove('solta-ok', 'solta-aqui', 'alvo'));
+    if (a.seta) a.seta.remove();
+    a.el.classList.remove('mirando');
     if (!cancelou && a.sobre && !S.ui.ocupado) a.sobre.fn();
     else render();
   }
