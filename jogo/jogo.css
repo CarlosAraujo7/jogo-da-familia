@@ -417,16 +417,6 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .fim h2 .ic { width: 30px; height: 30px; color: var(--acento); }
 .fim p { margin: 0; color: #ddd; text-align: center; }
 
-.deitado { display: none; }
-@media (orientation: landscape) and (max-height: 500px) {
-  .deitado {
-    display: flex; position: fixed; inset: 0; z-index: 500; flex-direction: column; align-items: center; justify-content: center;
-    gap: 12px; background: var(--fundo2); font-size: 18px; font-weight: 700;
-  }
-  .deitado svg { width: 48px; height: 48px; animation: gira 1.6s ease-in-out infinite; }
-  @keyframes gira { 50% { transform: rotate(-90deg); } }
-}
-
 /* arrastou uma carta: o que fazer com ela? */
 .fundo-solta { position: fixed; inset: 0; z-index: 39; background: color-mix(in srgb, var(--fundo1) 55%, transparent); animation: aparece .2s; }
 .folha.solta { top: 50%; bottom: auto; transform: translate(-50%, -50%); display: flex; gap: 12px; align-items: flex-start; animation: surge .22s cubic-bezier(.2, .9, .3, 1); }
@@ -874,3 +864,95 @@ body, body:has(.mesa:not([hidden])) { background: transparent !important; }
 :root[data-tema="claro"] .passo-ctl { background: rgba(0, 0, 0, .05); }
 .ini-quem .seg.grande button.on { background: var(--acento); color: var(--acento-txt); }
 .campo-img.lugar { filter: blur(1.5px) saturate(.85) brightness(.85); transform: scale(1.03); }
+/* tema claro: a mesa de dia aparece mais, e as casas ganham contorno */
+:root[data-tema="claro"] .campo-bg::after { background: radial-gradient(120% 75% at 50% 50%, rgba(255, 250, 240, .22), rgba(255, 250, 240, .08) 60%, rgba(60, 35, 10, .18)); }
+:root[data-tema="claro"] .campo-bg:has(.lugar:last-child)::after { background: rgba(255, 250, 240, .45); }
+:root[data-tema="claro"] .slot { background: rgba(255, 255, 255, .55) !important; box-shadow: inset 0 0 0 1px rgba(90, 60, 30, .32), 0 1px 3px rgba(60, 40, 20, .15) !important; }
+:root[data-tema="claro"] .l-m .slot, :root[data-tema="claro"] .l-monstros .slot { --canto: #a8752e; }
+:root[data-tema="claro"] .l-f .slot, :root[data-tema="claro"] .l-fundo .slot { --canto: #3f7f69; }
+:root[data-tema="claro"] .gel { background: rgba(255, 255, 255, .55); box-shadow: inset 0 0 0 1px rgba(90, 60, 30, .25); }
+:root[data-tema="claro"] .centro::before { background: linear-gradient(90deg, transparent, rgba(120, 80, 30, .45) 20%, rgba(120, 80, 30, .45) 80%, transparent); }
+:root[data-tema="claro"] .j-volta { color: #8a5a1c; }
+
+/* ===== v36: ajustes do teste no celular ===== */
+/* a tela do duelo não rola: tudo fica fixo no lugar */
+html:has(.mesa:not([hidden])), body:has(.mesa:not([hidden])) { overflow: hidden; overscroll-behavior: none; }
+body:has(.mesa:not([hidden])) { position: fixed; inset: 0; }
+.mesa { overflow: hidden; touch-action: manipulation; }
+
+/* o seu lado: casas mais firmes (antes ficavam translúcidas demais sobre o tabuleiro) */
+.meu .slot { background: rgba(12, 9, 6, .66) !important; box-shadow: inset 0 0 0 1px rgba(255, 236, 205, .26), inset 0 0 14px rgba(0, 0, 0, .6), 0 2px 6px rgba(0, 0, 0, .35) !important; }
+.meu .slot::before { opacity: .9; }
+:root[data-tema="claro"] .meu .slot { background: rgba(255, 253, 248, .82) !important; box-shadow: inset 0 0 0 1px rgba(90, 60, 30, .38), 0 2px 5px rgba(60, 40, 20, .2) !important; }
+.meu .gel { background: rgba(12, 9, 6, .66); }
+:root[data-tema="claro"] .meu .gel { background: rgba(255, 253, 248, .82); }
+
+/* Rodada: placa própria, com cor */
+.j-volta { font: 400 13px/1 var(--impacto); letter-spacing: .08em; text-transform: uppercase; color: #17140f; background: #e6c48a; padding: 5px 9px; border-radius: 999px; }
+:root[data-tema="claro"] .j-volta { color: #fff8ec; background: #8a5a1c; }
+
+/* sem a linha do duelo atravessando os botões e o texto do meio */
+.centro::before { display: none; }
+
+/* baralho com o verso das cartas e o número numa plaquinha */
+.pilha { container-type: inline-size; overflow: visible; }
+.pilha-verso { position: absolute; inset: 0; border-radius: 4px; overflow: hidden;
+  background:
+    linear-gradient(45deg, transparent 46%, #c9a96a22 46% 54%, transparent 54%) 0 0 / 14cqw 14cqw,
+    linear-gradient(-45deg, transparent 46%, #c9a96a22 46% 54%, transparent 54%) 0 0 / 14cqw 14cqw,
+    linear-gradient(160deg, var(--verso2), var(--verso1));
+  box-shadow: 0 0 0 1.5cqw #c9a96a55 inset; display: grid; place-items: center; }
+.pilha-verso::after { content: ""; width: 58cqw; height: 58cqw;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cg fill='none' stroke='%23d6b878' stroke-width='3'%3E%3Ccircle cx='50' cy='50' r='46'/%3E%3Ccircle cx='50' cy='50' r='33' stroke-width='1.5' opacity='.6'/%3E%3C/g%3E%3Cpath fill='%23d6b878' d='M50 14 58 42 86 50 58 58 50 86 42 58 14 50 42 42Z'/%3E%3Cpath fill='%23d6b878' opacity='.45' d='M50 30 54 46 70 50 54 54 50 70 46 54 30 50 46 46Z' transform='rotate(45 50 50)'/%3E%3Ccircle cx='50' cy='50' r='5' fill='%232a2118'/%3E%3C/svg%3E") center / 100% no-repeat; }
+.pilha > b { position: absolute; bottom: -5px; left: 50%; transform: translateX(-50%); z-index: 1; font: 400 11px/1 var(--impacto); letter-spacing: .04em;
+  background: #17140f; color: #efe7d6; padding: 2px 5px; border-radius: 999px; box-shadow: 0 0 0 1px rgba(230, 196, 138, .5); }
+.op .pilha > b { font-size: 8px; padding: 1px 3px; bottom: -4px; }
+.pilha.vazia > b { position: static; transform: none; background: none; box-shadow: none; color: var(--txt2); }
+
+/* mão: a carta tocada fica levantada; casa tocada destaca o que cabe nela */
+.mao .carta.sel .face { box-shadow: 0 0 0 2px var(--acento), 0 8px 18px rgba(0, 0, 0, .5); }
+.mao .carta.serve .face { box-shadow: 0 0 0 2.5px #74d394, 0 0 14px 2px rgba(116, 211, 148, .55); }
+.mao .carta.serve .pos { translate: 0 -12px; }
+.mao .carta.nao-serve { filter: brightness(.45) saturate(.5); }
+.slot.escolhida { box-shadow: inset 0 0 0 2px #74d394, 0 0 12px rgba(116, 211, 148, .6) !important; animation: alvoPulsa 1s infinite; }
+.mao .carta .pos { transition: transform .18s ease-out, translate .18s ease-out; }
+
+/* dado 3D */
+.dado { --lado: 40px; --meio: 20px; width: var(--lado); height: var(--lado); padding: 0; background: none !important; box-shadow: none !important; perspective: 260px; display: block; position: relative; }
+.dado::after { content: ""; position: absolute; left: 8%; right: 8%; bottom: -7px; height: 7px; border-radius: 50%; background: rgba(0, 0, 0, .45); filter: blur(3px); z-index: -1; }
+.cubo { position: absolute; inset: 0; transform-style: preserve-3d; }
+.fd { position: absolute; inset: 0; border-radius: 8px; padding: 5px; display: grid; grid-template: repeat(3, 1fr) / repeat(3, 1fr); gap: 2px;
+  background: linear-gradient(145deg, #fffdf8, #e8e0d1); box-shadow: inset 0 0 0 1px #cfc5b3, inset 0 -2px 4px rgba(120, 100, 70, .25); backface-visibility: hidden; }
+.fd i { border-radius: 50%; }
+.fd i.p { background: radial-gradient(circle at 35% 35%, #5a4a3a, #1d140c); }
+.dd-j.ganhou .fd { box-shadow: inset 0 0 0 2px var(--cor); }
+.dd-j.ganhou .dado { box-shadow: none !important; }
+
+/* escolher o tabuleiro no menu */
+.ini-nota { margin: 0 0 10px; font-size: 12px; color: var(--txt2); }
+.tab-esc { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+.tab-esc button { border: 0; padding: 0; background: none; color: var(--txt); display: grid; gap: 4px; text-align: center; }
+.tab-esc i { display: block; aspect-ratio: 9 / 16; border-radius: 8px; background: #222 center / cover; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .12); }
+.tab-esc button.on i { box-shadow: 0 0 0 2.5px var(--acento), 0 4px 12px rgba(0, 0, 0, .5); }
+.tab-esc small { font-size: 10.5px; line-height: 1.15; color: var(--txt2); }
+.tab-esc button.on small { color: var(--txt); font-weight: 700; }
+.tab-esc button:first-child i { position: relative; }
+.tab-esc button:first-child i::after { content: "Auto"; position: absolute; inset: auto 0 6px; font: 400 12px/1 var(--impacto); letter-spacing: .08em; text-transform: uppercase; color: #fff; text-shadow: 0 1px 3px #000; }
+
+/* ===== celular deitado: adversários à esquerda; você, os botões e a mão à direita ===== */
+.mesa.deitado { max-width: none; display: grid; column-gap: 12px; padding-left: max(6px, env(safe-area-inset-left)); padding-right: max(6px, env(safe-area-inset-right));
+  grid-template-columns: 1fr 1fr; grid-template-rows: 34px auto 1fr auto;
+  grid-template-areas: "topo topo" "ops centro" "ops meu" "ops mao"; }
+.mesa.deitado > .j-topo { grid-area: topo; }
+.mesa.deitado > .ops { grid-area: ops; align-self: center; }
+.mesa.deitado > .centro { grid-area: centro; min-height: 0; padding: 4px 0; }
+.mesa.deitado > .meu { grid-area: meu; align-self: end; }
+.mesa.deitado > .mao { grid-area: mao; }
+@media (orientation: landscape) and (max-height: 620px) {
+  .dd-caixa { width: min(100%, 560px); padding: 12px 14px; }
+  .dd-caixa h2 { font-size: 22px; }
+  .dd-caixa p { margin: 4px 0 8px; min-height: 0; }
+  .dd-lista { grid-template-columns: 1fr 1fr; margin-bottom: 10px; }
+  .dd-caixa .btn-grande { padding: 10px; }
+}
+@media (orientation: landscape) and (max-height: 620px) { .campo-img { background-size: cover !important; } }

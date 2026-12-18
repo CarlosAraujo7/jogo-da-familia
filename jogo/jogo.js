@@ -10,7 +10,7 @@
   const PADRAO = {
     eu: 'Carlos', adversarios: 3, paciencia: 8000, baralho: 30, maoInicial: 4, compra: 2, limiteMao: 6,
     jogadas: 4, espacos: 8, invocacoes: 1, tempo: 12, ritmo: 'normal', chegada: true, dado: true, fimBaralho: 'reembaralhar', tema: 'escuro',
-    layoutOps: 'faixas', apanhei: true, vitimismo: true, versao: 3,
+    tabuleiro: 'auto', layoutOps: 'faixas', apanhei: true, vitimismo: true, versao: 3,
   };
   const RITMO = { calmo: 1.5, normal: 1, rapido: 0.55 };
   const SUB = { normal: 'Normal', rapida: 'Rápido', lugar: 'Lugar', resposta: 'Resposta', equip: 'de Equipamento' };
@@ -141,10 +141,16 @@
     return `<div class="regra ${binario && !cfg[k] ? 'desligada' : ''}"><div><b>${rot}</b><small>${nota || ''}</small></div>${ctl}</div>`;
   }
 
+  // tabuleiros para escolher: os feitos para isso primeiro, depois os cenários dos Lugares
+  const TABULEIROS = { auto: 'Automático', mesa: 'Crochê, de noite', 'mesa-dia': 'Crochê, de dia', chita: 'Chita', feltro: 'Feltro verde', varanda: 'Varanda' };
+  const nomeTabuleiro = id => TABULEIROS[id || 'auto'] || (CARTAS[id] ? CARTAS[id].nome : id);
+  const ordemTabuleiros = () => [...Object.keys(TABULEIROS).filter(id => CAMPOS.has(id)), ...[...CAMPOS].filter(id => !TABULEIROS[id]).sort((a, b) => nomeTabuleiro(a).localeCompare(nomeTabuleiro(b)))];
+
   /* Tela inicial: o essencial na frente (quem joga, contra quantos, começar). Regras e tela ficam recolhidas. */
   const abertos = new Set();
   function telaInicio() {
     mesa.hidden = true; inicio.hidden = false;
+    atualizarCampo();
     inicio.querySelectorAll('details[data-sec]').forEach(d => d.open ? abertos.add(d.dataset.sec) : abertos.delete(d.dataset.sec));
     const ops = NOMES.filter(n => n !== cfg.eu).slice(0, cfg.adversarios);
     const resumo = [`${cfg.paciencia} de Paciência`, `mão de ${cfg.maoInicial}`, `compra ${cfg.compra}`, `${cfg.jogadas || 'sem limite de'} jogadas`].join(' · ');
@@ -165,6 +171,8 @@
           ${['chegada', 'dado', 'apanhei', 'vitimismo'].map(htmlChave).join('')}
           ${htmlChave('fimBaralho')}`)}
         ${sec('tela', 'Tela e ritmo', `${cfg.tema === 'claro' ? 'Claro' : 'Escuro'} · robôs ${rotulo('ritmo')[1].toLowerCase()}`, `<div class="passos">${['tempo', 'ritmo', 'tema', 'layoutOps'].map(htmlPasso).join('')}</div>`)}
+        ${sec('tabuleiro', 'Tabuleiro', nomeTabuleiro(cfg.tabuleiro), `<p class="ini-nota">Um Lugar com cenário próprio troca o tabuleiro durante o duelo.</p><div class="tab-esc">${['auto', ...ordemTabuleiros()].map(id =>
+          `<button class="${String(cfg.tabuleiro || 'auto') === id ? 'on' : ''}" data-k="tabuleiro" data-v='${JSON.stringify(id)}'><i style="background-image:url('${urlMini(id === 'auto' ? (cfg.tema === 'claro' && CAMPOS.has('mesa-dia') ? 'mesa-dia' : 'mesa') : id)}')"></i><small>${esc(nomeTabuleiro(id))}</small></button>`).join('')}</div>`)}
         ${sec('fotos', 'Fotos de perfil', 'Uma foto para cada jogador, guardada neste celular', `<div class="fotos-perfil">${NOMES.map(n => `<button class="foto-p" data-foto="${esc(n)}" style="--cor:${COR[n]}"><span class="av">${av(n)}</span><small>${FOTOS[n] ? 'trocar' : 'pôr foto'}</small></button>`).join('')}</div>`)}
         <button class="ini-linha" data-acao="galeria">${ic('olho')}<span><b>Ver todas as cartas</b><small>${Object.keys(CARTAS).length} cartas da família</small></span>${ic('fim', 'seta-sec')}</button>
       </nav>
@@ -203,7 +211,7 @@
   const SITE = new Set(window.ARTES_SITE || []);
   const VERSAO = (document.currentScript && document.currentScript.src.split('?v=')[1]) || '';
   const temArte = f => ARTES.has(f) || SITE.has(f);
-  const urlArte = f => ARTES.get(f) || `artes/${f}.jpg?v=${VERSAO}`;
+  const urlArte = f => ARTES.get(f) || `artes/${f}.jpg?v=${window.ARTES_V || VERSAO}`;
   // foto pode ser uma lista: vale a primeira arte que existir (ex.: a arte própria da carta, depois a da foto)
   const fotosDe = c => [].concat(c.foto || []).map(f => String(f).toLowerCase());
   const arteDe = c => fotosDe(c).find(temArte) || null;
@@ -419,7 +427,7 @@
       nums = `<div class="c-icone">${c.tipo === 'indireta' ? 'Indireta' : c.sub === 'lugar' ? 'Lugar' : c.sub === 'equip' ? 'Equip.' : c.sub === 'rapida' ? 'Rápido' : 'Truque'}</div>`;
     }
     const texto = (c.efeito ? esc(c.efeito) : habs(c).length ? habs(c).map(h => esc(h.texto)).join(' ') : '<b>Personagem Normal.</b>') + (c.gatilho ? '' : '') + (c.sabor ? `<i>${esc(c.sabor)}</i>` : '');
-    return `<div class="c-arte ${arteDe(c) ? 'foto' : ''}">${arteDe(c) ? `<img src="${urlArte(arteDe(c))}" alt="" draggable="false" loading="lazy"${FOCO[arteDe(c)] ? ` style="--fo:${FOCO[arteDe(c)] * 100}%;--fy:${(0.36 - FOCO[arteDe(c)]) * 100}%"` : ''}>` : `<span class="sem-arte">${ic(c.tipo === 'parente' ? 'pessoa' : c.tipo === 'indireta' ? 'armadilha' : c.sub === 'lugar' ? 'pino' : 'magia')}</span>`}${c.attr && ICONES[c.attr] ? `<em class="c-attr at-${c.attr}" title="${ATRIBUTOS[c.attr]}">${ic(c.attr)}</em>` : ''}${c.tipo !== 'parente' ? `<b class="c-selo">${ic(c.tipo === 'indireta' ? 'armadilha' : c.sub === 'lugar' ? 'pino' : c.sub === 'equip' ? 'escudo' : c.sub === 'rapida' ? 'raio' : 'magia')}</b>` : ''}</div>
+    return `<div class="c-arte ${arteDe(c) ? 'foto' : ''}">${arteDe(c) ? `<img src="${urlArte(arteDe(c))}" alt="" draggable="false" decoding="async"${FOCO[arteDe(c)] ? ` style="--fo:${FOCO[arteDe(c)] * 100}%;--fy:${(0.36 - FOCO[arteDe(c)]) * 100}%"` : ''}>` : `<span class="sem-arte">${ic(c.tipo === 'parente' ? 'pessoa' : c.tipo === 'indireta' ? 'armadilha' : c.sub === 'lugar' ? 'pino' : 'magia')}</span>`}${c.attr && ICONES[c.attr] ? `<em class="c-attr at-${c.attr}" title="${ATRIBUTOS[c.attr]}">${ic(c.attr)}</em>` : ''}${c.tipo !== 'parente' ? `<b class="c-selo">${ic(c.tipo === 'indireta' ? 'armadilha' : c.sub === 'lugar' ? 'pino' : c.sub === 'equip' ? 'escudo' : c.sub === 'rapida' ? 'raio' : 'magia')}</b>` : ''}</div>
       <div class="c-topo"><div class="c-nome">${esc(c.nome)}</div>${c.tipo === 'parente' ? `<div class="c-nivel">${'<i></i>'.repeat(c.nivel)}</div>` : ''}</div>
       <div class="c-base"><div class="c-tipo">${tipo}</div><div class="c-texto">${texto}</div>${nums}</div>`;
   }
@@ -450,7 +458,7 @@
 
   const rot = i => `<i class="rot" title="${i === 'pessoa' ? 'Personagens' : 'Truques, Indiretas, Lugares e Equipamentos'}">${ic(i)}</i>`;
   function slot(c, dono, o = {}) {
-    if (!c) return `<div class="slot"${o.k != null ? ` data-k="${o.k}"` : ''}></div>`;
+    if (!c) { const f = S.ui.filtro, esc_ = f && dono === 0 && o.k === f.k && o.fila === f.fila; return `<div class="slot${esc_ ? ' escolhida' : ''}"${o.k != null ? ` data-k="${o.k}"` : ''}${o.fila ? ` data-fila="${o.fila}"` : ''}></div>`; }
     const meu = dono === 0;
     let marca = '';
     if (!c.moita && c.sub === 'lugar' && c.lugar) marca = `<em class="cont">${(c.contador || 0) % cadaDe(c) || 0}/${cadaDe(c)}</em>`;
@@ -470,7 +478,7 @@
     return `<div class="gel" data-acao="cemiterio" data-jog="${P.id}">${topo ? htmlCarta(topo, { semPos: true }) : ic('cemiterio')}${P.cemiterio.length ? `<em>${P.cemiterio.length}</em>` : ''}</div>`;
   }
   function htmlBaralho(P) {
-    return `<div class="pilha ${P.baralho.length ? '' : 'vazia'}" data-baralho="${P.id}">${P.baralho.length}</div>`;
+    return `<div class="pilha ${P.baralho.length ? '' : 'vazia'}" data-baralho="${P.id}">${P.baralho.length ? '<i class="pilha-verso"></i>' : ''}<b>${P.baralho.length}</b></div>`;
   }
 
   const colsOps = () => Math.min(2, S.jogadores.length - 1);
@@ -532,9 +540,9 @@
         ${S.vez === 0 ? `<span class="pips">Jogadas ${pips}</span>` : ''}
       </div>
       <div class="meu-grade">
-        <div class="linha l-monstros">${rot('pessoa')}${P.monstros.map((x, k) => slot(x, 0, { pode: podeAgir, k })).join('')}</div>
+        <div class="linha l-monstros">${rot('pessoa')}${P.monstros.map((x, k) => slot(x, 0, { pode: podeAgir, k, fila: 'monstros' })).join('')}</div>
         <div class="lado">${htmlBaralho(P)}</div>
-        <div class="linha l-fundo">${rot('magia')}${P.fundo.map((x, k) => slot(x, 0, { pode: c => !!(ui.resposta && ui.resposta.cand.includes(c)), k })).join('')}</div>
+        <div class="linha l-fundo">${rot('magia')}${P.fundo.map((x, k) => slot(x, 0, { pode: c => !!(ui.resposta && ui.resposta.cand.includes(c)), k, fila: 'fundo' })).join('')}</div>
         <div class="lado">${htmlGel(P)}</div>
       </div>`;
   }
@@ -542,7 +550,7 @@
   function htmlMao() {
     const P = eu(), n = P.mao.length - (S.ui.solta ? 1 : 0);
     const mw = parseFloat(mesa.style.getPropertyValue('--mw')) || 80;
-    const disp = Math.min(innerWidth, 520) - 20;
+    const disp = larguraCol() - 20;
     const passo = n > 1 ? Math.min(mw + 4, (disp - mw) / (n - 1)) : 0;
     const rot = Math.min(5, 28 / Math.max(n, 1));
     const meio = (n - 1) / 2;
@@ -551,7 +559,9 @@
       const lift = S.ui.sel === c.uid ? -22 : 0;
       const pos = `rotate(${(d * rot).toFixed(2)}deg) translateY(${(Math.abs(d) * Math.abs(d) * 1.1 + lift).toFixed(1)}px) scale(1)`;
       const estilo = `margin-left:${k ? (passo - mw).toFixed(1) : 0}px;z-index:${S.ui.sel === c.uid ? 30 : k + 1}`;
-      return htmlCarta(c, { pos, estilo, pode: S.vez === 0 && !S.ui.ocupado && !S.batalha && podeJogarDaMao(c) });
+      const pode = S.vez === 0 && !S.ui.ocupado && !S.batalha && podeJogarDaMao(c);
+      const f = S.ui.filtro, serve = f && pode && (f.fila === 'monstros' ? c.tipo === 'parente' : c.tipo !== 'parente');
+      return htmlCarta(c, { pos, estilo, pode: pode && !f, cls: f ? (serve ? 'serve' : 'nao-serve') : '' });
     }).join('');
   }
 
@@ -575,6 +585,10 @@
   function htmlFolhas() {
     const ui = S.ui;
     let h = '';
+    if (ui.filtro && !ui.escolha && !ui.solta) {
+      const n = eu().mao.filter(c => podeJogarDaMao(c) && (ui.filtro.fila === 'monstros' ? c.tipo === 'parente' : c.tipo !== 'parente')).length;
+      h += `<div class="dica">${n ? `${n} carta${n > 1 ? 's' : ''} da mão cabe${n > 1 ? 'm' : ''} aqui: toque numa para jogar` : `Nenhuma carta da mão pode ir para ${ui.filtro.fila === 'monstros' ? 'os Personagens' : 'o fundo'} agora`}<button data-acao="cancelar-filtro">Ok</button></div>`;
+    }
     if (ui.escolha) {
       h += `<div class="dica">${esc(ui.escolha.titulo)}${ui.escolha.cancelavel !== false ? '<button data-acao="cancelar">Cancelar</button>' : ''}</div>`;
     }
@@ -644,8 +658,12 @@
   }
   const visivelPraMim = c => c.dono === 0 || !(c.moita || local(c) === 'mao');
 
+  // celular deitado: adversários à esquerda, o seu lado e a mão à direita
+  const deitado = () => innerWidth > innerHeight && innerHeight < 620;
+  const larguraCol = () => deitado() ? Math.min((innerWidth - 24) / 2, 520) : Math.min(innerWidth, 520);
   function tamanhos() {
-    const W = Math.min(innerWidth, 520), H = innerHeight;
+    const W = larguraCol(), H = innerHeight;
+    mesa.classList.toggle('deitado', deitado());
     const nOps = S.jogadores.length - 1, N = nEsp();
     const faixas = emFaixas();
     // Cada tamanho começa no máximo que cabe na largura; depois tudo encolhe junto até caber na altura.
@@ -659,6 +677,13 @@
     const linOps = Math.ceil(nOps / colsOps());
     const altOps = () => faixas ? nOps * (altCampo() + 12) + (nOps - 1) * 5 : linOps * (altCampo() + ow * .55 * 1.4 + 48) + (linOps - 1) * 6;
     for (let k = 0; k < 60; k++) {
+      if (deitado()) {
+        const esq = 34 + altOps() + 8, dir = 34 + 44 + (fw * 1.4 * 1.7 + 58) + (mw * 1.4 + 22) + 8;
+        if (esq <= H && dir <= H) break;
+        if (dir > H) { fw *= .97; mw *= .985; }
+        if (esq > H) ow *= .975;
+        continue;
+      }
       const tot = 34 + altOps() + (fw * .62 * 1.4 + 12) + (fw * 1.4 * 1.7 + 58) + (mw * 1.4 + 30) + 8;
       if (tot <= H) break;
       fw *= .97; ow *= .975; mw *= .985;
@@ -687,38 +712,48 @@
   /* ---------- o campo: a mesa da sala de jantar; um Lugar para cima troca o cenário (como Campo no Master Duel) ---------- */
   const campoEl = document.createElement('div');
   campoEl.className = 'campo-bg';
-  campoEl.innerHTML = `<i class="campo-img" style="background-image:url('campos/mesa.jpg?v=${VERSAO}')"></i>`;
   document.body.prepend(campoEl);
-  let campoAtual = `campos/mesa.jpg?v=${VERSAO}`;
+  const CAMPOS = new Set(window.CAMPOS_SITE || ['mesa']);
+  const urlCampo = id => `campos/${id}.jpg?v=${window.CAMPOS_V || VERSAO}`;
+  const urlMini = id => `campos/mini/${id}.jpg?v=${window.CAMPOS_V || VERSAO}`;
+  // sem Lugar: o tabuleiro escolhido no menu; no automático, a mesa da sala (de dia no tema claro)
+  const campoPadrao = () => urlCampo(cfg.tabuleiro && cfg.tabuleiro !== 'auto' && CAMPOS.has(cfg.tabuleiro) ? cfg.tabuleiro
+    : cfg.tema === 'claro' && CAMPOS.has('mesa-dia') ? 'mesa-dia' : 'mesa');
+  let campoAtual = null;
+  function trocarCampo(url, lugar) {
+    if (url === campoAtual) return;
+    const primeiro = !campoAtual;
+    campoAtual = url;
+    const nova = document.createElement('i');
+    nova.className = 'campo-img' + (lugar ? ' cenario' : '');
+    nova.style.backgroundImage = `url("${url}")`;
+    campoEl.append(nova);
+    if (primeiro) return;
+    nova.animate([{ opacity: 0, transform: 'scale(1.08)' }, { opacity: 1, transform: 'none' }], { duration: 900, easing: 'ease-out' })
+      .finished.then(() => { while (campoEl.children.length > 1) campoEl.firstElementChild.remove(); }, () => {});
+  }
   function atualizarCampo() {
-    if (!S) return;
-    const vivos = S.jogadores.flatMap(P => P.fundo.filter(c => c && c.sub === 'lugar' && !c.moita));
+    if (!S || mesa.hidden) { trocarCampo(campoPadrao(), null); return; }
+    const vivos = S.jogadores.flatMap(P => P.fundo.filter(c => c && c.sub === 'lugar' && !c.moita && CAMPOS.has(c.id)));
     S.lugaresVistos = S.lugaresVistos || new Set();
     const novo = vivos.find(c => !S.lugaresVistos.has(c.uid));
     vivos.forEach(c => S.lugaresVistos.add(c.uid));
-    let L = novo || vivos.find(c => c.uid === S.campoUid) || vivos[vivos.length - 1] || null;
+    const L = novo || vivos.find(c => c.uid === S.campoUid) || vivos[vivos.length - 1] || null;
     S.campoUid = L ? L.uid : null;
-    const arte = L && arteDe(L);
-    const url = arte ? urlArte(arte) : `campos/mesa.jpg?v=${VERSAO}`;
-    if (url === campoAtual) return;
-    campoAtual = url;
-    const camadaNova = document.createElement('i');
-    camadaNova.className = 'campo-img' + (arte ? ' lugar' : '');
-    camadaNova.style.backgroundImage = `url("${url}")`;
-    campoEl.append(camadaNova);
-    camadaNova.animate([{ opacity: 0, transform: 'scale(1.08)' }, { opacity: 1, transform: 'none' }], { duration: 900, easing: 'ease-out' })
-      .finished.then(() => { while (campoEl.children.length > 1) campoEl.firstElementChild.remove(); }, () => {});
+    // só Lugar com cenário próprio (jogo/campos/<código>.jpg) troca o tabuleiro
+    trocarCampo(L ? urlCampo(L.id) : campoPadrao(), L ? 'cenario' : null);
     if (novo) setTimeout(() => faixa(`Campo: ${L.nome}`, `${J(L.dono).nome} mudou o lugar do duelo`, COR[J(L.dono).nome]), 50);
   }
+
   /* A conta de tamanhos() é aproximada: o espaço que sobrar no meio vai para os campos dos adversários. */
   function aproveitarSobra() {
     const ce = mesa.querySelector('.centro'), nOps = S.jogadores.length - 1;
-    if (!ce || !nOps) return;
+    if (!ce || !nOps || deitado()) return;
     const fw = parseFloat(mesa.style.getPropertyValue('--fw')), ow = parseFloat(mesa.style.getPropertyValue('--ow'));
     const sobra = ce.getBoundingClientRect().height - (fw * .62 * 1.4 + 12) - 6;
     if (sobra < 6) return;
     const porOw = emFaixas() ? nOps * 1.4 * 1.62 : Math.ceil(nOps / colsOps()) * 1.4 * (1.62 + .55);
-    const W = Math.min(innerWidth, 520), N = nEsp();
+    const W = larguraCol(), N = nEsp();
     const teto = nOps === 1 ? (W - 32 - (N - 1) * 10) / N : emFaixas() ? (W - 122 - (N - 1) * 4) / N : ((W - 12 - (colsOps() - 1) * 6) / colsOps() - 20 - (N - 1) * 4) / N;
     mesa.style.setProperty('--ow', Math.min(teto, ow + sobra / porOw).toFixed(1) + 'px');
   }
@@ -1880,7 +1915,7 @@
 
   async function turno() {
     const P = J(S.vez);
-    S.turno++; S.fase = 'compra'; S.jogadas = 0; S.invocacoes = 0; S.ui.sel = null; S.batalha = false;
+    S.turno++; S.fase = 'compra'; S.jogadas = 0; S.invocacoes = 0; S.ui.sel = null; S.ui.filtro = null; S.batalha = false;
     for (const m of P.monstros) if (m) { m.atacou = false; m.mudou = false; }
     P.atacadoPor.clear();
     const tarde = cfg.tarde && S.volta >= cfg.tarde;
@@ -1970,8 +2005,17 @@
     partida();
   }
 
+  // baixa e decodifica antes as artes de todas as cartas da partida (a sua mão primeiro), para não aparecerem só depois do toque
+  const guardadas = [];
+  function preCarregar() {
+    const fila = [...new Set([eu().mao, eu().baralho, ...S.jogadores.slice(1).map(P => P.baralho)].flat().map(arteDe).filter(Boolean))];
+    let i = 0;
+    const prox = () => { if (i >= fila.length) return; const im = new Image(); im.decoding = 'async'; im.onload = im.onerror = prox; im.src = urlArte(fila[i++]); guardadas.push(im); };
+    for (let k = 0; k < 4; k++) prox();
+  }
   async function partida() {
     try {
+      preCarregar();
       await render();
       if (cfg.dado) { await rolarDados(); await render(); }
       else await faixa('Duelo', `Quem começa: ${J(S.vez).id === 0 ? 'você' : J(S.vez).nome}`);
@@ -1988,15 +2032,34 @@
 
   /* ---------- dado para a ordem: todo mundo rola, quem tirar mais começa (empate rola de novo) ---------- */
   const PIPS = { 1: [4], 2: [2, 6], 3: [2, 4, 6], 4: [0, 2, 6, 8], 5: [0, 2, 4, 6, 8], 6: [0, 2, 3, 5, 6, 8] };
-  const faceDado = (el, v) => { el.innerHTML = [...Array(9)].map((_, i) => `<i${PIPS[v].includes(i) ? ' class="p"' : ''}></i>`).join(''); el.dataset.v = v; };
+  // dado de verdade: um cubo 3D com as 6 faces; gira no ar, cai, quica e para mostrando o número
+  const FACE_DADO = { 1: 'rotateY(0deg)', 6: 'rotateY(180deg)', 2: 'rotateY(90deg)', 5: 'rotateY(-90deg)', 3: 'rotateX(90deg)', 4: 'rotateX(-90deg)' };
+  const MOSTRA = { 1: [0, 0], 6: [0, 180], 2: [0, -90], 5: [0, 90], 3: [-90, 0], 4: [90, 0] }; // [rotX, rotY] do cubo para a face ficar de frente
+  const pips = v => [...Array(9)].map((_, i) => `<i${PIPS[v].includes(i) ? ' class="p"' : ''}></i>`).join('');
+  const faceDado = (el, v) => {
+    if (!el.querySelector('.cubo')) el.innerHTML = `<div class="cubo">${[1, 2, 3, 4, 5, 6].map(n => `<div class="fd" style="transform:${FACE_DADO[n]} translateZ(var(--meio))">${pips(n)}</div>`).join('')}</div>`;
+    const [x, y] = MOSTRA[v];
+    el.querySelector('.cubo').style.transform = `rotateX(${x - 18}deg) rotateY(${y + 22}deg)`;
+    el.dataset.v = v;
+  };
   async function rolarUm(el) {
-    const fim = 1 + Math.floor(Math.random() * 6), dur = (850 + Math.random() * 450) * Math.sqrt(R());
+    const fim = 1 + Math.floor(Math.random() * 6), dur = (1300 + Math.random() * 500) * Math.sqrt(R());
     el.parentElement.classList.remove('ganhou', 'perdeu');
-    const an = el.animate([{ transform: 'translateY(0) rotate(0)' }, { transform: 'translateY(-26px) rotate(300deg)', offset: .35 }, { transform: 'translateY(0) rotate(620deg)', offset: .7 }, { transform: 'translateY(-6px) rotate(700deg)', offset: .85 }, { transform: 'translateY(0) rotate(720deg)' }], { duration: dur, easing: 'cubic-bezier(.3,.6,.4,1)' });
-    const t0 = performance.now();
-    while (performance.now() - t0 < dur - 140) { faceDado(el, 1 + Math.floor(Math.random() * 6)); await new Promise(r => setTimeout(r, 75)); }
-    await acabou(an);
-    faceDado(el, fim);
+    const cubo = el.querySelector('.cubo'), [x, y] = MOSTRA[fim];
+    const voltas = () => 360 * (2 + Math.floor(Math.random() * 2)) * (Math.random() < .5 ? -1 : 1);
+    const ini = getComputedStyle(cubo).transform;
+    const fimT = `rotateX(${x - 18}deg) rotateY(${y + 22}deg)`;
+    const meio = `rotateX(${x - 18 + voltas()}deg) rotateY(${y + 22 + voltas()}deg)`;
+    cubo.style.transform = fimT;
+    const giro = cubo.animate([{ transform: ini === 'none' ? 'none' : ini }, { transform: meio, offset: .1 }, { transform: fimT }], { duration: dur, easing: 'cubic-bezier(.15,.55,.25,1)' });
+    // o pulo: sobe, cai, quica duas vezes e assenta (com a sombra acompanhando)
+    const salto = el.animate([
+      { transform: 'translateY(0) scale(1)' }, { transform: 'translateY(-46px) scale(1.18)', offset: .28, easing: 'ease-in' },
+      { transform: 'translateY(0) scale(1)', offset: .56, easing: 'ease-out' }, { transform: 'translateY(-12px) scale(1.04)', offset: .7, easing: 'ease-in' },
+      { transform: 'translateY(0) scale(1)', offset: .82, easing: 'ease-out' }, { transform: 'translateY(-3px)', offset: .9 }, { transform: 'translateY(0)' }], { duration: dur });
+    setTimeout(() => navigator.vibrate && navigator.vibrate(12), dur * .56);
+    await Promise.all([acabou(giro), acabou(salto)]);
+    el.dataset.v = fim;
     if (navigator.vibrate) navigator.vibrate(15);
     return fim;
   }
@@ -2071,7 +2134,8 @@
   function fecharCamada() { camada.querySelectorAll('.sobre').forEach(x => x.remove()); }
 
   function zoom(c, volta) {
-    if (S.ui.sel) { S.ui.sel = null; render(); }
+    const daMao = c.dono === 0 && local(c) === 'mao';
+    if (S.ui.sel !== (daMao ? c.uid : null)) { S.ui.sel = daMao ? c.uid : null; render(); }
     const L = c.dono === 0 && S.vez === 0 && !S.ui.ocupado && !S.fim && ['monstros', 'fundo'].includes(local(c)) ? acoesHumano(c).filter(a => !a.off) : [];
     S.ui.zoomBts = L.map(a => a.fn);
     const voltar = volta ? `<button class="bt" data-c="campo" data-jog="${volta}">${ic('expandir')} Voltar</button>` : '';
@@ -2191,6 +2255,24 @@
         if (a === 'jogadas') { ui.sel = null; S.batalha = false; render(); return; }
       }
     }
+    if (ac && ac.dataset.acao === 'cancelar-filtro') { ui.filtro = null; render(); return; }
+    // casa vazia do seu campo: destaca na mão o que dá para pôr ali
+    const casa = !cartaEl && t.closest('.meu .slot[data-fila]');
+    if (casa && S.vez === 0 && !ui.ocupado && S.fase === 'principal' && !S.batalha) {
+      const f = { fila: casa.dataset.fila, k: +casa.dataset.k };
+      ui.filtro = ui.filtro && ui.filtro.fila === f.fila && ui.filtro.k === f.k ? null : f;
+      ui.sel = null; render(); return;
+    }
+    if (cartaEl && ui.filtro && t.closest('.mao')) {
+      const c = S.todas.get(cartaEl.dataset.uid), f = ui.filtro;
+      if (c && cartaEl.classList.contains('serve')) {
+        ui.filtro = null; S.slotPref = f.k;
+        if (c.tipo !== 'parente' && (c.sub === 'lugar' || c.sub === 'equip')) humanoAtivarMao(c);
+        else { S.ui.solta = c.uid; render(); }
+        return;
+      }
+      ui.filtro = null;
+    }
     if (cartaEl) {
       const c = S.todas.get(cartaEl.dataset.uid);
       if (!c) return;
@@ -2198,7 +2280,7 @@
       if (visivelPraMim(c)) zoom(c);
       return;
     }
-    if (ui.sel) { ui.sel = null; render(); }
+    if (ui.sel || ui.filtro) { ui.sel = null; ui.filtro = null; render(); }
   });
 
   /* ================= app: tela cheia e instalar ================= */
@@ -2211,7 +2293,7 @@
   function telaCheia() {
     const d = document.documentElement;
     if (noApp() || document.fullscreenElement || !d.requestFullscreen) return;
-    d.requestFullscreen({ navigationUI: 'hide' }).then(() => screen.orientation && screen.orientation.lock && screen.orientation.lock('portrait').catch(() => {})).catch(() => {});
+    d.requestFullscreen({ navigationUI: 'hide' }).catch(() => {});
   }
   function htmlInstalar() {
     if (noApp()) return '';
