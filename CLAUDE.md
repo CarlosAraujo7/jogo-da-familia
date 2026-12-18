@@ -40,6 +40,7 @@ Fase atual: **juntar histórias, pessoas e fotos** na Coletânea. As cartas vêm
 - Depois de baixar artes novas, rode `python -I ferramentas/artes_jogo.py`: ele copia, reduzidas, só as artes que as cartas usam e atualiza `jogo/artes/lista.js`. Toda arte nova pede uma carta em `cartas.js`.
 - Carta de história sem foto boa leva `precisaFoto: true`. O que fotografar para cada uma está em `docs/FOTOS-PARA-CARTAS.md`.
 - Ao mudar arquivos do jogo, aumente o `?v=N` em `jogo/index.html`.
+- **Para continuar o desenvolvimento** (o que falta, o gosto do Carlos para a mesa e um prompt pronto para o próximo agente): `docs/CONTINUAR.md`. Atualize esse arquivo ao terminar uma etapa.
 
 ## Quando chegar a fase das cartas
 

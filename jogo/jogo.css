@@ -1216,3 +1216,36 @@ html[data-giro="90"] .fim-lista { flex-direction: row; flex-wrap: wrap; justify-
 .folha.resposta .r-icone { background: linear-gradient(135deg, #e8c48a, #b8873a); color: #2a1a08; box-shadow: 0 0 0 4px rgba(232, 196, 138, .25); animation-name: rIconeOuro; }
 @keyframes rIconeOuro { 50% { box-shadow: 0 0 0 7px rgba(232, 196, 138, .1); } }
 .folha.resposta h3 .ic { color: #c9973f; }
+
+/* ---------- botões da carta ampliada (mão): pílulas com ícone ao lado, título e uma linha de explicação ---------- */
+.zoom-acoes { display: grid; grid-template-columns: 1fr; gap: 8px; width: min(300px, calc(100% - 24px)); max-width: none; margin-top: 12px; }
+.zoom-acoes .bt.z-op { flex-direction: row; justify-content: flex-start; gap: 10px; min-width: 0; width: 100%; padding: 7px 14px 7px 7px; border-radius: 999px; text-align: left;
+  background: rgba(22, 17, 13, .88); color: #f3e9da; box-shadow: inset 0 0 0 1px rgba(243, 233, 218, .22), 0 6px 18px rgba(0, 0, 0, .35); }
+.zoom-acoes .z-ic { width: 34px; height: 34px; flex: none; border-radius: 50%; display: grid; place-items: center; background: rgba(243, 233, 218, .1); box-shadow: inset 0 0 0 1px rgba(243, 233, 218, .25); }
+.zoom-acoes .z-ic .ic { width: 19px; height: 19px; }
+.zoom-acoes .z-tx { display: flex; flex-direction: column; gap: 1px; min-width: 0; }
+.zoom-acoes .z-tx b { font: 700 15px/1.1 var(--titulo); letter-spacing: .02em; }
+.zoom-acoes .z-tx small { font-size: 11px; font-weight: 600; opacity: .7; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+/* Invocar: creme, como o botão principal da mesa */
+.zoom-acoes .bt.z-op.forte { background: linear-gradient(180deg, #fbf3e4, #eadcc4); color: #2a1d17; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .6), 0 6px 18px rgba(0, 0, 0, .35); }
+.zoom-acoes .bt.z-op.forte .z-ic { background: #2a1d17; color: #f3dc9a; box-shadow: none; }
+/* Ativar, Equipar e Invocação Especial: o dourado das ativações */
+.zoom-acoes .bt.z-op.especial .z-ic { background: rgba(42, 26, 8, .85); color: #f3dc9a; box-shadow: 0 0 10px rgba(243, 220, 154, .5); }
+.zoom-acoes .bt.z-op.especial .z-ic .ic { animation: raio 1.4s ease-in-out infinite; }
+.zoom-acoes .bt.z-op:active { transform: scale(.97); }
+:root[data-tema="claro"] .zoom-acoes .bt.z-op:not(.forte) { background: rgba(255, 250, 242, .95); color: #2a1d17; box-shadow: inset 0 0 0 1px rgba(60, 40, 20, .2), 0 6px 18px rgba(0, 0, 0, .25); }
+:root[data-tema="claro"] .zoom-acoes .bt.z-op:not(.forte) .z-ic { background: rgba(60, 40, 20, .08); }
+
+/* carta da mão que dá para ativar, equipar ou chamar agora: brilho dourado que respira */
+.mao .carta.ativavel .face { box-shadow: 0 0 0 2px #e8c48a, 0 0 14px 3px rgba(232, 196, 138, .55) !important; animation: maoRespira 2.4s ease-in-out infinite; }
+@keyframes maoRespira { 50% { box-shadow: 0 0 0 2px #f3dc9a, 0 0 22px 6px rgba(243, 220, 154, .7); } }
+.c-chamado { display: block; font-weight: 700; color: #9a6a1c; margin-bottom: .6cqw; }
+.c-chamado::before { content: "★ "; }
+
+/* todo botão é "apertável": afunda ao tocar e volta com um pulinho */
+.bt, .op-solta, .r-bts button, .seg button, .pessoa, .zoom-acoes .bt.z-op {
+  transition: transform .18s cubic-bezier(.3, 1.6, .5, 1), box-shadow .18s, filter .18s; }
+.bt:not(:disabled):active, .op-solta:not(:disabled):active, .r-bts button:not(:disabled):active, .zoom-acoes .bt.z-op:not(:disabled):active {
+  transform: translateY(2px) scale(.95); filter: brightness(.92); transition-duration: .06s; }
+.bt.forte:not(:disabled), .op-solta.forte:not(:disabled) { box-shadow: 0 3px 0 rgba(0, 0, 0, .28), 0 6px 14px rgba(0, 0, 0, .2); }
+.bt.forte:not(:disabled):active, .op-solta.forte:not(:disabled):active { box-shadow: 0 1px 0 rgba(0, 0, 0, .28), 0 2px 6px rgba(0, 0, 0, .2); }

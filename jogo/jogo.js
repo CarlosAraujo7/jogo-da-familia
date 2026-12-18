@@ -46,6 +46,10 @@
     fim: '<path d="M5 12h14M13 6l6 6-6 6"/>',
     invocar: '<path d="M12 2v5M12 17v5M2 12h5M17 12h5M5 5l3.5 3.5M15.5 15.5 19 19M5 19l3.5-3.5M15.5 8.5 19 5"/>',
     moita: '<rect x="5" y="3" width="14" height="18" rx="2"/><path d="M5 9l6-6M5 15 17 3M7 21 19 9M13 21l6-6"/>',
+    baixar: '<rect x="3" y="11" width="18" height="10" rx="2"/><path d="M12 2v6M9 5.5 12 8.5l3-3"/><path d="M8 16h8"/>',
+    sacrificio: '<path d="M12 22c4 0 7-2.7 7-6.6 0-3.1-2-5.3-3.6-7.2-.4 2-1.5 3.2-2.9 3.6.4-3.3-1-6.4-3.5-8.8C9.2 6.3 5 9.4 5 15.4 5 19.3 8 22 12 22Z"/><path d="M12 22c-1.7 0-3-1.2-3-2.9 0-1.8 1.5-3 3-4.6 1.5 1.6 3 2.8 3 4.6 0 1.7-1.3 2.9-3 2.9Z"/>',
+    estrela: '<path d="m12 2.5 2.9 6 6.6.8-4.9 4.5 1.3 6.5L12 17l-5.9 3.3 1.3-6.5-4.9-4.5 6.6-.8Z"/>',
+    equipar: '<path d="M14.5 3.5 20.5 9.5 11 19l-6-6 9.5-9.5Z"/><path d="M4 20l3-3M14 6l4 4"/>',
     telacheia: '<path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/>',
     baixar: '<path d="M12 3v12M7 10l5 5 5-5M5 21h14"/>',
     faixas: '<rect x="3" y="4" width="18" height="4" rx="1"/><rect x="3" y="10" width="18" height="4" rx="1"/><rect x="3" y="16" width="18" height="4" rx="1"/>',
@@ -446,7 +450,9 @@
     } else {
       nums = `<div class="c-icone">${c.tipo === 'indireta' ? 'Indireta' : c.sub === 'lugar' ? 'Lugar' : c.sub === 'equip' ? 'Equip.' : c.sub === 'rapida' ? 'Rápido' : 'Truque'}</div>`;
     }
-    const texto = (c.efeito ? esc(c.efeito) : habs(c).length ? habs(c).map(h => esc(h.texto)).join(' ') : '<b>Personagem Normal.</b>') + (c.gatilho ? '' : '') + (c.sabor ? `<i>${esc(c.sabor)}</i>` : '');
+    const chama = chamaNomes(c);
+    const regraChamado = chama.length ? `<b class="c-chamado">Invocação Especial: com ${chama.map(esc).join(' ou ')} para cima no seu campo, entra da mão sem sacrifício.</b> ` : '';
+    const texto = regraChamado + (c.efeito ? esc(c.efeito) : habs(c).length ? habs(c).map(h => esc(h.texto)).join(' ') : '<b>Personagem Normal.</b>') + (c.gatilho ? '' : '') + (c.sabor ? `<i>${esc(c.sabor)}</i>` : '');
     return `<div class="c-arte ${arteDe(c) ? 'foto' : ''}">${arteDe(c) ? `<img src="${urlArte(arteDe(c))}" alt="" draggable="false" decoding="async"${FOCO[arteDe(c)] ? ` style="--fo:${FOCO[arteDe(c)] * 100}%;--fy:${(0.36 - FOCO[arteDe(c)]) * 100}%"` : ''}>` : `<span class="sem-arte">${ic(c.tipo === 'parente' ? 'pessoa' : c.tipo === 'indireta' ? 'armadilha' : c.sub === 'lugar' ? 'pino' : 'magia')}</span>`}${c.attr && ICONES[c.attr] ? `<em class="c-attr at-${c.attr}" title="${ATRIBUTOS[c.attr]}">${ic(c.attr)}</em>` : ''}${c.tipo !== 'parente' ? `<b class="c-selo">${ic(c.tipo === 'indireta' ? 'armadilha' : c.sub === 'lugar' ? 'pino' : c.sub === 'equip' ? 'escudo' : c.sub === 'rapida' ? 'raio' : 'magia')}</b>` : ''}</div>
       <div class="c-topo"><div class="c-nome">${esc(c.nome)}</div>${c.tipo === 'parente' ? `<div class="c-nivel">${'<i></i>'.repeat(c.nivel)}</div>` : ''}</div>
       <div class="c-base"><div class="c-tipo">${tipo}</div><div class="c-texto">${texto}</div>${nums}</div>`;
@@ -592,7 +598,7 @@
         const estilo = `margin-top:${k ? (passoV - mh).toFixed(1) : 0}px;z-index:${sel ? 30 : k + 1}`;
         const pode = S.vez === EU && !S.ui.ocupado && !S.batalha && podeJogarDaMao(c);
         const f = S.ui.filtro, serve = f && pode && (f.fila === 'monstros' ? c.tipo === 'parente' : c.tipo !== 'parente');
-        return htmlCarta(c, { pos, estilo, pode: pode && !f, cls: f ? (serve ? 'serve' : 'nao-serve') : '' });
+        return htmlCarta(c, { pos, estilo, pode: pode && !f, ativavel: pode && !f && ativavel(c), cls: f ? (serve ? 'serve' : 'nao-serve') : '' });
       }).join('');
     }
     return P.mao.filter(c => c.uid !== S.ui.solta).map((c, k, L) => {
@@ -602,7 +608,7 @@
       const estilo = `margin-left:${k ? (passo - mw).toFixed(1) : 0}px;z-index:${S.ui.sel === c.uid ? 30 : k + 1}`;
       const pode = S.vez === EU && !S.ui.ocupado && !S.batalha && podeJogarDaMao(c);
       const f = S.ui.filtro, serve = f && pode && (f.fila === 'monstros' ? c.tipo === 'parente' : c.tipo !== 'parente');
-      return htmlCarta(c, { pos, estilo, pode: pode && !f, cls: f ? (serve ? 'serve' : 'nao-serve') : '' });
+      return htmlCarta(c, { pos, estilo, pode: pode && !f, ativavel: pode && !f && ativavel(c), cls: f ? (serve ? 'serve' : 'nao-serve') : '' });
     }).join('');
   }
 
@@ -658,15 +664,15 @@
       let ops = '';
       if (c.tipo === 'parente') {
         const m = podeInvocar(P, c), t = nTrib(c);
-        ops = (chamaNomes(c).length && !podeChamar(P, c) ? op('invocar', 'Invocação Especial', `${quemChama(P, c).nome.split(/[ ,]/)[0]} chama · não gasta a invocação do turno`, () => acao(() => invocar(P, c, false, [], true)), '', 'forte ativa') : '')
-          + op('invocar', 'Invocar', t ? `Em ataque · ${t} sacrifício${t > 1 ? 's' : ''}` : 'Em ataque, para cima', () => humanoInvocar(c, false), m, chamaNomes(c).length && !podeChamar(P, c) ? '' : 'forte')
-          + op('moita', 'Na moita', 'Em defesa, virado para baixo', () => humanoInvocar(c, true), m);
+        ops = (chamaNomes(c).length && !podeChamar(P, c) ? op('estrela', 'Invocação Especial', `${quemChama(P, c).nome.split(/[ ,]/)[0]} chama · não gasta a invocação do turno`, () => acao(() => invocar(P, c, false, [], true)), '', 'forte ativa') : '')
+          + op(t ? 'sacrificio' : 'invocar', 'Invocar', t ? `Em ataque · ${t} sacrifício${t > 1 ? 's' : ''}` : 'Em ataque, para cima', () => humanoInvocar(c, false), m, chamaNomes(c).length && !podeChamar(P, c) ? '' : 'forte')
+          + op('baixar', 'Baixar', 'Virado, em defesa', () => humanoInvocar(c, true), m);
       } else if (c.tipo === 'indireta') {
         // Indireta não se ativa direto: fica virada esperando a hora de responder
-        ops = op('moita', 'Baixar na moita', 'Fica virada; aparece quando der para responder', () => acao(() => baixar(P, c)), podeBaixar(P), 'forte');
+        ops = op('baixar', 'Baixar', 'Fica virada; aparece quando der para responder', () => acao(() => baixar(P, c)), podeBaixar(P), 'forte');
       } else {
-        ops = op('raio', 'Ativar', 'Usa o efeito agora', () => humanoAtivarMao(c), podeAtivarDaMao(P, c), 'forte ativa')
-          + op('moita', 'Baixar virado', c.sub === 'rapida' ? 'Dá para usar até na vez dos outros' : 'Para usar depois', () => acao(() => baixar(P, c)), podeBaixar(P));
+        ops = op(c.sub === 'equip' ? 'equipar' : 'raio', c.sub === 'lugar' ? 'Jogar Lugar' : c.sub === 'equip' ? 'Equipar' : 'Ativar', c.sub === 'equip' ? 'Num Personagem seu' : 'Usa o efeito agora', () => humanoAtivarMao(c), podeAtivarDaMao(P, c), 'forte ativa')
+          + (c.sub === 'equip' ? '' : op('baixar', 'Baixar', c.sub === 'rapida' ? 'Dá para usar até na vez dos outros' : 'Para usar depois', () => acao(() => baixar(P, c)), podeBaixar(P)));
       }
       h += `<div class="fundo-solta" data-acao="cancelar-solta"></div><div class="folha solta">
         <div class="solta-carta">${htmlCarta(c)}</div>
@@ -678,7 +684,7 @@
       const c = S.todas.get(ui.sel);
       if (c && c.dono === EU && local(c) !== 'mao') {
         const L = acoesHumano(c).filter(a => !a.off);
-        if (L.length) h += `<div class="folha acoes curtas no-alto"><div class="bts">${L.map(a => botao(a.rot, a.fn, { cls: a.cls })).join('')}</div><small>Toque de novo na carta para ler</small></div>`;
+        if (L.length) h += `<div class="folha acoes curtas no-alto"><div class="bts">${L.map(a => botao(a.rot || ic(a.ico) + ' ' + a.tit, a.fn, { cls: a.cls })).join('')}</div><small>Toque de novo na carta para ler</small></div>`;
       }
     }
     return h;
@@ -1457,7 +1463,7 @@
     if (especial) S.chamou = S.turno; else S.invocacoes++;
     S.jogadas++;
     const quem = especial && quemChama(P, c);
-    log(moita ? `${P.nome} baixou um Personagem na moita.` : especial ? `Chamado: ${quem ? quem.nome : P.nome} chamou ${c.nome} (Invocação Especial, ATQ ${atk(c)}).` : `${P.nome} invocou ${c.nome} (ATQ ${atk(c)}).`);
+    log(moita ? `${P.nome} baixou um Personagem virado.` : especial ? `Chamado: ${quem ? quem.nome : P.nome} chamou ${c.nome} (Invocação Especial, ATQ ${atk(c)}).` : `${P.nome} invocou ${c.nome} (ATQ ${atk(c)}).`);
     await render();
     if (especial && P.id !== EU) await destaque(c, P, `Chamado por ${quem ? quem.nome : P.nome}`, 'fez uma Invocação Especial');
     if (especial) await chamadoFx(quem, c);
@@ -1648,7 +1654,7 @@
       log(`${alvoJ.nome} já apanhou de 2 hoje: ninguém mais ataca ${alvoJ.id === EU ? 'você até a sua vez' : alvoJ.nome + ' até a vez de ' + alvoJ.nome}.`);
       flutuar(elJog(alvoJ), 'Já apanhei hoje!', 'info');
     }
-    log(`${P.nome} atacou ${alvoC ? (alvoC.moita ? `um Personagem na moita de ${alvoJ.nome}` : `${alvoC.nome} de ${alvoJ.nome}`) : alvoJ.nome + ' direto'} com ${a.nome}.`);
+    log(`${P.nome} atacou ${alvoC ? (alvoC.moita ? `um Personagem virado de ${alvoJ.nome}` : `${alvoC.nome} de ${alvoJ.nome}`) : alvoJ.nome + ' direto'} com ${a.nome}.`);
     await render();
     const bat = { tipo: 'ataque', de: P, atacante: a, alvoJogador: alvoJ, alvo: alvoC, anulado: false };
     const r = await perguntar(bat);
@@ -1709,7 +1715,7 @@
 
   function nomeAlvo(a) {
     if (!a) return '';
-    if (a.uid) return a.dono === EU ? `${a.moita ? 'seu Personagem na moita' : a.nome + ' (seu)'}` : `${a.moita ? 'um Personagem na moita' : a.nome} de ${J(a.dono).nome}`;
+    if (a.uid) return a.dono === EU ? `${a.moita ? 'seu Personagem virado' : a.nome + ' (seu)'}` : `${a.moita ? 'um Personagem virado' : a.nome} de ${J(a.dono).nome}`;
     return a.id === EU ? 'você' : a.nome;
   }
   function descEvento(ev) {
@@ -1939,6 +1945,11 @@
     const lc = local(c);
     if (lc === 'fundo') return c.moita && !podeAtivarNoCampo(eu(), c);
     if (lc === 'monstros') return !!habAtivar(c) && !podeUsarEfeito(c);
+    // na mão: Truque que dá para ativar/equipar agora, ou Personagem que dá para chamar (Invocação Especial)
+    if (lc === 'mao' && !S.batalha) {
+      if (c.tipo === 'truque') return !podeAtivarDaMao(eu(), c);
+      if (c.tipo === 'parente') return chamaNomes(c).length > 0 && !podeChamar(eu(), c);
+    }
     return false;
   }
   const ehDano = c => c.fx === 'dano' || c.fx === 'pix' || c.fx === 'status' || c.fx === 'tigrinho';
@@ -2083,21 +2094,22 @@
       if (S.batalha) { L.push({ rot: 'Jogar', fn: () => {}, off: 'Na Batalha: volte para as Jogadas' }); return L; }
       if (c.tipo === 'parente') {
         const m = podeInvocar(P, c);
-        L.push({ rot: ic('invocar') + (nTrib(c) ? ` Invocar (${nTrib(c)} sacrifício${nTrib(c) > 1 ? 's' : ''})` : ' Invocar'), fn: () => humanoInvocar(c, false), off: m, cls: 'forte' });
-        L.push({ rot: ic('moita') + ' Na moita', fn: () => humanoInvocar(c, true), off: m });
-        if (chamaNomes(c).length) L.push({ rot: ic('invocar') + ' Invocação Especial', fn: () => acao(() => invocar(P, c, false, [], true)), off: podeChamar(P, c), cls: 'forte especial' });
+        const t = nTrib(c);
+        if (chamaNomes(c).length) L.push({ ico: 'estrela', tit: 'Invocação Especial', sub: `${quemChama(P, c) ? quemChama(P, c).nome.split(/[ ,]/)[0] + ' chama' : 'Chamado'} · sem sacrifício`, fn: () => acao(() => invocar(P, c, false, [], true)), off: podeChamar(P, c), cls: 'forte especial' });
+        L.push({ ico: t ? 'sacrificio' : 'invocar', tit: 'Invocar', sub: t ? `${t} sacrifício${t > 1 ? 's' : ''}` : 'Em ataque', fn: () => humanoInvocar(c, false), off: m, cls: 'forte' });
+        L.push({ ico: 'baixar', tit: 'Baixar', sub: 'Virado, em defesa', fn: () => humanoInvocar(c, true), off: m });
       } else if (c.tipo === 'truque') {
-        L.push({ rot: ic('raio') + (c.sub === 'lugar' ? ' Jogar Lugar' : c.sub === 'equip' ? ' Equipar' : ' Ativar'), fn: () => humanoAtivarMao(c), off: podeAtivarDaMao(P, c), cls: 'forte' });
-        if (c.sub !== 'equip') L.push({ rot: ic('moita') + ' Baixar virado', fn: () => acao(() => baixar(P, c)), off: podeBaixar(P) });
+        L.push({ ico: c.sub === 'equip' ? 'equipar' : 'raio', tit: c.sub === 'lugar' ? 'Jogar Lugar' : c.sub === 'equip' ? 'Equipar' : 'Ativar', sub: c.sub === 'equip' ? 'Num Personagem seu' : 'Usa o efeito agora', fn: () => humanoAtivarMao(c), off: podeAtivarDaMao(P, c), cls: 'forte especial' });
+        if (c.sub !== 'equip') L.push({ ico: 'baixar', tit: 'Baixar', sub: c.sub === 'rapida' ? 'Dá para usar na vez dos outros' : 'Virado, para usar depois', fn: () => acao(() => baixar(P, c)), off: podeBaixar(P) });
       } else {
-        L.push({ rot: ic('moita') + ' Baixar na moita', fn: () => acao(() => baixar(P, c)), off: podeBaixar(P), cls: 'forte' });
+        L.push({ ico: 'baixar', tit: 'Baixar', sub: 'Aparece quando der para responder', fn: () => acao(() => baixar(P, c)), off: podeBaixar(P), cls: 'forte' });
       }
     } else if (lc === 'monstros') {
       if (principal && !c.defesa) L.push({ rot: ic('espada') + ' Atacar', fn: () => humanoAtacar(c), off: podeAtacar(P, c), cls: 'perigo' });
-      if (principal && habAtivar(c)) L.push({ rot: ic('raio') + ' Usar efeito', fn: () => acao(() => usarEfeito(P, c)), off: podeUsarEfeito(c), cls: 'forte' });
+      if (principal && habAtivar(c)) L.push({ rot: ic('raio') + ' Usar efeito', fn: () => acao(() => usarEfeito(P, c)), off: podeUsarEfeito(c), cls: 'forte especial' });
       if (principal) L.push({ rot: c.moita ? 'Virar para cima' : (c.defesa ? 'Pôr em ataque' : 'Pôr em defesa'), fn: () => acao(() => mudarPosicao(P, c)), off: podeMudar(c) });
     } else if (lc === 'fundo' && c.moita) {
-      if (minhaVez) L.push({ rot: 'Ativar', fn: () => humanoAtivarCampo(c), off: podeAtivarNoCampo(P, c), cls: 'forte' });
+      if (minhaVez) L.push({ rot: ic('raio') + ' Ativar', fn: () => humanoAtivarCampo(c), off: podeAtivarNoCampo(P, c), cls: 'forte especial' });
       else L.push({ rot: 'Ativar', fn: () => {}, off: c.tipo === 'indireta' ? 'Vai aparecer quando der para usar' : 'Espere a sua vez' });
     }
     return L;
@@ -2614,6 +2626,14 @@
     d.querySelectorAll('.zoom-acoes, .zoom-bts, .gal-info').forEach((b, k) => b.animate([{ opacity: 0, transform: 'translateY(14px)' }, { opacity: 1, transform: 'none' }], { duration: 200, delay: 120 + k * 40, easing: 'ease-out', fill: 'backwards' }));
   }
   // fechar a carta ampliada: ela volta voando para o lugar de onde veio
+  // o botão afunda e volta antes da ação acontecer (senão ele some antes de dar para ver o toque)
+  function apertar(el, fn) {
+    if (el.dataset.apertando) return;
+    el.dataset.apertando = '1';
+    som.clique && som.clique();
+    el.animate([{ transform: 'none' }, { transform: 'translateY(3px) scale(.93)', filter: 'brightness(.9)', offset: .45 }, { transform: 'scale(1.03)', offset: .8 }, { transform: 'none' }], { duration: 200, easing: 'ease-out' });
+    setTimeout(fn, 170);
+  }
   function fecharZoom() {
     // carta aberta a partir do Cemitério ou do campo ampliado: tocar fora volta para lá (sem botão "Voltar")
     const fe = camada.querySelector('.fundo-escuro[data-volta]');
@@ -2659,7 +2679,7 @@
     const L = c.dono === EU && S.vez === EU && !S.ui.ocupado && !S.fim && !S.ui.solta && ['monstros', 'fundo', 'mao'].includes(local(c)) ? acoesHumano(c).filter(a => !a.off) : [];
     S.ui.zoomBts = L.map(a => a.fn);
     abrirCamada(`<div class="fundo-escuro"${volta != null ? ` data-volta="campo" data-jog="${volta}"` : ''}>${htmlCarta(c, { cls: 'z-zoom', solta: true })}
-      ${L.length ? `<div class="zoom-acoes">${L.map((a, i) => `<button class="bt ${a.cls || ''}" data-zb="${i}">${a.rot}</button>`).join('')}</div>` : ''}</div>`);
+      ${L.length ? `<div class="zoom-acoes">${L.map((a, i) => a.tit ? `<button class="bt z-op ${a.cls || ''}" data-zb="${i}"><span class="z-ic">${ic(a.ico)}</span><span class="z-tx"><b>${a.tit}</b><small>${esc(a.sub || '')}</small></span></button>` : `<button class="bt ${a.cls || ''}" data-zb="${i}">${a.rot}</button>`).join('')}</div>` : ''}</div>`);
   }
   function verCemiterio(P) {
     abrirCamada(`<div class="fundo-escuro"><div class="painel"><h3>${ic('cemiterio')} ${P.id === EU ? 'Seu Cemitério' : 'Cemitério de ' + esc(P.nome)} (${P.cemiterio.length})</h3>
@@ -2701,7 +2721,7 @@
 
   camada.addEventListener('click', ev => {
     const zb = ev.target.closest('[data-zb]');
-    if (zb && S && S.ui.zoomBts) { const fn = S.ui.zoomBts[+zb.dataset.zb]; fecharCamada(); if (fn) fn(); return; }
+    if (zb && S && S.ui.zoomBts) { const fn = S.ui.zoomBts[+zb.dataset.zb]; apertar(zb, () => { fecharCamada(); if (fn) fn(); }); return; }
     const cz = ev.target.closest('.cz-caixa');
     if (cz && S && !ev.target.closest('[data-c]')) {
       const el = ev.target.closest('.carta[data-uid]'), c = el && S.todas.get(el.dataset.uid);
@@ -2739,7 +2759,7 @@
     if (Date.now() - soltouEm < 400) return;
     const t = ev.target, ui = S.ui;
     const btn = t.closest('[data-btn]');
-    if (btn) { const b = ui.botoes[+btn.dataset.btn]; if (b && !b.off) b.fn(); return; }
+    if (btn) { const b = ui.botoes[+btn.dataset.btn]; if (b && !b.off) { if (btn.classList.contains('op-solta')) apertar(btn, b.fn); else b.fn(); } return; }
     const ac = t.closest('[data-acao]');
     const cartaEl = t.closest('.carta[data-uid]');
     if (ui.solta) {
