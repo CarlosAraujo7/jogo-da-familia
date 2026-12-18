@@ -15,17 +15,17 @@ O jogo troca alguns nomes do Yu-Gi-Oh! por nomes da família. Quem conhece Yu-Gi
 | No nosso jogo | No Yu-Gi-Oh! | O que é |
 |---|---|---|
 | **Paciência** | Life Points | Sua vida. Chegou a zero, você perdeu a paciência e saiu. |
-| **Parente** | Monstro | As pessoas da família (e amigos, agregados, pets). Atacam e defendem. |
+| **Personagem** | Monstro | As pessoas da família (e amigos, agregados, pets). Atacam e defendem. |
 | **Truque** | Magia | Cartas que você usa no seu turno. |
 | **Indireta** | Armadilha | Carta baixada virada para baixo que você revela na hora certa para pegar alguém. |
 | **Lugar** | Magia de Campo | Onde a treta acontece: Lanchonete, Casa da Vó, Churrasco… |
-| **Casamento** | Fusão | Dois Parentes viram um só, mais forte. Fica no **Cartório**. |
+| **Casamento** | Fusão | Dois Personagens viram um só, mais forte. Fica no **Cartório**. |
 | **Cartório** | Extra Deck | Pilha separada só com as cartas de Casamento. |
 | **Cemitério** | Cemitério | Para onde vão as cartas destruídas ou usadas. |
 | **Bloqueado** | Banido | Fora do jogo de vez. Ninguém traz de volta (a não ser que desbloqueiem). |
-| **Na moita** | Baixar virado | Parente em defesa virado para baixo, ou Truque/Indireta baixados. |
-| **Revelação** | Flip | Efeito que acontece quando um Parente na moita é virado para cima. |
-| **Sacrifício** | Tributo | Mandar Parentes seus para o Cemitério para chamar um Parente de nível alto. |
+| **Na moita** | Baixar virado | Personagem em defesa virado para baixo, ou Truque/Indireta baixados. |
+| **Revelação** | Flip | Efeito que acontece quando um Personagem na moita é virado para cima. |
+| **Sacrifício** | Tributo | Mandar Personagens seus para o Cemitério para chamar um Personagem de nível alto. |
 | **Bate-boca** | Corrente (Chain) | Quando um efeito responde a outro. Resolve do último para o primeiro. |
 | **Mania** | Skill (Duel Links) | Habilidade pessoal de cada jogador, escolhida antes da partida. |
 
@@ -41,30 +41,30 @@ O jogo troca alguns nomes do Yu-Gi-Oh! por nomes da família. Quem conhece Yu-Gi
 ### O campo de cada jogador
 
 ```
-   [ Parente ] [ Parente ] [ Parente ]        ← 3 zonas de Parente
+   [ Personagem ] [ Personagem ] [ Personagem ]        ← 3 zonas de Personagem
    [ Tru/Ind ] [ Tru/Ind ] [ Tru/Ind ]        ← 3 zonas de Truque ou Indireta
    Baralho · Cemitério · Cartório
 ```
 
-E **no meio da mesa** existe **uma única zona de Lugar, compartilhada por todo mundo**. Se alguém joga um Lugar novo, o anterior vai para o Cemitério do dono. É a família inteira no mesmo ambiente: o efeito do Lugar vale para todos.
+E **no meio da mesa** existe **uma única zona de Lugar, compartilhada por todo mundo**. Se alguém joga um Lugar novo, o anterior vai para o Cemitério do dono. É a família inteira no mesmo ambiente, mas cada Lugar fortalece **só os Personagens do atributo dele que estão no campo de quem jogou o Lugar** (por exemplo, a Festa na Casa de Russas só ajuda os seus Personagens 🍻 Resenha).
 
 ---
 
 ## 3. Tipos de carta
 
-### Parentes (monstros)
+### Personagens (monstros)
 
-Cada Parente tem:
+Cada Personagem tem:
 
 - **Nível** (1 a 12): o quanto ele "pesa". Define se precisa de sacrifício.
 - **ATQ / DEF:** ataque e defesa.
-- **Temperamento** (equivale ao Atributo). São 6:
-  - 💰 **Pão-duro**: dinheiro, economia, ganância.
-  - 🗣️ **Fofoqueiro**: informação, ver a mão dos outros, espalhar.
-  - 🎭 **Dramático**: exagero, vitimismo, virar o jogo quando está perdendo.
-  - 😴 **Folgado**: preguiça, fazer pouco e ganhar muito, pular fases.
-  - 🔥 **Esquentado**: briga, dano direto, destruir.
-  - 😇 **Santinho**: proteção, recuperar Paciência, "eu não fiz nada".
+- **Atributo** (o grupo da vida em que o Personagem aparece). São 5 na mesa de teste:
+  - 🍻 **Resenha**: amigos, festas, bebida, treino.
+  - 💘 **Amor**: os casais e o que é de casal.
+  - 🏠 **Família**: tios, tias, pais, irmãos, infância.
+  - 🎓 **Estudo**: escola, faculdade, congresso, orientadores.
+  - 🐾 **Bicho**: os pets e quem está com eles.
+- Cada baralho sorteado tem um **atributo principal**: vem com mais Personagens desse atributo e com os Lugares que fortalecem ele.
 - **Papel na família** (equivale ao Tipo): Tio/Tia, Primo/Prima, Vô/Vó, Pai/Mãe, Sogro/Sogra, Cunhado/Cunhada, Irmão/Irmã, Agregado (namorado, amigo), Criança, Pet.
 - **Normal ou de Efeito:** o Normal não tem efeito, só um texto engraçado (o "texto de sabor"). O de Efeito tem habilidade.
 
@@ -77,7 +77,7 @@ Usados no **seu** turno, quando você quiser.
 | Normal | — | Usa e vai para o Cemitério. |
 | Rápido | ⚡ | Pode ser usado em qualquer fase do seu turno. Se estiver baixado, pode ser usado **no turno dos outros** também. |
 | Contínuo | ∞ | Fica no campo e vale enquanto estiver lá. |
-| Equipamento | ✚ | Fica "grudado" em um Parente e muda ele. |
+| Equipamento | ✚ | Fica "grudado" em um Personagem e muda ele. |
 | Lugar | 🏠 | Vai para a zona de Lugar do meio da mesa. |
 
 ### Indiretas (armadilhas)
@@ -92,7 +92,7 @@ Precisam ser **baixadas na moita primeiro**. Só podem ser reveladas **a partir 
 
 ### Casamento (fusão)
 
-Fica no Cartório. Para chamar, use um Truque de casamento (ex.: **"Casamento no Cartório"**) e mande para o Cemitério os Parentes indicados na carta (da sua mão ou do seu campo). Exemplos: um casal da família, ou dois tios que juntos viram uma coisa pior ainda.
+Fica no Cartório. Para chamar, use um Truque de casamento (ex.: **"Casamento no Cartório"**) e mande para o Cemitério os Personagens indicados na carta (da sua mão ou do seu campo). Exemplos: um casal da família, ou dois tios que juntos viram uma coisa pior ainda.
 
 ---
 
@@ -103,21 +103,21 @@ Cada turno tem 4 momentos, nesta ordem:
 1. **Compra** — compre 1 carta. (Quem começa a partida não compra no primeiro turno.)
 2. **Preparação** — alguns efeitos acontecem aqui ("na sua Fase de Preparação…"). Também é aqui que entram as regras de quem está perdendo (seção 7).
 3. **Sua jogada** — tudo livre, **em qualquer ordem**, até você passar a vez:
-   - fazer **1 Invocação Normal** ou **baixar 1 Parente na moita** (as duas coisas contam como a mesma; é uma por turno);
+   - fazer **1 Invocação Normal** ou **baixar 1 Personagem na moita** (as duas coisas contam como a mesma; é uma por turno);
    - quantas Invocações Especiais as cartas permitirem;
    - usar Truques e baixar Truques/Indiretas na moita;
-   - mudar a posição de cada Parente seu **uma vez** (não vale para quem entrou neste turno, nem para quem já atacou);
-   - atacar com cada Parente em ataque **uma vez**. Dá para atacar, jogar mais cartas e atacar de novo com outro Parente.
+   - mudar a posição de cada Personagem seu **uma vez** (não vale para quem entrou neste turno, nem para quem já atacou);
+   - atacar com cada Personagem em ataque **uma vez**. Dá para atacar, jogar mais cartas e atacar de novo com outro Personagem.
 4. **Fim** — se tiver mais de **6 cartas** na mão, descarte até ficar com 6. Passa a vez.
 
 > Não existe Principal 1, Batalha e Principal 2 separadas como no Yu-Gi-Oh!: no celular, ficar trocando de fase só atrapalha. Onde uma carta disser "na Fase de Batalha", leia "quando atacar".
 
 ### Invocação
 
-| Nível do Parente | O que precisa |
+| Nível do Personagem | O que precisa |
 |---|---|
 | 1 a 4 | Nada. Invoca direto. |
-| 5 ou 6 | 1 Sacrifício (1 Parente seu vai para o Cemitério). |
+| 5 ou 6 | 1 Sacrifício (1 Personagem seu vai para o Cemitério). |
 | 7 ou mais | 2 Sacrifícios. |
 
 - **Em ataque:** virado para cima, de pé.
@@ -129,10 +129,10 @@ Cada turno tem 4 momentos, nesta ordem:
 
 Igual ao Yu-Gi-Oh!:
 
-- **Ataque contra Parente em ataque:** quem tem mais ATQ vence. O perdedor vai para o Cemitério e o dono dele perde de Paciência **a diferença**. Empate: os dois vão para o Cemitério, ninguém perde Paciência.
-- **Ataque contra Parente em defesa:** se o ATQ for maior que a DEF, o defensor vai para o Cemitério (sem dano). Se for menor, quem atacou perde a diferença. Empate: nada acontece.
-- **Ataque direto:** só é possível se o jogador alvo **não tiver nenhum Parente**. Ele perde o ATQ inteiro.
-- Atacar um Parente na moita vira ele para cima (e ativa a Revelação dele antes do cálculo).
+- **Ataque contra Personagem em ataque:** quem tem mais ATQ vence. O perdedor vai para o Cemitério e o dono dele perde de Paciência **a diferença**. Empate: os dois vão para o Cemitério, ninguém perde Paciência.
+- **Ataque contra Personagem em defesa:** se o ATQ for maior que a DEF, o defensor vai para o Cemitério (sem dano). Se for menor, quem atacou perde a diferença. Empate: nada acontece.
+- **Ataque direto:** só é possível se o jogador alvo **não tiver nenhum Personagem**. Ele perde o ATQ inteiro.
+- Atacar um Personagem na moita vira ele para cima (e ativa a Revelação dele antes do cálculo).
 
 ---
 
@@ -153,7 +153,7 @@ O modo principal. Cada um por si, sentados em roda (sentido horário, ordem sort
 
 - **Paciência:** 4000 cada. Mão inicial: 4 cartas.
 - **Rodada de chegada:** na primeira volta da mesa, **ninguém ataca** (todo mundo ainda está cumprimentando a família). Quem começa também não compra.
-- **Atacar:** a cada ataque, você escolhe **qual jogador** e qual Parente dele vai atacar. Dá para atacar jogadores diferentes no mesmo turno.
+- **Atacar:** a cada ataque, você escolhe **qual jogador** e qual Personagem dele vai atacar. Dá para atacar jogadores diferentes no mesmo turno.
 - **"O adversário" nas cartas:** quando uma carta fala "o adversário", **você escolhe 1** adversário. "Todos os adversários" ou "cada jogador" valem para todos.
 - **Bate-boca com 4:** depois que alguém ativa um efeito, a vez de responder passa em sentido horário a partir de quem está jogando o turno. Cada um pode responder ou passar. Quando todos passarem, resolve do último para o primeiro. (No celular, o aplicativo faz isso sozinho e dá uns segundos para cada um decidir.)
 
@@ -183,8 +183,8 @@ O problema de todo jogo de 4 é a panelinha: três se juntam e massacram um. Est
 - **Ordem:** alterna as duplas: Dupla A (1º jogador) → Dupla B (1º) → Dupla A (2º) → Dupla B (2º).
 - Cada um tem o próprio baralho, mão e campo. Não pode ver a mão do parceiro (mas pode conversar à vontade — é para ter resenha).
 - **Rodada de chegada:** ninguém ataca na primeira volta.
-- **Ajudar o parceiro:** suas Indiretas podem ser ativadas para proteger os Parentes do parceiro.
-- 💍 **Casamento entre duplas:** uma vez por turno, ao fazer um Casamento, você pode usar como material **1 Parente do campo do parceiro** (se ele concordar). Casal jogando junto tem que poder casar as cartas.
+- **Ajudar o parceiro:** suas Indiretas podem ser ativadas para proteger os Personagens do parceiro.
+- 💍 **Casamento entre duplas:** uma vez por turno, ao fazer um Casamento, você pode usar como material **1 Personagem do campo do parceiro** (se ele concordar). Casal jogando junto tem que poder casar as cartas.
 - Não é permitido atacar o parceiro (por mais que dê vontade).
 
 ---
@@ -195,7 +195,7 @@ Antes da partida cada jogador escolhe 1 Mania. Ela não é carta: fica ao lado d
 
 | Mania | Efeito |
 |---|---|
-| **"Eu avisei"** | Uma vez por partida: quando um Parente seu for destruído em batalha, compre 2 cartas. |
+| **"Eu avisei"** | Uma vez por partida: quando um Personagem seu for destruído em batalha, compre 2 cartas. |
 | **"Só mais cinco minutinhos"** | Uma vez por partida: não ataque neste turno e recupere 1000 de Paciência. |
 | **"Deixa que eu resolvo"** | Uma vez por partida: pegue 1 Indireta do seu Cemitério e baixe na moita. |
 | **"Tô só olhando"** | Uma vez por partida: olhe a mão inteira de um adversário. |
@@ -207,10 +207,10 @@ Antes da partida cada jogador escolhe 1 Mania. Ela não é carta: fica ao lado d
 
 Para o efeito ficar claro (e o aplicativo conseguir entender depois), use sempre o mesmo jeito de escrever:
 
-- **Quando acontece:** "Quando esta carta é Invocada…", "Revelação:", "Na sua Fase de Preparação:", "Quando um Parente seu é atacado…".
+- **Quando acontece:** "Quando esta carta é Invocada…", "Revelação:", "Na sua Fase de Preparação:", "Quando um Personagem seu é atacado…".
 - **Limite:** "Uma vez por turno:", "Uma vez por partida:".
-- **Custo antes, efeito depois, separados por dois-pontos ou "para":** "Descarte 1 carta para destruir 1 Parente."
-- **Alvo:** "escolha 1 Parente que um adversário controla", "o jogador com a Coroa", "cada jogador".
+- **Custo antes, efeito depois, separados por dois-pontos ou "para":** "Descarte 1 carta para destruir 1 Personagem."
+- **Alvo:** "escolha 1 Personagem que um adversário controla", "o jogador com a Coroa", "cada jogador".
 - O texto engraçado vai **separado**, no texto de sabor, em itálico. O efeito precisa ser curto.
 
 Exemplos completos de cartas estão em [CRIANDO-CARTAS.md](CRIANDO-CARTAS.md).

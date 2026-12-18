@@ -25,7 +25,7 @@ No Duelo em Família essa guerra fica visível. Cada parente é um **duelista qu
 
 ## Os lados da mesa (facções)
 
-Toda carta de Parente pertence a um lado. Isso permite cartas como "todos os Parentes do Lado da Virna ganham 300 de ATQ".
+Toda carta de Personagem pertence a um lado. Isso permite cartas como "todos os Personagens do Lado da Virna ganham 300 de ATQ".
 
 | Lado | Quem entra |
 |---|---|
@@ -50,7 +50,7 @@ Um arquétipo é um grupo de cartas com o mesmo tema e que se ajudam. É o que f
 - **Frase:** *"Não sou eu que tô falando, tá? Só tô repassando."*
 
 ### 💅 Os Apelidados *(a partir do Epifany)*
-- **Mecânica:** **trocar nomes**. Cartas que mudam o nome de um Parente para "Epifany" (ou outro apelido). Um Parente com nome trocado deixa de ser reconhecido pelo próprio arquétipo e perde bônus.
+- **Mecânica:** **trocar nomes**. Cartas que mudam o nome de um Personagem para "Epifany" (ou outro apelido). Um Personagem com nome trocado deixa de ser reconhecido pelo próprio arquétipo e perde bônus.
 - **Frase:** *"Pedido para… Epifany?"*
 
 ### 🍔 A Turma da Lanchonete *(o trabalho)*
@@ -58,7 +58,7 @@ Um arquétipo é um grupo de cartas com o mesmo tema e que se ajudam. É o que f
 - **Frase:** *"Sai um X-tudo sem cebola que ninguém pediu!"*
 
 ### 💍 Os Casais *(Casamentos)*
-- **Mecânica:** **Casamento** (fusão). Dois Parentes viram uma carta de casal do Cartório. Fortes, mas se um dos dois for destruído antes, o outro fica "solteiro" e mais fraco.
+- **Mecânica:** **Casamento** (fusão). Dois Personagens viram uma carta de casal do Cartório. Fortes, mas se um dos dois for destruído antes, o outro fica "solteiro" e mais fraco.
 
 > Novos arquétipos devem surgir da coletânea. Sempre que duas ou três histórias tiverem o mesmo tema, temos um arquétipo.
 
@@ -74,7 +74,7 @@ O cenário compartilhado no meio da mesa. Todo Lugar precisa ter: **o que aconte
 | **Almoço de Domingo na Casa da Vó** | Todo mundo junto, comida demais, opinião demais. | Ninguém pode atacar diretamente. Quem tem menos Paciência recupera 300 na Preparação ("come mais, menino"). |
 | **O Grupo da Família no WhatsApp** | Bom dia com imagem, áudio de 7 minutos, fake news. | Todos jogam com a mão revelada. |
 | **O Churrasco** | Quem trouxe a carne, quem só trouxe gelo, quem nunca paga a vaquinha. | Uma vez por turno, cada jogador pode pagar 500 de Paciência para comprar 1 carta. Os Mão-de-Vaca não pagam. |
-| **O Restaurante da Fatídica Noite** | O jantar onde nasceu o Epifany. | Todo Parente Invocado tem o nome trocado para "Epifany" até o fim do turno. |
+| **O Restaurante da Fatídica Noite** | O jantar onde nasceu o Epifany. | Todo Personagem Invocado tem o nome trocado para "Epifany" até o fim do turno. |
 
 ---
 

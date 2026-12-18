@@ -4,7 +4,7 @@
 
 ```
  Pessoa  ──►  História  ──►  várias cartas  ──►  arte  ──►  teste na mesa
- (quem é)    (o que houve)   (Parente, Truque,   (descrição   (forte demais?
+ (quem é)    (o que houve)   (Personagem, Truque,   (descrição   (forte demais?
                               Indireta, Lugar)     estilo anime) fraca demais?)
 ```
 
@@ -18,7 +18,7 @@ Uma boa história quase sempre rende **4 cartas**, uma de cada "momento":
 
 | Momento da história | Vira | Pergunta para fazer |
 |---|---|---|
-| **A pessoa** naquele momento | Parente | Como ela estava? Que poder ela teria ali? |
+| **A pessoa** naquele momento | Personagem | Como ela estava? Que poder ela teria ali? |
 | **A ação** que deu errado (ou certo) | Truque | O que alguém *fez*? |
 | **A resposta / a virada** | Indireta | Qual foi a resposta na hora? O que pegou todo mundo de surpresa? |
 | **O lugar** | Lugar | Onde foi? Aquele lugar muda as regras? |
@@ -29,33 +29,33 @@ E se a história for muito boa, ainda rende um **Casamento** (se envolveu duas p
 
 > **A história:** o Pedro (Antonio Pedro Lima Epifanio) saiu para jantar com a Milena. Deu o nome "Antonio Epifanio" para a comanda, e escreveram **"Antonio Epifany"**, estilo Tiffany. O apelido nunca mais saiu.
 
-**1. A pessoa — Parente Normal**
+**1. A pessoa — Personagem Normal**
 
 > **Antonio Pedro Lima Epifanio**
-> Parente Normal · Nível 3 · 😇 Santinho · Agregado · Lado: Os Agregados
+> Personagem Normal · Nível 3 · 😇 Santinho · Agregado · Lado: Os Agregados
 > ATQ 1200 / DEF 1400
 > *Um homem comum, com um nome comum, numa fila comum. Ele não sabia que aquele seria o último dia em que seria chamado pelo próprio nome.*
 
-**2. A transformação — Parente de Efeito (Rara)**
+**2. A transformação — Personagem de Efeito (Rara)**
 
 > **Epifany, a Diva da Comanda**
-> Parente de Efeito · Nível 4 · 🎭 Dramático · Agregado
+> Personagem de Efeito · Nível 4 · 🎭 Dramático · Agregado
 > ATQ 1700 / DEF 1100
 > Esta carta é tratada também como "Antonio Pedro Lima Epifanio".
-> **Revelação:** escolha 1 Parente no campo de um adversário; até o fim do próximo turno, o nome dele passa a ser "Epifany" e ele perde o efeito.
-> Uma vez por turno, quando um Parente chamado "Epifany" for atacado: o ataque é anulado ("ela não aceita ser chamada assim").
+> **Revelação:** escolha 1 Personagem no campo de um adversário; até o fim do próximo turno, o nome dele passa a ser "Epifany" e ele perde o efeito.
+> Uma vez por turno, quando um Personagem chamado "Epifany" for atacado: o ataque é anulado ("ela não aceita ser chamada assim").
 > *Unhas feitas, cabelo ao vento, a comanda na mão. O nome estava errado. A diva estava certa.*
 
 **3. A ação — Truque Rápido**
 
 > **Escreveram Errado na Comanda** ⚡
-> Escolha 1 Parente no campo. Até o fim do turno, o nome dele passa a ser "Epifany": ele deixa de contar como parte do arquétipo dele.
+> Escolha 1 Personagem no campo. Até o fim do turno, o nome dele passa a ser "Epifany": ele deixa de contar como parte do arquétipo dele.
 > *"Nome para a comanda?" — "Antonio Epifanio." — "Antonio Epifany, anotado."*
 
 **4. O lugar — Lugar**
 
 > **O Restaurante da Fatídica Noite** 🏠
-> Todo Parente Invocado tem o nome trocado para "Epifany" até o fim do turno em que entrou.
+> Todo Personagem Invocado tem o nome trocado para "Epifany" até o fim do turno em que entrou.
 > "Epifany, a Diva da Comanda" ganha 500 de ATQ.
 
 ---
@@ -67,7 +67,7 @@ E se a história for muito boa, ainda rende um **Casamento** (se envolveu duas p
 **A carta principal (Comum):**
 
 > **Tio Zenê, o Mão-de-Vaca**
-> Parente de Efeito · Nível 4 · 💰 Pão-duro · Tio · arquétipo Mão-de-Vaca
+> Personagem de Efeito · Nível 4 · 💰 Pão-duro · Tio · arquétipo Mão-de-Vaca
 > ATQ 1500 / DEF 1800
 > Sempre que **qualquer** jogador comprar cartas fora da Fase de Compra ou ganhar Paciência, coloque 1 Moeda nesta carta. Ela ganha 200 de ATQ por Moeda.
 > Uma vez por turno: remova 2 Moedas para comprar 1 carta.
@@ -77,7 +77,7 @@ E se a história for muito boa, ainda rende um **Casamento** (se envolveu duas p
 **A versão "chefão" (Lendária):**
 
 > **Tio Zenê, Avatar da Ganância Suprema**
-> Parente de Efeito · Nível 8 · 💰 Pão-duro · Tio · arquétipo Mão-de-Vaca
+> Personagem de Efeito · Nível 8 · 💰 Pão-duro · Tio · arquétipo Mão-de-Vaca
 > ATQ 2800 / DEF 2000
 > Você pode Invocar esta carta sacrificando só 1 "Tio Zenê, o Mão-de-Vaca" que tenha 3 ou mais Moedas.
 > Quando esta carta causar dano de batalha a um jogador: ele te dá 1 carta aleatória da mão. *("É empréstimo.")*
@@ -87,7 +87,7 @@ E se a história for muito boa, ainda rende um **Casamento** (se envolveu duas p
 **Truque do arquétipo:**
 
 > **"Tá Caro."** (Truque Normal)
-> O adversário escolhido não pode ativar Truques até o fim do próximo turno dele. Se você controla um Parente Mão-de-Vaca, coloque 1 Moeda nele.
+> O adversário escolhido não pode ativar Truques até o fim do próximo turno dele. Se você controla um Personagem Mão-de-Vaca, coloque 1 Moeda nele.
 
 **Indireta do arquétipo:**
 
@@ -96,8 +96,8 @@ E se a história for muito boa, ainda rende um **Casamento** (se envolveu duas p
 
 **O lado bom (regra de ouro nº 3):**
 
-> **Tio Zenê, Guardião da Poupança** (Parente de Efeito · Nível 4 · 😇 Santinho)
-> Quando um Parente seu for destruído: remova todas as Moedas dos seus Parentes e recupere 300 de Paciência por Moeda.
+> **Tio Zenê, Guardião da Poupança** (Personagem de Efeito · Nível 4 · 😇 Santinho)
+> Quando um Personagem seu for destruído: remova todas as Moedas dos seus Personagens e recupere 300 de Paciência por Moeda.
 > *Ninguém entendia por que ele guardava tanto. Até o dia em que o carro de todo mundo quebrou.*
 
 ---
@@ -109,11 +109,11 @@ O que preencher na aba **Cartas** da coletânea:
 | Campo | Exemplo | Observação |
 |---|---|---|
 | Nome | Tio Zenê, o Mão-de-Vaca | Curto o bastante para caber. |
-| Tipo | Parente de Efeito | Parente Normal, Parente de Efeito, Casamento, Truque, Indireta, Lugar. |
+| Tipo | Personagem de Efeito | Personagem Normal, Personagem de Efeito, Casamento, Truque, Indireta, Lugar. |
 | Subtipo | — | Truques: Normal, Rápido, Contínuo, Equipamento, Lugar. Indiretas: Normal, Contínua, Resposta. |
-| Nível | 4 | Só Parentes. |
-| Temperamento | 💰 Pão-duro | Só Parentes. |
-| Papel | Tio | Só Parentes. |
+| Nível | 4 | Só Personagens. |
+| Atributo | 🍻 Resenha | Só Personagens: Resenha, Amor, Família, Estudo ou Bicho (veja REGRAS.md). |
+| Papel | Tio | Só Personagens. |
 | ATQ / DEF | 1500 / 1800 | Sempre em centenas. |
 | Efeito | (o texto de regra) | Siga o jeito de escrever de REGRAS.md, seção 10. |
 | Texto de sabor | *Recebeu o 13º…* | A piada. |
@@ -133,7 +133,7 @@ Para todas as artes ficarem com cara de jogo único, descreva sempre nesta ordem
 
 Guia para os números não saírem do controle (vida de 4000).
 
-| Nível | Parente Normal (ATQ + DEF somados) | Parente de Efeito (ATQ máximo) |
+| Nível | Personagem Normal (ATQ + DEF somados) | Personagem de Efeito (ATQ máximo) |
 |---|---|---|
 | 1–2 | até 2000 | 1000 |
 | 3–4 | até 3200 | 1800 |
@@ -142,7 +142,7 @@ Guia para os números não saírem do controle (vida de 4000).
 | 9+ / Casamento | até 6000 | 3000 |
 
 Regras de bolso:
-- **Efeito bom = números menores.** Um Parente que compra carta todo turno deve ter ATQ baixo.
+- **Efeito bom = números menores.** Um Personagem que compra carta todo turno deve ter ATQ baixo.
 - **"Uma vez por turno"** em quase todo efeito que se repete.
 - Dano direto por efeito: até **500** em cartas comuns, até **1000** em Lendárias.
 - Nada de "você vence o jogo". Exceto, talvez, uma Lendária muito difícil de montar, como piada.
@@ -155,8 +155,8 @@ Para uma coleção de **300 cartas**:
 
 | Tipo | Quantidade | Por quê |
 |---|---|---|
-| Parentes Normais | 40 | Os retratos da família, sem regra complicada. Ótimos para iniciantes. |
-| Parentes de Efeito | 110 | O coração do jogo. Cerca de 2 a 4 por pessoa. |
+| Personagens Normais | 40 | Os retratos da família, sem regra complicada. Ótimos para iniciantes. |
+| Personagens de Efeito | 110 | O coração do jogo. Cerca de 2 a 4 por pessoa. |
 | Casamentos | 20 | Casais e combinações improváveis. |
 | Truques | 70 | Inclui as genéricas que todo baralho usa. |
 | Indiretas | 50 | As surpresas. |
@@ -168,11 +168,11 @@ Para uma coleção de **300 cartas**:
 
 Para o modo "baralho sorteado", o aplicativo monta um baralho de 24 cartas seguindo esta receita, para nunca sair um baralho só de Indiretas:
 
-- 13 Parentes (9 de nível 1–4, 3 de nível 5–6, 1 de nível 7+)
+- 13 Personagens (9 de nível 1–4, 3 de nível 5–6, 1 de nível 7+)
 - 6 Truques
 - 4 Indiretas
 - 1 Lugar
-- 2 Casamentos no Cartório, só se o baralho tiver os Parentes de pelo menos um deles.
+- 2 Casamentos no Cartório, só se o baralho tiver os Personagens de pelo menos um deles.
 
 ---
 

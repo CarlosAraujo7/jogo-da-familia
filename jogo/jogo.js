@@ -236,12 +236,13 @@
   let filtroGal = 'todas';
   const FILTROS = [
     ['todas', 'Todas', () => true],
-    ['parente', 'Parentes', c => c.tipo === 'parente'],
+    ['parente', 'Personagens', c => c.tipo === 'parente'],
     ['truque', 'Truques', c => c.tipo === 'truque' && c.sub !== 'lugar'],
     ['lugar', 'Lugares', c => c.sub === 'lugar'],
     ['indireta', 'Indiretas', c => c.tipo === 'indireta'],
     ['semarte', 'Sem arte', c => !arteDe(c)],
     ['foto', 'Precisa foto', c => c.precisaFoto],
+    ...Object.entries(ATRIBUTOS).map(([k, r]) => [k, r, c => c.attr === k || (c.bonus && c.bonus.attr === k)]),
   ];
   const cartaGal = id => ({ uid: 'g-' + id, id, ...CARTAS[id], dono: 0, buffAtk: 0 });
   function galeria() {
@@ -274,9 +275,17 @@
   const eu = () => S.jogadores[0];
   const vivos = () => S.jogadores.filter(x => !x.fora);
   const adversarios = P => vivos().filter(x => x !== P);
-  const bonusLugar = k => (S && S.lugar && S.lugar.bonus && S.lugar.bonus[k]) || 0;
-  const atk = c => Math.max(0, c.atk + (c.buffAtk || 0) + bonusLugar('atk'));
-  const def = c => Math.max(0, c.def + bonusLugar('def'));
+  // O Lugar só fortalece os Personagens do atributo dele que estão no campo de quem jogou o Lugar.
+  const bonusLugar = (c, k) => {
+    const L = S && S.lugar, b = L && L.bonus;
+    if (!b || !b[k]) return 0;
+    if (b.attr && b.attr !== c.attr) return 0;
+    if (L.dono !== c.dono) return 0;
+    const P = S.jogadores && S.jogadores[c.dono];
+    return P && P.monstros.includes(c) ? b[k] : 0;
+  };
+  const atk = c => Math.max(0, c.atk + (c.buffAtk || 0) + bonusLugar(c, 'atk'));
+  const def = c => Math.max(0, c.def + bonusLugar(c, 'def'));
   const nEsp = () => Math.max(3, Math.round((cfg.espacos || 8) / 2));
   const temJogada = () => !cfg.jogadas || S.jogadas < cfg.jogadas;
   const semAtaque = () => cfg.chegada && S.volta === 1;
@@ -324,21 +333,18 @@
   function tipoClasse(c) { return c.sub === 'lugar' ? 'lugar' : c.tipo; }
 
   function frente(c) {
-    const tipo = c.tipo === 'parente' ? `Parente · ${c.papel} · Nível ${c.nivel}` : `${c.tipo === 'truque' ? 'Truque' : 'Indireta'} ${SUB[c.sub]}`;
+    const tipo = c.tipo === 'parente' ? `Personagem · ${ATRIBUTOS[c.attr] || ''} · ${c.papel}` : c.sub === 'lugar' ? `Lugar · ${ATRIBUTOS[c.bonus && c.bonus.attr] || 'todos'}` : `${c.tipo === 'truque' ? 'Truque' : 'Indireta'} ${SUB[c.sub]}`;
     let nums;
     if (c.tipo === 'parente') {
       const a = atk(c), d = def(c);
-      nums = `<div class="c-num"><b class="a ${a > c.atk ? 'up' : a < c.atk ? 'down' : ''}">${a}</b><i>/</i><b class="d ${d > c.def ? 'up' : d < c.def ? 'down' : ''}">${d}</b></div>`;
+      nums = `<div class="c-num"><b class="a ${a > c.atk ? 'up' : a < c.atk ? 'down' : ''}"><small>ATQ</small>${a}</b><i>/</i><b class="d ${d > c.def ? 'up' : d < c.def ? 'down' : ''}"><small>DEF</small>${d}</b></div>`;
     } else {
       nums = `<div class="c-icone">${c.tipo === 'indireta' ? 'Indireta' : c.sub === 'lugar' ? 'Lugar' : c.sub === 'rapida' ? 'Rápido' : 'Truque'}</div>`;
     }
-    const texto = (c.efeito ? esc(c.efeito) : '<b>Parente Normal.</b>') + (c.gatilho ? '' : '') + (c.sabor ? `<i>${esc(c.sabor)}</i>` : '');
-    return `<div class="c-nome">${esc(c.nome)}</div>
-      ${c.tipo === 'parente' ? `<div class="c-nivel">${'<i></i>'.repeat(c.nivel)}</div>` : ''}
-      <div class="c-arte ${arteDe(c) ? 'foto' : ''}">${arteDe(c) ? `<img src="${urlArte(arteDe(c))}" alt="" draggable="false" loading="lazy">` : `<span>${c.arte}</span>`}${c.temp ? `<em>${c.temp}</em>` : ''}</div>
-      <div class="c-tipo">${tipo}</div>
-      <div class="c-texto">${texto}</div>
-      ${nums}`;
+    const texto = (c.efeito ? esc(c.efeito) : '<b>Personagem Normal.</b>') + (c.gatilho ? '' : '') + (c.sabor ? `<i>${esc(c.sabor)}</i>` : '');
+    return `<div class="c-arte ${arteDe(c) ? 'foto' : ''}">${arteDe(c) ? `<img src="${urlArte(arteDe(c))}" alt="" draggable="false" loading="lazy">` : `<span>${c.arte}</span>`}${c.attr ? `<em title="${ATRIBUTOS[c.attr]}">${ATRIBUTOS[c.attr].split(' ')[0]}</em>` : ''}</div>
+      <div class="c-topo"><div class="c-nome">${esc(c.nome)}</div>${c.tipo === 'parente' ? `<div class="c-nivel">${'<i></i>'.repeat(c.nivel)}</div>` : ''}</div>
+      <div class="c-base"><div class="c-tipo">${tipo}</div><div class="c-texto">${texto}</div>${nums}</div>`;
   }
 
   function htmlCarta(c, o = {}) {
@@ -458,7 +464,7 @@
     const oc = S.ui.ocupado ? 'disabled' : '';
     let bts = '';
     if (S.fase === 'principal') bts = `<button class="bt forte" data-acao="encerrar" ${oc}><span class="l">Passar a vez ${ic('fim')}</span></button>`;
-    const dica = S.fase !== 'principal' ? '' : semAtaque() ? 'Rodada de chegada: sem ataques' : 'Arraste cartas para jogar e Parentes para atacar';
+    const dica = S.fase !== 'principal' ? '' : semAtaque() ? 'Rodada de chegada: sem ataques' : 'Arraste cartas para jogar e Personagens para atacar';
     return `<div class="fase"><b>${S.fase === 'principal' ? 'Sua jogada' : nomeFase()}</b>${dica}</div>${bts}`;
   }
 
@@ -509,7 +515,7 @@
       if (c) {
         const L = acoesHumano(c);
         h += `<div class="folha acoes"><h3>${esc(visivelPraMim(c) ? c.nome : 'Carta virada')}</h3>
-          ${visivelPraMim(c) ? `<p>${esc(c.efeito || (c.tipo === 'parente' ? `Parente Normal · ATQ ${atk(c)} / DEF ${def(c)}` : ''))}</p>` : '<p>Você não sabe o que é.</p>'}
+          ${visivelPraMim(c) ? `<p>${esc(c.efeito || (c.tipo === 'parente' ? `Personagem Normal · ATQ ${atk(c)} / DEF ${def(c)}` : ''))}</p>` : '<p>Você não sabe o que é.</p>'}
           <div class="bts">${L.map(a => botao(a.rot, a.fn, { off: a.off, cls: a.cls })).join('')}</div></div>`;
       }
     }
@@ -524,7 +530,7 @@
     // Cada tamanho começa no máximo que cabe na largura; depois tudo encolhe junto até caber na altura.
     // A mão encolhe mais devagar (precisa dar para ler); as fileiras de trás são menores que as da frente.
     let fw = Math.min(76, (W - 20 - (N - 1) * 8) / (N + 0.7));
-    let mw = Math.min(96, W / 4.3);
+    let mw = Math.min(118, W / 3.4);
     let ow = nOps === 1 ? Math.min(60, (W - 20 - (N - 1) * 10) / N)
       : faixas ? Math.min(66, (W - 12 - 12 - 80 - 6 - (N - 1) * 4) / N)
       : Math.min(46, ((W - 12 - (nOps - 1) * 6) / nOps - 8 - (N - 1) * 4) / N);
@@ -533,7 +539,7 @@
     for (let k = 0; k < 60; k++) {
       const tot = 34 + altOps() + (fw * .62 * 1.4 + 12) + (fw * 1.4 * 1.7 + 58) + (mw * 1.4 + 30) + 46;
       if (tot <= H) break;
-      fw *= .97; ow *= .975; mw *= .99;
+      fw *= .97; ow *= .975; mw *= .985;
     }
     mesa.style.setProperty('--fw', fw.toFixed(1) + 'px');
     mesa.style.setProperty('--mw', mw.toFixed(1) + 'px');
@@ -744,7 +750,7 @@
     if (cfg.invocacoes && S.invocacoes >= cfg.invocacoes) return cfg.invocacoes === 1 ? 'Já invocou neste turno' : 'Acabaram as invocações';
     if (!temJogada()) return 'Acabaram as jogadas';
     const t = nTrib(c), meus = P.monstros.filter(Boolean).length;
-    if (meus < t) return `Precisa sacrificar ${t} Parente${t > 1 ? 's' : ''}`;
+    if (meus < t) return `Precisa sacrificar ${t} Personagem${t > 1 ? 's' : ''}`;
     if (!t && meus >= P.monstros.length) return 'Campo cheio';
     return '';
   }
@@ -819,7 +825,7 @@
     Object.assign(c, { moita, defesa: moita, turnoEntrou: S.turno, mudou: false, atacou: false });
     P.monstros[k] = c;
     S.invocacoes++; S.jogadas++;
-    log(moita ? `${P.nome} baixou um Parente na moita.` : `${P.nome} invocou ${c.nome} (ATQ ${atk(c)}).`);
+    log(moita ? `${P.nome} baixou um Personagem na moita.` : `${P.nome} invocou ${c.nome} (ATQ ${atk(c)}).`);
     await render();
     if (!moita) {
       const ev = { tipo: 'invocacao', de: P, carta: c };
@@ -945,7 +951,7 @@
       log(`${alvoJ.nome} já apanhou de 2 hoje: ninguém mais ataca ${alvoJ.id === 0 ? 'você até a sua vez' : alvoJ.nome + ' até a vez de ' + alvoJ.nome}.`);
       flutuar(elJog(alvoJ), 'Já apanhei hoje!', 'info');
     }
-    log(`${P.nome} atacou ${alvoC ? (alvoC.moita ? `um Parente na moita de ${alvoJ.nome}` : `${alvoC.nome} de ${alvoJ.nome}`) : alvoJ.nome + ' direto'} com ${a.nome}.`);
+    log(`${P.nome} atacou ${alvoC ? (alvoC.moita ? `um Personagem na moita de ${alvoJ.nome}` : `${alvoC.nome} de ${alvoJ.nome}`) : alvoJ.nome + ' direto'} com ${a.nome}.`);
     await render();
     const bat = { tipo: 'ataque', de: P, atacante: a, alvoJogador: alvoJ, alvo: alvoC, anulado: false };
     const r = await perguntar(bat);
@@ -1006,7 +1012,7 @@
 
   function nomeAlvo(a) {
     if (!a) return '';
-    if (a.uid) return a.dono === 0 ? `${a.moita ? 'seu Parente na moita' : a.nome + ' (seu)'}` : `${a.moita ? 'um Parente na moita' : a.nome} de ${J(a.dono).nome}`;
+    if (a.uid) return a.dono === 0 ? `${a.moita ? 'seu Personagem na moita' : a.nome + ' (seu)'}` : `${a.moita ? 'um Personagem na moita' : a.nome} de ${J(a.dono).nome}`;
     return a.id === 0 ? 'você' : a.nome;
   }
   function descEvento(ev) {
@@ -1070,7 +1076,7 @@
     tigrinho: async e => { if (!e.alvo.fora) await dano(e.alvo, N(e, 500)); if (!e.jogador.fora) await curar(e.jogador, N(e, 500)); },
     resgatar: async e => {
       const P = e.jogador, L = P.cemiterio.filter(x => x.tipo === 'parente').sort((a, b) => b.atk - a.atk);
-      if (!L.length) { log('Não tinha Parente no Cemitério para trazer de volta.'); flutuar(elJog(P), 'Cemitério vazio', 'info'); await render(); return; }
+      if (!L.length) { log('Não tinha Personagem no Cemitério para trazer de volta.'); flutuar(elJog(P), 'Cemitério vazio', 'info'); await render(); return; }
       tirar(L[0]); P.mao.push(L[0]);
       log(`${P.nome} trouxe ${L[0].nome} de volta para a mão.`);
       await render();
@@ -1108,7 +1114,7 @@
       const P = e.jogador, m = e.alvo;
       if (!noCampo(m)) return;
       const k = P.monstros.indexOf(null);
-      if (k < 0) { log('Não tinha espaço no campo para trazer o Parente.'); flutuar(elJog(P), 'Campo cheio', 'info'); await render(); return; }
+      if (k < 0) { log('Não tinha espaço no campo para trazer o Personagem.'); flutuar(elJog(P), 'Campo cheio', 'info'); await render(); return; }
       tirar(m); m.dono = P.id; m.atacou = true; m.buffAtk = 0; P.monstros[k] = m;
       log(`${P.nome} tomou o controle de ${m.nome}.`);
       await render();
@@ -1170,7 +1176,7 @@
       const v = await escolher('Escolha um adversário', { jogs: new Set(L.map(x => x.id)) });
       return v ? J(v.jog) : CANCELA;
     }
-    const v = await escolher(c.alvo === 'parenteMeu' ? 'Escolha um Parente seu' : 'Escolha um Parente de um adversário', { uids: new Set(L.map(x => x.uid)) });
+    const v = await escolher(c.alvo === 'parenteMeu' ? 'Escolha um Personagem seu' : 'Escolha um Personagem de um adversário', { uids: new Set(L.map(x => x.uid)) });
     return v ? S.todas.get(v.uid) : CANCELA;
   }
 
@@ -1179,7 +1185,7 @@
       const P = eu(), n = nTrib(c), tribs = [];
       for (let k = 0; k < n; k++) {
         const L = P.monstros.filter(x => x && !tribs.includes(x));
-        const v = await escolher(`Sacrifique ${n - k} Parente${n - k > 1 ? 's' : ''} seu${n - k > 1 ? 's' : ''}`, { uids: new Set(L.map(x => x.uid)) });
+        const v = await escolher(`Sacrifique ${n - k} Personagem${n - k > 1 ? 's' : ''} seu${n - k > 1 ? 's' : ''}`, { uids: new Set(L.map(x => x.uid)) });
         if (!v) return;
         tribs.push(S.todas.get(v.uid));
       }
@@ -1204,7 +1210,7 @@
     acao(async () => {
       const P = eu(), a = alvosDeAtaque(P);
       let v = pronto;
-      if (v && v.escolher) v = await escolher(`Atacar qual Parente de ${v.nome}?`, { uids: v.escolher });
+      if (v && v.escolher) v = await escolher(`Atacar qual Personagem de ${v.nome}?`, { uids: v.escolher });
       else if (v) { /* veio do arrastar */ }
       else if (a.uids.size + a.jogs.size === 1) v = a.uids.size ? { uid: [...a.uids][0] } : { jog: [...a.jogs][0] };
       else v = await escolher(`Atacar quem com ${c.nome}?`, a);
@@ -1520,7 +1526,7 @@
       todas: new Map(), lugar: null, centro: [], vez: 0, inicio: 0, turno: 0, volta: 1, fase: '', jogadas: 0, invocacoes: 0,
       log: [], ui: { botoes: [] }, fim: false, silencio: -1,
     };
-    for (const P of S.jogadores) P.baralho = embaralhar(montarBaralho(cfg.baralho).map(id => novaCarta(id, P.id)));
+    for (const P of S.jogadores) { const L = montarBaralho(cfg.baralho); P.attr = L.attr; P.baralho = embaralhar(L.map(id => novaCarta(id, P.id))); }
     S.inicio = S.vez = Math.floor(Math.random() * S.jogadores.length);
     inicio.hidden = true; mesa.hidden = false;
     partida();
@@ -1532,6 +1538,7 @@
       await faixa('Duelo em Família', `Quem começa: ${J(S.vez).id === 0 ? 'você' : J(S.vez).nome}`);
       for (const P of S.jogadores) P.mao.push(...P.baralho.splice(-cfg.maoInicial));
       log(`Todo mundo comprou ${cfg.maoInicial} cartas.`);
+      log('Baralhos: ' + S.jogadores.map(P => `${P.nome} ${ATRIBUTOS[P.attr]}`).join(', ') + '.');
       await render();
       for (;;) { await turno(); if (proximo()) await novaVolta(); }
     } catch (e) {
@@ -1567,6 +1574,14 @@
     d.dataset.fecha = fechaFora ? '1' : '';
     camada.append(d);
     d.firstElementChild.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 180 });
+  }
+  // tocar na arte da carta grande: mostra a imagem inteira, sem cortes
+  function verArte(src) {
+    const d = document.createElement('div');
+    d.className = 'ver-arte';
+    d.innerHTML = `<img src="${src}" alt=""><small>Toque para voltar</small>`;
+    d.addEventListener('click', ev => { ev.stopPropagation(); d.remove(); });
+    document.body.append(d);
   }
   function fecharCamada() { camada.querySelectorAll('.sobre').forEach(x => x.remove()); }
 
@@ -1614,6 +1629,8 @@
       return;
     }
     if (sobre && sobre.dataset.fecha && ev.target.classList.contains('fundo-escuro')) fecharCamada();
+    const arteZoom = ev.target.closest('.z-zoom .c-arte.foto');
+    if (arteZoom && !ev.target.closest('.c-base, .c-topo')) { verArte(arteZoom.querySelector('img').src); return; }
     if (sobre && sobre.dataset.fecha && ev.target.closest('.z-zoom')) fecharCamada();
   });
 
@@ -1698,8 +1715,8 @@
   }
 
   /* ================= arrastar cartas =================
-     Da mão: Parente no seu campo = Invocar; Truque no meio = Ativar; Truque/Indireta atrás = Baixar.
-     Na Batalha: arraste o seu Parente até o alvo. */
+     Da mão: Personagem no seu campo = Invocar; Truque no meio = Ativar; Truque/Indireta atrás = Baixar.
+     Na Batalha: arraste o seu Personagem até o alvo. */
   let arr = null, soltouEm = 0;
   function zonasDoArrasto(a) {
     const P = eu(), c = a.c, Z = [];
