@@ -38,6 +38,14 @@ Mesa no ar: versão `?v=101` em `jogo/index.html`. Para testar localmente, sirva
 ## Foco: só o computador (19/12/2026)
 O Carlos decidiu que daqui para a frente o foco é **somente a versão de computador**. Trabalhe e teste só no computador, em 1920×1080 e 1536×790. A versão de celular fica como está: não precisa de teste nem de opção nova.
 
+## Mão em arco e movimento macio (v103, 19/12/2026)
+
+- Seu campo no PC: no máximo 150 px ou 13% da altura da tela (antes ia a 190 e ficava enorme). Fica centralizado na altura.
+- A mão não depende mais do campo (`maoPc()`: 15% da altura, entre 110 e 168 px) e fica em arco leve: as cartas das pontas giram e descem um pouco.
+- Ao passar o mouse, a carta endireita e sobe em 0,34 s; volta em 0,42 s. As vizinhas não se mexem.
+- Invocar no PC: a carta desliza numa curva só e assenta macia, sem o quique pesado do celular.
+- O Carlos pediu "literalmente igual ao Master Duel". Seguimos a disposição e o tempo do vídeo, mas sem tirar código, imagens ou sons do mod (são da Konami e o repositório é público).
+
 ## Mesa do computador no posicionamento do Master Duel (v102, 19/12/2026)
 
 - Pedido do Carlos: tabuleiro melhor, sem marcar onde vão Truques e Personagens, sem emoji, margens e lugares arrumados, mão parada, cliques e botões Ativar/Baixar sem defeito, Cemitério só como pilha, sem a linha azul em cima das cartas.

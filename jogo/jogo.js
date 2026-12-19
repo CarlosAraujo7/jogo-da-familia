@@ -771,7 +771,9 @@
       const passoH = n > 1 ? Math.min(mw * .9, (larguraCol() - 40 - mw) / (n - 1)) : 0;
       return P.mao.filter(c => c.uid !== S.ui.solta).map((c, k) => {
         const sel = S.ui.sel === c.uid;
-        const pos = 'rotate(0deg) translateY(0px) translateX(0px) scale(1)';
+        // arco leve: as das pontas giram um pouco e ficam mais baixas, como uma mão de verdade
+        const d = k - (n - 1) / 2, giro = Math.max(-12, Math.min(12, d * Math.min(3, 16 / Math.max(n, 1)))), baixa = Math.abs(d) * Math.abs(d) * Math.min(4, mw * .025);
+        const pos = `rotate(${giro.toFixed(2)}deg) translateY(${baixa.toFixed(1)}px) translateX(0px) scale(1)`;
         const estilo = `margin-left:${k ? (passoH - mw).toFixed(1) : 0}px;z-index:${sel ? 30 : k + 1}`;
         const pode = S.vez === EU && !S.ui.ocupado && !S.batalha && podeJogarDaMao(c);
         const f = S.ui.filtro, serve = f && pode && (f.fila === 'monstros' ? c.tipo === 'parente' : c.tipo !== 'parente');
@@ -952,7 +954,8 @@
   const maoCol = () => Math.min(130, Math.max(96, VW() * .14));
   const larguraCol = () => pc() ? VW() - HUD() - DIR() - 32 - 44 : deitado() ? Math.min(VW() - HUD() - maoCol() - 36, 640) : Math.min(VW(), 520, VW() > VH() * .6 ? VH() * .45 : 520);
   const MAO_VIS = .62; // quanto da carta da mão aparece acima da borda de baixo
-  const maoPc = fw => Math.min(176, Math.max(96, fw * 1.02));
+  // a mão do computador não depende do campo: fica do tamanho de ler, como no Master Duel
+  const maoPc = () => Math.min(168, Math.max(110, VH() * .15));
   function tamanhos() {
     aplicarGiro();
     const W = larguraCol(), H = VH();
@@ -976,7 +979,7 @@
     const deit = P => P.monstros.filter(m => m && m.defesa).length * .4;
     const dMeu = deit(eu()), dOps = Math.max(0, ...outros().map(deit)), No = N + dOps;
     // no computador o seu campo para de crescer antes de espremer o leitor (a carta grande à esquerda, com pelo menos 240 px)
-    let fw = Math.min(pc() ? 190 : 76, (W - 36 - N * 8) / (N + 0.7 + dMeu));
+    let fw = Math.min(pc() ? Math.min(150, VH() * .13) : 76, (W - 36 - N * 8) / (N + 0.7 + dMeu));
     let mw = Math.min(118, W / 3.4);
     // computador com 2 ou 3 adversários: os campos deles usam a largura inteira da tela (em cima dos três blocos)
     const Wo = pc() && nOps > 1 ? VW() - 40 : W;
@@ -1333,7 +1336,7 @@
   }
 
   function animar(antes) {
-    const dur = DUR(), ease = 'cubic-bezier(.2,.8,.2,1)';
+    const dur = DUR(), ease = pc() ? 'cubic-bezier(.22,.9,.28,1)' : 'cubic-bezier(.2,.8,.2,1)';
     let maior = 0;
     const novosPorDono = {};
     mesa.querySelectorAll('.carta[data-uid]').forEach(el => {
@@ -1350,7 +1353,16 @@
         const mexeu = mesmaCasa ? Math.abs(dx) + Math.abs(dy) > 14 || Math.abs(sx - 1) > .12 : Math.abs(dx) + Math.abs(dy) > 1 || Math.abs(sx - 1) > .02;
         // da mão (ou do meio) para uma casa do campo: sai da mão subindo, viaja reta e cai pesada, sem girar
         const pousa = mexeu && !a.casa && !!el.closest('.slot');
-        if (pousa) {
+        if (pousa && pc()) {
+          // computador: a carta desliza da mão até a casa numa curva só, cresce um pouco no meio e assenta macia
+          const voo = dur * 1.35, cx = r.width / 2, cy = r.height / 2;
+          el.animate([
+            { transform: `translate(${dx}px,${dy}px) scale(${sx},${sy})`, transformOrigin: '0 0', zIndex: 60, filter: 'drop-shadow(0 4px 6px rgba(0,0,0,.4))' },
+            { transform: `translate(${dx * .35 - cx * .12}px,${dy * .35 - 28 - cy * .12}px) scale(1.12)`, transformOrigin: '0 0', zIndex: 60, offset: .62, filter: 'drop-shadow(0 24px 20px rgba(0,0,0,.45))' },
+            { transform: 'none', transformOrigin: '0 0', zIndex: 60, filter: 'drop-shadow(0 1px 2px rgba(0,0,0,.5))' }], { duration: voo, easing: 'cubic-bezier(.45,.05,.25,1)' });
+          pousar(el, voo);
+          maior = Math.max(maior, voo + 200);
+        } else if (pousa) {
           const voo = dur * 1.5, cx = r.width / 2, cy = r.height / 2;
           const alto = Math.max(sx, 1) * 1.28;
           el.animate([
