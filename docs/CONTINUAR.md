@@ -1,7 +1,7 @@
 # Para continuar (passagem de bastão, 18/12/2026)
 
 Leia antes: `CLAUDE.md`, `docs/REGRAS.md`, `docs/COMBOS-E-FUSOES.md`, `docs/DECKS-TEMATICOS.md`.
-Mesa no ar: versão `?v=90` em `jogo/index.html`. Para testar localmente, sirva a pasta do repositório (ex.: `python -m http.server 8767`) e abra `http://localhost:8767/jogo/`. Em localhost, `window.__duelo()` devolve o estado `S`, `window.__render()` redesenha a mesa (útil para montar uma situação de teste), `window.__carta(id, dono)` cria uma carta (ponha em `P.mao` ou `P.monstros`), `window.__dano(id, n)` tira Paciência de alguém e `window.__som().musica.estado()` diz se a música de fundo está tocando. Para testar um mundo que ainda não aparece, rode `window.mundoPronto = () => true` antes de clicar em Começar duelo.
+Mesa no ar: versão `?v=93` em `jogo/index.html`. Para testar localmente, sirva a pasta do repositório (ex.: `python -m http.server 8767`) e abra `http://localhost:8767/jogo/`. Em localhost, `window.__duelo()` devolve o estado `S`, `window.__render()` redesenha a mesa (útil para montar uma situação de teste), `window.__carta(id, dono)` cria uma carta (ponha em `P.mao` ou `P.monstros`), `window.__dano(id, n)` tira Paciência de alguém e `window.__som().musica.estado()` diz se a música de fundo está tocando. Para testar um mundo que ainda não aparece, rode `window.mundoPronto = () => true` antes de clicar em Começar duelo.
 
 ## Prompt para o próximo agente
 
@@ -34,6 +34,17 @@ Mesa no ar: versão `?v=90` em `jogo/index.html`. Para testar localmente, sirva 
 - Ao ampliar uma carta, o fundo escurece inteiro logo no começo (220 ms).
 - **Fusões:** nada de carta dividida com metade de uma arte e metade de outra. Cada fusão tem **uma arte nova** dela (gerada no Gemini). Enquanto não existe, usa uma arte provisória que já existe (segundo item do campo `foto`).
 - Os materiais da fusão são **por pessoa, não por carta**: qualquer carta do Pedro com qualquer carta da Milena, qualquer Carlos com qualquer Virna.
+
+## O que mudou na v93 (19/12/2026)
+- **Números e gritos de batalha ~1/3 menores** (bloco no fim do jogo.css).
+- **Pouso variado:** `pousar` sorteia 4 jeitos sem repetir o anterior (anel e poeira, moldura que se abre, estrelinhas nos cantos, vento para os lados); `som.voo` e `som.baque` têm 4 variações cada, também sem repetir.
+- **Selo da carta baixada centrado:** media a carta no meio do voo; agora mede a casa do campo.
+- **"Quer responder?":** o Deixar passar não ocupa mais a largura toda.
+- **Lugar/Equipamento de adversário** vêm para o meio da tela (destaque); na casa deles só se via um quadradinho com faíscas.
+- **Texto da carta aberta rola no celular:** a carta aberta de frente não usa mais 3D (no Android a rolagem dentro de preserve-3d não pegava). Falta confirmar no celular.
+- **Aviso de escolha** (adversário, alvo): caixa com a miniatura da carta que pediu, o que fazer e Cancelar, no meio da mesa (em cima cobria o adversário). Enquanto escolhe, tocar em qualquer carta abre para reler.
+- **Redemoinho do Casamento:** 5,5 voltas que aceleram até um giro rapidíssimo, o tufão sobe e cai de uma pancada (baque forte e tremor) no puf. 110 quadros e sem drop-shadow (no celular, com 28 quadros, o giro rápido pulava).
+- **Logo nova** (icones/, ?v=5): três cartas em leque com o verso do jogo (estrela de 4 pontas no círculo), marrom e dourado, sem coração. Gerada por script PIL (não está no repositório; refazer à mão se precisar).
 
 ## O que mudou na v90 (19/12/2026)
 - **Fusão nasce do redemoinho:** depois do "puf", a carta da fusão sai do centro (pequena, girando), cresce no ar e voa até a casa dela (`centroFusao` em `casarFx` → `animar`).

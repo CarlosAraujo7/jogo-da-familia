@@ -1425,3 +1425,49 @@ html[data-giro="90"] .fim-lista { flex-direction: row; flex-wrap: wrap; justify-
 @keyframes pulsaBtClaro { 0%, 100% { box-shadow: inset 0 0 0 1px rgba(60, 40, 20, .2), 0 6px 18px rgba(0, 0, 0, .25); }
   50% { box-shadow: inset 0 0 0 1px rgba(60, 40, 20, .4), 0 0 0 4px rgba(150, 110, 50, .16), 0 6px 18px rgba(0, 0, 0, .25); } }
 @media (prefers-reduced-motion: reduce) { .zoom-acoes .bt.z-op::after, .zoom-acoes .bt.z-op, .zoom-acoes .mini-verso { animation: none !important; } }
+
+/* números e gritos de batalha menores (19/12/2026: "ainda são muito grandes"), cerca de 1/3 a menos */
+.num { font-size: 30px; -webkit-text-stroke-width: 5px; }
+.num.dano { text-shadow: 0 4px 10px rgba(0, 0, 0, .6); }
+.num.dano.grande { font-size: 44px; -webkit-text-stroke-width: 6px; }
+.num.forca { font-size: 25px; }
+.num.forca small { font-size: 10px; -webkit-text-stroke-width: 2.5px; }
+.golpe { font-size: 23px; -webkit-text-stroke-width: 4.5px; text-shadow: 2px 3px 0 #c8361e, 0 6px 12px rgba(0, 0, 0, .55); }
+.golpe.forte { font-size: 33px; text-shadow: 3px 4px 0 #d21f12, 0 8px 16px rgba(0, 0, 0, .6); }
+.golpe.chamado { font-size: 18px; -webkit-text-stroke-width: 4px; text-shadow: 2px 3px 0 #c9973f, 0 6px 12px rgba(0, 0, 0, .5); }
+.flut { font-size: 17px; -webkit-text-stroke-width: 3.5px; }
+.flut.dano { font-size: 20px; }
+.flut.info { font-size: 13px; }
+.estrondo b { font-size: clamp(34px, calc(12 * var(--vw)), 74px); }
+.estrondo.f2 b { font-size: clamp(42px, calc(15 * var(--vw)), 92px); }
+/* "Quer responder?": o Deixar passar não ocupa mais a largura toda (19/12/2026) */
+.r-bts { align-items: center; }
+.r-bts .bt.forte { width: auto; min-width: 170px; padding: 0 26px; height: 38px; }
+.r-cand .bt { height: 36px; padding: 0 12px; }
+.folha.resposta .r-cand .bt.especial { min-width: 84px; }
+/* jeitos de assentar a carta (variam a cada pouso) */
+.fx.moldura-pouso { position: fixed; left: 0; top: 0; border-radius: 6px; pointer-events: none; z-index: 40; border: 2px solid rgba(255, 240, 210, .8); box-shadow: 0 0 10px rgba(255, 230, 190, .4); }
+.fx.vento { position: fixed; left: 0; top: 0; width: 34px; height: 2px; border-radius: 2px; pointer-events: none; z-index: 40; background: linear-gradient(90deg, transparent, rgba(255, 245, 225, .85), transparent); }
+:root[data-tema="claro"] .fx.moldura-pouso { border-color: rgba(120, 80, 30, .6); }
+:root[data-tema="claro"] .fx.vento { background: linear-gradient(90deg, transparent, rgba(120, 90, 50, .6), transparent); }
+/* texto da carta aberta rola com o dedo no celular: sem 3D na carta aberta de frente (no Android, rolagem
+   dentro de preserve-3d/backface-visibility não pegava) e rolagem só vertical, presa ao painel */
+.sobre .z-zoom[data-virada="0"], .sobre .z-zoom[data-virada="0"] .in { transform-style: flat; }
+.sobre .z-zoom[data-virada="0"] .face { backface-visibility: visible; -webkit-backface-visibility: visible; }
+.sobre .z-zoom[data-virada="0"] .verso { display: none; }
+.z-zoom .c-texto { touch-action: pan-y; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; position: relative; z-index: 2; }
+/* aviso de escolha (adversário, alvo, sacrifício): a carta que pediu, o que fazer e o Cancelar */
+.dica.escolha { gap: 10px; padding: 7px 7px 7px 7px; border-radius: 14px; white-space: normal; max-width: min(380px, calc(100% - 20px)); width: max-content;
+  background: linear-gradient(180deg, rgba(34, 26, 20, .96), rgba(20, 15, 11, .96)); color: #f3e9da;
+  box-shadow: 0 10px 28px rgba(0, 0, 0, .5), 0 0 0 1px rgba(232, 196, 138, .45); animation: dicaEntra .28s cubic-bezier(.2, .9, .3, 1.2); }
+.dica.escolha .dica-carta { width: 34px; height: 46px; flex: none; border-radius: 4px; overflow: hidden; background: #3a2d22; box-shadow: 0 0 0 1.5px #e8c48a; cursor: zoom-in; }
+.dica.escolha .dica-carta img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 22%; display: block; }
+.dica.escolha .dica-tx { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.dica.escolha .dica-tx b { font: 700 15px/1.1 var(--titulo); letter-spacing: .02em; }
+.dica.escolha .dica-tx small { font-size: 11px; font-weight: 600; opacity: .7; }
+.dica.escolha button { margin-left: 4px; background: rgba(243, 233, 218, .12); color: inherit; border-radius: 999px; padding: 7px 13px; font-size: 12px; font-weight: 700; box-shadow: inset 0 0 0 1px rgba(243, 233, 218, .25); }
+:root[data-tema="claro"] .dica.escolha { background: linear-gradient(180deg, #fffaf2, #f3e9da); color: #2a1d17; box-shadow: 0 10px 28px rgba(60, 30, 10, .25), 0 0 0 1px rgba(176, 128, 50, .5); }
+:root[data-tema="claro"] .dica.escolha button { background: rgba(60, 40, 20, .08); box-shadow: inset 0 0 0 1px rgba(60, 40, 20, .2); }
+@keyframes dicaEntra { from { opacity: 0; transform: translateX(-50%) translateY(-10px) scale(.96); } }
+.dica.escolha.no-meio { transform: translate(-50%, -50%); animation-name: dicaEntraMeio; }
+@keyframes dicaEntraMeio { from { opacity: 0; transform: translate(-50%, -50%) scale(.92); } }

@@ -196,7 +196,7 @@
     const modos = `<div class="modos">${[['robos', 'Contra robôs', 'neste celular'], ['online', 'Online', 'cada um no seu']].map(([v, r, s2]) =>
       `<button class="${(cfg.modo || 'robos') === v ? 'on' : ''}" data-modo="${v}"${REDE.sala && v === 'robos' ? ' disabled' : ''}><b>${r}</b><small>${s2}</small></button>`).join('')}</div>`;
     inicio.innerHTML = `
-      <header class="ini-topo"><img src="icones/icone-192.png?v=4" alt=""><div><small>${online ? 'Duelo online' : 'Mesa de teste'}</small><h1>Duelo</h1></div></header>
+      <header class="ini-topo"><img src="icones/icone-192.png?v=5" alt=""><div><small>${online ? 'Duelo online' : 'Mesa de teste'}</small><h1>Duelo</h1></div></header>
       ${modos}
       ${online ? htmlOnline() : `<section class="ini-quem">
         <h2>Quem é você?</h2>
@@ -790,7 +790,10 @@
       h += `<div class="dica">${n ? `${n} carta${n > 1 ? 's' : ''} da mão cabe${n > 1 ? 'm' : ''} aqui: toque numa para jogar` : `Nenhuma carta da mão pode ir para ${ui.filtro.fila === 'monstros' ? 'os Personagens' : 'o fundo'} agora`}<button data-acao="cancelar-filtro">Ok</button></div>`;
     }
     if (ui.escolha) {
-      h += `<div class="dica">${esc(ui.escolha.titulo)}${ui.escolha.cancelavel !== false ? '<button data-acao="cancelar">Cancelar</button>' : ''}</div>`;
+      // aviso de escolha: a carta que pediu (toque nela para reler), o que fazer e o Cancelar
+      const ec = ui.escolha.carta && (ui.escolha.carta.fonte || ui.escolha.carta), ea = ec && arteDe(ec);
+      const como = ui.escolha.jogs.size ? 'Toque no nome dele na mesa' : 'Toque na carta que brilha';
+      h += `<div class="dica escolha">${ec ? `<span class="dica-carta" data-reler="${ec.uid}">${ea ? `<img src="${urlArte(ea, false)}" alt="">` : ''}</span>` : ''}<span class="dica-tx"><b>${esc(ui.escolha.titulo)}</b><small>${ec ? esc(ec.nome) + ' · ' : ''}${como}</small></span>${ui.escolha.cancelavel !== false ? '<button data-acao="cancelar">Cancelar</button>' : ''}</div>`;
     }
     if (ui.resposta && !ui.escolha) {
       const r = ui.resposta, rest = r.ms ? Math.max(0, r.ms - (Date.now() - r.t0)) : 0;
@@ -971,6 +974,9 @@
     mesa.classList.toggle('escolhendo', !!(S.ui.escolha && S.ui.escolha.uids && S.ui.escolha.uids.size));
     aproveitarSobra();
     atualizarCampo();
+    // o aviso de escolha fica na faixa do meio (Atacar / Passar a vez): em cima ele cobria a barra do adversário
+    const dq = mesa.querySelector('.dica.escolha'), ce = mesa.querySelector('.centro');
+    if (dq && ce && !mesa.classList.contains('deitado')) { const r = ce.getBoundingClientRect(), m = mesa.getBoundingClientRect(); dq.style.top = (r.top + r.height / 2 - (getComputedStyle(mesa).transform !== 'none' ? m.top : 0)) + 'px'; dq.classList.add('no-meio'); }
   }
 
   /* ---------- o campo: a mesa da sala de jantar; um Lugar para cima troca o cenário (como Campo no Master Duel) ---------- */
@@ -1132,17 +1138,23 @@
       s.connect(f).connect(g).connect(c.destination); s.start(t, Math.random() * .5); s.stop(t + dur + .02);
     }
     const toca = fn => (...a) => { const c = pronto(); if (c) fn(c, c.currentTime + .005, ...a); };
+    const ultimo = {};
+    const outro = (q, n) => { let i = Math.floor(Math.random() * n); if (n > 1 && i === ultimo[q]) i = (i + 1 + Math.floor(Math.random() * (n - 1))) % n; return (ultimo[q] = i); };
+    const VOOS = [[.32, 350, 1800, 1.2], [.26, 500, 2600, 1.6], [.38, 260, 1300, 1], [.3, 420, 2200, 2.2]];
+    const BAQUES = [[2500, 900, 300, 0], [3200, 1150, 360, .045], [2100, 760, 250, 0], [2800, 1000, 330, .06]];
     return {
       musica,
       abrir: toca((c, t) => sopro(c, t, .26, 500, 2600, .22)),
       fechar: toca((c, t) => sopro(c, t, .2, 2200, 600, .12)),
       compra: toca((c, t) => sopro(c, t, .14, 1800, 3800, .08, 2)),
-      voo: toca((c, t) => sopro(c, t, .32, 350, 1800, .25)),
+      // 4 jeitos de voar e de bater na mesa, sorteados sem repetir o anterior (o mesmo som seguido cansava)
+      voo: toca((c, t) => { const v = VOOS[outro('voo', VOOS.length)]; sopro(c, t, v[0], v[1], v[2], .25, v[3]); }),
       baque: toca((c, t, peso = 1) => {
-        const k = [.6, .8, 1, 1.15][peso] || 1;
-        estalo(c, t, .03, 'highpass', 2500, .6 * k);          // o tac da carta na mesa
-        estalo(c, t, .08 + peso * .03, 'bandpass', 900, .8 * k); // a pancada
-        estalo(c, t, .1 + peso * .05, 'lowpass', 300, .8 * k);   // o peso, de ruído (sem tom oco)
+        const k = [.6, .8, 1, 1.15][peso] || 1, v = BAQUES[outro('baque', BAQUES.length)];
+        estalo(c, t, .03, 'highpass', v[0], .6 * k);                    // o tac da carta na mesa
+        estalo(c, t, .08 + peso * .03, 'bandpass', v[1], .8 * k);       // a pancada
+        estalo(c, t, .1 + peso * .05, 'lowpass', v[2], .8 * k);         // o peso, de ruído (sem tom oco)
+        if (v[3]) estalo(c, t + v[3], .025, 'bandpass', v[1] * 1.6, .25 * k); // um segundo toque (a carta quica)
         if (peso >= 3) for (let i = 0; i < 9; i++) estalo(c, t + .05 + Math.random() * .35, .03 + Math.random() * .04, 'bandpass', 900 + Math.random() * 2200, .12 + Math.random() * .12);
       }),
       // o tremor depois da pancada forte: um ronco grave de ruído e cascalho caindo
@@ -1326,6 +1338,7 @@
   // a hora exata em que cada carta bate na mesa: quem invoca espera isto (e não o fim da animação) para soltar som e efeito
   const pousos = new Map();
   const pouso = c => (c && pousos.get(c.uid)) || Promise.resolve();
+  let jeitoPouso = 0;
   function pousar(el, atraso) {
     let chegou;
     if (el.dataset.uid) pousos.set(el.dataset.uid, new Promise(r => { chegou = r; }));
@@ -1339,10 +1352,28 @@
       if (inn) inn.animate([{ transform: b + 'scale(1.06,.9)' }, { transform: b + 'scale(.98,1.03)', offset: .5 }, { transform: base }], { duration: 200, easing: 'ease-out' });
       const [x, y] = meio(casa), w = casa.getBoundingClientRect().width;
       const k = [0.8, 1, 1.35, 1.9][peso];
-      fx('pouso', [{ transform: `translate(${x}px,${y}px) translate(-50%,-50%) scale(.4)`, opacity: .9 }, { transform: `translate(${x}px,${y}px) translate(-50%,-50%) scale(${1.9 * k})`, opacity: 0 }], { duration: 480 + peso * 80, easing: 'cubic-bezier(.1,.7,.3,1)' });
-      for (let i = 0, n = [6, 10, 16, 26][peso]; i < n; i++) {
-        const ang = Math.random() * Math.PI * 2, d = (22 + Math.random() * 30) * k;
-        fx('poeira', [{ transform: `translate(${x}px,${y}px) scale(${k})`, opacity: .85 }, { transform: `translate(${x + Math.cos(ang) * d}px,${y + Math.sin(ang) * d * .6}px) scale(.3)`, opacity: 0 }], { duration: 420 + Math.random() * 250 + peso * 60, easing: 'ease-out' });
+      // 4 jeitos de assentar, sorteados sem repetir o anterior: anel e poeira, moldura que se abre,
+      // estrelinhas que espirram pelos cantos e um sopro de vento que varre para os lados
+      const jeito = jeitoPouso = (jeitoPouso + 1 + Math.floor(Math.random() * 3)) % 4;
+      const er = (el.querySelector('.pos') || el).getBoundingClientRect(), cw = er.width, ch = er.height; // .pos: em defesa a carta está deitada
+      if (jeito === 0) {
+        fx('pouso', [{ transform: `translate(${x}px,${y}px) translate(-50%,-50%) scale(.4)`, opacity: .9 }, { transform: `translate(${x}px,${y}px) translate(-50%,-50%) scale(${1.9 * k})`, opacity: 0 }], { duration: 480 + peso * 80, easing: 'cubic-bezier(.1,.7,.3,1)' });
+        for (let i = 0, n = [6, 10, 16, 26][peso]; i < n; i++) {
+          const ang = Math.random() * Math.PI * 2, d = (22 + Math.random() * 30) * k;
+          fx('poeira', [{ transform: `translate(${x}px,${y}px) scale(${k})`, opacity: .85 }, { transform: `translate(${x + Math.cos(ang) * d}px,${y + Math.sin(ang) * d * .6}px) scale(.3)`, opacity: 0 }], { duration: 420 + Math.random() * 250 + peso * 60, easing: 'ease-out' });
+        }
+      } else if (jeito === 1) {
+        for (let i = 0; i < 2; i++) fx('moldura-pouso', [{ transform: `translate(${x}px,${y}px) translate(-50%,-50%) scale(1)`, opacity: .9 }, { transform: `translate(${x}px,${y}px) translate(-50%,-50%) scale(${1.35 + i * .3 + peso * .1})`, opacity: 0 }], { duration: 420 + i * 140, delay: i * 70, easing: 'cubic-bezier(.1,.7,.3,1)' }, `width:${cw}px;height:${ch}px`);
+      } else if (jeito === 2) {
+        for (const [sx, sy] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) for (let i = 0; i < 2 + peso; i++) {
+          const x0 = x + sx * cw / 2, y0 = y + sy * ch / 2, d = (14 + Math.random() * 22) * k, ang = Math.atan2(sy, sx) + (Math.random() - .5) * .9;
+          fx('faisca', [{ transform: `translate(${x0}px,${y0}px) rotate(45deg) scale(1.2)`, opacity: 1 }, { transform: `translate(${x0 + Math.cos(ang) * d}px,${y0 + Math.sin(ang) * d}px) rotate(225deg) scale(.2)`, opacity: 0 }], { duration: 380 + Math.random() * 220, easing: 'ease-out' });
+        }
+      } else {
+        for (let i = 0, n = [5, 7, 10, 14][peso]; i < n; i++) {
+          const lado = i % 2 ? 1 : -1, yy = y + (Math.random() - .5) * ch * .8, d = (40 + Math.random() * 40) * k;
+          fx('vento', [{ transform: `translate(${x + lado * cw * .3}px,${yy}px) translate(-50%,-50%) scaleX(.3)`, opacity: .8 }, { transform: `translate(${x + lado * (cw * .5 + d)}px,${yy}px) translate(-50%,-50%) scaleX(1)`, opacity: 0 }], { duration: 360 + Math.random() * 200, easing: 'ease-out' });
+        }
       }
       if (peso >= 3) {
         // pancada de verdade: racha o chão, uma onda corre pela mesa, as outras cartas pulam e a mesa sacode forte
@@ -1708,7 +1739,7 @@
   async function seloFx(c) {
     const el = elDe(c);
     if (!el || !el.getBoundingClientRect().width) return;
-    const cor = corDe(c), [x, y] = meio(el), w = el.getBoundingClientRect().width;
+    const cor = corDe(c), [x, y] = meio(el.closest('.slot') || el), w = el.getBoundingClientRect().width;
     const T = s => `translate(${x}px,${y}px) translate(-50%,-50%) scale(${s})`;
     fx('selo', [{ transform: T(.2), opacity: 0 }, { transform: T(1), opacity: 1, offset: .35 }, { transform: T(1.25), opacity: 0 }], { duration: 760, easing: 'cubic-bezier(.2,.8,.3,1)' }, `--cor:${cor};width:${w * 1.9}px;height:${w * 1.9}px`);
     for (let k = 0; k < 12; k++) {
@@ -1722,7 +1753,8 @@
   async function baixadaFx(c) {
     const el = elDe(c);
     if (!el || !el.getBoundingClientRect().width) return;
-    const [x, y] = meio(el), w = el.getBoundingClientRect().width, cor = '#8fa3bf';
+    // mede pela casa do campo (parada): a carta ainda pode estar no fim do voo e o selo saía torto
+    const casa = el.closest('.slot') || el, [x, y] = meio(casa), w = el.getBoundingClientRect().width, cor = '#8fa3bf';
     const T = s => `translate(${x}px,${y}px) translate(-50%,-50%) scale(${s})`;
     som.virar();
     fx('selo', [{ transform: T(1.5), opacity: 0 }, { transform: T(1), opacity: .9, offset: .45 }, { transform: T(.85), opacity: 0 }], { duration: 600, easing: 'cubic-bezier(.3,.7,.3,1)' }, `--cor:${cor};width:${w * 1.7}px;height:${w * 1.7}px`);
@@ -1838,19 +1870,25 @@
     await Promise.all(els.map((el, i) => { el.style.zIndex = 60; return acabou(el.animate([{ transform: 'none', filter: 'none' }, { transform: `translateY(-14px) scale(${1.12 * esc0[i]})`, filter: 'brightness(1.35) drop-shadow(0 0 10px #ffd27a)' }], { duration: 260 * k, easing: 'ease-out', fill: 'forwards' })); }));
     // 2) o redemoinho: cada carta gira em volta do centro, o raio fecha e a volta acelera
     som.desfaz();
-    const dur = 1500 * k, passos = 28, voltas = 2.6;
+    // voltas completas que aceleram até um giro bem rápido; aí o tufão sobe um pouco e cai de uma pancada só.
+    // Muitos quadros (no celular, com poucos, o giro rápido "pulava" e não parecia girar) e sem drop-shadow (pesava).
+    const dur = 2100 * k, passos = 110, voltas = 5.5, FIM_GIRO = .8, TOPO = .9;
     const r0 = Math.max(w * 1.1, Math.min(w * 1.8, Math.max(...pts.map(([x, y]) => Math.hypot(x - cx, y - cy)))));
     const giro = els.map((el, i) => {
       const [x, y] = pts[i], a0 = Math.atan2(y - cy, x - cx) || (i / els.length) * Math.PI * 2;
       const d0 = Math.hypot(x - cx, y - cy), kf = [];
       for (let j = 0; j <= passos; j++) {
-        const t = j / passos, e = t * t; // acelera
-        const ang = a0 + e * voltas * Math.PI * 2;
-        // começa onde a carta está, abre um pouco para o círculo e fecha até o centro
-        const rr = j === 0 ? d0 : (1 - e) * r0 * (t < .15 ? .7 + t * 2 : 1);
-        // achatado (parece um tufão visto de cima); a 1ª posição é exatamente onde a carta já está
-        const px = j === 0 ? 0 : cx + Math.cos(ang) * rr - x, py = j === 0 ? -14 : cy + Math.sin(ang) * rr * .55 - y - 14;
-        kf.push({ transform: `translate(${px}px,${py}px) rotate(${e * 540}deg) scale(${(1.12 - e * .8) * esc0[i]})`, filter: `brightness(${1.35 + e * 1.8}) drop-shadow(0 0 ${10 + e * 16}px #ffd27a)`, opacity: 1 - (t > .9 ? (t - .9) * 8 : 0) });
+        const t = j / passos;
+        const e = Math.pow(Math.min(t / FIM_GIRO, 1), 2.1);          // a volta acelera até o fim do giro
+        const extra = t > FIM_GIRO ? (t - FIM_GIRO) / (1 - FIM_GIRO) : 0; // depois continua girando rapidíssimo
+        const ang = a0 + (e * voltas + extra * 2.2) * Math.PI * 2;
+        const rr = j === 0 ? d0 : Math.max(w * .12, (1 - e) * r0 * (t < .1 ? .75 + t * 2.5 : 1));
+        // sobe até o topo e cai de uma vez (pancada)
+        const sobe = t <= FIM_GIRO ? 0 : t <= TOPO ? (t - FIM_GIRO) / (TOPO - FIM_GIRO) : 1 - Math.pow((t - TOPO) / (1 - TOPO), 2);
+        const alt = -14 - sobe * w * 1.1;
+        const px = j === 0 ? 0 : cx + Math.cos(ang) * rr - x, py = j === 0 ? -14 : cy + Math.sin(ang) * rr * .5 - y + alt;
+        const esc = (1.12 - e * .62 - (t > TOPO ? (t - TOPO) / (1 - TOPO) * .2 : 0)) * esc0[i];
+        kf.push({ transform: `translate(${px}px,${py}px) rotate(${(e * voltas + extra * 2.2) * 200}deg) scale(${esc})`, filter: `brightness(${1.3 + e * 1.6})`, opacity: t > .97 ? 0 : 1 });
       }
       return acabou(el.animate(kf, { duration: dur, easing: 'linear', fill: 'forwards' }));
     });
@@ -1870,8 +1908,9 @@
     await Promise.all(giro);
     els.forEach(el => { el.style.visibility = 'hidden'; if (el.dataset.uid) semVoo.add(el.dataset.uid); });
     // 3) puf: clarão, anel dourado, raios e uma nuvem de fumaça que se abre
-    som.magia();
-    if (navigator.vibrate) navigator.vibrate([20, 30, 40]);
+    som.baque(3); som.magia();
+    if (navigator.vibrate) navigator.vibrate([50, 20, 30]);
+    mesa.animate([{ transform: 'none' }, { transform: 'translate(-5px,7px)' }, { transform: 'translate(4px,-4px)' }, { transform: 'translate(-2px,2px)' }, { transform: 'none' }], { duration: 300 });
     const T = s => `translate(${cx}px,${cy - 14}px) translate(-50%,-50%) scale(${s})`;
     fx('selo', [{ transform: T(.2), opacity: 0 }, { transform: T(1), opacity: 1, offset: .3 }, { transform: T(1.6), opacity: 0 }], { duration: 800, easing: 'cubic-bezier(.2,.8,.3,1)' }, `--cor:#ffd27a;width:${w * 2.4}px;height:${w * 2.4}px`);
     for (let j = 0; j < 16; j++) {
@@ -2239,8 +2278,8 @@
     if (c.tipo !== 'parente') await seloFx(c);
     // a sua carta você já viu ao tocar nela para ativar: não mostra de novo
     if (e.jogador.id === EU && n === 1) return;
-    // Lugar e Equipamento já aparecem na casa do campo: não precisam vir para o meio
-    if (n === 1 && (c.sub === 'lugar' || c.sub === 'equip')) { await espera(350); return; }
+    // Lugar e Equipamento do adversário também vêm para o meio: na casa dele a carta é minúscula e só se via
+    // um quadradinho com faíscas no canto da tela (19/12/2026)
     await destaque(c, e.jogador, n > 1 ? `Bate-boca · resposta ${n - 1}` : (e.alvo ? 'Alvo: ' + nomeAlvo(e.alvo) : ''));
   }
 
@@ -2589,9 +2628,9 @@
     mostrarErro(e);
   }
 
-  function escolher(titulo, { uids, jogs, cancelavel = true } = {}) {
+  function escolher(titulo, { uids, jogs, cancelavel = true, carta = null } = {}) {
     return new Promise(res => {
-      S.ui.escolha = { titulo, uids: uids || new Set(), jogs: jogs || new Set(), cancelavel, res: v => { S.ui.escolha = null; res(v); } };
+      S.ui.escolha = { titulo, uids: uids || new Set(), jogs: jogs || new Set(), cancelavel, carta, res: v => { S.ui.escolha = null; res(v); } };
       render();
     });
   }
@@ -2601,10 +2640,10 @@
     const L = alvosPossiveis(P, c.alvo, c);
     if (c.alvo === 'jogadorAdv') {
       if (L.length === 1) return L[0];
-      const v = await escolher('Escolha um adversário', { jogs: new Set(L.map(x => x.id)) });
+      const v = await escolher('Escolha um adversário', { jogs: new Set(L.map(x => x.id)), carta: c });
       return v ? J(v.jog) : CANCELA;
     }
-    const v = await escolher(c.alvo === 'parenteMeu' ? 'Escolha um Personagem seu' : 'Escolha um Personagem de um adversário', { uids: new Set(L.map(x => x.uid)) });
+    const v = await escolher(c.alvo === 'parenteMeu' ? 'Escolha um Personagem seu' : 'Escolha um Personagem de um adversário', { uids: new Set(L.map(x => x.uid)), carta: c });
     return v ? S.todas.get(v.uid) : CANCELA;
   }
 
@@ -3648,6 +3687,9 @@
       if (ac && ac.dataset.acao === 'cancelar') { ui.escolha.res(null); return; }
       if (cartaEl && ui.escolha.uids.has(cartaEl.dataset.uid)) { ui.escolha.res({ uid: cartaEl.dataset.uid }); return; }
       if (jogEl && ui.escolha.jogs.has(+jogEl.dataset.jog)) { ui.escolha.res({ jog: +jogEl.dataset.jog }); return; }
+      // enquanto escolhe, dá para abrir qualquer carta que você vê para reler (a que pediu, as da mão, as do campo)
+      const rl = t.closest('[data-reler]'), q = rl ? S.todas.get(rl.dataset.reler) : cartaEl && S.todas.get(cartaEl.dataset.uid);
+      if (q && (q.dono === EU || !q.moita)) zoom(q);
       return;
     }
     if (ui.resposta) return;
