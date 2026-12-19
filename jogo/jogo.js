@@ -99,7 +99,7 @@
 
   let cfg = carregarCfg();
   let S = null;
-  if (location.hostname === "localhost") { window.__duelo = () => S; window.__render = () => render(); window.__som = () => som; window.__carta = (id, dono) => novaCarta(id, dono); window.__dano = (id, n) => dano(S.jogadores[id], n); } // só para testes locais
+  if (location.hostname === "localhost") { window.__duelo = () => S; window.__render = () => render(); window.__som = () => som; window.__carta = (id, dono) => novaCarta(id, dono); window.__destruir = c => destruir(c); window.__dano = (id, n) => dano(S.jogadores[id], n); } // só para testes locais
   let seq = 0;
 
   function carregarCfg() {
@@ -640,7 +640,9 @@
     const meu = dono === EU;
     let marca = '';
     if (!c.moita && c.sub === 'lugar' && c.lugar) marca = efsLugar(c).some(h => h.fx === 'combustivel') ? `<em class="cont">${J(c.dono).combustivel || 0} ⛽</em>` : `<em class="cont">${(c.contador || 0) % cadaDe(c) || 0}/${cadaDe(c)}</em>`;
-    if (!c.moita && c.sub === 'equip' && c.equipado) { const m = S.todas.get(c.equipado); if (m) marca = `<em class="cont">→ ${esc(m.nome.split(/[ ,]/)[0])}</em>`; }
+    // Equipamento e quem o usa: um elo nos dois (e uma linha entre eles, desenhada em elos())
+    if (!c.moita && c.sub === 'equip' && c.equipado && S.todas.get(c.equipado)) marca = `<em class="cont elo" title="Equipado em ${esc(S.todas.get(c.equipado).nome)}">${ELO_IC}</em>`;
+    if (c.tipo === 'parente' && !c.moita && J(c.dono).fundo.some(L => L && L.sub === 'equip' && L.equipado === c.uid)) marca += `<em class="cont elo">${ELO_IC}</em>`;
     // na batalha (Atacar ou um ataque acontecendo), cada Personagem mostra um balão com a força que conta agora
     if (c.tipo === 'parente' && (S.batalha && S.vez === EU || S.ui.mira)) {
       // carta virada não mostra força: ninguém sabe o que tem ali até ela virar
@@ -974,6 +976,7 @@
     mesa.classList.toggle('escolhendo', !!(S.ui.escolha && S.ui.escolha.uids && S.ui.escolha.uids.size));
     aproveitarSobra();
     atualizarCampo();
+    elos();
     // o aviso de escolha fica na faixa do meio (Atacar / Passar a vez): em cima ele cobria a barra do adversário
     const dq = mesa.querySelector('.dica.escolha'), ce = mesa.querySelector('.centro');
     if (dq && ce && !mesa.classList.contains('deitado')) { const r = ce.getBoundingClientRect(), m = mesa.getBoundingClientRect(); dq.style.top = (r.top + r.height / 2 - (getComputedStyle(mesa).transform !== 'none' ? m.top : 0)) + 'px'; dq.classList.add('no-meio'); }
@@ -1025,8 +1028,13 @@
     const porOw = emFaixas() ? nOps * 1.4 * 1.62 : Math.ceil(nOps / colsOps()) * 1.4 * (1.62 + .55);
     const W = larguraCol(), N = nEsp(), No = N + Math.max(0, ...outros().map(P => P.monstros.filter(m => m && m.defesa).length * .4));
     const teto = nOps === 1 ? (W - 32 - (N - 1) * 10) / No : emFaixas() ? (W - 122 - (N - 1) * 4) / No : ((W - 12 - (colsOps() - 1) * 6) / colsOps() - 20 - (N - 1) * 4) / No;
-    mesa.style.setProperty('--ow', Math.min(teto, ow + sobra / porOw).toFixed(1) + 'px');
+    // folga: só muda o tamanho quando a diferença passa de 8% (a sobra varia a cada desenho com o texto do meio)
+    let novo = Math.min(teto, ow + sobra / porOw);
+    if (owFixo && novo <= teto + .5 && Math.abs(novo - owFixo) / owFixo < .08) novo = Math.min(owFixo, teto);
+    owFixo = novo;
+    mesa.style.setProperty('--ow', novo.toFixed(1) + 'px');
   }
+  let owFixo = null;
 
   /* ---------- animação FLIP: cada carta voa de onde estava para onde foi ---------- */
   /* ================= sons: feitos na hora pelo Web Audio (sem arquivos para baixar) ================= */
@@ -1226,7 +1234,10 @@
       if (a && semVoo.has(el.dataset.uid)) { semVoo.delete(el.dataset.uid); el.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 300, delay: 500 }); return; }
       if (a) {
         const dx = a.r.left - r.left, dy = a.r.top - r.top, sx = a.r.width / r.width, sy = a.r.height / r.height;
-        const mexeu = Math.abs(dx) + Math.abs(dy) > 1 || Math.abs(sx - 1) > .02;
+        // ajuste pequeno de leiaute na mesma casa (o quadro mudou uns poucos %): não anima, só fica no lugar novo.
+        // Antes isso fazia as cartas do adversário "tremerem" de um lado para o outro a cada desenho.
+        const mesmaCasa = a.casa && !!el.closest('.slot');
+        const mexeu = mesmaCasa ? Math.abs(dx) + Math.abs(dy) > 14 || Math.abs(sx - 1) > .12 : Math.abs(dx) + Math.abs(dy) > 1 || Math.abs(sx - 1) > .02;
         // da mão (ou do meio) para uma casa do campo: sai da mão subindo, viaja reta e cai pesada, sem girar
         const pousa = mexeu && !a.casa && !!el.closest('.slot');
         if (pousa) {
@@ -1338,6 +1349,25 @@
   // a hora exata em que cada carta bate na mesa: quem invoca espera isto (e não o fim da animação) para soltar som e efeito
   const pousos = new Map();
   const pouso = c => (c && pousos.get(c.uid)) || Promise.resolve();
+  // linha tracejada dourada que corre entre cada Equipamento e o Personagem que o usa
+  function elos() {
+    let svg = mesa.querySelector('svg.elos');
+    const pares = [];
+    for (const P of S.jogadores) for (const L of P.fundo) if (L && L.sub === 'equip' && !L.moita && L.equipado) {
+      const m = S.todas.get(L.equipado), a = elDe(L), b = m && noCampo(m) && elDe(m);
+      if (a && b) pares.push([a, b]);
+    }
+    if (!pares.length) { if (svg) svg.remove(); return; }
+    if (!svg) { svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg'); svg.setAttribute('class', 'elos'); mesa.append(svg); }
+    const m0 = mesa.getBoundingClientRect();
+    svg.setAttribute('viewBox', `0 0 ${m0.width} ${m0.height}`);
+    svg.innerHTML = pares.map(([a, b]) => {
+      const ra = a.getBoundingClientRect(), rb = b.getBoundingClientRect();
+      const x1 = ra.left + ra.width / 2 - m0.left, y1 = ra.top + ra.height / 2 - m0.top, x2 = rb.left + rb.width / 2 - m0.left, y2 = rb.top + rb.height / 2 - m0.top;
+      const cx = (x1 + x2) / 2 + (y2 - y1) * .25, cy = (y1 + y2) / 2 - (x2 - x1) * .25;
+      return `<path d="M${x1},${y1} Q${cx},${cy} ${x2},${y2}"/>`;
+    }).join('');
+  }
   let jeitoPouso = 0;
   function pousar(el, atraso) {
     let chegou;
@@ -1354,7 +1384,7 @@
       const k = [0.8, 1, 1.35, 1.9][peso];
       // 4 jeitos de assentar, sorteados sem repetir o anterior: anel e poeira, moldura que se abre,
       // estrelinhas que espirram pelos cantos e um sopro de vento que varre para os lados
-      const jeito = jeitoPouso = (jeitoPouso + 1 + Math.floor(Math.random() * 3)) % 4;
+      const jeito = el.dataset.virada === '1' ? 0 : (jeitoPouso = (jeitoPouso + 1 + Math.floor(Math.random() * 3)) % 4);
       const er = (el.querySelector('.pos') || el).getBoundingClientRect(), cw = er.width, ch = er.height; // .pos: em defesa a carta está deitada
       if (jeito === 0) {
         fx('pouso', [{ transform: `translate(${x}px,${y}px) translate(-50%,-50%) scale(.4)`, opacity: .9 }, { transform: `translate(${x}px,${y}px) translate(-50%,-50%) scale(${1.9 * k})`, opacity: 0 }], { duration: 480 + peso * 80, easing: 'cubic-bezier(.1,.7,.3,1)' });
@@ -1538,23 +1568,36 @@
     d.className = `num ${tipo}${grande ? ' grande' : ''}`; d.textContent = txt;
     d.style.left = x + 'px'; d.style.top = y + 'px';
     camada.append(d);
-    // lapada: chega batendo, recua, assenta, segura e some encolhendo (sem subir flutuando)
+    // o número conta de 0 até o valor enquanto entra (dá a sensação do golpe "somando")
+    const m = /^([+\-−]?)(\d+)(.*)$/.exec(txt);
+    if (m) {
+      const alvo = +m[2], t0 = performance.now(), dc = 320;
+      const passo = now => { const t = Math.min(1, (now - t0) / dc), v = Math.round(alvo * (1 - Math.pow(1 - t, 3))); d.textContent = m[1] + v + m[3]; if (t < 1 && d.isConnected) requestAnimationFrame(passo); };
+      d.textContent = m[1] + '0' + m[3]; requestAnimationFrame(passo);
+    }
     const T = 'translate(-50%,-50%)';
-    sumir(d, d.animate(tipo === 'dano' ? [
-      { transform: `${T} scale(2.8)`, opacity: 0 },
-      { transform: `${T} scale(.82)`, opacity: 1, offset: .09 },
-      { transform: `${T} translate(-4px,2px) scale(1.12)`, offset: .15 },
-      { transform: `${T} translate(3px,-1px) scale(.97)`, offset: .21 },
-      { transform: `${T} scale(1)`, opacity: 1, offset: .27 },
-      { transform: `${T} scale(1)`, opacity: 1, offset: .8 },
-      { transform: `${T} scale(.7)`, opacity: 0 }
-    ] : [
-      { transform: `${T} scale(.5)`, opacity: 0 },
-      { transform: `${T} scale(1.1)`, opacity: 1, offset: .15 },
-      { transform: `${T} scale(1)`, opacity: 1, offset: .25 },
-      { transform: `${T} translateY(-14px) scale(1)`, opacity: 1, offset: .8 },
-      { transform: `${T} translateY(-22px) scale(.9)`, opacity: 0 }
-    ], { duration: 1400, easing: 'ease-out', fill: 'forwards' }));
+    if (tipo === 'dano') {
+      // risco vermelho atrás, chegada inclinada com tranco, e saída deslizando de lado
+      const lado = Math.random() < .5 ? -1 : 1;
+      fx('risco-dano', [{ transform: `translate(${x}px,${y}px) translate(-50%,-50%) rotate(${-12 * lado}deg) scaleX(0)`, opacity: .9 }, { transform: `translate(${x}px,${y}px) translate(-50%,-50%) rotate(${-12 * lado}deg) scaleX(1)`, opacity: .9, offset: .4 }, { transform: `translate(${x}px,${y}px) translate(-50%,-50%) rotate(${-12 * lado}deg) scaleX(1.1)`, opacity: 0 }], { duration: 520, easing: 'cubic-bezier(.2,.8,.3,1)' });
+      sumir(d, d.animate([
+        { transform: `${T} translateX(${-40 * lado}px) rotate(${-14 * lado}deg) scale(1.6)`, opacity: 0, filter: 'blur(3px)' },
+        { transform: `${T} rotate(${-6 * lado}deg) scale(.9)`, opacity: 1, filter: 'blur(0)', offset: .12 },
+        { transform: `${T} translate(${3 * lado}px,-2px) rotate(${-4 * lado}deg) scale(1.08)`, offset: .18 },
+        { transform: `${T} translate(${-2 * lado}px,1px) rotate(${-5 * lado}deg) scale(1)`, offset: .24 },
+        { transform: `${T} rotate(${-5 * lado}deg) scale(1)`, opacity: 1, filter: 'blur(0)', offset: .78 },
+        { transform: `${T} translate(${26 * lado}px,6px) rotate(${-2 * lado}deg) scale(.85)`, opacity: 0, filter: 'blur(2px)' }
+      ], { duration: 1350, easing: 'ease-out', fill: 'forwards' }));
+    } else {
+      fx('anel-cura', [{ transform: `translate(${x}px,${y}px) translate(-50%,-50%) scale(.3)`, opacity: .9 }, { transform: `translate(${x}px,${y}px) translate(-50%,-50%) scale(1.6)`, opacity: 0 }], { duration: 650, easing: 'ease-out' });
+      sumir(d, d.animate([
+        { transform: `${T} translateY(10px) scale(.6)`, opacity: 0 },
+        { transform: `${T} translateY(-2px) scale(1.08)`, opacity: 1, offset: .16 },
+        { transform: `${T} scale(1)`, opacity: 1, offset: .26 },
+        { transform: `${T} translateY(-16px) scale(1)`, opacity: 1, offset: .8 },
+        { transform: `${T} translateY(-28px) scale(.92)`, opacity: 0 }
+      ], { duration: 1400, easing: 'ease-out', fill: 'forwards' }));
+    }
   }
 
   // palavra de impacto (estilo gibi): "Pancada!", "Chamado!"…
@@ -1648,7 +1691,10 @@
       tremer(el, true);
       estilhacar(el, c);
       som.quebra();
-      return acabou(el.animate([{ filter: 'none', transform: 'none' }, { filter: 'brightness(2.2) saturate(0)', transform: 'scale(1.06)', offset: .3 }, { filter: 'brightness(1.3)', transform: 'scale(.9)', opacity: .25 }], { duration: 380 }));
+      // a carta clareia e some de baixo para cima, desfocando (o pó sai dela)
+      return acabou(el.animate([{ filter: 'none', transform: 'none', opacity: 1, clipPath: 'inset(0 0 0 0)' },
+        { filter: 'brightness(1.8) saturate(.6)', transform: 'scale(1.04)', opacity: 1, clipPath: 'inset(0 0 0 0)', offset: .25 },
+        { filter: 'brightness(1.6) saturate(.3) blur(1.5px)', transform: 'scale(1.02) translateY(-4px)', opacity: .4, clipPath: 'inset(0 0 100% 0)' }], { duration: 560, easing: 'ease-in', fill: 'forwards' }));
     }));
     for (const c of cs) { log(`${c.nome} foi para o Cemitério.`); paraCemiterio(c); }
     if (cs.length) await render();
@@ -1669,10 +1715,10 @@
     return '';
   }
   function alvosPossiveis(P, tipo, c) {
-    if (tipo === 'parenteAdv') return adversarios(P).flatMap(x => x.monstros.filter(Boolean));
-    if (tipo === 'parenteAdv4') return adversarios(P).flatMap(x => x.monstros.filter(m => m && (m.nivel || 4) <= 4));
-    // Equipamento só vai num Personagem virado para cima (em ataque ou em defesa)
-    if (tipo === 'parenteMeu') return P.monstros.filter(m => m && !(c && c.sub === 'equip' && m.moita));
+    // efeito só mira Personagem virado para cima: o virado ninguém sabe quem é (pedido do Carlos, 19/12/2026)
+    if (tipo === 'parenteAdv') return adversarios(P).flatMap(x => x.monstros.filter(m => m && !m.moita));
+    if (tipo === 'parenteAdv4') return adversarios(P).flatMap(x => x.monstros.filter(m => m && !m.moita && (m.nivel || 4) <= 4));
+    if (tipo === 'parenteMeu') return P.monstros.filter(m => m && !m.moita);
     if (tipo === 'jogadorAdv') return adversarios(P);
     return [];
   }
@@ -1753,13 +1799,21 @@
   async function baixadaFx(c) {
     const el = elDe(c);
     if (!el || !el.getBoundingClientRect().width) return;
-    // mede pela casa do campo (parada): a carta ainda pode estar no fim do voo e o selo saía torto
-    const casa = el.closest('.slot') || el, [x, y] = meio(casa), w = el.getBoundingClientRect().width, cor = '#8fa3bf';
+    // splash do centro da carta para fora: anel que se abre, onda suave e pontinhos que espirram em volta.
+    // O centro é o da casa (parada) e o tamanho, o da carta como ela está (de pé ou deitada).
+    const casa = el.closest('.slot') || el, [x, y] = meio(casa), r = (el.querySelector('.pos') || el).getBoundingClientRect();
+    const w = Math.max(r.width, r.height), cor = '#9fb4d0';
     const T = s => `translate(${x}px,${y}px) translate(-50%,-50%) scale(${s})`;
     som.virar();
-    fx('selo', [{ transform: T(1.5), opacity: 0 }, { transform: T(1), opacity: .9, offset: .45 }, { transform: T(.85), opacity: 0 }], { duration: 600, easing: 'cubic-bezier(.3,.7,.3,1)' }, `--cor:${cor};width:${w * 1.7}px;height:${w * 1.7}px`);
-    await acabou(el.animate([{ filter: 'none', transform: 'none' }, { filter: `brightness(1.25) drop-shadow(0 0 8px ${cor})`, transform: 'scale(1.06)', offset: .35 }, { filter: 'none', transform: 'none' }], { duration: 480, easing: 'ease-out' }));
+    fx('selo', [{ transform: T(.15), opacity: .95 }, { transform: T(.9), opacity: .7, offset: .45 }, { transform: T(1.35), opacity: 0 }], { duration: 560, easing: 'cubic-bezier(.15,.8,.3,1)' }, `--cor:${cor};width:${w * 1.3}px;height:${w * 1.3}px`);
+    fx('pouso', [{ transform: T(.3), opacity: .8 }, { transform: T(1.6), opacity: 0 }], { duration: 520, delay: 60, easing: 'cubic-bezier(.1,.7,.3,1)' });
+    for (let i = 0; i < 10; i++) {
+      const ang = i / 10 * Math.PI * 2 + Math.random() * .3, d = w * (.55 + Math.random() * .3);
+      fx('poeira', [{ transform: `translate(${x}px,${y}px) scale(.8)`, opacity: .9 }, { transform: `translate(${x + Math.cos(ang) * d}px,${y + Math.sin(ang) * d}px) scale(.2)`, opacity: 0 }], { duration: 420 + Math.random() * 160, easing: 'ease-out' });
+    }
+    await acabou(el.animate([{ filter: 'none' }, { filter: 'brightness(1.25)', offset: .3 }, { filter: 'none' }], { duration: 420, easing: 'ease-out' }));
   }
+
   // a luz sai da carta e acerta o alvo (carta ou jogador)
   async function raioFx(c, alvoEl) {
     const el = elDe(c);
@@ -1852,6 +1906,7 @@
   /* Casamento: os noivos se levantam e voam um para o outro, clarão dourado, e a fusão cai com peso no lugar do primeiro */
   /* Casamento: os noivos se levantam, entram num redemoinho (espiral que fecha e acelera, com vento e faíscas
      girando junto) e somem num "puf" de luz e fumaça; a fusão cai logo depois, no lugar do primeiro */
+  const ELO_IC = '<svg class="elo-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M10 14a4 4 0 0 0 5.66 0l3-3a4 4 0 0 0-5.66-5.66l-1.2 1.2M14 10a4 4 0 0 0-5.66 0l-3 3a4 4 0 0 0 5.66 5.66l1.2-1.2" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg>';
   let centroFusao = null; // onde foi o puf do último Casamento (a fusão nasce dali)
   const semVoo = new Set(); // cartas que sumiram no "puf": não voam para o Cemitério no próximo desenho
   async function casarFx(mats) {
@@ -1872,14 +1927,14 @@
     som.desfaz();
     // voltas completas que aceleram até um giro bem rápido; aí o tufão sobe um pouco e cai de uma pancada só.
     // Muitos quadros (no celular, com poucos, o giro rápido "pulava" e não parecia girar) e sem drop-shadow (pesava).
-    const dur = 2100 * k, passos = 110, voltas = 5.5, FIM_GIRO = .8, TOPO = .9;
+    const dur = 1450 * k, passos = 100, voltas = 5, FIM_GIRO = .78, TOPO = .89;
     const r0 = Math.max(w * 1.1, Math.min(w * 1.8, Math.max(...pts.map(([x, y]) => Math.hypot(x - cx, y - cy)))));
     const giro = els.map((el, i) => {
       const [x, y] = pts[i], a0 = Math.atan2(y - cy, x - cx) || (i / els.length) * Math.PI * 2;
       const d0 = Math.hypot(x - cx, y - cy), kf = [];
       for (let j = 0; j <= passos; j++) {
         const t = j / passos;
-        const e = Math.pow(Math.min(t / FIM_GIRO, 1), 2.1);          // a volta acelera até o fim do giro
+        const e = Math.pow(Math.min(t / FIM_GIRO, 1), 1.6);          // a volta acelera (logo no começo) até o fim do giro
         const extra = t > FIM_GIRO ? (t - FIM_GIRO) / (1 - FIM_GIRO) : 0; // depois continua girando rapidíssimo
         const ang = a0 + (e * voltas + extra * 2.2) * Math.PI * 2;
         const rr = j === 0 ? d0 : Math.max(w * .12, (1 - e) * r0 * (t < .1 ? .75 + t * 2.5 : 1));
@@ -2065,16 +2120,22 @@
     mesa.animate([{ transform: 'none' }, { transform: 'translate(-5px,3px)' }, { transform: 'translate(4px,-3px)' }, { transform: 'translate(-2px,1px)' }, { transform: 'none' }], { duration: 280 });
     if (navigator.vibrate) navigator.vibrate(forte ? 45 : 25);
   }
+  // carta destruída: em vez de cacos quadrados, ela se dissolve em pó e fagulhas que sobem e se espalham devagar,
+  // de baixo para cima (o pó sai primeiro de onde a carta já sumiu)
   function estilhacar(el, c) {
-    const r = el.getBoundingClientRect(), [x, y] = meio(el);
-    const cor = { parente: '#e0b25a', truque: '#4fc38c', equip: '#e88a4a', lugar: '#5aa6e8', indireta: '#d0538f', fusao: '#a67ae6' }[tipoClasse(c)];
-    for (let k = 0; k < 18; k++) {
-      const px = r.left + Math.random() * r.width, py = r.top + Math.random() * r.height, s = 4 + Math.random() * 9;
-      const vx = (px - x) * (1.2 + Math.random() * 1.5), vy = (py - y) * (1.2 + Math.random()) + 50 + Math.random() * 40, rot = Math.random() * 540 - 270;
-      fx('caco', [
-        { transform: `translate(${px}px,${py}px) rotate(0deg)`, opacity: 1 },
-        { transform: `translate(${px + vx}px,${py + vy}px) rotate(${rot}deg)`, opacity: 0 },
-      ], { duration: 600 + Math.random() * 300, easing: 'cubic-bezier(.2,.6,.4,1)' }, `width:${s}px;height:${s * 1.3}px;background:${cor};box-shadow:0 0 0 1px #0003`);
+    const r = el.getBoundingClientRect();
+    const cor = { parente: '#e0b25a', truque: '#4fc38c', equip: '#e88a4a', lugar: '#5aa6e8', indireta: '#d0538f', fusao: '#a67ae6' }[tipoClasse(c)] || '#e0b25a';
+    for (let k = 0; k < 42; k++) {
+      const fy = Math.random(), px = r.left + Math.random() * r.width, py = r.top + (1 - fy) * r.height;
+      const s = 2 + Math.random() * 5, faisca = k % 4 === 0;
+      const sobe = 40 + Math.random() * 70, lado = (Math.random() - .5) * 70, curva = (Math.random() - .5) * 40;
+      fx('po', [
+        { transform: `translate(${px}px,${py}px) scale(1)`, opacity: 0 },
+        { transform: `translate(${px + curva * .3}px,${py - sobe * .2}px) scale(1)`, opacity: faisca ? 1 : .85, offset: .15 },
+        { transform: `translate(${px + lado * .6 + curva}px,${py - sobe * .65}px) scale(.8)`, opacity: faisca ? .8 : .5, offset: .6 },
+        { transform: `translate(${px + lado}px,${py - sobe}px) scale(.3)`, opacity: 0 },
+      ], { duration: 800 + Math.random() * 500, delay: fy * 260, easing: 'cubic-bezier(.25,.6,.35,1)', fill: 'backwards' },
+      `width:${s}px;height:${s}px;background:${faisca ? '#fff6dc' : cor};box-shadow:0 0 ${faisca ? 8 : 4}px ${faisca ? cor : 'transparent'};filter:blur(${faisca ? 0 : .6}px)`);
     }
   }
   function rastro(el, n, passo) {

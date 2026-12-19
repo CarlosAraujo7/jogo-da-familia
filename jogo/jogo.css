@@ -1496,3 +1496,18 @@ html[data-giro="90"] .fim-lista { flex-direction: row; flex-wrap: wrap; justify-
 .c-texto { scrollbar-width: none; }
 .c-texto::-webkit-scrollbar { display: none; }
 .especial .frente::before { box-shadow: none; }
+.fx.po { position: fixed; left: 0; top: 0; border-radius: 50%; pointer-events: none; z-index: 120; translate: -50% -50%; }
+/* elo entre Equipamento e o Personagem que o usa */
+.mesa svg.elos { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 3; overflow: visible; }
+.mesa svg.elos path { fill: none; stroke: #ffd27a; stroke-width: 2; stroke-linecap: round; stroke-dasharray: 2 6; opacity: .8; filter: drop-shadow(0 0 3px rgba(255, 200, 90, .7)); animation: eloCorre 1.2s linear infinite; }
+@keyframes eloCorre { to { stroke-dashoffset: -16; } }
+.slot .cont.elo { display: grid; place-items: center; padding: 2px; width: 15px; height: 15px; border-radius: 50%; background: #ffd27a; color: #2a1a08; }
+.slot .cont.elo .elo-ic { width: 11px; height: 11px; }
+.slot .cont.elo + .cont.elo { display: none; }
+.mesa { position: relative; }
+.slot .cont.elo { padding: 0; border-color: #a8742a; }
+/* números com mais vida (19/12/2026): contam até o valor; dano chega inclinado com um risco vermelho atrás */
+.num { font-size: 26px; -webkit-text-stroke-width: 4.5px; }
+.num.dano.grande { font-size: 36px; -webkit-text-stroke-width: 5.5px; }
+.fx.risco-dano { width: 92px; height: 9px; border-radius: 5px; z-index: 129; background: linear-gradient(90deg, transparent, #ff5442 30%, #ffb08a 55%, transparent); filter: blur(.5px); }
+.fx.anel-cura { width: 54px; height: 54px; border-radius: 50%; z-index: 129; border: 2px solid #8ff0b0; box-shadow: 0 0 10px #5fe08f88, inset 0 0 8px #5fe08f66; }

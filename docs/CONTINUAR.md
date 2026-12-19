@@ -1,7 +1,7 @@
 # Para continuar (passagem de bastão, 18/12/2026)
 
 Leia antes: `CLAUDE.md`, `docs/REGRAS.md`, `docs/COMBOS-E-FUSOES.md`, `docs/DECKS-TEMATICOS.md`.
-Mesa no ar: versão `?v=93` em `jogo/index.html`. Para testar localmente, sirva a pasta do repositório (ex.: `python -m http.server 8767`) e abra `http://localhost:8767/jogo/`. Em localhost, `window.__duelo()` devolve o estado `S`, `window.__render()` redesenha a mesa (útil para montar uma situação de teste), `window.__carta(id, dono)` cria uma carta (ponha em `P.mao` ou `P.monstros`), `window.__dano(id, n)` tira Paciência de alguém e `window.__som().musica.estado()` diz se a música de fundo está tocando. Para testar um mundo que ainda não aparece, rode `window.mundoPronto = () => true` antes de clicar em Começar duelo.
+Mesa no ar: versão `?v=98` em `jogo/index.html`. Para testar localmente, sirva a pasta do repositório (ex.: `python -m http.server 8767`) e abra `http://localhost:8767/jogo/`. Em localhost, `window.__duelo()` devolve o estado `S`, `window.__render()` redesenha a mesa (útil para montar uma situação de teste), `window.__carta(id, dono)` cria uma carta (ponha em `P.mao` ou `P.monstros`), `window.__dano(id, n)` tira Paciência de alguém e `window.__som().musica.estado()` diz se a música de fundo está tocando. Para testar um mundo que ainda não aparece, rode `window.mundoPronto = () => true` antes de clicar em Começar duelo.
 
 ## Prompt para o próximo agente
 
@@ -34,6 +34,16 @@ Mesa no ar: versão `?v=93` em `jogo/index.html`. Para testar localmente, sirva 
 - Ao ampliar uma carta, o fundo escurece inteiro logo no começo (220 ms).
 - **Fusões:** nada de carta dividida com metade de uma arte e metade de outra. Cada fusão tem **uma arte nova** dela (gerada no Gemini). Enquanto não existe, usa uma arte provisória que já existe (segundo item do campo `foto`).
 - Os materiais da fusão são **por pessoa, não por carta**: qualquer carta do Pedro com qualquer carta da Milena, qualquer Carlos com qualquer Virna.
+
+## O que mudou na v95–v98 (19/12/2026)
+- **Cor por tipo:** Personagem dourado, Truque verde, Equipamento laranja, Lugar azul, Indireta vinho, Fusão roxo (`tipoClasse` agora devolve `equip` e `fusao`). A moldura fica em `.frente::before`, para brilho de seleção/ativar não apagá-la. Texto da carta rola sem barra.
+- **Carta virada:** splash do centro da carta para fora (`baixadaFx`), e o pouso sorteado usa sempre o anel nela.
+- **Casamento:** giro mais curto (1,45 s) e que acelera logo.
+- **Alvo de efeito só em Personagem virado para cima** (`alvosPossiveis`).
+- **Destruição:** a carta some de baixo para cima e vira pó e fagulhas que sobem (`estilhacar`), sem cacos quadrados.
+- **Equipamento:** linha tracejada dourada entre ele e o Personagem (`elos()`), e um elo nos dois; a etiqueta "→ nome" (que virava "0S") saiu.
+- **Números:** contam até o valor; dano chega inclinado com um risco vermelho e sai deslizando; cura com anel verde.
+- **Cartas do adversário tremendo:** `aproveitarSobra` mudava `--ow` uns 4% a cada desenho (a sobra do meio varia com o texto). Agora só muda com mais de 8% de diferença, e ajuste pequeno na mesma casa não anima. Teste: `window.__destruir(c)` destrói uma carta.
 
 ## O que mudou na v93 (19/12/2026)
 - **Números e gritos de batalha ~1/3 menores** (bloco no fim do jogo.css).
