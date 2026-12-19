@@ -1,7 +1,7 @@
 # Para continuar (passagem de bastão, 18/12/2026)
 
 Leia antes: `CLAUDE.md`, `docs/REGRAS.md`, `docs/COMBOS-E-FUSOES.md`, `docs/DECKS-TEMATICOS.md`.
-Mesa no ar: versão `?v=100` em `jogo/index.html`. Para testar localmente, sirva a pasta do repositório (ex.: `python -m http.server 8767`) e abra `http://localhost:8767/jogo/`. Em localhost, `window.__duelo()` devolve o estado `S`, `window.__render()` redesenha a mesa (útil para montar uma situação de teste), `window.__carta(id, dono)` cria uma carta (ponha em `P.mao` ou `P.monstros`), `window.__dano(id, n)` tira Paciência de alguém e `window.__som().musica.estado()` diz se a música de fundo está tocando. Para testar um mundo que ainda não aparece, rode `window.mundoPronto = () => true` antes de clicar em Começar duelo.
+Mesa no ar: versão `?v=101` em `jogo/index.html`. Para testar localmente, sirva a pasta do repositório (ex.: `python -m http.server 8767`) e abra `http://localhost:8767/jogo/`. Em localhost, `window.__duelo()` devolve o estado `S`, `window.__render()` redesenha a mesa (útil para montar uma situação de teste), `window.__carta(id, dono)` cria uma carta (ponha em `P.mao` ou `P.monstros`), `window.__dano(id, n)` tira Paciência de alguém, `window.__fx()` dá as animações soltas (faixa, letreiro, mirar, revelarCompra) e `window.__som().musica.estado()` diz se a música de fundo está tocando. Para testar um mundo que ainda não aparece, rode `window.mundoPronto = () => true` antes de clicar em Começar duelo.
 
 ## Prompt para o próximo agente
 
@@ -34,6 +34,17 @@ Mesa no ar: versão `?v=100` em `jogo/index.html`. Para testar localmente, sirva
 - Ao ampliar uma carta, o fundo escurece inteiro logo no começo (220 ms).
 - **Fusões:** nada de carta dividida com metade de uma arte e metade de outra. Cada fusão tem **uma arte nova** dela (gerada no Gemini). Enquanto não existe, usa uma arte provisória que já existe (segundo item do campo `foto`).
 - Os materiais da fusão são **por pessoa, não por carta**: qualquer carta do Pedro com qualquer carta da Milena, qualquer Carlos com qualquer Virna.
+
+## Ritmo e interface do Master Duel (v101, 19/12/2026)
+O Carlos gravou um duelo inteiro do Master Duel. Esta versão copia o ritmo dele, sem usar nada do jogo (arte, nome ou som).
+- **Computador:** o campo tem 5 + 5 casas (`S.esp`; no online e no celular vale a regra "Espaços no campo"). A carta grande deixou de ficar sempre na tela: só aparece no canto de cima, à esquerda, quando você clica numa carta, e fecha quando você clica fora ou aperta Esc. O histórico saiu da tela e fica no topo (clique para ver tudo).
+- **Botões em cima da carta** (computador): clicar numa carta sua mostra botões redondos em cima dela (Invocar, Baixar, Atacar…), como no Master Duel (`acoesFlut`).
+- **Faixa de fase** (`faixa(txt, sub, cor, {grande|pequena})`): uma fita corre pela mesa, azul na sua vez e vermelha na dos outros. A faixa grande anuncia a vez; a pequena, a "Fase de batalha" na primeira investida do turno.
+- **Letreiro** (`letreiro`): o DUELO! se monta letra por letra depois que as cartas chegam na mão. No fim aparece VITÓRIA! ou DERROTA antes do placar. "Ataque direto" atravessa a tela.
+- **Mira** (`mirar`): antes de cada investida, um feixe azul sai do atacante até o alvo e um anel trava em cima dele.
+- **Compra revelada** (`revelarCompra`): na sua vez, a carta comprada sai do baralho, vira no meio da tela com um anel dourado e voa para a mão. Fica desligada no modo `?robo`.
+- **Brilho da vez:** uma linha azul pulsa embaixo do seu campo na sua vez e uma vermelha em cima do campo de quem está jogando. O número da Paciência cresce enquanto conta.
+- **Para testar:** a janela do navegador precisa estar visível; escondida, as animações não rodam.
 
 ## Mesa do computador no estilo Master Duel (v100, 19/12/2026)
 - O Carlos pediu a mão **na frente, embaixo**, como no Master Duel. Agora: leitor da carta e histórico à esquerda, seu placar no canto de baixo à esquerda, adversários em cima, seu campo no meio, **mão embaixo saindo da borda** (aparece 62% da carta, `MAO_VIS`), e os botões Atacar/Passar a vez numa coluna à direita (`DIR()`), como o botão de fase do Master Duel.

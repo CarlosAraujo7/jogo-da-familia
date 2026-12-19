@@ -99,7 +99,7 @@
 
   let cfg = carregarCfg();
   let S = null;
-  if (location.hostname === "localhost") { window.__duelo = () => S; window.__render = () => render(); window.__som = () => som; window.__carta = (id, dono) => novaCarta(id, dono); window.__destruir = c => destruir(c); window.__dano = (id, n) => dano(S.jogadores[id], n); } // só para testes locais
+  if (location.hostname === "localhost") { window.__duelo = () => S; window.__render = () => render(); window.__som = () => som; window.__carta = (id, dono) => novaCarta(id, dono); window.__destruir = c => destruir(c); window.__dano = (id, n) => dano(S.jogadores[id], n); window.__fx = () => ({ faixa, letreiro, mirar, revelarCompra, AZUL, VERMELHO }); } // só para testes locais
   let seq = 0;
 
   function carregarCfg() {
@@ -215,7 +215,7 @@
       <nav class="ini-mais">
         ${convidado ? `<div class="ini-sec regras-sala"><div><b>Regras de quem criou a sala</b><small>${esc(resumoRegras(s.regras))}</small></div></div>` : sec('regras', 'Regras', resumo, `
           ${online ? `<h2 class="ini-h2">Baralho das pessoas</h2>${htmlMundo('mundo')}<h2 class="ini-h2">Baralho dos robôs</h2>${htmlMundo('mundoRobos')}` : ''}
-          <div class="passos">${['paciencia', 'jogadas', 'invocacoes', 'espacos', 'maoInicial', 'compra', 'limiteMao', 'baralho'].map(htmlPasso).join('')}</div>
+          <div class="passos">${['paciencia', 'jogadas', 'invocacoes', ...(ehComputador() && !online ? [] : ['espacos']), 'maoInicial', 'compra', 'limiteMao', 'baralho'].map(htmlPasso).join('')}</div>
           <p class="nota">Cada carta jogada ou baixada gasta 1 jogada. A Invocação Normal é 1 por turno; o Chamado (Invocação Especial) não conta nela. Com mais cartas que o limite no fim do turno, você descarta.</p>
           ${['chegada', 'dado', 'apanhei', 'pacGrupo', 'vitimismo'].map(htmlChave).join('')}
           ${htmlChave('fimBaralho')}`)}
@@ -488,7 +488,9 @@
   }
   const atk = c => Math.max(0, c.atk + (c.buffAtk || 0) + bonusLugar(c, 'atk') + bonusHab(c, 'atk'));
   const def = c => Math.max(0, c.def + bonusLugar(c, 'def') + bonusHab(c, 'def'));
-  const nEsp = () => Math.max(3, Math.round((cfg.espacos || 8) / 2));
+  // no computador (fora do online) o campo é o do Master Duel: 5 casas em cima e 5 embaixo; o duelo guarda o número
+  const nEspNovo = () => ehComputador() && !(typeof REDE !== 'undefined' && REDE.on) ? 5 : Math.max(3, Math.round((cfg.espacos || 8) / 2));
+  const nEsp = () => (S && S.esp) || nEspNovo();
   const temJogada = () => !cfg.jogadas || S.jogadas < cfg.jogadas;
   /* Chamado (Invocação Especial): o Personagem cujo texto cita alguém entra da mão, sem sacrifício e sem
      gastar a Invocação Normal, se esse alguém estiver para cima no seu campo. Um Chamado por turno; gasta 1 jogada. */
@@ -751,7 +753,7 @@
       const passoH = n > 1 ? Math.min(mw * .9, (larguraCol() - 40 - mw) / (n - 1)) : 0;
       return P.mao.filter(c => c.uid !== S.ui.solta).map((c, k) => {
         const sel = S.ui.sel === c.uid;
-        const pos = `rotate(0deg) translateY(${sel ? (-mw * .45).toFixed(1) : 0}px) translateX(0px) scale(1)`;
+        const pos = 'rotate(0deg) translateY(0px) translateX(0px) scale(1)';
         const estilo = `margin-left:${k ? (passoH - mw).toFixed(1) : 0}px;z-index:${sel ? 30 : k + 1}`;
         const pode = S.vez === EU && !S.ui.ocupado && !S.batalha && podeJogarDaMao(c);
         const f = S.ui.filtro, serve = f && pode && (f.fila === 'monstros' ? c.tipo === 'parente' : c.tipo !== 'parente');
@@ -927,7 +929,7 @@
   // deitado: placar e botões à esquerda (HUD), os campos no meio, a mão empilhada à direita
   /* computador (como no Master Duel): o leitor da carta à esquerda, os botões do turno à direita,
      o campo no meio e a mão embaixo, saindo da borda da tela */
-  const HUD = () => pc() ? Math.round(Math.min(400, Math.max(260, VW() * .2))) : 168;
+  const HUD = () => pc() ? Math.round(Math.min(300, Math.max(230, VW() * .15))) : 168;
   const DIR = () => Math.round(Math.min(200, Math.max(150, VW() * .1)));
   const maoCol = () => Math.min(130, Math.max(96, VW() * .14));
   const larguraCol = () => pc() ? VW() - HUD() - DIR() - 32 - 44 : deitado() ? Math.min(VW() - HUD() - maoCol() - 36, 640) : Math.min(VW(), 520, VW() > VH() * .6 ? VH() * .45 : 520);
@@ -985,8 +987,8 @@
       mesa.style.setProperty('--hud', HUD() + 'px');
       mesa.style.setProperty('--dir', DIR() + 'px');
       // o leitor: o maior que couber na coluna, acima do seu placar e deixando um pouco de histórico embaixo
-      const baixo = Math.max(96, mw * 1.4 * MAO_VIS);
-      mesa.style.setProperty('--lw', Math.max(160, Math.min(HUD() - 20, (H - 40 - 20 - baixo - 130) / 1.4)).toFixed(0) + 'px');
+      // a carta grande (só ao clicar): no canto de cima à esquerda, por cima da mesa, sem cobrir a sua Paciência
+      mesa.style.setProperty('--lw', Math.max(200, Math.min(380, VW() * .22, (H - 52 - 150) / 1.4)).toFixed(0) + 'px');
     } else if (deitado()) mw = maoCol() - 14;
     mesa.style.setProperty('--fw', fw.toFixed(1) + 'px');
     mesa.style.setProperty('--mw', mw.toFixed(1) + 'px');
@@ -1000,17 +1002,22 @@
     if (!L) return;
     const c = uid && S.todas.get(uid);
     if (!c || !visivelPraMim(c)) {
+      L.parentElement.classList.remove('aberto');
       if (L.dataset.uid === '') return;
       L.dataset.uid = '';
       L.innerHTML = `<div class="leitor-vazio">${ic('olho')}<b>Passe o mouse numa carta</b><span>Ela aparece aqui, grande, com o texto inteiro. Clique para jogar.</span></div>`;
       return;
     }
     if (L.dataset.uid === uid && L.dataset.v === String(S.log.length)) return;
+    const troca = L.dataset.uid !== uid;
     L.dataset.uid = uid; L.dataset.v = S.log.length;
     L.innerHTML = htmlCarta(c, { cls: 'z-zoom leitor-carta', solta: true });
+    L.parentElement.classList.add('aberto');
+    // como o painel do Master Duel: a carta nova desliza da esquerda e acende
+    if (troca) L.firstElementChild.animate([{ opacity: 0, transform: 'translateX(-18px) scale(.97)' }, { opacity: 1, transform: 'none' }], { duration: 180, easing: 'cubic-bezier(.2,.8,.3,1)' });
   }
   mesa.addEventListener('pointerover', ev => {
-    if (!S || !pc()) return;
+    if (!S || !pc() || true) return; // como no Master Duel: a carta grande só aparece ao clicar
     const el = ev.target.closest('.carta[data-uid]');
     if (!el || el.closest('.leitor')) return;
     const c = S.todas.get(el.dataset.uid);
@@ -1032,9 +1039,9 @@
         <div class="j-log" data-acao="log">${esc(S.log[S.log.length - 1] || '')}</div><div class="j-volta">Rodada ${S.volta}</div></header>
       <section class="ops n${ops.length} ${emFaixas() ? 'faixas' : ''}">${ops.map(htmlOp).join('')}</section>
       <section class="centro">${htmlCentro()}</section>
-      <section class="meu">${htmlMeu()}</section>
+      <section class="meu${S.vez === EU && !S.fim ? ' davez' : ''}">${htmlMeu()}</section>
       <section class="mao">${htmlMao()}</section>
-      ${pc() ? `<section class="leitor"><div class="leitor-c"></div><div class="hist" data-acao="log">${S.log.slice(-14).map(t => `<p>${esc(t)}</p>`).join('')}</div></section>` : ''}
+      ${pc() ? `<section class="leitor${leitorUid ? ' aberto' : ''}"><div class="leitor-c"></div></section>` : ''}
       ${htmlFolhas()}`;
     mesa.querySelectorAll(':scope > .folha, :scope > .dica').forEach(e => { if (tinha.has(e.className)) e.classList.add('ja'); });
     mesa.classList.toggle('balao-ja', tinhaBalao);
@@ -1363,6 +1370,15 @@
           maior = Math.max(maior, dur * 2.2 + 300);
           return;
         }
+        const vd = vemDe.get(el.dataset.uid);
+        if (vd) {
+          // veio do meio da tela (a compra revelada): voa de lá direto para a mão
+          vemDe.delete(el.dataset.uid);
+          const dx = vd.left - r.left, dy = vd.top - r.top, sx = vd.width / r.width, sy = vd.height / r.height;
+          el.animate([{ transform: `translate(${dx}px,${dy}px) scale(${sx},${sy})`, transformOrigin: '0 0', zIndex: 60 }, { transform: 'none', transformOrigin: '0 0', zIndex: 60 }], { duration: dur, easing: 'cubic-bezier(.4,0,.2,1)' });
+          maior = Math.max(maior, dur);
+          return;
+        }
         const b = antes.baralhos[el.dataset.dono];
         const k = novosPorDono[el.dataset.dono] = (novosPorDono[el.dataset.dono] || 0) + 1;
         const atraso = (k - 1) * 110;
@@ -1545,17 +1561,124 @@
     el.animate([{ transform: 'translateX(0)' }, { transform: `translateX(-${x}px)` }, { transform: `translateX(${x}px)` }, { transform: `translateX(-${x / 2}px)` }, { transform: 'translateX(0)' }], { duration: 320 });
   }
 
-  async function faixa(txt, sub = '', cor = '') {
+  /* faixa de fase (como no Master Duel): a fita corre da direita pela mesa, o texto inclinado entra com um rastro,
+     segura um instante e sai pela esquerda. Azul na sua vez, vermelha na vez dos outros; "grande" na troca de vez */
+  const AZUL = '#2f7bff', VERMELHO = '#e2304a';
+  const corDaVez = P => P && P.id === EU ? AZUL : VERMELHO;
+  async function faixa(txt, sub = '', cor = '', o = {}) {
     await livre();
     const d = document.createElement('div');
-    d.className = 'faixa';
-    if (cor) d.style.setProperty('--cor', cor);
-    d.innerHTML = `<b>${esc(txt)}</b>${sub ? `<span>${esc(sub)}</span>` : ''}`;
+    d.className = 'faixa' + (o.grande ? ' grande' : o.pequena ? ' pequena' : '');
+    d.style.setProperty('--cor', cor || '#c98a2b');
+    d.innerHTML = `<i class="fx-fita"></i><i class="fx-brilho"></i><b>${esc(txt)}</b>${sub ? `<span>${esc(sub)}</span>` : ''}`;
     camada.append(d);
     som.vez();
-    await acabou(d.animate([{ transform: 'translateX(-100%)', opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 320, easing: 'cubic-bezier(.2,.9,.3,1)' }));
-    await espera(550);
-    await acabou(d.animate([{ transform: 'none', opacity: 1 }, { transform: 'translateX(100%)', opacity: 0 }], { duration: 260, easing: 'ease-in' }));
+    const k = Math.sqrt(R()), fita = d.querySelector('.fx-fita'), brilho = d.querySelector('.fx-brilho'), tx = [...d.querySelectorAll('b, span')];
+    fita.animate([{ transform: 'scaleX(0)', transformOrigin: '100% 50%', opacity: .4 }, { transform: 'scaleX(1)', transformOrigin: '100% 50%', opacity: 1 }], { duration: 240 * k, easing: 'cubic-bezier(.2,.8,.2,1)', fill: 'both' });
+    brilho.animate([{ transform: 'translateX(110vw) skewX(-24deg)', opacity: 0 }, { transform: 'translateX(40vw) skewX(-24deg)', opacity: 1, offset: .4 }, { transform: 'translateX(-30vw) skewX(-24deg)', opacity: 0 }], { duration: 620 * k, easing: 'ease-out', fill: 'both' });
+    const ent = tx.map((t, i) => t.animate([{ transform: 'translateX(90px) skewX(-14deg)', opacity: 0, filter: 'blur(6px)' }, { transform: 'translateX(-4px) skewX(-8deg)', opacity: 1, filter: 'blur(0)', offset: .75 }, { transform: 'skewX(-8deg)', opacity: 1, filter: 'blur(0)' }], { duration: 300 * k, delay: (60 + i * 50) * k, easing: 'cubic-bezier(.2,.8,.2,1)', fill: 'both' }));
+    await acabou(ent[0]);
+    await espera(o.grande ? 720 : o.pequena ? 420 : 560);
+    tx.forEach((t, i) => t.animate([{ transform: 'skewX(-8deg)', opacity: 1, filter: 'blur(0)' }, { transform: 'translateX(-110px) skewX(-14deg)', opacity: 0, filter: 'blur(6px)' }], { duration: 220 * k, delay: i * 30 * k, easing: 'cubic-bezier(.6,0,.9,.4)', fill: 'forwards' }));
+    await acabou(fita.animate([{ transform: 'scaleX(1)', transformOrigin: '0 50%', opacity: 1 }, { transform: 'scaleX(0)', transformOrigin: '0 50%', opacity: 0 }], { duration: 260 * k, delay: 60 * k, easing: 'cubic-bezier(.6,0,.9,.4)', fill: 'forwards' }));
+    d.remove();
+  }
+
+  /* letreiro grande (DUELO!, VITÓRIA!, ATAQUE DIRETO): as letras chegam espalhadas e grandes, se juntam com
+     um tranco e um brilho, seguram e saem. "passa": o texto atravessa a tela da direita para a esquerda */
+  async function letreiro(txt, tipo = 'junta', cor = '#ffffff', mudo = false) {
+    await livre();
+    const k = Math.sqrt(R());
+    const d = document.createElement('div');
+    d.className = 'letreiro ' + tipo;
+    d.style.setProperty('--cor', cor);
+    d.innerHTML = `<i class="lt-luz"></i><b>${[...txt].map(ch => ch === ' ' ? '<span class="esp"> </span>' : `<span>${esc(ch)}</span>`).join('')}</b>`;
+    camada.append(d);
+    const luz = d.querySelector('.lt-luz'), b = d.querySelector('b'), letras = [...b.querySelectorAll('span:not(.esp)')];
+    if (tipo === 'passa') {
+      som.investida && som.investida();
+      luz.animate([{ opacity: 0, transform: 'scaleY(.2)' }, { opacity: 1, transform: 'scaleY(1)', offset: .2 }, { opacity: 1, offset: .75 }, { opacity: 0, transform: 'scaleY(.6)' }], { duration: 900 * k, fill: 'both' });
+      await acabou(b.animate([
+        { transform: 'translateX(70vw) skewX(-16deg)', opacity: 0, filter: 'blur(10px)' },
+        { transform: 'translateX(2vw) skewX(-10deg)', opacity: 1, filter: 'blur(0)', offset: .28 },
+        { transform: 'translateX(-2vw) skewX(-10deg)', opacity: 1, filter: 'blur(0)', offset: .72 },
+        { transform: 'translateX(-70vw) skewX(-16deg)', opacity: 0, filter: 'blur(10px)' }], { duration: 900 * k, easing: 'cubic-bezier(.3,.7,.6,.3)', fill: 'both' }));
+      d.remove();
+      return;
+    }
+    if (!mudo) som.choque(true);
+    letras.forEach((l, i) => {
+      const dx = (Math.random() - .5) * 260, dy = (Math.random() - .5) * 180, rot = (Math.random() - .5) * 50, s = 2 + Math.random() * 1.4;
+      l.animate([
+        { transform: `translate(${dx}px,${dy}px) rotate(${rot}deg) scale(${s})`, opacity: 0, filter: 'blur(8px)' },
+        { transform: 'translate(0,0) rotate(0) scale(.92)', opacity: 1, filter: 'blur(0)', offset: .75 },
+        { transform: 'none', opacity: 1, filter: 'blur(0)' }], { duration: 460 * k, delay: i * 45 * k, easing: 'cubic-bezier(.2,.8,.25,1)', fill: 'both' });
+    });
+    const junta = (460 + letras.length * 45) * k;
+    luz.animate([{ opacity: 0, transform: 'scaleX(.1)' }, { opacity: 0, transform: 'scaleX(.1)', offset: .55 }, { opacity: 1, transform: 'scaleX(1.05)', offset: .7 }, { opacity: .8, transform: 'scaleX(1)' }], { duration: junta + 200 * k, fill: 'both' });
+    await espera(junta / R());
+    b.animate([{ transform: 'scale(1.08)', filter: 'brightness(2)' }, { transform: 'scale(1)', filter: 'brightness(1)' }], { duration: 260 * k, easing: 'ease-out' });
+    await espera(760);
+    luz.animate([{ opacity: .8 }, { opacity: 0 }], { duration: 320 * k, fill: 'forwards' });
+    await acabou(b.animate([{ transform: 'scale(1)', opacity: 1, letterSpacing: '0em', filter: 'blur(0)' }, { transform: 'scale(1.25)', opacity: 0, letterSpacing: '.12em', filter: 'blur(6px)' }], { duration: 340 * k, easing: 'ease-in', fill: 'forwards' }));
+    d.remove();
+  }
+
+  /* a mira do ataque: um feixe sai do atacante até o alvo e um anel trava em cima dele (antes da investida) */
+  async function mirar(el, alvoEl) {
+    if (!el || !alvoEl) return;
+    const k = Math.sqrt(R());
+    const [x1, y1] = meio(el), [x2, y2] = meio(alvoEl);
+    const dist = Math.hypot(x2 - x1, y2 - y1), ang = Math.atan2(y2 - y1, x2 - x1) * 180 / Math.PI;
+    const feixe = fx('mira-feixe', [
+      { transform: `translate(${x1}px,${y1}px) rotate(${ang}deg) scaleX(0)`, opacity: 1 },
+      { transform: `translate(${x1}px,${y1}px) rotate(${ang}deg) scaleX(1)`, opacity: 1, offset: .35 },
+      { transform: `translate(${x1}px,${y1}px) rotate(${ang}deg) scaleX(1)`, opacity: 1, offset: .8 },
+      { transform: `translate(${x1}px,${y1}px) rotate(${ang}deg) scaleX(1)`, opacity: 0 }], { duration: 620 * k, easing: 'cubic-bezier(.2,.8,.3,1)' }, `width:${dist}px`);
+    const r = alvoEl.getBoundingClientRect(), tam = Math.max(60, Math.min(r.width, r.height) * 1.15);
+    fx('mira-anel', [
+      { transform: `translate(${x2}px,${y2}px) translate(-50%,-50%) scale(2.2) rotate(-60deg)`, opacity: 0 },
+      { transform: `translate(${x2}px,${y2}px) translate(-50%,-50%) scale(1) rotate(0deg)`, opacity: 1, offset: .45 },
+      { transform: `translate(${x2}px,${y2}px) translate(-50%,-50%) scale(1.06) rotate(0deg)`, opacity: 1, offset: .8 },
+      { transform: `translate(${x2}px,${y2}px) translate(-50%,-50%) scale(.9) rotate(0deg)`, opacity: 0 }], { duration: 620 * k, delay: 120 * k, easing: 'cubic-bezier(.2,.8,.3,1)', fill: 'backwards' }, `width:${tam}px;height:${tam}px`);
+    som.marcar && som.marcar();
+    await new Promise(r_ => setTimeout(r_, 430 * k));
+    return feixe;
+  }
+
+  /* a carta comprada na sua vez: sai do baralho virada, vem para o meio, vira com um anel dourado e vai para a mão */
+  const vemDe = new Map(); // carta nova que aparece vindo de um lugar da tela (e não do baralho)
+  async function revelarCompra(c) {
+    await livre();
+    const b = mesa.querySelector(`[data-baralho="${EU}"]`), rb = b && b.getBoundingClientRect();
+    if (!rb || !rb.width) return;
+    const k = Math.sqrt(R());
+    const w = Math.min(260, Math.max(150, VH() * .26));
+    const d = document.createElement('div');
+    d.className = 'compra-fx';
+    d.style.setProperty('--w', w + 'px');
+    d.innerHTML = htmlCarta(c, { cls: 'compra-carta', solta: true });
+    camada.append(d);
+    const el = d.firstElementChild, inn = el.querySelector('.in');
+    const cx = VW() / 2, cy = VH() * .5, r = el.getBoundingClientRect();
+    const ox = rb.left + rb.width / 2 - (r.left + r.width / 2), oy = rb.top + rb.height / 2 - (r.top + r.height / 2), s0 = rb.width / r.width;
+    som.compra && som.compra();
+    inn.style.transform = 'rotateY(180deg)';
+    await acabou(el.animate([
+      { transform: `translate(${ox}px,${oy}px) scale(${s0}) rotate(-8deg)` },
+      { transform: `translate(${ox * .35}px,${oy * .35 - 40}px) scale(${(s0 + 1) / 2}) rotate(-3deg)`, offset: .55 },
+      { transform: 'none' }], { duration: 380 * k, easing: 'cubic-bezier(.3,.6,.25,1)' }));
+    await acabou(inn.animate([{ transform: 'rotateY(180deg)' }, { transform: 'rotateY(0deg)' }], { duration: 300 * k, easing: 'cubic-bezier(.4,0,.2,1)', fill: 'forwards' }));
+    inn.style.transform = 'none';
+    som.virar && som.virar();
+    fx('anel-compra', [{ transform: `translate(${cx}px,${cy}px) translate(-50%,-50%) scale(.4)`, opacity: 1 }, { transform: `translate(${cx}px,${cy}px) translate(-50%,-50%) scale(1.5)`, opacity: 0 }], { duration: 700 * k, easing: 'cubic-bezier(.2,.8,.3,1)' }, `width:${w * 1.6}px;height:${w * 1.6}px`);
+    for (let i = 0; i < 10; i++) {
+      const a = Math.random() * Math.PI * 2, dd = w * (.5 + Math.random() * .5);
+      fx('faisca', [{ transform: `translate(${cx}px,${cy}px)`, opacity: 1 }, { transform: `translate(${cx + Math.cos(a) * dd}px,${cy + Math.sin(a) * dd * 1.2}px) scale(.3)`, opacity: 0 }], { duration: 600 + Math.random() * 300, delay: i * 20, easing: 'ease-out', fill: 'backwards' });
+    }
+    el.animate([{ filter: 'brightness(1.7)' }, { filter: 'none' }], { duration: 420 * k });
+    await espera(520);
+    vemDe.set(c.uid, el.getBoundingClientRect());
     d.remove();
   }
 
@@ -1581,7 +1704,7 @@
   }
 
   /* ================= ações do jogo (valem para você e para os outros) ================= */
-  async function comprar(P, n) {
+  async function comprar(P, n, revela = false) {
     let comprou = 0;
     for (let k = 0; k < n; k++) {
       if (!P.baralho.length) {
@@ -1597,7 +1720,9 @@
           return;
         }
       }
-      P.mao.push(P.baralho.pop()); comprou++;
+      const c = P.baralho.pop();
+      if (revela) { if (comprou) { await render(); comprou = 0; } await revelarCompra(c); }
+      P.mao.push(c); comprou++;
     }
     if (comprou) await render();
   }
@@ -2251,6 +2376,7 @@
       await acabou(el.animate([{ transform: 'none', filter: 'none' }, { transform: `scale(${1.2 + forca * .1})`, filter: 'brightness(1.6) drop-shadow(0 0 12px #ffd24a)' }], { duration: 520 + forca * 280, easing: 'ease-in', fill: 'forwards' }));
       el.classList.remove('carregando');
     }
+    await mirar(el, alvoEl);
     const prep = `translate(${-dx * .1}px,${-dy * .1}px) scale(${1.15 + forca * .15}) rotate(${-giro}deg)`;
     const bate = `translate(${dx * .84}px,${dy * .84}px) scale(1.06) rotate(${giro}deg)`;
     el.style.zIndex = 60;
@@ -2307,6 +2433,8 @@
     if (temHab(a, 'ataqueDuplo') && !a.duas && alvoJ.monstros.filter(Boolean).length >= 2) { a.duas = true; log(`${a.nome} pode atacar mais uma vez neste turno.`); }
     else a.atacou = true;
     const antes = apanhou(alvoJ);
+    // a primeira investida do turno anuncia a Batalha (na sua vez, ela já apareceu quando você tocou em Atacar)
+    if (S.faixaBatalha !== S.turno) { S.faixaBatalha = S.turno; await faixa('Fase de batalha', '', corDaVez(P), { pequena: true }); }
     alvoJ.atacadoPor.add(P.id);
     S.ui.mira = { a: a.uid, alvo: alvoC ? alvoC.uid : null };
     if (!antes && apanhou(alvoJ) && vivos().length > 2) {
@@ -2326,6 +2454,7 @@
     }
     if (alvoC && !noCampo(alvoC)) { log('O alvo saiu do campo; o ataque parou.'); await render(); return; }
     await render();
+    if (!alvoC) await letreiro('Ataque direto', 'passa');
     await animarAtaque(a, alvoC ? elDe(alvoC) : elJog(alvoJ));
     if (!alvoC) { await dano(alvoJ, atk(a)); return; }
     if (alvoC.moita) { alvoC.moita = false; som.virar(); log(`Era ${alvoC.nome}!`); await render(); await espera(350); }
@@ -3108,7 +3237,7 @@
     P.atacadoPor.clear();
     const tarde = cfg.tarde && S.volta >= cfg.tarde;
     await render();
-    await faixa(P.id === EU ? 'Sua vez!' : `Vez de ${P.nome}`, `Rodada ${S.volta}${semAtaque() ? ' · rodada de chegada, ninguém ataca' : tarde ? ' · tá tarde, gente' : ''}`, COR[P.nome]);
+    await faixa(P.id === EU ? 'Sua vez!' : `Vez de ${P.nome}`, `Rodada ${S.volta}${semAtaque() ? ' · rodada de chegada, ninguém ataca' : tarde ? ' · tá tarde, gente' : ''}`, corDaVez(P), { grande: true });
     if (tarde) {
       log(`Tá tarde, gente: ${P.nome} perde 300.`);
       await dano(P, 300);
@@ -3122,7 +3251,7 @@
       log(`Vitimismo: ${P.nome} está muito atrás e compra 1 carta a mais.`);
       flutuar(elJog(P), '+1 carta', 'cura');
     }
-    if (n) { log(`${P.nome} comprou ${n} carta${n > 1 ? 's' : ''}.`); await comprar(P, n); }
+    if (n) { log(`${P.nome} comprou ${n} carta${n > 1 ? 's' : ''}.`); await comprar(P, n, P.id === EU && n <= 2 && !AUTO); }
     if (P.fora) return;
     for (const m of [...P.monstros]) if (m && !m.moita) await usarHab(m, 'turno');
     if (P.fora) return;
@@ -3448,8 +3577,10 @@
       EU = 0;
       nomes = [cfg.eu, ...NOMES.filter(n => n !== cfg.eu).slice(0, cfg.adversarios)];
     }
+    const esp = nEspNovo();
     S = {
-      jogadores: nomes.map((nome, id) => ({ id, nome, paciencia: pacInicial(nomes.length), baralho: [], mao: [], monstros: Array(nEsp()).fill(null), fundo: Array(nEsp()).fill(null), cemiterio: [], fora: false, atacadoPor: new Set(), palpite: null, silencio: -1 })),
+      esp,
+      jogadores: nomes.map((nome, id) => ({ id, nome, paciencia: pacInicial(nomes.length), baralho: [], mao: [], monstros: Array(esp).fill(null), fundo: Array(esp).fill(null), cemiterio: [], fora: false, atacadoPor: new Set(), palpite: null, silencio: -1 })),
       todas: new Map(), lugar: null, centro: [], vez: 0, inicio: 0, turno: 0, volta: 1, fase: '', jogadas: 0, invocacoes: 0,
       log: [], ui: { botoes: [] }, fim: false, nDec: 0, pacInicio: pacInicial(nomes.length),
       humanos: new Set(on ? on.humanos.map(n => nomes.indexOf(n)) : [0]),
@@ -3480,11 +3611,13 @@
       preCarregar();
       await render();
       if (cfg.dado) { await rolarDados(); await render(); }
-      else await faixa('Duelo', `Quem começa: ${J(S.vez).id === EU ? 'você' : J(S.vez).nome}`);
       for (const P of S.jogadores) P.mao.push(...P.baralho.splice(-cfg.maoInicial));
       log(`Todo mundo comprou ${cfg.maoInicial} cartas.`);
       log('Baralhos: ' + S.jogadores.map(P => `${P.nome} ${ATRIBUTOS[P.attr]}`).join(', ') + '.');
       await render();
+      // como no Master Duel: as cartas chegam na mão e o DUELO! se monta no meio da mesa
+      await letreiro('Duelo!');
+      if (!cfg.dado) await faixa(J(S.vez).id === EU ? 'Você começa' : `${J(S.vez).nome} começa`, '', corDaVez(J(S.vez)), { pequena: true });
       for (;;) { await turno(); if (S.fim) return; if (proximo()) await novaVolta(); if (S.fim) return; }
     } catch (e) {
       if (e instanceof FimDeJogo) { if (!S.fim) fimDeJogo(); }
@@ -3583,6 +3716,8 @@
     const titulo = venci ? 'Você venceu!' : V ? `${esc(V.nome)} venceu!` : 'Fim de jogo';
     const sub = venci ? 'A família toda perdeu a paciência antes de você.' : eu().fora ? 'Você perdeu a paciência.' : '';
     const md = S.maiorDano;
+    // como no Master Duel: primeiro o letreiro grande (VITÓRIA! / DERROTA) em cima da mesa, depois o placar
+    const painel = () => {
     abrirCamada(`<div class="fundo-escuro fim${venci ? ' venci' : ''}">
       <div class="fim-luz" style="--cor:${V ? COR[V.nome] : '#888'}"></div>
       ${V ? `<div class="fim-campeao" style="--cor:${COR[V.nome]}"><i class="fim-coroa">${ic('coroa')}</i><span class="av">${av(V.nome)}</span></div>` : ''}
@@ -3607,6 +3742,8 @@
           { duration: d, delay: 300 + Math.random() * 1200, easing: 'cubic-bezier(.3,.1,.7,1)', fill: 'backwards' }, `width:${w}px;height:${w * .45}px;background:${cores[k % cores.length]}`);
       }
     }
+    };
+    letreiro(venci ? 'Vitória!' : V || eu().fora ? 'Derrota' : 'Fim de jogo', 'junta', venci ? '#ffd45a' : V || eu().fora ? '#ff5d6c' : '#ffffff', true).then(painel, painel);
   }
 
   function mostrarErro(e) {
@@ -3720,9 +3857,48 @@
     origemFixa = { r: r0, uid: c.uid };
     const L = c.dono === EU && S.vez === EU && !S.ui.ocupado && !S.fim && !S.ui.solta && ['monstros', 'fundo', 'mao'].includes(local(c)) ? acoesHumano(c).filter(a => !a.off) : [];
     S.ui.zoomBts = L.map(a => a.fn);
+    // computador: como no Master Duel, os botões aparecem em cima da carta (a carta grande já está no leitor)
+    if (pc() && volta == null && !lendo()) {
+      origemFixa = null;
+      leitorUid = c.uid; lerCarta(c.uid);
+      som.abrir();
+      if (L.length) acoesFlut(c, L, true); else fecharCamada();
+      return;
+    }
     abrirCamada(`<div class="fundo-escuro"${volta != null ? ` data-volta="campo" data-jog="${volta}"` : ''}>${htmlCarta(c, { cls: 'z-zoom', solta: true })}
       ${L.length ? `<div class="zoom-acoes">${L.map((a, i) => a.tit ? `<button class="bt z-op ${a.cls || ''}" data-zb="${i}"><span class="z-ic">${a.ico === 'baixar' ? '<i class="mini-verso"></i>' : ic(a.ico)}</span><span class="z-tx"><b>${a.tit}</b><small>${esc(a.sub || '')}</small></span></button>` : `<button class="bt ${a.cls || ''}" data-zb="${i}">${a.rot}</button>`).join('')}</div>` : ''}</div>`);
   }
+  function acoesFlut(c, L, mudo = false) {
+    fecharCamada();
+    const el = elDe(c);
+    if (!el) return;
+    const daMao = local(c) === 'mao';
+    const r = el.getBoundingClientRect(), mw = parseFloat(mesa.style.getPropertyValue('--mw')) || 120;
+    // a carta da mão sobe (o mesmo tanto do mouse em cima); a do campo fica onde está
+    const topo = daMao ? r.top - mw * .5 - r.height * .06 : r.top;
+    const d = document.createElement('div');
+    d.className = 'sobre flut';
+    d.innerHTML = `<div class="acoes-flut" style="left:${(r.left + r.width / 2).toFixed(1)}px;top:${(topo - 10).toFixed(1)}px">${L.map((a, i) => {
+      const ico = a.ico ? (a.ico === 'baixar' ? '<i class="mini-verso"></i>' : ic(a.ico)) : '';
+      const svg = !a.tit && (/<svg[\s\S]*?<\/svg>/.exec(a.rot) || [ic('raio')])[0];
+      const rot = a.tit ? `<span class="af-ic">${ico}</span><b>${esc(a.tit)}</b>` : `<span class="af-ic">${svg}</span><b>${a.rot.replace(/<svg[\s\S]*?<\/svg>/, '').replace(/<[^>]+>/g, '').trim()}</b>`;
+      return `<button class="af ${a.cls && /especial|casar/.test(a.cls) ? 'especial' : ''}" data-zb="${i}" title="${esc(a.sub || '')}">${rot}</button>`;
+    }).join('')}</div>`;
+    camada.append(d);
+    if (!mudo) som.abrir();
+    d.querySelectorAll('.af').forEach((b, k) => b.animate([{ opacity: 0, transform: 'translateY(12px) scale(.6)' }, { opacity: 1, transform: 'none' }], { duration: 220, delay: k * 45, easing: 'cubic-bezier(.2,.9,.3,1.3)', fill: 'backwards' }));
+  }
+  // fecha os botões em cima da carta e a carta grande do leitor (computador)
+  const fecharFlut = () => {
+    const f = camada.querySelector('.sobre.flut'), lt = leitorUid;
+    if (!f && !lt) return false;
+    if (f) f.remove();
+    if (lt) { leitorUid = null; lerCarta(null); }
+    if (S && S.ui.sel) { S.ui.sel = null; render(); }
+    return true;
+  };
+  addEventListener('keydown', ev => { if (ev.key === 'Escape') fecharFlut(); });
+
   // o Cartório: as fusões que você pode fazer (as que estão no campo aparecem como "casados")
   function verCartorio(P) {
     const todas = [...S.todas.values()].filter(c => c.fusao && c.casa === P.id);
@@ -3772,7 +3948,7 @@
 
   camada.addEventListener('click', ev => {
     const zb = ev.target.closest('[data-zb]');
-    if (zb && S && S.ui.zoomBts) { const fn = S.ui.zoomBts[+zb.dataset.zb]; apertar(zb, () => { fecharCamada(); if (fn) fn(); }); return; }
+    if (zb && S && S.ui.zoomBts) { const fn = S.ui.zoomBts[+zb.dataset.zb]; apertar(zb, () => { fecharCamada(); if (leitorUid && pc()) { leitorUid = null; lerCarta(null); } if (fn) fn(); }); return; }
     const cz = ev.target.closest('.cz-caixa');
     if (cz && S && !ev.target.closest('[data-c]')) {
       const el = ev.target.closest('.carta[data-uid]'), c = el && S.todas.get(el.dataset.uid);
@@ -3815,6 +3991,12 @@
     if (!S) return;
     if (Date.now() - soltouEm < 400) return;
     const t = ev.target, ui = S.ui;
+    // os botões em cima da carta (computador): clicar em outro lugar fecha; numa carta, já abre os dela
+    if (pc() && (camada.querySelector('.sobre.flut') || leitorUid) && !t.closest('.leitor')) {
+      // clicar fora fecha; numa carta ou num botão, fecha e segue (a outra carta já abre no lugar)
+      fecharFlut();
+      if (!t.closest('.carta[data-uid], [data-acao], [data-btn], .slot[data-fila]')) return;
+    }
     const btn = t.closest('[data-btn]');
     if (btn) { const b = ui.botoes[+btn.dataset.btn]; if (b && !b.off) { if (btn.classList.contains('op-solta')) apertar(btn, b.fn); else b.fn(); } return; }
     const ac = t.closest('[data-acao]');
@@ -3856,7 +4038,7 @@
       if (S.vez === EU && !ui.ocupado) {
         // os botões do turno afundam e voltam antes de agir
         if (a === 'encerrar') { apertar(ac, () => comando({ a: 'encerrar' })); return; }
-        if (a === 'batalha') { apertar(ac, () => { ui.sel = null; S.batalha = true; som.batalha(); render(); }); return; }
+        if (a === 'batalha') { apertar(ac, () => { ui.sel = null; S.batalha = true; som.batalha(); render(); if (S.faixaBatalha !== S.turno) { S.faixaBatalha = S.turno; faixa('Fase de batalha', 'Arraste até o alvo', AZUL, { pequena: true }); } }); return; }
         if (a === 'jogadas') { apertar(ac, () => { ui.sel = null; S.batalha = false; render(); }); return; }
       }
     }
