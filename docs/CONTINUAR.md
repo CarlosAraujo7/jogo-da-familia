@@ -1,7 +1,7 @@
 # Para continuar (passagem de bastão, 18/12/2026)
 
 Leia antes: `CLAUDE.md`, `docs/REGRAS.md`, `docs/COMBOS-E-FUSOES.md`, `docs/DECKS-TEMATICOS.md`.
-Mesa no ar: versão `?v=99` em `jogo/index.html`. Para testar localmente, sirva a pasta do repositório (ex.: `python -m http.server 8767`) e abra `http://localhost:8767/jogo/`. Em localhost, `window.__duelo()` devolve o estado `S`, `window.__render()` redesenha a mesa (útil para montar uma situação de teste), `window.__carta(id, dono)` cria uma carta (ponha em `P.mao` ou `P.monstros`), `window.__dano(id, n)` tira Paciência de alguém e `window.__som().musica.estado()` diz se a música de fundo está tocando. Para testar um mundo que ainda não aparece, rode `window.mundoPronto = () => true` antes de clicar em Começar duelo.
+Mesa no ar: versão `?v=100` em `jogo/index.html`. Para testar localmente, sirva a pasta do repositório (ex.: `python -m http.server 8767`) e abra `http://localhost:8767/jogo/`. Em localhost, `window.__duelo()` devolve o estado `S`, `window.__render()` redesenha a mesa (útil para montar uma situação de teste), `window.__carta(id, dono)` cria uma carta (ponha em `P.mao` ou `P.monstros`), `window.__dano(id, n)` tira Paciência de alguém e `window.__som().musica.estado()` diz se a música de fundo está tocando. Para testar um mundo que ainda não aparece, rode `window.mundoPronto = () => true` antes de clicar em Começar duelo.
 
 ## Prompt para o próximo agente
 
@@ -34,6 +34,14 @@ Mesa no ar: versão `?v=99` em `jogo/index.html`. Para testar localmente, sirva 
 - Ao ampliar uma carta, o fundo escurece inteiro logo no começo (220 ms).
 - **Fusões:** nada de carta dividida com metade de uma arte e metade de outra. Cada fusão tem **uma arte nova** dela (gerada no Gemini). Enquanto não existe, usa uma arte provisória que já existe (segundo item do campo `foto`).
 - Os materiais da fusão são **por pessoa, não por carta**: qualquer carta do Pedro com qualquer carta da Milena, qualquer Carlos com qualquer Virna.
+
+## Mesa do computador no estilo Master Duel (v100, 19/12/2026)
+- O Carlos pediu a mão **na frente, embaixo**, como no Master Duel. Agora: leitor da carta e histórico à esquerda, seu placar no canto de baixo à esquerda, adversários em cima, seu campo no meio, **mão embaixo saindo da borda** (aparece 62% da carta, `MAO_VIS`), e os botões Atacar/Passar a vez numa coluna à direita (`DIR()`), como o botão de fase do Master Duel.
+- Hover da mão: a carta sobe e cresce devagar (0,32 s, com leve "quique") e as vizinhas abrem espaço. O hover seco era o `translate` sem transição.
+- No computador o tema é sempre escuro (`ehComputador()`, `temaClaro()`): o botão de tema some do topo e do menu, e "Adversários lado a lado/faixas" também (não vale no pc).
+- Tela inicial no pc: duas colunas (jogar à esquerda, Regras aberta e ajustes à direita); menu do duelo em grade de 2 colunas.
+- Sons: todos os efeitos passam por `saida()` (corta graves abaixo de 55 Hz, realce de presença em 1,8 kHz e de agudos em 3,2 kHz, compressor leve), e os filtros passa-baixa dos estalos abriram ~1,9×. A música de fundo não mudou.
+- Num duelo de 2, o seu campo fica maior que o do adversário (o dele encolhe primeiro) e a barra dele fica centralizada.
 
 ## Versão de computador (v99, 19/12/2026)
 - Com mouse e janela larga (`pc()`: `pointer: fine`, largura ≥ 1000 e mais larga que alta), a mesa vira o layout do computador: a classe `.pc` vai na mesa, no `html` e no fundo. O menu troca "Celular em pé/deitado" por "Mesa do computador / do celular" (`cfg.telaPc`).

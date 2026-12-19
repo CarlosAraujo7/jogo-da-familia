@@ -187,13 +187,16 @@
     mesa.hidden = true; inicio.hidden = false;
     if (REDE.host && REDE.sala) mandarSala(); // regras mudadas por quem criou a sala chegam a todos
     aplicarGiro();
+    aplicarTema();
     atualizarCampo();
-    inicio.querySelectorAll('details[data-sec]').forEach(d => d.open ? abertos.add(d.dataset.sec) : abertos.delete(d.dataset.sec));
+    // no computador, Regras já começa aberta na coluna da direita (tem espaço de sobra)
+    if (ehComputador() && !abertos.pc) { abertos.pc = 1; abertos.add('regras'); }
+    else inicio.querySelectorAll('details[data-sec]').forEach(d => d.open ? abertos.add(d.dataset.sec) : abertos.delete(d.dataset.sec));
     const ops = NOMES.filter(n => n !== cfg.eu).slice(0, cfg.adversarios);
     const resumo = [`baralho ${rotulo('mundo')[1]}`, `${pacInicial(cfg.adversarios + 1)} de Paciência`, `mão de ${cfg.maoInicial}`, `compra ${cfg.compra}`, `${cfg.jogadas || 'sem limite de'} jogadas`].join(' · ');
     const sec = (id, titulo, sub, corpo) => `<details class="ini-sec" data-sec="${id}"${abertos.has(id) ? ' open' : ''}><summary><span><b>${titulo}</b><small>${esc(sub)}</small></span>${ic('fim', 'seta-sec')}</summary><div class="ini-corpo">${corpo}</div></details>`;
     const online = cfg.modo === 'online', s = REDE.sala, convidado = online && s && !REDE.host;
-    const modos = `<div class="modos">${[['robos', 'Contra robôs', 'neste celular'], ['online', 'Online', 'cada um no seu']].map(([v, r, s2]) =>
+    const modos = `<div class="modos">${[['robos', 'Contra robôs', ehComputador() ? 'neste computador' : 'neste celular'], ['online', 'Online', 'cada um no seu']].map(([v, r, s2]) =>
       `<button class="${(cfg.modo || 'robos') === v ? 'on' : ''}" data-modo="${v}"${REDE.sala && v === 'robos' ? ' disabled' : ''}><b>${r}</b><small>${s2}</small></button>`).join('')}</div>`;
     inicio.innerHTML = `
       <header class="ini-topo"><img src="icones/icone-192.png?v=5" alt=""><div><small>${online ? 'Duelo online' : 'Mesa de teste'}</small><h1>Duelo</h1></div></header>
@@ -216,9 +219,9 @@
           <p class="nota">Cada carta jogada ou baixada gasta 1 jogada. A Invocação Normal é 1 por turno; o Chamado (Invocação Especial) não conta nela. Com mais cartas que o limite no fim do turno, você descarta.</p>
           ${['chegada', 'dado', 'apanhei', 'pacGrupo', 'vitimismo'].map(htmlChave).join('')}
           ${htmlChave('fimBaralho')}`)}
-        ${sec('tela', 'Tela e ritmo', `${cfg.tema === 'claro' ? 'Claro' : 'Escuro'} · robôs ${rotulo('ritmo')[1].toLowerCase()}`, `<div class="passos">${['tempo', 'ritmo', 'tema', 'som', 'tela', 'layoutOps'].map(htmlPasso).join('')}</div>`)}
+        ${sec('tela', ehComputador() ? 'Som e ritmo' : 'Tela e ritmo', `${ehComputador() ? (cfg.som === false ? 'Sem som' : 'Sons ligados') : temaClaro() ? 'Claro' : 'Escuro'} · robôs ${rotulo('ritmo')[1].toLowerCase()}`, `<div class="passos">${(ehComputador() ? ['tempo', 'ritmo', 'som', 'musica'] : ['tempo', 'ritmo', 'tema', 'som', 'tela', 'layoutOps']).map(htmlPasso).join('')}</div>`)}
         ${sec('tabuleiro', 'Tabuleiro', nomeTabuleiro(cfg.tabuleiro), `<p class="ini-nota">Um Lugar com cenário próprio troca o tabuleiro durante o duelo.</p><div class="tab-esc">${['auto', ...ordemTabuleiros()].map(id =>
-          `<button class="${String(cfg.tabuleiro || 'auto') === id ? 'on' : ''}" data-k="tabuleiro" data-v='${JSON.stringify(id)}'><i style="background-image:url('${urlMini(id === 'auto' ? (cfg.tema === 'claro' && CAMPOS.has('mesa-dia') ? 'mesa-dia' : 'mesa') : id)}')"></i><small>${esc(nomeTabuleiro(id))}</small></button>`).join('')}</div>`)}
+          `<button class="${String(cfg.tabuleiro || 'auto') === id ? 'on' : ''}" data-k="tabuleiro" data-v='${JSON.stringify(id)}'><i style="background-image:url('${urlMini(id === 'auto' ? (temaClaro() && CAMPOS.has('mesa-dia') ? 'mesa-dia' : 'mesa') : id)}')"></i><small>${esc(nomeTabuleiro(id))}</small></button>`).join('')}</div>`)}
         ${sec('fotos', 'Fotos de perfil', 'Uma foto para cada jogador, guardada neste celular', `<div class="fotos-perfil">${NOMES.map(n => `<button class="foto-p" data-foto="${esc(n)}" style="--cor:${COR[n]}"><span class="av">${av(n)}</span><small>${FOTOS[n] ? 'trocar' : 'pôr a sua'}</small></button>`).join('')}</div>`)}
         <button class="ini-linha" data-acao="galeria">${ic('olho')}<span><b>Ver todas as cartas</b><small>${Object.values(CARTAS).filter(c => !c.mundo).length} da família, ${Object.values(CARTAS).filter(c => c.mundo === 'fantasia').length} da Fantasia e ${Object.keys(window.FUSOES || {}).length} fusões</small></span>${ic('fim', 'seta-sec')}</button>
       </nav>
@@ -743,6 +746,18 @@
     const passo = n > 1 ? Math.min(mw + 4, (disp - mw) / (n - 1)) : 0;
     const rot = Math.min(5, 28 / Math.max(n, 1));
     const meio = (n - 1) / 2;
+    if (pc()) {
+      // computador: em fila embaixo, uma sobre a outra, como no Master Duel; o mouse levanta a carta
+      const passoH = n > 1 ? Math.min(mw * .9, (larguraCol() - 40 - mw) / (n - 1)) : 0;
+      return P.mao.filter(c => c.uid !== S.ui.solta).map((c, k) => {
+        const sel = S.ui.sel === c.uid;
+        const pos = `rotate(0deg) translateY(${sel ? (-mw * .45).toFixed(1) : 0}px) translateX(0px) scale(1)`;
+        const estilo = `margin-left:${k ? (passoH - mw).toFixed(1) : 0}px;z-index:${sel ? 30 : k + 1}`;
+        const pode = S.vez === EU && !S.ui.ocupado && !S.batalha && podeJogarDaMao(c);
+        const f = S.ui.filtro, serve = f && pode && (f.fila === 'monstros' ? c.tipo === 'parente' : c.tipo !== 'parente');
+        return htmlCarta(c, { pos, estilo, pode: pode && !f, ativavel: pode && !f && ativavel(c), cls: f ? (serve ? 'serve' : 'nao-serve') : '' });
+      }).join('');
+    }
     if (deitado()) {
       const mh = mw * 1.4, passoV = n > 1 ? Math.min(mh + 4, (VH() - 30 - 12 - mh) / (n - 1)) : 0;
       return P.mao.filter(c => c.uid !== S.ui.solta).map((c, k) => {
@@ -885,7 +900,7 @@
   /* Computador: mouse e janela larga. A mesa usa a tela inteira (adversários lado a lado, a mão à direita)
      e ganha um leitor à esquerda, que mostra grande a carta que está sob o mouse. No menu dá para voltar ao jeito do celular. */
   const mouse_ = matchMedia('(pointer: fine)');
-  const pc = () => !GIRO && mouse_.matches && innerWidth >= 1000 && innerWidth > innerHeight * 1.15 && cfg.telaPc !== 'celular';
+  const pc = () => !GIRO && ehComputador();
   const deitado = () => pc() || (cfg.tela === 'deitado' ? (GIRO ? true : innerWidth > innerHeight) : false);
   function aplicarGiro() {
     const jogando = S && !mesa.hidden, telaDeitada = innerWidth > innerHeight;
@@ -910,9 +925,14 @@
     if (S && !mesa.hidden) desenhar();
   }
   // deitado: placar e botões à esquerda (HUD), os campos no meio, a mão empilhada à direita
-  const HUD = () => pc() ? Math.round(Math.min(380, Math.max(250, VW() * .2))) : 168;
-  const maoCol = () => pc() ? Math.min(220, Math.max(150, VW() * .11)) : Math.min(130, Math.max(96, VW() * .14));
-  const larguraCol = () => pc() ? VW() - HUD() - maoCol() - 56 : deitado() ? Math.min(VW() - HUD() - maoCol() - 36, 640) : Math.min(VW(), 520, VW() > VH() * .6 ? VH() * .45 : 520);
+  /* computador (como no Master Duel): o leitor da carta à esquerda, os botões do turno à direita,
+     o campo no meio e a mão embaixo, saindo da borda da tela */
+  const HUD = () => pc() ? Math.round(Math.min(400, Math.max(260, VW() * .2))) : 168;
+  const DIR = () => Math.round(Math.min(200, Math.max(150, VW() * .1)));
+  const maoCol = () => Math.min(130, Math.max(96, VW() * .14));
+  const larguraCol = () => pc() ? VW() - HUD() - DIR() - 32 - 44 : deitado() ? Math.min(VW() - HUD() - maoCol() - 36, 640) : Math.min(VW(), 520, VW() > VH() * .6 ? VH() * .45 : 520);
+  const MAO_VIS = .62; // quanto da carta da mão aparece acima da borda de baixo
+  const maoPc = fw => Math.min(176, Math.max(96, fw * 1.02));
   function tamanhos() {
     aplicarGiro();
     const W = larguraCol(), H = VH();
@@ -936,7 +956,7 @@
     const deit = P => P.monstros.filter(m => m && m.defesa).length * .4;
     const dMeu = deit(eu()), dOps = Math.max(0, ...outros().map(deit)), No = N + dOps;
     // no computador o seu campo para de crescer antes de espremer o leitor (a carta grande à esquerda, com pelo menos 240 px)
-    let fw = Math.min(pc() ? Math.min(150, (H - 40 - 22 - 90 - 240 * 1.4 - 16) / (1.4 * 1.7)) : 76, (W - 36 - N * 8) / (N + 0.7 + dMeu));
+    let fw = Math.min(pc() ? 190 : 76, (W - 36 - N * 8) / (N + 0.7 + dMeu));
     let mw = Math.min(118, W / 3.4);
     let ow = deitado() ? Math.min(pc() ? (nOps === 1 ? 140 : 118) : nOps === 1 ? 62 : 56, ((W - (nOps - 1) * 6) / nOps - 26 - (N - 1) * (nOps === 1 ? 10 : 4)) / No)
       : nOps === 1 ? Math.min(60, (W - 20 - 12 - (N - 1) * 10) / No)
@@ -944,27 +964,30 @@
       : Math.min(52, ((W - 12 - (colsOps() - 1) * 6) / colsOps() - 8 - 12 - (N - 1) * 4) / No);
     const altCampo = () => ow * 1.4 * 1.62 + 4; // a fileira de trás dos adversários é menor (62%)
     const linOps = Math.ceil(nOps / colsOps());
-    const altOps = () => deitado() ? altCampo() + 30 + 10 : faixas ? nOps * (altCampo() + 12) + (nOps - 1) * 5 : linOps * (altCampo() + ow * .55 * 1.4 + 48) + (linOps - 1) * 6;
+    const altOps = () => pc() ? altCampo() + 66 : deitado() ? altCampo() + 30 + 10 : faixas ? nOps * (altCampo() + 12) + (nOps - 1) * 5 : linOps * (altCampo() + ow * .55 * 1.4 + 48) + (linOps - 1) * 6;
     for (let k = 0; k < 60; k++) {
       if (deitado()) {
         // altura: topo + adversários + o seu campo (Personagens e fundo); a mão fica na coluna da direita
         // no computador ainda entra a faixa dos botões do turno, entre os adversários e o seu campo
-        const tot = pc() ? 40 + altOps() + 10 + 64 + 10 + (fw * 1.4 * 1.7 + 16) + 28 : 30 + altOps() + 10 + (fw * 1.4 * 1.7 + 16) + 6;
+        // no computador a mão fica embaixo do seu campo; aparece só a parte de cima das cartas (MAO_VIS)
+        const tot = pc() ? 40 + 30 + altOps() + (fw * 1.4 * 1.7 + 16) + maoPc(fw) * 1.4 * MAO_VIS + 4 : 30 + altOps() + 10 + (fw * 1.4 * 1.7 + 16) + 6;
         if (tot <= H) break;
-        if (fw > ow * 1.15) fw *= .97; else { fw *= .97; ow *= .975; }
+        // no computador o seu campo fica maior que o dos adversários (como no Master Duel): encolhe primeiro o deles
+        if (pc() && ow > fw * .78) ow *= .97; else if (fw > ow * 1.15) fw *= .97; else { fw *= .97; ow *= .975; }
         continue;
       }
       const tot = 34 + altOps() + (fw * .62 * 1.4 + 12) + (fw * 1.4 * 1.7 + 58) + (mw * 1.4 + 30) + 8;
       if (tot <= H) break;
       fw *= .97; ow *= .975; mw *= .985;
     }
-    if (deitado()) mw = maoCol() - 14;
     if (pc()) {
+      mw = maoPc(fw);
       mesa.style.setProperty('--hud', HUD() + 'px');
-      // o leitor: o maior que couber na coluna, deixando lugar para os botões do turno e o seu placar
-      // o leitor: o maior que couber na coluna, acima do seu placar (altura do seu campo) e deixando um pouco de histórico
-      mesa.style.setProperty('--lw', Math.max(140, Math.min(HUD() - 20, (H - 40 - 22 - (fw * 1.4 * 1.7 + 16) - 90) / 1.4)).toFixed(0) + 'px');
-    }
+      mesa.style.setProperty('--dir', DIR() + 'px');
+      // o leitor: o maior que couber na coluna, acima do seu placar e deixando um pouco de histórico embaixo
+      const baixo = Math.max(96, mw * 1.4 * MAO_VIS);
+      mesa.style.setProperty('--lw', Math.max(160, Math.min(HUD() - 20, (H - 40 - 20 - baixo - 130) / 1.4)).toFixed(0) + 'px');
+    } else if (deitado()) mw = maoCol() - 14;
     mesa.style.setProperty('--fw', fw.toFixed(1) + 'px');
     mesa.style.setProperty('--mw', mw.toFixed(1) + 'px');
     mesa.style.setProperty('--ow', ow.toFixed(1) + 'px');
@@ -1005,7 +1028,7 @@
     const tinha = new Set([...mesa.querySelectorAll(':scope > .folha, :scope > .dica')].map(e => e.className));
     const tinhaBalao = !!mesa.querySelector('.balao');
     mesa.innerHTML = `
-      <header class="j-topo"><button class="j-menu" data-acao="menu" aria-label="Menu">${ic('menu')}</button><button class="j-tema" data-acao="tema" aria-label="Tema">${ic(cfg.tema === 'claro' ? 'lua' : 'sol')}</button>
+      <header class="j-topo"><button class="j-menu" data-acao="menu" aria-label="Menu">${ic('menu')}</button>${pc() ? '' : `<button class="j-tema" data-acao="tema" aria-label="Tema">${ic(cfg.tema === 'claro' ? 'lua' : 'sol')}</button>`}
         <div class="j-log" data-acao="log">${esc(S.log[S.log.length - 1] || '')}</div><div class="j-volta">Rodada ${S.volta}</div></header>
       <section class="ops n${ops.length} ${emFaixas() ? 'faixas' : ''}">${ops.map(htmlOp).join('')}</section>
       <section class="centro">${htmlCentro()}</section>
@@ -1035,7 +1058,7 @@
   const urlMini = id => `campos/mini/${id}.jpg?v=${window.CAMPOS_V || VERSAO}`;
   // sem Lugar: o tabuleiro escolhido no menu; no automático, a mesa da sala (de dia no tema claro)
   const campoPadrao = () => urlCampo(cfg.tabuleiro && cfg.tabuleiro !== 'auto' && CAMPOS.has(cfg.tabuleiro) ? cfg.tabuleiro
-    : cfg.tema === 'claro' && CAMPOS.has('mesa-dia') ? 'mesa-dia' : 'mesa');
+    : temaClaro() && CAMPOS.has('mesa-dia') ? 'mesa-dia' : 'mesa');
   let campoAtual = null;
   function trocarCampo(url, lugar) {
     if (url === campoAtual) return;
@@ -1169,26 +1192,39 @@
     };
     // aba escondida: a música para; voltou, continua
     document.addEventListener('visibilitychange', () => { if (document.hidden) musica.parar(true); else if (musicaQuer) musica.tocar(musicaQuer); });
+    /* saída dos efeitos: um realce nos agudos e na presença (os sons soavam abafados) e um compressor leve,
+       que segura as pancadas fortes sem estourar */
+    let mixer = null;
+    function saida(c) {
+      if (mixer) return mixer;
+      const brilho = c.createBiquadFilter(); brilho.type = 'highshelf'; brilho.frequency.value = 3200; brilho.gain.value = 6;
+      const presenca = c.createBiquadFilter(); presenca.type = 'peaking'; presenca.frequency.value = 1800; presenca.Q.value = .8; presenca.gain.value = 3;
+      const grave = c.createBiquadFilter(); grave.type = 'highpass'; grave.frequency.value = 55;
+      const comp = c.createDynamicsCompressor(); comp.threshold.value = -14; comp.knee.value = 8; comp.ratio.value = 3.5; comp.attack.value = .003; comp.release.value = .18;
+      const vol = c.createGain(); vol.gain.value = 1.15;
+      grave.connect(presenca).connect(brilho).connect(comp).connect(vol).connect(c.destination);
+      return (mixer = grave);
+    }
     // um sopro de ruído filtrado (o "fush")
     function sopro(c, t, dur, f0, f1, vol, q = 1.2) {
       const s = c.createBufferSource(), f = c.createBiquadFilter(), g = c.createGain();
       s.buffer = ruido; f.type = 'bandpass'; f.Q.value = q;
       f.frequency.setValueAtTime(f0, t); f.frequency.exponentialRampToValueAtTime(f1, t + dur);
       g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(vol, t + dur * .3); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
-      s.connect(f).connect(g).connect(c.destination); s.start(t, Math.random() * .5); s.stop(t + dur + .02);
+      s.connect(f).connect(g).connect(saida(c)); s.start(t, Math.random() * .5); s.stop(t + dur + .02);
     }
     function tom(c, t, dur, f0, f1, vol, tipo = 'sine') {
       const o = c.createOscillator(), g = c.createGain();
       o.type = tipo; o.frequency.setValueAtTime(f0, t); o.frequency.exponentialRampToValueAtTime(f1, t + dur);
       g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(vol, t + .008); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
-      o.connect(g).connect(c.destination); o.start(t); o.stop(t + dur + .02);
+      o.connect(g).connect(saida(c)); o.start(t); o.stop(t + dur + .02);
     }
     // estalo seco: ruído que começa no volume máximo e some rápido (o "tac" de uma batida)
     function estalo(c, t, dur, tipo, freq, vol) {
       const s = c.createBufferSource(), f = c.createBiquadFilter(), g = c.createGain();
-      s.buffer = ruido; f.type = tipo; f.frequency.value = freq; f.Q.value = .7;
+      s.buffer = ruido; f.type = tipo; f.frequency.value = tipo === 'lowpass' ? Math.min(freq * 1.9, 16000) : freq; f.Q.value = .7;
       g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
-      s.connect(f).connect(g).connect(c.destination); s.start(t, Math.random() * .5); s.stop(t + dur + .02);
+      s.connect(f).connect(g).connect(saida(c)); s.start(t, Math.random() * .5); s.stop(t + dur + .02);
     }
     const toca = fn => (...a) => { const c = pronto(); if (c) fn(c, c.currentTime + .005, ...a); };
     const ultimo = {};
@@ -1241,9 +1277,9 @@
       quebra: toca((c, t) => {
         estalo(c, t, .03, 'highpass', 2000, .8);
         const s = c.createBufferSource(), f = c.createBiquadFilter(), g = c.createGain();
-        s.buffer = ruido; f.type = 'lowpass'; f.frequency.setValueAtTime(5000, t); f.frequency.exponentialRampToValueAtTime(200, t + .5);
+        s.buffer = ruido; f.type = 'lowpass'; f.frequency.setValueAtTime(9000, t); f.frequency.exponentialRampToValueAtTime(400, t + .5);
         g.gain.setValueAtTime(.9, t); g.gain.exponentialRampToValueAtTime(0.0001, t + .55);
-        s.connect(f).connect(g).connect(c.destination); s.start(t, Math.random() * .3); s.stop(t + .6);
+        s.connect(f).connect(g).connect(saida(c)); s.start(t, Math.random() * .3); s.stop(t + .6);
         for (let i = 0; i < 14; i++) estalo(c, t + .04 + Math.random() * .35, .02 + Math.random() * .04, 'bandpass', 3000 + Math.random() * 4000, .06 + Math.random() * .1);
       }),
       sacrificio: toca((c, t) => { sopro(c, t, .9, 300, 4000, .16, 1.4); [523, 784, 1047].forEach((f, i) => tom(c, t + .2 + i * .12, .6, f, f, .05)); }),
@@ -3720,16 +3756,16 @@
     abrirCamada(`<div class="fundo-escuro"><div class="painel"><h3>O que aconteceu</h3><ol reversed>${[...S.log].reverse().map(m => `<li>${esc(m)}</li>`).join('')}</ol></div></div>`);
   }
   function verMenu() {
-    abrirCamada(`<div class="fundo-escuro"><div class="painel"><h3>Menu</h3>
+    abrirCamada(`<div class="fundo-escuro"><div class="painel menu-painel"><h3>Menu</h3>
       <button class="bt" data-c="fechar">${ic('play')} Continuar</button>
       ${REDE.on ? '' : `<button class="bt" data-c="denovo">${ic('refazer')} Recomeçar o duelo</button>`}
       ${S && eu() && eu().cartorio ? `<button class="bt" data-c="cartorio">${ic('amor')} Cartório (fusões)</button>` : ''}
       ${mouse_.matches && innerWidth >= 1000 ? `<button class="bt" data-c="telapc">${ic('girar')} Mesa ${cfg.telaPc === 'celular' ? 'do celular' : 'do computador'}</button>` : `<button class="bt" data-c="tela">${ic('girar')} Celular ${cfg.tela === 'deitado' ? 'deitado' : 'em pé'}</button>`}
       <button class="bt" data-c="som">${ic(cfg.som === false ? 'som-off' : 'som')} Sons ${cfg.som === false ? 'desligados' : 'ligados'}</button>
       <button class="bt" data-c="musica">${ic(cfg.musica === false ? 'som-off' : 'som')} Música ${cfg.musica === false ? 'desligada' : 'ligada'}</button>
-      <button class="bt" data-c="tema">${ic(cfg.tema === 'claro' ? 'lua' : 'sol')} Tema ${cfg.tema === 'claro' ? 'escuro' : 'claro'}</button>
+      ${ehComputador() ? '' : `<button class="bt" data-c="tema">${ic(cfg.tema === 'claro' ? 'lua' : 'sol')} Tema ${cfg.tema === 'claro' ? 'escuro' : 'claro'}</button>`}
       ${!noApp() && document.documentElement.requestFullscreen && !document.fullscreenElement ? `<button class="bt" data-c="telacheia">${ic('telacheia')} Tela cheia</button>` : ''}
-      ${S && S.jogadores.length > 2 ? `<button class="bt" data-c="layout">${ic(cfg.layoutOps === 'grade' ? 'faixas' : 'colunas')} Adversários ${cfg.layoutOps === 'grade' ? 'em faixas' : 'lado a lado'}</button>` : ''}
+      ${S && S.jogadores.length > 2 && !pc() ? `<button class="bt" data-c="layout">${ic(cfg.layoutOps === 'grade' ? 'faixas' : 'colunas')} Adversários ${cfg.layoutOps === 'grade' ? 'em faixas' : 'lado a lado'}</button>` : ''}
       <button class="bt" data-c="opcoes">${ic('ajustes')} ${REDE.on ? 'Sair do duelo online' : 'Mudar as opções'}</button>
       <button class="bt" data-c="coletanea">${ic('livro')} Voltar para a Coletânea</button></div></div>`);
   }
@@ -3756,7 +3792,7 @@
       if (c === 'layout') { cfg.layoutOps = cfg.layoutOps === 'grade' ? 'faixas' : 'grade'; salvarCfg(); fecharCamada(); render(); }
       if (c === 'telacheia') { telaCheia(); fecharCamada(); }
       if (c === 'tema') { trocarTema(); fecharCamada(); }
-      if (c === 'telapc') { cfg.telaPc = cfg.telaPc === 'celular' ? 'pc' : 'celular'; salvarCfg(); verMenu(); girarTela(); return; }
+      if (c === 'telapc') { cfg.telaPc = cfg.telaPc === 'celular' ? 'pc' : 'celular'; salvarCfg(); aplicarTema(); verMenu(); girarTela(); return; }
       if (c === 'tela') { cfg.tela = cfg.tela === 'deitado' ? 'pe' : 'deitado'; salvarCfg(); verMenu(); girarTela(); return; }
       if (c === 'som') { cfg.som = cfg.som === false; salvarCfg(); verMenu(); if (cfg.som) som.abrir(); }
       if (c === 'musica') { cfg.musica = cfg.musica === false; salvarCfg(); verMenu(); if (cfg.musica) { const q = mundoDaMusica(); if (q) som.musica.tocar(q); } else som.musica.parar(); }
@@ -3872,10 +3908,14 @@
   }
 
   /* ================= tema ================= */
+  // computador: mouse e janela larga (a mesa do computador, no estilo do Master Duel). Lá o tema é sempre o escuro.
+  function ehComputador() { return matchMedia('(pointer: fine)').matches && innerWidth >= 1000 && innerWidth > innerHeight * 1.15 && cfg.telaPc !== 'celular'; }
+  function temaClaro() { return cfg.tema === 'claro' && !ehComputador(); }
   function aplicarTema() {
-    document.documentElement.dataset.tema = cfg.tema === 'claro' ? 'claro' : 'escuro';
+    document.documentElement.dataset.tema = temaClaro() ? 'claro' : 'escuro';
+    document.documentElement.classList.toggle('pc', ehComputador());
     const m = document.querySelector('meta[name="theme-color"]');
-    if (m) m.content = cfg.tema === 'claro' ? '#f4f1eb' : '#16181b';
+    if (m) m.content = temaClaro() ? '#f4f1eb' : '#16181b';
   }
   function trocarTema() {
     cfg.tema = cfg.tema === 'claro' ? 'escuro' : 'claro';
