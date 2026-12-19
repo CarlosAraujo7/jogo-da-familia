@@ -1,0 +1,314 @@
+/* Duelo em Família · mesa 3D do computador (Three.js).
+   A mesa de sempre (o DOM do jogo.js) continua por baixo, invisível no campo: ela cuida dos cliques, do arraste,
+   das regras e das animações. Esta camada é a "pele": a cada quadro ela lê onde cada casa e cada carta do campo
+   estão na tela e desenha um tabuleiro inclinado, com cartas de verdade (espessura, luz, sombra, brilho).
+   Como ela segue a carta invisível quadro a quadro, toda animação que já existe (pouso, ataque, tremida,
+   desaparecer) aparece em 3D sem precisar ser refeita. Só no computador; o celular não carrega nada disto. */
+import * as THREE from 'three';
+
+const T = () => window.MesaTela;
+const INCLINA = 34 * Math.PI / 180; // quanto o tabuleiro deita (0 = visto de cima)
+const FOV = 32;
+
+let renderer, cena, camera, chao, luz, mesaEl, ativo = false;
+const ray = new THREE.Raycaster(), plano = new THREE.Plane(new THREE.Vector3(0, 1, 0), 0), tmp = new THREE.Vector3(), ndc = new THREE.Vector2();
+const cartas = new Map(); // uid -> { g, alvo, ... }
+const casas = [];         // malha das casas vazias, reaproveitadas
+const tapetes = [];       // o tapete de cada lado
+const texturas = new Map();
+const imagens = new Map();
+let ultimo = performance.now();
+
+function iniciar() {
+  renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+  renderer.setPixelRatio(Math.min(2, window.devicePixelRatio || 1));
+  renderer.shadowMap.enabled = true;
+  renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+  renderer.outputColorSpace = THREE.SRGBColorSpace;
+  renderer.toneMapping = THREE.ACESFilmicToneMapping;
+  renderer.toneMappingExposure = 1.05;
+  const cv = renderer.domElement;
+  cv.className = 'mesa3d';
+  document.body.appendChild(cv);
+  cena = new THREE.Scene();
+  camera = new THREE.PerspectiveCamera(FOV, 1, 10, 20000);
+  cena.add(new THREE.HemisphereLight(0xfff3e0, 0x2a1c12, 1.35));
+  luz = new THREE.DirectionalLight(0xfff1d8, 2.1);
+  luz.castShadow = true;
+  luz.shadow.mapSize.set(2048, 2048);
+  luz.shadow.bias = -0.0004;
+  luz.shadow.radius = 6;
+  cena.add(luz, luz.target);
+  // só a sombra das cartas aparece na toalha (o cenário continua sendo a foto de fundo)
+  chao = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.ShadowMaterial({ opacity: 0.38 }));
+  chao.rotation.x = -Math.PI / 2;
+  chao.receiveShadow = true;
+  cena.add(chao);
+  addEventListener('resize', ajustar);
+  ajustar();
+  requestAnimationFrame(quadro);
+}
+
+function ajustar() {
+  const w = innerWidth, h = innerHeight;
+  renderer.setSize(w, h, false);
+  camera.aspect = w / h;
+  // 1 unidade do mundo ≈ 1 pixel no meio da tela
+  const d = (h / 2) / Math.tan(FOV * Math.PI / 360);
+  camera.position.set(0, d * Math.cos(INCLINA), d * Math.sin(INCLINA));
+  camera.lookAt(0, 0, 0);
+  camera.updateProjectionMatrix();
+  camera.updateMatrixWorld();
+  chao.scale.set(w * 4, h * 4, 1);
+  const s = Math.max(w, h);
+  luz.position.set(-s * 0.35, s * 1.2, s * 0.55);
+  Object.assign(luz.shadow.camera, { left: -s, right: s, top: s, bottom: -s, near: 10, far: s * 4 });
+  luz.shadow.camera.updateProjectionMatrix();
+}
+
+// ponto da tela (px) -> ponto no tabuleiro (y = 0)
+function noTabuleiro(x, y, alvo = new THREE.Vector3()) {
+  ndc.set((x / innerWidth) * 2 - 1, -(y / innerHeight) * 2 + 1);
+  ray.setFromCamera(ndc, camera);
+  return ray.ray.intersectPlane(plano, alvo) || alvo.set(0, 0, 0);
+}
+function larguraNoTabuleiro(r) {
+  const a = noTabuleiro(r.left, r.top + r.height / 2, new THREE.Vector3()), b = noTabuleiro(r.right, r.top + r.height / 2, new THREE.Vector3());
+  return a.distanceTo(b);
+}
+const naTela = v => { tmp.copy(v).project(camera); return { x: (tmp.x + 1) / 2 * innerWidth, y: (1 - tmp.y) / 2 * innerHeight }; };
+
+/* ---------------- desenho das faces (canvas 2D) ---------------- */
+const COR = { parente: '#d9a03a', truque: '#2f9e6a', equip: '#d2692a', lugar: '#2f7fc8', indireta: '#b0356f', fusao: '#8a5bd6' };
+const FUNDO = { parente: ['#f3dfb4', '#dcae5e'], truque: ['#cdeedb', '#7cc7a0'], equip: ['#f6dcc8', '#e39a68'], lugar: ['#d2e6f8', '#84b6e4'], indireta: ['#f2d2e2', '#cf86aa'], fusao: ['#e4d8f8', '#ad8be6'] };
+const W = 300, H = 420;
+function imagem(url, pronto) {
+  let im = imagens.get(url);
+  if (!im) { im = new Image(); im.decoding = 'async'; im.src = url; imagens.set(url, im); }
+  if (im.complete && im.naturalWidth) return im;
+  im.addEventListener('load', pronto, { once: true });
+  return null;
+}
+function arredondado(g, x, y, w, h, r) { g.beginPath(); g.roundRect(x, y, w, h, r); }
+function desenharFrente(g, d, tex) {
+  const tipo = d.tipo, cor = COR[tipo] || '#a08060', [f1, f2] = FUNDO[tipo] || ['#eee', '#bbb'];
+  g.clearRect(0, 0, W, H);
+  arredondado(g, 0, 0, W, H, 16); g.fillStyle = cor; g.fill();
+  const gr = g.createLinearGradient(0, 0, W, H); gr.addColorStop(0, f1); gr.addColorStop(1, f2);
+  arredondado(g, 9, 9, W - 18, H - 18, 11); g.fillStyle = gr; g.fill();
+  // arte
+  const ax = 18, ay = 52, aw = W - 36, ah = 250;
+  g.save(); arredondado(g, ax, ay, aw, ah, 6); g.clip();
+  g.fillStyle = '#2a2220'; g.fillRect(ax, ay, aw, ah);
+  const im = d.arte && imagem(d.arte, () => { desenharFrente(g, d, tex); tex.needsUpdate = true; });
+  if (im) { const s = Math.max(aw / im.naturalWidth, ah / im.naturalHeight), iw = im.naturalWidth * s, ih = im.naturalHeight * s; g.drawImage(im, ax + (aw - iw) / 2, ay + (ah - ih) * 0.22, iw, ih); }
+  g.restore();
+  g.strokeStyle = 'rgba(0,0,0,.35)'; g.lineWidth = 2; arredondado(g, ax, ay, aw, ah, 6); g.stroke();
+  // nome
+  g.fillStyle = 'rgba(255,255,255,.55)'; arredondado(g, 16, 14, W - 32, 32, 6); g.fill();
+  g.fillStyle = '#2a1a0c'; g.font = '700 19px "Cinzel", Georgia, serif'; g.textBaseline = 'middle';
+  let nome = d.nome; while (g.measureText(nome).width > W - 50 && nome.length > 4) nome = nome.slice(0, -2) + '…';
+  g.fillText(nome, 24, 31);
+  // tipo e números
+  g.fillStyle = 'rgba(255,255,255,.7)'; arredondado(g, 16, 312, W - 32, 92, 8); g.fill();
+  g.fillStyle = '#3a2a1a'; g.font = '600 15px system-ui, sans-serif';
+  g.fillText(d.rotulo, 26, 330);
+  if (tipo === 'parente' || tipo === 'fusao') {
+    // a força fica embaixo da carta (como no Master Duel), não na face
+    if (d.nivel) { g.fillStyle = '#e8a91c'; g.strokeStyle = '#7a4a08'; g.lineWidth = 2; for (let k = 0; k < Math.min(8, d.nivel); k++) { g.beginPath(); g.arc(W - 34 - k * 22, 372, 8, 0, Math.PI * 2); g.fill(); g.stroke(); } }
+  } else {
+    g.font = '800 26px "Anton", Impact, sans-serif'; g.fillStyle = cor; g.textAlign = 'center'; g.fillText(d.selo, W / 2, 374); g.textAlign = 'left';
+  }
+}
+function desenharVerso(g) {
+  const gr = g.createLinearGradient(0, 0, W, H); gr.addColorStop(0, '#3a2a1e'); gr.addColorStop(1, '#16100b');
+  arredondado(g, 0, 0, W, H, 16); g.fillStyle = gr; g.fill();
+  g.strokeStyle = '#c9a25a'; g.lineWidth = 5; arredondado(g, 14, 14, W - 28, H - 28, 10); g.stroke();
+  g.lineWidth = 1.5; arredondado(g, 24, 24, W - 48, H - 48, 8); g.stroke();
+  // rosa dos ventos (o mesmo símbolo do verso da mesa)
+  g.save(); g.translate(W / 2, H / 2); g.fillStyle = '#d8b46a';
+  for (let k = 0; k < 4; k++) { g.rotate(Math.PI / 2); g.beginPath(); g.moveTo(0, -78); g.lineTo(13, 0); g.lineTo(-13, 0); g.closePath(); g.fill(); }
+  g.rotate(Math.PI / 4); g.globalAlpha = .6;
+  for (let k = 0; k < 4; k++) { g.rotate(Math.PI / 2); g.beginPath(); g.moveTo(0, -46); g.lineTo(8, 0); g.lineTo(-8, 0); g.closePath(); g.fill(); }
+  g.globalAlpha = 1; g.strokeStyle = '#d8b46a'; g.lineWidth = 3; g.beginPath(); g.arc(0, 0, 32, 0, Math.PI * 2); g.stroke();
+  g.restore();
+}
+function texturaDe(chave, desenho) {
+  let t = texturas.get(chave);
+  if (t) return t;
+  const cv = document.createElement('canvas'); cv.width = W; cv.height = H;
+  t = new THREE.CanvasTexture(cv);
+  t.colorSpace = THREE.SRGBColorSpace;
+  t.anisotropy = renderer.capabilities.getMaxAnisotropy();
+  desenho(cv.getContext('2d'), t);
+  texturas.set(chave, t);
+  if (texturas.size > 400) { const [k, v] = texturas.entries().next().value; v.dispose(); texturas.delete(k); }
+  return t;
+}
+const VERSO = () => texturaDe('verso', g => desenharVerso(g));
+
+/* ---------------- uma carta 3D ---------------- */
+const BORDA = new THREE.MeshStandardMaterial({ color: 0xe9dcc4, roughness: .6 });
+function novaCarta() {
+  const g = new THREE.Group();
+  const corpo = new THREE.Mesh(new THREE.BoxGeometry(1, 1, 1), BORDA.clone());
+  corpo.castShadow = true;
+  const fr = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshStandardMaterial({ roughness: .42, metalness: .05 }));
+  fr.rotation.x = -Math.PI / 2;
+  const vs = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshStandardMaterial({ map: VERSO(), roughness: .5 }));
+  vs.rotation.x = Math.PI / 2;
+  // brilho embaixo (alvo, pode jogar, escolhida) e brilho por cima (mouse)
+  const aura = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({ map: texAura(), transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, opacity: 0 }));
+  aura.rotation.x = -Math.PI / 2;
+  const flip = new THREE.Group(); flip.add(corpo, fr, vs);
+  g.add(aura, flip);
+  cena.add(g);
+  return { g, flip, corpo, fr, vs, aura, pos: new THREE.Vector3(), rotY: 0, rotZ: 0, alt: 0, w: 0, op: 1, chave: '', nasceu: performance.now(), auraCor: new THREE.Color(), auraOp: 0 };
+}
+let _aura;
+function texAura() {
+  if (_aura) return _aura;
+  const cv = document.createElement('canvas'); cv.width = cv.height = 128;
+  const g = cv.getContext('2d'), gr = g.createRadialGradient(64, 64, 20, 64, 64, 64);
+  gr.addColorStop(0, 'rgba(255,255,255,1)'); gr.addColorStop(.55, 'rgba(255,255,255,.55)'); gr.addColorStop(1, 'rgba(255,255,255,0)');
+  g.fillStyle = gr; g.fillRect(0, 0, 128, 128);
+  return (_aura = new THREE.CanvasTexture(cv));
+}
+
+/* ---------------- casas e tapetes ---------------- */
+let _casa;
+function texCasa() {
+  if (_casa) return _casa;
+  const cv = document.createElement('canvas'); cv.width = 200; cv.height = 280;
+  const g = cv.getContext('2d');
+  g.fillStyle = 'rgba(14,10,7,.42)'; arredondado(g, 4, 4, 192, 272, 14); g.fill();
+  g.strokeStyle = 'rgba(243,226,196,.38)'; g.lineWidth = 3; arredondado(g, 6, 6, 188, 268, 13); g.stroke();
+  g.strokeStyle = 'rgba(243,226,196,.14)'; g.lineWidth = 1.5; arredondado(g, 16, 16, 168, 248, 9); g.stroke();
+  _casa = new THREE.CanvasTexture(cv); _casa.colorSpace = THREE.SRGBColorSpace;
+  return _casa;
+}
+function texTapete(cor) {
+  const cv = document.createElement('canvas'); cv.width = 512; cv.height = 256;
+  const g = cv.getContext('2d');
+  const gr = g.createLinearGradient(0, 0, 0, 256); gr.addColorStop(0, 'rgba(8,6,5,.55)'); gr.addColorStop(1, 'rgba(8,6,5,.42)');
+  g.fillStyle = gr; arredondado(g, 4, 4, 504, 248, 26); g.fill();
+  g.strokeStyle = cor; g.lineWidth = 4; arredondado(g, 8, 8, 496, 240, 23); g.stroke();
+  g.strokeStyle = 'rgba(255,240,210,.12)'; g.lineWidth = 2; arredondado(g, 18, 18, 476, 220, 18); g.stroke();
+  const t = new THREE.CanvasTexture(cv); t.colorSpace = THREE.SRGBColorSpace; return t;
+}
+function casa(k) {
+  if (!casas[k]) {
+    const m = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshStandardMaterial({ map: texCasa(), transparent: true, depthWrite: false, roughness: 1 }));
+    m.rotation.x = -Math.PI / 2; m.receiveShadow = true; cena.add(m); casas[k] = m;
+  }
+  return casas[k];
+}
+function tapete(k, cor) {
+  if (!tapetes[k]) {
+    const m = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshStandardMaterial({ map: texTapete(cor), transparent: true, depthWrite: false, roughness: 1 }));
+    m.rotation.x = -Math.PI / 2; m.receiveShadow = true; m.renderOrder = -1; cena.add(m); tapetes[k] = m;
+  }
+  return tapetes[k];
+}
+
+/* ---------------- a cada quadro: copia a mesa invisível ---------------- */
+const suave = (a, b, k) => a + (b - a) * k;
+function quadro(agora) {
+  requestAnimationFrame(quadro);
+  const dt = Math.min(0.05, (agora - ultimo) / 1000); ultimo = agora;
+  const t = T();
+  mesaEl = mesaEl || document.getElementById('mesa');
+  const liga = !!(t && t.ativo());
+  if (liga !== ativo) {
+    ativo = liga;
+    renderer.domElement.style.display = ativo ? '' : 'none';
+    document.documentElement.classList.toggle('tres', ativo);
+    if (!ativo) { for (const [, c] of cartas) cena.remove(c.g); cartas.clear(); }
+  }
+  if (!ativo) return;
+  const k = 1 - Math.exp(-dt * 22); // quanto a carta 3D anda até a invisível neste quadro (macio, sem atraso visível)
+
+  // tapetes: um atrás de cada campo
+  const lados = [...mesaEl.querySelectorAll('.meu-grade, .op-campo')];
+  lados.forEach((el, i) => {
+    const r = el.getBoundingClientRect(), m = tapete(i, el.classList.contains('meu-grade') ? 'rgba(80,160,255,.55)' : 'rgba(255,90,110,.5)');
+    const pad = 18, c = noTabuleiro(r.left + r.width / 2, r.top + r.height / 2), w = larguraNoTabuleiro({ left: r.left - pad, right: r.right + pad, top: r.top, height: r.height });
+    const a = noTabuleiro(r.left + r.width / 2, r.top - pad), b = noTabuleiro(r.left + r.width / 2, r.bottom + pad);
+    m.visible = r.width > 0; m.position.set(c.x, 0.2, (a.z + b.z) / 2); m.scale.set(w, Math.abs(b.z - a.z), 1);
+  });
+  for (let i = lados.length; i < tapetes.length; i++) tapetes[i].visible = false;
+
+  // casas vazias
+  const slots = [...mesaEl.querySelectorAll('.slot')];
+  let nc = 0;
+  for (const s of slots) {
+    if (s.querySelector('.carta[data-uid]')) continue;
+    const r = s.getBoundingClientRect(); if (!r.width) continue;
+    const m = casa(nc++), c = noTabuleiro(r.left + r.width / 2, r.top + r.height / 2), w = larguraNoTabuleiro(r) * 0.94;
+    m.visible = true; m.position.set(c.x, 0.5, c.z); m.scale.set(w, w * 1.4, 1);
+    m.material.emissive = m.material.emissive || new THREE.Color();
+    const esc = s.classList.contains('escolhida');
+    m.material.emissive.set(esc ? 0x806010 : 0x000000);
+  }
+  for (let i = nc; i < casas.length; i++) casas[i].visible = false;
+
+  // cartas do campo
+  const vistas = new Set();
+  for (const el of mesaEl.querySelectorAll('.slot .carta[data-uid]')) {
+    const uid = el.dataset.uid, d = t.carta(uid);
+    if (!d) continue;
+    vistas.add(uid);
+    let c = cartas.get(uid);
+    const r = el.getBoundingClientRect(), sr = el.closest('.slot').getBoundingClientRect();
+    const centro = noTabuleiro(r.left + r.width / 2, r.top + r.height / 2);
+    const wBase = larguraNoTabuleiro({ left: sr.left, right: sr.left + Math.min(sr.width, sr.height / 1.4), top: sr.top, height: sr.height }) * 0.94;
+    const escala = Math.max(0.2, r.width / Math.max(1, d.defesa ? r.width : Math.min(sr.width, sr.height / 1.4)));
+    if (!c) { c = novaCarta(); cartas.set(uid, c); c.pos.copy(centro); c.w = wBase; c.alt = 160; c.op = 0; }
+    // a carta invisível sobe (voo do pouso, ataque): a 3D levanta do tabuleiro
+    const alt = Math.max(0, (escala - 1) * 260) + (el.matches(':hover') ? 14 : 0) + (el.classList.contains('mirando') ? 30 : 0);
+    const virada = el.dataset.virada === '1', meu = d.minha;
+    const op = parseFloat(getComputedStyle(el).opacity) || 0;
+    c.pos.lerp(centro, k); c.w = suave(c.w, wBase, k); c.alt = suave(c.alt, alt, k * 0.8); c.op = suave(c.op, op, k);
+    c.rotY = suave(c.rotY, (meu ? 0 : Math.PI) + (d.defesa ? Math.PI / 2 : 0), k * 0.7);
+    c.rotZ = suave(c.rotZ, virada ? Math.PI : 0, k * 0.6);
+    const ch = virada ? 'v' : `${uid}|${d.nome}|${d.arte || ''}`;
+    if (ch !== c.chave) { c.chave = ch; if (!virada) c.fr.material.map = texturaDe(ch, (g, tx) => desenharFrente(g, d, tx)); c.fr.material.needsUpdate = true; }
+    const esp = c.w * 0.012 + 1.2;
+    c.g.position.set(c.pos.x, c.alt + esp / 2 + 0.6, c.pos.z);
+    c.g.rotation.y = c.rotY;
+    c.flip.rotation.z = c.rotZ;
+    c.corpo.scale.set(c.w, esp, c.w * 1.4);
+    c.fr.scale.set(c.w * 0.985, c.w * 1.4 * 0.985, 1); c.fr.position.y = esp / 2 + 0.05;
+    c.vs.scale.set(c.w * 0.985, c.w * 1.4 * 0.985, 1); c.vs.position.y = -esp / 2 - 0.05;
+    for (const m of [c.corpo.material, c.fr.material, c.vs.material]) { m.transparent = c.op < 0.99; m.opacity = c.op; }
+    // brilho: alvo / escolhida em azul, efeito pronto em dourado, mouse em branco
+    const cl = el.classList;
+    const corA = cl.contains('alvo') || cl.contains('mirado') ? 0xff4a5e : cl.contains('sel') || cl.contains('pode') || cl.contains('mirando') ? 0x58c8ff : cl.contains('ativavel') || cl.contains('responde') ? 0xffc850 : el.matches(':hover') ? 0xfff2d8 : null;
+    const pulso = 0.75 + 0.25 * Math.sin(agora / 260);
+    c.auraOp = suave(c.auraOp, corA == null ? 0 : (cl.contains('alvo') ? pulso : 0.85) * c.op, k);
+    if (corA != null) c.aura.material.color.set(corA);
+    c.aura.material.opacity = c.auraOp;
+    c.aura.visible = c.auraOp > 0.02;
+    c.aura.scale.set(c.w * 1.5, c.w * 1.4 * 1.32, 1); c.aura.position.y = -c.alt - esp / 2 + 0.3;
+    // a força ("1800/1500") fica logo abaixo da carta 3D
+    const fm = el.closest('.slot').querySelector('.forca-md');
+    if (fm) {
+      // a borda da carta mais perto da câmera (embaixo na tela), deitada ou em pé
+      tmp.set(0, 0, (d.defesa ? c.w : c.w * 1.4) / 2).add(c.g.position); tmp.y = 0;
+      const p = naTela(tmp);
+      fm.style.transform = `translateY(${(p.y - sr.bottom).toFixed(1)}px)`;
+    }
+  }
+  // cartas que saíram do campo: somem subindo um pouco
+  for (const [uid, c] of cartas) {
+    if (vistas.has(uid)) continue;
+    c.op -= dt * 3.2; c.alt += dt * 60;
+    if (c.op <= 0) { cena.remove(c.g); cartas.delete(uid); continue; }
+    for (const m of [c.corpo.material, c.fr.material, c.vs.material]) { m.transparent = true; m.opacity = c.op; }
+    c.g.position.y = c.alt; c.aura.visible = false;
+  }
+  renderer.render(cena, camera);
+}
+
+try { iniciar(); window.Mesa3D = { ligado: () => ativo }; }
+catch (e) { console.warn('Mesa 3D desligada:', e); }

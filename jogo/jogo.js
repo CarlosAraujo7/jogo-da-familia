@@ -3046,6 +3046,18 @@
     else if (location.hash === '#cartas') galeria();
     else telaInicio();
   });
+  // a mesa 3D do computador (mesa3d.js) lê daqui o que precisa para desenhar cada carta do campo
+  window.MesaTela = {
+    ativo: () => !!(S && pc() && !mesa.hidden && !document.documentElement.classList.contains('sem3d')),
+    carta: uid => {
+      const c = S && S.todas.get(uid); if (!c) return null;
+      const t = tipoClasse(c), f = arteDe(c);
+      return { tipo: t, nome: c.nome, arte: f ? urlArte(f, false) : null, a: c.tipo === 'parente' ? atk(c) : 0, a0: c.atk, d: c.tipo === 'parente' ? def(c) : 0, d0: c.def, nivel: c.nivel || 0, defesa: !!c.defesa, minha: c.dono === EU,
+        rotulo: c.fusao ? 'Fusão' : c.tipo === 'parente' ? (c.especial ? 'Personagem Especial' : 'Personagem') : c.sub === 'lugar' ? 'Lugar' : c.sub === 'equip' ? 'Equipamento' : c.tipo === 'indireta' ? 'Indireta' : 'Truque',
+        selo: c.tipo === 'indireta' ? 'INDIRETA' : c.sub === 'lugar' ? 'LUGAR' : c.sub === 'equip' ? 'EQUIPAMENTO' : c.sub === 'rapida' ? 'RÁPIDO' : 'TRUQUE' };
+    },
+  };
+
   // a ponte: o que o motor pode pedir à tela
   Object.assign(tela, {
     acabou, animarAtaque, baixadaFx, casarFx, chamadoFx, comando, confronto, contar, corDaVez, decidir, desfazerFx, destaque, elAlvo, elDe, elJog, elos, entradaEpica, escolher, escolherAlvo, espera, estilhacar, faixa, fimDeJogo, flutuar, frente, fx, golpe, letreiro, livre, mostrarErro, nEspNovo, numero, perguntarHumano, pouso, preCarregar, querAssistir, raioFx, regrasDe, render, revelarCompra, rolarDados, sacrificioFx, salvarCfg, seloFx, tremer, turnoHumano,

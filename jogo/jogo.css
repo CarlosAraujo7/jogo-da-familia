@@ -1854,3 +1854,12 @@ html.pc .menu-painel .bt { min-height: 48px; font-size: 15px; justify-content: f
 .mesa.pc .med-menu { right: 0; top: auto; bottom: calc(100% + 14px); translate: none; align-items: flex-end; }
 @keyframes med-op-entra { from { opacity: 0; transform: translateY(20px) scale(.85); } }
 .mesa.pc .med-op:hover:not(:disabled) { transform: scale(1.04); }
+
+/* ================= v106: mesa 3D do computador (mesa3d.js, Three.js) ================= */
+/* o canvas fica entre o cenário (foto) e a mesa; o campo de DOM continua lá, invisível, para cliques e animações */
+.mesa3d { position: fixed; inset: 0; width: 100vw; height: 100vh; z-index: -1; pointer-events: none; }
+html.tres .mesa.pc .slot .carta > .pos { opacity: 0 !important; }
+html.tres .mesa.pc .slot .carta * { animation: none !important; }
+html.tres .mesa.pc .slot, html.tres .mesa.pc .slot:empty { background: none !important; box-shadow: none !important; }
+html.tres .mesa.pc .slot::before, html.tres .mesa.pc .slot::after { display: none !important; }
+html.tres .mesa.pc .slot .forca-md { transition: none; }

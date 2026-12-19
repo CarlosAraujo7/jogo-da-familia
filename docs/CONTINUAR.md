@@ -38,6 +38,15 @@ Mesa no ar: versão `?v=101` em `jogo/index.html`. Para testar localmente, sirva
 ## Foco: só o computador (19/12/2026)
 O Carlos decidiu que daqui para a frente o foco é **somente a versão de computador**. Trabalhe e teste só no computador, em 1920×1080 e 1536×790. A versão de celular fica como está: não precisa de teste nem de opção nova.
 
+## Mesa 3D do computador (v106, 19/12/2026)
+
+- O Carlos acha o celular quase impecável e o computador horrível: o celular não deve mudar.
+- `jogo/mesa3d.js` (módulo, Three.js 0.170 do jsDelivr via importmap no index.html): só carrega com mouse (`hover: hover` e `pointer: fine`) e só liga com `pc()`.
+- É uma "pele": o campo de DOM continua por baixo (cliques, arraste, animações), com `.pos` das cartas transparente (classe `tres` no `<html>`). A cada quadro a camada lê o retângulo de cada casa e carta do campo, projeta no tabuleiro inclinado (34°) e desenha a carta 3D ali (espessura, luz, sombra, brilho de alvo/escolhida/efeito, virar e deitar macio). Por isso as animações de DOM (pouso, ataque, tremida, sumir) aparecem em 3D sozinhas.
+- Faces desenhadas em canvas (arte, nome, nível); a força continua no `.forca-md` do DOM, reposicionado embaixo da carta 3D.
+- Dados da carta: `window.MesaTela` no jogo.js. Para desligar a 3D em teste: classe `sem3d` no `<html>`.
+- Próximo: mão e pilhas em 3D, efeito holográfico ao passar o mouse, partículas na destruição, câmera que treme no ataque forte.
+
 ## Regras separadas da tela (v105, 19/12/2026)
 
 - Passo 1 do plano com o Carlos (separar regras e visual, depois a mesa em Three.js, depois TypeScript).
