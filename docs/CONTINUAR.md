@@ -35,6 +35,9 @@ Mesa no ar: versão `?v=101` em `jogo/index.html`. Para testar localmente, sirva
 - **Fusões:** nada de carta dividida com metade de uma arte e metade de outra. Cada fusão tem **uma arte nova** dela (gerada no Gemini). Enquanto não existe, usa uma arte provisória que já existe (segundo item do campo `foto`).
 - Os materiais da fusão são **por pessoa, não por carta**: qualquer carta do Pedro com qualquer carta da Milena, qualquer Carlos com qualquer Virna.
 
+## Foco: só o computador (19/12/2026)
+O Carlos decidiu que daqui para a frente o foco é **somente a versão de computador**. Trabalhe e teste só no computador, em 1920×1080 e 1536×790. A versão de celular fica como está: não precisa de teste nem de opção nova.
+
 ## Ritmo e interface do Master Duel (v101, 19/12/2026)
 O Carlos gravou um duelo inteiro do Master Duel. Esta versão copia o ritmo dele, sem usar nada do jogo (arte, nome ou som).
 - **Computador:** o campo tem 5 + 5 casas (`S.esp`; no online e no celular vale a regra "Espaços no campo"). A carta grande deixou de ficar sempre na tela: só aparece no canto de cima, à esquerda, quando você clica numa carta, e fecha quando você clica fora ou aperta Esc. O histórico saiu da tela e fica no topo (clique para ver tudo).
