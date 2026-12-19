@@ -38,6 +38,12 @@ Mesa no ar: versão `?v=101` em `jogo/index.html`. Para testar localmente, sirva
 ## Foco: só o computador (19/12/2026)
 O Carlos decidiu que daqui para a frente o foco é **somente a versão de computador**. Trabalhe e teste só no computador, em 1920×1080 e 1536×790. A versão de celular fica como está: não precisa de teste nem de opção nova.
 
+## Computador usa a mesa do celular (v109, 19/12/2026)
+
+- O Carlos não gostou da mesa do computador (nem da 3D): "tenta passar do jeito que está no celular para o desktop". **A prioridade é sempre o duelo com 4 pessoas.**
+- Agora o padrão no computador é a mesa do celular em pé (`ehLargo()` / classe `largo` no `<html>`): no meio da tela, na altura toda (até 620 px de largura), com o cenário desfocado enchendo os lados. O modo deitado não é usado em tela larga.
+- A mesa do computador (Master Duel, com a 3D) continua no menu como "Mesa do computador" (`cfg.telaPc === 'pc'`); o Three.js só é baixado nesse caso.
+
 ## Tabuleiro do Master Duel (v108, 19/12/2026)
 
 - O Carlos achou ruim a delimitação (caixa escura com borda azul/vermelha em cada lado). Agora é um tabuleiro só (com 1 adversário, os dois lados juntos, com uma linha fina no meio), sem borda colorida, e cada casa é uma placa em relevo colada na vizinha, com a carta em cima.

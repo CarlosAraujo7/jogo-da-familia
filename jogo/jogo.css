@@ -1887,3 +1887,12 @@ html.tres .mesa.pc .pilha > b, html.tres .mesa.pc .gel.pilha-gel b { z-index: 2;
 .mesa.pc .ops:not(.n1) { padding-left: 64px; }
 /* contador do Lugar (ex.: 0/4): um selo pequeno colado na carta, não um número solto */
 .mesa.pc .slot .cont { font-size: 12px; padding: 1px 6px; border-radius: 999px; background: rgba(10, 8, 6, .8); color: #f6e7c8; }
+
+/* ================= v109: computador com a mesa do celular ================= */
+/* a mesa em pé, igual à do celular, no meio da tela e na altura toda; o cenário enche os lados, desfocado */
+html.largo .mesa:not(.deitado) { max-width: min(620px, calc(58 * var(--vh))) !important; }
+html.largo .campo-bg::before { content: ""; position: absolute; inset: -40px; background: var(--fundo) center / cover no-repeat; filter: blur(22px) brightness(.45) saturate(.9); }
+html.largo .campo-bg .campo-img { left: 50%; right: auto; width: min(620px, calc(58 * var(--vh))); transform: translateX(-50%); background-size: cover !important;
+  box-shadow: 0 0 60px 20px rgba(0, 0, 0, .55); }
+html.largo .campo-bg::after { left: 50%; right: auto; width: min(620px, calc(58 * var(--vh))); transform: translateX(-50%); }
+html.largo body:has(#inicio:not([hidden])) .campo-img { transform: translateX(-50%) scale(1.1); }

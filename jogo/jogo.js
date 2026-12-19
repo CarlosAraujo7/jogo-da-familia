@@ -768,7 +768,7 @@
      e ganha um leitor à esquerda, que mostra grande a carta que está sob o mouse. No menu dá para voltar ao jeito do celular. */
   const mouse_ = matchMedia('(pointer: fine)');
   const pc = () => !GIRO && ehComputador();
-  const deitado = () => pc() || (cfg.tela === 'deitado' ? (GIRO ? true : innerWidth > innerHeight) : false);
+  const deitado = () => pc() || (cfg.tela === 'deitado' && !document.documentElement.classList.contains('largo') ? (GIRO ? true : innerWidth > innerHeight) : false);
   function aplicarGiro() {
     const jogando = S && !mesa.hidden, telaDeitada = innerWidth > innerHeight;
     // no computador não gira nada: só no celular (toque)
@@ -2750,7 +2750,7 @@
       <button class="bt" data-c="fechar">${ic('play')} Continuar</button>
       ${REDE.on ? '' : `<button class="bt" data-c="denovo">${ic('refazer')} Recomeçar o duelo</button>`}
       ${S && eu() && eu().cartorio ? `<button class="bt" data-c="cartorio">${ic('amor')} Cartório (fusões)</button>` : ''}
-      ${mouse_.matches && innerWidth >= 1000 ? `<button class="bt" data-c="telapc">${ic('girar')} Mesa ${cfg.telaPc === 'celular' ? 'do celular' : 'do computador'}</button>` : `<button class="bt" data-c="tela">${ic('girar')} Celular ${cfg.tela === 'deitado' ? 'deitado' : 'em pé'}</button>`}
+      ${mouse_.matches && innerWidth >= 1000 ? `<button class="bt" data-c="telapc">${ic('girar')} Mesa ${cfg.telaPc === 'pc' ? 'do computador' : 'do celular'}</button>` : `<button class="bt" data-c="tela">${ic('girar')} Celular ${cfg.tela === 'deitado' ? 'deitado' : 'em pé'}</button>`}
       <button class="bt" data-c="som">${ic(cfg.som === false ? 'som-off' : 'som')} Sons ${cfg.som === false ? 'desligados' : 'ligados'}</button>
       <button class="bt" data-c="musica">${ic(cfg.musica === false ? 'som-off' : 'som')} Música ${cfg.musica === false ? 'desligada' : 'ligada'}</button>
       ${ehComputador() ? '' : `<button class="bt" data-c="tema">${ic(cfg.tema === 'claro' ? 'lua' : 'sol')} Tema ${cfg.tema === 'claro' ? 'escuro' : 'claro'}</button>`}
@@ -2782,7 +2782,7 @@
       if (c === 'layout') { cfg.layoutOps = cfg.layoutOps === 'grade' ? 'faixas' : 'grade'; salvarCfg(); fecharCamada(); render(); }
       if (c === 'telacheia') { telaCheia(); fecharCamada(); }
       if (c === 'tema') { trocarTema(); fecharCamada(); }
-      if (c === 'telapc') { cfg.telaPc = cfg.telaPc === 'celular' ? 'pc' : 'celular'; salvarCfg(); aplicarTema(); verMenu(); girarTela(); return; }
+      if (c === 'telapc') { cfg.telaPc = cfg.telaPc === 'pc' ? 'celular' : 'pc'; salvarCfg(); aplicarTema(); verMenu(); girarTela(); return; }
       if (c === 'tela') { cfg.tela = cfg.tela === 'deitado' ? 'pe' : 'deitado'; salvarCfg(); verMenu(); girarTela(); return; }
       if (c === 'som') { cfg.som = cfg.som === false; salvarCfg(); verMenu(); if (cfg.som) som.abrir(); }
       if (c === 'musica') { cfg.musica = cfg.musica === false; salvarCfg(); verMenu(); if (cfg.musica) { const q = mundoDaMusica(); if (q) som.musica.tocar(q); } else som.musica.parar(); }
@@ -2907,11 +2907,14 @@
 
   /* ================= tema ================= */
   // computador: mouse e janela larga (a mesa do computador, no estilo do Master Duel). Lá o tema é sempre o escuro.
-  function ehComputador() { return matchMedia('(pointer: fine)').matches && innerWidth >= 1000 && innerWidth > innerHeight * 1.15 && cfg.telaPc !== 'celular'; }
+  function ehComputador() { return matchMedia('(pointer: fine)').matches && innerWidth >= 1000 && innerWidth > innerHeight * 1.15 && cfg.telaPc === 'pc'; }
+  // computador com a mesa do celular (o padrão desde a v109): a mesa em pé no meio da tela, o cenário enche os lados
+  function ehLargo() { return matchMedia('(pointer: fine)').matches && innerWidth > innerHeight * 1.15 && !ehComputador(); }
   function temaClaro() { return cfg.tema === 'claro' && !ehComputador(); }
   function aplicarTema() {
     document.documentElement.dataset.tema = temaClaro() ? 'claro' : 'escuro';
     document.documentElement.classList.toggle('pc', ehComputador());
+    document.documentElement.classList.toggle('largo', ehLargo());
     const m = document.querySelector('meta[name="theme-color"]');
     if (m) m.content = temaClaro() ? '#f4f1eb' : '#16181b';
   }
@@ -3035,7 +3038,7 @@
   addEventListener('pointercancel', () => fimArrasto(true));
 
   let redim = null;
-  addEventListener('resize', () => { clearTimeout(redim); redim = setTimeout(() => { if (S && !mesa.hidden) desenhar(); }, 150); });
+  addEventListener('resize', () => { aplicarTema(); clearTimeout(redim); redim = setTimeout(() => { if (S && !mesa.hidden) desenhar(); }, 150); });
 
   aplicarTema();
   // No celular, fora do app instalado: o primeiro toque na mesa entra em tela cheia (o navegador exige um toque).
