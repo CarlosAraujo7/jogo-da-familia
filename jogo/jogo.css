@@ -779,6 +779,15 @@ body, body:has(.mesa:not([hidden])) { background: transparent !important; }
 .num.dano { color: #ff5442; text-shadow: 0 6px 14px rgba(0, 0, 0, .6); }
 .num.dano.grande { font-size: 70px; -webkit-text-stroke-width: 9px; }
 .num.cura { color: #8ff0b0; -webkit-text-stroke-color: #052410; }
+/* confronto da batalha: a força de cada carta em cima dela */
+.num.forca { font-size: 38px; color: #fff3dc; display: flex; flex-direction: column; align-items: center; line-height: .9; }
+.num.forca small { font: 400 13px/1 var(--gibi); letter-spacing: .06em; -webkit-text-stroke: 3px #1a0904; color: #f0d9b0; }
+.num.forca.ganha { color: #ffd24a; }
+.num.forca.perde { color: #ff6a5c; }
+/* carta que ganhou (dourado) ou perdeu (vermelho) força: uma moldura de luz por cima dela */
+.fx.aura-forca { border-radius: 7px; z-index: 58; border: 2px solid var(--cor); box-shadow: 0 0 14px 3px var(--cor), inset 0 0 18px var(--cor); }
+/* cura: faíscas verdes subindo */
+.fx.bolha-cura { width: 7px; height: 7px; border-radius: 50%; background: #9ff5bf; box-shadow: 0 0 8px #5fe08f; z-index: 129; }
 .golpe { position: fixed; z-index: 131; pointer-events: none !important; white-space: nowrap;
   font: 400 34px/1 var(--gibi); letter-spacing: .04em; color: #ffe066; paint-order: stroke fill; -webkit-text-stroke: 6px #2a0d00;
   text-shadow: 3px 4px 0 #c8361e, 0 8px 16px rgba(0, 0, 0, .55); }
@@ -1370,3 +1379,12 @@ html[data-giro="90"] .fim-lista { flex-direction: row; flex-wrap: wrap; justify-
 /* v76: com 5 mundos, a escolha quebra em duas linhas no celular em pé */
 .ini-corpo .seg.grande.mundos:has(> :nth-child(5)) { flex-wrap: wrap; gap: 2px; }
 .ini-corpo .seg.grande.mundos:has(> :nth-child(5)) button { flex: 1 1 30%; }
+
+/* saiu do duelo contra os robôs: continuar assistindo ou ver o placar */
+.assistir-box { text-align: center; max-width: 320px; padding: 0 18px; }
+.assistir-box h2 { font: 400 30px/1.05 var(--impacto); margin: 0 0 8px; color: #ff6a5c; }
+.assistir-box p { margin: 0 0 16px; color: #e9dfcf; font-size: 15px; }
+.assistir-box .zoom-bts { flex-direction: column; gap: 8px; }
+.bt-placar { display: block; margin: 6px auto 0; padding: 5px 14px; border-radius: 999px; border: 1px solid rgba(255, 240, 220, .35); background: rgba(20, 12, 6, .7); color: #f3e9da; font: 700 12px/1 var(--fonte); pointer-events: auto; }
+.fundo-escuro.assistir { background: rgba(10, 7, 5, .9); }
+.assistir-box .bt { flex-direction: row; justify-content: center; gap: 8px; }
