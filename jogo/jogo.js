@@ -14,7 +14,7 @@
     mundo: 'familia', mundoRobos: 'familia',
   };
   // Paciência do começo: com 3 ou 4 jogadores, um pouco menos (a partida em grupo não se arrasta)
-  const pacInicial = (n, o = cfg) => Math.max(2000, o.paciencia - (o.pacGrupo ? 1000 * Math.max(0, n - 2) : 0));
+  const pacInicial = (n, o = cfg) => Math.max(2000, o.paciencia - (o.pacGrupo ? 500 * Math.max(0, n - 2) : 0));
   const RITMO = { calmo: 1.5, normal: 1, rapido: 0.55 };
   const SUB = { normal: 'Normal', rapida: 'Rápido', lugar: 'Lugar', resposta: 'Resposta', equip: 'de Equipamento' };
   const GATILHO = { ataque: 'quando te atacarem', invocacao: 'quando alguém invocar', ativacao: 'quando alguém ativar uma carta', livre: 'a qualquer momento' };
@@ -141,7 +141,7 @@
     chegada: ['Rodada de chegada', [[true, 'Sim'], [false, 'Não']], 'Ninguém ataca na 1ª rodada.'],
     dado: ['Dado para a ordem', [[true, 'Sim'], [false, 'Não']], 'Antes do duelo, cada um rola um dado: quem tirar mais começa.'],
     apanhei: ['"Já apanhei hoje"', [[true, 'Sim'], [false, 'Não']], 'Com 3 ou mais: quem já apanhou de 2 jogadores diferentes fica protegido até a vez dele. Quem está sem Personagens no campo fica protegido depois de apanhar de 1.'],
-    pacGrupo: ['Paciência no grupo', [[true, 'Menor'], [false, 'Igual']], 'Com 3 jogadores, cada um começa com 1000 a menos; com 4, com 2000 a menos. A partida fica mais curta.'],
+    pacGrupo: ['Paciência no grupo', [[true, 'Menor'], [false, 'Igual']], 'Com 3 jogadores, cada um começa com 500 a menos; com 4, com 1000 a menos. A partida fica mais curta.'],
     vitimismo: ['Vitimismo', [[true, 'Sim'], [false, 'Não']], 'Quem tem a menor Paciência (até metade da Coroa) compra 1 a mais.'],
     tempo: ['Tempo para responder', [[8, '8 s'], [15, '15 s'], [20, '20 s'], [0, '∞', 'sem limite']]],
     ritmo: ['Velocidade dos robôs', [['calmo', 'Calma'], ['normal', 'Normal'], ['rapido', 'Rápida']]],

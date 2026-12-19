@@ -1,7 +1,7 @@
 # Para continuar (passagem de bastão, 18/12/2026)
 
 Leia antes: `CLAUDE.md`, `docs/REGRAS.md`, `docs/COMBOS-E-FUSOES.md`, `docs/DECKS-TEMATICOS.md`.
-Mesa no ar: versão `?v=80` em `jogo/index.html`. Para testar localmente, sirva a pasta do repositório (ex.: `python -m http.server 8767`) e abra `http://localhost:8767/jogo/`. Em localhost, `window.__duelo()` devolve o estado `S`, `window.__render()` redesenha a mesa (útil para montar uma situação de teste), `window.__carta(id, dono)` cria uma carta (ponha em `P.mao` ou `P.monstros`), `window.__dano(id, n)` tira Paciência de alguém e `window.__som().musica.estado()` diz se a música de fundo está tocando. Para testar um mundo que ainda não aparece, rode `window.mundoPronto = () => true` antes de clicar em Começar duelo.
+Mesa no ar: versão `?v=81` em `jogo/index.html`. Para testar localmente, sirva a pasta do repositório (ex.: `python -m http.server 8767`) e abra `http://localhost:8767/jogo/`. Em localhost, `window.__duelo()` devolve o estado `S`, `window.__render()` redesenha a mesa (útil para montar uma situação de teste), `window.__carta(id, dono)` cria uma carta (ponha em `P.mao` ou `P.monstros`), `window.__dano(id, n)` tira Paciência de alguém e `window.__som().musica.estado()` diz se a música de fundo está tocando. Para testar um mundo que ainda não aparece, rode `window.mundoPronto = () => true` antes de clicar em Começar duelo.
 
 ## Prompt para o próximo agente
 
@@ -35,11 +35,11 @@ Mesa no ar: versão `?v=80` em `jogo/index.html`. Para testar localmente, sirva 
 - **Fusões:** nada de carta dividida com metade de uma arte e metade de outra. Cada fusão tem **uma arte nova** dela (gerada no Gemini). Enquanto não existe, usa uma arte provisória que já existe (segundo item do campo `foto`).
 - Os materiais da fusão são **por pessoa, não por carta**: qualquer carta do Pedro com qualquer carta da Milena, qualquer Carlos com qualquer Virna.
 
-## O que mudou na v80 (18/12/2026)
+## O que mudou na v80 e v81 (18/12/2026)
 - **Confronto na batalha (`confronto()`):** quando um Personagem ataca outro, as duas forças aparecem grandes em cima das cartas (ATQ ou DEF); a maior cresce dourada, a menor treme e cai vermelha (no empate, as duas tremem). Substitui o "1400 × 1500" pequeno.
 - **Número de dano e cura na sua barra** sai logo acima dela, para o contador da Paciência continuar visível rodando (antes o "+500" cobria o "8000").
 - **Ganhou ou perdeu ATQ:** a carta acende com uma moldura dourada (e faíscas subindo) ou vermelha, pelo `flutuar` de qualquer texto com "ATQ". **Cura:** faíscas verdes sobem da barra de quem se recuperou.
-- **Paciência no grupo (`cfg.pacGrupo`, padrão "Menor"):** com 3 jogadores, cada um começa com 1000 a menos; com 4, com 2000 a menos (8000 vira 6000). O resumo da tela inicial já mostra o valor certo; a barra usa `S.pacInicio` como cheia. Vale no online (está em `REGRAS`).
+- **Paciência no grupo (`cfg.pacGrupo`, padrão "Menor"):** com 3 jogadores, cada um começa com 500 a menos; com 4, com 1000 a menos (8000 vira 7000). Com 6000 (v80), a partida de 4 durou só 20 turnos e alguém ainda saía na 2ª rodada; com 7000 (v81), 47 turnos em 15 rodadas (6,2 min no ritmo rápido), e o 1º só saiu na 7ª rodada. O resumo da tela inicial já mostra o valor certo; a barra usa `S.pacInicio` como cheia. Vale no online (está em `REGRAS`).
 - **"Sem ninguém em casa":** com 3 ou mais e "Já apanhei hoje" ligado, quem está sem Personagem no campo fica protegido depois de apanhar de 1 pessoa (antes eram 2), até a vez dele. Era o que fazia alguém sair na 2ª rodada com 4 jogadores.
 - **Continuar assistindo:** contra os robôs, quem perde escolhe "Continuar assistindo" ou "Ver o placar". Assistindo, o meio da mesa mostra o botão "Ver o placar" (ele reage ao apertar, `pointerdown`, porque a mesa se refaz o tempo todo na vez dos robôs). `S.assistindo`; o laço da partida para quando `S.fim`.
 - **Truque "Casamento no Cartório"** (Família, `fx: 'cartorio'`): faz a fusão mais forte que der, com noivos do campo ou da mão (`materiaisComMao`, `melhorCasamento`). Não gasta jogada a mais e não pede resposta de novo. Sem noivos, não brilha ("Faltam os noivos"). O robô usa quando dá. Arte provisória: a 67 (Pedro e Milena no casamento); a arte própria vai se chamar `carta-cartorio`.
@@ -80,5 +80,5 @@ Mesa no ar: versão `?v=80` em `jogo/index.html`. Para testar localmente, sirva 
 7. **Partidas completas com robôs (18/12/2026, `?robo`, ritmo rápido):**
    - **4 jogadores:** 34 turnos, cerca de 17 min (no ritmo normal, com gente, passaria de 25 min). A Milena saiu **na 2ª rodada**: ficou sem Personagens e todos atacaram direto nela. **3 jogadores:** 8 rodadas, 12 min; o Carlos saiu na 3ª rodada pelo mesmo motivo. Nenhum erro de JavaScript.
    - **Feito (v73):** com 3 ou mais, o robô espalha os ataques (prefere o líder e evita quem já apanhou na rodada, a não ser que dê para acabar com ele): `alvoDeAtaqueBot`. O placar final agora ordena por Paciência quem ficou até o fim.
-   - **Feito (v80):** Paciência menor no grupo (6000 com 4), proteção de quem está sem Personagens e "Continuar assistindo". Falta medir de novo quanto dura uma partida de 4 com essas regras.
+   - **Feito (v80):** Paciência menor no grupo (6000 com 4), proteção de quem está sem Personagens e "Continuar assistindo". Medido na v81: 4 robôs, ritmo rápido, 6,2 min, 47 turnos, 1º eliminado na 7ª rodada, sem erros.
 6. **Não verificado:** celular deitado com o tabuleiro em pé (`GIRO = -90`), os sons de ouvido e a tela de campeão deitada.
