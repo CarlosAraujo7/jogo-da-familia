@@ -1511,3 +1511,57 @@ html[data-giro="90"] .fim-lista { flex-direction: row; flex-wrap: wrap; justify-
 .num.dano.grande { font-size: 36px; -webkit-text-stroke-width: 5.5px; }
 .fx.risco-dano { width: 92px; height: 9px; border-radius: 5px; z-index: 129; background: linear-gradient(90deg, transparent, #ff5442 30%, #ffb08a 55%, transparent); filter: blur(.5px); }
 .fx.anel-cura { width: 54px; height: 54px; border-radius: 50%; z-index: 129; border: 2px solid #8ff0b0; box-shadow: 0 0 10px #5fe08f88, inset 0 0 8px #5fe08f66; }
+
+/* ===== computador (mouse e janela larga): a mesa ocupa a tela, com o leitor de cartas à esquerda ===== */
+.campo-bg.pc::before { content: ""; position: absolute; inset: -40px; background: var(--fundo) center / cover no-repeat; filter: blur(22px) brightness(.5) saturate(.9); }
+.campo-bg.pc .campo-img { background-size: cover !important; filter: blur(1.5px) brightness(.85); transform: scale(1.02); }
+.campo-bg.pc .campo-img:not(:last-child) { opacity: 0; }
+.campo-bg.pc::after { background: radial-gradient(90% 90% at 50% 50%, transparent 40%, rgba(0, 0, 0, .5)); }
+.mesa.pc { column-gap: 22px; row-gap: 10px; padding: 0 16px 12px;
+  grid-template-columns: var(--hud) 1fr calc(var(--mw) + 14px); grid-template-rows: 40px auto 1fr auto;
+  grid-template-areas: "topo topo topo" "leitor ops mao" "leitor centro mao" "info meu mao"; }
+.mesa.pc > .j-topo { height: 40px; }
+.mesa.pc > .j-topo .j-log { font-size: 14px; }
+.mesa.pc > .j-topo .j-volta { font-size: 15px; }
+.mesa.pc > .leitor { grid-area: leitor; min-height: 0; overflow: hidden; display: flex; flex-direction: column; align-items: center; gap: 10px; }
+.mesa.pc > .leitor > .leitor-c { width: var(--lw); height: calc(var(--lw) * 1.4); flex: none; display: grid; place-items: center; }
+.mesa.pc > .leitor .leitor-carta { --w: var(--lw); pointer-events: auto; }
+.mesa.pc > .leitor .leitor-carta .c-texto { max-height: 46cqw; }
+.mesa.pc > .leitor .leitor-carta::before { content: ""; position: absolute; inset: 1.5% 2%; border-radius: 5cqw; box-shadow: 0 18px 30px rgba(0, 0, 0, .55); pointer-events: none; }
+.mesa.pc > .leitor .leitor-carta, .mesa.pc > .leitor .leitor-carta .in { transform-style: flat; }
+.mesa.pc > .leitor .leitor-carta .face { backface-visibility: visible; }
+.mesa.pc > .leitor .leitor-carta .verso { display: none; }
+.leitor-vazio { width: 100%; aspect-ratio: 1 / 1.4; box-sizing: border-box; border: 2px dashed rgba(243, 233, 218, .25); border-radius: 18px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; padding: 24px; text-align: center; color: rgba(243, 233, 218, .75); background: rgba(10, 8, 6, .35); }
+.leitor-vazio .ic { width: 38px; height: 38px; opacity: .7; }
+.leitor-vazio b { font: 400 22px/1.1 var(--impacto); letter-spacing: .03em; color: #f3e9da; }
+.leitor-vazio span { font-size: 14px; line-height: 1.35; }
+.mesa.pc > .centro { align-self: center; justify-self: center; flex-direction: row; gap: 18px; }
+.mesa.pc > .centro > .turno-bts { width: auto; flex-direction: row; gap: 28px; padding: 10px 26px; border-radius: 999px; background: rgba(12, 9, 7, .62); box-shadow: 0 6px 22px rgba(0, 0, 0, .45), inset 0 0 0 1px rgba(243, 233, 218, .12); }
+.mesa.pc > .centro > .vezinfo { width: auto; padding: 10px 22px; border-radius: 999px; background: rgba(12, 9, 7, .62); }
+.mesa.pc .hist { align-self: stretch; flex: 1; min-height: 0; overflow: hidden; display: flex; flex-direction: column; justify-content: flex-end; gap: 4px; padding: 10px 12px; border-radius: 14px; background: rgba(12, 9, 7, .55); cursor: pointer;
+  -webkit-mask-image: linear-gradient(transparent, #000 40%); mask-image: linear-gradient(transparent, #000 40%); }
+.mesa.pc .hist p { margin: 0; font-size: 13px; line-height: 1.3; color: rgba(243, 233, 218, .72); }
+.mesa.pc .hist p:last-child { color: #f3e9da; font-weight: 600; }
+.mesa.pc > .centro > .turno-bts .bt { height: 44px; font-size: 15px; }
+.mesa.pc > .centro > .turno-bts .bt-turno .ic { width: 34px; height: 34px; }
+.mesa.pc > .centro > .vezinfo { font-size: 15px; }
+.mesa.pc .meu-info { padding: 10px 14px; }
+.mesa.pc .meu-info .pac span { font-size: 30px; }
+.mesa.pc .op { padding: 8px 10px 10px; border-radius: 16px; }
+.mesa.pc .op-nome b { font-size: 15px; }
+.mesa.pc .op .av { width: 34px; height: 34px; }
+.mesa.pc .op .pac span { font-size: 14px; }
+.mesa.pc .op .pilha, .mesa.pc .op .gel { --sw: calc(var(--ow) * .42); font-size: 11px; }
+.mesa.pc .op .pilha > b, .mesa.pc .op .gel em { font-size: 12px; }
+.mesa.pc .op .carta.mini { --w: calc(var(--ow) * .2); }
+.mesa.pc .op-mao .carta + .carta { margin-left: calc(var(--ow) * -.1); }
+.mesa.pc .centro .ativando { left: calc(var(--hud) + 38px + (calc(100 * var(--vw)) - var(--hud) - var(--mw) - 14px - 76px) / 2); }
+.mesa.pc .centro .ativando .carta { --w: min(calc(var(--fw) * 1.6), 240px); }
+.mesa.pc .carta:not(.z-zoom) { cursor: pointer; }
+.mesa.pc .mao .carta:hover .pos { translate: -16px 0; }
+.mesa.pc .slot .carta:hover .in { filter: brightness(1.12); }
+html.pc .sobre .z-zoom:not(.leitor-carta) { --w: min(460px, calc((calc(100 * var(--vh)) - 150px) / 1.4)); }
+html.pc .dq-box .z-zoom { --w: min(400px, calc((calc(100 * var(--vh)) - 200px) / 1.4)); }
+.mesa.pc .leitor-vazio { padding: 16px; }
+.mesa.pc .leitor-vazio b { font-size: clamp(16px, calc(var(--lw) * .075), 22px); }
+.mesa.pc .leitor-vazio span { font-size: clamp(12px, calc(var(--lw) * .05), 14px); }

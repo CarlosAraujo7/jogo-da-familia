@@ -882,7 +882,11 @@
   let GIRO = 0;
   const toque_ = matchMedia('(pointer: coarse)');
   const VW = () => GIRO ? innerHeight : innerWidth, VH = () => GIRO ? innerWidth : innerHeight;
-  const deitado = () => cfg.tela === 'deitado' ? (GIRO ? true : innerWidth > innerHeight) : false;
+  /* Computador: mouse e janela larga. A mesa usa a tela inteira (adversários lado a lado, a mão à direita)
+     e ganha um leitor à esquerda, que mostra grande a carta que está sob o mouse. No menu dá para voltar ao jeito do celular. */
+  const mouse_ = matchMedia('(pointer: fine)');
+  const pc = () => !GIRO && mouse_.matches && innerWidth >= 1000 && innerWidth > innerHeight * 1.15 && cfg.telaPc !== 'celular';
+  const deitado = () => pc() || (cfg.tela === 'deitado' ? (GIRO ? true : innerWidth > innerHeight) : false);
   function aplicarGiro() {
     const jogando = S && !mesa.hidden, telaDeitada = innerWidth > innerHeight;
     // no computador não gira nada: só no celular (toque)
@@ -906,13 +910,17 @@
     if (S && !mesa.hidden) desenhar();
   }
   // deitado: placar e botões à esquerda (HUD), os campos no meio, a mão empilhada à direita
-  const HUD = 168, maoCol = () => Math.min(130, Math.max(96, VW() * .14));
-  const larguraCol = () => deitado() ? Math.min(VW() - HUD - maoCol() - 36, 640) : Math.min(VW(), 520, VW() > VH() * .6 ? VH() * .45 : 520);
+  const HUD = () => pc() ? Math.round(Math.min(380, Math.max(250, VW() * .2))) : 168;
+  const maoCol = () => pc() ? Math.min(220, Math.max(150, VW() * .11)) : Math.min(130, Math.max(96, VW() * .14));
+  const larguraCol = () => pc() ? VW() - HUD() - maoCol() - 56 : deitado() ? Math.min(VW() - HUD() - maoCol() - 36, 640) : Math.min(VW(), 520, VW() > VH() * .6 ? VH() * .45 : 520);
   function tamanhos() {
     aplicarGiro();
     const W = larguraCol(), H = VH();
     const era = mesa.classList.contains('deitado'), agora = deitado();
     mesa.classList.toggle('deitado', agora);
+    mesa.classList.toggle('pc', pc());
+    campoEl.classList.toggle('pc', pc());
+    document.documentElement.classList.toggle('pc', pc());
     // virou o celular (ou mudou no menu): a mesa entra girando, com um "vush"
     if (era !== agora && mesa.dataset.ja) {
       mesa.animate([{ transform: `rotate(${agora ? 90 : -90}deg) scale(.5)`, opacity: 0, filter: 'blur(8px)' }, { transform: `rotate(${agora ? -6 : 6}deg) scale(1.02)`, opacity: 1, filter: 'blur(0)', offset: .7 }, { transform: 'none', opacity: 1 }], { duration: 560, easing: 'cubic-bezier(.2,.8,.3,1)' });
@@ -927,9 +935,10 @@
     // carta em defesa deita do mesmo tamanho: a casa dela fica 40% mais larga, e a fileira encolhe um pouco para caber
     const deit = P => P.monstros.filter(m => m && m.defesa).length * .4;
     const dMeu = deit(eu()), dOps = Math.max(0, ...outros().map(deit)), No = N + dOps;
-    let fw = Math.min(76, (W - 36 - N * 8) / (N + 0.7 + dMeu));
+    // no computador o seu campo para de crescer antes de espremer o leitor (a carta grande à esquerda, com pelo menos 240 px)
+    let fw = Math.min(pc() ? Math.min(150, (H - 40 - 22 - 90 - 240 * 1.4 - 16) / (1.4 * 1.7)) : 76, (W - 36 - N * 8) / (N + 0.7 + dMeu));
     let mw = Math.min(118, W / 3.4);
-    let ow = deitado() ? Math.min(nOps === 1 ? 62 : 56, ((W - (nOps - 1) * 6) / nOps - 26 - (N - 1) * (nOps === 1 ? 10 : 4)) / No)
+    let ow = deitado() ? Math.min(pc() ? (nOps === 1 ? 140 : 118) : nOps === 1 ? 62 : 56, ((W - (nOps - 1) * 6) / nOps - 26 - (N - 1) * (nOps === 1 ? 10 : 4)) / No)
       : nOps === 1 ? Math.min(60, (W - 20 - 12 - (N - 1) * 10) / No)
       : faixas ? Math.min(66, (W - 12 - 12 - 80 - 6 - 12 - (N - 1) * 4) / No)
       : Math.min(52, ((W - 12 - (colsOps() - 1) * 6) / colsOps() - 8 - 12 - (N - 1) * 4) / No);
@@ -939,7 +948,8 @@
     for (let k = 0; k < 60; k++) {
       if (deitado()) {
         // altura: topo + adversários + o seu campo (Personagens e fundo); a mão fica na coluna da direita
-        const tot = 30 + altOps() + 10 + (fw * 1.4 * 1.7 + 16) + 6;
+        // no computador ainda entra a faixa dos botões do turno, entre os adversários e o seu campo
+        const tot = pc() ? 40 + altOps() + 10 + 64 + 10 + (fw * 1.4 * 1.7 + 16) + 28 : 30 + altOps() + 10 + (fw * 1.4 * 1.7 + 16) + 6;
         if (tot <= H) break;
         if (fw > ow * 1.15) fw *= .97; else { fw *= .97; ow *= .975; }
         continue;
@@ -949,10 +959,42 @@
       fw *= .97; ow *= .975; mw *= .985;
     }
     if (deitado()) mw = maoCol() - 14;
+    if (pc()) {
+      mesa.style.setProperty('--hud', HUD() + 'px');
+      // o leitor: o maior que couber na coluna, deixando lugar para os botões do turno e o seu placar
+      // o leitor: o maior que couber na coluna, acima do seu placar (altura do seu campo) e deixando um pouco de histórico
+      mesa.style.setProperty('--lw', Math.max(140, Math.min(HUD() - 20, (H - 40 - 22 - (fw * 1.4 * 1.7 + 16) - 90) / 1.4)).toFixed(0) + 'px');
+    }
     mesa.style.setProperty('--fw', fw.toFixed(1) + 'px');
     mesa.style.setProperty('--mw', mw.toFixed(1) + 'px');
     mesa.style.setProperty('--ow', ow.toFixed(1) + 'px');
   }
+
+  /* ---------- leitor (computador): a carta sob o mouse aparece grande, com o texto inteiro ---------- */
+  let leitorUid = null;
+  function lerCarta(uid) {
+    const L = mesa.querySelector(':scope > .leitor > .leitor-c');
+    if (!L) return;
+    const c = uid && S.todas.get(uid);
+    if (!c || !visivelPraMim(c)) {
+      if (L.dataset.uid === '') return;
+      L.dataset.uid = '';
+      L.innerHTML = `<div class="leitor-vazio">${ic('olho')}<b>Passe o mouse numa carta</b><span>Ela aparece aqui, grande, com o texto inteiro. Clique para jogar.</span></div>`;
+      return;
+    }
+    if (L.dataset.uid === uid && L.dataset.v === String(S.log.length)) return;
+    L.dataset.uid = uid; L.dataset.v = S.log.length;
+    L.innerHTML = htmlCarta(c, { cls: 'z-zoom leitor-carta', solta: true });
+  }
+  mesa.addEventListener('pointerover', ev => {
+    if (!S || !pc()) return;
+    const el = ev.target.closest('.carta[data-uid]');
+    if (!el || el.closest('.leitor')) return;
+    const c = S.todas.get(el.dataset.uid);
+    if (!c || !visivelPraMim(c)) return;
+    leitorUid = c.uid;
+    lerCarta(c.uid);
+  });
 
   let defAntes = new Set(), defAgora = new Set();
   function desenhar() {
@@ -969,6 +1011,7 @@
       <section class="centro">${htmlCentro()}</section>
       <section class="meu">${htmlMeu()}</section>
       <section class="mao">${htmlMao()}</section>
+      ${pc() ? `<section class="leitor"><div class="leitor-c"></div><div class="hist" data-acao="log">${S.log.slice(-14).map(t => `<p>${esc(t)}</p>`).join('')}</div></section>` : ''}
       ${htmlFolhas()}`;
     mesa.querySelectorAll(':scope > .folha, :scope > .dica').forEach(e => { if (tinha.has(e.className)) e.classList.add('ja'); });
     mesa.classList.toggle('balao-ja', tinhaBalao);
@@ -977,6 +1020,7 @@
     aproveitarSobra();
     atualizarCampo();
     elos();
+    lerCarta(leitorUid);
     // o aviso de escolha fica na faixa do meio (Atacar / Passar a vez): em cima ele cobria a barra do adversário
     const dq = mesa.querySelector('.dica.escolha'), ce = mesa.querySelector('.centro');
     if (dq && ce && !mesa.classList.contains('deitado')) { const r = ce.getBoundingClientRect(), m = mesa.getBoundingClientRect(); dq.style.top = (r.top + r.height / 2 - (getComputedStyle(mesa).transform !== 'none' ? m.top : 0)) + 'px'; dq.classList.add('no-meio'); }
@@ -1000,6 +1044,7 @@
     const nova = document.createElement('i');
     nova.className = 'campo-img' + (lugar ? ' cenario' : '');
     nova.style.backgroundImage = `url("${url}")`;
+    campoEl.style.setProperty('--fundo', `url("${url}")`);
     campoEl.append(nova);
     if (primeiro) return;
     nova.animate([{ opacity: 0, transform: 'scale(1.08)' }, { opacity: 1, transform: 'none' }], { duration: 900, easing: 'ease-out' })
@@ -3679,7 +3724,7 @@
       <button class="bt" data-c="fechar">${ic('play')} Continuar</button>
       ${REDE.on ? '' : `<button class="bt" data-c="denovo">${ic('refazer')} Recomeçar o duelo</button>`}
       ${S && eu() && eu().cartorio ? `<button class="bt" data-c="cartorio">${ic('amor')} Cartório (fusões)</button>` : ''}
-      <button class="bt" data-c="tela">${ic('girar')} Celular ${cfg.tela === 'deitado' ? 'deitado' : 'em pé'}</button>
+      ${mouse_.matches && innerWidth >= 1000 ? `<button class="bt" data-c="telapc">${ic('girar')} Mesa ${cfg.telaPc === 'celular' ? 'do celular' : 'do computador'}</button>` : `<button class="bt" data-c="tela">${ic('girar')} Celular ${cfg.tela === 'deitado' ? 'deitado' : 'em pé'}</button>`}
       <button class="bt" data-c="som">${ic(cfg.som === false ? 'som-off' : 'som')} Sons ${cfg.som === false ? 'desligados' : 'ligados'}</button>
       <button class="bt" data-c="musica">${ic(cfg.musica === false ? 'som-off' : 'som')} Música ${cfg.musica === false ? 'desligada' : 'ligada'}</button>
       <button class="bt" data-c="tema">${ic(cfg.tema === 'claro' ? 'lua' : 'sol')} Tema ${cfg.tema === 'claro' ? 'escuro' : 'claro'}</button>
@@ -3711,6 +3756,7 @@
       if (c === 'layout') { cfg.layoutOps = cfg.layoutOps === 'grade' ? 'faixas' : 'grade'; salvarCfg(); fecharCamada(); render(); }
       if (c === 'telacheia') { telaCheia(); fecharCamada(); }
       if (c === 'tema') { trocarTema(); fecharCamada(); }
+      if (c === 'telapc') { cfg.telaPc = cfg.telaPc === 'celular' ? 'pc' : 'celular'; salvarCfg(); verMenu(); girarTela(); return; }
       if (c === 'tela') { cfg.tela = cfg.tela === 'deitado' ? 'pe' : 'deitado'; salvarCfg(); verMenu(); girarTela(); return; }
       if (c === 'som') { cfg.som = cfg.som === false; salvarCfg(); verMenu(); if (cfg.som) som.abrir(); }
       if (c === 'musica') { cfg.musica = cfg.musica === false; salvarCfg(); verMenu(); if (cfg.musica) { const q = mundoDaMusica(); if (q) som.musica.tocar(q); } else som.musica.parar(); }

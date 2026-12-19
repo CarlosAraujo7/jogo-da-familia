@@ -1,7 +1,7 @@
 # Para continuar (passagem de bastão, 18/12/2026)
 
 Leia antes: `CLAUDE.md`, `docs/REGRAS.md`, `docs/COMBOS-E-FUSOES.md`, `docs/DECKS-TEMATICOS.md`.
-Mesa no ar: versão `?v=98` em `jogo/index.html`. Para testar localmente, sirva a pasta do repositório (ex.: `python -m http.server 8767`) e abra `http://localhost:8767/jogo/`. Em localhost, `window.__duelo()` devolve o estado `S`, `window.__render()` redesenha a mesa (útil para montar uma situação de teste), `window.__carta(id, dono)` cria uma carta (ponha em `P.mao` ou `P.monstros`), `window.__dano(id, n)` tira Paciência de alguém e `window.__som().musica.estado()` diz se a música de fundo está tocando. Para testar um mundo que ainda não aparece, rode `window.mundoPronto = () => true` antes de clicar em Começar duelo.
+Mesa no ar: versão `?v=99` em `jogo/index.html`. Para testar localmente, sirva a pasta do repositório (ex.: `python -m http.server 8767`) e abra `http://localhost:8767/jogo/`. Em localhost, `window.__duelo()` devolve o estado `S`, `window.__render()` redesenha a mesa (útil para montar uma situação de teste), `window.__carta(id, dono)` cria uma carta (ponha em `P.mao` ou `P.monstros`), `window.__dano(id, n)` tira Paciência de alguém e `window.__som().musica.estado()` diz se a música de fundo está tocando. Para testar um mundo que ainda não aparece, rode `window.mundoPronto = () => true` antes de clicar em Começar duelo.
 
 ## Prompt para o próximo agente
 
@@ -34,6 +34,13 @@ Mesa no ar: versão `?v=98` em `jogo/index.html`. Para testar localmente, sirva 
 - Ao ampliar uma carta, o fundo escurece inteiro logo no começo (220 ms).
 - **Fusões:** nada de carta dividida com metade de uma arte e metade de outra. Cada fusão tem **uma arte nova** dela (gerada no Gemini). Enquanto não existe, usa uma arte provisória que já existe (segundo item do campo `foto`).
 - Os materiais da fusão são **por pessoa, não por carta**: qualquer carta do Pedro com qualquer carta da Milena, qualquer Carlos com qualquer Virna.
+
+## Versão de computador (v99, 19/12/2026)
+- Com mouse e janela larga (`pc()`: `pointer: fine`, largura ≥ 1000 e mais larga que alta), a mesa vira o layout do computador: a classe `.pc` vai na mesa, no `html` e no fundo. O menu troca "Celular em pé/deitado" por "Mesa do computador / do celular" (`cfg.telaPc`).
+- Parte do layout deitado (`deitado()` é verdadeiro no pc), mas sem os tetos do celular: coluna da esquerda `HUD()` (250–380 px) com o **leitor** (a carta sob o mouse, grande, `lerCarta`) e o histórico; adversários lado a lado em cima; botões do turno no meio da mesa; seu campo embaixo; a mão empilhada à direita (`maoCol()` 150–220 px).
+- O seu campo para de crescer antes de o leitor ficar menor que 240 px. Testado em 1920×1080 e 1536×790 (o notebook do Carlos com escala), com 2 e 4 jogadores.
+- O fundo cobre a tela inteira (no celular ele é a faixa vertical do meio).
+- Plano da família: duas janelas do jogo no mesmo notebook (uma em cada monitor) com o MouseMux, um mouse para cada pessoa. Testado e funcionou; a troca de foco entre as janelas não atrapalha (o jogo só usa o mouse).
 
 ## O que mudou na v95–v98 (19/12/2026)
 - **Cor por tipo:** Personagem dourado, Truque verde, Equipamento laranja, Lugar azul, Indireta vinho, Fusão roxo (`tipoClasse` agora devolve `equip` e `fusao`). A moldura fica em `.frente::before`, para brilho de seleção/ativar não apagá-la. Texto da carta rola sem barra.
