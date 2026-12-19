@@ -38,6 +38,12 @@ Mesa no ar: versão `?v=101` em `jogo/index.html`. Para testar localmente, sirva
 ## Foco: só o computador (19/12/2026)
 O Carlos decidiu que daqui para a frente o foco é **somente a versão de computador**. Trabalhe e teste só no computador, em 1920×1080 e 1536×790. A versão de celular fica como está: não precisa de teste nem de opção nova.
 
+## Tabuleiro do Master Duel (v108, 19/12/2026)
+
+- O Carlos achou ruim a delimitação (caixa escura com borda azul/vermelha em cada lado). Agora é um tabuleiro só (com 1 adversário, os dois lados juntos, com uma linha fina no meio), sem borda colorida, e cada casa é uma placa em relevo colada na vizinha, com a carta em cima.
+- **A mesa de DOM também é inclinada** (`inclinarDom` no mesa3d.js): `.meu-grade` e `.op-campo` recebem `perspective(DIST) rotateX(34deg)` com a origem no centro da tela, igual à câmera. Assim desenho 3D e cliques ficam no mesmo lugar e o de longe aparece menor. Os tamanhos são medidos no mundo (`retNoTabuleiro`).
+- Com a 3D ligada (`tres3d()` no jogo.js) o campo do computador pode ser um pouco maior e o do adversário tem o mesmo tamanho do seu.
+
 ## Mesa 3D, parte 2 (v107, 19/12/2026)
 
 - Pilhas de baralho e Cemitério em 3D (altura conforme o número de cartas; o Cemitério mostra a última carta), lascas quando a carta vai para o Cemitério, câmera que treme no golpe forte (`tremer(el, true)` chama `Mesa3D.tremer`), brilho holográfico na carta do campo sob o mouse e nas especiais, carta da mão inclina para o lado do mouse.

@@ -800,6 +800,7 @@
   const larguraCol = () => pc() ? VW() - HUD() - DIR() - 32 - 44 : deitado() ? Math.min(VW() - HUD() - maoCol() - 36, 640) : Math.min(VW(), 520, VW() > VH() * .6 ? VH() * .45 : 520);
   const MAO_VIS = .8; // quanto da carta da mão aparece acima da borda de baixo
   // a mão do computador não depende do campo: fica do tamanho de ler, como no Master Duel
+  const tres3d = () => document.documentElement.classList.contains('tres');
   const maoPc = () => Math.min(168, Math.max(110, VH() * .15));
   function tamanhos() {
     aplicarGiro();
@@ -824,7 +825,7 @@
     const deit = P => P.monstros.filter(m => m && m.defesa).length * .4;
     const dMeu = deit(eu()), dOps = Math.max(0, ...outros().map(deit)), No = N + dOps;
     // no computador o seu campo para de crescer antes de espremer o leitor (a carta grande à esquerda, com pelo menos 240 px)
-    let fw = Math.min(pc() ? Math.min(150, VH() * .13) : 76, (W - 36 - N * 8) / (N + 0.7 + dMeu));
+    let fw = Math.min(pc() ? Math.min(tres3d() ? 178 : 150, VH() * (tres3d() ? .145 : .13)) : 76, (W - 36 - N * 8) / (N + 0.7 + dMeu));
     let mw = Math.min(118, W / 3.4);
     // computador com 2 ou 3 adversários: os campos deles usam a largura inteira da tela (em cima dos três blocos)
     const Wo = pc() && nOps > 1 ? VW() - 40 : W;
@@ -841,7 +842,8 @@
         // altura: topo + adversários + o seu campo (Personagens e fundo); a mão fica na coluna da direita
         // no computador ainda entra a faixa dos botões do turno, entre os adversários e o seu campo
         // no computador a mão fica embaixo do seu campo; aparece só a parte de cima das cartas (MAO_VIS)
-        const tot = pc() ? 40 + 30 + altOps() + (fw * 1.4 * 2 + 16) + maoPc(fw) * 1.4 * MAO_VIS + 4 : 30 + altOps() + 10 + (fw * 1.4 * 1.7 + 16) + 6;
+        // com a mesa 3D, a fileira de perto aparece maior (perspectiva): conta um pouco a mais de altura
+        const tot = pc() ? 40 + 30 + (altOps() + (fw * 1.4 * 2 + 16)) * (tres3d() ? 1.02 : 1) + maoPc(fw) * 1.4 * MAO_VIS + 4 : 30 + altOps() + 10 + (fw * 1.4 * 1.7 + 16) + 6;
         if (tot <= H) break;
         // no computador o seu campo fica maior que o dos adversários (como no Master Duel): encolhe primeiro o deles
         if (pc() && ow > fw * .78) ow *= .97; else if (fw > ow * 1.15) fw *= .97; else { fw *= .97; ow *= .975; }
@@ -853,7 +855,8 @@
     }
     if (pc()) {
       // como no Master Duel: o campo do adversário um pouco menor que o seu (fica "mais longe")
-      if (nOps === 1) ow = Math.min(ow, fw * .86);
+      // (com a mesa 3D a perspectiva já deixa o de longe menor)
+      if (nOps === 1) ow = Math.min(ow, fw * (tres3d() ? 1 : .86));
       mw = maoPc(fw);
       mesa.style.setProperty('--hud', HUD() + 'px');
       mesa.style.setProperty('--dir', DIR() + 'px');

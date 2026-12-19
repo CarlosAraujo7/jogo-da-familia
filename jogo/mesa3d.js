@@ -19,6 +19,23 @@ const texturas = new Map();
 const imagens = new Map();
 let ultimo = performance.now();
 const camBase = new THREE.Vector3();
+let DIST = 1000, chaveInclina = '';
+
+/* A mesa de DOM (cliques) é inclinada com o MESMO ângulo e a mesma distância da câmera 3D: assim cada casa e cada
+   carta invisível ficam exatamente embaixo do desenho 3D, e o que está longe aparece menor, como numa mesa de verdade. */
+function posLayout(el) { let x = 0, y = 0; for (let e = el; e; e = e.offsetParent) { x += e.offsetLeft; y += e.offsetTop; } return [x, y]; }
+function inclinarDom(liga) {
+  const els = [...mesaEl.querySelectorAll('.meu-grade, .op-campo')];
+  const chave = liga ? els.map(e => posLayout(e).join(',') + ',' + e.offsetWidth).join(';') + '|' + innerWidth + 'x' + innerHeight : 'off';
+  if (chave === chaveInclina && els.every(e => !!e.style.transform === liga)) return;
+  chaveInclina = chave;
+  for (const e of els) {
+    if (!liga) { e.style.transform = ''; e.style.transformOrigin = ''; continue; }
+    const [x, y] = posLayout(e);
+    e.style.transformOrigin = `${(innerWidth / 2 - x).toFixed(1)}px ${(innerHeight / 2 - y).toFixed(1)}px`;
+    e.style.transform = `perspective(${DIST.toFixed(1)}px) rotateX(${(INCLINA * 180 / Math.PI).toFixed(2)}deg)`;
+  }
+}
 
 function iniciar() {
   renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
@@ -56,6 +73,7 @@ function ajustar() {
   camera.aspect = w / h;
   // 1 unidade do mundo ≈ 1 pixel no meio da tela
   const d = (h / 2) / Math.tan(FOV * Math.PI / 360);
+  DIST = d; chaveInclina = '';
   camera.position.set(0, d * Math.cos(INCLINA), d * Math.sin(INCLINA));
   camera.lookAt(0, 0, 0);
   camBase.copy(camera.position);
@@ -223,41 +241,59 @@ function texAura() {
   return (_aura = new THREE.CanvasTexture(cv));
 }
 
-/* ---------------- casas e tapetes ---------------- */
-let _casa;
-function texCasa() {
-  if (_casa) return _casa;
-  const cv = document.createElement('canvas'); cv.width = 200; cv.height = 280;
+/* ---------------- tabuleiro e casas (como no Master Duel) ----------------
+   Um tabuleiro só por duelo (com 1 adversário, os dois lados juntos), sem borda colorida.
+   Cada casa é uma placa em relevo, colada na vizinha, e a carta fica em cima dela. */
+const ALT_CASA = 3.2;
+let _placa;
+function texPlaca() {
+  if (_placa) return _placa;
+  const cv = document.createElement('canvas'); cv.width = 128; cv.height = 176;
   const g = cv.getContext('2d');
-  g.fillStyle = 'rgba(14,10,7,.42)'; arredondado(g, 4, 4, 192, 272, 14); g.fill();
-  g.strokeStyle = 'rgba(243,226,196,.38)'; g.lineWidth = 3; arredondado(g, 6, 6, 188, 268, 13); g.stroke();
-  g.strokeStyle = 'rgba(243,226,196,.14)'; g.lineWidth = 1.5; arredondado(g, 16, 16, 168, 248, 9); g.stroke();
-  _casa = new THREE.CanvasTexture(cv); _casa.colorSpace = THREE.SRGBColorSpace;
-  return _casa;
+  const gr = g.createLinearGradient(0, 0, 0, 176); gr.addColorStop(0, '#6e665c'); gr.addColorStop(1, '#5c554c');
+  g.fillStyle = gr; g.fillRect(0, 0, 128, 176);
+  g.strokeStyle = 'rgba(255,244,224,.22)'; g.lineWidth = 2; g.strokeRect(7, 7, 114, 162);
+  g.strokeStyle = 'rgba(0,0,0,.25)'; g.lineWidth = 2; g.strokeRect(1, 1, 126, 174);
+  _placa = new THREE.CanvasTexture(cv); _placa.colorSpace = THREE.SRGBColorSpace;
+  return _placa;
 }
-function texTapete(cor) {
-  const cv = document.createElement('canvas'); cv.width = 512; cv.height = 256;
-  const g = cv.getContext('2d');
-  const gr = g.createLinearGradient(0, 0, 0, 256); gr.addColorStop(0, 'rgba(8,6,5,.55)'); gr.addColorStop(1, 'rgba(8,6,5,.42)');
-  g.fillStyle = gr; arredondado(g, 4, 4, 504, 248, 26); g.fill();
-  g.strokeStyle = cor; g.lineWidth = 4; arredondado(g, 8, 8, 496, 240, 23); g.stroke();
-  g.strokeStyle = 'rgba(255,240,210,.12)'; g.lineWidth = 2; arredondado(g, 18, 18, 476, 220, 18); g.stroke();
-  const t = new THREE.CanvasTexture(cv); t.colorSpace = THREE.SRGBColorSpace; return t;
-}
+const LADO_PLACA = new THREE.MeshStandardMaterial({ color: 0x2e2620, roughness: .95 });
 function casa(k) {
   if (!casas[k]) {
-    const m = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshStandardMaterial({ map: texCasa(), transparent: true, depthWrite: false, roughness: 1 }));
-    m.rotation.x = -Math.PI / 2; m.receiveShadow = true; cena.add(m); casas[k] = m;
+    const topo = new THREE.MeshStandardMaterial({ map: texPlaca(), roughness: .9, emissive: new THREE.Color(0) });
+    const m = new THREE.Mesh(new THREE.BoxGeometry(1, 1, 1), [LADO_PLACA, LADO_PLACA, topo, LADO_PLACA, LADO_PLACA, LADO_PLACA]);
+    m.receiveShadow = true; m.castShadow = false; cena.add(m); casas[k] = m; m.userData.topo = topo;
   }
   return casas[k];
 }
-function tapete(k, cor) {
+function texTabuleiro(meio) {
+  const cv = document.createElement('canvas'); cv.width = 512; cv.height = 512;
+  const g = cv.getContext('2d');
+  g.shadowColor = 'rgba(10,7,5,.85)'; g.shadowBlur = 26;
+  g.fillStyle = 'rgba(24,19,15,.62)'; arredondado(g, 30, 30, 452, 452, 22); g.fill();
+  g.shadowBlur = 0;
+  g.strokeStyle = 'rgba(255,240,215,.10)'; g.lineWidth = 2; arredondado(g, 38, 38, 436, 436, 18); g.stroke();
+  if (meio != null) { g.strokeStyle = 'rgba(255,240,215,.16)'; g.lineWidth = 2; g.beginPath(); g.moveTo(60, 30 + 452 * meio); g.lineTo(452, 30 + 452 * meio); g.stroke(); }
+  const t = new THREE.CanvasTexture(cv); t.colorSpace = THREE.SRGBColorSpace; return t;
+}
+// tabuleiro = um plano; a textura tem 30 px de borda esfumada de cada lado (de 512)
+function tapete(k, meio) {
+  const chave = meio == null ? 'x' : meio.toFixed(2);
   if (!tapetes[k]) {
-    const m = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshStandardMaterial({ map: texTapete(cor), transparent: true, depthWrite: false, roughness: 1 }));
+    const m = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshStandardMaterial({ transparent: true, depthWrite: false, roughness: 1 }));
     m.rotation.x = -Math.PI / 2; m.receiveShadow = true; m.renderOrder = -1; cena.add(m); tapetes[k] = m;
   }
-  return tapetes[k];
+  const m = tapetes[k];
+  if (m.userData.chave !== chave) { if (m.material.map) m.material.map.dispose(); m.material.map = texTabuleiro(meio); m.material.needsUpdate = true; m.userData.chave = chave; }
+  return m;
 }
+// retângulo da tela -> retângulo no tabuleiro (centro, largura pela borda de baixo, fundo)
+function retNoTabuleiro(l, t, r, b) {
+  const a = noTabuleiro((l + r) / 2, t, new THREE.Vector3()), z = noTabuleiro((l + r) / 2, b, new THREE.Vector3());
+  const w = larguraNoTabuleiro({ left: l, right: r, top: b, height: 0 });
+  return { x: (a.x + z.x) / 2, z: (a.z + z.z) / 2, w, d: Math.abs(z.z - a.z) };
+}
+const uniao = rs => rs.reduce((u, r) => ({ left: Math.min(u.left, r.left), top: Math.min(u.top, r.top), right: Math.max(u.right, r.right), bottom: Math.max(u.bottom, r.bottom) }), { left: 1e9, top: 1e9, right: -1e9, bottom: -1e9 });
 
 /* ---------------- a cada quadro: copia a mesa invisível ---------------- */
 const suave = (a, b, k) => a + (b - a) * k;
@@ -271,32 +307,50 @@ function quadro(agora, manual) {
     ativo = liga;
     renderer.domElement.style.display = ativo ? '' : 'none';
     document.documentElement.classList.toggle('tres', ativo);
-    if (!ativo) { for (const [, c] of cartas) cena.remove(c.g); cartas.clear(); }
+    dispatchEvent(new Event('resize')); // a mesa refaz as medidas (com a 3D o campo pode ser maior)
+    if (!ativo) { for (const [, c] of cartas) cena.remove(c.g); cartas.clear(); inclinarDom(false); }
   }
   if (!ativo) return;
+  inclinarDom(true);
   const k = 1 - Math.exp(-dt * 22); // quanto a carta 3D anda até a invisível neste quadro (macio, sem atraso visível)
 
-  // tapetes: um atrás de cada campo
-  const lados = [...mesaEl.querySelectorAll('.meu-grade, .op-campo')];
-  lados.forEach((el, i) => {
-    const r = el.getBoundingClientRect(), m = tapete(i, el.classList.contains('meu-grade') ? 'rgba(80,160,255,.55)' : 'rgba(255,90,110,.5)');
-    const pad = 30, c = noTabuleiro(r.left + r.width / 2, r.top + r.height / 2), w = larguraNoTabuleiro({ left: r.left - pad, right: r.right + pad, top: r.bottom + pad, height: 0 }); // pela borda de baixo: o tapete não passa do campo nem sai da tela
-    const a = noTabuleiro(r.left + r.width / 2, r.top - pad), b = noTabuleiro(r.left + r.width / 2, r.bottom + pad);
-    m.visible = r.width > 0; m.position.set(c.x, 0.2, (a.z + b.z) / 2); m.scale.set(w, Math.abs(b.z - a.z), 1);
+  // tabuleiro: com 1 adversário, um só para os dois lados; com mais, um para cada campo (medido no mundo, casa por casa)
+  const meu = mesaEl.querySelector('.meu-grade'), ops = [...mesaEl.querySelectorAll('.op-campo')];
+  const caixa = el => {
+    const b = { x0: 1e9, x1: -1e9, z0: 1e9, z1: -1e9 };
+    for (const x of el.querySelectorAll('.slot, .lado:not(.vazio)')) {
+      const r = x.getBoundingClientRect(); if (!r.width) continue;
+      const q = retNoTabuleiro(r.left, r.top, r.right, r.bottom);
+      b.x0 = Math.min(b.x0, q.x - q.w / 2); b.x1 = Math.max(b.x1, q.x + q.w / 2); b.z0 = Math.min(b.z0, q.z - q.d / 2); b.z1 = Math.max(b.z1, q.z + q.d / 2);
+    }
+    return b;
+  };
+  const grupos = [];
+  if (meu && ops.length === 1) grupos.push([caixa(ops[0]), caixa(meu)]);
+  else { if (meu) grupos.push([caixa(meu)]); ops.forEach(o => grupos.push([caixa(o)])); }
+  grupos.forEach((bs, i) => {
+    const u = bs.reduce((a, b) => ({ x0: Math.min(a.x0, b.x0), x1: Math.max(a.x1, b.x1), z0: Math.min(a.z0, b.z0), z1: Math.max(a.z1, b.z1) }));
+    const pad = 20, x0 = u.x0 - pad, x1 = u.x1 + pad, z0 = u.z0 - pad, z1 = u.z1 + pad;
+    let meio = null;
+    if (bs.length === 2) meio = ((bs[0].z1 + bs[1].z0) / 2 - z0) / (z1 - z0);
+    const ext = 512 / 452, m = tapete(i, meio);
+    m.visible = u.x1 > u.x0; m.position.set((x0 + x1) / 2, 0.2, (z0 + z1) / 2); m.scale.set((x1 - x0) * ext, (z1 - z0) * ext, 1);
   });
-  for (let i = lados.length; i < tapetes.length; i++) tapetes[i].visible = false;
+  for (let i = grupos.length; i < tapetes.length; i++) tapetes[i].visible = false;
 
-  // casas vazias
-  const slots = [...mesaEl.querySelectorAll('.slot')];
+  // casas: uma placa em relevo em cada casa (também embaixo das cartas), coladas umas nas outras
   let nc = 0;
-  for (const s of slots) {
-    if (s.querySelector('.carta[data-uid]')) continue;
-    const r = s.getBoundingClientRect(); if (!r.width) continue;
-    const m = casa(nc++), c = noTabuleiro(r.left + r.width / 2, r.top + r.height / 2), w = larguraNoTabuleiro(r) * 0.94;
-    m.visible = true; m.position.set(c.x, 0.5, c.z); m.scale.set(w, w * 1.4, 1);
-    m.material.emissive = m.material.emissive || new THREE.Color();
-    const esc = s.classList.contains('escolhida');
-    m.material.emissive.set(esc ? 0x806010 : 0x000000);
+  for (const linha of mesaEl.querySelectorAll('.linha')) {
+    const ss = [...linha.querySelectorAll('.slot')].map(x => [x, x.getBoundingClientRect()]).filter(([, r]) => r.width);
+    if (!ss.length) continue;
+    const gx = ss.length > 1 ? (ss[1][1].left - ss[0][1].right) : 8, gy = 8;
+    for (const [el, r] of ss) {
+      const q = retNoTabuleiro(r.left - gx / 2 + 1.5, r.top - gy / 2 + 1, r.right + gx / 2 - 1.5, r.bottom + gy / 2 - 1);
+      const m = casa(nc++);
+      m.visible = true; m.position.set(q.x, ALT_CASA / 2 + 0.3, q.z); m.scale.set(q.w, ALT_CASA, q.d);
+      const esc = el.classList.contains('escolhida') || el.classList.contains('alvo-casa');
+      m.userData.topo.emissive.set(esc ? 0x6a5020 : 0x000000);
+    }
   }
   for (let i = nc; i < casas.length; i++) casas[i].visible = false;
 
@@ -309,8 +363,10 @@ function quadro(agora, manual) {
     let c = cartas.get(uid);
     const r = el.getBoundingClientRect(), sr = el.closest('.slot').getBoundingClientRect();
     const centro = noTabuleiro(r.left + r.width / 2, r.top + r.height / 2);
-    const wBase = larguraNoTabuleiro({ left: sr.left, right: sr.left + Math.min(sr.width, sr.height / 1.4), top: sr.top, height: sr.height }) * 0.94;
-    const escala = Math.max(0.2, r.width / Math.max(1, d.defesa ? r.width : Math.min(sr.width, sr.height / 1.4)));
+    const qs = retNoTabuleiro(sr.left, sr.top, sr.right, sr.bottom);
+    const wBase = Math.min(qs.w, qs.d / 1.4) * 0.92;
+    // a carta invisível ocupa a casa toda; maior que a casa = está voando (pouso, ataque)
+    const escala = Math.max(0.2, r.width / Math.max(1, sr.width));
     if (!c) { c = novaCarta(); cartas.set(uid, c); c.pos.copy(centro); c.w = wBase; c.alt = 160; c.op = 0; }
     // a carta invisível sobe (voo do pouso, ataque): a 3D levanta do tabuleiro
     const alt = Math.max(0, (escala - 1) * 260) + (el.matches(':hover') ? 14 : 0) + (el.classList.contains('mirando') ? 30 : 0);
@@ -322,7 +378,7 @@ function quadro(agora, manual) {
     const ch = virada ? 'v' : `${uid}|${d.nome}|${d.arte || ''}`;
     if (ch !== c.chave) { c.chave = ch; if (!virada) c.fr.material.map = texturaDe(ch, (g, tx) => desenharFrente(g, d, tx)); c.fr.material.needsUpdate = true; }
     const esp = c.w * 0.012 + 1.2;
-    c.g.position.set(c.pos.x, c.alt + esp / 2 + 0.6, c.pos.z);
+    c.g.position.set(c.pos.x, c.alt + esp / 2 + ALT_CASA + 0.6, c.pos.z);
     c.g.rotation.y = c.rotY;
     c.flip.rotation.z = c.rotZ;
     c.corpo.scale.set(c.w, esp, c.w * 1.4);
@@ -344,14 +400,6 @@ function quadro(agora, manual) {
     c.holo.scale.set(c.w * 0.985, c.w * 1.4 * 0.985, 1); c.holo.position.y = esp / 2 + 0.12;
     c.aura.visible = c.auraOp > 0.02;
     c.aura.scale.set(c.w * 1.5, c.w * 1.4 * 1.32, 1); c.aura.position.y = -c.alt - esp / 2 + 0.3;
-    // a força ("1800/1500") fica logo abaixo da carta 3D
-    const fm = el.closest('.slot').querySelector('.forca-md');
-    if (fm) {
-      // a borda da carta mais perto da câmera (embaixo na tela), deitada ou em pé
-      tmp.set(0, 0, (d.defesa ? c.w : c.w * 1.4) / 2).add(c.g.position); tmp.y = 0;
-      const p = naTela(tmp);
-      fm.style.transform = `translateY(${(p.y - sr.bottom).toFixed(1)}px)`;
-    }
   }
   // cartas que saíram do campo: somem subindo um pouco
   for (const [uid, c] of cartas) {
