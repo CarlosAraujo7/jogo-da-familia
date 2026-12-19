@@ -41,7 +41,7 @@ O Carlos decidiu que daqui para a frente o foco é **somente a versão de comput
 ## Computador usa a mesa do celular (v109, 19/12/2026)
 
 - O Carlos não gostou da mesa do computador (nem da 3D): "tenta passar do jeito que está no celular para o desktop". **A prioridade é sempre o duelo com 4 pessoas.**
-- Agora o padrão no computador é a mesa do celular em pé (`ehLargo()` / classe `largo` no `<html>`): no meio da tela, na altura toda (até 620 px de largura), com o cenário desfocado enchendo os lados. O modo deitado não é usado em tela larga.
+- Agora o padrão no computador é a mesa do celular em pé, **exatamente igual à do celular** (v110: tirei o cenário desfocado nos lados e a coluna mais larga da v109, que ele achou horríveis: "completamente igual ao estilo do celular"). A classe `largo` no `<html>` só serve para não usar o modo deitado em tela larga. Não mude nada visual só para o computador sem ele pedir.
 - A mesa do computador (Master Duel, com a 3D) continua no menu como "Mesa do computador" (`cfg.telaPc === 'pc'`); o Three.js só é baixado nesse caso.
 
 ## Tabuleiro do Master Duel (v108, 19/12/2026)
