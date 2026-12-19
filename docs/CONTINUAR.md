@@ -38,6 +38,15 @@ Mesa no ar: versão `?v=101` em `jogo/index.html`. Para testar localmente, sirva
 ## Foco: só o computador (19/12/2026)
 O Carlos decidiu que daqui para a frente o foco é **somente a versão de computador**. Trabalhe e teste só no computador, em 1920×1080 e 1536×790. A versão de celular fica como está: não precisa de teste nem de opção nova.
 
+## Regras separadas da tela (v105, 19/12/2026)
+
+- Passo 1 do plano com o Carlos (separar regras e visual, depois a mesa em Three.js, depois TypeScript).
+- `jogo/motor.js`: estado da partida, ações, efeitos (`FX`), corrente, robôs, turno, `novoJogo` e `partida`. Não toca na página.
+- Tudo o que é visual passa pela ponte `tela` (o jogo.js preenche com `Object.assign(tela, {...})` no fim do arquivo). Sem tela, as chamadas não fazem nada; `decidir`, `querAssistir` e `nEspNovo` precisam de resposta (veja `ferramentas/duelo_teste.js`).
+- O jogo.js pega as funções do motor com `const { ... } = window.Motor` no começo. `S`, `EU` e `cfg` são repassados pelo motor com `tela.estado()` quando a partida começa.
+- Conferido: as partidas automáticas com semente 11 (4 jogadores), 21 e 22 (2 jogadores) saíram idênticas às de antes da separação, linha por linha do registro. No terminal, 100 partidas sem erro.
+- Próximo: trocar as chamadas soltas da ponte (render, numero, fx...) por acontecimentos com nome (carta invocada, dano, destruída), que a mesa em Three.js vai escutar.
+
 ## Posições e menus do Master Duel (v104, 19/12/2026)
 
 - Conferido nos quadros do vídeo do Carlos. No duelo de 2:

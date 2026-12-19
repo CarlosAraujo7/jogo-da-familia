@@ -1,0 +1,1343 @@
+/* Duelo em Família · motor: as regras do duelo, sem nada de tela.
+   Aqui ficam o estado da partida, as ações (comprar, invocar, atacar, efeitos), os robôs e o turno.
+   Tudo o que é visual (desenho da mesa, animações, sons, escolhas na tela) passa pela "tela", que o jogo.js liga
+   com Motor.ligar(). Sem tela (no teste do terminal), essas chamadas não fazem nada e a partida corre sozinha. */
+(() => {
+  'use strict';
+  let S = null, EU = 0, cfg = {};
+  let tela = {};
+  // o que as regras pedem à tela (animações, sons, escolhas); sem tela, nada acontece
+  const acabou = (...a) => tela.acabou ? tela.acabou(...a) : undefined;
+  const animarAtaque = (...a) => tela.animarAtaque ? tela.animarAtaque(...a) : undefined;
+  const baixadaFx = (...a) => tela.baixadaFx ? tela.baixadaFx(...a) : undefined;
+  const casarFx = (...a) => tela.casarFx ? tela.casarFx(...a) : undefined;
+  const chamadoFx = (...a) => tela.chamadoFx ? tela.chamadoFx(...a) : undefined;
+  const comando = (...a) => tela.comando ? tela.comando(...a) : undefined;
+  const confronto = (...a) => tela.confronto ? tela.confronto(...a) : undefined;
+  const contar = (...a) => tela.contar ? tela.contar(...a) : undefined;
+  const corDaVez = (...a) => tela.corDaVez ? tela.corDaVez(...a) : undefined;
+  const decidir = (...a) => tela.decidir ? tela.decidir(...a) : undefined;
+  const desfazerFx = (...a) => tela.desfazerFx ? tela.desfazerFx(...a) : undefined;
+  const destaque = (...a) => tela.destaque ? tela.destaque(...a) : undefined;
+  const elAlvo = (...a) => tela.elAlvo ? tela.elAlvo(...a) : undefined;
+  const elDe = (...a) => tela.elDe ? tela.elDe(...a) : undefined;
+  const elJog = (...a) => tela.elJog ? tela.elJog(...a) : undefined;
+  const elos = (...a) => tela.elos ? tela.elos(...a) : undefined;
+  const entradaEpica = (...a) => tela.entradaEpica ? tela.entradaEpica(...a) : undefined;
+  const escolher = (...a) => tela.escolher ? tela.escolher(...a) : undefined;
+  const escolherAlvo = (...a) => tela.escolherAlvo ? tela.escolherAlvo(...a) : undefined;
+  const espera = (...a) => tela.espera ? tela.espera(...a) : undefined;
+  const estilhacar = (...a) => tela.estilhacar ? tela.estilhacar(...a) : undefined;
+  const faixa = (...a) => tela.faixa ? tela.faixa(...a) : undefined;
+  const fimDeJogo = (...a) => tela.fimDeJogo ? tela.fimDeJogo(...a) : undefined;
+  const flutuar = (...a) => tela.flutuar ? tela.flutuar(...a) : undefined;
+  const frente = (...a) => tela.frente ? tela.frente(...a) : undefined;
+  const fx = (...a) => tela.fx ? tela.fx(...a) : undefined;
+  const golpe = (...a) => tela.golpe ? tela.golpe(...a) : undefined;
+  const letreiro = (...a) => tela.letreiro ? tela.letreiro(...a) : undefined;
+  const livre = (...a) => tela.livre ? tela.livre(...a) : undefined;
+  const mostrarErro = (...a) => tela.mostrarErro ? tela.mostrarErro(...a) : undefined;
+  const nEspNovo = (...a) => tela.nEspNovo ? tela.nEspNovo(...a) : undefined;
+  const numero = (...a) => tela.numero ? tela.numero(...a) : undefined;
+  const perguntarHumano = (...a) => tela.perguntarHumano ? tela.perguntarHumano(...a) : undefined;
+  const pouso = (...a) => tela.pouso ? tela.pouso(...a) : undefined;
+  const preCarregar = (...a) => tela.preCarregar ? tela.preCarregar(...a) : undefined;
+  const querAssistir = (...a) => tela.querAssistir ? tela.querAssistir(...a) : undefined;
+  const raioFx = (...a) => tela.raioFx ? tela.raioFx(...a) : undefined;
+  const regrasDe = (...a) => tela.regrasDe ? tela.regrasDe(...a) : undefined;
+  const render = (...a) => tela.render ? tela.render(...a) : undefined;
+  const revelarCompra = (...a) => tela.revelarCompra ? tela.revelarCompra(...a) : undefined;
+  const rolarDados = (...a) => tela.rolarDados ? tela.rolarDados(...a) : undefined;
+  const sacrificioFx = (...a) => tela.sacrificioFx ? tela.sacrificioFx(...a) : undefined;
+  const salvarCfg = (...a) => tela.salvarCfg ? tela.salvarCfg(...a) : undefined;
+  const seloFx = (...a) => tela.seloFx ? tela.seloFx(...a) : undefined;
+  const tremer = (...a) => tela.tremer ? tela.tremer(...a) : undefined;
+  const turnoHumano = (...a) => tela.turnoHumano ? tela.turnoHumano(...a) : undefined;
+  const som = new Proxy({}, { get: (_, k) => (...a) => tela.som && tela.som[k] ? tela.som[k](...a) : undefined });
+  const REDE = new Proxy({}, { get: (_, k) => (tela.REDE || {})[k], set: (_, k, v) => { if (tela.REDE) tela.REDE[k] = v; return true; } });
+
+  const NOMES = ['Carlos', 'Virna', 'Pedro', 'Milena'];
+  // Paciência do começo: com 3 ou 4 jogadores, um pouco menos (a partida em grupo não se arrasta)
+  const pacInicial = (n, o = cfg) => Math.max(2000, o.paciencia - (o.pacGrupo ? 500 * Math.max(0, n - 2) : 0));
+  const GATILHO = { ataque: 'quando te atacarem', invocacao: 'quando alguém invocar', ativacao: 'quando alguém ativar uma carta', livre: 'a qualquer momento' };
+  const CANCELA = Symbol('cancela');
+  // sorte da partida: no duelo online todo celular usa a mesma semente, então embaralha igual e os robôs decidem igual.
+  // (os efeitos visuais continuam com Math.random: não mexem no jogo)
+  let semente = (Math.random() * 2 ** 32) >>> 0;
+  const sorte = () => { semente = (semente + 0x6D2B79F5) >>> 0; let x = semente; x = Math.imul(x ^ (x >>> 15), x | 1); x ^= x + Math.imul(x ^ (x >>> 7), x | 61); return ((x ^ (x >>> 14)) >>> 0) / 4294967296; };
+  const comSorte = fn => { const mr = Math.random; Math.random = sorte; try { return fn(); } finally { Math.random = mr; } };
+  const embaralhar = a => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(sorte() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+
+  class FimDeJogo extends Error {}
+  let seq = 0;
+
+  /* ================= tela inicial ================= */
+  /* um mundo novo só aparece para escolher quando todas as artes dele já estão no jogo */
+  const prontoM = m => !globalThis.mundoPronto || globalThis.mundoPronto(m);
+  function novaCarta(id, dono) {
+    const c = { uid: 'c' + (++seq), id, ...CARTAS[id], dono, moita: false, defesa: false, buffAtk: 0, turnoEntrou: -1, mudou: false, atacou: false, baixadaTurno: -1 };
+    S.todas.set(c.uid, c);
+    return c;
+  }
+  // as fusões de cada jogador nascem no Cartório (fora do baralho); casa = de quem é o Cartório
+  function novaFusao(id, dono) {
+    const c = { uid: 'c' + (++seq), id, ...FUSOES[id], fusao: true, casa: dono, dono, moita: false, defesa: false, buffAtk: 0, turnoEntrou: -1, mudou: false, atacou: false, baixadaTurno: -1 };
+    S.todas.set(c.uid, c);
+    return c;
+  }
+  const J = i => S.jogadores[i];
+  const eu = () => S.jogadores[EU];
+  // só para testar em localhost: ?robo faz o seu lado jogar sozinho (e, no duelo online, mandar as decisões pela rede)
+  let AUTO = typeof location !== 'undefined' && location.hostname === 'localhost' && /[?&]robo\b/.test(location.search);
+  /* Quem decide por si: na mesa de teste, só você; no duelo online, cada lugar ocupado por uma pessoa.
+     Os robôs decidem com a sorte da partida (a mesma em todo celular), então não precisam mandar nada. */
+  const humano = P => REDE.on ? S.humanos.has(P.id) : P.id === EU;
+  // os outros, na ordem da mesa a partir de quem vem depois de você
+  const outros = () => { const n = S.jogadores.length; return Array.from({ length: n - 1 }, (_, k) => S.jogadores[(EU + 1 + k) % n]); };
+  const vivos = () => S.jogadores.filter(x => !x.fora);
+  const adversarios = P => vivos().filter(x => x !== P);
+  /* Lugares (ficam para cima atrás, no campo de quem jogou) com aura fortalecem os Personagens do atributo deles;
+     Equipamentos fortalecem o Personagem em que estão presos. */
+  const bonusLugar = (c, k) => {
+    const P = S && S.jogadores && S.jogadores[c.dono];
+    if (!P || !P.monstros.includes(c)) return 0;
+    let b = 0;
+    for (const L of P.fundo) {
+      if (!L || L.moita) continue;
+      if (L.sub === 'lugar' && L.aura && L.aura[k] && (!L.aura.attr || L.aura.attr === c.attr) && (!L.aura.nomes || L.aura.nomes.some(x => c.nome.includes(x)))) b += L.aura[k];
+      if (L.sub === 'equip' && L.equipado === c.uid && L.equip) {
+        const e = L.equip;
+        b += (e.nomes && e.nomes.some(x => c.nome.includes(x)) && e[k + 'Nome']) || e[k] || 0;
+      }
+    }
+    return b;
+  };
+  const presoNaRede = c => { const P = J(c.dono); return P.fundo.some(L => L && L.sub === 'equip' && L.equipado === c.uid && L.equip.semAtaque); };
+  /* Efeitos de Personagem (campo hab, um objeto ou uma lista):
+     quando 'entrar' (ao ser invocado com a cara para cima), 'sair' (ao ir do campo para o Cemitério),
+     'turno' (no começo de cada turno do dono) ou 'sempre' (passivo, enquanto estiver no campo, para cima). */
+  const habs = c => [].concat(c.hab || []);
+  const confere = (h, m) => (!h.attr || m.attr === h.attr) && (!h.nomes || h.nomes.some(x => m.nome.includes(x)));
+  const ativos = c => { const P = S && S.jogadores && S.jogadores[c.dono]; return P && P.monstros.includes(c) && !c.moita; };
+  function bonusHab(c, k) {
+    if (!ativos(c)) return 0;
+    const P = S.jogadores[c.dono], outros = P.monstros.filter(m => m && m !== c && !m.moita);
+    let b = 0;
+    for (const h of habs(c)) {
+      if (h.quando !== 'sempre') continue;
+      if (h.fx === 'maoCheia' && k === 'atk') b += h.n * P.mao.length;
+      if (h.fx === 'porCombustivel' && k === 'atk') b += h.n * (P.combustivel || 0);
+      if (h.fx === 'porAliado' && k === 'atk') b += h.n * outros.filter(m => confere(h, m)).length;
+      if (h.fx === 'casal' && outros.some(m => confere(h, m))) b += h.n;
+      if (h.fx === 'sozinho' && k === 'atk' && !outros.length) b += h.n;
+    }
+    for (const m of outros) for (const h of habs(m)) if (h.quando === 'sempre' && h.fx === 'aura' && h[k] && confere(h, c)) b += h[k];
+    return b;
+  }
+  const atk = c => Math.max(0, c.atk + (c.buffAtk || 0) + bonusLugar(c, 'atk') + bonusHab(c, 'atk'));
+  const def = c => Math.max(0, c.def + bonusLugar(c, 'def') + bonusHab(c, 'def'));
+  const nEsp = () => (S && S.esp) || nEspNovo();
+  const temJogada = () => !cfg.jogadas || S.jogadas < cfg.jogadas;
+  /* Chamado (Invocação Especial): o Personagem cujo texto cita alguém entra da mão, sem sacrifício e sem
+     gastar a Invocação Normal, se esse alguém estiver para cima no seu campo. Um Chamado por turno; gasta 1 jogada. */
+  const chamaNomes = c => c.tipo !== 'parente' ? [] : [...new Set([].concat(c.chama || [], ...habs(c).filter(h => h.fx === 'casal').map(h => h.nomes || [])))];
+  const quemChama = (P, c) => P.monstros.find(m => m && m !== c && !m.moita && chamaNomes(c).some(n => m.nome.includes(n)));
+  function podeChamar(P, c) {
+    if (!chamaNomes(c).length) return 'Não tem Chamado';
+    if (!temJogada()) return 'Acabaram as jogadas';
+    if (S.chamou === S.turno) return 'Já fez um Chamado neste turno';
+    if (!P.monstros.includes(null)) return 'Campo cheio';
+    if (!quemChama(P, c)) return `Precisa de ${chamaNomes(c).join(' ou ')} no campo`;
+    return '';
+  }
+  /* Casamento (fusão): os materiais são Personagens para cima no seu campo, um diferente para cada material.
+     com: a carta que você tocou entra entre os materiais; os outros são os mais fracos que servem. */
+  const serveDe = (m, nomes) => m && !m.moita && !m.fusao && m.tipo === 'parente' && nomes.some(n => m.nome.includes(n));
+  function materiais(P, F, com) {
+    const campo = P.monstros.filter(m => m && !m.moita && !m.fusao).sort((a, b) => (a === com ? -1 : b === com ? 1 : atk(a) - atk(b)));
+    const usados = [];
+    const ir = i => {
+      if (i === F.materiais.length) return !com || usados.includes(com);
+      for (const m of campo) if (!usados.includes(m) && serveDe(m, F.materiais[i])) { usados.push(m); if (ir(i + 1)) return true; usados.pop(); }
+      return false;
+    };
+    return ir(0) ? [...usados] : null;
+  }
+  /* Casamento no Cartório (Truque): os noivos podem vir do campo ou da mão. Usa primeiro os do campo
+     (os mais fracos) e, se faltar, os da mão. Precisa de pelo menos um no campo ou de um espaço livre. */
+  function materiaisComMao(P, F) {
+    const fraco = (a, b) => atk(a) - atk(b);
+    const campo = P.monstros.filter(m => m && !m.moita && !m.fusao).sort(fraco);
+    const mao = P.mao.filter(m => m.tipo === 'parente' && !m.fusao).sort(fraco);
+    const todos = [...campo, ...mao], usados = [];
+    const ir = i => {
+      if (i === F.materiais.length) return true;
+      for (const m of todos) if (!usados.includes(m) && serveDe(m, F.materiais[i])) { usados.push(m); if (ir(i + 1)) return true; usados.pop(); }
+      return false;
+    };
+    if (!ir(0)) return null;
+    if (!usados.some(m => P.monstros.includes(m)) && !P.monstros.includes(null)) return null;
+    // o primeiro material é o que está no campo (a fusão entra no lugar dele)
+    return usados.sort((a, b) => (P.monstros.includes(b) ? 1 : 0) - (P.monstros.includes(a) ? 1 : 0));
+  }
+  const melhorCasamento = P => (P.cartorio || []).map(F => ({ F, mats: materiaisComMao(P, F) })).filter(x => x.mats).sort((a, b) => b.F.atk - a.F.atk)[0] || null;
+  // as fusões do Cartório que esta carta ajuda a formar (só as que dá para fazer agora, com o que está no campo)
+  const casamentos = (P, c) => (P.cartorio || []).filter(F => F.materiais.some(L => serveDe(c, L)) && materiais(P, F, c));
+  function podeCasar(P, F) {
+    if (S.fase !== 'principal') return 'Espere a sua vez';
+    if (!temJogada()) return 'Acabaram as jogadas';
+    if (!P.cartorio.includes(F)) return 'Já está no campo';
+    if (!materiais(P, F)) return 'Faltam os noivos no campo';
+    return '';
+  }
+  const nomeCurto = m => m.nome.split(/[ ,]/)[0];
+  const semAtaque = () => cfg.chegada && S.volta === 1;
+  const nTrib = c => (S && S.semTrib === S.turno && c.dono === S.vez ? 0 : c.nivel >= 7 ? 2 : c.nivel >= 5 ? 1 : 0);
+  const log = m => { S.log.push(m); if (S.log.length > 300) S.log.shift(); };
+
+  function local(c) {
+    const P = J(c.dono);
+    if (P.mao.includes(c)) return 'mao';
+    if (P.monstros.includes(c)) return 'monstros';
+    if (P.fundo.includes(c)) return 'fundo';
+    if (S.centro.includes(c)) return 'centro';
+    if (P.cemiterio.includes(c)) return 'cemiterio';
+    if (P.cartorio && P.cartorio.includes(c)) return 'cartorio';
+    return null;
+  }
+  const noCampo = c => !!c && J(c.dono).monstros.includes(c);
+  function tirar(c) {
+    const P = J(c.dono); let k;
+    if ((k = P.mao.indexOf(c)) >= 0) P.mao.splice(k, 1);
+    if ((k = P.monstros.indexOf(c)) >= 0) {
+      P.monstros[k] = null;
+      // o Equipamento cai junto com o Personagem
+      for (const X of S.jogadores) for (const L of X.fundo) if (L && L.sub === 'equip' && L.equipado === c.uid) { log(`${L.nome} caiu junto.`); paraCemiterio(L); }
+    }
+    if ((k = P.fundo.indexOf(c)) >= 0) P.fundo[k] = null;
+    if ((k = S.centro.indexOf(c)) >= 0) S.centro.splice(k, 1);
+    if ((k = P.cemiterio.indexOf(c)) >= 0) P.cemiterio.splice(k, 1);
+    if (P.cartorio && (k = P.cartorio.indexOf(c)) >= 0) P.cartorio.splice(k, 1);
+  }
+  function paraCemiterio(c) {
+    tirar(c);
+    Object.assign(c, { moita: false, defesa: false, buffAtk: 0, atacou: false, mudou: false, equipado: null, contador: 0, duas: false });
+    // a fusão não vai para o Cemitério: volta para o Cartório de quem casou (e pode casar de novo)
+    if (c.fusao) { c.dono = c.casa; J(c.casa).cartorio.push(c); log(`${c.nome} voltou para o Cartório.`); return; }
+    J(c.dono).cemiterio.push(c);
+  }
+  function coroa() {
+    const v = vivos(); if (v.length < 2) return null;
+    const max = Math.max(...v.map(x => x.paciencia));
+    const top = v.filter(x => x.paciencia === max);
+    return top.length === 1 ? top[0] : null;
+  }
+  function ordemApos(P) {
+    const n = S.jogadores.length, out = [];
+    for (let k = 1; k < n; k++) { const x = S.jogadores[(P.id + k) % n]; if (!x.fora) out.push(x); }
+    return out;
+  }
+
+  /* ================= desenho ================= */
+
+  const efsLugar = c => [].concat(c.lugar || []);
+  async function comprar(P, n, revela = false) {
+    let comprou = 0;
+    for (let k = 0; k < n; k++) {
+      if (!P.baralho.length) {
+        if (cfg.fimBaralho === 'reembaralhar' && P.cemiterio.length) {
+          if (comprou) { await render(); comprou = 0; }
+          P.baralho = embaralhar(P.cemiterio.splice(0));
+          log(`${P.nome} embaralhou o Cemitério e fez um baralho novo.`);
+          await render();
+        } else {
+          if (comprou) await render();
+          log(`${P.nome} precisava comprar e não tinha carta.`);
+          await eliminar(P);
+          return;
+        }
+      }
+      const c = P.baralho.pop();
+      if (revela) { if (comprou) { await render(); comprou = 0; } await revelarCompra(c); }
+      P.mao.push(c); comprou++;
+    }
+    if (comprou) await render();
+  }
+
+  /* dano na Paciência: número grande, um grito da família conforme o tamanho, o contador descendo
+     e, se for em você, a tela pisca vermelha nas bordas */
+  const GRITOS = [[3000, 'Voadora!'], [2000, 'Chinelada!'], [1000, 'Pancada!'], [400, 'Toma!']];
+  async function dano(P, n) {
+    if (n <= 0 || P.fora) return;
+    const antes = P.paciencia;
+    P.paciencia -= n;
+    if (!S.maiorDano || n > S.maiorDano.n) S.maiorDano = { n, id: P.id, nome: P.nome };
+    log(`${P.nome} perdeu ${n} de Paciência.`);
+    const el = elJog(P), g = GRITOS.find(([m]) => n >= m);
+    numero(el, '−' + n, 'dano', n >= 2000);
+    som.golpe(n >= 1000);
+    if (g) golpe(el, g[1], n >= 2000 ? 'forte' : 'dano');
+    tremer(el, n >= 1000);
+    if (P.id === EU) fx('ferida', [{ opacity: 0 }, { opacity: n >= 2000 ? 1 : .7, offset: .15 }, { opacity: 0 }], { duration: 700 });
+    await render();
+    contar(P, antes);
+    if (P.paciencia <= 0) await eliminar(P);
+  }
+  async function curar(P, n) {
+    const antes = P.paciencia;
+    P.paciencia += n;
+    log(`${P.nome} recuperou ${n} de Paciência.`);
+    const el = elJog(P);
+    numero(el, '+' + n, 'cura');
+    som.cura();
+    // faíscas verdes sobem da barra de quem se recuperou
+    if (el) {
+      const r = (el.querySelector('[data-pac]') || el).getBoundingClientRect();
+      for (let k = 0; k < 12; k++) {
+        const x = r.left + r.width * Math.random(), y = r.top + r.height * Math.random(), s = .6 + Math.random() * .8;
+        fx('bolha-cura', [{ transform: `translate(${x}px,${y}px) scale(${s})`, opacity: 0 }, { transform: `translate(${x}px,${y - 10}px) scale(${s})`, opacity: 1, offset: .2 }, { transform: `translate(${x + (Math.random() - .5) * 20}px,${y - 50 - Math.random() * 30}px) scale(.3)`, opacity: 0 }],
+          { duration: 800 + Math.random() * 400, delay: k * 35, easing: 'ease-out', fill: 'backwards' });
+      }
+    }
+    await render();
+    contar(P, antes);
+  }
+
+  async function eliminar(P) {
+    if (P.fora) return;
+    P.fora = true; P.paciencia = Math.max(0, P.paciencia);
+    if (P.id !== EU) som.fora();
+    (S.saidas = S.saidas || []).push({ id: P.id, volta: S.volta });
+    // quem sai: as cartas do campo apagam e se desfazem, e o lugar da pessoa fica cinza com um "Saiu!" carimbado
+    await espera(900); // deixa o número do dano terminar antes do carimbo
+    const area = elJog(P), els = [...P.monstros, ...P.fundo].filter(Boolean).map(elDe).filter(Boolean);
+    if (area) { golpe(area, 'Saiu!', 'forte'); area.animate([{ filter: 'none' }, { filter: 'grayscale(1) brightness(.7)' }], { duration: 700, fill: 'forwards' }); }
+    await Promise.all(els.map((el, i) => espera(i * 70).then(() => acabou(el.animate([{ filter: 'none', opacity: 1 }, { filter: 'grayscale(1) brightness(.55)', opacity: 1, offset: .4 }, { filter: 'grayscale(1) brightness(.3) blur(2px)', transform: 'translateY(10px) scale(.9)', opacity: 0 }], { duration: 560, easing: 'ease-in', fill: 'forwards' })))));
+    for (const c of [...P.monstros, ...P.fundo, ...P.mao]) if (c) paraCemiterio(c);
+    log(`${P.nome} perdeu a paciência e saiu do jogo!`);
+    await render();
+    const assiste = P.id === EU && cfg.palpiteiro && vivos().length >= 2;
+    await faixa(P.id === EU ? 'Você perdeu a paciência!' : `${P.nome} perdeu a paciência!`, assiste ? 'Agora você é Palpiteiro: a cada rodada, tira 200 de alguém' : cfg.palpiteiro && vivos().length >= 2 ? 'Saiu do jogo e virou Palpiteiro' : 'Saiu do jogo');
+    if (vivos().length <= 1) throw new FimDeJogo();
+    // contra os robôs, quem sai escolhe: assistir os outros até o fim ou ver o placar agora
+    // (no duelo online, quem sai sempre continua assistindo, para o celular não perder o passo dos outros)
+    if (P.id === EU && !assiste && !REDE.on) {
+      if (!(AUTO || await querAssistir())) throw new FimDeJogo();
+      S.assistindo = true;
+      log('Você saiu, mas ficou assistindo.');
+      await render();
+    }
+  }
+
+  // Os Grandes Amores: enquanto estão no campo, os Personagens Amor do dono não são destruídos em batalha
+  function protegidoBatalha(c) {
+    const P = J(c.dono);
+    const F = P.monstros.find(m => m && m !== c && !m.moita && habs(m).some(h => h.fx === 'protegeAttr' && h.attr === c.attr));
+    if (!F || c.moita) return false;
+    flutuar(elDe(c), 'Protegido!', 'cura');
+    log(`${c.nome} não foi destruído: ${F.nome} protegem.`);
+    return true;
+  }
+  const destruirBatalha = (...cs) => destruir(...cs.filter(c => !protegidoBatalha(c)));
+  async function destruir(...cs) {
+    cs = cs.filter(noCampo);
+    await Promise.all(cs.map(c => {
+      const el = elDe(c);
+      if (!el) return null;
+      tremer(el, true);
+      estilhacar(el, c);
+      som.quebra();
+      // a carta clareia e some de baixo para cima, desfocando (o pó sai dela)
+      return acabou(el.animate([{ filter: 'none', transform: 'none', opacity: 1, clipPath: 'inset(0 0 0 0)' },
+        { filter: 'brightness(1.8) saturate(.6)', transform: 'scale(1.04)', opacity: 1, clipPath: 'inset(0 0 0 0)', offset: .25 },
+        { filter: 'brightness(1.6) saturate(.3) blur(1.5px)', transform: 'scale(1.02) translateY(-4px)', opacity: .4, clipPath: 'inset(0 0 100% 0)' }], { duration: 560, easing: 'ease-in', fill: 'forwards' }));
+    }));
+    for (const c of cs) { log(`${c.nome} foi para o Cemitério.`); paraCemiterio(c); }
+    if (cs.length) await render();
+    for (const c of cs) await usarHab(c, 'sair');
+  }
+
+  function podeInvocar(P, c) {
+    if (cfg.invocacoes && S.invocacoes >= cfg.invocacoes) return cfg.invocacoes === 1 ? 'Já invocou neste turno' : 'Acabaram as invocações';
+    if (!temJogada()) return 'Acabaram as jogadas';
+    const t = nTrib(c), meus = P.monstros.filter(Boolean).length;
+    if (meus < t) return `Precisa sacrificar ${t} Personagem${t > 1 ? 's' : ''}`;
+    if (!t && meus >= P.monstros.length) return 'Campo cheio';
+    return '';
+  }
+  function podeBaixar(P) {
+    if (!temJogada()) return 'Acabaram as jogadas';
+    if (!P.fundo.includes(null)) return 'Sem espaço atrás';
+    return '';
+  }
+  function alvosPossiveis(P, tipo, c) {
+    // efeito só mira Personagem virado para cima: o virado ninguém sabe quem é (pedido do Carlos, 19/12/2026)
+    if (tipo === 'parenteAdv') return adversarios(P).flatMap(x => x.monstros.filter(m => m && !m.moita));
+    if (tipo === 'parenteAdv4') return adversarios(P).flatMap(x => x.monstros.filter(m => m && !m.moita && (m.nivel || 4) <= 4));
+    if (tipo === 'parenteMeu') return P.monstros.filter(m => m && !m.moita);
+    if (tipo === 'jogadorAdv') return adversarios(P);
+    return [];
+  }
+  const temAlvo = (P, c) => !c.alvo || alvosPossiveis(P, c.alvo, c).length > 0;
+  function podeAtivarDaMao(P, c) {
+    if (c.tipo === 'indireta') return 'Indireta só se usa respondendo';
+    if (!temJogada()) return 'Acabaram as jogadas';
+    if (c.sub === 'lugar' && !P.fundo.includes(null) && !P.fundo.some(x => x && x.sub === 'lugar' && !x.moita)) return 'Sem espaço atrás';
+    if (c.sub === 'equip' && !P.fundo.includes(null)) return 'Sem espaço atrás';
+    if (c.fx === 'cartorio' && !melhorCasamento(P)) return 'Faltam os noivos';
+    if (!temAlvo(P, c)) return 'Não tem alvo';
+    return '';
+  }
+  function podeMudar(c) {
+    if (c.turnoEntrou === S.turno) return 'Entrou neste turno';
+    if (c.mudou) return 'Já mudou neste turno';
+    if (c.atacou || c.duas) return 'Já atacou';
+    return '';
+  }
+  // "Já apanhei hoje": com 3 ou mais, quem apanhou de 2 pessoas diferentes fica protegido até a vez dele.
+  // Quem está sem nenhum Personagem no campo ("sem ninguém em casa") já fica protegido depois de apanhar de 1.
+  const semNinguem = x => !x.monstros.some(Boolean);
+  const apanhou = x => cfg.apanhei && vivos().length > 2 && (x.atacadoPor.size >= 2 || (x.atacadoPor.size >= 1 && semNinguem(x)));
+  const protegido = (x, P) => apanhou(x) && !x.atacadoPor.has(P.id);
+  function alvosDeAtaque(P) {
+    const uids = new Set(), jogs = new Set();
+    for (const x of adversarios(P)) {
+      if (protegido(x, P)) continue;
+      const ms = x.monstros.filter(Boolean);
+      if (ms.length) ms.forEach(m => uids.add(m.uid)); else jogs.add(x.id);
+    }
+    return { uids, jogs };
+  }
+  function podeAtacar(P, c) {
+    if (S.fase !== 'principal') return 'Espere a sua vez';
+    if (semAtaque()) return 'Rodada de chegada';
+    if (P.id === EU && !S.batalha) return 'Toque em Atacar primeiro';
+    if (c.defesa) return 'Está em defesa';
+    if (c.atacou) return 'Já atacou';
+    if (c.fusao && c.turnoEntrou === S.turno) return 'Acabou de casar: ataca no próximo turno';
+    if (presoNaRede(c)) return 'Não sai da rede';
+    const a = alvosDeAtaque(P);
+    if (!a.uids.size && !a.jogs.size) return adversarios(P).some(x => protegido(x, P)) ? 'Todo mundo já apanhou hoje' : 'Ninguém para atacar';
+    return '';
+  }
+  function podeAtivarNoCampo(P, c) {
+    if (!c.moita) return 'Já está ativa';
+    if (c.fx === 'cartorio' && !melhorCasamento(P)) return 'Faltam os noivos';
+    const rapida = c.tipo === 'truque';
+    if (c.tipo === 'truque' && c.sub === 'normal') return temAlvo(P, c) ? '' : 'Não tem alvo';
+    if (c.baixadaTurno >= S.turno && c.sub !== 'lugar' && c.sub !== 'equip') return 'Só a partir do próximo turno';
+    if (!rapida && c.gatilho !== 'livre') return 'Só ' + GATILHO[c.gatilho];
+    return temAlvo(P, c) ? '' : 'Não tem alvo';
+  }
+  function podeJogarDaMao(c) {
+    if (S.fase !== 'principal') return false;
+    if (c.tipo === 'parente') return !podeInvocar(eu(), c) || !podeChamar(eu(), c);
+    if (c.tipo === 'indireta') return !podeBaixar(eu());
+    return !podeAtivarDaMao(eu(), c) || (c.sub !== 'lugar' && c.sub !== 'equip' && !podeBaixar(eu()));
+  }
+
+  /* ---------- Truque e Indireta: um selo de luz na carta ao ativar, um raio até o alvo e, no fim, a carta se desfaz ---------- */
+  async function invocar(P, c, moita, tribs = [], especial = false) {
+    // o Personagem forte entra na casa de quem foi sacrificado (mais impacto: ele toma o lugar)
+    const kTrib = tribs.length ? P.monstros.indexOf(tribs[0]) : -1;
+    if (tribs.length) {
+      await sacrificioFx(tribs);
+      for (const t of tribs) paraCemiterio(t);
+      log(`${P.nome} sacrificou ${tribs.map(t => t.nome).join(' e ')}.`);
+      await render();
+    }
+    let k = espaco(P, P.monstros);
+    if (kTrib >= 0 && P.monstros[kTrib] === null) k = kTrib;
+    if (k < 0) return;
+    if (S.semTrib === S.turno && (c.nivel || 0) >= 5) { S.semTrib = -1; log(`${c.nome} entrou sem sacrifício.`); }
+    tirar(c);
+    Object.assign(c, { moita, defesa: moita, turnoEntrou: S.turno, mudou: false, atacou: false });
+    P.monstros[k] = c;
+    if (especial) S.chamou = S.turno; else S.invocacoes++;
+    S.jogadas++;
+    const quem = especial && quemChama(P, c);
+    log(moita ? `${P.nome} baixou um Personagem virado.` : especial ? `Chamado: ${quem ? quem.nome : P.nome} chamou ${c.nome} (Invocação Especial, ATQ ${atk(c)}).` : `${P.nome} invocou ${c.nome} (ATQ ${atk(c)}).`);
+    const animando = render();
+    await pouso(c); // brilho, "Chegou com tudo!" e efeito de entrada saem no mesmo instante do "tum", não depois da animação inteira
+    if (especial && P.id !== EU) await destaque(c, P, `Chamado por ${quem ? quem.nome : P.nome}`, 'fez uma Invocação Especial');
+    if (especial) await chamadoFx(quem, c);
+    else if (!moita) seloFx(c); // acende ao pousar, junto com o efeito de entrada (sem esperar o brilho acabar)
+    if (!moita && (c.especial || atk(c) >= 3000)) await entradaEpica(c);
+    if (!moita) await usarHab(c, 'entrar');
+    await animando;
+    if (!moita && noCampo(c)) {
+      const ev = { tipo: 'invocacao', de: P, carta: c };
+      const r = await perguntar(ev);
+      if (r) await corrente(r);
+    }
+  }
+
+  /* Casamento: os noivos se levantam e voam um para o outro, clarão dourado, e a fusão cai com peso no lugar do primeiro */
+  async function casar(P, F, mats, cartorio = false) {
+    const ok = m => J(m.dono) === P && !m.moita && (noCampo(m) || (cartorio && P.mao.includes(m)));
+    if (!P.cartorio.includes(F) || !mats || mats.length !== F.materiais.length || mats.some(m => !ok(m))) return;
+    const k = P.monstros.includes(mats[0]) ? P.monstros.indexOf(mats[0]) : P.monstros.indexOf(null);
+    if (k < 0) return;
+    log(`Casamento! ${mats.map(m => m.nome).join(' + ')} viraram ${F.nome}.`);
+    await casarFx(mats);
+    for (const m of mats) paraCemiterio(m);
+    tirar(F);
+    Object.assign(F, { dono: P.id, moita: false, defesa: false, buffAtk: 0, turnoEntrou: S.turno, mudou: false, atacou: false, duas: false });
+    P.monstros[k] = F;
+    if (!cartorio) S.jogadas++; // pelo Truque, a jogada já foi gasta com ele
+    const animando = render();
+    await pouso(F);
+    const el = elDe(F);
+    if (el) golpe(el, 'Casamento!', 'chamado');
+    if (P.id !== EU) await destaque(F, P, mats.map(nomeCurto).join(' + '), 'fez um Casamento');
+    await seloFx(F);
+    await entradaEpica(F);
+    await usarHab(F, 'entrar');
+    await animando;
+    if (noCampo(F) && !cartorio) {
+      const r = await perguntar({ tipo: 'invocacao', de: P, carta: F });
+      if (r) await corrente(r);
+    }
+  }
+
+  // o espaço onde a pessoa soltou a carta (vem no comando; se não estiver livre, o primeiro livre)
+  function espaco(P, L) {
+    const k = S.slotPref;
+    S.slotPref = null;
+    return k != null && L[k] === null ? k : L.indexOf(null);
+  }
+  async function baixar(P, c) {
+    const k = espaco(P, P.fundo);
+    if (k < 0) return;
+    tirar(c);
+    Object.assign(c, { moita: true, defesa: false, baixadaTurno: S.turno });
+    P.fundo[k] = c;
+    S.jogadas++;
+    log(`${P.nome} baixou uma carta virada.`);
+    const animando = render();
+    await pouso(c);
+    await baixadaFx(c);
+    await animando;
+  }
+
+  async function ativarDaMao(P, c, alvo) {
+    tirar(c);
+    // todo Truque ativado da mão vai para uma casa livre da sua fileira de Truques e se resolve ali
+    // (só vai para o meio se a fileira estiver cheia)
+    let k = espaco(P, P.fundo);
+    // fundo cheio e já tem um Lugar: o novo toma o lugar do velho, direto na casa
+    if (k < 0 && c.sub === 'lugar') {
+      const v = P.fundo.findIndex(x => x && x.sub === 'lugar' && !x.moita);
+      if (v >= 0) { const velho = P.fundo[v]; log(`${P.nome} saiu de ${velho.nome}.`); paraCemiterio(velho); k = v; }
+    }
+    if (k >= 0) { c.moita = false; P.fundo[k] = c; } else S.centro.push(c);
+    S.jogadas++;
+    render();
+    await pouso(c); // o som da magia e o selo saem quando a carta assenta na casa
+    await corrente({ carta: c, jogador: P, alvo, acabouDeChegar: true });
+  }
+
+  async function mudarPosicao(P, c) {
+    if (podeMudar(c)) return; // regra: quem entrou, já mudou ou já atacou neste turno não troca de posição (só efeito de carta)
+    if (c.moita) { c.moita = false; c.defesa = false; som.virar(); log(`${P.nome} virou ${c.nome} para cima.`); }
+    else { som.posicao(); c.defesa = !c.defesa; log(`${P.nome} pôs ${c.nome} em ${c.defesa ? 'defesa' : 'ataque'}.`); }
+    c.mudou = true;
+    await render();
+  }
+
+  /* ---------- ataque ---------- */
+
+  const temHab = (c, fx) => habs(c).some(h => h.fx === fx);
+  async function atacar(P, a, alvoJ, alvoC) {
+    // ataque duplo (fusão de Gala): o primeiro ataque num adversário com 2 ou mais Personagens deixa atacar de novo
+    if (temHab(a, 'ataqueDuplo') && !a.duas && alvoJ.monstros.filter(Boolean).length >= 2) { a.duas = true; log(`${a.nome} pode atacar mais uma vez neste turno.`); }
+    else a.atacou = true;
+    const antes = apanhou(alvoJ);
+    // a primeira investida do turno anuncia a Batalha (na sua vez, ela já apareceu quando você tocou em Atacar)
+    if (S.faixaBatalha !== S.turno) { S.faixaBatalha = S.turno; await faixa('Fase de batalha', '', corDaVez(P), { pequena: true }); }
+    alvoJ.atacadoPor.add(P.id);
+    S.ui.mira = { a: a.uid, alvo: alvoC ? alvoC.uid : null };
+    if (!antes && apanhou(alvoJ) && vivos().length > 2) {
+      log(`${alvoJ.nome} já apanhou ${alvoJ.atacadoPor.size >= 2 ? 'de 2' : 'sem ninguém em casa'} hoje: ninguém mais ataca ${alvoJ.id === EU ? 'você até a sua vez' : alvoJ.nome + ' até a vez de ' + alvoJ.nome}.`);
+      flutuar(elJog(alvoJ), 'Já apanhei hoje!', 'info');
+    }
+    log(`${P.nome} atacou ${alvoC ? (alvoC.moita ? `um Personagem virado de ${alvoJ.nome}` : `${alvoC.nome} de ${alvoJ.nome}`) : alvoJ.nome + ' direto'} com ${a.nome}.`);
+    await render();
+    const bat = { tipo: 'ataque', de: P, atacante: a, alvoJogador: alvoJ, alvo: alvoC, anulado: false };
+    const r = await perguntar(bat);
+    if (r) await corrente(r);
+    S.ui.mira = null;
+    if (bat.anulado || !noCampo(a) || alvoJ.fora) {
+      if (bat.anulado) { log('O ataque foi anulado.'); flutuar(elDe(a) || elJog(P), 'Anulado!', 'info'); }
+      await render();
+      return;
+    }
+    if (alvoC && !noCampo(alvoC)) { log('O alvo saiu do campo; o ataque parou.'); await render(); return; }
+    await render();
+    if (!alvoC) await letreiro('Ataque direto', 'passa');
+    await animarAtaque(a, alvoC ? elDe(alvoC) : elJog(alvoJ));
+    if (!alvoC) { await dano(alvoJ, atk(a)); return; }
+    if (alvoC.moita) { alvoC.moita = false; som.virar(); log(`Era ${alvoC.nome}!`); await render(); await espera(350); }
+    const A = atk(a);
+    await confronto(a, alvoC, A, alvoC.defesa ? def(alvoC) : atk(alvoC), alvoC.defesa);
+    if (!alvoC.defesa) {
+      const D = atk(alvoC);
+      if (A > D) { await destruirBatalha(alvoC); await dano(alvoJ, A - D); }
+      else if (A < D) { await destruirBatalha(a); await dano(P, D - A); }
+      else { flutuar(elDe(a), 'Empate!', 'info'); await destruirBatalha(a, alvoC); }
+    } else {
+      const D = def(alvoC);
+      if (A > D) await destruirBatalha(alvoC);
+      else if (A < D) { som.bloqueio(); flutuar(elDe(alvoC), 'Segurou!', 'info'); await dano(P, D - A); }
+      else { som.bloqueio(); flutuar(elDe(alvoC), 'Empate!', 'info'); log('Empate: ninguém se machucou.'); }
+    }
+  }
+
+  /* ---------- bate-boca (corrente de respostas) ---------- */
+  function serve(P, c, ev) {
+    if (ev.de === P) return false;
+    const g = c.tipo === 'indireta' ? c.gatilho : (c.sub === 'rapida' ? (c.gatilho || 'livre') : null);
+    if (!g) return false;
+    if (g === 'ataque' && !(ev.tipo === 'ataque' && ev.alvoJogador === P)) return false;
+    if (g === 'invocacao' && !(ev.tipo === 'invocacao' && atk(ev.carta) >= (c.minAtk || 0))) return false;
+    if (g === 'ativacao' && ev.tipo !== 'ativacao') return false;
+    return temAlvo(P, c);
+  }
+  function elegiveis(P, ev) {
+    if (P.fora) return [];
+    let L = P.fundo.filter(c => c && c.moita && c.baixadaTurno < S.turno && serve(P, c, ev));
+    // "Não perguntar neste turno": vale por jogador (no online, todos os celulares precisam saber)
+    if (P.silencio === S.turno) L = L.filter(c => c.gatilho === 'ataque' && ev.tipo === 'ataque');
+    return L;
+  }
+
+  async function perguntar(ev) {
+    for (const P of ordemApos(ev.de)) {
+      const cand = elegiveis(P, ev);
+      if (!cand.length) continue;
+      let r = humano(P) ? await decidir(P, 'resposta', () => perguntarHumano(P, ev, cand), () => botResponde(P, ev, cand)) : botResponde(P, ev, cand);
+      if (r && r.silenciar) { P.silencio = S.turno; r = null; }
+      if (r) { r.evento = ev; if (P.id !== EU) await espera(350); return r; }
+    }
+    return null;
+  }
+
+  function nomeAlvo(a) {
+    if (!a) return '';
+    if (a.uid) return a.dono === EU ? `${a.moita ? 'seu Personagem virado' : a.nome + ' (seu)'}` : `${a.moita ? 'um Personagem virado' : a.nome} de ${J(a.dono).nome}`;
+    return a.id === EU ? 'você' : a.nome;
+  }
+  function descEvento(ev) {
+    if (ev.tipo === 'ataque') return `${ev.de.nome} vai atacar ${ev.alvo ? nomeAlvo(ev.alvo) : 'você direto'} com ${ev.atacante.nome} (ATQ ${atk(ev.atacante)}).`;
+    if (ev.tipo === 'invocacao') return `${ev.de.nome} invocou ${ev.carta.nome} (ATQ ${atk(ev.carta)}).`;
+    if (ev.tipo === 'ativacao') return `${ev.de.nome} ativou ${ev.elo.carta.nome}${ev.elo.alvo ? ' em ' + nomeAlvo(ev.elo.alvo) : ''}.`;
+    return '';
+  }
+
+  async function corrente(primeiro) {
+    const elos = [primeiro];
+    await anunciar(primeiro, 1);
+    for (;;) {
+      const ult = elos[elos.length - 1];
+      const r = await perguntar({ tipo: 'ativacao', de: ult.jogador, elo: ult });
+      if (!r) break;
+      elos.push(r);
+      await anunciar(r, elos.length);
+    }
+    for (let k = elos.length - 1; k >= 0; k--) {
+      const e = elos[k];
+      if (e.anulado) {
+        log(`${e.carta.nome} foi anulada.`);
+        flutuar(elDe(e.carta), 'Anulada!', 'info');
+        await espera(300);
+        if (local(e.carta) && e.devolver) { const X = J(e.carta.dono); tirar(e.carta); e.carta.moita = false; X.mao.push(e.carta); log(`${e.carta.nome} voltou para a mão de ${X.nome}: não pode jogar lixo no lixo.`); }
+        else if (local(e.carta)) paraCemiterio(e.carta);
+        await render();
+        continue;
+      }
+      await resolver(e);
+    }
+  }
+
+  async function anunciar(e, n) {
+    const c = e.carta;
+    if (local(c) === 'fundo' && c.moita) { c.moita = false; som.virar(); if (c.tipo === 'indireta') som.armadilha(); await render(); }
+    if (c.tipo !== 'indireta' && c.tipo !== 'parente') som.magia();
+    log(`${e.jogador.nome} ativou ${c.nome}${e.alvo ? ' em ' + nomeAlvo(e.alvo) : ''}.`);
+    if (e.acabouDeChegar) { tela.mostrarLog && tela.mostrarLog(); }
+    else await render();
+    if (c.tipo !== 'parente') await seloFx(c);
+    // a sua carta você já viu ao tocar nela para ativar: não mostra de novo
+    if (e.jogador.id === EU && n === 1) return;
+    // Lugar e Equipamento do adversário também vêm para o meio: na casa dele a carta é minúscula e só se via
+    // um quadradinho com faíscas no canto da tela (19/12/2026)
+    await destaque(c, e.jogador, n > 1 ? `Bate-boca · resposta ${n - 1}` : (e.alvo ? 'Alvo: ' + nomeAlvo(e.alvo) : ''));
+  }
+
+  const N = (e, padrao) => (e.carta.n || padrao) + (e.carta.crescendo && e.jogador && S.setlist && S.setlist.turno === S.turno ? e.carta.crescendo * (S.setlist[e.jogador.id] || 0) : 0);
+  const buff = async e => {
+    if (!noCampo(e.alvo)) return;
+    e.alvo.buffAtk += N(e, 700);
+    log(`${e.alvo.nome} ganhou ${N(e, 700)} de ATQ até o fim do turno.`);
+    flutuar(elDe(e.alvo), `+${N(e, 700)} ATQ`, 'cura');
+    await render();
+  };
+  const danoJog = async e => { if (!e.alvo.fora) await dano(e.alvo, N(e, 500)); };
+  const FX = {
+    comprar: async e => comprar(e.jogador, N(e, 2)),
+    // Rolar o d20 (Fantasia): 1 a 9 compra 1, 10 a 19 compra 2, 20 compra 3
+    d20: async e => {
+      const r = 1 + Math.floor(sorte() * 20), n = r === 20 ? 3 : r >= 10 ? 2 : 1;
+      log(`${e.jogador.nome} rolou o d20: ${r}${r === 20 ? '. Crítico!' : r === 1 ? '. Falha crítica, mas compra 1 mesmo assim.' : '.'}`);
+      flutuar(elJog(e.jogador), `🎲 ${r}`, r >= 10 ? 'cura' : 'info');
+      await render(); await espera(500);
+      await comprar(e.jogador, n);
+    },
+    destruir: async e => { if (noCampo(e.alvo)) await destruir(e.alvo); },
+    curar: async e => curar(e.jogador, N(e, 1000)),
+    buff, dano: danoJog,
+    cem: async e => {
+      const L = adversarios(e.jogador);
+      for (const x of L) await dano(x, N(e, 100));
+      if (!e.jogador.fora) await curar(e.jogador, N(e, 100) * L.length);
+    },
+    tigrinho: async e => { if (!e.alvo.fora) await dano(e.alvo, N(e, 500)); if (!e.jogador.fora) await curar(e.jogador, N(e, 500)); },
+    resgatar: async e => {
+      const P = e.jogador, L = P.cemiterio.filter(x => x.tipo === 'parente').sort((a, b) => b.atk - a.atk);
+      if (!L.length) { log('Não tinha Personagem no Cemitério para trazer de volta.'); flutuar(elJog(P), 'Cemitério vazio', 'info'); await render(); return; }
+      tirar(L[0]); P.mao.push(L[0]);
+      log(`${P.nome} trouxe ${L[0].nome} de volta para a mão.`);
+      await render();
+    },
+    // respostas: sem o evento certo (ataque, invocação, ativação) não fazem nada, em vez de quebrar o jogo
+    anularAtaque: async e => { if (e.evento) e.evento.anulado = true; },
+    destruirAtacante: async e => { const a = e.evento && e.evento.atacante; if (noCampo(a)) await destruir(a); },
+    destruirInvocado: async e => { const a = e.evento && e.evento.carta; if (noCampo(a)) await destruir(a); },
+    anularAtivacao: async e => { const elo = e.evento && e.evento.elo; if (!elo) return; elo.anulado = true; if (e.carta.devolve) elo.devolver = true; },
+    turbo: async e => { const m = e.carta.fonte; if (m && noCampo(m)) { m.buffAtk = (m.buffAtk || 0) + N(e, 300); flutuar(elDe(m), `+${N(e, 300)} ATQ`, 'cura'); await render(); } },
+    lugar: async () => {},
+    equipar: async () => {},
+    // Casamento no Cartório: faz a fusão mais forte que der, com noivos do campo ou da mão
+    cartorio: async e => {
+      const P = e.jogador, m = melhorCasamento(P);
+      if (!m) { log('Faltaram os noivos: ninguém casou.'); flutuar(elJog(P), 'Faltam os noivos', 'info'); await render(); return; }
+      const daMao = m.mats.filter(x => P.mao.includes(x));
+      if (daMao.length) log(`${daMao.map(x => x.nome).join(' e ')} ${daMao.length > 1 ? 'vieram' : 'veio'} da mão direto para o Cartório.`);
+      await casar(P, m.F, m.mats, true);
+    },
+    semSacrificio: async e => { S.semTrib = S.turno; log(`${e.jogador.nome} pode invocar 1 Personagem sem sacrifício neste turno.`); flutuar(elJog(e.jogador), 'Sem sacrifício!', 'cura'); await render(); },
+    invocarDoBaralho: async e => {
+      const P = e.jogador, h = e.carta, k = P.monstros.indexOf(null);
+      const i = P.baralho.findIndex(c => c.tipo === 'parente' && (!h.attr || c.attr === h.attr) && (c.nivel || 4) <= (h.nivelMax || 4));
+      if (k < 0 || i < 0) { log(k < 0 ? 'Campo cheio: ninguém entrou.' : 'Não achou ninguém no baralho.'); return; }
+      const [c] = P.baralho.splice(i, 1);
+      Object.assign(c, { moita: false, defesa: false, turnoEntrou: S.turno, mudou: false, atacou: false });
+      P.monstros[k] = c;
+      log(`${c.nome} veio do baralho direto para o campo de ${P.nome}.`);
+      await render();
+      await usarHab(c, 'entrar');
+    },
+    // Invocação Especial de alguém citado (da mão ou do baralho), sem gastar a Invocação Normal
+    chamarNome: async e => {
+      const P = e.jogador, nomes = e.carta.nomes || [], k = P.monstros.indexOf(null);
+      const ok = c => c.tipo === 'parente' && nomes.some(x => c.nome.includes(x)) && (c.nivel || 4) <= (e.carta.nivelMax || 6);
+      const c = [...P.mao.filter(ok), ...P.baralho.filter(ok)].sort((a, b) => b.atk - a.atk)[0];
+      if (k < 0 || !c) { log(k < 0 ? 'Campo cheio: ninguém veio.' : 'Ninguém atendeu o chamado.'); flutuar(elJog(P), k < 0 ? 'Campo cheio' : 'Ninguém veio', 'info'); await render(); return; }
+      const daMao = P.mao.includes(c);
+      tirar(c); if (!daMao) P.baralho.splice(P.baralho.indexOf(c), 1);
+      Object.assign(c, { moita: false, defesa: false, turnoEntrou: S.turno, mudou: false, atacou: false });
+      P.monstros[k] = c;
+      log(`${c.nome} atendeu o chamado e veio ${daMao ? 'da mão' : 'do baralho'} (Invocação Especial).`);
+      await render();
+      await chamadoFx(null, c);
+      await usarHab(c, 'entrar');
+    },
+    abandonar: async e => {
+      const L = e.carta.fonte;
+      if (L && local(L) === 'fundo') { log(`${L.nome} foi abandonada. Até a próxima.`); paraCemiterio(L); await render(); }
+    },
+    buffTodos: async e => {
+      const L = e.jogador.monstros.filter(m => m && !m.moita);
+      if (!L.length) return;
+      for (const m of L) { m.buffAtk += N(e, 300); flutuar(elDe(m), `+${N(e, 300)} ATQ`, 'cura'); }
+      log(`Os Personagens de ${e.jogador.nome} ganharam ${N(e, 300)} de ATQ até o fim do turno.`);
+      await render();
+    },
+    buffAttr: async e => {
+      const L = e.jogador.monstros.filter(m => m && !m.moita && m.attr === (e.carta.attrBuff || e.carta.alvoAttr));
+      if (!L.length) { log('Não tinha ninguém desse atributo no campo.'); flutuar(elJog(e.jogador), 'Ninguém para fortalecer', 'info'); await render(); return; }
+      for (const m of L) { m.buffAtk += N(e, 500); flutuar(elDe(m), `+${N(e, 500)} ATQ`, 'cura'); }
+      log(`${L.map(m => m.nome).join(', ')} ganhou ${N(e, 500)} de ATQ até o fim do turno.`);
+      await render();
+    },
+    revidar: async e => { const X = e.evento && e.evento.de; if (X && !X.fora) await dano(X, N(e, 300)); },
+    multarAtivador: async e => { const X = e.evento && e.evento.elo && e.evento.elo.jogador; if (X && !X.fora) await dano(X, N(e, 300)); },
+    defesaAtacante: async e => { const a = e.evento && e.evento.atacante; if (noCampo(a)) { a.defesa = true; log(`${a.nome} ficou em defesa (efeito de ${e.carta ? e.carta.nome : 'uma carta'}).`); await render(); som.posicao(); flutuar(elDe(a), 'Efeito: defesa', 'info'); await espera(600); } },
+    devolver: async e => FX.devolverInvocado({ ...e, evento: { carta: e.alvo } }),
+    devolverInvocado: async e => {
+      const c = e.evento && e.evento.carta;
+      if (!noCampo(c)) return;
+      if (c.fusao) { paraCemiterio(c); await render(); return; }
+      const X = J(c.dono); tirar(c); Object.assign(c, { moita: false, defesa: false, buffAtk: 0 }); X.mao.push(c);
+      log(`${c.nome} voltou para a mão de ${X.nome}.`);
+      await render();
+    },
+    perder: async e => { if (!e.jogador.fora) await dano(e.jogador, N(e, 300)); },
+    danoTodos: async e => { for (const x of adversarios(e.jogador)) await dano(x, N(e, 100)); },
+    /* Combustível (mundo Espaço): a Ponte de Comando junta marcadores; algumas cartas ficam mais fortes ou gastam tudo */
+    combustivel: async e => {
+      const P = e.jogador; P.combustivel = Math.min(9, (P.combustivel || 0) + N(e, 1));
+      flutuar(elJog(P), `+${N(e, 1)} Combustível (${P.combustivel})`, 'info');
+      log(`${P.nome} juntou Combustível: agora tem ${P.combustivel}.`);
+      await render();
+    },
+    hiperespaco: async e => {
+      const P = e.jogador, k = P.combustivel || 0;
+      if (!k) { log('Sem Combustível: o salto ficou para depois.'); return; }
+      P.combustivel = 0;
+      log(`${P.nome} gastou ${k} de Combustível: cada adversário perde ${N(e, 400) * k}.`);
+      for (const x of adversarios(P)) await dano(x, N(e, 400) * k);
+    },
+    buracoNegro: async e => {
+      const P = e.jogador;
+      if ((P.combustivel || 0) < 2) { log('O buraco negro precisa de 2 de Combustível. Ficou só na teoria.'); return; }
+      const L = adversarios(P).flatMap(x => x.monstros.filter(Boolean));
+      if (!L.length) return;
+      P.combustivel -= 2;
+      const m = [...L].sort((a, b) => atk(b) - atk(a))[0];
+      log(`${P.nome} gastou 2 de Combustível: o buraco negro puxou ${m.nome}.`);
+      await destruir(m);
+    },
+    destruirTodosAdv: async e => { const L = adversarios(e.jogador).flatMap(x => x.monstros.filter(Boolean)); if (L.length) await destruir(...L); },
+    enfraquecerTodos: async e => {
+      for (const x of adversarios(e.jogador)) for (const m of x.monstros) if (m) { m.buffAtk -= N(e, 300); flutuar(elDe(m), `−${N(e, 300)} ATQ`, 'dano'); }
+      log(`Os Personagens dos adversários perderam ${N(e, 300)} de ATQ até o fim do turno.`);
+      await render();
+    },
+    descartar: async e => {
+      const X = e.alvo; if (!X || X.fora || !X.mao.length) return;
+      for (let k = 0; k < N(e, 1) && X.mao.length; k++) { const c = X.mao[Math.floor(sorte() * X.mao.length)]; paraCemiterio(c); som.cemiterio(); log(`${X.nome} descartou ${c.nome}.`); }
+      await render();
+    },
+    descartarMeu: async e => {
+      const X = e.jogador;
+      for (let k = 0; k < N(e, 1) && X.mao.length; k++) { const c = X.mao[Math.floor(sorte() * X.mao.length)]; paraCemiterio(c); som.cemiterio(); log(`${X.nome} descartou ${c.nome}.`); }
+      await render();
+    },
+    voltarMao: async e => {
+      const c = e.carta.fonte, P = e.jogador;
+      if (!c || !P.cemiterio.includes(c)) return;
+      tirar(c); c.buffAtk = 0; P.mao.push(c);
+      log(`${c.nome} voltou para a mão de ${P.nome}.`);
+      await render();
+    },
+    buscar: async e => {
+      const P = e.jogador, nomes = e.carta.nomes || [];
+      const k = P.baralho.findIndex(c => (e.carta.qualquer || c.tipo === 'parente') && (!nomes.length || nomes.some(x => c.nome.includes(x))) && (!e.carta.attr || c.attr === e.carta.attr));
+      if (k < 0) { log('Não achou ninguém no baralho.'); return; }
+      const [c] = P.baralho.splice(k, 1); P.mao.push(c);
+      log(`${P.nome} buscou ${c.nome} no baralho.`);
+      await render();
+    },
+    enfraquecer: async e => {
+      if (!noCampo(e.alvo)) return;
+      e.alvo.buffAtk -= N(e, 500);
+      log(`${e.alvo.nome} perdeu ${N(e, 500)} de ATQ até o fim do turno.`);
+      flutuar(elDe(e.alvo), `−${N(e, 500)} ATQ`, 'dano');
+      await render();
+    },
+    enfraquecerAtacante: async e => {
+      const a = e.evento && e.evento.atacante;
+      if (!noCampo(a)) return;
+      a.buffAtk -= N(e, 800);
+      log(`${a.nome} perdeu ${N(e, 800)} de ATQ.`);
+      flutuar(elDe(a), `−${N(e, 800)} ATQ`, 'dano');
+      await render();
+    },
+    acelerar: async e => {
+      if (!noCampo(e.alvo)) return;
+      const de_novo = e.alvo.atacou;
+      e.alvo.atacou = false;
+      e.alvo.buffAtk += N(e, 300);
+      log(`${e.alvo.nome} acelerou: +${N(e, 300)} de ATQ${de_novo ? ' e pode atacar de novo' : ''}.`);
+      flutuar(elDe(e.alvo), `+${N(e, 300)} ATQ`, 'cura');
+      await render();
+    },
+    controlar: async e => {
+      const P = e.jogador, m = e.alvo;
+      if (!noCampo(m)) return;
+      const k = P.monstros.indexOf(null);
+      if (k < 0) { log('Não tinha espaço no campo para trazer o Personagem.'); flutuar(elJog(P), 'Campo cheio', 'info'); await render(); return; }
+      tirar(m); m.dono = P.id; m.atacou = true; m.buffAtk = 0; P.monstros[k] = m;
+      log(`${P.nome} tomou o controle de ${m.nome}.`);
+      await render();
+    },
+    coroa: async e => {
+      const c = coroa();
+      if (!c) { log('Ninguém está com a Coroa: não pegou em ninguém.'); flutuar(elDe(e.carta) || elJog(e.jogador), 'Sem Coroa', 'info'); await render(); return; }
+      if (c === e.jogador) { log(`A Coroa é de ${c.nome}: voltou e não deu em nada.`); await render(); return; }
+      await dano(c, N(e, 700));
+    },
+  };
+  // nomes antigos (cartas de teste)
+  Object.assign(FX, { comprar2: FX.comprar, pizza: buff, pix: danoJog, status: async e => { if (!e.alvo.fora) await dano(e.alvo, N(e, 600)); } });
+  /* efeito de Personagem que você ativa (hab com quando: 'ativar'): uma vez por turno, na sua vez.
+     cansa: true = no fim do turno ele fica em defesa. */
+  const habAtivar = c => habs(c).find(h => h.quando === 'ativar');
+  function podeUsarEfeito(c) {
+    const h = habAtivar(c);
+    if (!h) return 'Sem efeito para ativar';
+    if (!noCampo(c) || c.moita) return 'Precisa estar para cima';
+    if (S.fase !== 'principal' || S.vez !== c.dono) return 'Só na sua vez';
+    if (c.usouEfeito === S.turno) return 'Já usou neste turno';
+    if (h.alvo && !alvosPossiveis(J(c.dono), h.alvo).length) return 'Não tem alvo';
+    return '';
+  }
+  async function usarEfeito(P, c) {
+    const h = habAtivar(c);
+    c.usouEfeito = S.turno;
+    if (h.cansa) c.cansado = S.turno;
+    await usarHab(c, 'ativar');
+  }
+  // brilho dourado: o que dá para ativar agora (só você vê nas suas cartas)
+  function ativavel(c) {
+    if (!S || c.dono !== EU || S.vez !== EU || S.ui.ocupado || S.fase !== 'principal' || S.fim) return false;
+    const lc = local(c);
+    if (lc === 'fundo') return c.moita && !podeAtivarNoCampo(eu(), c);
+    if (lc === 'monstros') return (!!habAtivar(c) && !podeUsarEfeito(c)) || (!S.batalha && !c.moita && !c.fusao && temJogada() && casamentos(eu(), c).length > 0);
+    // na mão o dourado é só para o especial: Truque/Equipamento/Lugar que dá para ativar e Invocação Especial.
+    // Invocação normal não brilha (no começo da vez quase toda Personagem dá para invocar, e a mão inteira acendia).
+    if (lc === 'mao' && !S.batalha) return S.fase === 'principal' && (c.tipo === 'parente' ? !podeChamar(eu(), c) : c.tipo !== 'indireta' && !podeAtivarDaMao(eu(), c));
+    return false;
+  }
+  const ehDano = c => c.fx === 'dano' || c.fx === 'pix' || c.fx === 'status' || c.fx === 'tigrinho';
+
+  async function usarHab(c, quando, lista) {
+    for (const h of lista || habs(c)) {
+      if ((!lista && h.quando !== quando) || !FX[h.fx]) continue;
+      const P = J(c.dono);
+      if (P.fora) return;
+      const fonte = { ...h, nome: c.nome, uid: c.uid, dono: c.dono, fonte: c };
+      let alvo;
+      if (h.alvo) {
+        if (!alvosPossiveis(P, h.alvo).length) continue;
+        alvo = humano(P) ? await decidir(P, 'alvo', () => escolherAlvo(P, fonte), () => botAlvo(P, fonte)) : botAlvo(P, fonte);
+        if (!alvo || alvo === CANCELA) continue;
+      }
+      log(`Efeito de ${c.nome}: ${h.texto || ''}`.replace(/: $/, '.'));
+      flutuar(elDe(c) || elJog(P), 'Efeito!', 'info');
+      await FX[h.fx]({ carta: fonte, jogador: P, alvo });
+      for (const p of [].concat(h.mais || [])) if (!P.fora && FX[p.fx]) await FX[p.fx]({ carta: { ...fonte, ...p }, jogador: P, alvo });
+      await render();
+    }
+  }
+  // Lugares: contam os turnos do dono e soltam o efeito a cada "cada" turnos
+  async function usarLugares(P) {
+    for (const L of [...P.fundo]) {
+      if (!L || L.moita || L.sub !== 'lugar' || !L.lugar || P.fora) continue;
+      L.contador = (L.contador || 0) + 1;
+      const prontos = efsLugar(L).filter(h => L.contador % (h.cada || 1) === 0);
+      if (prontos.length) await usarHab(L, null, prontos);
+      else await render();
+    }
+  }
+
+  async function resolver(e) {
+    const c = e.carta;
+    if (c.tipo !== 'parente' && c.sub !== 'lugar') await raioFx(c, elAlvo(e));
+    await FX[c.fx](e);
+    for (const p of [].concat(c.mais || [])) if (!e.jogador.fora && FX[p.fx]) await FX[p.fx]({ ...e, carta: { ...c, ...p } });
+    const P = e.jogador;
+    // Setlist: conta os Truques que cada um ativou neste turno (a música vai crescendo)
+    if (c.tipo === 'truque') { if (!S.setlist || S.setlist.turno !== S.turno) S.setlist = { turno: S.turno }; S.setlist[P.id] = (S.setlist[P.id] || 0) + 1; if (c.crescendo || P.mao.some(x => x.crescendo)) flutuar(elJog(P), `Setlist ×${S.setlist[P.id]}`, 'info'); }
+    if (c.sub === 'lugar' && local(c) && !P.fora) {
+      const velho = P.fundo.find(x => x && x !== c && x.sub === 'lugar' && !x.moita);
+      if (velho) { log(`${P.nome} saiu de ${velho.nome}.`); paraCemiterio(velho); }
+      const k = local(c) === 'fundo' ? -2 : espaco(P, P.fundo);
+      if (k === -2) { Object.assign(c, { moita: false, contador: 0 }); log(`${P.nome} agora está em: ${c.nome}.`); }
+      else if (k < 0) paraCemiterio(c);
+      else { tirar(c); Object.assign(c, { moita: false, contador: 0 }); P.fundo[k] = c; log(`${P.nome} agora está em: ${c.nome}.`); }
+    } else if (c.sub === 'equip' && local(c) && !P.fora) {
+      const k = local(c) === 'fundo' ? -2 : espaco(P, P.fundo);
+      if (k === -1 || !noCampo(e.alvo) || e.alvo.dono !== P.id) paraCemiterio(c);
+      else if (k === -2) { Object.assign(c, { moita: false, equipado: e.alvo.uid }); log(`${e.alvo.nome} agora está com ${c.nome}.`); }
+      else { tirar(c); Object.assign(c, { moita: false, equipado: e.alvo.uid }); P.fundo[k] = c; log(`${e.alvo.nome} agora está com ${c.nome}.`); }
+    } else if (local(c)) {
+      await desfazerFx(c);
+      if (local(c)) paraCemiterio(c);
+    }
+    await render();
+  }
+
+  /* ================= você ================= */
+  // executa um comando (seu, de outra pessoa pela rede ou de um robô): é o mesmo caminho para todos
+  async function rodar(P, cmd) {
+    const c = cmd.c;
+    if (cmd.a !== 'encerrar' && !c) { console.warn('comando sem carta', cmd); return; }
+    S.slotPref = cmd.k == null ? null : cmd.k;
+    if (cmd.a === 'invocar') await invocar(P, c, !!cmd.moita, cmd.tribs || [], !!cmd.esp);
+    else if (cmd.a === 'ativarMao') await ativarDaMao(P, c, cmd.alvo);
+    else if (cmd.a === 'ativarCampo') await corrente({ carta: c, jogador: P, alvo: cmd.alvo });
+    else if (cmd.a === 'baixar') await baixar(P, c);
+    else if (cmd.a === 'atacar') await atacar(P, c, cmd.alvoJ, cmd.alvoC || null);
+    else if (cmd.a === 'efeito') await usarEfeito(P, c);
+    else if (cmd.a === 'posicao') await mudarPosicao(P, c);
+    else if (cmd.a === 'casar') await casar(P, c, cmd.mats);
+    S.slotPref = null;
+  }
+  // robô (ou você no modo ?robo): no online, a sua jogada automática também vai para a rede
+  async function jogar(P, cmd) {
+    if (humano(P)) cmd = await decidir(P, 'cmd', null, () => cmd);
+    await rodar(P, cmd);
+  }
+  const valorMonstro = m => (m.moita ? 1300 : m.defesa ? def(m) : atk(m));
+
+  function botAlvo(P, c, ev) {
+    const L = alvosPossiveis(P, c.alvo, c);
+    if (!L.length) return null;
+    if (c.alvo === 'jogadorAdv') {
+      if (ev && ev.de && ev.de !== P && !ev.de.fora) return ev.de;
+      const dmg = c.n || 500;
+      const mata = L.find(x => x.paciencia <= dmg);
+      if (mata) return mata;
+      return [...L].sort((a, b) => b.paciencia - a.paciencia + (sorte() - .5) * 400)[0];
+    }
+    if (c.alvo === 'parenteMeu') {
+      if (ev && ev.tipo === 'ataque' && ev.alvo && ev.alvo.dono === P.id) return ev.alvo;
+      return [...L].sort((a, b) => atk(b) - atk(a))[0];
+    }
+    return [...L].sort((a, b) => valorMonstro(b) - valorMonstro(a))[0];
+  }
+
+  function prejudica(P, elo) {
+    const a = elo.alvo;
+    if (a === P || (a && a.uid && a.dono === P.id)) return true;
+    const ev = elo.evento;
+    if (!ev) return false;
+    if (ev.tipo === 'ataque' && ev.de === P) return true;
+    if (ev.tipo === 'invocacao' && ev.de === P) return true;
+    if (ev.tipo === 'ativacao' && ev.elo && ev.elo.jogador === P) return true;
+    return false;
+  }
+
+  function botResponde(P, ev, cand) {
+    for (const c of cand) {
+      let quer = false;
+      if (ev.tipo === 'ataque') {
+        const A = atk(ev.atacante), V = ev.alvo ? valorMonstro(ev.alvo) : 0;
+        const perde = !ev.alvo || ev.alvo.moita || A >= V;
+        if (c.fx === 'anularAtaque' || c.fx === 'destruirAtacante' || c.fx === 'enfraquecerAtacante') quer = (perde && (!ev.alvo ? A >= 700 : true)) || sorte() < .15;
+        if (c.fx === 'buff' || c.fx === 'pizza') quer = !!ev.alvo && !ev.alvo.defesa && !ev.alvo.moita && A >= atk(ev.alvo) && atk(ev.alvo) + (c.n || 700) > A;
+      }
+      if (ev.tipo === 'invocacao' && (c.fx === 'destruirInvocado' || c.fx === 'devolverInvocado')) quer = atk(ev.carta) >= 1200 || sorte() < .4;
+      if (ev.tipo === 'ataque' && c.fx === 'defesaAtacante') quer = true;
+      if (c.gatilho === 'livre' && !ehDano(c)) quer = sorte() < .15;
+      if (ev.tipo === 'ativacao' && c.fx === 'anularAtivacao') quer = prejudica(P, ev.elo) ? sorte() < .85 : sorte() < .08;
+      if (ehDano(c)) quer = sorte() < .18;
+      if (!quer) continue;
+      const alvo = c.alvo ? botAlvo(P, c, ev) : undefined;
+      if (c.alvo && !alvo) continue;
+      return { carta: c, jogador: P, alvo };
+    }
+    return null;
+  }
+
+  function escolhaInvocacao(P) {
+    let melhor = null;
+    for (const c of P.mao) {
+      if (c.tipo !== 'parente' || podeInvocar(P, c)) continue;
+      const t = nTrib(c);
+      const tribs = P.monstros.filter(Boolean).sort((a, b) => atk(a) - atk(b)).slice(0, t);
+      if (tribs.some(x => atk(x) >= c.atk)) continue;
+      const nota = c.atk - tribs.reduce((s, x) => s + atk(x), 0) * .55 + sorte() * 150;
+      if (!melhor || nota > melhor.nota) melhor = { c, tribs, nota };
+    }
+    if (!melhor) return null;
+    const forte = Math.max(0, ...adversarios(P).flatMap(x => x.monstros.filter(m => m && !m.moita && !m.defesa).map(atk)));
+    melhor.moita = melhor.c.atk < forte && melhor.c.def > melhor.c.atk;
+    return melhor;
+  }
+
+  function alvoDeAtaqueBot(P, a) {
+    const A = atk(a), c = coroa();
+    let melhor = null;
+    for (const x of adversarios(P)) {
+      if (protegido(x, P)) continue;
+      const ms = x.monstros.filter(Boolean);
+      // com 3 ou mais, os robôs espalham os ataques: preferem o líder e evitam quem já apanhou nesta rodada (se não for para acabar com ele)
+      const varios = vivos().length > 2;
+      const bonus = (c === x ? (varios ? 600 : 250) : 0) + (x.paciencia <= A ? 2000 : 0) - (varios && x.paciencia > A ? 450 * x.atacadoPor.size + (x.paciencia < 3000 ? 300 : 0) : 0);
+      if (!ms.length) { const n = A + bonus + sorte() * 300; if (!melhor || n > melhor.n) melhor = { n, jog: x, carta: null }; continue; }
+      for (const m of ms) {
+        let n = -1;
+        if (m.moita) n = A >= 1500 ? 350 : -1;
+        else if (m.defesa) n = A > def(m) ? 400 : -1;
+        else if (A > atk(m)) n = 300 + (A - atk(m)) + bonus * .5;
+        if (n > 0) { n += sorte() * 250; if (!melhor || n > melhor.n) melhor = { n, jog: x, carta: m }; }
+      }
+    }
+    return melhor;
+  }
+
+  async function botTurno(P) {
+    const fora = () => P.fora || S.fim;
+    await espera(500);
+    // Lugar
+    for (const c of P.mao.filter(x => x.sub === 'lugar')) {
+      if (!temJogada()) break;
+      if (P.fundo.some(x => x && x.sub === 'lugar' && !x.moita) || podeAtivarDaMao(P, c)) break;
+      if (sorte() < .75) { await jogar(P, { a: 'ativarMao', c }); await espera(400); break; }
+    }
+    if (fora()) return;
+    // Invocação
+    while (temJogada() && (!cfg.invocacoes || S.invocacoes < cfg.invocacoes)) {
+      const inv = escolhaInvocacao(P);
+      if (!inv) break;
+      await jogar(P, { a: 'invocar', c: inv.c, moita: inv.moita, tribs: inv.tribs });
+      await espera(450);
+      if (fora()) return;
+    }
+    // Chamado (Invocação Especial)
+    for (const c of [...P.mao].sort((a, b) => b.atk - a.atk)) {
+      if (!P.mao.includes(c) || podeChamar(P, c)) continue;
+      await jogar(P, { a: 'invocar', c, moita: false, tribs: [], esp: true }); await espera(450);
+      if (fora()) return;
+      break;
+    }
+    // Truques da mão
+    for (const c of [...P.mao]) {
+      if (!temJogada()) break;
+      if (c.tipo !== 'truque' || c.sub === 'lugar' || !P.mao.includes(c)) continue;
+      let usar = false;
+      if (c.sub === 'equip') {
+        if (podeAtivarDaMao(P, c)) continue;
+        const ms = P.monstros.filter(m => m && !m.moita && !P.fundo.some(L => L && L.equipado === m.uid));
+        const m = c.equip.semAtaque ? [...ms].sort((a, b) => atk(a) - atk(b))[0] : [...ms].sort((a, b) => atk(b) - atk(a))[0];
+        if (!m || sorte() < .3) continue;
+        await jogar(P, { a: 'ativarMao', c, alvo: m }); await espera(400); continue;
+      }
+      if (c.fx === 'comprar' || c.fx === 'comprar2') usar = true;
+      if (c.fx === 'curar') usar = P.paciencia <= (S.pacInicio || cfg.paciencia) - (c.n || 1000);
+      if (c.fx === 'cem') usar = true;
+      if (c.fx === 'resgatar') usar = P.cemiterio.some(x => x.tipo === 'parente' && x.atk >= 1200);
+      if (c.fx === 'destruir') usar = alvosPossiveis(P, 'parenteAdv').some(m => valorMonstro(m) >= 1200);
+      if (ehDano(c)) usar = sorte() < .5;
+      if (c.fx === 'coroa') { const k = coroa(); usar = !!k && k !== P; }
+      if (c.fx === 'enfraquecer') usar = sorte() < .4;
+      if (c.fx === 'controlar') usar = P.monstros.includes(null);
+      if (c.fx === 'acelerar') usar = sorte() < .25;
+      if (c.fx === 'buscar') usar = true;
+      if (c.fx === 'd20') usar = true;
+      if (c.fx === 'hiperespaco') usar = (P.combustivel || 0) >= 2;
+      if (c.fx === 'devolver') usar = alvosPossiveis(P, 'parenteAdv').some(m => valorMonstro(m) >= 1500);
+      if (c.fx === 'enfraquecerTodos') usar = adversarios(P).some(x => x.monstros.some(Boolean)) && sorte() < .6;
+      if (c.fx === 'invocarDoBaralho') usar = P.monstros.includes(null);
+      if (c.fx === 'cartorio') usar = !podeAtivarDaMao(P, c);
+      if (c.fx === 'chamarNome') usar = P.monstros.includes(null);
+      if (c.fx === 'buffAttr') usar = P.monstros.some(m => m && !m.moita && m.attr === c.alvoAttr) && sorte() < .7;
+      if (c.fx === 'perder') usar = P.paciencia > (c.n || 300) + 1500;
+      if (!usar) continue;
+      const alvo = c.alvo ? botAlvo(P, c) : undefined;
+      if (c.alvo && !alvo) continue;
+      await jogar(P, { a: 'ativarMao', c, alvo });
+      await espera(400);
+      if (fora()) return;
+    }
+    // Cartas viradas no campo que já dá para usar
+    for (const c of [...P.fundo]) {
+      if (!c || !c.moita || c.baixadaTurno >= S.turno) continue;
+      if (ehDano(c)) {
+        const alvo = botAlvo(P, c);
+        if (alvo) { await jogar(P, { a: 'ativarCampo', c, alvo }); await espera(400); if (fora()) return; }
+      }
+    }
+    // Baixar Indiretas e Truques Rápidos
+    for (const c of [...P.mao]) {
+      if (podeBaixar(P)) break;
+      if (c.tipo === 'indireta' || (c.tipo === 'truque' && c.sub === 'rapida')) { await jogar(P, { a: 'baixar', c }); await espera(350); }
+    }
+    // Casamento: se tem os noivos no campo, quase sempre casa (a fusão mais forte primeiro)
+    for (const F of [...P.cartorio].sort((a, b) => b.atk - a.atk)) {
+      if (podeCasar(P, F) || sorte() < .15) continue;
+      await jogar(P, { a: 'casar', c: F, mats: materiais(P, F) }); await espera(450);
+      if (fora()) return;
+    }
+    // Efeitos de Personagem que dá para ativar
+    for (const m of [...P.monstros]) {
+      if (!m || podeUsarEfeito(m) || sorte() < .2) continue;
+      await jogar(P, { a: 'efeito', c: m }); await espera(350);
+      if (fora()) return;
+    }
+    // Batalha
+    if (!semAtaque()) {
+      await espera(350);
+      for (const a of [...P.monstros]) {
+        if (fora()) return;
+        if (!a || !noCampo(a) || a.defesa || a.atacou) continue;
+        const t = alvoDeAtaqueBot(P, a);
+        if (!t) continue;
+        await jogar(P, { a: 'atacar', c: a, alvoJ: t.jog, alvoC: t.carta });
+        await espera(450);
+      }
+    }
+    await espera(300);
+  }
+
+  /* ================= turno ================= */
+  async function descartarExcesso(P) {
+    const lim = cfg.limiteMao;
+    if (!lim || P.mao.length <= lim) return;
+    const n = P.mao.length - lim;
+    const valor = c => (c.tipo === 'parente' ? c.atk : 1500);
+    const robo = () => [...P.mao].sort((a, b) => valor(a) - valor(b)).slice(0, n);
+    const fora = humano(P) ? await decidir(P, 'descarte', () => new Promise(res => {
+      const d = { n, sel: new Set(), ok: () => { S.ui.descarte = null; res([...d.sel].map(u => S.todas.get(u))); } };
+      S.ui.descarte = d; render();
+    }), robo) : robo();
+    for (const c of fora) if (c) paraCemiterio(c);
+    if (fora.length) som.cemiterio(fora.length);
+    log(`${P.nome} descartou ${n} carta${n > 1 ? 's' : ''} (mão cheia).`);
+    await render();
+  }
+
+  async function turno() {
+    const P = J(S.vez);
+    S.turno++; S.fase = 'compra'; S.jogadas = 0; S.invocacoes = 0; S.ui.sel = null; S.ui.filtro = null; S.batalha = false;
+    for (const m of P.monstros) if (m) { m.atacou = false; m.mudou = false; m.duas = false; }
+    P.atacadoPor.clear();
+    const tarde = cfg.tarde && S.volta >= cfg.tarde;
+    await render();
+    await faixa(P.id === EU ? 'Sua vez!' : `Vez de ${P.nome}`, `Rodada ${S.volta}${semAtaque() ? ' · rodada de chegada, ninguém ataca' : tarde ? ' · tá tarde, gente' : ''}`, corDaVez(P), { grande: true });
+    if (tarde) {
+      log(`Tá tarde, gente: ${P.nome} perde 300.`);
+      await dano(P, 300);
+      if (P.fora) return;
+    }
+    let n = S.turno === 1 ? 0 : cfg.compra;
+    if (cfg.maoVazia && P.mao.length === 0) n = 5;
+    const k = coroa(), menor = Math.min(...vivos().map(x => x.paciencia));
+    if (n && cfg.vitimismo && k && k !== P && P.paciencia === menor && P.paciencia * 2 <= k.paciencia) {
+      n++;
+      log(`Vitimismo: ${P.nome} está muito atrás e compra 1 carta a mais.`);
+      flutuar(elJog(P), '+1 carta', 'cura');
+    }
+    if (n) { log(`${P.nome} comprou ${n} carta${n > 1 ? 's' : ''}.`); await comprar(P, n, P.id === EU && n <= 2 && !AUTO); }
+    if (P.fora) return;
+    for (const m of [...P.monstros]) if (m && !m.moita) await usarHab(m, 'turno');
+    if (P.fora) return;
+    await usarLugares(P);
+    if (P.fora) return;
+    S.fase = 'principal';
+    await render();
+    if (!humano(P)) await botTurno(P);
+    else if (P.id === EU && AUTO) { await botTurno(P); await decidir(P, 'cmd', null, () => ({ a: 'encerrar' })); }
+    else await turnoHumano(P);
+    S.fase = 'fim'; S.ui.sel = null; S.ui.ocupado = false;
+    const cansaram = [];
+    for (const m of P.monstros) if (m && m.cansado === S.turno) { m.cansado = null; if (!m.defesa && !m.moita) { m.defesa = true; cansaram.push(m); log(`${m.nome} cansou (efeito dela) e ficou em defesa.`); } }
+    await render();
+    if (cansaram.length) { som.posicao(); for (const m of cansaram) flutuar(elDe(m), 'Cansou: defesa', 'info'); await espera(700); }
+    if (!P.fora) await descartarExcesso(P);
+    for (const x of S.jogadores) for (const m of x.monstros) if (m) m.buffAtk = 0;
+  }
+
+  function proximo() {
+    const n = S.jogadores.length, pos = i => (i - S.inicio + n) % n;
+    let i = S.vez;
+    do { i = (i + 1) % n; } while (J(i).fora);
+    const nova = pos(i) <= pos(S.vez);
+    if (nova) S.volta++;
+    S.vez = i;
+    return nova;
+  }
+
+  /* Começo de cada volta: quem já saiu palpita e tira 200 de alguém (sem repetir a pessoa). */
+  async function novaVolta() {
+    if (cfg.tarde && S.volta === cfg.tarde) await faixa('Tá tarde, gente!', 'Daqui pra frente, cada um perde 300 no começo da vez');
+    if (!cfg.palpiteiro) return;
+    for (const P of S.jogadores) {
+      if (!P.fora || vivos().length < 2) continue;
+      let L = vivos().filter(x => x.id !== P.palpite);
+      if (!L.length) L = vivos();
+      const robo = () => { const k = coroa(); return k && L.includes(k) ? k : L.slice().sort((a, b) => b.paciencia - a.paciencia)[sorte() < .7 ? 0 : Math.floor(sorte() * L.length)]; };
+      let alvo;
+      if (humano(P)) {
+        alvo = await decidir(P, 'palpite', async () => {
+          await faixa('Palpiteiro', 'Escolha quem perde 200');
+          const v = await escolher('Palpiteiro: toque em quem vai perder 200', { jogs: new Set(L.map(x => x.id)), cancelavel: false });
+          return J(v.jog);
+        }, robo);
+      } else { alvo = robo(); await espera(400); }
+      P.palpite = alvo.id;
+      log(`${P.nome} palpitou: ${alvo.id === EU ? 'você perde' : alvo.nome + ' perde'} 200.`);
+      flutuar(elJog(P) || elJog(alvo), 'Palpite!', 'info');
+      await dano(alvo, 200);
+    }
+  }
+
+  function novoJogo(on) {
+    seq = 0;
+    let nomes;
+    if (on) {
+      // as regras do anfitrião valem só para este duelo (as suas continuam guardadas)
+      if (!REDE.cfgAntes) REDE.cfgAntes = regrasDe(cfg);
+      cfg = { ...cfg, ...on.regras };
+      semente = on.semente >>> 0;
+      nomes = on.nomes;
+      EU = nomes.indexOf(on.eu);
+    } else {
+      salvarCfg();
+      EU = 0;
+      // teste (só no localhost): ?semente=N repete a mesma partida
+      const ms = AUTO && typeof location !== 'undefined' && /[?&]semente=(\d+)/.exec(location.search); if (ms) semente = +ms[1] >>> 0;
+      nomes = [cfg.eu, ...NOMES.filter(n => n !== cfg.eu).slice(0, cfg.adversarios)];
+    }
+    const esp = nEspNovo();
+    S = {
+      esp,
+      jogadores: nomes.map((nome, id) => ({ id, nome, paciencia: pacInicial(nomes.length), baralho: [], mao: [], monstros: Array(esp).fill(null), fundo: Array(esp).fill(null), cemiterio: [], fora: false, atacadoPor: new Set(), palpite: null, silencio: -1 })),
+      todas: new Map(), lugar: null, centro: [], vez: 0, inicio: 0, turno: 0, volta: 1, fase: '', jogadas: 0, invocacoes: 0,
+      log: [], ui: { botoes: [] }, fim: false, nDec: 0, pacInicio: pacInicial(nomes.length),
+      humanos: new Set(on ? on.humanos.map(n => nomes.indexOf(n)) : [0]),
+    };
+    // cada um joga com o baralho do seu mundo (no online, quem criou a sala escolhe para as pessoas e para os robôs)
+    const prontos = Object.keys(MUNDOS).filter(prontoM);
+    const mundoDe = P => { const m = S.humanos.has(P.id) ? cfg.mundo : cfg.mundoRobos; return m === 'surpresa' ? prontos[Math.floor(Math.random() * prontos.length)] : (MUNDOS[m] && prontoM(m) ? m : 'familia'); };
+    for (const P of S.jogadores) { const L = comSorte(() => baralhoDoMundo(mundoDe(P), cfg.baralho)); P.attr = L.attr; P.mundo = L.mundo || 'familia'; P.baralho = embaralhar(L.map(id => novaCarta(id, P.id))); }
+    log(S.jogadores.map(P => `${P.nome}: ${MUNDOS[P.mundo]}`).join(' · ') + '.');
+    for (const P of S.jogadores) P.cartorio = Object.keys(globalThis.FUSOES || {}).map(id => novaFusao(id, P.id));
+    S.inicio = S.vez = Math.floor(sorte() * S.jogadores.length);
+    if (tela.estado) tela.estado(S, EU, cfg);
+    if (tela.abrirMesa) tela.abrirMesa();
+    partida();
+  }
+  async function partida() {
+    try {
+      preCarregar();
+      await render();
+      if (cfg.dado) { await rolarDados(); await render(); }
+      for (const P of S.jogadores) P.mao.push(...P.baralho.splice(-cfg.maoInicial));
+      log(`Todo mundo comprou ${cfg.maoInicial} cartas.`);
+      log('Baralhos: ' + S.jogadores.map(P => `${P.nome} ${ATRIBUTOS[P.attr]}`).join(', ') + '.');
+      await render();
+      // como no Master Duel: as cartas chegam na mão e o DUELO! se monta no meio da mesa
+      await letreiro('Duelo!');
+      if (!cfg.dado) await faixa(J(S.vez).id === EU ? 'Você começa' : `${J(S.vez).nome} começa`, '', corDaVez(J(S.vez)), { pequena: true });
+      for (;;) { await turno(); if (S.fim) return; if (proximo()) await novaVolta(); if (S.fim) return; }
+    } catch (e) {
+      if (e instanceof FimDeJogo) { if (!S.fim) fimDeJogo(); }
+      else { console.error(e); mostrarErro(e); }
+    }
+  }
+
+  /* ---------- dado para a ordem: todo mundo rola, quem tirar mais começa (empate rola de novo) ---------- */
+
+  const Motor = {
+    NOMES, pacInicial, GATILHO, CANCELA, sorte, comSorte, embaralhar, FimDeJogo, prontoM, novaCarta, novaFusao, J, eu, AUTO, humano, outros, vivos, adversarios, bonusLugar, presoNaRede, habs, confere, ativos, bonusHab, atk, def, nEsp, temJogada, chamaNomes, quemChama, podeChamar, serveDe, materiais, materiaisComMao, melhorCasamento, casamentos, podeCasar, nomeCurto, semAtaque, nTrib, log, local, noCampo, tirar, paraCemiterio, coroa, ordemApos, efsLugar, comprar, GRITOS, dano, curar, eliminar, protegidoBatalha, destruirBatalha, destruir, podeInvocar, podeBaixar, alvosPossiveis, temAlvo, podeAtivarDaMao, podeMudar, semNinguem, apanhou, protegido, alvosDeAtaque, podeAtacar, podeAtivarNoCampo, podeJogarDaMao, invocar, casar, espaco, baixar, ativarDaMao, mudarPosicao, temHab, atacar, serve, elegiveis, perguntar, nomeAlvo, descEvento, corrente, anunciar, N, buff, danoJog, FX, habAtivar, podeUsarEfeito, usarEfeito, ativavel, ehDano, usarHab, usarLugares, resolver, rodar, jogar, valorMonstro, botAlvo, prejudica, botResponde, escolhaInvocacao, alvoDeAtaqueBot, botTurno, descartarExcesso, turno, proximo, novaVolta, novoJogo, partida,
+    ligar(t, c) { tela = t || {}; if (c) cfg = c; },
+    usarCfg(c) { cfg = c; },
+    modoAuto(v) { AUTO = !!v; },
+    get S() { return S; }, get EU() { return EU; }, get cfg() { return cfg; }, get seq() { return seq; },
+  };
+  globalThis.Motor = Motor;
+})();

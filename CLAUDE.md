@@ -35,7 +35,8 @@ Fase atual: **juntar histórias, pessoas e fotos** na Coletânea. As cartas vêm
 
 ## Mesa de teste (jogo)
 
-- `jogo/` (GitHub Pages): protótipo do duelo no celular em pé, contra robôs. `cartas.js` tem as cartas da família; `jogo.js` tem o motor e as animações.
+- `jogo/` (GitHub Pages): protótipo do duelo no celular em pé, contra robôs. `cartas.js` tem as cartas da família; `motor.js` tem as regras (estado, ações, efeitos, robôs e turno), sem nada de tela; `jogo.js` tem a tela (desenho, animações, sons e toques). O motor pede tudo o que é visual à `tela` (`Motor.ligar` no jogo.js).
+- Teste das regras no terminal: `node ferramentas/duelo_teste.js <semente> <jogadores> <partidas>` roda partidas inteiras entre robôs. No navegador (localhost), `?robo&semente=N` repete a mesma partida.
 - Cada carta liga a sua arte pelo campo `foto` (o nome do arquivo, sem extensão). As **artes** das cartas (os desenhos do Gemini) ficam no site, em `jogo/artes/`: o Carlos liberou (17/12/2026). As **fotos** originais continuam fora do repositório.
 - Depois de baixar artes novas, rode `python -I ferramentas/artes_jogo.py`: ele copia, reduzidas, só as artes que as cartas usam e atualiza `jogo/artes/lista.js`. Toda arte nova pede uma carta em `cartas.js`.
 - Carta de história sem foto boa leva `precisaFoto: true`. O que fotografar para cada uma está em `docs/FOTOS-PARA-CARTAS.md`.
