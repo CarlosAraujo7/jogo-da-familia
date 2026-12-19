@@ -1,7 +1,7 @@
 # Para continuar (passagem de bastão, 18/12/2026)
 
 Leia antes: `CLAUDE.md`, `docs/REGRAS.md`, `docs/COMBOS-E-FUSOES.md`, `docs/DECKS-TEMATICOS.md`.
-Mesa no ar: versão `?v=81` em `jogo/index.html`. Para testar localmente, sirva a pasta do repositório (ex.: `python -m http.server 8767`) e abra `http://localhost:8767/jogo/`. Em localhost, `window.__duelo()` devolve o estado `S`, `window.__render()` redesenha a mesa (útil para montar uma situação de teste), `window.__carta(id, dono)` cria uma carta (ponha em `P.mao` ou `P.monstros`), `window.__dano(id, n)` tira Paciência de alguém e `window.__som().musica.estado()` diz se a música de fundo está tocando. Para testar um mundo que ainda não aparece, rode `window.mundoPronto = () => true` antes de clicar em Começar duelo.
+Mesa no ar: versão `?v=82` em `jogo/index.html`. Para testar localmente, sirva a pasta do repositório (ex.: `python -m http.server 8767`) e abra `http://localhost:8767/jogo/`. Em localhost, `window.__duelo()` devolve o estado `S`, `window.__render()` redesenha a mesa (útil para montar uma situação de teste), `window.__carta(id, dono)` cria uma carta (ponha em `P.mao` ou `P.monstros`), `window.__dano(id, n)` tira Paciência de alguém e `window.__som().musica.estado()` diz se a música de fundo está tocando. Para testar um mundo que ainda não aparece, rode `window.mundoPronto = () => true` antes de clicar em Começar duelo.
 
 ## Prompt para o próximo agente
 
@@ -34,6 +34,9 @@ Mesa no ar: versão `?v=81` em `jogo/index.html`. Para testar localmente, sirva 
 - Ao ampliar uma carta, o fundo escurece inteiro logo no começo (220 ms).
 - **Fusões:** nada de carta dividida com metade de uma arte e metade de outra. Cada fusão tem **uma arte nova** dela (gerada no Gemini). Enquanto não existe, usa uma arte provisória que já existe (segundo item do campo `foto`).
 - Os materiais da fusão são **por pessoa, não por carta**: qualquer carta do Pedro com qualquer carta da Milena, qualquer Carlos com qualquer Virna.
+
+## O que mudou na v82 (18/12/2026)
+- **Em pé numa tela larga** (computador, painel do navegador do app), a mesa fica no formato de um celular (Redmi Note 12/13, 393 x 873): largura no máximo 45% da altura (`larguraCol()` e o `@media (min-aspect-ratio: 3/5)` no fim do `jogo.css`). Nos celulares (até 3:5) nada muda. O Carlos gosta de ver assim; antes, com o painel largo, os campos dos adversários escorregavam para a direita.
 
 ## O que mudou na v80 e v81 (18/12/2026)
 - **Confronto na batalha (`confronto()`):** quando um Personagem ataca outro, as duas forças aparecem grandes em cima das cartas (ATQ ou DEF); a maior cresce dourada, a menor treme e cai vermelha (no empate, as duas tremem). Substitui o "1400 × 1500" pequeno.

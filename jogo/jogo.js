@@ -900,7 +900,7 @@
   }
   // deitado: placar e botões à esquerda (HUD), os campos no meio, a mão empilhada à direita
   const HUD = 168, maoCol = () => Math.min(130, Math.max(96, VW() * .14));
-  const larguraCol = () => deitado() ? Math.min(VW() - HUD - maoCol() - 36, 640) : Math.min(VW(), 520);
+  const larguraCol = () => deitado() ? Math.min(VW() - HUD - maoCol() - 36, 640) : Math.min(VW(), 520, VW() > VH() * .6 ? VH() * .45 : 520);
   function tamanhos() {
     aplicarGiro();
     const W = larguraCol(), H = VH();

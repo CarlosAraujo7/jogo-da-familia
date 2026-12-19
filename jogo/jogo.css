@@ -106,7 +106,7 @@ button { font: inherit; color: inherit; cursor: pointer; }
 
 /* ---------- mesa ---------- */
 .mesa {
-  height: calc(100 * var(--vh)); height: calc(100 * var(--vh)); max-width: 520px; margin: 0 auto;
+  height: calc(100 * var(--vh)); max-width: 520px; margin: 0 auto;
   display: flex; flex-direction: column;
   padding: env(safe-area-inset-top) 6px env(safe-area-inset-bottom);
 }
@@ -1388,3 +1388,7 @@ html[data-giro="90"] .fim-lista { flex-direction: row; flex-wrap: wrap; justify-
 .bt-placar { display: block; margin: 6px auto 0; padding: 5px 14px; border-radius: 999px; border: 1px solid rgba(255, 240, 220, .35); background: rgba(20, 12, 6, .7); color: #f3e9da; font: 700 12px/1 var(--fonte); pointer-events: auto; }
 .fundo-escuro.assistir { background: rgba(10, 7, 5, .9); }
 .assistir-box .bt { flex-direction: row; justify-content: center; gap: 8px; }
+
+/* em pé numa tela mais larga que um celular (computador, painel do app), a mesa fica no formato de um celular
+   (Redmi Note 12/13: 393 x 873); nos celulares (até 3:5) nada muda */
+@media (min-aspect-ratio: 3/5) { .mesa:not(.deitado) { max-width: min(520px, calc(45 * var(--vh))); } }
