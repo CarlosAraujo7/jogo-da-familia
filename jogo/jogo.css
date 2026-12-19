@@ -1954,3 +1954,52 @@ html.pc .ver-arte img { animation: ver-arte-img .32s cubic-bezier(.2, .85, .25, 
 .mesa.pc .slot .carta .in { transition: filter .2s ease, translate .2s ease; }
 .mesa.pc .slot .carta.hov .in { filter: brightness(1.12); scale: none; translate: 0 -3px; }
 .mesa.pc .med-in.meu.batalha { --c1: #ff7a1a; }
+
+/* ================= v112: verso sem defeito, golpes mais fortes e escolha de alvo clara (computador) ================= */
+/* o brilho do mouse ia no .in (a peça que gira a carta): com filtro, o navegador achata o 3D e mostra a frente vazia
+   no lugar do verso. Agora o brilho vai nas faces, e a carta sobe pela casca de fora */
+.mesa.pc .slot .carta .in, .mesa.pc .slot .carta.hov .in, .mesa.pc .op .carta .in { filter: none !important; scale: none !important; translate: none !important; transition: none; }
+.mesa.pc .slot .carta .face { transition: filter .2s ease; }
+.mesa.pc .slot .carta.hov .face { filter: brightness(1.14); }
+.mesa.pc .slot .carta { transition: translate .2s ease; }
+.mesa.pc .slot .carta.hov { translate: 0 -3px; }
+
+/* golpe */
+.fx.clarao-pc { position: fixed; inset: 0; z-index: 128; pointer-events: none; background: radial-gradient(circle at 50% 50%, rgba(255, 244, 214, .5), rgba(255, 200, 120, .12) 60%, transparent 80%); mix-blend-mode: screen; }
+.fx.onda-pc { width: 120px; height: 120px; border-radius: 50%; z-index: 129; border: 6px solid rgba(255, 226, 150, .95); box-shadow: 0 0 24px 6px rgba(255, 190, 90, .6), inset 0 0 18px 4px rgba(255, 220, 140, .5); }
+.fx.onda-pc.fina { border-width: 2px; border-color: rgba(255, 255, 255, .8); box-shadow: 0 0 14px 2px rgba(255, 255, 255, .4); }
+.fx.faisca-pc { width: 26px; height: 3px; margin-top: -1.5px; border-radius: 2px; z-index: 130; transform-origin: 0 50%;
+  background: linear-gradient(90deg, #fff, #ffd77a 40%, rgba(255, 140, 40, 0)); box-shadow: 0 0 6px 1px rgba(255, 200, 90, .8); }
+
+/* escolher um alvo: o resto da mesa escurece; o que dá para escolher pulsa (vermelho = de adversário, verde = seu) */
+.mesa.pc.escolhendo .carta[data-uid]:not(.alvo) .face { filter: brightness(.45) saturate(.6); transition: filter .3s ease; }
+.mesa.pc.escolhendo .slot:has(.carta.alvo) { z-index: 6; }
+.mesa.pc .carta.alvo { --cor-alvo: #ff5a5a; cursor: crosshair; }
+.mesa.pc .carta.alvo.aliada { --cor-alvo: #5ff0a0; }
+.mesa.pc .carta.alvo::after { content: ""; position: absolute; inset: -7px; border-radius: 9px; pointer-events: none; z-index: 5;
+  border: 2.5px solid var(--cor-alvo); box-shadow: 0 0 14px 3px color-mix(in srgb, var(--cor-alvo) 60%, transparent), inset 0 0 12px 2px color-mix(in srgb, var(--cor-alvo) 35%, transparent);
+  animation: alvo-pulsa 1.1s ease-in-out infinite; }
+.mesa.pc .carta.alvo::before { content: ""; position: absolute; left: 50%; top: 50%; width: 46%; aspect-ratio: 1; translate: -50% -50%; z-index: 6; pointer-events: none; opacity: 0; transition: opacity .15s ease, scale .2s ease; scale: 1.4;
+  background: radial-gradient(circle, transparent 38%, var(--cor-alvo) 40% 46%, transparent 48%), linear-gradient(var(--cor-alvo), var(--cor-alvo)) center / 2px 100% no-repeat, linear-gradient(var(--cor-alvo), var(--cor-alvo)) center / 100% 2px no-repeat;
+  filter: drop-shadow(0 0 4px var(--cor-alvo)); }
+.mesa.pc .carta.alvo.hov::before, .mesa.pc .carta.alvo:hover::before { opacity: 1; scale: 1; }
+.mesa.pc .carta.alvo:hover { translate: 0 -4px; }
+@keyframes alvo-pulsa { 50% { inset: -11px; opacity: .65; } }
+.mesa.pc .op.alvo, .mesa.pc .meu-info.alvo { box-shadow: 0 0 0 2.5px #ff5a5a, 0 0 22px 4px rgba(255, 90, 90, .5) !important; animation: alvo-pulsa-caixa 1.1s ease-in-out infinite; cursor: crosshair; }
+.mesa.pc .meu-info.alvo { box-shadow: 0 0 0 2.5px #5ff0a0, 0 0 22px 4px rgba(95, 240, 160, .5) !important; }
+@keyframes alvo-pulsa-caixa { 50% { filter: brightness(1.25); } }
+/* o aviso do que escolher: mais visível, no meio */
+.mesa.pc .dica.escolha { font-size: 15px; padding: 10px 14px; border-radius: 16px; box-shadow: 0 0 0 1.5px #c9a35a, 0 12px 28px rgba(0, 0, 0, .55) !important; animation: resp-entra .3s cubic-bezier(.2, .9, .3, 1.15); }
+.mesa.pc .dica.escolha.ja { animation: none; }
+.mesa.pc .dica.escolha .dica-tx b { font: 700 18px/1.15 var(--titulo); }
+.mesa.pc .carta.alvo .pos::after { display: none; }
+
+/* carta virada que dá para ativar: o brilho que passa usava o mesmo ::after da estrela do verso, e a estrela sumia
+   (sobrava um risco claro). No computador o verso volta a ter a estrela; o aviso fica no aro dourado que pulsa */
+.mesa.pc .slot .carta.ativavel .verso::after {
+  content: ""; width: 44cqw; height: 44cqw; border-radius: 50%;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cg fill='none' stroke='%23d6b878' stroke-width='3'%3E%3Ccircle cx='50' cy='50' r='46'/%3E%3Ccircle cx='50' cy='50' r='33' stroke-width='1.5' opacity='.6'/%3E%3C/g%3E%3Cpath fill='%23d6b878' d='M50 14 58 42 86 50 58 58 50 86 42 58 14 50 42 42Z'/%3E%3Cpath fill='%23d6b878' opacity='.45' d='M50 30 54 46 70 50 54 54 50 70 46 54 30 50 46 46Z' transform='rotate(45 50 50)'/%3E%3Ccircle cx='50' cy='50' r='5' fill='%232a2118'/%3E%3C/svg%3E") center / 100% no-repeat, radial-gradient(circle, var(--verso1) 60%, transparent 61%);
+  filter: drop-shadow(0 0 2cqw #d6b87855);
+ position: static; inset: auto; z-index: auto; mix-blend-mode: normal; animation: none !important; background-size: 100%, auto; }
+.mesa.pc .slot .carta.ativavel .verso { animation: aro-ativavel 2.2s ease-in-out infinite !important; }
+@keyframes aro-ativavel { 50% { box-shadow: 0 0 0 2px #ffe38a, 0 0 16px 4px rgba(255, 205, 80, .55), 0 2px 6px rgba(0, 0, 0, .45); } }

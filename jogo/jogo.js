@@ -459,6 +459,7 @@
     // computador: a carta sob o mouse continua levantada quando a mesa se redesenha (antes ela caía e subia de novo)
     let estilo = o.estilo || '';
     if (!o.solta && hovUid === c.uid && pc()) { cls.push('hov'); estilo += hovVars; }
+    if (pc() && !o.solta) cls.push(c.dono === EU ? 'aliada' : 'inimiga');
     return `<div class="${cls.join(' ')}" ${o.solta ? '' : `data-uid="${c.uid}"`} data-dono="${c.dono}" data-virada="${virada ? 1 : 0}" ${estilo ? `style="${estilo}"` : ''}>
       <div class="pos" style="transform:${o.pos || NORMAL}"><div class="in" style="transform:${virada ? 'rotateY(180deg)' : 'none'}">
         <div class="face frente">${!virada ? frente(c, /z-zoom/.test(o.cls || '')) : ''}</div>
@@ -1113,7 +1114,7 @@
     };
     function trilhaPc(c, mundo) {
       const T = TRILHAS[mundo] || TRILHAS.familia, t0 = c.currentTime;
-      const mestre = c.createGain(); mestre.gain.setValueAtTime(0.0001, t0); mestre.gain.exponentialRampToValueAtTime(.16, t0 + 4);
+      const mestre = c.createGain(); mestre.gain.setValueAtTime(0.0001, t0); mestre.gain.exponentialRampToValueAtTime(.34, t0 + 4);
       // eco no tempo da música e um "salão" curto: dá corpo sem embolar
       const eco = c.createDelay(2), volta = c.createGain(), molhado = c.createGain();
       eco.delayTime.value = 60 / T.bpm * .75; volta.gain.value = T.longe ? .42 : .28; molhado.gain.value = .3;
@@ -2052,6 +2053,24 @@
   }
 
   /* ---------- ataque: prepara, dispara com rastro, bate e volta ---------- */
+  /* computador: o golpe pesa. O alvo é empurrado para trás, espirram faíscas, uma onda corre pela mesa e a mesa treme */
+  function golpePc(alvoEl, dx, dy, forca) {
+    const [x, y] = meio(alvoEl), d = Math.hypot(dx, dy) || 1, ux = dx / d, uy = dy / d, k = 1 + forca * .35;
+    const T = (a, b) => `translate(${x + a}px,${y + b}px) translate(-50%,-50%)`;
+    fx('clarao-pc', [{ opacity: .55 }, { opacity: 0 }], { duration: 260 + forca * 120, easing: 'ease-out' });
+    fx('onda-pc', [{ transform: T(0, 0) + ' scale(.2)', opacity: .9 }, { transform: T(0, 0) + ` scale(${3.2 * k})`, opacity: 0 }], { duration: 620, easing: 'cubic-bezier(.1,.7,.3,1)' });
+    fx('onda-pc fina', [{ transform: T(0, 0) + ' scale(.2)', opacity: .8 }, { transform: T(0, 0) + ` scale(${4.4 * k})`, opacity: 0 }], { duration: 820, delay: 70, easing: 'cubic-bezier(.1,.7,.3,1)' });
+    for (let i = 0, n = 14 + forca * 8; i < n; i++) {
+      // as faíscas saem mais para o lado do golpe (continuam o movimento do atacante)
+      const ang = Math.atan2(uy, ux) + (Math.random() - .5) * 2.4, dist = (70 + Math.random() * 110) * k;
+      fx('faisca-pc', [{ transform: T(0, 0) + ` rotate(${ang}rad) scaleX(.4)`, opacity: 1 }, { transform: T(Math.cos(ang) * dist, Math.sin(ang) * dist) + ` rotate(${ang}rad) scaleX(1)`, opacity: 0 }], { duration: 380 + Math.random() * 320, easing: 'cubic-bezier(.1,.8,.3,1)' });
+    }
+    // o alvo recua na direção do golpe, gira um pouco e volta
+    const empurra = 26 * k;
+    alvoEl.animate([{ transform: 'none' }, { transform: `translate(${ux * empurra}px,${uy * empurra}px) rotate(${ux * 6}deg) scale(.94)`, offset: .25 }, { transform: `translate(${-ux * 4}px,${-uy * 4}px)`, offset: .6 }, { transform: 'none' }], { duration: 480, easing: 'cubic-bezier(.2,.8,.3,1)' });
+    const am = forca ? 11 : 6;
+    mesa.animate([{ transform: 'none' }, { transform: `translate(${-ux * am}px,${-uy * am}px)` }, { transform: `translate(${ux * am * .6}px,${uy * am * .6}px)` }, { transform: `translate(${-ux * am * .3}px,${-uy * am * .3}px)` }, { transform: 'none' }], { duration: 340 });
+  }
   async function animarAtaque(a, alvoEl) {
     const el = elDe(a);
     if (!el || !alvoEl) return;
@@ -2072,14 +2091,16 @@
     const prep = `translate(${-dx * .1}px,${-dy * .1}px) scale(${1.15 + forca * .15}) rotate(${-giro}deg)`;
     const bate = `translate(${dx * .84}px,${dy * .84}px) scale(1.06) rotate(${giro}deg)`;
     el.style.zIndex = 60;
-    const a1 = el.animate([{ transform: 'none' }, { transform: prep }], { duration: 260 * k, easing: 'cubic-bezier(.3,0,.4,1)', fill: 'forwards' });
+    const sobe = pc() ? ' translateY(-14px)' : '', sombra = pc() ? 'drop-shadow(0 26px 22px rgba(0,0,0,.55)) brightness(1.12)' : 'none';
+    const a1 = el.animate([{ transform: 'none', filter: 'none' }, { transform: prep + sobe, filter: sombra }], { duration: (pc() ? 340 : 260) * k, easing: 'cubic-bezier(.3,0,.4,1)', fill: 'forwards' });
     await acabou(a1);
-    const a2 = el.animate([{ transform: prep }, { transform: bate }], { duration: 150 * k, easing: 'cubic-bezier(.7,0,1,.6)', fill: 'forwards' });
+    const a2 = el.animate([{ transform: prep + sobe, filter: sombra }, { transform: bate, filter: sombra }], { duration: 150 * k, easing: 'cubic-bezier(.7,0,1,.6)', fill: 'forwards' });
     rastro(el, 4, 35 * k);
     som.investida();
     await acabou(a2);
     som.choque(forca >= 1);
     impacto(alvoEl, true);
+    if (pc()) golpePc(alvoEl, dx, dy, forca);
     if (forca >= 1) await estrondo(alvoEl, forca, atk(a));
     const a3 = el.animate([{ transform: bate }, { transform: `translate(${dx * .68}px,${dy * .68}px) scale(1.02)`, offset: .3 }, { transform: 'none' }], { duration: 430 * k, easing: 'cubic-bezier(.2,.8,.2,1)' });
     a1.cancel(); a2.cancel();
@@ -2936,8 +2957,10 @@
 
     if (ui.escolha) {
       if (ac && ac.dataset.acao === 'cancelar') { ui.escolha.res(null); return; }
-      if (cartaEl && ui.escolha.uids.has(cartaEl.dataset.uid)) { ui.escolha.res({ uid: cartaEl.dataset.uid }); return; }
-      if (jogEl && ui.escolha.jogs.has(+jogEl.dataset.jog)) { ui.escolha.res({ jog: +jogEl.dataset.jog }); return; }
+      // computador: um feixe sai da carta que pediu até a escolhida, para ficar claro o que foi escolhido
+      const feixe = alvo => { if (!pc() || !alvo) return; const q = ui.escolha.carta && (ui.escolha.carta.fonte || ui.escolha.carta), de = q && elDe(q); if (de && de !== alvo) mirar(de, alvo); som.abrir(); };
+      if (cartaEl && ui.escolha.uids.has(cartaEl.dataset.uid)) { feixe(cartaEl); ui.escolha.res({ uid: cartaEl.dataset.uid }); return; }
+      if (jogEl && ui.escolha.jogs.has(+jogEl.dataset.jog)) { feixe(jogEl); ui.escolha.res({ jog: +jogEl.dataset.jog }); return; }
       // enquanto escolhe, dá para abrir qualquer carta que você vê para reler (a que pediu, as da mão, as do campo)
       const rl = t.closest('[data-reler]'), q = rl ? S.todas.get(rl.dataset.reler) : cartaEl && S.todas.get(cartaEl.dataset.uid);
       if (q && (q.dono === EU || !q.moita)) zoom(q);
