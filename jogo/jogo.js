@@ -1209,6 +1209,7 @@
       const r = el.getBoundingClientRect();
       const pos = el.querySelector('.pos'), inn = el.querySelector('.in');
       const virada = el.dataset.virada;
+      if (a && semVoo.has(el.dataset.uid)) { semVoo.delete(el.dataset.uid); el.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 300, delay: 500 }); return; }
       if (a) {
         const dx = a.r.left - r.left, dy = a.r.top - r.top, sx = a.r.width / r.width, sy = a.r.height / r.height;
         const mexeu = Math.abs(dx) + Math.abs(dy) > 1 || Math.abs(sx - 1) > .02;
@@ -1809,29 +1810,73 @@
   }
 
   /* Casamento: os noivos se levantam e voam um para o outro, clarão dourado, e a fusão cai com peso no lugar do primeiro */
+  /* Casamento: os noivos se levantam, entram num redemoinho (espiral que fecha e acelera, com vento e faíscas
+     girando junto) e somem num "puf" de luz e fumaça; a fusão cai logo depois, no lugar do primeiro */
+  const semVoo = new Set(); // cartas que sumiram no "puf": não voam para o Cemitério no próximo desenho
   async function casarFx(mats) {
     const els = mats.map(elDe).filter(Boolean);
     if (!els.length) return;
+    const k = Math.sqrt(R());
     som.chamado();
-    const pts = els.map(meio), cx = pts.reduce((s, p) => s + p[0], 0) / pts.length, cy = pts.reduce((s, p) => s + p[1], 0) / pts.length;
-    const w = els[0].getBoundingClientRect().width;
-    await Promise.all(els.map((el, i) => {
-      el.style.zIndex = 60;
-      const [x, y] = pts[i], dx = cx - x, dy = cy - y;
-      return acabou(el.animate([
-        { transform: 'none', filter: 'none' },
-        { transform: `translate(${dx * .1}px,${dy * .1 - 22}px) scale(1.1)`, filter: 'brightness(1.3) drop-shadow(0 0 8px #ffd27a)', offset: .35 },
-        { transform: `translate(${dx}px,${dy}px) rotate(${i % 2 ? 9 : -9}deg) scale(.75)`, filter: 'brightness(2.6) drop-shadow(0 0 18px #ffd27a)', opacity: .85 }],
-        { duration: 760, easing: 'cubic-bezier(.5,0,.6,1)', fill: 'forwards' }));
-    }));
-    const T = s => `translate(${cx}px,${cy}px) translate(-50%,-50%) scale(${s})`;
-    fx('selo', [{ transform: T(.2), opacity: 0 }, { transform: T(1), opacity: 1, offset: .3 }, { transform: T(1.5), opacity: 0 }], { duration: 900, easing: 'cubic-bezier(.2,.8,.3,1)' }, `--cor:#ffd27a;width:${w * 2.6}px;height:${w * 2.6}px`);
-    for (let k = 0; k < 16; k++) {
-      const a = k / 16 * 360;
-      fx('raio-luz', [{ transform: `translate(${cx}px,${cy}px) rotate(${a}deg) translateX(${w * .2}px) scaleX(.2)`, opacity: 0 }, { transform: `translate(${cx}px,${cy}px) rotate(${a}deg) translateX(${w * .6}px) scaleX(1)`, opacity: 1, offset: .3 }, { transform: `translate(${cx}px,${cy}px) rotate(${a}deg) translateX(${w * 1.4}px) scaleX(.4)`, opacity: 0 }],
-        { duration: 640, easing: 'ease-out' }, `--cor:#ffd27a;width:${w * .6}px`);
+    const pts = els.map(meio);
+    // o centro do redemoinho: onde estão os noivos do campo (os da mão vêm voando até lá)
+    const doCampo = els.filter(el => el.closest('.slot')).map(meio), base = doCampo.length ? doCampo : pts;
+    const cx = base.reduce((s, p) => s + p[0], 0) / base.length, cy = base.reduce((s, p) => s + p[1], 0) / base.length;
+    // as cartas da mão são maiores: todas entram no redemoinho do tamanho das do campo
+    const campoEl = els.find(el => el.closest('.slot')) || els[0];
+    const w = campoEl.getBoundingClientRect().width, esc0 = els.map(el => w / (el.getBoundingClientRect().width || w));
+    // 1) levantam e acendem
+    await Promise.all(els.map((el, i) => { el.style.zIndex = 60; return acabou(el.animate([{ transform: 'none', filter: 'none' }, { transform: `translateY(-14px) scale(${1.12 * esc0[i]})`, filter: 'brightness(1.35) drop-shadow(0 0 10px #ffd27a)' }], { duration: 260 * k, easing: 'ease-out', fill: 'forwards' })); }));
+    // 2) o redemoinho: cada carta gira em volta do centro, o raio fecha e a volta acelera
+    som.desfaz();
+    const dur = 1500 * k, passos = 28, voltas = 2.6;
+    const r0 = Math.max(w * 1.1, Math.min(w * 1.8, Math.max(...pts.map(([x, y]) => Math.hypot(x - cx, y - cy)))));
+    const giro = els.map((el, i) => {
+      const [x, y] = pts[i], a0 = Math.atan2(y - cy, x - cx) || (i / els.length) * Math.PI * 2;
+      const d0 = Math.hypot(x - cx, y - cy), kf = [];
+      for (let j = 0; j <= passos; j++) {
+        const t = j / passos, e = t * t; // acelera
+        const ang = a0 + e * voltas * Math.PI * 2;
+        // começa onde a carta está, abre um pouco para o círculo e fecha até o centro
+        const rr = j === 0 ? d0 : (1 - e) * r0 * (t < .15 ? .7 + t * 2 : 1);
+        // achatado (parece um tufão visto de cima); a 1ª posição é exatamente onde a carta já está
+        const px = j === 0 ? 0 : cx + Math.cos(ang) * rr - x, py = j === 0 ? -14 : cy + Math.sin(ang) * rr * .55 - y - 14;
+        kf.push({ transform: `translate(${px}px,${py}px) rotate(${e * 540}deg) scale(${(1.12 - e * .8) * esc0[i]})`, filter: `brightness(${1.35 + e * 1.8}) drop-shadow(0 0 ${10 + e * 16}px #ffd27a)`, opacity: 1 - (t > .9 ? (t - .9) * 8 : 0) });
+      }
+      return acabou(el.animate(kf, { duration: dur, easing: 'linear', fill: 'forwards' }));
+    });
+    // vento: riscos de luz girando em volta e faíscas sendo sugadas para o centro
+    for (let j = 0; j < 14; j++) {
+      const a = Math.random() * 360, r = r0 * (.6 + Math.random() * .7), t0 = j * dur / 18;
+      fx('risco', [{ transform: `translate(${cx}px,${cy}px) rotate(${a}deg) translateX(${r}px) scaleY(.55) scaleX(.3)`, opacity: 0 },
+        { transform: `translate(${cx}px,${cy}px) rotate(${a + 120}deg) translateX(${r * .7}px) scaleY(.55) scaleX(.8)`, opacity: .9, offset: .4 },
+        { transform: `translate(${cx}px,${cy}px) rotate(${a + 300}deg) translateX(${r * .15}px) scaleY(.55) scaleX(.2)`, opacity: 0 }],
+        { duration: 700 * k, delay: t0, easing: 'ease-in', fill: 'backwards' }, `width:${w * .9}px;transform-origin:0 50%;z-index:59`);
     }
-    fx('clarao', [{ opacity: .9 }, { opacity: 0 }], { duration: 420, easing: 'ease-out' });
+    for (let j = 0; j < 22; j++) {
+      const a = Math.random() * Math.PI * 2, r = r0 * (.8 + Math.random() * .8), x = cx + Math.cos(a) * r, y = cy + Math.sin(a) * r * .55;
+      fx('faisca', [{ transform: `translate(${x}px,${y}px)`, opacity: 0 }, { transform: `translate(${x}px,${y}px)`, opacity: 1, offset: .2 }, { transform: `translate(${cx}px,${cy - 14}px) scale(.3)`, opacity: 0 }],
+        { duration: 600 * k, delay: Math.random() * dur * .8, easing: 'ease-in', fill: 'backwards' }, 'z-index:61');
+    }
+    await Promise.all(giro);
+    els.forEach(el => { el.style.visibility = 'hidden'; if (el.dataset.uid) semVoo.add(el.dataset.uid); });
+    // 3) puf: clarão, anel dourado, raios e uma nuvem de fumaça que se abre
+    som.magia();
+    if (navigator.vibrate) navigator.vibrate([20, 30, 40]);
+    const T = s => `translate(${cx}px,${cy - 14}px) translate(-50%,-50%) scale(${s})`;
+    fx('selo', [{ transform: T(.2), opacity: 0 }, { transform: T(1), opacity: 1, offset: .3 }, { transform: T(1.6), opacity: 0 }], { duration: 800, easing: 'cubic-bezier(.2,.8,.3,1)' }, `--cor:#ffd27a;width:${w * 2.4}px;height:${w * 2.4}px`);
+    for (let j = 0; j < 16; j++) {
+      const a = j / 16 * 360;
+      fx('raio-luz', [{ transform: `translate(${cx}px,${cy - 14}px) rotate(${a}deg) translateX(${w * .2}px) scaleX(.2)`, opacity: 0 }, { transform: `translate(${cx}px,${cy - 14}px) rotate(${a}deg) translateX(${w * .6}px) scaleX(1)`, opacity: 1, offset: .3 }, { transform: `translate(${cx}px,${cy - 14}px) rotate(${a}deg) translateX(${w * 1.3}px) scaleX(.4)`, opacity: 0 }],
+        { duration: 560, easing: 'ease-out' }, `--cor:#ffd27a;width:${w * .6}px`);
+    }
+    for (let j = 0; j < 18; j++) {
+      const a = Math.random() * Math.PI * 2, d = w * (.5 + Math.random() * .9), s = 3 + Math.random() * 5;
+      fx('poeira', [{ transform: `translate(${cx}px,${cy - 14}px) scale(${s * .4})`, opacity: .9 }, { transform: `translate(${cx + Math.cos(a) * d}px,${cy - 14 + Math.sin(a) * d * .7}px) scale(${s})`, opacity: 0 }],
+        { duration: 650 + Math.random() * 300, easing: 'cubic-bezier(.1,.8,.3,1)' }, 'z-index:62');
+    }
+    fx('clarao', [{ opacity: .95 }, { opacity: 0 }], { duration: 420, easing: 'ease-out' });
+    await espera(160);
   }
   async function casar(P, F, mats, cartorio = false) {
     const ok = m => J(m.dono) === P && !m.moita && (noCampo(m) || (cartorio && P.mao.includes(m)));
