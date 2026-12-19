@@ -187,10 +187,12 @@ Para cada um: a lore em uma frase, o que cada um faz (sugestão, para a família
 - **Baralho:** 36 cartas diferentes, 52 cópias (o jogo sorteia 40): a banda (4 básicas, 4 fortes com "casal" entre Carlos/Virna e Pedro/Milena), a turnê (Plácido, Tio Zenê, Tia Rosely, Tia Bibia, Dona Lucymar, Heitor, Paulo, Good End, Caíque, Venâncio, Tia Rejane, os Roadies Kauã e Ian), os mascotes (Amora, Gata Mãe, Carlotinho), o inimigo inventado (O Vizinho da Caixa de Som), 8 Truques e 4 Indiretas ("Toca Raul!", O Cabo Solto, Acabou a Luz, O Síndico Reclamou).
 - **Onde está:** as cartas já estão em `jogo/cartas.js` (`mundo: 'musica'`). O mundo **só aparece para escolher quando todas as artes estiverem no jogo** (`mundoPronto`), então dá para ir publicando aos poucos. Prompts em `acervo/PROMPTS-MUSICA.txt`; artes em `acervo/artes/musica/`.
 
-### Mundo 3: Nave Família (espaço)
-- **Lore:** uma nave em que ninguém concorda com o ar-condicionado.
-- **Papéis sugeridos:** Carlos cientista de bordo, Pedro engenheiro de máquinas, Virna capitã, Milena oficial médica (se ela topar, pela carta de jaleco).
-- **Mecânica, Combustível (novo):** o Lugar **Ponte de Comando** junta 1 marcador por turno. Algumas cartas gastam marcadores para efeitos fortes.
+### Mundo 3: Nave Família (espaço), em produção (18/12/2026)
+- **Lore:** uma nave em que ninguém concorda com o ar-condicionado (o inimigo é O Alien do Ar-Condicionado).
+- **Papéis (sugestão, a família pode trocar):** Carlos cientista de bordo (macacão azul-marinho e jaleco branco), Virna capitã (uniforme vinho com faixa dourada e capa branca), Pedro engenheiro de máquinas (macacão laranja, regata cinza, chave inglesa, **sem óculos**), Milena piloto (jaqueta verde com gola de pelo e lhama de pelúcia no cinto). A Milena ficou piloto, e não oficial médica, para não depender da carta de jaleco.
+- **Mecânica, Combustível (programada):** cada jogador tem até 9 de Combustível. **A Ponte de Comando** junta 1 por turno; Pedro, o Engenheiro, junta 1 ao entrar; Venâncio, o Guardião do Cristal, junta 1 por turno. Gastam: **Milena e o Salto no Hiperespaço** (300 de dano por marcador, em cada adversário), **Botão de Autodestruição (de Brincadeira)** (400 por marcador) e **Carlos e a Teoria do Buraco Negro** (gasta 2 e destrói o Personagem mais forte dos adversários). **Pedro e o Reator no Braço** ganha 300 de ATQ por marcador.
+- **Baralho:** 36 cartas diferentes, 52 cópias, na mesma estrutura da Música (a tripulação, a frota e a base com os mesmos parentes, os mascotes, o inimigo, 8 Truques e 4 Indiretas: A Briga do Ar-Condicionado, Chuva de Meteoros, A Câmara de Descompressão e "Base, Temos um Problema").
+- **Onde está:** as cartas já estão em `jogo/cartas.js` (`mundo: 'espaco'`), escondidas até as 40 artes estarem no jogo. Prompts em `acervo/PROMPTS-ESPACO.txt`; artes em `acervo/artes/espaco/`; progresso em `acervo/CLAUDE.md`.
 
 ### Mundo 4: Faroeste do Interior
 - **Lore:** duelos ao meio-dia por causa da última fatia de bolo.
@@ -219,4 +221,5 @@ Para cada um: a lore em uma frase, o que cada um faz (sugestão, para a família
 4. ~~Programar o campo `mundo`, a lista pronta e a escolha de baralho~~: **feito (v70)**.
 5. ~~Mecânicas novas (d20, Masmorra, Reforços)~~: feito (v70). O "Grupo" ainda é só lore.
 6. Testar Fantasia contra Família na mesa de teste e equilibrar os números.
-7. ~~Começar o segundo mundo~~: Música em produção (18/12/2026). Falta terminar as artes, rodar `artes_jogo.py` e testar.
+7. ~~Segundo mundo (Música)~~: **feito (v75)**.
+8. Terceiro mundo (Espaço): cartas e Combustível programados (v76); faltam artes (ver `acervo/CLAUDE.md`).

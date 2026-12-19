@@ -1,13 +1,13 @@
 # Para continuar (passagem de bastão, 18/12/2026)
 
 Leia antes: `CLAUDE.md`, `docs/REGRAS.md`, `docs/COMBOS-E-FUSOES.md`, `docs/DECKS-TEMATICOS.md`.
-Mesa no ar: versão `?v=75` em `jogo/index.html`. Para testar localmente, sirva a pasta do repositório (ex.: `python -m http.server 8767`) e abra `http://localhost:8767/jogo/`. Em localhost, `window.__duelo()` devolve o estado `S` e `window.__render()` redesenha a mesa (útil para montar uma situação de teste).
+Mesa no ar: versão `?v=77` em `jogo/index.html`. Para testar localmente, sirva a pasta do repositório (ex.: `python -m http.server 8767`) e abra `http://localhost:8767/jogo/`. Em localhost, `window.__duelo()` devolve o estado `S`, `window.__render()` redesenha a mesa (útil para montar uma situação de teste) e `window.__som().musica.estado()` diz se a música de fundo está tocando. Para testar um mundo que ainda não aparece, rode `window.mundoPronto = () => true` antes de clicar em Começar duelo.
 
 ## Prompt para o próximo agente
 
 > Continue o Duelo em Família (pasta `jogo/`, JavaScript puro). Responda em português.
 > Leia `CLAUDE.md` e `docs/CONTINUAR.md`. A cada mudança no jogo, aumente o `?v=N` em `jogo/index.html`, rode `node --check jogo/jogo.js` e teste no navegador em pé (375x812) e deitado, com 1 e com 3 adversários. Depois faça commit e push na main.
-> O duelo online, as fusões, o deck Fantasia e as cartas do deck Música já existem. Próximo passo: o equilíbrio com 3 e 4 jogadores (item 7) e mundo contra mundo (item 4).
+> O duelo online, as fusões e os decks Fantasia e Música já existem. As cartas do mundo Espaço (Nave Família) já estão em `cartas.js`, mas faltam artes: o passo a passo e a fila estão em `acervo/CLAUDE.md` (seção "Mundo Espaço"). Próximo passo: terminar as artes do Espaço, refazer as 3 Milenas da Fantasia com a pele branca, testar a v76 deitado e com 4 jogadores, e depois o equilíbrio com 3 e 4 jogadores (item 7).
 
 ## Gosto do Carlos para a mesa (já combinado)
 
@@ -34,6 +34,20 @@ Mesa no ar: versão `?v=75` em `jogo/index.html`. Para testar localmente, sirva 
 - Ao ampliar uma carta, o fundo escurece inteiro logo no começo (220 ms).
 - **Fusões:** nada de carta dividida com metade de uma arte e metade de outra. Cada fusão tem **uma arte nova** dela (gerada no Gemini). Enquanto não existe, usa uma arte provisória que já existe (segundo item do campo `foto`).
 - Os materiais da fusão são **por pessoa, não por carta**: qualquer carta do Pedro com qualquer carta da Milena, qualquer Carlos com qualquer Virna.
+
+## O que mudou na v77 (18/12/2026)
+- **Som e efeito no instante do pouso:** o brilho (`seloFx`), o "Chegou com tudo!", o "Efeito!" de entrada, o som da magia e o selo da carta baixada esperavam a animação inteira terminar (uns 300 ms depois do "tum"). Agora `pousar()` guarda a hora exata em que cada carta bate na mesa (`pouso(c)`), e `invocar`, `baixar`, `ativarDaMao` e `casar` soltam tudo nesse momento. Medido em 4 jogadores, em pé e deitado: o brilho sai no mesmo milissegundo do "tum". **Regra:** efeito novo de entrada espera `pouso(c)`, nunca o `await render()` inteiro.
+- **Mundo Espaço jogável:** as 40 artes estão no jogo e o Espaço aparece na escolha de baralho. Testado 4 jogadores Espaço (em pé): sem erros nem imagem quebrada; Combustível funcionando.
+- **Milena da Fantasia refeita** com pele clara (ficha, Domadora e Lhama).
+
+## O que mudou na v76 (18/12/2026, pedidos do Carlos)
+- **Fotos de perfil:** Pedro e Milena recortados de novo (o rosto inteiro aparece). Fonte: `acervo/artes/geral/104.jpeg` e `136.jpeg`; os arquivos são `jogo/perfis/*.jpg?v=2`.
+- **Brilho amarelo (energia):** na mão, só brilha o que dá para invocar ou ativar agora. Indireta (e Truque que só dá para baixar virado) **não brilha**, mas ainda dá para tocar e baixar. **Equipamento só brilha e só mira Personagem seu virado para cima** (em ataque ou em defesa): `alvosPossiveis(P, tipo, c)` filtra `moita` quando `c.sub === 'equip'`.
+- **Som no celular:** o áudio agora destrava em qualquer toque (`pointerdown`, `touchend`, `click`, `keydown`) até o contexto rodar, toca um som mudo dentro do toque (o Safari pede) e usa `navigator.audioSession.type = 'playback'` para o modo silencioso do iPhone não cortar. **Não verificado num celular de verdade**: pergunte ao Carlos se voltou.
+- **Música de fundo (nova):** gerada na hora pelo Web Audio, bem baixinha, com o clima do baralho de quem joga: Família (caixinha de música), Fantasia (harpa), Música (piano elétrico com sétimas), Espaço (sons flutuando). Liga e desliga no Menu ("Música") e nas opções (`cfg.musica`); para na tela inicial, no fim do duelo e com a aba escondida. Código em `som.musica` (`TEMAS`). O Gemini não gera música neste fluxo, por isso é sintetizada.
+- **Regras padrão:** cada jogador começa com **5 cartas** e compra **1 por rodada** (`maoInicial: 5`, `compra: 1`, migração `versao: 6` para quem tinha 4 e 2).
+- **Mundo Espaço (Nave Família):** 36 cartas em `cartas.js` (`mundo: 'espaco'`, 52 cópias), escondido até as 40 artes estarem no jogo. Mecânica **Combustível**: `P.combustivel` (até 9); a Ponte de Comando junta 1 por turno (a carta mostra "N ⛽"), Pedro engenheiro e Venâncio também juntam. Efeitos novos: `combustivel`, `hiperespaco` (gasta tudo: dano por marcador), `buracoNegro` (gasta 2, destrói o mais forte), bônus `porCombustivel` e `devolver` (Raio Trator). Com 5 mundos, a escolha quebra em duas linhas (CSS `:has(> :nth-child(5))`). Testado 1x1 Espaço x Espaço (mundo forçado): sem erros, Combustível e Botão de Autodestruição funcionaram.
+- **Falta testar na v76:** celular deitado e 4 jogadores (só testei em pé, 1x1).
 
 ## O que falta
 

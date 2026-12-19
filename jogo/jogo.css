@@ -1367,3 +1367,6 @@ html[data-giro="90"] .fim-lista { flex-direction: row; flex-wrap: wrap; justify-
 .ini-sec summary { box-sizing: border-box; }
 .ini-quem .seg.grande.mundos button { min-width: 0; padding-left: 2px; padding-right: 2px; font-size: clamp(14px, 4.4vw, 18px); }
 .ini-quem .seg.grande.mundos button small { letter-spacing: .02em; font-size: 9.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+/* v76: com 5 mundos, a escolha quebra em duas linhas no celular em pé */
+.ini-corpo .seg.grande.mundos:has(> :nth-child(5)) { flex-wrap: wrap; gap: 2px; }
+.ini-corpo .seg.grande.mundos:has(> :nth-child(5)) button { flex: 1 1 30%; }
