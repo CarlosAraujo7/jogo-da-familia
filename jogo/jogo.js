@@ -798,7 +798,7 @@
   const DIR = () => pc() ? HUD() : Math.round(Math.min(200, Math.max(150, VW() * .1)));
   const maoCol = () => Math.min(130, Math.max(96, VW() * .14));
   const larguraCol = () => pc() ? VW() - HUD() - DIR() - 32 - 44 : deitado() ? Math.min(VW() - HUD() - maoCol() - 36, 640) : Math.min(VW(), 520, VW() > VH() * .6 ? VH() * .45 : 520);
-  const MAO_VIS = .62; // quanto da carta da mão aparece acima da borda de baixo
+  const MAO_VIS = .8; // quanto da carta da mão aparece acima da borda de baixo
   // a mão do computador não depende do campo: fica do tamanho de ler, como no Master Duel
   const maoPc = () => Math.min(168, Math.max(110, VH() * .15));
   function tamanhos() {
@@ -1439,6 +1439,7 @@
     sumir(d, d.animate([{ transform: 'translate(-50%,-50%) scale(.6)', opacity: 0 }, { transform: 'translate(-50%,-90%) scale(1.15)', opacity: 1, offset: .2 }, { transform: 'translate(-50%,-200%) scale(1)', opacity: 0 }], { duration: 1300, easing: 'ease-out', fill: 'forwards' }));
   }
   function tremer(el, forte) {
+    if (forte && window.Mesa3D && window.Mesa3D.tremer) window.Mesa3D.tremer(1);
     if (!el) return;
     const x = forte ? 7 : 4;
     el.animate([{ transform: 'translateX(0)' }, { transform: `translateX(-${x}px)` }, { transform: `translateX(${x}px)` }, { transform: `translateX(-${x / 2}px)` }, { transform: 'translateX(0)' }], { duration: 320 });
@@ -3046,6 +3047,15 @@
     else if (location.hash === '#cartas') galeria();
     else telaInicio();
   });
+  // mão do computador: a carta sob o mouse inclina para o lado dele e o brilho holográfico corre junto
+  document.addEventListener('pointermove', e => {
+    if (!pc()) return;
+    const el = e.target.closest && e.target.closest('.mesa > .mao .carta');
+    if (!el) return;
+    const r = el.getBoundingClientRect(), x = (e.clientX - r.left) / r.width - .5, y = (e.clientY - r.top) / r.height - .5;
+    el.style.setProperty('--tx', (x * 16).toFixed(1) + 'deg'); el.style.setProperty('--ty', (-y * 12).toFixed(1) + 'deg'); el.style.setProperty('--hx', (50 + x * 90).toFixed(0) + '%');
+  }, { passive: true });
+
   // a mesa 3D do computador (mesa3d.js) lê daqui o que precisa para desenhar cada carta do campo
   window.MesaTela = {
     ativo: () => !!(S && pc() && !mesa.hidden && !document.documentElement.classList.contains('sem3d')),
@@ -3053,10 +3063,14 @@
       const c = S && S.todas.get(uid); if (!c) return null;
       const t = tipoClasse(c), f = arteDe(c);
       return { tipo: t, nome: c.nome, arte: f ? urlArte(f, false) : null, a: c.tipo === 'parente' ? atk(c) : 0, a0: c.atk, d: c.tipo === 'parente' ? def(c) : 0, d0: c.def, nivel: c.nivel || 0, defesa: !!c.defesa, minha: c.dono === EU,
+        especial: !!(c.especial || c.fusao), onde: local(c),
         rotulo: c.fusao ? 'Fusão' : c.tipo === 'parente' ? (c.especial ? 'Personagem Especial' : 'Personagem') : c.sub === 'lugar' ? 'Lugar' : c.sub === 'equip' ? 'Equipamento' : c.tipo === 'indireta' ? 'Indireta' : 'Truque',
         selo: c.tipo === 'indireta' ? 'INDIRETA' : c.sub === 'lugar' ? 'LUGAR' : c.sub === 'equip' ? 'EQUIPAMENTO' : c.sub === 'rapida' ? 'RÁPIDO' : 'TRUQUE' };
     },
   };
+
+  // pilhas (para a mesa 3D): quantas cartas e qual está em cima do Cemitério
+  window.MesaTela.pilha = (tipo, id) => { const P = S && S.jogadores[id]; if (!P) return null; const L = tipo === 'gel' ? P.cemiterio : P.baralho; return { n: L.length, topo: tipo === 'gel' && L.length ? L[L.length - 1].uid : null, minha: P.id === EU }; };
 
   // a ponte: o que o motor pode pedir à tela
   Object.assign(tela, {

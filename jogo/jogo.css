@@ -1566,7 +1566,7 @@ html.pc .campo-bg::after { background: radial-gradient(90% 90% at 50% 50%, trans
 .mesa.pc .centro .ativando .carta { --w: min(calc(var(--fw) * 1.6), 240px); }
 .mesa.pc .carta:not(.z-zoom) { cursor: pointer; }
 /* a mão embaixo, saindo da borda da tela; o mouse levanta a carta devagar, e as vizinhas abrem espaço */
-.mesa.pc > .mao { grid-area: mao; flex-direction: row; justify-content: center; align-items: flex-start; height: calc(var(--mw) * 1.4 * .62); padding: 0; overflow: visible; align-self: end; }
+.mesa.pc > .mao { grid-area: mao; flex-direction: row; justify-content: center; align-items: flex-start; height: calc(var(--mw) * 1.4 * .8); padding: 0; overflow: visible; align-self: end; }
 .mesa.pc .mao .carta .pos { transition: transform .32s cubic-bezier(.2, .85, .25, 1.12), translate .32s cubic-bezier(.2, .85, .25, 1.12), scale .32s cubic-bezier(.2, .85, .25, 1.12), filter .32s ease; }
 .mesa.pc .mao .carta.serve .pos, .mesa.pc .mao .carta.ativavel .pos { translate: 0 -10px; }
 .mesa.pc .mao .carta:hover { z-index: 60 !important; }
@@ -1863,3 +1863,27 @@ html.tres .mesa.pc .slot .carta * { animation: none !important; }
 html.tres .mesa.pc .slot, html.tres .mesa.pc .slot:empty { background: none !important; box-shadow: none !important; }
 html.tres .mesa.pc .slot::before, html.tres .mesa.pc .slot::after { display: none !important; }
 html.tres .mesa.pc .slot .forca-md { transition: none; }
+/* pilhas: o desenho é da mesa 3D; ficam só o número (e o ícone do Cemitério vazio) */
+html.tres .mesa.pc .pilha, html.tres .mesa.pc .gel.pilha-gel { background: none !important; box-shadow: none !important; }
+html.tres .mesa.pc .pilha-verso, html.tres .mesa.pc .gel-verso { opacity: 0 !important; }
+html.tres .mesa.pc .gel.pilha-gel:not(.vazia) .ic { opacity: 0; }
+html.tres .mesa.pc .pilha > b, html.tres .mesa.pc .gel.pilha-gel b { z-index: 2; }
+
+/* mão: a carta sob o mouse inclina para o lado do mouse e ganha um brilho holográfico que corre com ele */
+.mesa.pc .mao .carta:hover .in { transform: perspective(700px) rotateX(var(--ty, 0deg)) rotateY(var(--tx, 0deg)) !important; transition: transform .12s ease-out; }
+.mesa.pc .mao .carta .face.frente::after { content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; opacity: 0; mix-blend-mode: color-dodge; transition: opacity .25s ease;
+  background: linear-gradient(115deg, transparent 20%, rgba(255, 90, 170, .45) 32%, rgba(255, 225, 100, .5) 42%, rgba(110, 255, 170, .45) 52%, rgba(90, 180, 255, .5) 62%, transparent 75%);
+  background-size: 250% 250%; background-position: var(--hx, 50%) 50%; }
+.mesa.pc .mao .carta:hover .face.frente::after { opacity: .3; }
+.mesa.pc .mao .carta.especial .face.frente::after { opacity: .18; }
+.mesa.pc .mao .carta.especial:hover .face.frente::after { opacity: .65; }
+
+/* v107: acertos vistos na tela de 1920 px */
+/* número do baralho do canto: um selo redondo no meio da carta, sem a barra torta */
+.mesa.pc .baralho-canto.meu-canto .pilha > b { left: 50% !important; right: auto !important; top: 18% !important; transform: translateX(-50%) !important; padding: 4px 10px; border-radius: 999px; font-size: 15px;
+  background: rgba(10, 8, 6, .78); box-shadow: 0 0 0 1.5px rgba(232, 200, 140, .7); color: #f6e7c8; width: auto; }
+.mesa.pc .baralho-canto.op-canto .pilha > b { transform: translateX(-50%) rotate(180deg) !important; padding: 3px 8px; border-radius: 999px; }
+/* com 2 ou 3 adversários, os campos de cima começam depois da engrenagem */
+.mesa.pc .ops:not(.n1) { padding-left: 64px; }
+/* contador do Lugar (ex.: 0/4): um selo pequeno colado na carta, não um número solto */
+.mesa.pc .slot .cont { font-size: 12px; padding: 1px 6px; border-radius: 999px; background: rgba(10, 8, 6, .8); color: #f6e7c8; }

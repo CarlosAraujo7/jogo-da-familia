@@ -18,6 +18,7 @@ const tapetes = [];       // o tapete de cada lado
 const texturas = new Map();
 const imagens = new Map();
 let ultimo = performance.now();
+const camBase = new THREE.Vector3();
 
 function iniciar() {
   renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
@@ -57,6 +58,7 @@ function ajustar() {
   const d = (h / 2) / Math.tan(FOV * Math.PI / 360);
   camera.position.set(0, d * Math.cos(INCLINA), d * Math.sin(INCLINA));
   camera.lookAt(0, 0, 0);
+  camBase.copy(camera.position);
   camera.updateProjectionMatrix();
   camera.updateMatrixWorld();
   chao.scale.set(w * 4, h * 4, 1);
@@ -160,11 +162,57 @@ function novaCarta() {
   // brilho embaixo (alvo, pode jogar, escolhida) e brilho por cima (mouse)
   const aura = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({ map: texAura(), transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, opacity: 0 }));
   aura.rotation.x = -Math.PI / 2;
-  const flip = new THREE.Group(); flip.add(corpo, fr, vs);
+  // brilho holográfico: um arco-íris que corre pela face com o mouse (forte ao passar o mouse; leve nas cartas especiais)
+  const holo = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({ map: texHolo(), transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, opacity: 0 }));
+  holo.material.map = holo.material.map.clone(); holo.material.map.needsUpdate = true;
+  holo.rotation.x = -Math.PI / 2;
+  const flip = new THREE.Group(); flip.add(corpo, fr, vs, holo);
   g.add(aura, flip);
   cena.add(g);
-  return { g, flip, corpo, fr, vs, aura, pos: new THREE.Vector3(), rotY: 0, rotZ: 0, alt: 0, w: 0, op: 1, chave: '', nasceu: performance.now(), auraCor: new THREE.Color(), auraOp: 0 };
+  return { g, flip, corpo, fr, vs, aura, holo, holoOp: 0, pos: new THREE.Vector3(), rotY: 0, rotZ: 0, alt: 0, w: 0, op: 1, chave: '', nasceu: performance.now(), auraCor: new THREE.Color(), auraOp: 0 };
 }
+let _holo;
+function texHolo() {
+  if (_holo) return _holo;
+  const cv = document.createElement('canvas'); cv.width = 512; cv.height = 64;
+  const g = cv.getContext('2d'), gr = g.createLinearGradient(0, 0, 512, 0);
+  const cores = ['rgba(255,80,160,0)', 'rgba(255,90,170,.55)', 'rgba(255,220,90,.6)', 'rgba(110,255,170,.55)', 'rgba(90,180,255,.6)', 'rgba(190,110,255,.55)', 'rgba(255,80,160,0)'];
+  cores.forEach((c, i) => gr.addColorStop(i / (cores.length - 1), c));
+  g.fillStyle = gr; g.fillRect(0, 0, 512, 64);
+  _holo = new THREE.CanvasTexture(cv); _holo.wrapS = THREE.RepeatWrapping; _holo.repeat.set(0.6, 1); _holo.rotation = 0.6; _holo.center.set(0.5, 0.5);
+  return _holo;
+}
+let mouseX = 0.5;
+addEventListener('pointermove', e => { mouseX = e.clientX / innerWidth; }, { passive: true });
+
+/* ---------------- partículas (carta destruída) e tremida da câmera ---------------- */
+const lascas = [];
+let tremor = 0;
+const LASCA = new THREE.PlaneGeometry(1, 1);
+function estilhacar3d(c, cor) {
+  const n = 46, base = c.g.position, w = c.w;
+  for (let i = 0; i < n; i++) {
+    const m = new THREE.Mesh(LASCA, new THREE.MeshBasicMaterial({ color: i % 3 ? cor : 0xfff1d0, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide }));
+    const s = w * (0.03 + Math.random() * 0.07);
+    m.scale.set(s, s * (0.6 + Math.random()), 1);
+    m.position.set(base.x + (Math.random() - 0.5) * w, base.y + 4, base.z + (Math.random() - 0.5) * w * 1.4);
+    const ang = Math.random() * Math.PI * 2, v = w * (0.8 + Math.random() * 1.6);
+    lascas.push({ m, vx: Math.cos(ang) * v, vz: Math.sin(ang) * v * 0.8, vy: w * (1.5 + Math.random() * 2.5), rx: (Math.random() - 0.5) * 14, ry: (Math.random() - 0.5) * 14, vida: 0.7 + Math.random() * 0.5, t: 0 });
+    cena.add(m);
+  }
+}
+function andarLascas(dt) {
+  for (let i = lascas.length - 1; i >= 0; i--) {
+    const l = lascas[i]; l.t += dt;
+    l.vy -= l.m.scale.x * 0 + 900 * dt;
+    l.m.position.x += l.vx * dt; l.m.position.y = Math.max(1, l.m.position.y + l.vy * dt); l.m.position.z += l.vz * dt;
+    l.m.rotation.x += l.rx * dt; l.m.rotation.y += l.ry * dt;
+    l.m.material.opacity = Math.max(0, 1 - l.t / l.vida);
+    if (l.t >= l.vida) { cena.remove(l.m); l.m.material.dispose(); lascas.splice(i, 1); }
+  }
+}
+const COR3 = { parente: 0xffc36a, truque: 0x5fe3a0, equip: 0xff9a5a, lugar: 0x6fb6ff, indireta: 0xff6fae, fusao: 0xc49bff };
+
 let _aura;
 function texAura() {
   if (_aura) return _aura;
@@ -213,8 +261,8 @@ function tapete(k, cor) {
 
 /* ---------------- a cada quadro: copia a mesa invisível ---------------- */
 const suave = (a, b, k) => a + (b - a) * k;
-function quadro(agora) {
-  requestAnimationFrame(quadro);
+function quadro(agora, manual) {
+  if (!manual) requestAnimationFrame(quadro);
   const dt = Math.min(0.05, (agora - ultimo) / 1000); ultimo = agora;
   const t = T();
   mesaEl = mesaEl || document.getElementById('mesa');
@@ -232,7 +280,7 @@ function quadro(agora) {
   const lados = [...mesaEl.querySelectorAll('.meu-grade, .op-campo')];
   lados.forEach((el, i) => {
     const r = el.getBoundingClientRect(), m = tapete(i, el.classList.contains('meu-grade') ? 'rgba(80,160,255,.55)' : 'rgba(255,90,110,.5)');
-    const pad = 18, c = noTabuleiro(r.left + r.width / 2, r.top + r.height / 2), w = larguraNoTabuleiro({ left: r.left - pad, right: r.right + pad, top: r.top, height: r.height });
+    const pad = 30, c = noTabuleiro(r.left + r.width / 2, r.top + r.height / 2), w = larguraNoTabuleiro({ left: r.left - pad, right: r.right + pad, top: r.bottom + pad, height: 0 }); // pela borda de baixo: o tapete não passa do campo nem sai da tela
     const a = noTabuleiro(r.left + r.width / 2, r.top - pad), b = noTabuleiro(r.left + r.width / 2, r.bottom + pad);
     m.visible = r.width > 0; m.position.set(c.x, 0.2, (a.z + b.z) / 2); m.scale.set(w, Math.abs(b.z - a.z), 1);
   });
@@ -288,6 +336,12 @@ function quadro(agora) {
     c.auraOp = suave(c.auraOp, corA == null ? 0 : (cl.contains('alvo') ? pulso : 0.85) * c.op, k);
     if (corA != null) c.aura.material.color.set(corA);
     c.aura.material.opacity = c.auraOp;
+    c.tipo = d.tipo; c.onde = d.onde;
+    const holoAlvo = virada ? 0 : el.matches(':hover') ? 0.55 : d.especial ? 0.16 : 0;
+    c.holoOp = suave(c.holoOp, holoAlvo * c.op, k * 0.6);
+    c.holo.visible = c.holoOp > 0.01; c.holo.material.opacity = c.holoOp;
+    c.holo.material.map.offset.x = mouseX * 1.4 + agora / 9000 + c.pos.x / 900;
+    c.holo.scale.set(c.w * 0.985, c.w * 1.4 * 0.985, 1); c.holo.position.y = esp / 2 + 0.12;
     c.aura.visible = c.auraOp > 0.02;
     c.aura.scale.set(c.w * 1.5, c.w * 1.4 * 1.32, 1); c.aura.position.y = -c.alt - esp / 2 + 0.3;
     // a força ("1800/1500") fica logo abaixo da carta 3D
@@ -302,13 +356,72 @@ function quadro(agora) {
   // cartas que saíram do campo: somem subindo um pouco
   for (const [uid, c] of cartas) {
     if (vistas.has(uid)) continue;
+    if (!c.saiu) {
+      c.saiu = true;
+      const agoraEm = t.carta(uid);
+      if (agoraEm && agoraEm.onde === 'cemiterio') { estilhacar3d(c, COR3[c.tipo] || 0xffe0a0); c.op = Math.min(c.op, 0.5); }
+    }
     c.op -= dt * 3.2; c.alt += dt * 60;
     if (c.op <= 0) { cena.remove(c.g); cartas.delete(uid); continue; }
     for (const m of [c.corpo.material, c.fr.material, c.vs.material]) { m.transparent = true; m.opacity = c.op; }
     c.g.position.y = c.alt; c.aura.visible = false;
   }
+  pilhas(t, k);
+  andarLascas(dt);
+  // tremida: a câmera balança e volta, mais forte no golpe grande
+  if (tremor > 0.001) {
+    tremor *= Math.exp(-dt * 7);
+    const a = tremor * 9;
+    camera.position.copy(camBase).add(tmp.set((Math.random() - 0.5) * a, (Math.random() - 0.5) * a * 0.5, (Math.random() - 0.5) * a));
+    camera.lookAt(0, 0, 0);
+  } else if (tremor) { tremor = 0; camera.position.copy(camBase); camera.lookAt(0, 0, 0); }
   renderer.render(cena, camera);
 }
 
-try { iniciar(); window.Mesa3D = { ligado: () => ativo }; }
+/* ---------------- baralho e Cemitério: pilhas de cartas de verdade ---------------- */
+const pilhas3d = new Map();
+function pilhas(t, k) {
+  const vistas = new Set();
+  for (const el of mesaEl.querySelectorAll('.pilha[data-baralho], .gel.pilha-gel[data-jog]')) {
+    const gel = el.classList.contains('gel'), id = +(gel ? el.dataset.jog : el.dataset.baralho), chave = (gel ? 'g' : 'b') + id;
+    const info = t.pilha(gel ? 'gel' : 'baralho', id); if (!info) continue;
+    vistas.add(chave);
+    let p = pilhas3d.get(chave);
+    if (!p) {
+      const g = new THREE.Group();
+      const corpo = new THREE.Mesh(new THREE.BoxGeometry(1, 1, 1), new THREE.MeshStandardMaterial({ color: gel ? 0x9b8f80 : 0xd9ccb4, roughness: .8 }));
+      corpo.castShadow = true; corpo.receiveShadow = true;
+      const topo = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshStandardMaterial({ map: VERSO(), roughness: .5 }));
+      topo.rotation.x = -Math.PI / 2;
+      g.add(corpo, topo); cena.add(g);
+      p = { g, corpo, topo, alt: 0, chave: '' };
+      pilhas3d.set(chave, p);
+    }
+    const r = el.getBoundingClientRect(), w = larguraNoTabuleiro(r) * 0.96;
+    const c = noTabuleiro(r.left + r.width / 2, r.top + r.height / 2);
+    const alvo = info.n ? 2 + Math.min(info.n, 40) * 0.55 : 0;
+    p.alt = suave(p.alt, alvo, k);
+    p.g.visible = info.n > 0 && r.width > 0;
+    p.g.position.set(c.x, 0.5, c.z);
+    // as pilhas dos cantos são um pouco giradas (como na mesa de DOM)
+    const giro = parseFloat(getComputedStyle(el.closest('.baralho-canto') || el).rotate) || 0;
+    p.g.rotation.y = -giro * Math.PI / 180 + (info.minha ? 0 : Math.PI);
+    p.corpo.scale.set(w, Math.max(0.1, p.alt), w * 1.4); p.corpo.position.y = p.alt / 2;
+    p.topo.scale.set(w * 0.98, w * 1.4 * 0.98, 1); p.topo.position.y = p.alt + 0.1;
+    // o Cemitério mostra a última carta que caiu nele; o baralho, o verso
+    const ch = gel && info.topo ? info.topo : 'verso';
+    if (ch !== p.chave) {
+      p.chave = ch;
+      const d = ch !== 'verso' && t.carta(ch);
+      p.topo.material.map = d ? texturaDe(`${ch}|${d.nome}|${d.arte || ''}`, (g, tx) => desenharFrente(g, d, tx)) : VERSO();
+      p.topo.material.color.set(d ? 0xb8b0a6 : 0xffffff);
+      p.topo.material.needsUpdate = true;
+    }
+  }
+  for (const [ch, p] of pilhas3d) if (!vistas.has(ch)) p.g.visible = false;
+}
+
+try { iniciar(); window.Mesa3D = { ligado: () => ativo, tremer: (f = 1) => { tremor = Math.min(2, tremor + f); },
+  // para testes: anda n quadros na hora (o painel de teste não roda requestAnimationFrame sozinho)
+  passos: (n = 60) => { for (let i = 0; i < n; i++) { ultimo -= 16.7; quadro(performance.now(), true); } } }; }
 catch (e) { console.warn('Mesa 3D desligada:', e); }

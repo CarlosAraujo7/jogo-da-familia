@@ -38,6 +38,12 @@ Mesa no ar: versão `?v=101` em `jogo/index.html`. Para testar localmente, sirva
 ## Foco: só o computador (19/12/2026)
 O Carlos decidiu que daqui para a frente o foco é **somente a versão de computador**. Trabalhe e teste só no computador, em 1920×1080 e 1536×790. A versão de celular fica como está: não precisa de teste nem de opção nova.
 
+## Mesa 3D, parte 2 (v107, 19/12/2026)
+
+- Pilhas de baralho e Cemitério em 3D (altura conforme o número de cartas; o Cemitério mostra a última carta), lascas quando a carta vai para o Cemitério, câmera que treme no golpe forte (`tremer(el, true)` chama `Mesa3D.tremer`), brilho holográfico na carta do campo sob o mouse e nas especiais, carta da mão inclina para o lado do mouse.
+- Acertos vistos em 1920 px: a mão mostra 80% da carta (`MAO_VIS`), número do baralho em selo redondo, campos de cima começam depois da engrenagem (2 ou 3 adversários), tapete medido pela borda de baixo.
+- **Testar a versão do computador no Chrome do Carlos (Claude in Chrome), não no painel do app**: o painel corta a tela de 1920 px nos prints e não roda requestAnimationFrame entre prints. Se precisar usar o painel, `Mesa3D.passos(60)` anda os quadros na hora. `?robo` faz o robô jogar por você; para clicar de verdade, use `?semente=N`.
+
 ## Mesa 3D do computador (v106, 19/12/2026)
 
 - O Carlos acha o celular quase impecável e o computador horrível: o celular não deve mudar.
