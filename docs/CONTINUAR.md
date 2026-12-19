@@ -38,6 +38,19 @@ Mesa no ar: versão `?v=101` em `jogo/index.html`. Para testar localmente, sirva
 ## Foco: só o computador (19/12/2026)
 O Carlos decidiu que daqui para a frente o foco é **somente a versão de computador**. Trabalhe e teste só no computador, em 1920×1080 e 1536×790. A versão de celular fica como está: não precisa de teste nem de opção nova.
 
+## Mesa do computador no posicionamento do Master Duel (v102, 19/12/2026)
+
+- Pedido do Carlos: tabuleiro melhor, sem marcar onde vão Truques e Personagens, sem emoji, margens e lugares arrumados, mão parada, cliques e botões Ativar/Baixar sem defeito, Cemitério só como pilha, sem a linha azul em cima das cartas.
+- Casas vazias sem ícone, só a moldura. Os ícones de fileira (`rot()`) e os emojis (💍 da Fusão, ⛽ do Lugar) saíram.
+- Seu lado: o Cemitério fica ao lado dos Personagens e o baralho ao lado dos Truques, como no Master Duel. O adversário tem o espelho disso, do lado esquerdo. No duelo de 2, a mão dele sai da borda de cima, no meio.
+- Cemitério no PC (`htmlGel`): uma pilha com o número; as cartas abrem ao clicar.
+- Placares nos cantos: o seu embaixo à esquerda e o do adversário em cima à direita (duelo de 2), com "PV" grande.
+- Medalhão da vez (`htmlMedalhao`): Rodada N mais a fase (Compra, Jogadas, Batalha, Fim) ou o nome de quem joga. Azul na sua vez, vermelho na dos outros, laranja na batalha.
+- Força grande embaixo das cartas do campo (`.forca-md`), em verde quando aumentada e vermelho quando reduzida.
+- Mão: escolher uma carta só troca a classe `sel` (não redesenha, por isso ela não pula mais). Só a carta sob o mouse ou a escolhida sobe; as vizinhas ficam paradas. Nada de "respirar" ou piscar no PC.
+- Botões em cima da carta: `posFlut()` acerta a posição a cada desenho da mesa.
+- Com 2 ou 3 adversários, os campos deles usam a largura inteira da tela (`.ops-largo`).
+
 ## Ritmo e interface do Master Duel (v101, 19/12/2026)
 O Carlos gravou um duelo inteiro do Master Duel. Esta versão copia o ritmo dele, sem usar nada do jogo (arte, nome ou som).
 - **Computador:** o campo tem 5 + 5 casas (`S.esp`; no online e no celular vale a regra "Espaços no campo"). A carta grande deixou de ficar sempre na tela: só aparece no canto de cima, à esquerda, quando você clica numa carta, e fecha quando você clica fora ou aperta Esc. O histórico saiu da tela e fica no topo (clique para ver tudo).

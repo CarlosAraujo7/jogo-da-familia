@@ -596,7 +596,7 @@
   function tipoClasse(c) { return c.fusao ? 'fusao' : c.sub === 'lugar' ? 'lugar' : c.sub === 'equip' ? 'equip' : c.tipo; }
 
   function frente(c, grande = false) {
-    const tipo = c.fusao ? `💍 Fusão · ${ATRIBUTOS[c.attr] || ''} · ${c.papel}` : c.tipo === 'parente' ? `${c.especial ? '★ ' : ''}Personagem${c.especial ? ' Especial' : habs(c).length ? ' de Efeito' : ''} · ${ATRIBUTOS[c.attr] || ''} · ${c.papel}` : c.sub === 'lugar' ? `Lugar · ${ATRIBUTOS[c.alvoAttr] || 'todos'}` : c.sub === 'equip' ? 'Truque de Equipamento' : `${c.tipo === 'truque' ? 'Truque' : 'Indireta'} ${SUB[c.sub]}`;
+    const tipo = c.fusao ? `Fusão · ${ATRIBUTOS[c.attr] || ''} · ${c.papel}` : c.tipo === 'parente' ? `${c.especial ? '★ ' : ''}Personagem${c.especial ? ' Especial' : habs(c).length ? ' de Efeito' : ''} · ${ATRIBUTOS[c.attr] || ''} · ${c.papel}` : c.sub === 'lugar' ? `Lugar · ${ATRIBUTOS[c.alvoAttr] || 'todos'}` : c.sub === 'equip' ? 'Truque de Equipamento' : `${c.tipo === 'truque' ? 'Truque' : 'Indireta'} ${SUB[c.sub]}`;
     let nums;
     if (c.tipo === 'parente') {
       const a = atk(c), d = def(c);
@@ -639,17 +639,21 @@
       </div></div></div>`;
   }
 
-  const rot = i => `<i class="rot" title="${i === 'pessoa' ? 'Personagens' : 'Truques, Indiretas, Lugares e Equipamentos'}">${ic(i)}</i>`;
+  const rot = i => pc() ? '' : `<i class="rot" title="${i === 'pessoa' ? 'Personagens' : 'Truques, Indiretas, Lugares e Equipamentos'}">${ic(i)}</i>`;
   function slot(c, dono, o = {}) {
     if (!c) { const f = S.ui.filtro, esc_ = f && dono === EU && o.k === f.k && o.fila === f.fila; return `<div class="slot${esc_ ? ' escolhida' : ''}"${o.k != null ? ` data-k="${o.k}"` : ''}${o.fila ? ` data-fila="${o.fila}"` : ''}></div>`; }
     const meu = dono === EU;
     let marca = '';
-    if (!c.moita && c.sub === 'lugar' && c.lugar) marca = efsLugar(c).some(h => h.fx === 'combustivel') ? `<em class="cont">${J(c.dono).combustivel || 0} ⛽</em>` : `<em class="cont">${(c.contador || 0) % cadaDe(c) || 0}/${cadaDe(c)}</em>`;
+    if (!c.moita && c.sub === 'lugar' && c.lugar) marca = efsLugar(c).some(h => h.fx === 'combustivel') ? `<em class="cont">${J(c.dono).combustivel || 0} comb.</em>` : `<em class="cont">${(c.contador || 0) % cadaDe(c) || 0}/${cadaDe(c)}</em>`;
     // Equipamento e quem o usa: um elo nos dois (e uma linha entre eles, desenhada em elos())
     if (!c.moita && c.sub === 'equip' && c.equipado && S.todas.get(c.equipado)) marca = `<em class="cont elo" title="Equipado em ${esc(S.todas.get(c.equipado).nome)}">${ELO_IC}</em>`;
     if (c.tipo === 'parente' && !c.moita && J(c.dono).fundo.some(L => L && L.sub === 'equip' && L.equipado === c.uid)) marca += `<em class="cont elo">${ELO_IC}</em>`;
     // na batalha (Atacar ou um ataque acontecendo), cada Personagem mostra um balão com a força que conta agora
-    if (c.tipo === 'parente' && (S.batalha && S.vez === EU || S.ui.mira)) {
+    if (pc() && c.tipo === 'parente' && !c.moita) {
+      // computador: a força fica sempre embaixo da carta, grande, como os "1000/850" do Master Duel
+      const a = atk(c), d = def(c), ca = a > c.atk ? 'up' : a < c.atk ? 'down' : '', cd = d > c.def ? 'up' : d < c.def ? 'down' : '';
+      marca += `<em class="forca-md ${c.defesa ? 'def' : 'atq'}"><b class="${ca}">${a}</b><i>/</i><b class="${cd}">${d}</b></em>`;
+    } else if (c.tipo === 'parente' && (S.batalha && S.vez === EU || S.ui.mira)) {
       // carta virada não mostra força: ninguém sabe o que tem ali até ela virar
       if (!c.moita) marca += `<em class="balao ${meu ? 'meu' : 'deles'} ${c.defesa ? 'def' : 'atq'}"><small>${c.defesa ? 'DEF' : 'ATQ'}</small>${c.defesa ? def(c) : atk(c)}</em>`;
     }
@@ -669,6 +673,8 @@
 
   function htmlGel(P) {
     const topo = P.cemiterio[P.cemiterio.length - 1];
+    // computador: o Cemitério é só uma pilha com o número; as cartas aparecem ao clicar
+    if (pc()) return `<div class="gel pilha-gel${P.cemiterio.length ? '' : ' vazia'}" data-acao="cemiterio" data-jog="${P.id}" title="Cemitério">${P.cemiterio.length ? '<i class="pilha-verso gel-verso"></i>' : ''}${ic('cemiterio')}<b>${P.cemiterio.length}</b></div>`;
     return `<div class="gel" data-acao="cemiterio" data-jog="${P.id}">${topo ? htmlCarta(topo, { semPos: true }) : ic('cemiterio')}${P.cemiterio.length ? `<em>${P.cemiterio.length}</em>` : ''}</div>`;
   }
   function htmlBaralho(P) {
@@ -688,9 +694,10 @@
         <div class="op-nome"><b>${esc(P.nome)}${!P.fora && apanhou(P) && vivos().length > 2 ? `<span class="selo">${ic('escudo')}Já apanhou</span>` : ''}${P.fora && cfg.palpiteiro ? '<span class="selo">Palpiteiro</span>' : ''}</b>${htmlPac(P)}</div><button class="op-exp" data-acao="expandir" data-jog="${P.id}" aria-label="Ampliar o campo de ${esc(P.nome)}">${ic('expandir')}</button></div>
       <div class="op-pilhas">
         <div class="op-mao">${P.mao.map(x => htmlCarta(x, { virada: true, cls: 'mini' })).join('')}</div>
-        ${htmlBaralho(P)}${htmlGel(P)}
+        ${pc() ? '' : htmlBaralho(P) + htmlGel(P)}
       </div></div>
-      <div class="op-campo"><div class="linha l-f">${rot('magia')}${P.fundo.map(x => slot(x, P.id)).join('')}</div><div class="linha l-m">${rot('pessoa')}${P.monstros.map(x => slot(x, P.id)).join('')}</div></div>
+      ${pc() ? `<div class="op-campo pc-campo"><div class="lado">${htmlBaralho(P)}</div><div class="linha l-f">${P.fundo.map(x => slot(x, P.id)).join('')}</div><div class="lado">${htmlGel(P)}</div><div class="linha l-m">${P.monstros.map(x => slot(x, P.id)).join('')}</div></div>`
+        : `<div class="op-campo"><div class="linha l-f">${rot('magia')}${P.fundo.map(x => slot(x, P.id)).join('')}</div><div class="linha l-m">${rot('pessoa')}${P.monstros.map(x => slot(x, P.id)).join('')}</div></div>`}
     </div>`;
   }
 
@@ -698,8 +705,19 @@
     return { compra: 'Comprando', principal: 'Jogando', fim: 'Fim do turno' }[S.fase] || '';
   }
 
+  // computador: o medalhão da vez, como o "Turno 6 · Princ. 1" do Master Duel (azul na sua vez, vermelho na dos outros)
+  let medalhaoAntes = '';
+  function htmlMedalhao(P) {
+    const fase = S.fim ? 'Fim' : P.id !== EU ? esc(P.nome.split(/[ ,]/)[0]) : S.fase === 'compra' ? 'Compra' : S.fase === 'fim' ? 'Fim' : S.batalha ? 'Batalha' : 'Jogadas';
+    const chave = S.volta + fase + P.id, novo = chave !== medalhaoAntes; medalhaoAntes = chave;
+    return `<div class="medalhao ${P.id === EU ? 'meu' : 'deles'}${S.batalha && P.id === EU ? ' batalha' : ''}${novo ? ' novo' : ''}" style="--cor:${COR[P.nome]}"><small>Rodada ${S.volta}</small><b>${fase}</b></div>`;
+  }
   function htmlCentro() {
     const P = J(S.vez);
+    if (pc()) return htmlMedalhao(P) + htmlCentroBase(P);
+    return htmlCentroBase(P);
+  }
+  function htmlCentroBase(P) {
     // na sua vez, os botões do turno ficam aqui no meio (como no Master Duel): Atacar e Passar a vez
     if (P.id === EU && S.fase === 'principal' && !S.fim) {
       const oc = S.ui.ocupado ? 'disabled' : '';
@@ -735,9 +753,9 @@
       </div>
       <div class="meu-grade">
         <div class="linha l-monstros">${rot('pessoa')}${P.monstros.map((x, k) => slot(x, EU, { pode: podeAgir, k, fila: 'monstros' })).join('')}</div>
-        <div class="lado">${htmlBaralho(P)}</div>
+        <div class="lado">${pc() ? htmlGel(P) : htmlBaralho(P)}</div>
         <div class="linha l-fundo">${rot('magia')}${P.fundo.map((x, k) => slot(x, EU, { pode: c => !!(ui.resposta && ui.resposta.cand.includes(c)), k, fila: 'fundo' })).join('')}</div>
-        <div class="lado">${htmlGel(P)}</div>
+        <div class="lado">${pc() ? htmlBaralho(P) : htmlGel(P)}</div>
       </div>`;
   }
 
@@ -930,7 +948,7 @@
   /* computador (como no Master Duel): o leitor da carta à esquerda, os botões do turno à direita,
      o campo no meio e a mão embaixo, saindo da borda da tela */
   const HUD = () => pc() ? Math.round(Math.min(300, Math.max(230, VW() * .15))) : 168;
-  const DIR = () => Math.round(Math.min(200, Math.max(150, VW() * .1)));
+  const DIR = () => pc() ? HUD() : Math.round(Math.min(200, Math.max(150, VW() * .1)));
   const maoCol = () => Math.min(130, Math.max(96, VW() * .14));
   const larguraCol = () => pc() ? VW() - HUD() - DIR() - 32 - 44 : deitado() ? Math.min(VW() - HUD() - maoCol() - 36, 640) : Math.min(VW(), 520, VW() > VH() * .6 ? VH() * .45 : 520);
   const MAO_VIS = .62; // quanto da carta da mão aparece acima da borda de baixo
@@ -960,7 +978,10 @@
     // no computador o seu campo para de crescer antes de espremer o leitor (a carta grande à esquerda, com pelo menos 240 px)
     let fw = Math.min(pc() ? 190 : 76, (W - 36 - N * 8) / (N + 0.7 + dMeu));
     let mw = Math.min(118, W / 3.4);
-    let ow = deitado() ? Math.min(pc() ? (nOps === 1 ? 140 : 118) : nOps === 1 ? 62 : 56, ((W - (nOps - 1) * 6) / nOps - 26 - (N - 1) * (nOps === 1 ? 10 : 4)) / No)
+    // computador com 2 ou 3 adversários: os campos deles usam a largura inteira da tela (em cima dos três blocos)
+    const Wo = pc() && nOps > 1 ? VW() - 40 : W;
+    mesa.classList.toggle('ops-largo', pc() && nOps > 1);
+    let ow = deitado() ? Math.min(pc() ? (nOps === 1 ? 140 : 118) : nOps === 1 ? 62 : 56, ((Wo - (nOps - 1) * (pc() ? 16 : 6)) / nOps - 26 - (pc() ? .8 * 56 : 0) - (N - 1) * (nOps === 1 ? 10 : 4)) / (No + (pc() ? .8 : 0)))
       : nOps === 1 ? Math.min(60, (W - 20 - 12 - (N - 1) * 10) / No)
       : faixas ? Math.min(66, (W - 12 - 12 - 80 - 6 - 12 - (N - 1) * 4) / No)
       : Math.min(52, ((W - 12 - (colsOps() - 1) * 6) / colsOps() - 8 - 12 - (N - 1) * 4) / No);
@@ -1051,6 +1072,7 @@
     atualizarCampo();
     elos();
     lerCarta(leitorUid);
+    if (pc()) posFlut();
     // o aviso de escolha fica na faixa do meio (Atacar / Passar a vez): em cima ele cobria a barra do adversário
     const dq = mesa.querySelector('.dica.escolha'), ce = mesa.querySelector('.centro');
     if (dq && ce && !mesa.classList.contains('deitado')) { const r = ce.getBoundingClientRect(), m = mesa.getBoundingClientRect(); dq.style.top = (r.top + r.height / 2 - (getComputedStyle(mesa).transform !== 'none' ? m.top : 0)) + 'px'; dq.classList.add('no-meio'); }
@@ -3853,7 +3875,11 @@
   function zoom(c, volta) {
     const daMao = c.dono === EU && local(c) === 'mao';
     const o = origemDoToque() || elDe(c), r0 = o && rectOrigem(o);
-    if (S.ui.sel !== (daMao ? c.uid : null)) { S.ui.sel = daMao ? c.uid : null; render(); }
+    if (pc() && volta == null && !lendo()) {
+      S.ui.sel = daMao ? c.uid : null;
+      mesa.querySelectorAll('.mao .carta.sel').forEach(e => e.classList.remove('sel'));
+      if (daMao && o && o.closest) { const e = o.closest('.carta'); if (e) e.classList.add('sel'); }
+    } else if (S.ui.sel !== (daMao ? c.uid : null)) { S.ui.sel = daMao ? c.uid : null; render(); }
     origemFixa = { r: r0, uid: c.uid };
     const L = c.dono === EU && S.vez === EU && !S.ui.ocupado && !S.fim && !S.ui.solta && ['monstros', 'fundo', 'mao'].includes(local(c)) ? acoesHumano(c).filter(a => !a.off) : [];
     S.ui.zoomBts = L.map(a => a.fn);
@@ -3873,28 +3899,38 @@
     const el = elDe(c);
     if (!el) return;
     const daMao = local(c) === 'mao';
-    const r = el.getBoundingClientRect(), mw = parseFloat(mesa.style.getPropertyValue('--mw')) || 120;
-    // a carta da mão sobe (o mesmo tanto do mouse em cima); a do campo fica onde está
-    const topo = daMao ? r.top - mw * .5 - r.height * .06 : r.top;
     const d = document.createElement('div');
     d.className = 'sobre flut';
-    d.innerHTML = `<div class="acoes-flut" style="left:${(r.left + r.width / 2).toFixed(1)}px;top:${(topo - 10).toFixed(1)}px">${L.map((a, i) => {
+    d.dataset.uid = c.uid;
+    d.innerHTML = `<div class="acoes-flut">${L.map((a, i) => {
       const ico = a.ico ? (a.ico === 'baixar' ? '<i class="mini-verso"></i>' : ic(a.ico)) : '';
       const svg = !a.tit && (/<svg[\s\S]*?<\/svg>/.exec(a.rot) || [ic('raio')])[0];
       const rot = a.tit ? `<span class="af-ic">${ico}</span><b>${esc(a.tit)}</b>` : `<span class="af-ic">${svg}</span><b>${a.rot.replace(/<svg[\s\S]*?<\/svg>/, '').replace(/<[^>]+>/g, '').trim()}</b>`;
       return `<button class="af ${a.cls && /especial|casar/.test(a.cls) ? 'especial' : ''}" data-zb="${i}" title="${esc(a.sub || '')}">${rot}</button>`;
     }).join('')}</div>`;
     camada.append(d);
+    posFlut();
     if (!mudo) som.abrir();
     d.querySelectorAll('.af').forEach((b, k) => b.animate([{ opacity: 0, transform: 'translateY(12px) scale(.6)' }, { opacity: 1, transform: 'none' }], { duration: 220, delay: k * 45, easing: 'cubic-bezier(.2,.9,.3,1.3)', fill: 'backwards' }));
   }
   // fecha os botões em cima da carta e a carta grande do leitor (computador)
+  // os botões ficam em cima da carta (a da mão, já levantada); refeito a cada desenho da mesa
+  function posFlut() {
+    const f = camada.querySelector('.sobre.flut'), b = f && f.firstElementChild;
+    if (!b || !S) return;
+    const el = elDe(S.todas.get(f.dataset.uid));
+    if (!el) { f.remove(); return; }
+    const r = el.getBoundingClientRect(), daMao = !!el.closest('.mao'), mw = parseFloat(mesa.style.getPropertyValue('--mw')) || 120;
+    const topo = daMao ? r.top - mw * .42 - r.height * .04 : r.top;
+    b.style.left = (r.left + r.width / 2).toFixed(1) + 'px';
+    b.style.top = (topo - 12).toFixed(1) + 'px';
+  }
   const fecharFlut = () => {
     const f = camada.querySelector('.sobre.flut'), lt = leitorUid;
     if (!f && !lt) return false;
     if (f) f.remove();
     if (lt) { leitorUid = null; lerCarta(null); }
-    if (S && S.ui.sel) { S.ui.sel = null; render(); }
+    if (S && S.ui.sel) { S.ui.sel = null; mesa.querySelectorAll('.mao .carta.sel').forEach(e => e.classList.remove('sel')); }
     return true;
   };
   addEventListener('keydown', ev => { if (ev.key === 'Escape') fecharFlut(); });
