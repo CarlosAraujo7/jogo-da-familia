@@ -456,13 +456,19 @@
       if (o.ativavel) cls.push('ativavel');
     }
     if (virada && o.espiar) cls.push('espiavel');
-    return `<div class="${cls.join(' ')}" ${o.solta ? '' : `data-uid="${c.uid}"`} data-dono="${c.dono}" data-virada="${virada ? 1 : 0}" ${o.estilo ? `style="${o.estilo}"` : ''}>
+    // computador: a carta sob o mouse continua levantada quando a mesa se redesenha (antes ela caía e subia de novo)
+    let estilo = o.estilo || '';
+    if (!o.solta && hovUid === c.uid && pc()) { cls.push('hov'); estilo += hovVars; }
+    return `<div class="${cls.join(' ')}" ${o.solta ? '' : `data-uid="${c.uid}"`} data-dono="${c.dono}" data-virada="${virada ? 1 : 0}" ${estilo ? `style="${estilo}"` : ''}>
       <div class="pos" style="transform:${o.pos || NORMAL}"><div class="in" style="transform:${virada ? 'rotateY(180deg)' : 'none'}">
         <div class="face frente">${!virada ? frente(c, /z-zoom/.test(o.cls || '')) : ''}</div>
         <div class="face verso"></div>
       </div></div></div>`;
   }
 
+  let hovUid = null, hovVars = '';
+  // ícone de "carta virada": o verso das cartas (moldura e a estrela), desenhado no mesmo traço dos outros ícones
+  const VERSO_IC = '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="5.5" y="2.5" width="13" height="19" rx="2" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M12 7.2l1.15 3.65L16.8 12l-3.65 1.15L12 16.8l-1.15-3.65L7.2 12l3.65-1.15z" fill="currentColor"/></svg>';
   const rot = i => pc() ? '' : `<i class="rot" title="${i === 'pessoa' ? 'Personagens' : 'Truques, Indiretas, Lugares e Equipamentos'}">${ic(i)}</i>`;
   function slot(c, dono, o = {}) {
     if (!c) { const f = S.ui.filtro, esc_ = f && dono === EU && o.k === f.k && o.fila === f.fila; return `<div class="slot${esc_ ? ' escolhida' : ''}"${o.k != null ? ` data-k="${o.k}"` : ''}${o.fila ? ` data-fila="${o.fila}"` : ''}></div>`; }
@@ -518,8 +524,8 @@
         <div class="op-mao">${P.mao.map(x => htmlCarta(x, { virada: true, cls: 'mini' })).join('')}</div>
         ${pc() ? '' : htmlBaralho(P) + htmlGel(P)}
       </div></div>
-      ${pc() && outros().length === 1 ? `<div class="op-campo pc-campo md"><div class="lado vazio"></div><div class="linha l-f">${P.fundo.map(x => slot(x, P.id)).join('')}</div><div class="lado vazio"></div><div class="lado">${htmlGel(P)}</div><div class="linha l-m">${P.monstros.map(x => slot(x, P.id)).join('')}</div><div class="lado vazio"></div></div><div class="baralho-canto op-canto">${htmlBaralho(P)}</div>`
-        : pc() ? `<div class="op-campo pc-campo"><div class="lado">${htmlBaralho(P)}</div><div class="linha l-f">${P.fundo.map(x => slot(x, P.id)).join('')}</div><div class="lado">${htmlGel(P)}</div><div class="linha l-m">${P.monstros.map(x => slot(x, P.id)).join('')}</div></div>`
+      ${pc() && outros().length === 1 ? `<div class="op-campo pc-campo md"><div class="lado lado-gel">${htmlGel(P)}</div><div class="linha l-f">${P.fundo.map(x => slot(x, P.id)).join('')}</div><div class="lado vazio"></div><div class="lado vazio"></div><div class="linha l-m">${P.monstros.map(x => slot(x, P.id)).join('')}</div><div class="lado vazio"></div></div><div class="baralho-canto op-canto">${htmlBaralho(P)}</div>`
+        : pc() ? `<div class="op-campo pc-campo"><div class="lado lado-gel">${htmlGel(P)}</div><div class="linha l-f">${P.fundo.map(x => slot(x, P.id)).join('')}</div><div class="lado">${htmlBaralho(P)}</div><div class="linha l-m">${P.monstros.map(x => slot(x, P.id)).join('')}</div></div>`
         : `<div class="op-campo"><div class="linha l-f">${rot('magia')}${P.fundo.map(x => slot(x, P.id)).join('')}</div><div class="linha l-m">${rot('pessoa')}${P.monstros.map(x => slot(x, P.id)).join('')}</div></div>`}
     </div>`;
   }
@@ -591,10 +597,10 @@
       ${pc() ? `<div class="meu-grade md">
         <div class="lado vazio"></div>
         <div class="linha l-monstros">${P.monstros.map((x, k) => slot(x, EU, { pode: podeAgir, k, fila: 'monstros' })).join('')}</div>
-        <div class="lado">${htmlGel(P)}</div>
+        <div class="lado vazio"></div>
         <div class="lado vazio"></div>
         <div class="linha l-fundo">${P.fundo.map((x, k) => slot(x, EU, { pode: c => !!(ui.resposta && ui.resposta.cand.includes(c)), k, fila: 'fundo' })).join('')}</div>
-        <div class="lado vazio"></div>
+        <div class="lado lado-gel">${htmlGel(P)}</div>
       </div>
       <div class="baralho-canto meu-canto">${htmlBaralho(P)}</div>` : `<div class="meu-grade">
         <div class="linha l-monstros">${rot('pessoa')}${P.monstros.map((x, k) => slot(x, EU, { pode: podeAgir, k, fila: 'monstros' })).join('')}</div>
@@ -871,12 +877,14 @@
 
   /* ---------- leitor (computador): a carta sob o mouse aparece grande, com o texto inteiro ---------- */
   let leitorUid = null;
-  function lerCarta(uid) {
+  function lerCarta(uid, de) {
     const L = mesa.querySelector(':scope > .leitor > .leitor-c');
     if (!L) return;
     const c = uid && S.todas.get(uid);
     if (!c || !visivelPraMim(c)) {
       L.parentElement.classList.remove('aberto');
+      // computador: a carta some deslizando (o conteúdo fica até o fim da saída)
+      if (pc()) { L.dataset.uid = ''; return; }
       if (L.dataset.uid === '') return;
       L.dataset.uid = '';
       L.innerHTML = `<div class="leitor-vazio">${ic('olho')}<b>Passe o mouse numa carta</b><span>Ela aparece aqui, grande, com o texto inteiro. Clique para jogar.</span></div>`;
@@ -886,9 +894,29 @@
     const troca = L.dataset.uid !== uid;
     L.dataset.uid = uid; L.dataset.v = S.log.length;
     L.innerHTML = htmlCarta(c, { cls: 'z-zoom leitor-carta', solta: true });
+    posLeitor();
+    const abriu = !L.parentElement.classList.contains('aberto');
     L.parentElement.classList.add('aberto');
-    // como o painel do Master Duel: a carta nova desliza da esquerda e acende
-    if (troca) L.firstElementChild.animate([{ opacity: 0, transform: 'translateX(-18px) scale(.97)' }, { opacity: 1, transform: 'none' }], { duration: 180, easing: 'cubic-bezier(.2,.8,.3,1)' });
+    if (!troca) return;
+    const novo = L.firstElementChild, r = novo.getBoundingClientRect();
+    if (de && de.width && pc()) {
+      // computador: a carta grande sai de onde você clicou e cresce até o lugar dela
+      const dx = de.left - r.left, dy = de.top - r.top, k = de.width / r.width;
+      novo.animate([{ transform: `translate(${dx}px,${dy}px) scale(${k})`, transformOrigin: '0 0', opacity: .4 }, { transform: 'none', transformOrigin: '0 0', opacity: 1 }], { duration: 300, easing: 'cubic-bezier(.2,.85,.25,1)' });
+    } else novo.animate([{ opacity: 0, transform: abriu ? 'translateX(-24px) scale(.96)' : 'scale(.97)' }, { opacity: 1, transform: 'none' }], { duration: 220, easing: 'cubic-bezier(.2,.8,.3,1)' });
+  }
+  // computador: a carta grande fica no espaço livre à esquerda do seu campo, entre os adversários e a sua Paciência
+  function posLeitor() {
+    const lt = mesa.querySelector(':scope > .leitor');
+    if (!lt || !pc()) return;
+    const ops = mesa.querySelector(':scope > .ops'), meu = mesa.querySelector('.meu-grade'), info = mesa.querySelector('.meu-info');
+    if (!ops || !meu || !info) return;
+    const ro = ops.getBoundingClientRect(), rm = meu.getBoundingClientRect(), ri = info.getBoundingClientRect();
+    const topo = ro.bottom + 14, base = ri.top - 14, livre = rm.left - 40;
+    const w = Math.max(180, Math.min(360, livre, (base - topo) / 1.4));
+    lt.style.setProperty('--lw', w.toFixed(0) + 'px');
+    lt.style.left = Math.max(18, (rm.left - w) / 2).toFixed(0) + 'px';
+    lt.style.top = (topo + Math.max(0, (base - topo - w * 1.4) / 2)).toFixed(0) + 'px';
   }
   mesa.addEventListener('pointerover', ev => {
     if (!S || !pc() || true) return; // como no Master Duel: a carta grande só aparece ao clicar
@@ -1030,6 +1058,7 @@
         if (!c || cfg.musica === false || c.state !== 'running') return;
         if (mus && mus.mundo === mundo) return;
         musica.parar(true);
+        if (pc()) { trilhaPc(c, mundo); return; }
         const T = TEMAS[mundo] || TEMAS.familia;
         const mestre = c.createGain(); mestre.gain.setValueAtTime(0.0001, c.currentTime); mestre.gain.exponentialRampToValueAtTime(.055, c.currentTime + 3);
         const filtro = c.createBiquadFilter(); filtro.type = 'lowpass'; filtro.frequency.value = T.luz;
@@ -1074,6 +1103,63 @@
       esquecer() { musicaQuer = null; musica.parar(); },
       estado: () => ({ quer: musicaQuer, tocando: mus && mus.mundo, ctx: ctx && ctx.state }),
     };
+    /* ---------- computador: trilha de duelo (bateria leve, baixo, acordes, arpejo e uma melodia que volta) ----------
+       Tudo gerado aqui, sem arquivo de áudio. Cada mundo muda a tonalidade, o andamento e os timbres. */
+    const TRILHAS = {
+      familia:  { tom: 57, modo: [0, 2, 3, 5, 7, 8, 10], prog: [0, 5, 2, 6], bpm: 92, arp: 'triangle', lead: 'square', corte: 1400 },  // Lá menor, aconchegante
+      fantasia: { tom: 50, modo: [0, 2, 3, 5, 7, 9, 10], prog: [0, 6, 5, 4], bpm: 84, arp: 'triangle', lead: 'triangle', corte: 1100 }, // Ré dórico, épico
+      musica:   { tom: 53, modo: [0, 2, 4, 5, 7, 9, 10], prog: [0, 3, 5, 4], bpm: 104, arp: 'sawtooth', lead: 'square', corte: 1800 },  // Fá mixolídio, turnê
+      espaco:   { tom: 52, modo: [0, 2, 3, 5, 7, 8, 10], prog: [0, 5, 3, 6], bpm: 80, arp: 'sine', lead: 'sine', corte: 900, longe: true }, // Mi menor, flutuando
+    };
+    function trilhaPc(c, mundo) {
+      const T = TRILHAS[mundo] || TRILHAS.familia, t0 = c.currentTime;
+      const mestre = c.createGain(); mestre.gain.setValueAtTime(0.0001, t0); mestre.gain.exponentialRampToValueAtTime(.16, t0 + 4);
+      // eco no tempo da música e um "salão" curto: dá corpo sem embolar
+      const eco = c.createDelay(2), volta = c.createGain(), molhado = c.createGain();
+      eco.delayTime.value = 60 / T.bpm * .75; volta.gain.value = T.longe ? .42 : .28; molhado.gain.value = .3;
+      eco.connect(volta).connect(eco); eco.connect(molhado).connect(mestre);
+      const comp = c.createDynamicsCompressor(); comp.threshold.value = -18; comp.ratio.value = 3; mestre.connect(comp).connect(c.destination);
+      const bus = (corte, envia = 0) => { const f = c.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = corte; f.connect(mestre); if (envia) { const e = c.createGain(); e.gain.value = envia; f.connect(e).connect(eco); } return f; };
+      const bPad = bus(T.corte * .7, .5), bArp = bus(T.corte * 1.6, .6), bLead = bus(T.corte * 2.2, .7), bBaixo = bus(420), bBat = bus(9000);
+      const F = n => 440 * Math.pow(2, (n - 69) / 12);
+      const grau = (k, oit = 0) => T.tom + T.modo[((k % 7) + 7) % 7] + 12 * (oit + Math.floor(k / 7));
+      const osc = (t, n, dur, vol, tipo, saida, ataque = .01, det = 0) => {
+        const o = c.createOscillator(), g = c.createGain();
+        o.type = tipo; o.frequency.value = F(n); o.detune.value = det;
+        g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(vol, t + ataque); g.gain.setValueAtTime(vol, t + Math.max(ataque, dur * .6)); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+        o.connect(g).connect(saida); o.start(t); o.stop(t + dur + .05);
+      };
+      const bumbo = (t, v) => { const o = c.createOscillator(), g = c.createGain(); o.frequency.setValueAtTime(130, t); o.frequency.exponentialRampToValueAtTime(42, t + .18); g.gain.setValueAtTime(v, t); g.gain.exponentialRampToValueAtTime(0.0001, t + .32); o.connect(g).connect(bBat); o.start(t); o.stop(t + .35); };
+      const ruidoEm = (t, dur, tipo, freq, v) => { const s = c.createBufferSource(), f = c.createBiquadFilter(), g = c.createGain(); s.buffer = ruido; f.type = tipo; f.frequency.value = freq; g.gain.setValueAtTime(v, t); g.gain.exponentialRampToValueAtTime(0.0001, t + dur); s.connect(f).connect(g).connect(bBat); s.start(t, Math.random() * .5); s.stop(t + dur + .02); };
+      const beat = 60 / T.bpm, bar = beat * 4;
+      // um tema curto que volta (o "gancho"), em graus da escala; null = pausa
+      const TEMA = [[4, 1], [3, .5], [2, .5], [0, 1], [null, .5], [2, .5], [3, 1], [4, .5], [5, .5], [4, 2], [null, 2]];
+      let prox = t0 + .2, compasso = 0;
+      const agendar = () => {
+        while (prox < c.currentTime + 1.5) {
+          const r = T.prog[compasso % T.prog.length], parte = Math.floor(compasso / 4) % 4; // 4 compassos calmos, depois a bateria entra, depois o tema
+          const acorde = [0, 2, 4].map(k => grau(r + k, 0));
+          // acordes segurados (dois osciladores levemente desafinados = pad largo)
+          acorde.forEach(n => { osc(prox, n, bar + .3, .022, 'sawtooth', bPad, .6, -7); osc(prox, n, bar + .3, .022, 'sawtooth', bPad, .6, 7); });
+          // baixo: a fundamental em colcheias, com a última subindo para a quinta
+          for (let i = 0; i < 8; i++) osc(prox + i * beat / 2, grau(r, -2) + (i === 7 ? 7 : 0), beat / 2 * .9, i % 2 ? .05 : .075, 'triangle', bBaixo, .005);
+          // arpejo em semicolcheias, subindo e descendo pelo acorde
+          if (parte > 0) for (let i = 0; i < 16; i++) { const k = [0, 1, 2, 3, 2, 1, 0, 1][i % 8]; osc(prox + i * beat / 4, k === 3 ? acorde[0] + 12 : acorde[k] + 12, beat / 4 * .8, .02, T.arp, bArp, .004); }
+          // bateria: bumbo no 1 e no 3, caixa no 2 e no 4, chimbal nas colcheias
+          if (parte > 0) for (let i = 0; i < 4; i++) {
+            const t = prox + i * beat;
+            if (i % 2 === 0) bumbo(t, .32);
+            else { ruidoEm(t, .16, 'bandpass', 1800, .12); bumbo(t, .06); }
+            ruidoEm(t, .04, 'highpass', 8000, .035); ruidoEm(t + beat / 2, .03, 'highpass', 9000, .02);
+          }
+          // o tema: entra na terceira e na quarta parte
+          if (parte >= 2 && compasso % 2 === 0) { let tt = prox; TEMA.forEach(([k, d]) => { if (k != null) osc(tt, grau(r + k, 1), d * beat * .95, .035, T.lead, bLead, .02); tt += d * beat; }); }
+          prox += bar; compasso++;
+        }
+      };
+      agendar();
+      mus = { mundo, mestre, timer: setInterval(agendar, 400) };
+    }
     // aba escondida: a música para; voltou, continua
     document.addEventListener('visibilitychange', () => { if (document.hidden) musica.parar(true); else if (musicaQuer) musica.tocar(musicaQuer); });
     /* saída dos efeitos: um realce nos agudos e na presença (os sons soavam abafados) e um compressor leve,
@@ -1081,6 +1167,19 @@
     let mixer = null;
     function saida(c) {
       if (mixer) return mixer;
+      if (pc()) {
+        const grave = c.createBiquadFilter(); grave.type = 'highpass'; grave.frequency.value = 70;
+        const macio = c.createBiquadFilter(); macio.type = 'lowpass'; macio.frequency.value = 6500;
+        const comp = c.createDynamicsCompressor(); comp.threshold.value = -20; comp.knee.value = 10; comp.ratio.value = 4; comp.attack.value = .004; comp.release.value = .25;
+        const vol = c.createGain(); vol.gain.value = .75;
+        // salão curto (um eco que some em ~1 s): o som deixa de ser um clique seco
+        const sala = c.createConvolver(), n = Math.floor(c.sampleRate * 1.1), ir = c.createBuffer(2, n, c.sampleRate);
+        for (let ch = 0; ch < 2; ch++) { const d = ir.getChannelData(ch); for (let i = 0; i < n; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / n, 3.2); }
+        sala.buffer = ir; const molhado = c.createGain(); molhado.gain.value = .32;
+        grave.connect(macio).connect(comp).connect(vol).connect(c.destination);
+        macio.connect(sala).connect(molhado).connect(vol);
+        return (mixer = grave);
+      }
       const brilho = c.createBiquadFilter(); brilho.type = 'highshelf'; brilho.frequency.value = 3200; brilho.gain.value = 6;
       const presenca = c.createBiquadFilter(); presenca.type = 'peaking'; presenca.frequency.value = 1800; presenca.Q.value = .8; presenca.gain.value = 3;
       const grave = c.createBiquadFilter(); grave.type = 'highpass'; grave.frequency.value = 55;
@@ -1198,7 +1297,7 @@
       const virada = el.dataset.virada;
       if (a && semVoo.has(el.dataset.uid)) { semVoo.delete(el.dataset.uid); el.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 300, delay: 500 }); return; }
       if (a) {
-        const dx = a.r.left - r.left, dy = a.r.top - r.top, sx = a.r.width / r.width, sy = a.r.height / r.height;
+        let dx = a.r.left - r.left, dy = a.r.top - r.top, sx = a.r.width / r.width, sy = a.r.height / r.height;
         // ajuste pequeno de leiaute na mesma casa (o quadro mudou uns poucos %): não anima, só fica no lugar novo.
         // Antes isso fazia as cartas do adversário "tremerem" de um lado para o outro a cada desenho.
         const mesmaCasa = a.casa && !!el.closest('.slot');
@@ -1207,11 +1306,22 @@
         const pousa = mexeu && !a.casa && !!el.closest('.slot');
         if (pousa && pc()) {
           // computador: a carta desliza da mão até a casa numa curva só, cresce um pouco no meio e assenta macia
-          const voo = dur * 1.35, cx = r.width / 2, cy = r.height / 2;
+          // (a do adversário sai pequena da mão dele: voa um pouco mais devagar para dar para acompanhar)
+          const voo = dur * (el.dataset.dono === String(EU) ? 1.35 : 1.7), cx = r.width / 2, cy = r.height / 2;
+          // a mão do adversário é uma fileira de miniaturas: a carta sai dali já com metade do tamanho, para dar para ver
+          if (sx < .45) { const k = .45, mx = a.r.left + a.r.width / 2, my = a.r.top + a.r.height / 2; dx = mx - r.width * k / 2 - r.left; dy = my - r.height * k / 2 - r.top; sx = sy = k; }
           el.animate([
             { transform: `translate(${dx}px,${dy}px) scale(${sx},${sy})`, transformOrigin: '0 0', zIndex: 60, filter: 'drop-shadow(0 4px 6px rgba(0,0,0,.4))' },
             { transform: `translate(${dx * .35 - cx * .12}px,${dy * .35 - 28 - cy * .12}px) scale(1.12)`, transformOrigin: '0 0', zIndex: 60, offset: .62, filter: 'drop-shadow(0 24px 20px rgba(0,0,0,.45))' },
             { transform: 'none', transformOrigin: '0 0', zIndex: 60, filter: 'drop-shadow(0 1px 2px rgba(0,0,0,.5))' }], { duration: voo, easing: 'cubic-bezier(.45,.05,.25,1)' });
+          // a carta vira no ar (a do adversário sai virada da mão dele; a baixada vira de costas) em vez de trocar de repente
+          // a baixada ainda não tem a frente desenhada (fica virada): põe a frente só durante o voo, senão aparece um retângulo vazio
+          const cf = S.todas.get(el.dataset.uid), fr = el.querySelector('.face.frente');
+          if (a.virada === '0' && virada === '1' && cf && fr && !fr.innerHTML.trim()) { fr.innerHTML = frente(cf); setTimeout(() => { if (el.isConnected && el.dataset.virada === '1') fr.innerHTML = ''; }, voo + 50); }
+          // durante o voo a carta passa por cima da mão e das outras fileiras
+          const sec = el.closest('.mesa > section');
+          if (sec) { sec.style.zIndex = 70; setTimeout(() => { sec.style.zIndex = ''; }, voo + 30); }
+          if (a.virada !== virada) inn.animate([{ transform: `rotateY(${a.virada === '1' ? 180 : 0}deg)` }, { transform: `rotateY(${a.virada === '1' ? 180 : 0}deg)`, offset: .2 }, { transform: `rotateY(${virada === '1' ? 180 : 0}deg)`, offset: .75 }, { transform: `rotateY(${virada === '1' ? 180 : 0}deg)` }], { duration: voo, easing: 'ease-in-out' });
           pousar(el, voo);
           maior = Math.max(maior, voo + 200);
         } else if (pousa) {
@@ -2664,7 +2774,7 @@
     // computador: como no Master Duel, os botões aparecem em cima da carta (a carta grande já está no leitor)
     if (pc() && volta == null && !lendo()) {
       origemFixa = null;
-      leitorUid = c.uid; lerCarta(c.uid);
+      leitorUid = c.uid; lerCarta(c.uid, r0);
       som.abrir();
       if (L.length) acoesFlut(c, L, true); else fecharCamada();
       return;
@@ -2681,7 +2791,7 @@
     d.className = 'sobre flut';
     d.dataset.uid = c.uid;
     d.innerHTML = `<div class="acoes-flut">${L.map((a, i) => {
-      const ico = a.ico ? (a.ico === 'baixar' ? '<i class="mini-verso"></i>' : ic(a.ico)) : '';
+      const ico = a.ico ? (a.ico === 'baixar' ? VERSO_IC : ic(a.ico)) : '';
       const svg = !a.tit && (/<svg[\s\S]*?<\/svg>/.exec(a.rot) || [ic('raio')])[0];
       const rot = a.tit ? `<span class="af-ic">${ico}</span><b>${esc(a.tit)}</b>` : `<span class="af-ic">${svg}</span><b>${a.rot.replace(/<svg[\s\S]*?<\/svg>/, '').replace(/<[^>]+>/g, '').trim()}</b>`;
       return `<button class="af ${a.cls && /especial|casar/.test(a.cls) ? 'especial' : ''}" data-zb="${i}" title="${esc(a.sub || '')}">${rot}</button>`;
@@ -2780,7 +2890,7 @@
       if (c === 'cartorio') verCartorio(eu());
       if (c === 'campo') verCampo(J(+b.dataset.jog));
       if (c === 'layout') { cfg.layoutOps = cfg.layoutOps === 'grade' ? 'faixas' : 'grade'; salvarCfg(); fecharCamada(); render(); }
-      if (c === 'telacheia') { telaCheia(); fecharCamada(); }
+      if (c === 'telacheia') { telaCheia(true); fecharCamada(); }
       if (c === 'tema') { trocarTema(); fecharCamada(); }
       if (c === 'telapc') { cfg.telaPc = cfg.telaPc === 'pc' ? 'celular' : 'pc'; salvarCfg(); aplicarTema(); verMenu(); girarTela(); return; }
       if (c === 'tela') { cfg.tela = cfg.tela === 'deitado' ? 'pe' : 'deitado'; salvarCfg(); verMenu(); girarTela(); return; }
@@ -2805,6 +2915,8 @@
     if (!S) return;
     if (Date.now() - soltouEm < 400) return;
     const t = ev.target, ui = S.ui;
+    // computador: clicar na arte da carta grande mostra só a arte, inteira
+    if (pc() && t.closest('.leitor .c-arte.foto') && !t.closest('.c-base, .c-topo')) { const im = t.closest('.c-arte').querySelector('img'); if (im) verArte(im.src); return; }
     // os botões em cima da carta (computador): clicar em outro lugar fecha; numa carta, já abre os dela
     if (pc() && (camada.querySelector('.sobre.flut') || leitorUid) && !t.closest('.leitor')) {
       // clicar fora fecha; numa carta ou num botão, fecha e segue (a outra carta já abre no lugar)
@@ -2860,7 +2972,7 @@
     }
     if (ac && ac.dataset.acao === 'cancelar-filtro') { ui.filtro = null; render(); return; }
     // casa vazia do seu campo: destaca na mão o que dá para pôr ali
-    const casa = !cartaEl && t.closest('.meu .slot[data-fila]');
+    const casa = !cartaEl && !pc() && t.closest('.meu .slot[data-fila]');
     if (casa && S.vez === EU && !ui.ocupado && S.fase === 'principal' && !S.batalha) {
       const f = { fila: casa.dataset.fila, k: +casa.dataset.k };
       ui.filtro = ui.filtro && ui.filtro.fila === f.fila && ui.filtro.k === f.k ? null : f;
@@ -2893,8 +3005,10 @@
   addEventListener('beforeinstallprompt', e => { e.preventDefault(); pedidoInstalar = e; if (!inicio.hidden) telaInicio(); });
   addEventListener('appinstalled', () => { pedidoInstalar = null; if (!inicio.hidden) telaInicio(); });
   if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
-  function telaCheia() {
+  function telaCheia(pedido) {
     const d = document.documentElement;
+    // no computador o jogo não entra sozinho em tela cheia (quem quiser aperta F11 ou usa o menu)
+    if (!pedido && matchMedia('(pointer: fine)').matches) return;
     if (noApp() || document.fullscreenElement || !d.requestFullscreen) return;
     d.requestFullscreen({ navigationUI: 'hide' }).catch(() => {});
   }
@@ -2935,7 +3049,8 @@
     // cada espaço vazio da fileira certa vira um alvo; soltar nele guarda qual espaço foi
     const vagas = (fila, fn) => {
       const els = [...mesa.querySelectorAll(`.meu .${fila} .slot[data-k]`)];
-      if (!els.length) { add(`.meu .${fila}`, fn); return; }
+      // computador: solta em qualquer ponto da fileira; a carta vai sozinha para a primeira casa livre
+      if (!els.length || pc()) { add(`.meu .${fila}`, fn); return; }
       els.forEach(el => Z.push({ el, fn: () => { S.ui.slotPref = +el.dataset.k; fn(); } }));
     };
     if (a.tipo === 'mao') {
@@ -2952,7 +3067,7 @@
       for (const x of adversarios(P)) {
         if (al.jogs.has(x.id)) { add(`.op[data-jog="${x.id}"]`, () => humanoAtacar(c, { jog: x.id })); continue; }
         const dele = x.monstros.filter(m => m && al.uids.has(m.uid)).map(m => m.uid);
-        if (dele.length) add(`.op[data-jog="${x.id}"]`, () => humanoAtacar(c, dele.length === 1 ? { uid: dele[0] } : { escolher: new Set(dele), nome: x.nome }));
+        if (dele.length && !pc()) add(`.op[data-jog="${x.id}"]`, () => humanoAtacar(c, dele.length === 1 ? { uid: dele[0] } : { escolher: new Set(dele), nome: x.nome }));
       }
     }
     return Z;
@@ -3053,14 +3168,27 @@
     else if (location.hash === '#cartas') galeria();
     else telaInicio();
   });
-  // mão do computador: a carta sob o mouse inclina para o lado dele e o brilho holográfico corre junto
+  // computador: qual carta está sob o mouse (na mão ou no campo). Fica guardada para o próximo desenho da mesa.
+  const HOV = '.mesa > .mao .carta[data-uid], .mesa .slot .carta[data-uid]';
+  function marcarHov(el) {
+    const u = el ? el.dataset.uid : null;
+    if (u === hovUid && (!el || el.classList.contains('hov'))) return;
+    mesa.querySelectorAll('.carta.hov').forEach(e => { if (e !== el) e.classList.remove('hov'); });
+    hovUid = u; if (!el) hovVars = '';
+    if (el) el.classList.add('hov');
+  }
+  // a carta da mão sob o mouse inclina para o lado dele e o brilho holográfico corre junto
   document.addEventListener('pointermove', e => {
-    if (!pc()) return;
-    const el = e.target.closest && e.target.closest('.mesa > .mao .carta');
-    if (!el) return;
+    if (!pc() || !S) return;
+    const el = e.target.closest && e.target.closest(HOV);
+    if (arr && arr.ativo) return;
+    marcarHov(el);
+    if (!el || !el.closest('.mao')) return;
     const r = el.getBoundingClientRect(), x = (e.clientX - r.left) / r.width - .5, y = (e.clientY - r.top) / r.height - .5;
-    el.style.setProperty('--tx', (x * 16).toFixed(1) + 'deg'); el.style.setProperty('--ty', (-y * 12).toFixed(1) + 'deg'); el.style.setProperty('--hx', (50 + x * 90).toFixed(0) + '%');
+    hovVars = `;--tx:${(x * 14).toFixed(1)}deg;--ty:${(-y * 10).toFixed(1)}deg;--hx:${(50 + x * 90).toFixed(0)}%`;
+    el.style.setProperty('--tx', (x * 14).toFixed(1) + 'deg'); el.style.setProperty('--ty', (-y * 10).toFixed(1) + 'deg'); el.style.setProperty('--hx', (50 + x * 90).toFixed(0) + '%');
   }, { passive: true });
+  document.addEventListener('pointerleave', () => marcarHov(null));
 
   // a mesa 3D do computador (mesa3d.js) lê daqui o que precisa para desenhar cada carta do campo
   window.MesaTela = {

@@ -1569,12 +1569,12 @@ html.pc .campo-bg::after { background: radial-gradient(90% 90% at 50% 50%, trans
 .mesa.pc > .mao { grid-area: mao; flex-direction: row; justify-content: center; align-items: flex-start; height: calc(var(--mw) * 1.4 * .8); padding: 0; overflow: visible; align-self: end; }
 .mesa.pc .mao .carta .pos { transition: transform .32s cubic-bezier(.2, .85, .25, 1.12), translate .32s cubic-bezier(.2, .85, .25, 1.12), scale .32s cubic-bezier(.2, .85, .25, 1.12), filter .32s ease; }
 .mesa.pc .mao .carta.serve .pos, .mesa.pc .mao .carta.ativavel .pos { translate: 0 -10px; }
-.mesa.pc .mao .carta:hover { z-index: 60 !important; }
-.mesa.pc .mao .carta:hover .pos { translate: 0 calc(var(--mw) * -.5); scale: 1.12; filter: brightness(1.06) drop-shadow(0 16px 24px rgba(0, 0, 0, .6)); }
-.mesa.pc .mao .carta:has(+ .carta:hover) .pos { translate: -18px -8px; }
-.mesa.pc .mao .carta:hover + .carta .pos { translate: 18px -8px; }
+.mesa.pc .mao .carta.hov { z-index: 60 !important; }
+.mesa.pc .mao .carta.hov .pos { translate: 0 calc(var(--mw) * -.5); scale: 1.12; filter: brightness(1.06) drop-shadow(0 16px 24px rgba(0, 0, 0, .6)); }
+.mesa.pc .mao .carta:has(+ .carta.hov) .pos { translate: -18px -8px; }
+.mesa.pc .mao .carta.hov + .carta .pos { translate: 18px -8px; }
 .mesa.pc .slot .carta .in { transition: filter .25s ease, scale .25s ease; }
-.mesa.pc .slot .carta:hover .in { filter: brightness(1.12); scale: 1.04; }
+.mesa.pc .slot .carta.hov .in { filter: brightness(1.12); scale: 1.04; }
 .mesa.pc .op .carta .in { transition: filter .25s ease; }
 html.pc .sobre .z-zoom:not(.leitor-carta) { --w: min(460px, calc((calc(100 * var(--vh)) - 150px) / 1.4)); }
 html.pc .dq-box .z-zoom { --w: min(400px, calc((calc(100 * var(--vh)) - 200px) / 1.4)); }
@@ -1765,9 +1765,9 @@ html.pc .menu-painel .bt { min-height: 48px; font-size: 15px; justify-content: f
 
 /* mão: parada. Só a carta sob o mouse (ou a escolhida) sobe, sem empurrar as vizinhas e sem quique */
 .mesa.pc .mao .carta .pos { transition: translate .2s cubic-bezier(.25, .8, .3, 1), scale .2s cubic-bezier(.25, .8, .3, 1), filter .2s ease !important; }
-.mesa.pc .mao .carta:has(+ .carta:hover) .pos, .mesa.pc .mao .carta:hover + .carta .pos { translate: none !important; }
+.mesa.pc .mao .carta:has(+ .carta.hov) .pos, .mesa.pc .mao .carta.hov + .carta .pos { translate: none !important; }
 .mesa.pc .mao .carta.serve .pos, .mesa.pc .mao .carta.ativavel .pos { translate: none; }
-.mesa.pc .mao .carta:hover .pos, .mesa.pc .mao .carta.sel .pos { translate: 0 calc(var(--mw) * -.42) !important; scale: 1.08 !important; filter: drop-shadow(0 14px 18px rgba(0, 0, 0, .55)) !important; }
+.mesa.pc .mao .carta.hov .pos, .mesa.pc .mao .carta.sel .pos { translate: 0 calc(var(--mw) * -.42) !important; scale: 1.08 !important; filter: drop-shadow(0 14px 18px rgba(0, 0, 0, .55)) !important; }
 .mesa.pc > .mao .carta.sel { translate: none !important; scale: none !important; filter: none !important; }
 .mesa.pc .mao .carta.pode .face { box-shadow: 0 0 0 2px rgba(110, 220, 255, .85), 0 0 12px 2px rgba(80, 200, 255, .45) !important; }
 /* nada de cartas "respirando" ou piscando no computador: brilho parado */
@@ -1784,12 +1784,12 @@ html.pc .menu-painel .bt { min-height: 48px; font-size: 15px; justify-content: f
 .mesa.pc .mao .carta .pos { transform-origin: 50% 120%;
   transition: transform .34s cubic-bezier(.22, .9, .28, 1), translate .34s cubic-bezier(.22, .9, .28, 1), scale .34s cubic-bezier(.22, .9, .28, 1), filter .3s ease !important; }
 /* a carta sob o mouse endireita e sobe; as outras ficam no arco */
-.mesa.pc .mao .carta:hover .pos, .mesa.pc .mao .carta.sel .pos { transform: none !important; translate: 0 calc(var(--mw) * -.38) !important; scale: 1.1 !important; }
+.mesa.pc .mao .carta.hov .pos, .mesa.pc .mao .carta.sel .pos { transform: none !important; translate: 0 calc(var(--mw) * -.38) !important; scale: 1.1 !important; }
 /* o retorno é um pouco mais lento que a subida, para não "bater" */
-.mesa.pc .mao .carta:not(:hover):not(.sel) .pos { transition-duration: .42s !important; }
+.mesa.pc .mao .carta:not(.hov):not(.sel) .pos { transition-duration: .42s !important; }
 /* a área de toque não sobe junto, então a carta não fica "piscando" entre duas */
 .mesa.pc .mao .carta { transition: z-index 0s .1s; }
-.mesa.pc .mao .carta:hover { transition: z-index 0s; }
+.mesa.pc .mao .carta.hov { transition: z-index 0s; }
 .mesa.pc .meu-grade { align-self: center !important; }
 
 /* ================= v104: posições e menus do Master Duel (computador) ================= */
@@ -1855,28 +1855,14 @@ html.pc .menu-painel .bt { min-height: 48px; font-size: 15px; justify-content: f
 @keyframes med-op-entra { from { opacity: 0; transform: translateY(20px) scale(.85); } }
 .mesa.pc .med-op:hover:not(:disabled) { transform: scale(1.04); }
 
-/* ================= v106: mesa 3D do computador (mesa3d.js, Three.js) ================= */
-/* o canvas fica entre o cenário (foto) e a mesa; o campo de DOM continua lá, invisível, para cliques e animações */
-.mesa3d { position: fixed; inset: 0; width: 100vw; height: 100vh; z-index: -1; pointer-events: none; }
-html.tres .mesa.pc .slot .carta > .pos { opacity: 0 !important; }
-html.tres .mesa.pc .slot .carta * { animation: none !important; }
-html.tres .mesa.pc .slot, html.tres .mesa.pc .slot:empty { background: none !important; box-shadow: none !important; }
-html.tres .mesa.pc .slot::before, html.tres .mesa.pc .slot::after { display: none !important; }
-html.tres .mesa.pc .slot .forca-md { transition: none; }
-/* pilhas: o desenho é da mesa 3D; ficam só o número (e o ícone do Cemitério vazio) */
-html.tres .mesa.pc .pilha, html.tres .mesa.pc .gel.pilha-gel { background: none !important; box-shadow: none !important; }
-html.tres .mesa.pc .pilha-verso, html.tres .mesa.pc .gel-verso { opacity: 0 !important; }
-html.tres .mesa.pc .gel.pilha-gel:not(.vazia) .ic { opacity: 0; }
-html.tres .mesa.pc .pilha > b, html.tres .mesa.pc .gel.pilha-gel b { z-index: 2; }
-
 /* mão: a carta sob o mouse inclina para o lado do mouse e ganha um brilho holográfico que corre com ele */
-.mesa.pc .mao .carta:hover .in { transform: perspective(700px) rotateX(var(--ty, 0deg)) rotateY(var(--tx, 0deg)) !important; transition: transform .12s ease-out; }
+.mesa.pc .mao .carta.hov .in { transform: perspective(700px) rotateX(var(--ty, 0deg)) rotateY(var(--tx, 0deg)) !important; transition: transform .12s ease-out; }
 .mesa.pc .mao .carta .face.frente::after { content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; opacity: 0; mix-blend-mode: color-dodge; transition: opacity .25s ease;
   background: linear-gradient(115deg, transparent 20%, rgba(255, 90, 170, .45) 32%, rgba(255, 225, 100, .5) 42%, rgba(110, 255, 170, .45) 52%, rgba(90, 180, 255, .5) 62%, transparent 75%);
   background-size: 250% 250%; background-position: var(--hx, 50%) 50%; }
-.mesa.pc .mao .carta:hover .face.frente::after { opacity: .3; }
+.mesa.pc .mao .carta.hov .face.frente::after { opacity: .3; }
 .mesa.pc .mao .carta.especial .face.frente::after { opacity: .18; }
-.mesa.pc .mao .carta.especial:hover .face.frente::after { opacity: .65; }
+.mesa.pc .mao .carta.especial.hov .face.frente::after { opacity: .65; }
 
 /* v107: acertos vistos na tela de 1920 px */
 /* número do baralho do canto: um selo redondo no meio da carta, sem a barra torta */
@@ -1887,3 +1873,84 @@ html.tres .mesa.pc .pilha > b, html.tres .mesa.pc .gel.pilha-gel b { z-index: 2;
 .mesa.pc .ops:not(.n1) { padding-left: 64px; }
 /* contador do Lugar (ex.: 0/4): um selo pequeno colado na carta, não um número solto */
 .mesa.pc .slot .cont { font-size: 12px; padding: 1px 6px; border-radius: 999px; background: rgba(10, 8, 6, .8); color: #f6e7c8; }
+
+/* ================= v111: acertos da mesa do computador (pedidos do Carlos, 19/12/2026) ================= */
+/* nível das cartas: estrelas de quatro pontas, a mesma do verso das cartas, no lugar das bolinhas */
+html.pc .c-nivel { gap: .5cqw; filter: drop-shadow(0 0 .5cqw rgba(0, 0, 0, .6)); }
+html.pc .c-nivel i { width: 5.6cqw; height: 5.6cqw; border-radius: 0; box-shadow: none;
+  background: linear-gradient(160deg, #fff3c4, #e2b44c 55%, #9a6a14);
+  clip-path: polygon(50% 0, 61% 39%, 100% 50%, 61% 61%, 50% 100%, 39% 61%, 0 50%, 39% 39%); }
+
+/* Cemitério: pequeno e redondo, ao lado da fileira de trás (a mais perto de quem joga) */
+.mesa.pc .lado-gel { display: grid; place-items: center; }
+.mesa.pc .gel.pilha-gel { --gs: calc(var(--fw) * .5); width: var(--gs); height: var(--gs); border-radius: 50%; overflow: visible;
+  background: radial-gradient(circle at 50% 32%, #3d2e21, #150f0a 72%);
+  box-shadow: 0 0 0 2px #b8924a, 0 0 0 4px rgba(0, 0, 0, .45), 0 6px 14px rgba(0, 0, 0, .5); }
+.mesa.pc .op .gel.pilha-gel { --gs: calc(var(--ow) * .48); }
+.mesa.pc .gel.pilha-gel .gel-verso { display: none; }
+.mesa.pc .gel.pilha-gel .ic { width: 46%; color: #ecd39a; opacity: .95; }
+.mesa.pc .gel.pilha-gel b { left: auto; right: -5px; bottom: -5px; min-width: 1.6em; padding: 2px 5px; box-sizing: border-box; border-radius: 999px;
+  font: 400 max(11px, calc(var(--gs) * .24))/1 var(--impacto); -webkit-text-stroke: 0; color: #f6e7c8; background: #120c08; box-shadow: 0 0 0 1.5px #b8924a; }
+.mesa.pc .gel.pilha-gel.vazia { opacity: .6; }
+.mesa.pc .gel.pilha-gel:hover { transform: scale(1.08); }
+
+/* o baralho do canto: mais longe da mão */
+.mesa.pc .baralho-canto.meu-canto { right: 92px; bottom: calc(var(--fw) * -.62); rotate: -8deg; }
+
+/* botões no mesmo estilo das cartas: fundo escuro, aro dourado, ícone claro */
+.acoes-flut { gap: 18px; }
+.acoes-flut .af-ic { width: 52px; height: 52px; color: #f3dca6;
+  background: radial-gradient(circle at 50% 30%, #3a2b1e, #110c08 72%);
+  box-shadow: 0 0 0 2px #c9a35a, 0 0 0 4px rgba(0, 0, 0, .55), 0 8px 16px rgba(0, 0, 0, .55); }
+.acoes-flut .af-ic .ic { width: 26px; height: 26px; }
+.acoes-flut .af.especial .af-ic { color: #fff2c8; background: radial-gradient(circle at 50% 30%, #6b4a14, #1f1405 72%);
+  box-shadow: 0 0 0 2px #ffd45a, 0 0 0 4px rgba(0, 0, 0, .55), 0 0 16px 2px rgba(255, 200, 80, .45), 0 8px 16px rgba(0, 0, 0, .55); }
+.acoes-flut .af:hover .af-ic { transform: translateY(-3px) scale(1.08); filter: none; box-shadow: 0 0 0 2px #ffe08a, 0 0 0 4px rgba(0, 0, 0, .55), 0 0 18px 4px rgba(255, 210, 110, .5), 0 10px 18px rgba(0, 0, 0, .55); }
+.acoes-flut .af b { padding: 3px 9px; border-radius: 999px; background: rgba(12, 9, 6, .85); box-shadow: 0 0 0 1px rgba(201, 163, 90, .45); font-size: 13px; text-shadow: none; }
+.mesa.pc .md-engr, .mesa.pc .md-dock button { width: 46px; height: 46px; color: #f3dca6;
+  background: radial-gradient(circle at 50% 30%, #3a2b1e, #110c08 72%); box-shadow: 0 0 0 2px #c9a35a, 0 0 0 4px rgba(0, 0, 0, .5), 0 6px 14px rgba(0, 0, 0, .5); }
+.mesa.pc .md-engr:hover, .mesa.pc .md-dock button:hover { filter: none; transform: scale(1.06); box-shadow: 0 0 0 2px #ffe08a, 0 0 0 4px rgba(0, 0, 0, .5), 0 0 14px 3px rgba(255, 210, 110, .45); }
+.mesa.pc .md-engr svg, .mesa.pc .md-dock svg { width: 22px; height: 22px; }
+
+/* medalhão da vez e o menu do turno: escuro com aro dourado; a cor diz de quem é a vez */
+.mesa.pc .med-in { width: 112px; height: 112px; color: #fff;
+  background: radial-gradient(circle at 50% 30%, color-mix(in srgb, var(--c1) 40%, #2a2018), #0e0a07 75%);
+  box-shadow: 0 0 0 3px var(--c1), 0 0 0 6px #c9a35a, 0 0 0 8px rgba(0, 0, 0, .5), 0 0 26px 4px color-mix(in srgb, var(--c1) 45%, transparent); }
+.mesa.pc .med-in.meu { --c1: #3d8bff; }
+@keyframes med-chama { 50% { box-shadow: 0 0 0 3px var(--c1), 0 0 0 6px #ffe08a, 0 0 0 8px rgba(0, 0, 0, .5), 0 0 40px 10px color-mix(in srgb, var(--c1) 60%, transparent); } }
+.mesa.pc .med-in b { font-size: 21px; }
+.mesa.pc .med-menu { gap: 8px; }
+.mesa.pc .med-op { min-width: 0; width: 214px; height: 50px; padding: 0 16px 0 8px; gap: 10px; border-radius: 14px; color: #f6e7c8;
+  background: linear-gradient(180deg, #2c2118, #140f0a); box-shadow: inset 0 0 0 1.5px rgba(201, 163, 90, .75), 0 8px 18px rgba(0, 0, 0, .55); }
+.mesa.pc .med-op.bat { background: linear-gradient(180deg, #2c2118, #140f0a); box-shadow: inset 0 0 0 1.5px rgba(201, 163, 90, .75), 0 8px 18px rgba(0, 0, 0, .55); }
+.mesa.pc .med-op svg { width: 34px; height: 34px; padding: 7px; box-sizing: border-box; border-radius: 50%; color: #fff; background: #3d8bff; box-shadow: 0 0 0 1.5px rgba(255, 255, 255, .35); }
+.mesa.pc .med-op.bat svg { background: #e0562a; }
+.mesa.pc .med-op.fim svg { background: #b8924a; }
+.mesa.pc .med-op b { font: 700 16px/1 var(--titulo); letter-spacing: .04em; text-transform: none; }
+.mesa.pc .med-op small { font-size: 11px; line-height: 1.1; max-width: 70px; text-align: right; }
+.mesa.pc .med-op:hover:not(:disabled) { transform: translateY(-2px); filter: none; box-shadow: inset 0 0 0 1.5px #ffe08a, 0 0 16px 2px rgba(255, 210, 110, .35), 0 10px 20px rgba(0, 0, 0, .55); }
+
+/* "Quer responder?": uma mensagem só, no meio da mesa, em vez da coluna inteira */
+.mesa.pc.deitado .folha.resposta { left: 50%; top: 50%; right: auto; bottom: auto; translate: -50% -50%; transform: none; width: min(500px, 46vw); max-height: 72vh; border-radius: 18px; z-index: 120; animation: resp-entra .3s cubic-bezier(.2, .9, .3, 1.15); }
+.mesa.pc.deitado .folha.resposta.ja { animation: none; }
+@keyframes resp-entra { from { opacity: 0; transform: scale(.9); } }
+.mesa.pc .folha.resposta .r-topo { padding: 14px 16px 8px; }
+.mesa.pc .folha.resposta .r-evento { margin: 0 16px 10px; }
+.mesa.pc .folha.resposta .r-cands { padding: 0 16px; }
+.mesa.pc .folha.resposta .r-cand > .carta { --w: 54px; }
+.mesa.pc .folha.resposta .r-bts { flex-direction: row; align-items: center; justify-content: center; gap: 14px; padding: 12px 16px 14px; }
+.mesa.pc .folha.resposta .r-bts .bt.forte { padding: 0 26px; }
+
+/* a carta grande: no espaço livre à esquerda do seu campo; entra e sai deslizando */
+.mesa.pc > .leitor { transform: translateX(-28px) scale(.96); transition: opacity .2s ease, transform .28s cubic-bezier(.2, .85, .25, 1); }
+.mesa.pc > .leitor.aberto { transform: none; }
+.mesa.pc > .leitor .c-arte.foto { cursor: zoom-in; }
+html.pc .ver-arte { animation: ver-arte-entra .25s ease; }
+html.pc .ver-arte img { animation: ver-arte-img .32s cubic-bezier(.2, .85, .25, 1); }
+@keyframes ver-arte-entra { from { opacity: 0; } }
+@keyframes ver-arte-img { from { opacity: 0; transform: scale(.92); } }
+
+/* campo: a carta sob o mouse acende e sobe só um pouco, sem mudar de tamanho de repente */
+.mesa.pc .slot .carta .in { transition: filter .2s ease, translate .2s ease; }
+.mesa.pc .slot .carta.hov .in { filter: brightness(1.12); scale: none; translate: 0 -3px; }
+.mesa.pc .med-in.meu.batalha { --c1: #ff7a1a; }
