@@ -588,7 +588,7 @@
   }
 
   /* ================= desenho ================= */
-  function tipoClasse(c) { return c.sub === 'lugar' ? 'lugar' : c.tipo; }
+  function tipoClasse(c) { return c.fusao ? 'fusao' : c.sub === 'lugar' ? 'lugar' : c.sub === 'equip' ? 'equip' : c.tipo; }
 
   function frente(c, grande = false) {
     const tipo = c.fusao ? `💍 Fusão · ${ATRIBUTOS[c.attr] || ''} · ${c.papel}` : c.tipo === 'parente' ? `${c.especial ? '★ ' : ''}Personagem${c.especial ? ' Especial' : habs(c).length ? ' de Efeito' : ''} · ${ATRIBUTOS[c.attr] || ''} · ${c.papel}` : c.sub === 'lugar' ? `Lugar · ${ATRIBUTOS[c.alvoAttr] || 'todos'}` : c.sub === 'equip' ? 'Truque de Equipamento' : `${c.tipo === 'truque' ? 'Truque' : 'Indireta'} ${SUB[c.sub]}`;
@@ -1735,7 +1735,7 @@
   }
 
   /* ---------- Truque e Indireta: um selo de luz na carta ao ativar, um raio até o alvo e, no fim, a carta se desfaz ---------- */
-  const corDe = c => c.tipo === 'indireta' ? '#c0587a' : c.tipo === 'parente' ? '#e8c48a' : '#5fb894';
+  const corDe = c => ({ parente: '#e8c48a', truque: '#5fc894', equip: '#ee9a5c', lugar: '#6ab2ee', indireta: '#d8609a', fusao: '#b48cf0' })[tipoClasse(c)] || '#5fb894';
   async function seloFx(c) {
     const el = elDe(c);
     if (!el || !el.getBoundingClientRect().width) return;
@@ -2067,7 +2067,7 @@
   }
   function estilhacar(el, c) {
     const r = el.getBoundingClientRect(), [x, y] = meio(el);
-    const cor = { parente: '#d6b276', truque: '#8fb8a0', lugar: '#a3b97e', indireta: '#b98fa6' }[tipoClasse(c)];
+    const cor = { parente: '#e0b25a', truque: '#4fc38c', equip: '#e88a4a', lugar: '#5aa6e8', indireta: '#d0538f', fusao: '#a67ae6' }[tipoClasse(c)];
     for (let k = 0; k < 18; k++) {
       const px = r.left + Math.random() * r.width, py = r.top + Math.random() * r.height, s = 4 + Math.random() * 9;
       const vx = (px - x) * (1.2 + Math.random() * 1.5), vy = (py - y) * (1.2 + Math.random()) + 50 + Math.random() * 40, rot = Math.random() * 540 - 270;

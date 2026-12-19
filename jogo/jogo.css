@@ -1471,3 +1471,28 @@ html[data-giro="90"] .fim-lista { flex-direction: row; flex-wrap: wrap; justify-
 @keyframes dicaEntra { from { opacity: 0; transform: translateX(-50%) translateY(-10px) scale(.96); } }
 .dica.escolha.no-meio { transform: translate(-50%, -50%); animation-name: dicaEntraMeio; }
 @keyframes dicaEntraMeio { from { opacity: 0; transform: translate(-50%, -50%) scale(.92); } }
+
+/* ---------- uma cor forte por tipo de carta (19/12/2026: "é meio difícil de identificar") ----------
+   Personagem dourado · Truque verde · Equipamento laranja · Lugar azul · Indireta vinho · Fusão roxo.
+   A cor aparece em 4 lugares: moldura mais grossa, faixa do nome, linha do tipo e o selo/etiqueta. */
+.tp-parente  { --moldura: #d9a03a; --topo: 120, 72, 10;  --tipo-txt: #8a5a08; --fundo-c: linear-gradient(165deg, #f3dfb4, #dcae5e); --painel: rgba(250, 238, 212, .95); }
+.tp-truque   { --moldura: #2f9e6a; --topo: 14, 92, 56;   --tipo-txt: #1d6e48; --fundo-c: linear-gradient(165deg, #cdeedb, #7cc7a0); --painel: rgba(226, 244, 233, .95); }
+.tp-equip    { --moldura: #d2692a; --topo: 128, 50, 10;  --tipo-txt: #9a4512; --fundo-c: linear-gradient(165deg, #f6dcc8, #e39a68); --painel: rgba(250, 234, 222, .95); }
+.tp-lugar    { --moldura: #2f7fc8; --topo: 16, 60, 118;  --tipo-txt: #1d5a94; --fundo-c: linear-gradient(165deg, #d2e6f8, #84b6e4); --painel: rgba(226, 238, 250, .95); }
+.tp-indireta { --moldura: #b0356f; --topo: 110, 20, 64;  --tipo-txt: #8c2456; --fundo-c: linear-gradient(165deg, #f2d2e2, #cf86aa); --painel: rgba(248, 228, 238, .95); }
+.tp-fusao    { --moldura: #8a5bd6; --topo: 64, 30, 120;  --tipo-txt: #5e3aa0; --fundo-c: linear-gradient(165deg, #e4d8f8, #ad8be6); --painel: rgba(238, 230, 252, .95); }
+.frente { box-shadow: 0 1px 4px var(--sombra); }
+/* a moldura da cor do tipo numa camada própria: brilhos de seleção/ativar (box-shadow) não a apagam mais */
+.frente::before { content: ""; position: absolute; inset: 0; z-index: 2; pointer-events: none; border-radius: inherit;
+  box-shadow: 0 0 0 2.6cqw var(--moldura) inset, 0 0 0 3.1cqw rgba(0, 0, 0, .3) inset; }
+.carta.fusao .face.frente { box-shadow: 0 0 10px rgba(180, 140, 255, .5); }
+[class*="tp-"] .c-topo { background: linear-gradient(180deg, rgba(var(--topo), .95), rgba(var(--topo), .6) 70%, transparent); margin: 2.8cqw 2.8cqw 0; }
+.especial .c-topo { background: linear-gradient(180deg, rgba(var(--topo), .95), rgba(40, 20, 60, .6) 70%, transparent); }
+[class*="tp-"] .c-base { margin: 0 2.8cqw 2.8cqw; border-top: 1.1cqw solid var(--moldura); }
+[class*="tp-"] .c-tipo { color: var(--tipo-txt); opacity: 1; }
+.c-icone { background: var(--moldura); }
+.c-selo { background: var(--moldura); }
+/* texto longo da carta aberta: rola com o dedo, sem barra nem setas */
+.c-texto { scrollbar-width: none; }
+.c-texto::-webkit-scrollbar { display: none; }
+.especial .frente::before { box-shadow: none; }
