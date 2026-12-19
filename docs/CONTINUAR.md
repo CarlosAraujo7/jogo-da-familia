@@ -38,6 +38,17 @@ Mesa no ar: versão `?v=101` em `jogo/index.html`. Para testar localmente, sirva
 ## Foco: só o computador (19/12/2026)
 O Carlos decidiu que daqui para a frente o foco é **somente a versão de computador**. Trabalhe e teste só no computador, em 1920×1080 e 1536×790. A versão de celular fica como está: não precisa de teste nem de opção nova.
 
+## Posições e menus do Master Duel (v104, 19/12/2026)
+
+- Conferido nos quadros do vídeo do Carlos. No duelo de 2:
+  - Seu Cemitério fica à direita dos seus Personagens; a fileira de Truques fica embaixo, do mesmo tamanho.
+  - Seu baralho fica no canto de baixo à direita, meio cortado pela borda.
+  - O adversário é o espelho: Cemitério à esquerda dos Personagens dele e baralho no canto de cima à esquerda. O campo dele é 14% menor que o seu.
+- Menus: a barra de cima saiu.
+  - A engrenagem (menu) fica no canto de cima à esquerda.
+  - O botão redondo do histórico fica embaixo à direita.
+  - Os botões do turno saem do medalhão quando você clica nele ("Batalha"/"Fase principal" e "Fim do turno"). Na sua vez, o medalhão pulsa.
+
 ## Mão em arco e movimento macio (v103, 19/12/2026)
 
 - Seu campo no PC: no máximo 150 px ou 13% da altura da tela (antes ia a 190 e ficava enorme). Fica centralizado na altura.

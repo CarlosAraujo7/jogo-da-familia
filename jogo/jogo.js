@@ -29,6 +29,9 @@
     armadilha: '<path d="M12 3.5 2.8 19.5h18.4z"/><path d="M12 10v4.2M12 16.8v.2"/>',
     pino: '<path d="M12 21s-6.5-5.6-6.5-10.5a6.5 6.5 0 0 1 13 0C18.5 15.4 12 21 12 21z"/><circle cx="12" cy="10.5" r="2.2"/>',
     menu: '<path d="M4 6h16M4 12h16M4 18h16"/>',
+    engrenagem: '<circle cx="12" cy="12" r="3.2"/><path d="M12 2.5v2.6M12 18.9v2.6M2.5 12h2.6M18.9 12h2.6M5.3 5.3l1.8 1.8M16.9 16.9l1.8 1.8M5.3 18.7l1.8-1.8M16.9 7.1l1.8-1.8"/><circle cx="12" cy="12" r="6.6"/>',
+    lista: '<rect x="5" y="3.5" width="14" height="17" rx="2"/><path d="M9 3.5h6v2.5H9zM8.5 10h7M8.5 13.5h7M8.5 17h4.5"/>',
+    info: '<circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.2v.1"/>',
     pessoa: '<circle cx="12" cy="7.5" r="3.5"/><path d="M5 20c.6-3.6 3.4-5.5 7-5.5s6.4 1.9 7 5.5"/>',
     magia: '<rect x="6" y="3" width="12" height="18" rx="2"/><path d="m12 8 1.1 2.4 2.6.3-1.9 1.8.5 2.6L12 13.8l-2.3 1.3.5-2.6-1.9-1.8 2.6-.3z"/>',
     espada: '<path d="M14.5 17.5 3 6V3h3l11.5 11.5"/><path d="m13 19 6-6"/><path d="m16 16 4 4"/><path d="m19 21 2-2"/>',
@@ -696,7 +699,8 @@
         <div class="op-mao">${P.mao.map(x => htmlCarta(x, { virada: true, cls: 'mini' })).join('')}</div>
         ${pc() ? '' : htmlBaralho(P) + htmlGel(P)}
       </div></div>
-      ${pc() ? `<div class="op-campo pc-campo"><div class="lado">${htmlBaralho(P)}</div><div class="linha l-f">${P.fundo.map(x => slot(x, P.id)).join('')}</div><div class="lado">${htmlGel(P)}</div><div class="linha l-m">${P.monstros.map(x => slot(x, P.id)).join('')}</div></div>`
+      ${pc() && outros().length === 1 ? `<div class="op-campo pc-campo md"><div class="lado vazio"></div><div class="linha l-f">${P.fundo.map(x => slot(x, P.id)).join('')}</div><div class="lado vazio"></div><div class="lado">${htmlGel(P)}</div><div class="linha l-m">${P.monstros.map(x => slot(x, P.id)).join('')}</div><div class="lado vazio"></div></div><div class="baralho-canto op-canto">${htmlBaralho(P)}</div>`
+        : pc() ? `<div class="op-campo pc-campo"><div class="lado">${htmlBaralho(P)}</div><div class="linha l-f">${P.fundo.map(x => slot(x, P.id)).join('')}</div><div class="lado">${htmlGel(P)}</div><div class="linha l-m">${P.monstros.map(x => slot(x, P.id)).join('')}</div></div>`
         : `<div class="op-campo"><div class="linha l-f">${rot('magia')}${P.fundo.map(x => slot(x, P.id)).join('')}</div><div class="linha l-m">${rot('pessoa')}${P.monstros.map(x => slot(x, P.id)).join('')}</div></div>`}
     </div>`;
   }
@@ -706,15 +710,29 @@
   }
 
   // computador: o medalhão da vez, como o "Turno 6 · Princ. 1" do Master Duel (azul na sua vez, vermelho na dos outros)
-  let medalhaoAntes = '';
+  let medalhaoAntes = '', medalhaoAberto = false;
   function htmlMedalhao(P) {
     const fase = S.fim ? 'Fim' : P.id !== EU ? esc(P.nome.split(/[ ,]/)[0]) : S.fase === 'compra' ? 'Compra' : S.fase === 'fim' ? 'Fim' : S.batalha ? 'Batalha' : 'Jogadas';
     const chave = S.volta + fase + P.id, novo = chave !== medalhaoAntes; medalhaoAntes = chave;
-    return `<div class="medalhao ${P.id === EU ? 'meu' : 'deles'}${S.batalha && P.id === EU ? ' batalha' : ''}${novo ? ' novo' : ''}" style="--cor:${COR[P.nome]}"><small>Rodada ${S.volta}</small><b>${fase}</b></div>`;
+    return `<div class="medalhao ${P.id === EU ? 'meu' : 'deles'}${P.id === EU && S.fase === 'principal' && !S.fim ? ' clica' : ''}" data-acao="medalhao"><i class="med-in ${P.id === EU ? 'meu' : 'deles'}${S.batalha && P.id === EU ? ' batalha' : ''}${novo ? ' novo' : ''}" style="--cor:${COR[P.nome]}"><small>Rodada ${S.volta}</small><b>${fase}</b></i></div>`;
   }
   function htmlCentro() {
     const P = J(S.vez);
-    if (pc()) return htmlMedalhao(P) + htmlCentroBase(P);
+    if (pc()) {
+      // como no Master Duel: os botões do turno saem do medalhão quando você clica nele
+      const meu = P.id === EU && S.fase === 'principal' && !S.fim, oc = S.ui.ocupado ? 'disabled' : '';
+      if (!meu) medalhaoAberto = false;
+      let menu = '';
+      if (meu && medalhaoAberto) {
+        const atacantes = P.monstros.filter(m => m && !m.moita && !m.defesa && !m.atacou).length;
+        const semAtq = semAtaque() ? 'Rodada de chegada' : !atacantes ? 'Ninguém pode atacar' : '';
+        menu = `<div class="med-menu">${S.batalha
+          ? `<button class="med-op" data-acao="jogadas" ${oc}>${ic('magia')}<b>Fase principal</b></button>`
+          : `<button class="med-op bat" data-acao="batalha" ${oc || (semAtq ? 'disabled' : '')}>${ic('espada')}<b>Batalha</b>${semAtq ? `<small>${semAtq}</small>` : ''}</button>`}
+          <button class="med-op fim" data-acao="encerrar" ${oc}>${ic('fim')}<b>Fim do turno</b></button></div>`;
+      }
+      return `<div class="med-lugar">${htmlMedalhao(P)}${menu}</div><div class="ativando">${S.centro.map(c => htmlCarta(c)).join('')}</div>`;
+    }
     return htmlCentroBase(P);
   }
   function htmlCentroBase(P) {
@@ -751,12 +769,20 @@
         <span class="av">${P.fora ? ic('caveira') : av(P.nome)}${c === P ? ic('coroa', 'coroa-av') : ''}</span><b>${esc(P.nome)}${!P.fora && apanhou(P) && vivos().length > 2 ? `<span class="selo">${ic('escudo')}Já apanhei</span>` : ''}</b>${htmlPac(P)}
         ${S.vez === EU ? `<span class="pips">Jogadas ${pips}</span>` : ''}
       </div>
-      <div class="meu-grade">
+      ${pc() ? `<div class="meu-grade md">
+        <div class="lado vazio"></div>
+        <div class="linha l-monstros">${P.monstros.map((x, k) => slot(x, EU, { pode: podeAgir, k, fila: 'monstros' })).join('')}</div>
+        <div class="lado">${htmlGel(P)}</div>
+        <div class="lado vazio"></div>
+        <div class="linha l-fundo">${P.fundo.map((x, k) => slot(x, EU, { pode: c => !!(ui.resposta && ui.resposta.cand.includes(c)), k, fila: 'fundo' })).join('')}</div>
+        <div class="lado vazio"></div>
+      </div>
+      <div class="baralho-canto meu-canto">${htmlBaralho(P)}</div>` : `<div class="meu-grade">
         <div class="linha l-monstros">${rot('pessoa')}${P.monstros.map((x, k) => slot(x, EU, { pode: podeAgir, k, fila: 'monstros' })).join('')}</div>
         <div class="lado">${pc() ? htmlGel(P) : htmlBaralho(P)}</div>
         <div class="linha l-fundo">${rot('magia')}${P.fundo.map((x, k) => slot(x, EU, { pode: c => !!(ui.resposta && ui.resposta.cand.includes(c)), k, fila: 'fundo' })).join('')}</div>
         <div class="lado">${pc() ? htmlBaralho(P) : htmlGel(P)}</div>
-      </div>`;
+      </div>`}`;
   }
 
   function htmlMao() {
@@ -988,7 +1014,7 @@
       : nOps === 1 ? Math.min(60, (W - 20 - 12 - (N - 1) * 10) / No)
       : faixas ? Math.min(66, (W - 12 - 12 - 80 - 6 - 12 - (N - 1) * 4) / No)
       : Math.min(52, ((W - 12 - (colsOps() - 1) * 6) / colsOps() - 8 - 12 - (N - 1) * 4) / No);
-    const altCampo = () => ow * 1.4 * 1.62 + 4; // a fileira de trás dos adversários é menor (62%)
+    const altCampo = () => ow * 1.4 * (pc() ? 2 : 1.62) + 4; // a fileira de trás dos adversários é menor (62%)
     const linOps = Math.ceil(nOps / colsOps());
     const altOps = () => pc() ? altCampo() + 66 : deitado() ? altCampo() + 30 + 10 : faixas ? nOps * (altCampo() + 12) + (nOps - 1) * 5 : linOps * (altCampo() + ow * .55 * 1.4 + 48) + (linOps - 1) * 6;
     for (let k = 0; k < 60; k++) {
@@ -996,7 +1022,7 @@
         // altura: topo + adversários + o seu campo (Personagens e fundo); a mão fica na coluna da direita
         // no computador ainda entra a faixa dos botões do turno, entre os adversários e o seu campo
         // no computador a mão fica embaixo do seu campo; aparece só a parte de cima das cartas (MAO_VIS)
-        const tot = pc() ? 40 + 30 + altOps() + (fw * 1.4 * 1.7 + 16) + maoPc(fw) * 1.4 * MAO_VIS + 4 : 30 + altOps() + 10 + (fw * 1.4 * 1.7 + 16) + 6;
+        const tot = pc() ? 40 + 30 + altOps() + (fw * 1.4 * 2 + 16) + maoPc(fw) * 1.4 * MAO_VIS + 4 : 30 + altOps() + 10 + (fw * 1.4 * 1.7 + 16) + 6;
         if (tot <= H) break;
         // no computador o seu campo fica maior que o dos adversários (como no Master Duel): encolhe primeiro o deles
         if (pc() && ow > fw * .78) ow *= .97; else if (fw > ow * 1.15) fw *= .97; else { fw *= .97; ow *= .975; }
@@ -1007,6 +1033,8 @@
       fw *= .97; ow *= .975; mw *= .985;
     }
     if (pc()) {
+      // como no Master Duel: o campo do adversário um pouco menor que o seu (fica "mais longe")
+      if (nOps === 1) ow = Math.min(ow, fw * .86);
       mw = maoPc(fw);
       mesa.style.setProperty('--hud', HUD() + 'px');
       mesa.style.setProperty('--dir', DIR() + 'px');
@@ -1059,6 +1087,8 @@
     const tinha = new Set([...mesa.querySelectorAll(':scope > .folha, :scope > .dica')].map(e => e.className));
     const tinhaBalao = !!mesa.querySelector('.balao');
     mesa.innerHTML = `
+      ${pc() ? `<button class="md-engr" data-acao="menu" aria-label="Menu">${ic('engrenagem')}</button>
+      <nav class="md-dock"><button data-acao="log" aria-label="Histórico do duelo">${ic('lista')}</button></nav>` : ''}
       <header class="j-topo"><button class="j-menu" data-acao="menu" aria-label="Menu">${ic('menu')}</button>${pc() ? '' : `<button class="j-tema" data-acao="tema" aria-label="Tema">${ic(cfg.tema === 'claro' ? 'lua' : 'sol')}</button>`}
         <div class="j-log" data-acao="log">${esc(S.log[S.log.length - 1] || '')}</div><div class="j-volta">Rodada ${S.volta}</div></header>
       <section class="ops n${ops.length} ${emFaixas() ? 'faixas' : ''}">${ops.map(htmlOp).join('')}</section>
@@ -4078,6 +4108,7 @@
     if (ac) {
       const a = ac.dataset.acao;
       if (a === 'menu') return verMenu();
+      if (a === 'medalhao') { if (S.vez === EU && S.fase === 'principal') { medalhaoAberto = !medalhaoAberto; som.abrir(); render(); } return; }
       if (a === 'log') return verLog();
       if (a === 'tema') { trocarTema(); return; }
       if (a === 'expandir') return verCampo(J(+ac.dataset.jog));
@@ -4085,6 +4116,7 @@
       if (a === 'cemiterio' && cartaEl) return verCemiterio(J(+ac.dataset.jog));
       if (S.vez === EU && !ui.ocupado) {
         // os botões do turno afundam e voltam antes de agir
+        if (a === 'encerrar' || a === 'batalha' || a === 'jogadas') medalhaoAberto = false;
         if (a === 'encerrar') { apertar(ac, () => comando({ a: 'encerrar' })); return; }
         if (a === 'batalha') { apertar(ac, () => { ui.sel = null; S.batalha = true; som.batalha(); render(); if (S.faixaBatalha !== S.turno) { S.faixaBatalha = S.turno; faixa('Fase de batalha', 'Arraste até o alvo', AZUL, { pequena: true }); } }); return; }
         if (a === 'jogadas') { apertar(ac, () => { ui.sel = null; S.batalha = false; render(); }); return; }
