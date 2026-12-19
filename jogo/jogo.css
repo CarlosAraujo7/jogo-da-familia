@@ -977,7 +977,8 @@ body:has(.mesa:not([hidden])) { position: fixed; inset: 0; }
 .sobre .fundo-escuro { isolation: isolate; }
 /* o escuro e o desfoque atrás da carta ampliada chegam aos poucos, enquanto ela cresce */
 .z-escuro { position: absolute; inset: 0; z-index: -1; background: var(--escuro); pointer-events: none; } /* sem desfoque: só escurece um pouco */
-.sobre .z-zoom { transform-style: preserve-3d; will-change: transform; }
+/* sem will-change: com ele o Chrome guardava a carta na resolução do começo da animação (pequena) e só esticava */
+.sobre .z-zoom { transform-style: preserve-3d; }
 .fx.pouso { position: fixed; left: 0; top: 0; width: 70px; height: 70px; border-radius: 50%; pointer-events: none;
   border: 2px solid rgba(255, 240, 210, .75); box-shadow: 0 0 14px rgba(255, 230, 190, .35), inset 0 0 10px rgba(255, 230, 190, .3); }
 .fx.poeira { position: fixed; left: -3px; top: -3px; width: 6px; height: 6px; border-radius: 50%; pointer-events: none; background: rgba(235, 220, 195, .85); }
@@ -1035,7 +1036,6 @@ body:has(.mesa:not([hidden])) { position: fixed; inset: 0; }
 .frente { transform: translateZ(.6px); }
 .verso { transform: rotateY(180deg) translateZ(.6px); }
 .slot .carta .pos { will-change: transform; }
-.slot .carta .in { will-change: transform; }
 
 /* ---------- alvos: cantoneiras que "travam" na carta (giram junto com ela, inclusive em defesa) ---------- */
 .carta.alvo .pos::after, .carta.mirado .pos::after {
@@ -1247,8 +1247,6 @@ html[data-giro="90"] .fim-lista { flex-direction: row; flex-wrap: wrap; justify-
 :root[data-tema="claro"] .zoom-acoes .bt.z-op:not(.forte) .z-ic { background: rgba(60, 40, 20, .08); }
 
 /* carta da mão que dá para ativar, equipar ou chamar agora: brilho dourado que respira */
-.mao .carta.ativavel .face { box-shadow: 0 0 0 2px #e8c48a, 0 0 14px 3px rgba(232, 196, 138, .55) !important; animation: maoRespira 2.4s ease-in-out infinite; }
-@keyframes maoRespira { 50% { box-shadow: 0 0 0 2px #f3dc9a, 0 0 22px 6px rgba(243, 220, 154, .7); } }
 .c-chamado { display: block; font-weight: 700; color: #9a6a1c; margin-bottom: .6cqw; }
 .c-chamado::before { content: "★ "; }
 
@@ -1260,12 +1258,17 @@ html[data-giro="90"] .fim-lista { flex-direction: row; flex-wrap: wrap; justify-
 .bt.forte:not(:disabled), .op-solta.forte:not(:disabled) { box-shadow: 0 3px 0 rgba(0, 0, 0, .28), 0 6px 14px rgba(0, 0, 0, .2); }
 .bt.forte:not(:disabled):active, .op-solta.forte:not(:disabled):active { box-shadow: 0 1px 0 rgba(0, 0, 0, .28), 0 2px 6px rgba(0, 0, 0, .2); }
 /* ícone de Baixar: o verso da carta em miniatura */
-.mini-verso { display: block; width: 16px; height: 22px; border-radius: 2.5px; flex: none;
-  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cg fill='none' stroke='%23d6b878' stroke-width='5'%3E%3Ccircle cx='50' cy='50' r='44'/%3E%3C/g%3E%3Cpath fill='%23d6b878' d='M50 14 58 42 86 50 58 58 50 86 42 58 14 50 42 42Z'/%3E%3C/svg%3E") center / 72% no-repeat, linear-gradient(160deg, var(--verso2, #3a2d22), var(--verso1, #1c1510));
+.mini-verso { display: grid; place-items: center; width: 16px; height: 22px; border-radius: 2.5px; flex: none;
+  background: linear-gradient(160deg, var(--verso2, #3a2d22), var(--verso1, #1c1510));
   box-shadow: inset 0 0 0 1.5px #c9a96a88, 0 1px 3px rgba(0, 0, 0, .4); }
+/* o símbolo fica num elemento à parte, centrado pela grade (como fundo, o arredondamento o deslocava) */
+.mini-verso::after { content: ""; width: 72%; aspect-ratio: 1; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cg fill='none' stroke='%23d6b878' stroke-width='5'%3E%3Ccircle cx='50' cy='50' r='44'/%3E%3C/g%3E%3Cpath fill='%23d6b878' d='M50 14 58 42 86 50 58 58 50 86 42 58 14 50 42 42Z'/%3E%3C/svg%3E") center / contain no-repeat; }
 .op-solta .mini-verso { grid-row: span 2; width: 22px; height: 30px; justify-self: center; }
 /* carta ampliada: a sombra fica depois que ela chega (antes sumia no fim da subida e piscava) */
-.sobre .z-zoom { filter: drop-shadow(0 20px 26px rgba(0, 0, 0, .55)); }
+/* sombra por box-shadow num elemento atrás (drop-shadow virava a carta inteira uma imagem e deixava o texto lavado) */
+.sobre .z-zoom::before { content: ""; position: absolute; inset: 1.5% 2%; border-radius: 5cqw; box-shadow: 0 20px 34px rgba(0, 0, 0, .55); pointer-events: none; }
+/* painel do texto sólido na carta aberta (a arte vazava por trás e o texto ficava meio opaco) */
+.z-zoom .c-base { background: linear-gradient(var(--painel), var(--painel)), #f4ead6; }
 
 /* ---------- duelo online: escolha do modo e a sala ---------- */
 .modos { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; background: var(--vidro); border-radius: 14px; padding: 4px; margin: 0 0 16px; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .06); }
@@ -1346,15 +1349,24 @@ html[data-giro="90"] .fim-lista { flex-direction: row; flex-wrap: wrap; justify-
 .ini-corpo .seg.grande.mundos button { flex: 1; border-radius: 9px; padding: 7px 4px; }
 .ini-corpo .seg.grande.mundos button.on { background: var(--acento); color: var(--acento-txt); }
 
-/* ---------- carta que dá para usar agora (mão ou campo): energia amarela forte em volta ----------
-   As animações seguem o relógio (--fase, posto a cada desenho), então redesenhar a mesa não as faz recomeçar. */
+/* ---------- carta que dá para usar agora (mão ou campo) ----------
+   Antes era um halo amarelo de 48 px: com 6 ou 7 cartas, a mão inteira virava uma mancha e parecia que tudo
+   dava para usar. Agora: borda dourada fina, um brilho que passa devagar por DENTRO da carta (não vaza para as
+   vizinhas) e a carta levanta um pouco. Invocação normal não brilha (ver ativavel() no jogo.js).
+   As animações seguem o relógio (--fase), então redesenhar a mesa não as faz recomeçar. */
 .mao .carta.ativavel .face, .slot .carta.ativavel .face {
-  box-shadow: 0 0 0 2.5px #ffd23f, 0 0 14px 4px rgba(255, 205, 50, .85), 0 0 34px 12px rgba(255, 190, 30, .4) !important;
-  animation: energia 2.4s ease-in-out var(--fase, 0s) infinite !important; }
-@keyframes energia {
-  0%, 100% { box-shadow: 0 0 0 2.5px #ffd23f, 0 0 14px 4px rgba(255, 205, 50, .85), 0 0 30px 10px rgba(255, 190, 30, .35); }
-  50% { box-shadow: 0 0 0 3px #ffe680, 0 0 22px 8px rgba(255, 215, 70, .95), 0 0 48px 18px rgba(255, 190, 30, .5); } }
+  box-shadow: 0 0 0 2px #ffd23f, 0 0 7px 1px rgba(255, 205, 50, .6), 0 2px 6px rgba(0, 0, 0, .45) !important;
+  animation: none !important; }
+.mao .carta.ativavel .face::after, .slot .carta.ativavel .face::after {
+  content: ""; position: absolute; inset: 0; z-index: 3; pointer-events: none; border-radius: inherit;
+  background: linear-gradient(110deg, transparent 38%, rgba(255, 236, 170, .5) 50%, transparent 62%) no-repeat;
+  background-size: 260% 100%; mix-blend-mode: screen;
+  animation: brilhoPassa 3.4s ease-in-out var(--fase, 0s) infinite; }
+@keyframes brilhoPassa { 0% { background-position: 120% 0; } 50%, 100% { background-position: -20% 0; } }
 .mao .carta.ativavel { z-index: 2; }
+.mao .carta.ativavel .pos { translate: 0 -9px; }
+.mesa.deitado .mao .carta.ativavel .pos { translate: -9px 0; }
+
 /* botão apertado: afunda uma vez e fica afundado até a ação acontecer (sem piscar) */
 .apertado { transform: translateY(2px) scale(.95) !important; filter: brightness(.92); transition-duration: .06s !important; }
 /* o Ativar do "Quer responder?" é amarelo, como todo Ativar */
@@ -1392,3 +1404,24 @@ html[data-giro="90"] .fim-lista { flex-direction: row; flex-wrap: wrap; justify-
 /* em pé numa tela mais larga que um celular (computador, painel do app), a mesa fica no formato de um celular
    (Redmi Note 12/13: 393 x 873); nos celulares (até 3:5) nada muda */
 @media (min-aspect-ratio: 3/5) { .mesa:not(.deitado) { max-width: min(520px, calc(45 * var(--vh))); } }
+
+/* a carta girada no leque da mão serrilhava nas bordas da arte */
+.mesa .carta .face { outline: 1px solid transparent; }
+
+/* botões da carta aberta com vida (pedido do Carlos): no Invocar, um brilho que passa devagar, como uma
+   barra de carregamento suave; no Baixar, uma pulsação leve. */
+.zoom-acoes .bt.z-op { position: relative; overflow: hidden; isolation: isolate; }
+.zoom-acoes .bt.z-op.forte::after {
+  content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none; border-radius: inherit;
+  background: linear-gradient(100deg, transparent 30%, rgba(255, 255, 255, .75) 46%, rgba(255, 236, 180, .55) 54%, transparent 70%) no-repeat;
+  background-size: 45% 100%; animation: carregaBt 2.8s ease-in-out infinite; }
+@keyframes carregaBt { 0% { background-position: -60% 0; } 70%, 100% { background-position: 170% 0; } }
+.zoom-acoes .bt.z-op:has(.mini-verso) { animation: pulsaBt 2.2s ease-in-out infinite; }
+.zoom-acoes .bt.z-op:has(.mini-verso) .mini-verso { animation: pulsaIc 2.2s ease-in-out infinite; }
+@keyframes pulsaBt { 0%, 100% { box-shadow: inset 0 0 0 1px rgba(243, 233, 218, .22), 0 6px 18px rgba(0, 0, 0, .35); }
+  50% { box-shadow: inset 0 0 0 1px rgba(243, 233, 218, .5), 0 0 0 4px rgba(214, 184, 120, .18), 0 6px 18px rgba(0, 0, 0, .35); } }
+@keyframes pulsaIc { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.12); } }
+:root[data-tema="claro"] .zoom-acoes .bt.z-op:has(.mini-verso) { animation-name: pulsaBtClaro; }
+@keyframes pulsaBtClaro { 0%, 100% { box-shadow: inset 0 0 0 1px rgba(60, 40, 20, .2), 0 6px 18px rgba(0, 0, 0, .25); }
+  50% { box-shadow: inset 0 0 0 1px rgba(60, 40, 20, .4), 0 0 0 4px rgba(150, 110, 50, .16), 0 6px 18px rgba(0, 0, 0, .25); } }
+@media (prefers-reduced-motion: reduce) { .zoom-acoes .bt.z-op::after, .zoom-acoes .bt.z-op, .zoom-acoes .mini-verso { animation: none !important; } }

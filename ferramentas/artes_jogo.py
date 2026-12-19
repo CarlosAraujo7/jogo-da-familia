@@ -51,6 +51,7 @@ def arquivos():
 
 
 LARGURA = 760  # a carta ampliada tem até 320 px na tela; celular tem 2 a 3 pixels por ponto
+MINI = 280  # carta na mesa (mão até ~90 px): reduzida aqui com LANCZOS, não serrilha como a grande encolhida pelo celular
 
 
 def main():
@@ -64,8 +65,11 @@ def main():
         if img.width > LARGURA:
             img = img.resize((LARGURA, round(img.height * LARGURA / img.width)), Image.LANCZOS)
         img.save(DESTINO / (chave(arq.stem) + '.jpg'), quality=84, optimize=True, progressive=True)
+        (DESTINO / 'mini').mkdir(exist_ok=True)
+        img.resize((MINI, round(img.height * MINI / img.width)), Image.LANCZOS).save(
+            DESTINO / 'mini' / (chave(arq.stem) + '.jpg'), quality=82, optimize=True)
         feitas.append(chave(arq.stem))
-    for velho in DESTINO.glob('*.jpg'):
+    for velho in [*DESTINO.glob('*.jpg'), *DESTINO.glob('mini/*.jpg')]:
         if velho.stem not in feitas:
             velho.unlink()
     feitas.sort()

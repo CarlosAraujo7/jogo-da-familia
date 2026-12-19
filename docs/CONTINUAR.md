@@ -1,7 +1,7 @@
 # Para continuar (passagem de bastão, 18/12/2026)
 
 Leia antes: `CLAUDE.md`, `docs/REGRAS.md`, `docs/COMBOS-E-FUSOES.md`, `docs/DECKS-TEMATICOS.md`.
-Mesa no ar: versão `?v=84` em `jogo/index.html`. Para testar localmente, sirva a pasta do repositório (ex.: `python -m http.server 8767`) e abra `http://localhost:8767/jogo/`. Em localhost, `window.__duelo()` devolve o estado `S`, `window.__render()` redesenha a mesa (útil para montar uma situação de teste), `window.__carta(id, dono)` cria uma carta (ponha em `P.mao` ou `P.monstros`), `window.__dano(id, n)` tira Paciência de alguém e `window.__som().musica.estado()` diz se a música de fundo está tocando. Para testar um mundo que ainda não aparece, rode `window.mundoPronto = () => true` antes de clicar em Começar duelo.
+Mesa no ar: versão `?v=90` em `jogo/index.html`. Para testar localmente, sirva a pasta do repositório (ex.: `python -m http.server 8767`) e abra `http://localhost:8767/jogo/`. Em localhost, `window.__duelo()` devolve o estado `S`, `window.__render()` redesenha a mesa (útil para montar uma situação de teste), `window.__carta(id, dono)` cria uma carta (ponha em `P.mao` ou `P.monstros`), `window.__dano(id, n)` tira Paciência de alguém e `window.__som().musica.estado()` diz se a música de fundo está tocando. Para testar um mundo que ainda não aparece, rode `window.mundoPronto = () => true` antes de clicar em Começar duelo.
 
 ## Prompt para o próximo agente
 
@@ -34,6 +34,14 @@ Mesa no ar: versão `?v=84` em `jogo/index.html`. Para testar localmente, sirva 
 - Ao ampliar uma carta, o fundo escurece inteiro logo no começo (220 ms).
 - **Fusões:** nada de carta dividida com metade de uma arte e metade de outra. Cada fusão tem **uma arte nova** dela (gerada no Gemini). Enquanto não existe, usa uma arte provisória que já existe (segundo item do campo `foto`).
 - Os materiais da fusão são **por pessoa, não por carta**: qualquer carta do Pedro com qualquer carta da Milena, qualquer Carlos com qualquer Virna.
+
+## O que mudou na v90 (19/12/2026)
+- **Fusão nasce do redemoinho:** depois do "puf", a carta da fusão sai do centro (pequena, girando), cresce no ar e voa até a casa dela (`centroFusao` em `casarFx` → `animar`).
+- **Nitidez:** três coisas deixavam as cartas "lavadas", inclusive a aberta: `will-change: transform` (o Chrome guardava a carta na resolução do início da animação), sombra por `filter: drop-shadow` e `rotateY(0deg)` na carta de frente (agora `none`). O painel de texto da carta aberta ficou sólido.
+- **Artes em dois tamanhos:** `artes_jogo.py` gera também `jogo/artes/mini/` (280 px, LANCZOS) para a mesa; a grande (760 px) só na carta aberta. Encolher a grande 15× serrilhava. O Carlos NÃO quer cartas simplificadas na mesa: a carta tem que ser igual à aberta (testei tirar o texto e ele pediu para voltar).
+- **Brilho da mão:** o dourado agora é só para jogada especial (Truque/Equipamento/Lugar ativável e Invocação Especial). Invocação normal não brilha. Borda fina e um brilho que passa por dentro da carta, sem halo que vaza.
+- **Botões da carta aberta:** brilho lento passando no Invocar/Ativar e pulsação leve no Baixar; a cruz do ícone do Baixar ficou centrada.
+- **Posição:** `mudarPosicao` recusa troca no turno em que a carta entrou, mudou ou atacou (também para robôs/online). Quando um efeito põe em defesa (cansou, Indireta), aparece "Cansou: defesa" / "Efeito: defesa" sobre a carta e o registro diz que foi efeito.
 
 ## O que mudou na v84 (18/12/2026)
 - **Animação do Casamento (fusão) nova, pedida pelo Carlos:** os noivos se levantam, entram num redemoinho (espiral achatada que fecha e acelera, 2,6 voltas em 1,5 s, com riscos de vento e faíscas sugadas para o centro) e somem num "puf" (clarão, anel dourado, raios e fumaça). A fusão cai logo depois. Noivos da mão encolhem para o tamanho das cartas do campo. Quem sumiu no puf não voa de novo para o Cemitério (`semVoo`). Código: `casarFx()`.

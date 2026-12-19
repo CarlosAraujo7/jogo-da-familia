@@ -308,7 +308,9 @@
   const SITE = new Set(window.ARTES_SITE || []);
   const VERSAO = (document.currentScript && document.currentScript.src.split('?v=')[1]) || '';
   const temArte = f => ARTES.has(f) || SITE.has(f);
-  const urlArte = f => ARTES.get(f) || `artes/${f}.jpg?v=${window.ARTES_V || VERSAO}`;
+  // grande: a carta aberta (760 px). Na mesa vai a mini (280 px, reduzida com cuidado pelo artes_jogo.py):
+  // encolher a grande 15 vezes numa carta girada ou animada deixava a arte serrilhada.
+  const urlArte = (f, grande = true) => ARTES.get(f) || `artes/${grande ? '' : 'mini/'}${f}.jpg?v=${window.ARTES_V || VERSAO}`;
   // foto pode ser uma lista: vale a primeira arte que existir (ex.: a arte própria da carta, depois a da foto)
   const fotosDe = c => [].concat(c.foto || []).map(f => String(f).toLowerCase());
   const arteDe = c => fotosDe(c).find(temArte) || null;
@@ -588,7 +590,7 @@
   /* ================= desenho ================= */
   function tipoClasse(c) { return c.sub === 'lugar' ? 'lugar' : c.tipo; }
 
-  function frente(c) {
+  function frente(c, grande = false) {
     const tipo = c.fusao ? `💍 Fusão · ${ATRIBUTOS[c.attr] || ''} · ${c.papel}` : c.tipo === 'parente' ? `${c.especial ? '★ ' : ''}Personagem${c.especial ? ' Especial' : habs(c).length ? ' de Efeito' : ''} · ${ATRIBUTOS[c.attr] || ''} · ${c.papel}` : c.sub === 'lugar' ? `Lugar · ${ATRIBUTOS[c.alvoAttr] || 'todos'}` : c.sub === 'equip' ? 'Truque de Equipamento' : `${c.tipo === 'truque' ? 'Truque' : 'Indireta'} ${SUB[c.sub]}`;
     let nums;
     if (c.tipo === 'parente') {
@@ -601,7 +603,7 @@
     const regraChamado = chama.length ? `<b class="c-chamado">Invocação Especial: com ${esc(chama[0])} no seu campo, entra da mão sem sacrifício.</b> ` : '';
     const regraFusao = c.fusao ? `<b class="c-chamado">Casamento: ${c.materiais.map(L => esc(L[0])).join(' + ')}. Não ataca no turno em que entra.</b> ` : '';
     const texto = regraFusao + regraChamado + (c.efeito ? esc(c.efeito) : habs(c).length ? habs(c).map(h => esc(h.texto)).join(' ') : '<b>Personagem Normal.</b>') + (c.gatilho ? '' : '') + (c.sabor ? `<i>${esc(c.sabor)}</i>` : '');
-    return `<div class="c-arte ${arteDe(c) ? 'foto' : ''}">${arteDe(c) ? `<img src="${urlArte(arteDe(c))}" alt="" draggable="false" decoding="async"${FOCO[arteDe(c)] ? ` style="--fo:${FOCO[arteDe(c)] * 100}%;--fy:${(0.36 - FOCO[arteDe(c)]) * 100}%"` : ''}>` : `<span class="sem-arte">${ic(c.tipo === 'parente' ? 'pessoa' : c.tipo === 'indireta' ? 'armadilha' : c.sub === 'lugar' ? 'pino' : 'magia')}</span>`}${c.attr && ICONES[c.attr] ? `<em class="c-attr at-${c.attr}" title="${ATRIBUTOS[c.attr]}">${ic(c.attr)}</em>` : ''}${c.tipo !== 'parente' ? `<b class="c-selo">${ic(c.tipo === 'indireta' ? 'armadilha' : c.sub === 'lugar' ? 'pino' : c.sub === 'equip' ? 'escudo' : c.sub === 'rapida' ? 'raio' : 'magia')}</b>` : ''}</div>
+    return `<div class="c-arte ${arteDe(c) ? 'foto' : ''}">${arteDe(c) ? `<img src="${urlArte(arteDe(c), grande)}" alt="" draggable="false" decoding="async"${grande || FOCO[arteDe(c)] ? ` style="${grande ? `background:50% 22%/cover url('${urlArte(arteDe(c), false)}');` : ''}${FOCO[arteDe(c)] ? `--fo:${FOCO[arteDe(c)] * 100}%;--fy:${(0.36 - FOCO[arteDe(c)]) * 100}%` : ''}"` : ''}>` : `<span class="sem-arte">${ic(c.tipo === 'parente' ? 'pessoa' : c.tipo === 'indireta' ? 'armadilha' : c.sub === 'lugar' ? 'pino' : 'magia')}</span>`}${c.attr && ICONES[c.attr] ? `<em class="c-attr at-${c.attr}" title="${ATRIBUTOS[c.attr]}">${ic(c.attr)}</em>` : ''}${c.tipo !== 'parente' ? `<b class="c-selo">${ic(c.tipo === 'indireta' ? 'armadilha' : c.sub === 'lugar' ? 'pino' : c.sub === 'equip' ? 'escudo' : c.sub === 'rapida' ? 'raio' : 'magia')}</b>` : ''}</div>
       <div class="c-topo"><div class="c-nome">${esc(c.nome)}</div>${c.tipo === 'parente' ? `<div class="c-nivel">${'<i></i>'.repeat(c.nivel)}</div>` : ''}</div>
       <div class="c-base"><div class="c-tipo">${tipo}</div><div class="c-texto">${texto}</div>${nums}</div>`;
   }
@@ -626,8 +628,8 @@
     }
     if (virada && o.espiar) cls.push('espiavel');
     return `<div class="${cls.join(' ')}" ${o.solta ? '' : `data-uid="${c.uid}"`} data-dono="${c.dono}" data-virada="${virada ? 1 : 0}" ${o.estilo ? `style="${o.estilo}"` : ''}>
-      <div class="pos" style="transform:${o.pos || NORMAL}"><div class="in" style="transform:rotateY(${virada ? 180 : 0}deg)">
-        <div class="face frente">${!virada ? frente(c) : ''}</div>
+      <div class="pos" style="transform:${o.pos || NORMAL}"><div class="in" style="transform:${virada ? 'rotateY(180deg)' : 'none'}">
+        <div class="face frente">${!virada ? frente(c, /z-zoom/.test(o.cls || '')) : ''}</div>
         <div class="face verso"></div>
       </div></div></div>`;
   }
@@ -1246,9 +1248,15 @@
       } else {
         const cf = S.todas.get(el.dataset.uid);
         if (cf && cf.fusao && el.closest('.slot')) {
-          el.animate([{ opacity: 0, transform: 'scale(1.9)', filter: 'brightness(3)', zIndex: 60 }, { opacity: 1, transform: 'scale(1.25)', filter: 'brightness(1.8)', offset: .6, zIndex: 60 }, { opacity: 1, transform: 'none', filter: 'none', zIndex: 60 }], { duration: dur * 1.4, easing: 'cubic-bezier(.5,0,.8,.4)' });
-          pousar(el, dur * 1.4);
-          maior = Math.max(maior, dur * 1.4 + 300);
+          // a fusão nasce do centro do redemoinho (o "puf"), cresce no ar e voa até a casa dela
+          const c0 = centroFusao; centroFusao = null;
+          const ox = c0 ? c0[0] - (r.left + r.width / 2) : 0, oy = c0 ? c0[1] - (r.top + r.height / 2) : 0;
+          el.animate([{ opacity: 0, transform: `translate(${ox}px,${oy}px) scale(.2) rotate(-200deg)`, filter: 'brightness(3)', zIndex: 60 },
+            { opacity: 1, transform: `translate(${ox}px,${oy - 30}px) scale(1.5) rotate(0deg)`, filter: 'brightness(1.8) drop-shadow(0 0 18px #ffd27a)', offset: .45, zIndex: 60, easing: 'ease-in-out' },
+            { opacity: 1, transform: `translate(${ox * .3}px,${oy * .3 - 30}px) scale(1.35)`, filter: 'brightness(1.4) drop-shadow(0 20px 16px rgba(0,0,0,.5))', offset: .75, zIndex: 60, easing: 'cubic-bezier(.6,0,1,.6)' },
+            { opacity: 1, transform: 'none', filter: 'none', zIndex: 60 }], { duration: dur * 2.2, easing: 'linear' });
+          pousar(el, dur * 2.2);
+          maior = Math.max(maior, dur * 2.2 + 300);
           return;
         }
         const b = antes.baralhos[el.dataset.dono];
@@ -1812,6 +1820,7 @@
   /* Casamento: os noivos se levantam e voam um para o outro, clarão dourado, e a fusão cai com peso no lugar do primeiro */
   /* Casamento: os noivos se levantam, entram num redemoinho (espiral que fecha e acelera, com vento e faíscas
      girando junto) e somem num "puf" de luz e fumaça; a fusão cai logo depois, no lugar do primeiro */
+  let centroFusao = null; // onde foi o puf do último Casamento (a fusão nasce dali)
   const semVoo = new Set(); // cartas que sumiram no "puf": não voam para o Cemitério no próximo desenho
   async function casarFx(mats) {
     const els = mats.map(elDe).filter(Boolean);
@@ -1876,7 +1885,8 @@
         { duration: 650 + Math.random() * 300, easing: 'cubic-bezier(.1,.8,.3,1)' }, 'z-index:62');
     }
     fx('clarao', [{ opacity: .95 }, { opacity: 0 }], { duration: 420, easing: 'ease-out' });
-    await espera(160);
+    centroFusao = [cx, cy - 14];
+    await espera(60);
   }
   async function casar(P, F, mats, cartorio = false) {
     const ok = m => J(m.dono) === P && !m.moita && (noCampo(m) || (cartorio && P.mao.includes(m)));
@@ -1943,6 +1953,7 @@
   }
 
   async function mudarPosicao(P, c) {
+    if (podeMudar(c)) return; // regra: quem entrou, já mudou ou já atacou neste turno não troca de posição (só efeito de carta)
     if (c.moita) { c.moita = false; c.defesa = false; som.virar(); log(`${P.nome} virou ${c.nome} para cima.`); }
     else { som.posicao(); c.defesa = !c.defesa; log(`${P.nome} pôs ${c.nome} em ${c.defesa ? 'defesa' : 'ataque'}.`); }
     c.mudou = true;
@@ -2331,7 +2342,7 @@
     },
     revidar: async e => { const X = e.evento && e.evento.de; if (X && !X.fora) await dano(X, N(e, 300)); },
     multarAtivador: async e => { const X = e.evento && e.evento.elo && e.evento.elo.jogador; if (X && !X.fora) await dano(X, N(e, 300)); },
-    defesaAtacante: async e => { const a = e.evento && e.evento.atacante; if (noCampo(a)) { a.defesa = true; log(`${a.nome} ficou em defesa.`); await render(); } },
+    defesaAtacante: async e => { const a = e.evento && e.evento.atacante; if (noCampo(a)) { a.defesa = true; log(`${a.nome} ficou em defesa (efeito de ${e.carta ? e.carta.nome : 'uma carta'}).`); await render(); som.posicao(); flutuar(elDe(a), 'Efeito: defesa', 'info'); await espera(600); } },
     devolver: async e => FX.devolverInvocado({ ...e, evento: { carta: e.alvo } }),
     devolverInvocado: async e => {
       const c = e.evento && e.evento.carta;
@@ -2464,8 +2475,9 @@
     const lc = local(c);
     if (lc === 'fundo') return c.moita && !podeAtivarNoCampo(eu(), c);
     if (lc === 'monstros') return (!!habAtivar(c) && !podeUsarEfeito(c)) || (!S.batalha && !c.moita && !c.fusao && temJogada() && casamentos(eu(), c).length > 0);
-    // na mão: a energia amarela é para o que dá para invocar ou ativar agora. Indireta (e Truque que só dá para baixar virado) não brilha
-    if (lc === 'mao' && !S.batalha) return S.fase === 'principal' && (c.tipo === 'parente' ? podeJogarDaMao(c) : c.tipo !== 'indireta' && !podeAtivarDaMao(eu(), c));
+    // na mão o dourado é só para o especial: Truque/Equipamento/Lugar que dá para ativar e Invocação Especial.
+    // Invocação normal não brilha (no começo da vez quase toda Personagem dá para invocar, e a mão inteira acendia).
+    if (lc === 'mao' && !S.batalha) return S.fase === 'principal' && (c.tipo === 'parente' ? !podeChamar(eu(), c) : c.tipo !== 'indireta' && !podeAtivarDaMao(eu(), c));
     return false;
   }
   const ehDano = c => c.fx === 'dano' || c.fx === 'pix' || c.fx === 'status' || c.fx === 'tigrinho';
@@ -2941,8 +2953,10 @@
     else if (P.id === EU && AUTO) { await botTurno(P); await decidir(P, 'cmd', null, () => ({ a: 'encerrar' })); }
     else await turnoHumano(P);
     S.fase = 'fim'; S.ui.sel = null; S.ui.ocupado = false;
-    for (const m of P.monstros) if (m && m.cansado === S.turno) { m.cansado = null; if (!m.defesa && !m.moita) { m.defesa = true; log(`${m.nome} cansou e ficou em defesa.`); } }
+    const cansaram = [];
+    for (const m of P.monstros) if (m && m.cansado === S.turno) { m.cansado = null; if (!m.defesa && !m.moita) { m.defesa = true; cansaram.push(m); log(`${m.nome} cansou (efeito dela) e ficou em defesa.`); } }
     await render();
+    if (cansaram.length) { som.posicao(); for (const m of cansaram) flutuar(elDe(m), 'Cansou: defesa', 'info'); await espera(700); }
     if (!P.fora) await descartarExcesso(P);
     for (const x of S.jogadores) for (const m of x.monstros) if (m) m.buffAtk = 0;
   }
@@ -3275,7 +3289,9 @@
   function preCarregar() {
     const fila = [...new Set([eu().mao, eu().baralho, ...outros().map(P => P.baralho)].flat().map(arteDe).filter(Boolean))];
     let i = 0;
-    const prox = () => { if (i >= fila.length) return; const im = new Image(); im.decoding = 'async'; im.onload = im.onerror = prox; im.src = urlArte(fila[i++]); guardadas.push(im); };
+    // primeiro as minis (as da mesa), depois as grandes (as da carta aberta)
+    const urls = [...fila.map(f => urlArte(f, false)), ...fila.map(f => urlArte(f))];
+    const prox = () => { if (i >= urls.length) return; const im = new Image(); im.decoding = 'async'; im.onload = im.onerror = prox; im.src = urls[i++]; guardadas.push(im); };
     for (let k = 0; k < 4; k++) prox();
   }
   async function partida() {
@@ -3466,8 +3482,8 @@
     const de = r0 && r0.width ? deOndeVem(z, r0) : 'translateY(40px) scale(.6)';
     d.origem = r0 && r0.width ? r0 : null;
     z.animate([
-      { transform: de, opacity: r0 ? 1 : 0, filter: 'drop-shadow(0 3px 4px rgba(0,0,0,.4))' },
-      { transform: 'none', opacity: 1, filter: 'drop-shadow(0 20px 26px rgba(0,0,0,.55))' }], { duration: 500, easing: 'cubic-bezier(.3,.65,.25,1)' });
+      { transform: de, opacity: r0 ? 1 : 0 },
+      { transform: 'none', opacity: 1 }], { duration: 500, easing: 'cubic-bezier(.3,.65,.25,1)' });
     d.querySelectorAll('.zoom-acoes, .zoom-bts, .gal-info').forEach((b, k) => b.animate([{ opacity: 0, transform: 'translateY(14px)' }, { opacity: 1, transform: 'none' }], { duration: 200, delay: 120 + k * 40, easing: 'ease-out', fill: 'backwards' }));
   }
   // fechar a carta ampliada: ela volta voando para o lugar de onde veio
