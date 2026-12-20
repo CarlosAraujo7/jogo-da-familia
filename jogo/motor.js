@@ -428,7 +428,8 @@
     if (c.fx === 'cartorio' && !melhorCasamento(P)) return 'Faltam os noivos';
     const rapida = c.tipo === 'truque';
     if (c.tipo === 'truque' && c.sub === 'normal') return temAlvo(P, c) ? '' : 'Não tem alvo';
-    if (c.baixadaTurno >= S.turno && c.sub !== 'lugar' && c.sub !== 'equip') return 'Só a partir do próximo turno';
+    // no Modo História só a Indireta (armadilha) espera o próximo turno; o Truque baixado já pode ser usado
+    if (c.baixadaTurno >= S.turno && (S.historia ? c.tipo === 'indireta' : c.sub !== 'lugar' && c.sub !== 'equip')) return 'Só a partir do próximo turno';
     if (!rapida && c.gatilho !== 'livre') return 'Só ' + GATILHO[c.gatilho];
     return temAlvo(P, c) ? '' : 'Não tem alvo';
   }

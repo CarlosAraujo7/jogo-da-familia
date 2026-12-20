@@ -35,6 +35,13 @@ Mesa no ar: versão `?v=101` em `jogo/index.html`. Para testar localmente, sirva
 - **Fusões:** nada de carta dividida com metade de uma arte e metade de outra. Cada fusão tem **uma arte nova** dela (gerada no Gemini). Enquanto não existe, usa uma arte provisória que já existe (segundo item do campo `foto`).
 - Os materiais da fusão são **por pessoa, não por carta**: qualquer carta do Pedro com qualquer carta da Milena, qualquer Carlos com qualquer Virna.
 
+## Modo História no computador: medido no vídeo do Master Duel (v118, 20/12/2026)
+
+- Os quadros do vídeo saem com `ffmpeg -ss <s> -t <s> -i vídeo -vf "fps=10,scale=384:-1,drawtext=fontfile=C\\:/Windows/Fonts/arial.ttf:text='%{pts\:hms}',tile=5x6"`. Sem o fontfile, o ffmpeg trava.
+- Pouso: de 24,9 s a 25,6 s do vídeo. Ativação e corrente: de 111,5 s a 117,5 s.
+- `R()` vale 1,5x no Modo História (a função `lento()`), então tudo o que usa `espera()` fica mais calmo.
+- Para testar, o painel do navegador tem que estar à vista; escondido, as animações não andam.
+
 ## Modo História no computador: especificação de mesa (v117, 20/12/2026)
 
 Lei nova: só se mexe no Modo História 1x1 do computador. O código novo fica em `hist()` (jogo.js) e `.mesa.pc.hist` (fim do jogo.css). O bloco "Modo História (computador, 1x1)" do jogo.js tem as funções novas:

@@ -80,13 +80,25 @@ Feito na v117 (20/12/2026, só no Modo História 1x1 do computador, atrás de `h
   - dano em número vermelho, e a Paciência pisca, treme e rola em 500 ms.
 - Botões de Batalha e Fim do turno na cor padrão. Arte do painel e "ver só a arte" na versão grande (760 px).
 
+Feito na v118 (20/12/2026, só no Modo História 1x1 do computador), depois de medir o vídeo do Master Duel e ler o chat de descrição que o Carlos mandou:
+- Carta para o campo como no vídeo: sobe reta e rápida até um pouco acima da casa, levantada da mesa (1,1x, com a sombra embaixo), e desce devagar. São 600 ms para a sua carta e 680 ms para a do adversário.
+- A carta do adversário já voa virada para ele (antes virava para você por um instante).
+- Tudo 1,5x mais devagar. As mensagens de texto ficam mais tempo, e o golpe segue os tempos do chat: preparação, investida, impacto e volta.
+- Sem luzes piscando: sem clarão branco no golpe, sem anéis pulsando na ativação e sem a Paciência piscando. A ativação levanta a carta com um contorno firme da cor do tipo e o selo.
+- Corrente como no Master Duel: a mesa escurece, as cartas da corrente aparecem grandes e inclinadas à direita com o número do elo e a palavra CORRENTE, e antes de resolver aparece RESOLVE.
+- Só a Indireta (armadilha) baixada espera o próximo turno; o Truque baixado já pode ser usado.
+- Os dados nunca empatam na primeira rolada.
+- O medalhão de jogadas fica mais à esquerda, logo depois do campo.
+
 Pendente:
 - O Carlos vai testar a perspectiva da especificação. Ela deixa o campo do adversário uns 10% menor, e ele disse que no Master Duel os dois têm praticamente o mesmo tamanho. Perguntar se fica, se diminui o ângulo ou se volta ao plano.
 - A especificação pedia giro no meio do voo para a carta baixada; ficou sem giro, porque ele pediu isso direto.
 - Sacrifícios (Invocação-Tributo) ainda não existem nas regras: a animação de tributo da especificação espera essa regra.
 - Sons da especificação: só a contagem da Paciência é nova; os outros usam os sons que já existiam.
 - Efeitos de ataque maiores (chamas, feixe de luz, laser, impulso), sem os riscos de luz que ele não gosta.
-- Regras mais perto do Yu-Gi-Oh: velocidade de magia, armadilha e rápida só a partir do turno seguinte ao baixar (hoje a baixada já fica dourada no mesmo turno), equipamento destruído junto com o alvo, uma vez por turno, sacrifícios; ajustar os efeitos das cartas a isso.
+- Mecânica Sincro (o Carlos pediu): Personagens com as mesmas estrelas viram uma carta Sincro. Falta o Carlos dizer como (ver a resposta da v118).
+- Do chat de descrição, ainda falta: fases com faixa para cada uma (Compra, Apoio, Principal 1, Batalha, Principal 2, Final), quadro com o texto do efeito no alto durante a ativação, histórico do duelo mais completo e estatísticas no fim.
+- Regras mais perto do Yu-Gi-Oh: velocidade de magia, equipamento destruído junto com o alvo, uma vez por turno, sacrifícios; ajustar os efeitos das cartas a isso.
 - Cenas da história animadas (botão "Animar" do Gemini).
 - Rostos de reação para Pedro e Milena (só Carlos e Virna têm). Pedro não usa óculos; Milena é branca, de pele clara.
 - Ouvir e ajustar as 6 músicas que se revezam (v115).

@@ -2266,7 +2266,7 @@ html.pc .tp-parente { --moldura: #9a5f34; --topo: 92, 46, 16; --tipo-txt: #7a452
 .fx.alma-hist { z-index: 252; width: 18px; height: 18px; border-radius: 50%; background: radial-gradient(circle, #fff, #ffd27a 45%, rgba(255, 150, 60, 0) 72%); box-shadow: 0 0 18px 6px rgba(255, 200, 110, .7); }
 .num-hist { position: fixed; z-index: 130; pointer-events: none; white-space: nowrap; font: 400 54px/1 var(--impacto, "Anton"), sans-serif; letter-spacing: .02em;
   color: #ff2d2d; -webkit-text-stroke: 7px #1a0606; paint-order: stroke fill; text-shadow: 0 6px 14px rgba(0, 0, 0, .55); }
-.mesa.pc.hist [data-pac] span.pv-cai { color: #ff3a3a !important; text-shadow: 0 0 10px rgba(255, 40, 40, .8); animation: pv-pisca .25s steps(2) 2; }
+.mesa.pc.hist [data-pac] span.pv-cai { color: #ff3a3a !important; text-shadow: 0 0 10px rgba(255, 40, 40, .6); transition: color .5s; }
 @keyframes pv-pisca { 50% { color: #fff; } }
 .fx.fim-hist { inset: 0; width: 100vw; height: 100vh; z-index: 119; background: radial-gradient(circle, rgba(0, 0, 0, .3), rgba(0, 0, 0, .9)); }
 /* corrente: o tabuleiro escurece 30% quando um efeito responde a outro */
@@ -2275,3 +2275,22 @@ html.pc .tp-parente { --moldura: #9a5f34; --topo: 92, 46, 16; --tipo-txt: #7a452
 body:has(.mesa.hist) .ver-arte img { max-height: calc(100vh - 48px); width: auto; }
 /* o indicador do turno fica na linha do meio, no começo do campo, sem quebrar em duas linhas */
 .mesa.pc.hist .hist-turno { left: var(--campo-esq, 400px); translate: 0 -50%; white-space: nowrap; width: max-content; padding: 5px 14px; flex-direction: row !important; align-items: center !important; }
+
+/* v118 (Modo História no computador) */
+/* a carta do adversário voa já virada para ele, como fica na casa */
+.mesa.pc.hist .voo-hist.voo-op .face { rotate: 180deg; }
+/* sombra na mesa embaixo da carta que está pousando */
+.mesa.pc.hist .sombra-voo { position: fixed; z-index: 299; pointer-events: none; border-radius: 8px; background: rgba(0, 0, 0, .7); filter: blur(10px); }
+/* o medalhão de jogadas/fase mais para a esquerda, logo depois do campo, na linha entre os dois lados */
+.mesa.pc.hist .centro .med-lugar { position: fixed; left: calc(var(--campo-dir, 1225px) + 22px); top: var(--linha-y, 50%); translate: 0 -50%; z-index: 30; }
+/* corrente como no Master Duel: as cartas da corrente grandes e inclinadas à direita, com o número do elo */
+.corr-hist { position: fixed; inset: 0; z-index: 150; pointer-events: none; }
+.corr-hist .ch-cartas { position: absolute; right: 9vw; top: 50%; translate: 0 -50%; width: 230px; height: 320px; }
+.corr-hist .ch-c { position: absolute; inset: 0; rotate: calc(8deg + var(--i) * 7deg); translate: calc(var(--i) * 60px) calc(var(--i) * 26px); filter: drop-shadow(0 18px 26px rgba(0, 0, 0, .6)); }
+.corr-hist .ch-c .carta { width: 230px !important; }
+.corr-hist .ch-n { position: absolute; right: -34px; bottom: -36px; font: 400 110px/1 var(--impacto, "Anton"), sans-serif; color: #bff6ff; -webkit-text-stroke: 3px #0d3a48; paint-order: stroke fill; text-shadow: 0 0 18px rgba(80, 220, 255, .55); }
+/* CORRENTE e RESOLVE como no Master Duel: letras brancas médias, sem faixa atrás; CORRENTE fica à esquerda das cartas */
+.letreiro.corr .lt-luz { display: none; }
+.letreiro.corr b { font-size: clamp(54px, 6.5vw, 104px); text-shadow: 0 0 14px rgba(160, 235, 255, .55), 0 4px 0 rgba(0, 0, 0, .45); }
+.corr-hist ~ .letreiro.corr { justify-content: flex-end; padding-right: calc(9vw + 350px); }
+
