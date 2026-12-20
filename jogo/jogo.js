@@ -12,7 +12,7 @@
   const PADRAO = {
     eu: 'Carlos', adversarios: 3, paciencia: 8000, baralho: 40, maoInicial: 5, compra: 1, limiteMao: 6,
     jogadas: 4, espacos: 8, invocacoes: 1, tempo: 15, ritmo: 'normal', chegada: true, dado: true, fimBaralho: 'reembaralhar', tema: 'escuro',
-    tabuleiro: 'auto', som: true, musica: true, tela: 'pe', layoutOps: 'faixas', apanhei: true, vitimismo: true, pacGrupo: true, versao: 6,
+    tabuleiro: 'auto', som: true, musica: true, telaCheia: true, tela: 'pe', layoutOps: 'faixas', apanhei: true, vitimismo: true, pacGrupo: true, versao: 6,
     mundo: 'familia', mundoRobos: 'familia',
   };
   const RITMO = { calmo: 1.5, normal: 1, rapido: 0.55 };
@@ -130,7 +130,7 @@
     mundo: ['Seu baralho', [['familia', 'Família'], ['fantasia', 'Fantasia'], ...(prontoM('musica') ? [['musica', 'Música']] : []), ...(prontoM('espaco') ? [['espaco', 'Espaço']] : []), ['surpresa', 'Surpresa']], 'Família: as cartas reais, sorteadas. Fantasia: a família nos Reinos de Fantasia.' + (prontoM('musica') ? ' Música: a família em turnê com a banda.' : '') + (prontoM('espaco') ? ' Espaço: a nave da família.' : '') + ' Surpresa: sorteia um mundo.'],
     mundoRobos: ['Baralho dos robôs', [['familia', 'Família'], ['fantasia', 'Fantasia'], ...(prontoM('musica') ? [['musica', 'Música']] : []), ...(prontoM('espaco') ? [['espaco', 'Espaço']] : []), ['surpresa', 'Surpresa']], 'Surpresa: cada robô sorteia o seu mundo.'],
     fimBaralho: ['Quando o baralho acaba', [['reembaralhar', 'Reembaralha'], ['perde', 'Perde']]],
-    chegada: ['Rodada de chegada', [[true, 'Sim'], [false, 'Não']], 'Ninguém ataca na 1ª rodada.'],
+    chegada: ['Rodada de chegada', [[true, 'Sim'], [false, 'Não']], 'Ninguém ataca na 1ª rodada. No 1x1, só quem começa não ataca.'],
     dado: ['Dado para a ordem', [[true, 'Sim'], [false, 'Não']], 'Antes do duelo, cada um rola um dado: quem tirar mais começa.'],
     apanhei: ['"Já apanhei hoje"', [[true, 'Sim'], [false, 'Não']], 'Com 3 ou mais: quem já apanhou de 2 jogadores diferentes fica protegido até a vez dele. Quem está sem Personagens no campo fica protegido depois de apanhar de 1.'],
     pacGrupo: ['Paciência no grupo', [[true, 'Menor'], [false, 'Igual']], 'Com 3 jogadores, cada um começa com 500 a menos; com 4, com 1000 a menos. A partida fica mais curta.'],
@@ -139,6 +139,7 @@
     ritmo: ['Velocidade dos robôs', [['calmo', 'Calma'], ['normal', 'Normal'], ['rapido', 'Rápida']]],
     tema: ['Tema', [['escuro', 'Escuro'], ['claro', 'Claro']]],
     som: ['Sons', [[true, 'Ligados'], [false, 'Desligados']]],
+    telaCheia: ['Tela cheia ao abrir', [[true, 'Sim'], [false, 'Não']], 'No computador, o jogo ocupa a tela toda no primeiro clique.'],
     musica: ['Música de fundo', [[true, 'Ligada'], [false, 'Desligada']], 'Bem baixinha, com o clima do seu baralho.'],
     tela: ['Celular', [['pe', 'Em pé'], ['deitado', 'Deitado']], 'A mesa fica do jeito escolhido, mesmo que o celular esteja na outra posição.'],
     layoutOps: ['Adversários na tela', [['faixas', 'Faixas'], ['grade', 'Lado a lado']]],
@@ -190,6 +191,7 @@
     const online = cfg.modo === 'online', s = REDE.sala, convidado = online && s && !REDE.host;
     const modos = `<div class="modos">${[['robos', 'Contra robôs', ehComputador() ? 'neste computador' : 'neste celular'], ['online', 'Online', 'cada um no seu']].map(([v, r, s2]) =>
       `<button class="${(cfg.modo || 'robos') === v ? 'on' : ''}" data-modo="${v}"${REDE.sala && v === 'robos' ? ' disabled' : ''}><b>${r}</b><small>${s2}</small></button>`).join('')}</div>`;
+    if (ehComputador()) { inicio.innerHTML = htmlInicioPc(ops, resumo, online, convidado, s); return; }
     inicio.innerHTML = `
       <header class="ini-topo"><img src="icones/icone-192.png?v=5" alt=""><div><small>${online ? 'Duelo online' : 'Mesa de teste'}</small><h1>Duelo</h1></div></header>
       ${modos}
@@ -219,6 +221,56 @@
       </nav>
       ${htmlInstalar()}
       <a class="link" href="../coletanea/">Voltar para a Coletânea</a>`;
+  }
+  /* Computador: menu de jogo em tela cheia. Uma coluna à esquerda com as seções (como o menu de um jogo)
+     e o palco à direita com o que a seção escolhida mostra. O celular continua com a tela de sempre. */
+  let abaPc = 'duelo';
+  function htmlInicioPc(ops, resumo, online, convidado, s) {
+    const nav = [
+      ['duelo', 'play', 'Duelar', 'contra robôs, neste computador'],
+      ['online', 'familia', 'Duelo online', 'cada um no seu aparelho'],
+      ['historia', 'livro', 'Modo História', 'Carlos x Virna na fantasia'],
+      ['cartas', 'olho', 'Cartas', 'ver todas as cartas'],
+      ['regras', 'lista', 'Regras', 'Paciência, jogadas, mão…'],
+      ['som', 'som', 'Som e ritmo', cfg.som === false ? 'sem som' : 'sons e músicas'],
+      ['tabuleiro', 'pino', 'Tabuleiro', nomeTabuleiro(cfg.tabuleiro)],
+      ['fotos', 'pessoa', 'Fotos de perfil', 'uma para cada jogador'],
+    ];
+    const aba = online && abaPc === 'duelo' ? 'online' : !online && abaPc === 'online' ? 'duelo' : abaPc;
+    const bloco = (titulo, corpo, cls = '') => `<div class="pcm-bloco ${cls}"><h2>${titulo}</h2>${corpo}</div>`;
+    let palco = '';
+    if (aba === 'duelo') palco = `
+      <div class="pcm-cab"><small>Duelo contra robôs</small><h1>Quem vai duelar?</h1></div>
+      <div class="pcm-duelo">
+        ${bloco('Quem é você?', `<div class="pcm-quem">${NOMES.map(n => `<button class="pessoa ${cfg.eu === n ? 'on' : ops.includes(n) ? 'robo' : 'fora'}" data-k="eu" data-v="${esc(JSON.stringify(n))}" style="--cor:${COR[n]}"><span class="av">${av(n)}</span><b>${n}</b><small>${cfg.eu === n ? 'você' : ops.includes(n) ? 'robô' : 'fora'}</small></button>`).join('')}</div>`, 'quem')}
+        <div class="pcm-col">
+          ${bloco('Contra quantos?', `<div class="seg grande">${OPCOES.adversarios[1].map(([v, r, s2]) => `<button class="${cfg.adversarios === v ? 'on' : ''}" data-k="adversarios" data-v="${v}">${r}<small>${s2}</small></button>`).join('')}</div>`)}
+          ${bloco('Seu baralho', htmlMundo('mundo'))}
+          ${bloco('Baralho dos robôs', htmlMundo('mundoRobos'))}
+          <div class="pcm-comecar"><button class="btn-grande" data-acao="comecar">${ic('play')} Começar duelo</button><p>${esc(resumo)}</p></div>
+        </div>
+      </div>`;
+    else if (aba === 'online') palco = `<div class="pcm-cab"><small>Online</small><h1>Duelo online</h1></div><div class="pcm-online">${htmlOnline()}</div>`;
+    else if (aba === 'regras') palco = `<div class="pcm-cab"><small>Regras</small><h1>Como a mesa funciona</h1><p>${esc(resumo)}</p></div>
+      ${convidado ? `<p class="ini-nota">Quem criou a sala escolhe as regras: ${esc(resumoRegras(s.regras))}</p>` : `
+      <div class="pcm-passos">${['paciencia', 'jogadas', 'invocacoes', 'maoInicial', 'compra', 'limiteMao', 'baralho'].map(htmlPasso).join('')}</div>
+      <p class="nota">Cada carta jogada ou baixada gasta 1 jogada. A Invocação Normal é 1 por turno; o Chamado (Invocação Especial) não conta nela. Com mais cartas que o limite no fim do turno, você descarta.</p>
+      <div class="pcm-chaves">${['chegada', 'dado', 'apanhei', 'pacGrupo', 'vitimismo', 'fimBaralho'].map(htmlChave).join('')}</div>`}`;
+    else if (aba === 'som') palco = `<div class="pcm-cab"><small>Som e ritmo</small><h1>Som e ritmo</h1></div><div class="pcm-passos">${['tempo', 'ritmo', 'som', 'musica'].map(htmlPasso).join('')}</div>
+      <div class="pcm-chaves">${htmlChave('telaCheia')}</div>`;
+    else if (aba === 'tabuleiro') palco = `<div class="pcm-cab"><small>Tabuleiro</small><h1>Onde a mesa fica</h1><p>Um Lugar com cenário próprio troca o tabuleiro durante o duelo.</p></div>
+      <div class="tab-esc pcm-tabs">${['auto', ...ordemTabuleiros()].map(id => { const im = id === 'auto' ? (temaClaro() && CAMPOS.has('mesa-dia') ? 'mesa-dia' : 'mesa') : id;
+        return `<button class="${String(cfg.tabuleiro || 'auto') === id ? 'on' : ''}" data-k="tabuleiro" data-v='${JSON.stringify(id)}'><i style="background-image:url('${CAMPOS_PC.has(im) ? urlCampo(im) : urlMini(im)}')"></i><small>${esc(nomeTabuleiro(id))}</small></button>`; }).join('')}</div>`;
+    else if (aba === 'fotos') palco = `<div class="pcm-cab"><small>Fotos de perfil</small><h1>Uma foto para cada um</h1><p>Fica guardada só neste computador.</p></div>
+      <div class="fotos-perfil pcm-fotos">${NOMES.map(n => `<button class="foto-p" data-foto="${esc(n)}" style="--cor:${COR[n]}"><span class="av">${av(n)}</span><b>${n}</b><small>${FOTOS[n] ? 'trocar' : 'pôr a sua'}</small></button>`).join('')}</div>`;
+    return `<div class="pcm">
+      <aside class="pcm-lado">
+        <header class="pcm-marca"><small>${online ? 'Duelo online' : 'Mesa de teste'}</small><h1>Duelo</h1></header>
+        <nav class="pcm-nav">${nav.map(([id, i, t, sub]) => `<button class="${aba === id ? 'on' : ''}" data-aba="${id}"${REDE.sala && id === 'duelo' ? ' disabled' : ''}>${ic(i)}<span><b>${t}</b><small>${esc(sub)}</small></span></button>`).join('')}</nav>
+        <footer class="pcm-pe">${document.documentElement.requestFullscreen ? `<button class="pcm-tc" data-acao="telacheia">${ic('telacheia')} ${document.fullscreenElement ? 'Sair da tela cheia' : 'Tela cheia'}</button>` : ''}<a class="link" href="../coletanea/">Voltar para a Coletânea</a></footer>
+      </aside>
+      <section class="pcm-palco" data-aba="${aba}">${palco}</section>
+    </div>`;
   }
   /* Online: sem sala, criar ou entrar com o código; na sala, cada um toca no seu nome e quem criou começa. */
   function htmlOnline() {
@@ -255,6 +307,15 @@
   }
   inicio.addEventListener('keydown', ev => { if (ev.key === 'Enter' && ev.target.id === 'cod-sala') entrarSala(ev.target.value); });
   inicio.addEventListener('click', ev => {
+    const ab = ev.target.closest('[data-aba]');
+    if (ab && ab.tagName === 'BUTTON') {
+      const id = ab.dataset.aba;
+      if (id === 'historia') { location.href = '../historia/'; return; }
+      if (id === 'cartas') { location.hash = 'cartas'; return; }
+      if (id === 'duelo' || id === 'online') { cfg.modo = id === 'online' ? 'online' : 'robos'; REDE.erro = ''; salvarCfg(); }
+      abaPc = id; telaInicio(); return;
+    }
+    if (ev.target.closest('[data-acao="telacheia"]')) { if (document.fullscreenElement) { telaCheiaAuto = false; document.exitFullscreen().catch(() => {}); } else telaCheia(true); setTimeout(telaInicio, 300); return; }
     const md = ev.target.closest('[data-modo]');
     if (md) { if (!md.disabled) { cfg.modo = md.dataset.modo; REDE.erro = ''; salvarCfg(); telaInicio(); } return; }
     const ac0 = ev.target.closest('[data-acao]'), a0 = ac0 && ac0.dataset.acao;
@@ -528,7 +589,7 @@
         <div class="op-mao">${P.mao.map(x => htmlCarta(x, { virada: true, cls: 'mini' })).join('')}</div>
         ${pc() ? '' : htmlBaralho(P) + htmlGel(P)}
       </div></div>
-      ${pc() && outros().length === 1 ? `<div class="op-campo pc-campo md"><div class="lado lado-gel">${htmlGel(P)}</div><div class="linha l-f">${P.fundo.map(x => slot(x, P.id)).join('')}</div><div class="lado vazio"></div><div class="lado vazio"></div><div class="linha l-m">${P.monstros.map(x => slot(x, P.id)).join('')}</div><div class="lado vazio"></div></div><div class="baralho-canto op-canto">${htmlBaralho(P)}</div>`
+      ${pc() && outros().length === 1 ? `<div class="op-campo pc-campo md"><div class="lado lado-bar">${htmlBaralho(P)}</div><div class="linha l-f">${P.fundo.map(x => slot(x, P.id)).join('')}</div><div class="lado vazio"></div><div class="lado lado-gel">${htmlGel(P)}</div><div class="linha l-m">${P.monstros.map(x => slot(x, P.id)).join('')}</div><div class="lado vazio"></div></div>`
         : pc() ? `<div class="op-campo pc-campo"><div class="lado lado-gel">${htmlGel(P)}</div><div class="linha l-f">${P.fundo.map(x => slot(x, P.id)).join('')}</div><div class="lado">${htmlBaralho(P)}</div><div class="linha l-m">${P.monstros.map(x => slot(x, P.id)).join('')}</div></div>`
         : `<div class="op-campo"><div class="linha l-f">${rot('magia')}${P.fundo.map(x => slot(x, P.id)).join('')}</div><div class="linha l-m">${rot('pessoa')}${P.monstros.map(x => slot(x, P.id)).join('')}</div></div>`}
     </div>`;
@@ -601,12 +662,11 @@
       ${pc() ? `<div class="meu-grade md">
         <div class="lado vazio"></div>
         <div class="linha l-monstros">${P.monstros.map((x, k) => slot(x, EU, { pode: podeAgir, k, fila: 'monstros' })).join('')}</div>
-        <div class="lado vazio"></div>
+        <div class="lado lado-gel">${htmlGel(P)}</div>
         <div class="lado vazio"></div>
         <div class="linha l-fundo">${P.fundo.map((x, k) => slot(x, EU, { pode: c => !!(ui.resposta && ui.resposta.cand.includes(c)), k, fila: 'fundo' })).join('')}</div>
-        <div class="lado lado-gel">${htmlGel(P)}</div>
-      </div>
-      <div class="baralho-canto meu-canto">${htmlBaralho(P)}</div>` : `<div class="meu-grade">
+        <div class="lado lado-bar">${htmlBaralho(P)}</div>
+      </div>` : `<div class="meu-grade">
         <div class="linha l-monstros">${rot('pessoa')}${P.monstros.map((x, k) => slot(x, EU, { pode: podeAgir, k, fila: 'monstros' })).join('')}</div>
         <div class="lado">${pc() ? htmlGel(P) : htmlBaralho(P)}</div>
         <div class="linha l-fundo">${rot('magia')}${P.fundo.map((x, k) => slot(x, EU, { pode: c => !!(ui.resposta && ui.resposta.cand.includes(c)), k, fila: 'fundo' })).join('')}</div>
@@ -808,10 +868,10 @@
   const DIR = () => pc() ? HUD() : Math.round(Math.min(200, Math.max(150, VW() * .1)));
   const maoCol = () => Math.min(130, Math.max(96, VW() * .14));
   const larguraCol = () => pc() ? VW() - HUD() - DIR() - 32 - 44 : deitado() ? Math.min(VW() - HUD() - maoCol() - 36, 640) : Math.min(VW(), 520, VW() > VH() * .6 ? VH() * .45 : 520);
-  const MAO_VIS = .8; // quanto da carta da mão aparece acima da borda de baixo
+  const MAO_VIS = .62; // quanto da carta da mão aparece acima da borda de baixo
   // a mão do computador não depende do campo: fica do tamanho de ler, como no Master Duel
   const tres3d = () => document.documentElement.classList.contains('tres');
-  const maoPc = () => Math.min(168, Math.max(110, VH() * .15));
+  const maoPc = () => Math.min(146, Math.max(100, VH() * .13));
   function tamanhos() {
     aplicarGiro();
     const W = larguraCol(), H = VH();
@@ -835,7 +895,7 @@
     const deit = P => P.monstros.filter(m => m && m.defesa).length * .4;
     const dMeu = deit(eu()), dOps = Math.max(0, ...outros().map(deit)), No = N + dOps;
     // no computador o seu campo para de crescer antes de espremer o leitor (a carta grande à esquerda, com pelo menos 240 px)
-    let fw = Math.min(pc() ? Math.min(tres3d() ? 178 : 150, VH() * (tres3d() ? .145 : .13)) : 76, (W - 36 - N * 8) / (N + 0.7 + dMeu));
+    let fw = Math.min(pc() ? Math.min(tres3d() ? 160 : 132, VH() * (tres3d() ? .13 : .112)) : 76, (W - 36 - N * 8) / (N + 0.7 + dMeu));
     let mw = Math.min(118, W / 3.4);
     // computador com 2 ou 3 adversários: os campos deles usam a largura inteira da tela (em cima dos três blocos)
     const Wo = pc() && nOps > 1 ? VW() - 40 : W;
@@ -970,7 +1030,9 @@
   campoEl.className = 'campo-bg';
   document.body.prepend(campoEl);
   const CAMPOS = new Set(window.CAMPOS_SITE || ['mesa']);
-  const urlCampo = id => `campos/${id}.jpg?v=${window.CAMPOS_V || VERSAO}`;
+  // no computador, a versão larga (16:9) do cenário quando existe: a de celular em pé fica borrada esticada na tela larga
+  const CAMPOS_PC = new Set(window.CAMPOS_PC || []);
+  const urlCampo = id => `campos/${pc() && CAMPOS_PC.has(id) ? 'pc/' : ''}${id}.jpg?v=${window.CAMPOS_V || VERSAO}`;
   const urlMini = id => `campos/mini/${id}.jpg?v=${window.CAMPOS_V || VERSAO}`;
   // sem Lugar: o tabuleiro escolhido no menu; no automático, a mesa da sala (de dia no tema claro)
   const campoPadrao = () => urlCampo(cfg.tabuleiro && cfg.tabuleiro !== 'auto' && CAMPOS.has(cfg.tabuleiro) ? cfg.tabuleiro
@@ -999,7 +1061,7 @@
     S.campoUid = L ? L.uid : null;
     // só Lugar com cenário próprio (jogo/campos/<código>.jpg) troca o tabuleiro
     // Modo História: sem Lugar no campo, o tabuleiro é o cenário do capítulo
-    const hc = S.historia && S.historia.cenario;
+    const hc0 = S.historia && S.historia.cenario, hc = hc0 && (hc0.includes('/') ? hc0 : urlCampo(hc0));
     trocarCampo(L ? urlCampo(L.id) : hc || campoPadrao(), L || hc ? 'cenario' : null);
     if (novo) setTimeout(() => faixa(`Campo: ${L.nome}`, `${J(L.dono).nome} mudou o lugar do duelo`, COR[J(L.dono).nome]), 50);
   }
@@ -1117,8 +1179,22 @@
       musica:   { tom: 53, modo: [0, 2, 4, 5, 7, 9, 10], prog: [0, 3, 5, 4], bpm: 104, arp: 'sawtooth', lead: 'square', corte: 1800 },  // Fá mixolídio, turnê
       espaco:   { tom: 52, modo: [0, 2, 3, 5, 7, 8, 10], prog: [0, 5, 3, 6], bpm: 80, arp: 'sine', lead: 'sine', corte: 900, longe: true }, // Mi menor, flutuando
     };
+    /* v115: várias músicas. Cada mundo toca uma sequência de "canções" (andamento, progressão, levada e tema
+       diferentes); a cada 24 compassos passa para a próxima, sem parar a trilha. */
+    const CANCOES = [
+      { nome: 'Abertura', transp: 0 },
+      { nome: 'Marcha do duelo', transp: -2, prog: [0, 3, 4, 4], bpm: 112, levada: 'marcha', tema: [[0, .5], [0, .5], [4, 1], [3, .5], [2, .5], [3, 1], [1, 1], [0, 2], [null, 2]] },
+      { nome: 'Balada da sala', transp: 3, prog: [0, 4, 5, 3], bpm: 72, levada: 'balada', arp: 'sine', tema: [[2, 1.5], [1, .5], [0, 2], [4, 1.5], [5, .5], [4, 2], [null, 1]] },
+      { nome: 'Galope', transp: 5, prog: [0, 6, 5, 6], bpm: 132, levada: 'galope', lead: 'sawtooth', tema: [[0, .5], [2, .5], [4, .5], [7, .5], [6, 1], [4, 1], [5, .5], [4, .5], [2, 1], [null, 2]] },
+      { nome: 'Suspense', transp: -5, prog: [0, 1, 0, 6], bpm: 88, levada: 'suspense', arp: 'square', tema: [[0, 2], [1, 2], [0, 1], [6, 1], [null, 2]] },
+      { nome: 'Festa', transp: 7, prog: [0, 4, 3, 4], bpm: 120, levada: 'festa', tema: [[4, .5], [4, .5], [5, .5], [7, 1], [5, .5], [4, 1], [2, .5], [0, 1.5], [null, 2]] },
+    ];
+    let cancaoAtual = 0;
     function trilhaPc(c, mundo) {
-      const T = TRILHAS[mundo] || TRILHAS.familia, t0 = c.currentTime;
+      const B = TRILHAS[mundo] || TRILHAS.familia, t0 = c.currentTime;
+      let T = B;
+      const escolher = i => { const C = CANCOES[i % CANCOES.length]; T = { ...B, ...C, tom: B.tom + (C.transp || 0), bpm: Math.round((C.bpm || B.bpm) * (B.longe ? .85 : 1)) }; };
+      escolher(cancaoAtual);
       const mestre = c.createGain(); mestre.gain.setValueAtTime(0.0001, t0); mestre.gain.exponentialRampToValueAtTime(.34, t0 + 4);
       // eco no tempo da música e um "salão" curto: dá corpo sem embolar
       const eco = c.createDelay(2), volta = c.createGain(), molhado = c.createGain();
@@ -1137,32 +1213,46 @@
       };
       const bumbo = (t, v) => { const o = c.createOscillator(), g = c.createGain(); o.frequency.setValueAtTime(130, t); o.frequency.exponentialRampToValueAtTime(42, t + .18); g.gain.setValueAtTime(v, t); g.gain.exponentialRampToValueAtTime(0.0001, t + .32); o.connect(g).connect(bBat); o.start(t); o.stop(t + .35); };
       const ruidoEm = (t, dur, tipo, freq, v) => { const s = c.createBufferSource(), f = c.createBiquadFilter(), g = c.createGain(); s.buffer = ruido; f.type = tipo; f.frequency.value = freq; g.gain.setValueAtTime(v, t); g.gain.exponentialRampToValueAtTime(0.0001, t + dur); s.connect(f).connect(g).connect(bBat); s.start(t, Math.random() * .5); s.stop(t + dur + .02); };
-      const beat = 60 / T.bpm, bar = beat * 4;
+      let beat = 60 / T.bpm, bar = beat * 4;
       // um tema curto que volta (o "gancho"), em graus da escala; null = pausa
       const TEMA = [[4, 1], [3, .5], [2, .5], [0, 1], [null, .5], [2, .5], [3, 1], [4, .5], [5, .5], [4, 2], [null, 2]];
       let prox = t0 + .2, compasso = 0;
       const agendar = () => {
         while (prox < c.currentTime + 1.5) {
-          const r = T.prog[compasso % T.prog.length], parte = Math.floor(compasso / 4) % 4; // 4 compassos calmos, depois a bateria entra, depois o tema
+          if (compasso > 0 && compasso % 24 === 0) { cancaoAtual++; escolher(cancaoAtual); beat = 60 / T.bpm; bar = beat * 4; prateEm(prox); }
+          const cc = compasso % 24;
+          const r = T.prog[cc % T.prog.length], parte = Math.min(3, Math.floor(cc / 4)); // 4 compassos calmos, depois a bateria entra, depois o tema
+          const lev = T.levada || 'normal';
           const acorde = [0, 2, 4].map(k => grau(r + k, 0));
           // acordes segurados (dois osciladores levemente desafinados = pad largo)
           acorde.forEach(n => { osc(prox, n, bar + .3, .022, 'sawtooth', bPad, .6, -7); osc(prox, n, bar + .3, .022, 'sawtooth', bPad, .6, 7); });
-          // baixo: a fundamental em colcheias, com a última subindo para a quinta
-          for (let i = 0; i < 8; i++) osc(prox + i * beat / 2, grau(r, -2) + (i === 7 ? 7 : 0), beat / 2 * .9, i % 2 ? .05 : .075, 'triangle', bBaixo, .005);
-          // arpejo em semicolcheias, subindo e descendo pelo acorde
-          if (parte > 0) for (let i = 0; i < 16; i++) { const k = [0, 1, 2, 3, 2, 1, 0, 1][i % 8]; osc(prox + i * beat / 4, k === 3 ? acorde[0] + 12 : acorde[k] + 12, beat / 4 * .8, .02, T.arp, bArp, .004); }
-          // bateria: bumbo no 1 e no 3, caixa no 2 e no 4, chimbal nas colcheias
+          // baixo: cada levada tem o seu desenho
+          if (lev === 'balada') { osc(prox, grau(r, -2), beat * 2 * .95, .08, 'triangle', bBaixo, .01); osc(prox + beat * 2, grau(r + 4, -2), beat * 2 * .95, .06, 'triangle', bBaixo, .01); }
+          else if (lev === 'galope') for (let i = 0; i < 12; i++) osc(prox + i * bar / 12, grau(r, -2) + (i % 3 === 2 ? 7 : 0), bar / 12 * .85, i % 3 ? .045 : .075, 'triangle', bBaixo, .004);
+          else if (lev === 'suspense') for (let i = 0; i < 4; i++) osc(prox + i * beat, grau(r, -2), beat * .5, .07, 'sawtooth', bBaixo, .004);
+          else for (let i = 0; i < 8; i++) osc(prox + i * beat / 2, grau(r, -2) + (i === 7 ? 7 : lev === 'festa' && i % 2 ? 12 : 0), beat / 2 * .9, i % 2 ? .05 : .075, 'triangle', bBaixo, .005);
+          // arpejo
+          if (parte > 0) {
+            const n = lev === 'balada' ? 8 : lev === 'galope' ? 12 : 16, passo = bar / n;
+            for (let i = 0; i < n; i++) { const k = [0, 1, 2, 3, 2, 1, 0, 1][i % 8]; osc(prox + i * passo, k === 3 ? acorde[0] + 12 : acorde[k] + 12, passo * (lev === 'balada' ? 1.6 : .8), lev === 'suspense' ? .014 : .02, T.arp, bArp, .004); }
+          }
+          // bateria
           if (parte > 0) for (let i = 0; i < 4; i++) {
             const t = prox + i * beat;
-            if (i % 2 === 0) bumbo(t, .32);
-            else { ruidoEm(t, .16, 'bandpass', 1800, .12); bumbo(t, .06); }
-            ruidoEm(t, .04, 'highpass', 8000, .035); ruidoEm(t + beat / 2, .03, 'highpass', 9000, .02);
+            if (lev === 'marcha') { bumbo(t, .3); if (i % 2) ruidoEm(t, .14, 'bandpass', 2000, .13); ruidoEm(t + beat * .75, .08, 'bandpass', 2200, .05); }
+            else if (lev === 'balada') { if (i === 0) bumbo(t, .28); if (i === 2) ruidoEm(t, .3, 'bandpass', 1400, .09); ruidoEm(t, .05, 'highpass', 8000, .02); }
+            else if (lev === 'galope') { bumbo(t, i % 2 ? .14 : .3); ruidoEm(t + beat / 3, .03, 'highpass', 9000, .03); ruidoEm(t + beat * 2 / 3, .03, 'highpass', 9000, .03); if (i % 2) ruidoEm(t, .12, 'bandpass', 1800, .1); }
+            else if (lev === 'suspense') { if (i === 0) bumbo(t, .34); ruidoEm(t + beat / 2, .02, 'highpass', 10000, .02); }
+            else if (lev === 'festa') { bumbo(t, .3); ruidoEm(t + beat / 2, .06, 'highpass', 7000, .05); if (i % 2) { ruidoEm(t, .12, 'bandpass', 1900, .12); ruidoEm(t, .1, 'highpass', 3000, .05); } }
+            else { if (i % 2 === 0) bumbo(t, .32); else { ruidoEm(t, .16, 'bandpass', 1800, .12); bumbo(t, .06); } ruidoEm(t, .04, 'highpass', 8000, .035); ruidoEm(t + beat / 2, .03, 'highpass', 9000, .02); }
           }
-          // o tema: entra na terceira e na quarta parte
-          if (parte >= 2 && compasso % 2 === 0) { let tt = prox; TEMA.forEach(([k, d]) => { if (k != null) osc(tt, grau(r + k, 1), d * beat * .95, .035, T.lead, bLead, .02); tt += d * beat; }); }
+          // o tema de cada canção: entra na terceira e na quarta parte
+          if (parte >= 2 && compasso % 2 === 0) { let tt = prox; (T.tema || TEMA).forEach(([k, d]) => { if (k != null) osc(tt, grau(r + k, 1), d * beat * .95, .035, T.lead, bLead, .02); tt += d * beat; }); }
           prox += bar; compasso++;
         }
       };
+      // virada de canção: um prato que sobe e explode (anuncia a música nova)
+      function prateEm(t) { const s = c.createBufferSource(), f = c.createBiquadFilter(), g = c.createGain(); s.buffer = ruido; s.loop = true; f.type = 'highpass'; f.frequency.setValueAtTime(3000, t - bar / 2); f.frequency.exponentialRampToValueAtTime(9000, t); g.gain.setValueAtTime(0.0001, t - bar / 2); g.gain.exponentialRampToValueAtTime(.08, t); g.gain.exponentialRampToValueAtTime(0.0001, t + 1.6); s.connect(f).connect(g).connect(bBat); s.start(Math.max(c.currentTime, t - bar / 2)); s.stop(t + 1.7); }
       agendar();
       mus = { mundo, mestre, timer: setInterval(agendar, 400) };
     }
@@ -1316,10 +1406,14 @@
           const voo = dur * (el.dataset.dono === String(EU) ? 1.35 : 1.7), cx = r.width / 2, cy = r.height / 2;
           // a mão do adversário é uma fileira de miniaturas: a carta sai dali já com metade do tamanho, para dar para ver
           if (sx < .45) { const k = .45, mx = a.r.left + a.r.width / 2, my = a.r.top + a.r.height / 2; dx = mx - r.width * k / 2 - r.left; dy = my - r.height * k / 2 - r.top; sx = sy = k; }
+          // v115: sobe da mão num arco, chega grande em cima da casa, inclinada, e bate de cima para baixo encaixando
+          const lado = dx > 0 ? -1 : 1;
           el.animate([
-            { transform: `translate(${dx}px,${dy}px) scale(${sx},${sy})`, transformOrigin: '0 0', zIndex: 60, filter: 'drop-shadow(0 4px 6px rgba(0,0,0,.4))' },
-            { transform: `translate(${dx * .35 - cx * .12}px,${dy * .35 - 28 - cy * .12}px) scale(1.12)`, transformOrigin: '0 0', zIndex: 60, offset: .62, filter: 'drop-shadow(0 24px 20px rgba(0,0,0,.45))' },
-            { transform: 'none', transformOrigin: '0 0', zIndex: 60, filter: 'drop-shadow(0 1px 2px rgba(0,0,0,.5))' }], { duration: voo, easing: 'cubic-bezier(.45,.05,.25,1)' });
+            { transform: `translate(${dx}px,${dy}px) scale(${sx},${sy})`, transformOrigin: '0 0', zIndex: 60, filter: 'drop-shadow(0 4px 6px rgba(0,0,0,.4))', easing: 'cubic-bezier(.3,.0,.4,1)' },
+            { transform: `translate(${dx * .45 - cx * .4}px,${dy * .45 - 70 - cy * .4}px) perspective(900px) rotateX(18deg) rotate(${lado * 7}deg) scale(1.4)`, transformOrigin: '0 0', zIndex: 60, offset: .42, filter: 'drop-shadow(0 34px 26px rgba(0,0,0,.45)) brightness(1.08)', easing: 'cubic-bezier(.4,0,.2,1)' },
+            { transform: `translate(${-cx * .3}px,${-cy * .3 - 46}px) perspective(900px) rotateX(24deg) rotate(${lado * 2}deg) scale(1.3)`, transformOrigin: '0 0', zIndex: 60, offset: .74, filter: 'drop-shadow(0 40px 26px rgba(0,0,0,.42)) brightness(1.12)', easing: 'cubic-bezier(.7,0,1,.5)' },
+            { transform: `translate(${cx * .05}px,${cy * .05}px) scale(.95)`, transformOrigin: '0 0', zIndex: 60, offset: .9, filter: 'drop-shadow(0 1px 1px rgba(0,0,0,.6)) brightness(1.25)', easing: 'ease-out' },
+            { transform: 'none', transformOrigin: '0 0', zIndex: 60, filter: 'drop-shadow(0 1px 2px rgba(0,0,0,.5))' }], { duration: voo * 1.12 });
           // a carta vira no ar (a do adversário sai virada da mão dele; a baixada vira de costas) em vez de trocar de repente
           // a baixada ainda não tem a frente desenhada (fica virada): põe a frente só durante o voo, senão aparece um retângulo vazio
           const cf = S.todas.get(el.dataset.uid), fr = el.querySelector('.face.frente');
@@ -1328,8 +1422,8 @@
           const sec = el.closest('.mesa > section');
           if (sec) { sec.style.zIndex = 70; setTimeout(() => { sec.style.zIndex = ''; }, voo + 30); }
           if (a.virada !== virada) inn.animate([{ transform: `rotateY(${a.virada === '1' ? 180 : 0}deg)` }, { transform: `rotateY(${a.virada === '1' ? 180 : 0}deg)`, offset: .2 }, { transform: `rotateY(${virada === '1' ? 180 : 0}deg)`, offset: .75 }, { transform: `rotateY(${virada === '1' ? 180 : 0}deg)` }], { duration: voo, easing: 'ease-in-out' });
-          pousar(el, voo);
-          maior = Math.max(maior, voo + 200);
+          pousar(el, voo * 1.12 * .9);
+          maior = Math.max(maior, voo * 1.12 + 200);
         } else if (pousa) {
           const voo = dur * 1.5, cx = r.width / 2, cy = r.height / 2;
           const alto = Math.max(sx, 1) * 1.28;
@@ -1454,19 +1548,22 @@
     const pares = [];
     for (const P of S.jogadores) for (const L of P.fundo) if (L && L.sub === 'equip' && !L.moita && L.equipado) {
       const m = S.todas.get(L.equipado), a = elDe(L), b = m && noCampo(m) && elDe(m);
-      if (a && b) pares.push([a, b]);
+      if (a && b) pares.push([a, b, L.uid, m.uid]);
     }
     if (!pares.length) { if (svg) svg.remove(); return; }
     if (!svg) { svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg'); svg.setAttribute('class', 'elos'); mesa.append(svg); }
     const m0 = mesa.getBoundingClientRect();
     svg.setAttribute('viewBox', `0 0 ${m0.width} ${m0.height}`);
-    svg.innerHTML = pares.map(([a, b]) => {
+    // no computador a ligação só aparece com o mouse em cima do Personagem ou do Equipamento
+    svg.classList.toggle('so-hov', pc());
+    svg.innerHTML = pares.map(([a, b, ua, ub]) => {
       const ra = a.getBoundingClientRect(), rb = b.getBoundingClientRect();
       const x1 = ra.left + ra.width / 2 - m0.left, y1 = ra.top + ra.height / 2 - m0.top, x2 = rb.left + rb.width / 2 - m0.left, y2 = rb.top + rb.height / 2 - m0.top;
       const cx = (x1 + x2) / 2 + (y2 - y1) * .25, cy = (y1 + y2) / 2 - (x2 - x1) * .25;
-      return `<path d="M${x1},${y1} Q${cx},${cy} ${x2},${y2}"/>`;
+      return `<path data-a="${ua}" data-b="${ub}" class="${hovUid === ua || hovUid === ub ? 'on' : ''}" d="M${x1},${y1} Q${cx},${cy} ${x2},${y2}"/>`;
     }).join('');
   }
+  const elosHov = () => mesa.querySelectorAll('svg.elos path').forEach(p => p.classList.toggle('on', !!hovUid && (p.dataset.a === hovUid || p.dataset.b === hovUid)));
   let jeitoPouso = 0;
   function pousar(el, atraso) {
     let chegou;
@@ -1485,6 +1582,12 @@
       // estrelinhas que espirram pelos cantos e um sopro de vento que varre para os lados
       const jeito = el.dataset.virada === '1' ? 0 : (jeitoPouso = (jeitoPouso + 1 + Math.floor(Math.random() * 3)) % 4);
       const er = (el.querySelector('.pos') || el).getBoundingClientRect(), cw = er.width, ch = er.height; // .pos: em defesa a carta está deitada
+      // computador: a casa "trava" a carta (um aro de luz que fecha nela) e uma onda de choque no pano
+      if (pc()) {
+        fx('encaixe', [{ transform: `translate(${x}px,${y}px) translate(-50%,-50%) scale(1.3)`, opacity: 0 }, { transform: `translate(${x}px,${y}px) translate(-50%,-50%) scale(1)`, opacity: 1, offset: .45 }, { transform: `translate(${x}px,${y}px) translate(-50%,-50%) scale(1.02)`, opacity: 0 }], { duration: 520, easing: 'cubic-bezier(.2,.8,.3,1)' }, `width:${cw + 8}px;height:${ch + 8}px`);
+        fx('onda-choque', [{ transform: `translate(${x}px,${y}px) translate(-50%,-50%) scale(.5)`, opacity: .8 }, { transform: `translate(${x}px,${y}px) translate(-50%,-50%) scale(${2.2 + peso * .5})`, opacity: 0 }], { duration: 560 + peso * 90, easing: 'cubic-bezier(.1,.7,.3,1)' }, `width:${cw * 1.3}px;height:${cw * .55}px`);
+        if (peso >= 2) tremer(mesa, peso === 3);
+      }
       if (jeito === 0) {
         fx('pouso', [{ transform: `translate(${x}px,${y}px) translate(-50%,-50%) scale(.4)`, opacity: .9 }, { transform: `translate(${x}px,${y}px) translate(-50%,-50%) scale(${1.9 * k})`, opacity: 0 }], { duration: 480 + peso * 80, easing: 'cubic-bezier(.1,.7,.3,1)' });
         for (let i = 0, n = [6, 10, 16, 26][peso]; i < n; i++) {
@@ -1894,48 +1997,52 @@
     const pts = els.map(meio);
     // o centro do redemoinho: onde estão os noivos do campo (os da mão vêm voando até lá)
     const doCampo = els.filter(el => el.closest('.slot')).map(meio), base = doCampo.length ? doCampo : pts;
-    const cx = base.reduce((s, p) => s + p[0], 0) / base.length, cy = base.reduce((s, p) => s + p[1], 0) / base.length;
+    let cx = base.reduce((s, p) => s + p[0], 0) / base.length, cy = base.reduce((s, p) => s + p[1], 0) / base.length;
     // as cartas da mão são maiores: todas entram no redemoinho do tamanho das do campo
     const campoEl = els.find(el => el.closest('.slot')) || els[0];
     const w = campoEl.getBoundingClientRect().width, esc0 = els.map(el => w / (el.getBoundingClientRect().width || w));
-    // 1) levantam e acendem
-    await Promise.all(els.map((el, i) => { el.style.zIndex = 60; return acabou(el.animate([{ transform: 'none', filter: 'none' }, { transform: `translateY(-14px) scale(${1.12 * esc0[i]})`, filter: 'brightness(1.35) drop-shadow(0 0 10px #ffd27a)' }], { duration: 260 * k, easing: 'ease-out', fill: 'forwards' })); }));
-    // 2) o redemoinho: cada carta gira em volta do centro, o raio fecha e a volta acelera
-    som.desfaz();
-    // voltas completas que aceleram até um giro bem rápido; aí o tufão sobe um pouco e cai de uma pancada só.
-    // Muitos quadros (no celular, com poucos, o giro rápido "pulava" e não parecia girar) e sem drop-shadow (pesava).
-    const dur = 1450 * k, passos = 100, voltas = 5, FIM_GIRO = .78, TOPO = .89;
-    const r0 = Math.max(w * 1.1, Math.min(w * 1.8, Math.max(...pts.map(([x, y]) => Math.hypot(x - cx, y - cy)))));
-    const giro = els.map((el, i) => {
-      const [x, y] = pts[i], a0 = Math.atan2(y - cy, x - cx) || (i / els.length) * Math.PI * 2;
-      const d0 = Math.hypot(x - cx, y - cy), kf = [];
-      for (let j = 0; j <= passos; j++) {
-        const t = j / passos;
-        const e = Math.pow(Math.min(t / FIM_GIRO, 1), 1.6);          // a volta acelera (logo no começo) até o fim do giro
-        const extra = t > FIM_GIRO ? (t - FIM_GIRO) / (1 - FIM_GIRO) : 0; // depois continua girando rapidíssimo
-        const ang = a0 + (e * voltas + extra * 2.2) * Math.PI * 2;
-        const rr = j === 0 ? d0 : Math.max(w * .12, (1 - e) * r0 * (t < .1 ? .75 + t * 2.5 : 1));
-        // sobe até o topo e cai de uma vez (pancada)
-        const sobe = t <= FIM_GIRO ? 0 : t <= TOPO ? (t - FIM_GIRO) / (TOPO - FIM_GIRO) : 1 - Math.pow((t - TOPO) / (1 - TOPO), 2);
-        const alt = -14 - sobe * w * 1.1;
-        const px = j === 0 ? 0 : cx + Math.cos(ang) * rr - x, py = j === 0 ? -14 : cy + Math.sin(ang) * rr * .5 - y + alt;
-        const esc = (1.12 - e * .62 - (t > TOPO ? (t - TOPO) / (1 - TOPO) * .2 : 0)) * esc0[i];
-        kf.push({ transform: `translate(${px}px,${py}px) rotate(${(e * voltas + extra * 2.2) * 200}deg) scale(${esc})`, filter: `brightness(${1.3 + e * 1.6})`, opacity: t > .97 ? 0 : 1 });
+    let giro;
+    if (pc()) { const f = furacaoPc(els, pts, cx, cy, w, esc0, k); giro = f.anims; cx = f.cx; cy = f.cy + 14; }
+    else {
+      // 1) levantam e acendem
+      await Promise.all(els.map((el, i) => { el.style.zIndex = 60; return acabou(el.animate([{ transform: 'none', filter: 'none' }, { transform: `translateY(-14px) scale(${1.12 * esc0[i]})`, filter: 'brightness(1.35) drop-shadow(0 0 10px #ffd27a)' }], { duration: 260 * k, easing: 'ease-out', fill: 'forwards' })); }));
+      // 2) o redemoinho: cada carta gira em volta do centro, o raio fecha e a volta acelera
+      som.desfaz();
+      // voltas completas que aceleram até um giro bem rápido; aí o tufão sobe um pouco e cai de uma pancada só.
+      // Muitos quadros (no celular, com poucos, o giro rápido "pulava" e não parecia girar) e sem drop-shadow (pesava).
+      const dur = 1450 * k, passos = 100, voltas = 5, FIM_GIRO = .78, TOPO = .89;
+      const r0 = Math.max(w * 1.1, Math.min(w * 1.8, Math.max(...pts.map(([x, y]) => Math.hypot(x - cx, y - cy)))));
+      giro = els.map((el, i) => {
+        const [x, y] = pts[i], a0 = Math.atan2(y - cy, x - cx) || (i / els.length) * Math.PI * 2;
+        const d0 = Math.hypot(x - cx, y - cy), kf = [];
+        for (let j = 0; j <= passos; j++) {
+          const t = j / passos;
+          const e = Math.pow(Math.min(t / FIM_GIRO, 1), 1.6);          // a volta acelera (logo no começo) até o fim do giro
+          const extra = t > FIM_GIRO ? (t - FIM_GIRO) / (1 - FIM_GIRO) : 0; // depois continua girando rapidíssimo
+          const ang = a0 + (e * voltas + extra * 2.2) * Math.PI * 2;
+          const rr = j === 0 ? d0 : Math.max(w * .12, (1 - e) * r0 * (t < .1 ? .75 + t * 2.5 : 1));
+          // sobe até o topo e cai de uma vez (pancada)
+          const sobe = t <= FIM_GIRO ? 0 : t <= TOPO ? (t - FIM_GIRO) / (TOPO - FIM_GIRO) : 1 - Math.pow((t - TOPO) / (1 - TOPO), 2);
+          const alt = -14 - sobe * w * 1.1;
+          const px = j === 0 ? 0 : cx + Math.cos(ang) * rr - x, py = j === 0 ? -14 : cy + Math.sin(ang) * rr * .5 - y + alt;
+          const esc = (1.12 - e * .62 - (t > TOPO ? (t - TOPO) / (1 - TOPO) * .2 : 0)) * esc0[i];
+          kf.push({ transform: `translate(${px}px,${py}px) rotate(${(e * voltas + extra * 2.2) * 200}deg) scale(${esc})`, filter: `brightness(${1.3 + e * 1.6})`, opacity: t > .97 ? 0 : 1 });
+        }
+        return acabou(el.animate(kf, { duration: dur, easing: 'linear', fill: 'forwards' }));
+      });
+      // vento: riscos de luz girando em volta e faíscas sendo sugadas para o centro
+      for (let j = 0; j < 14; j++) {
+        const a = Math.random() * 360, r = r0 * (.6 + Math.random() * .7), t0 = j * dur / 18;
+        fx('risco', [{ transform: `translate(${cx}px,${cy}px) rotate(${a}deg) translateX(${r}px) scaleY(.55) scaleX(.3)`, opacity: 0 },
+          { transform: `translate(${cx}px,${cy}px) rotate(${a + 120}deg) translateX(${r * .7}px) scaleY(.55) scaleX(.8)`, opacity: .9, offset: .4 },
+          { transform: `translate(${cx}px,${cy}px) rotate(${a + 300}deg) translateX(${r * .15}px) scaleY(.55) scaleX(.2)`, opacity: 0 }],
+          { duration: 700 * k, delay: t0, easing: 'ease-in', fill: 'backwards' }, `width:${w * .9}px;transform-origin:0 50%;z-index:59`);
       }
-      return acabou(el.animate(kf, { duration: dur, easing: 'linear', fill: 'forwards' }));
-    });
-    // vento: riscos de luz girando em volta e faíscas sendo sugadas para o centro
-    for (let j = 0; j < 14; j++) {
-      const a = Math.random() * 360, r = r0 * (.6 + Math.random() * .7), t0 = j * dur / 18;
-      fx('risco', [{ transform: `translate(${cx}px,${cy}px) rotate(${a}deg) translateX(${r}px) scaleY(.55) scaleX(.3)`, opacity: 0 },
-        { transform: `translate(${cx}px,${cy}px) rotate(${a + 120}deg) translateX(${r * .7}px) scaleY(.55) scaleX(.8)`, opacity: .9, offset: .4 },
-        { transform: `translate(${cx}px,${cy}px) rotate(${a + 300}deg) translateX(${r * .15}px) scaleY(.55) scaleX(.2)`, opacity: 0 }],
-        { duration: 700 * k, delay: t0, easing: 'ease-in', fill: 'backwards' }, `width:${w * .9}px;transform-origin:0 50%;z-index:59`);
-    }
-    for (let j = 0; j < 22; j++) {
-      const a = Math.random() * Math.PI * 2, r = r0 * (.8 + Math.random() * .8), x = cx + Math.cos(a) * r, y = cy + Math.sin(a) * r * .55;
-      fx('faisca', [{ transform: `translate(${x}px,${y}px)`, opacity: 0 }, { transform: `translate(${x}px,${y}px)`, opacity: 1, offset: .2 }, { transform: `translate(${cx}px,${cy - 14}px) scale(.3)`, opacity: 0 }],
-        { duration: 600 * k, delay: Math.random() * dur * .8, easing: 'ease-in', fill: 'backwards' }, 'z-index:61');
+      for (let j = 0; j < 22; j++) {
+        const a = Math.random() * Math.PI * 2, r = r0 * (.8 + Math.random() * .8), x = cx + Math.cos(a) * r, y = cy + Math.sin(a) * r * .55;
+        fx('faisca', [{ transform: `translate(${x}px,${y}px)`, opacity: 0 }, { transform: `translate(${x}px,${y}px)`, opacity: 1, offset: .2 }, { transform: `translate(${cx}px,${cy - 14}px) scale(.3)`, opacity: 0 }],
+          { duration: 600 * k, delay: Math.random() * dur * .8, easing: 'ease-in', fill: 'backwards' }, 'z-index:61');
+      }
     }
     await Promise.all(giro);
     els.forEach(el => { el.style.visibility = 'hidden'; if (el.dataset.uid) semVoo.add(el.dataset.uid); });
@@ -1958,6 +2065,55 @@
     fx('clarao', [{ opacity: .95 }, { opacity: 0 }], { duration: 420, easing: 'ease-out' });
     centroFusao = [cx, cy - 14];
     await espera(60);
+  }
+  /* Computador: a fusão é um furacão de verdade. As cartas sobem para o meio da mesa, entram num funil
+     que gira cada vez mais rápido (sem balançar: cada carta acompanha a volta, girando no próprio eixo),
+     as de trás ficam menores e escuras, o funil sobe e tudo é sugado para o centro. */
+  function furacaoPc(els, pts, cx0, cy0, w, esc0, k) {
+    const M = mesa.getBoundingClientRect(), cx = (cx0 + (M.left + M.width / 2)) / 2, cy = Math.min(cy0, M.top + M.height * .5) - w * .2;
+    const dur = 2100 * k, passos = 140, voltas = 9, R = w * 1.7, n = els.length;
+    som.desfaz();
+    // o funil de vento: anéis de luz que giram, do chão até o alto
+    for (let j = 0; j < 7; j++) {
+      const t = j / 6, rr = R * (1.25 - t * .75), yy = cy + w * .9 - t * w * 1.9;
+      fx('tufao-anel', [{ transform: `translate(${cx}px,${yy}px) translate(-50%,-50%) scale(.3) rotate(0deg)`, opacity: 0 },
+        { transform: `translate(${cx}px,${yy}px) translate(-50%,-50%) scale(1) rotate(${360 + j * 40}deg)`, opacity: .85, offset: .35 },
+        { transform: `translate(${cx}px,${yy - w * .6}px) translate(-50%,-50%) scale(.35) rotate(${1500 + j * 90}deg)`, opacity: 0 }],
+        { duration: dur, delay: j * 40, easing: 'cubic-bezier(.4,0,.6,1)' }, `width:${rr * 2}px;height:${rr * .62}px;z-index:58`);
+    }
+    for (let j = 0; j < 26; j++) {
+      const a = Math.random() * 360, r = R * (.5 + Math.random() * .8), t0 = Math.random() * dur * .75, y = cy + (Math.random() - .3) * w;
+      fx('risco', [{ transform: `translate(${cx}px,${y}px) rotate(${a}deg) translateX(${r}px) scaleY(.35) scaleX(.3)`, opacity: 0 },
+        { transform: `translate(${cx}px,${y}px) rotate(${a + 160}deg) translateX(${r * .7}px) scaleY(.35) scaleX(1)`, opacity: .9, offset: .45 },
+        { transform: `translate(${cx}px,${y - w * .5}px) rotate(${a + 380}deg) translateX(${r * .1}px) scaleY(.35) scaleX(.2)`, opacity: 0 }],
+        { duration: 620 * k, delay: t0, easing: 'ease-in', fill: 'backwards' }, `width:${w}px;transform-origin:0 50%;z-index:59`);
+    }
+    for (let j = 0; j < 30; j++) {
+      const a = Math.random() * Math.PI * 2, r = R * (1 + Math.random() * .9), x = cx + Math.cos(a) * r, y = cy + Math.sin(a) * r * .4 + w * .4;
+      fx('faisca', [{ transform: `translate(${x}px,${y}px)`, opacity: 0 }, { transform: `translate(${x}px,${y}px)`, opacity: 1, offset: .2 }, { transform: `translate(${cx}px,${cy - w * .5}px) scale(.3)`, opacity: 0 }],
+        { duration: 700 * k, delay: Math.random() * dur * .85, easing: 'ease-in', fill: 'backwards' }, 'z-index:61');
+    }
+    const anims = els.map((el, i) => {
+      const [x, y] = pts[i], a0 = (i / n) * Math.PI * 2 - Math.PI / 2, kf = [];
+      el.style.zIndex = 60;
+      for (let j = 0; j <= passos; j++) {
+        const t = j / passos;
+        // entrada (vai para o funil), giro que acelera, sucção final
+        const ent = Math.min(1, t / .14), eEnt = 1 - Math.pow(1 - ent, 3);
+        const g = Math.pow(Math.max(0, (t - .08) / .92), 2.1);
+        const ang = a0 + g * voltas * Math.PI * 2;
+        const rr = R * (1 - g * .9) * (t > .9 ? 1 - (t - .9) / .1 : 1);
+        const prof = Math.sin(ang);                       // -1 atrás, +1 na frente
+        const ox = cx + Math.cos(ang) * rr, oy = cy + prof * rr * .32 - g * w * 1.1;
+        const px = (ox - x) * eEnt, py = (oy - y) * eEnt - (1 - eEnt) * 20 * ent;
+        const esc = (1 - g * .55) * (1 + prof * .22 * eEnt) * esc0[i];
+        const giroY = g * voltas * 540;                   // cada carta gira no próprio eixo (de frente e de costas)
+        kf.push({ transform: `translate(${px}px,${py}px) perspective(600px) rotateY(${giroY}deg) rotateZ(${Math.cos(ang) * 8 * eEnt}deg) scale(${esc})`,
+          filter: `brightness(${(1.1 + g * 1.8) * (1 + prof * .25)})`, opacity: t > .97 ? 0 : 1, zIndex: Math.round(60 + prof * 10) });
+      }
+      return acabou(el.animate(kf, { duration: dur, easing: 'linear', fill: 'forwards' }));
+    });
+    return { anims, cx, cy: cy - w * 1.1 };
   }
   const meio = el => { const r = el.getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; };
   function fx(cls, kf, op, estilo) {
@@ -3038,6 +3194,13 @@
   addEventListener('beforeinstallprompt', e => { e.preventDefault(); pedidoInstalar = e; if (!inicio.hidden) telaInicio(); });
   addEventListener('appinstalled', () => { pedidoInstalar = null; if (!inicio.hidden) telaInicio(); });
   if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
+  /* Computador: o navegador só deixa entrar em tela cheia depois de um clique ou tecla; então a tela cheia
+     começa no primeiro toque no menu (se a pessoa sair com Esc, não volta sozinha até apertar o botão). */
+  let telaCheiaAuto = true;
+  const tentarTelaCheia = () => { if (telaCheiaAuto && cfg.telaCheia !== false && ehComputador() && !document.fullscreenElement) telaCheia(true); };
+  addEventListener('pointerdown', tentarTelaCheia, true);
+  addEventListener('keydown', ev => { if (ev.key !== 'Escape' && ev.key !== 'F11') tentarTelaCheia(); }, true);
+  document.addEventListener('fullscreenchange', () => { if (!document.fullscreenElement) telaCheiaAuto = false; if (!inicio.hidden && ehComputador()) telaInicio(); });
   function telaCheia(pedido) {
     const d = document.documentElement;
     // no computador o jogo não entra sozinho em tela cheia (quem quiser aperta F11 ou usa o menu)
@@ -3210,6 +3373,7 @@
     mesa.querySelectorAll('.carta.hov').forEach(e => { if (e !== el) e.classList.remove('hov'); });
     hovUid = u; if (!el) hovVars = '';
     if (el) el.classList.add('hov');
+    elosHov();
   }
   // a carta da mão sob o mouse inclina para o lado dele e o brilho holográfico corre junto
   document.addEventListener('pointermove', e => {
@@ -3241,11 +3405,67 @@
   window.MesaTela.pilha = (tipo, id) => { const P = S && S.jogadores[id]; if (!P) return null; const L = tipo === 'gel' ? P.cemiterio : P.baralho; return { n: L.length, topo: tipo === 'gel' && L.length ? L[L.length - 1].uid : null, minha: P.id === EU }; };
 
   // a ponte: o que o motor pode pedir à tela
+  /* ---------- corrente (Chain): selos numerados presos por correntes, resolvidos do último para o primeiro ---------- */
+  const corr = { selos: new Map(), svg: null };
+  function correnteCentro(c) { const el = elDe(c); if (!el) return null; const r = el.getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2, r.width]; }
+  function correnteDesenhar() {
+    if (!corr.svg) { corr.svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg'); corr.svg.setAttribute('class', 'corrente-fio'); document.body.append(corr.svg); }
+    const pts = [...corr.selos.values()].sort((a, b) => a.n - b.n).map(x => x.p);
+    corr.svg.setAttribute('viewBox', `0 0 ${innerWidth} ${innerHeight}`);
+    corr.svg.innerHTML = pts.slice(1).map((p, i) => { const q = pts[i]; return `<line x1="${q[0]}" y1="${q[1]}" x2="${p[0]}" y2="${p[1]}"/>`; }).join('');
+  }
+  function correnteSelo(c, n) {
+    if (corr.selos.has(n)) return;
+    const p = correnteCentro(c); if (!p) return;
+    const el = document.createElement('div');
+    el.className = 'corrente-selo'; el.innerHTML = `<i></i><b>${n}</b><small>Elo</small>`;
+    el.style.left = p[0] + 'px'; el.style.top = p[1] + 'px';
+    el.style.setProperty('--sw', Math.max(34, Math.min(50, p[2] * .5)) + 'px');
+    document.body.append(el);
+    el.animate([{ transform: 'translate(-50%,-50%) scale(2.6) rotate(-200deg)', opacity: 0 }, { transform: 'translate(-50%,-50%) scale(.9) rotate(12deg)', opacity: 1, offset: .7 }, { transform: 'translate(-50%,-50%) scale(1) rotate(0)' }], { duration: 520, easing: 'cubic-bezier(.2,.8,.3,1.2)' });
+    corr.selos.set(n, { el, p, c });
+    correnteDesenhar();
+    // o selo acompanha a carta se ela se mexer (redesenho da mesa, carta que vira ou muda de casa)
+    if (!corr.raf) { const seguir = () => { if (!corr.selos.size) { corr.raf = 0; return; } corr.selos.forEach(x => { const q = correnteCentro(x.c); if (q && (Math.abs(q[0] - x.p[0]) + Math.abs(q[1] - x.p[1]) > 1)) { x.p = q; x.el.style.left = q[0] + 'px'; x.el.style.top = q[1] + 'px'; corr.mudou = 1; } }); if (corr.mudou) { corr.mudou = 0; correnteDesenhar(); } corr.raf = requestAnimationFrame(seguir); }; corr.raf = requestAnimationFrame(seguir); }
+  }
+  async function correnteElo(cartas, n) {
+    if (!pc()) return; // o celular fica como está
+    if (n === 2) correnteSelo(cartas[0], 1);
+    correnteSelo(cartas[n - 1], n);
+    som.virar && som.virar();
+    await espera(380);
+  }
+  async function correnteResolve(c, n) {
+    if (!pc()) return; // o celular fica como está
+    const x = corr.selos.get(n); if (!x) return;
+    x.el.classList.add('resolve');
+    const el = elDe(c);
+    if (el) el.animate([{ filter: 'brightness(1)' }, { filter: 'brightness(1.8) drop-shadow(0 0 18px #ffd56a)' }, { filter: 'brightness(1)' }], { duration: 520 });
+    await espera(420);
+  }
+  async function correnteParte(n) {
+    if (!pc()) return; // o celular fica como está
+    const x = corr.selos.get(n); if (!x) return;
+    corr.selos.delete(n);
+    x.el.animate([{ transform: 'translate(-50%,-50%) scale(1)', opacity: 1 }, { transform: 'translate(-50%,-50%) scale(1.5) rotate(25deg)', opacity: 0, filter: 'blur(3px)' }], { duration: 360, easing: 'ease-in', fill: 'forwards' }).finished.then(() => x.el.remove(), () => x.el.remove());
+    for (let k = 0; k < 8; k++) {
+      const f = document.createElement('i'); f.className = 'corrente-caco';
+      f.style.left = x.p[0] + 'px'; f.style.top = x.p[1] + 'px'; document.body.append(f);
+      const a = k / 8 * Math.PI * 2, d = 40 + Math.random() * 40;
+      f.animate([{ transform: 'translate(-50%,-50%)', opacity: 1 }, { transform: `translate(calc(-50% + ${Math.cos(a) * d}px), calc(-50% + ${Math.sin(a) * d}px)) rotate(${200 + k * 40}deg)`, opacity: 0 }], { duration: 480, easing: 'cubic-bezier(.2,.7,.3,1)' }).finished.then(() => f.remove(), () => f.remove());
+    }
+    correnteDesenhar();
+    await espera(160);
+  }
+  function correnteFim() { corr.selos.forEach(x => x.el.remove()); corr.selos.clear(); if (corr.svg) { corr.svg.remove(); corr.svg = null; } }
+
   Object.assign(tela, {
+    correnteElo, correnteResolve, correnteParte, correnteFim,
     acabou, animarAtaque, baixadaFx, casarFx, chamadoFx, comando, confronto, contar, corDaVez, decidir, desfazerFx, destaque, elAlvo, elDe, elJog, elos, entradaEpica, escolher, escolherAlvo, espera, estilhacar, faixa, fimDeJogo, flutuar, frente, fx, golpe, letreiro, livre, mostrarErro, nEspNovo, numero, perguntarHumano, pouso, preCarregar, querAssistir, raioFx, regrasDe, render, revelarCompra, rolarDados, sacrificioFx, salvarCfg, seloFx, tremer, turnoHumano,
     som, REDE,
     estado: (s, e, c) => { S = s; EU = e; cfg = c; },
     mostrarLog: () => { const lg = mesa.querySelector('.j-log'); if (lg) lg.textContent = S.log[S.log.length - 1] || ''; },
     abrirMesa: () => { inicio.hidden = true; mesa.hidden = false; },
   });
+  if (/^(localhost|127\.0\.0\.1)$/.test(location.hostname)) window.__tela = tela; // só para testar no computador
 })();

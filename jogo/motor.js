@@ -191,7 +191,8 @@
     return '';
   }
   const nomeCurto = m => m.nome.split(/[ ,]/)[0];
-  const semAtaque = () => cfg.chegada && S.volta === 1;
+  // rodada de chegada: com 3 ou 4 jogadores ninguém ataca na 1ª rodada; no 1x1 (como no Yu-Gi-Oh) só quem começa não ataca
+  const semAtaque = () => cfg.chegada && S.volta === 1 && (S.jogadores.length > 2 || S.vez === S.inicio);
   const nTrib = c => (S && S.semTrib === S.turno && c.dono === S.vez ? 0 : c.nivel >= 7 ? 2 : c.nivel >= 5 ? 1 : 0);
   const log = m => { S.log.push(m); if (S.log.length > 300) S.log.shift(); };
 
@@ -642,10 +643,14 @@
       const r = await perguntar({ tipo: 'ativacao', de: ult.jogador, elo: ult });
       if (!r) break;
       elos.push(r);
+      // corrente (como no Yu-Gi-Oh): cada resposta ganha o seu número e fica presa à anterior
+      if (tela.correnteElo) await tela.correnteElo(elos.map(x => x.carta), elos.length);
       await anunciar(r, elos.length);
     }
     for (let k = elos.length - 1; k >= 0; k--) {
       const e = elos[k];
+      // resolve de trás para frente: o último elo brilha, resolve e se parte
+      if (elos.length > 1 && tela.correnteResolve) await tela.correnteResolve(e.carta, k + 1);
       if (e.anulado) {
         log(`${e.carta.nome} foi anulada.`);
         flutuar(elDe(e.carta), 'Anulada!', 'info');
@@ -656,7 +661,9 @@
         continue;
       }
       await resolver(e);
+      if (elos.length > 1 && tela.correnteParte) await tela.correnteParte(k + 1);
     }
+    if (elos.length > 1 && tela.correnteFim) tela.correnteFim();
   }
 
   async function anunciar(e, n) {
@@ -1234,7 +1241,7 @@
     P.atacadoPor.clear();
     const tarde = cfg.tarde && S.volta >= cfg.tarde;
     await render();
-    await faixa(P.id === EU ? 'Sua vez!' : `Vez de ${P.nome}`, `Rodada ${S.volta}${semAtaque() ? ' · rodada de chegada, ninguém ataca' : tarde ? ' · tá tarde, gente' : ''}`, corDaVez(P), { grande: true });
+    await faixa(P.id === EU ? 'Sua vez!' : `Vez de ${P.nome}`, `Rodada ${S.volta}${semAtaque() ? (S.jogadores.length > 2 ? ' · rodada de chegada, ninguém ataca' : ' · quem começa não ataca') : tarde ? ' · tá tarde, gente' : ''}`, corDaVez(P), { grande: true });
     if (tarde) {
       log(`Tá tarde, gente: ${P.nome} perde 300.`);
       await dano(P, 300);

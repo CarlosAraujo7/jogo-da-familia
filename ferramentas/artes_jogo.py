@@ -4,7 +4,8 @@ Pega as artes prontas (N.jpeg, NNN-apelido.jpeg, carta-*.jpeg e lugar-*.jpeg) de
 reduz para 760 px de largura (nítida no celular, que tem tela de alta densidade) e grava em jogo/artes/ só as que aparecem em jogo/cartas.js.
 Também escreve jogo/artes/lista.js, a lista que o jogo usa para saber quais artes existem.
 Cenários do tabuleiro: campo-<código>.jpeg (campo-mesa, campo-mesa-dia, campo-academia...) vão para jogo/campos/
-com 900 px de largura, e a lista deles para jogo/campos/lista.js. O código é o da carta de Lugar em cartas.js.
+com 900 px de largura, e a lista deles para jogo/campos/lista.js. Versões largas (16:9) para o computador:
+largo-<código>.png vão para jogo/campos/pc/ com até 1920 px. O código é o da carta de Lugar em cartas.js.
 Rode de novo sempre que fizer artes novas ou mudar as cartas, e aumente o ?v=N em jogo/index.html.
 
 Uso:  python -I ferramentas/artes_jogo.py [pasta-das-artes]
@@ -30,7 +31,7 @@ def chave(stem):
 
 
 def usadas():
-    js = (RAIZ / 'jogo' / 'cartas.js').read_text(encoding='utf-8')
+    js = ''.join((RAIZ / 'jogo' / f).read_text(encoding='utf-8') for f in ('cartas.js', 'cartas-historia.js') if (RAIZ / 'jogo' / f).exists())
     nomes = set()
     for campo in re.findall(r"foto: (\[[^\]]*\]|'[^']*')", js):
         nomes.update(chave(n) for n in re.findall(r"'([^']+)'", campo))
@@ -85,6 +86,7 @@ def main():
 
 CAMPOS = RAIZ / 'jogo' / 'campos'
 NOME_CAMPO = re.compile(r'^campo-([a-zA-Z0-9-]+)\.(jpe?g|png|webp)$', re.I)
+NOME_LARGO = re.compile(r'^largo-([a-zA-Z0-9-]+)\.(jpe?g|png|webp)$', re.I)
 
 
 def campos():
@@ -98,6 +100,20 @@ def campos():
         if img.width > 900:
             img = img.resize((900, round(img.height * 900 / img.width)), Image.LANCZOS)
         img.save(CAMPOS / (m.group(1) + '.jpg'), quality=78, optimize=True, progressive=True)
+    # versões largas (16:9) para o computador: largo-<código>.png vão para jogo/campos/pc/
+    PC = CAMPOS / 'pc'
+    PC.mkdir(exist_ok=True)
+    for arq in arquivos():
+        m = NOME_LARGO.match(arq.name)
+        if not arq.is_file() or not m:
+            continue
+        alvo = PC / (m.group(1) + '.jpg')
+        if alvo.exists() and alvo.stat().st_mtime >= arq.stat().st_mtime:
+            continue
+        img = Image.open(arq).convert('RGB')
+        if img.width > 1920:
+            img = img.resize((1920, round(img.height * 1920 / img.width)), Image.LANCZOS)
+        img.save(alvo, quality=84, optimize=True, progressive=True)
     # miniaturas para escolher o tabuleiro no menu (leves, para não baixar os cenários inteiros)
     (CAMPOS / 'mini').mkdir(exist_ok=True)
     for f in CAMPOS.glob('*.jpg'):
@@ -109,7 +125,8 @@ def campos():
     (CAMPOS / 'lista.js').write_text(
         '/* Gerado por ferramentas/artes_jogo.py: cenários do tabuleiro em jogo/campos/. */\n'
         'window.CAMPOS_SITE = ' + json.dumps(feitos) + ';\n'
-        'window.CAMPOS_V = ' + json.dumps(versao(CAMPOS)) + ';\n', encoding='utf-8')
+        'window.CAMPOS_V = ' + json.dumps(versao(CAMPOS)) + ';\n'
+        'window.CAMPOS_PC = ' + json.dumps(sorted(f.stem for f in PC.glob('*.jpg'))) + ';\n', encoding='utf-8')
     print(f'{len(feitos)} cenários em {CAMPOS}:', ', '.join(feitos))
 
 

@@ -35,6 +35,21 @@ Mesa no ar: versão `?v=101` em `jogo/index.html`. Para testar localmente, sirva
 - **Fusões:** nada de carta dividida com metade de uma arte e metade de outra. Cada fusão tem **uma arte nova** dela (gerada no Gemini). Enquanto não existe, usa uma arte provisória que já existe (segundo item do campo `foto`).
 - Os materiais da fusão são **por pessoa, não por carta**: qualquer carta do Pedro com qualquer carta da Milena, qualquer Carlos com qualquer Virna.
 
+## Computador: menu, corrente, furacão e cenários em 2K (v115, 19/12/2026)
+- **Menu do computador novo** (`htmlInicioPc`): barra lateral com as abas (Duelar, Online, Modo História, Cartas, Regras, Som, Tabuleiro, Fotos) e o palco ao lado. "Quem é você?" com avatares grandes à esquerda e as escolhas à direita. O celular continua com o menu antigo.
+- **Tela cheia** no primeiro clique (opção `telaCheia`, em Som e ritmo). Se a pessoa sai da tela cheia, o jogo não força de novo.
+- **Baralho e Cemitério ao lado do campo** (`lado-bar`/`lado-gel`), zoom menor (mão mais longe do tabuleiro).
+- **Ligação Personagem–Equipamento** só aparece com o mouse em cima de uma das duas (`elosHov`).
+- **Personagens com moldura de cobre** no computador, para não confundir com o **aro de ativação**, que agora é um anel dourado que corre em volta da carta (`@property --aro`).
+- **1x1:** só quem começa não ataca na 1ª rodada (`semAtaque` no motor).
+- **Corrente (Chain):** com 2 ou mais elos, cada carta ganha um selo numerado preso aos outros por uma corrente dourada. Resolve do último para o primeiro: o selo brilha, a carta resolve e o selo se parte (`correnteElo`, `correnteResolve`, `correnteParte`, `correnteFim`, chamados pelo `corrente()` do motor). Só no computador.
+- **Fusão em furacão** (`furacaoPc`): as cartas sobem para um funil de anéis de vento que gira cada vez mais rápido, cada carta gira no próprio eixo, as de trás ficam menores e escuras, e tudo é sugado para o centro. O celular mantém o redemoinho antigo.
+- **Pouso:** a carta sobe num arco, chega grande e inclinada em cima da casa e bate encaixando (aro de luz que trava, onda de choque no pano e tremor nas cartas pesadas).
+- **Música:** 6 canções que se revezam a cada 24 compassos (Abertura, Marcha do duelo, Balada da sala, Galope, Suspense, Festa), cada uma com levada, andamento e tema próprios, com um prato na virada.
+- **Cenários largos em 2K** (2720×1530) para o computador: `acervo/artes/*/largo-<id>.png` → `jogo/campos/pc/<id>.jpg` pelo `artes_jogo.py` (lista em `window.CAMPOS_PC`). No celular continuam os cenários em pé.
+- Em localhost, `window.__tela` dá acesso às funções da tela, para testar efeitos pelo console.
+- **Falta (pedidos do Carlos):** personagens aparecendo na tela com falas e reações durante o duelo (ex.: Carlos com cara de dor depois de um golpe forte, precisa de retratos de reação no Gemini); cenas animadas da história (o Gemini tem "Animar"); mais efeitos de ataque (chamas, feixes de luz, raio laser); regras do Yu-Gi-Oh que ainda faltam (velocidade de magia, armadilha só no turno seguinte ao baixar, equipamento destruído junto, uma vez por turno) e ajustar as cartas a elas.
+
 ## Foco: só o computador (19/12/2026)
 O Carlos decidiu que daqui para a frente o foco é **somente a versão de computador**. Trabalhe e teste só no computador, em 1920×1080 e 1536×790. A versão de celular fica como está: não precisa de teste nem de opção nova.
 

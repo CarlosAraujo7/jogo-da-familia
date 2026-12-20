@@ -53,7 +53,7 @@ window.CAMPANHAS = {
        bem = o lado do bem venceu; mal = o lado do mal venceu. "ganha" põe cartas no baralho de um lado dali em diante. */
     capitulos: {
       taverna: {
-        n: 1, cenario: 'artes/lugar-fantasia-taverna.jpg', titulo: 'A Noite da Taverna', arte: 'lugar-fantasia-taverna', campo: 'fantTaverna',
+        n: 1, cenario: 'historia-taverna', titulo: 'A Noite da Taverna', arte: 'lugar-fantasia-taverna', campo: 'fantTaverna',
         abertura: [
           'Sexta à noite na Taverna da Tia Rosely. Pedro dorme em cima do escudo, Milena dá cerveja de milho para a lhama, e a Senha do Wi-Fi Lendária brilha num pergaminho atrás do balcão.',
           'De repente, as luzes apagam. Quando voltam, o pergaminho sumiu e {Vilao} está na porta, com ele na mão. "Agora quem decide quem tem internet sou eu."',
@@ -64,7 +64,7 @@ window.CAMPANHAS = {
         mal: { texto: '{Vilao} sai pela porta da frente, rindo, e ainda leva o Heitor, o Cavaleiro Negro, que estava pagando a conta. {heroi} acorda amarrado no porão da taverna.', vai: 'masmorra', ganha: { mal: ['fantHeitor'] } },
       },
       ponte: {
-        n: 2, cenario: 'campos/castelo.jpg', titulo: 'A Ponte da Esfinge', arte: 'carta-fantasia-tia-bibia', campo: null,
+        n: 2, cenario: 'historia-ponte', titulo: 'A Ponte da Esfinge', arte: 'carta-fantasia-tia-bibia', campo: null,
         abertura: [
           'O mapa leva à única ponte do reino. No meio dela, a Tia Bibia, a Esfinge das Perguntas, bloqueia a passagem.',
           'Ninguém atravessa sem responder. "E o namoro? E a faculdade? E quando vem o neto?" {vilao} já está do outro lado, e {heroi} ainda está respondendo.',
@@ -75,7 +75,7 @@ window.CAMPANHAS = {
         mal: { texto: '{Vilao} atravessa enquanto {heroi} explica, pela terceira vez, que o namoro está ótimo. Quando a ponte libera, só sobrou poeira e marcas de casco de lhama na estrada.', vai: 'estrada', ganha: { mal: ['fantBibia'] } },
       },
       masmorra: {
-        n: 2, cenario: 'artes/lugar-fantasia-masmorra.jpg', titulo: 'A Masmorra da Senha', arte: 'lugar-fantasia-masmorra', campo: 'fantMasmorra',
+        n: 2, cenario: 'historia-masmorra', titulo: 'A Masmorra da Senha', arte: 'lugar-fantasia-masmorra', campo: 'fantMasmorra',
         abertura: [
           '{Heroi} foi levado para a Masmorra da Senha do Wi-Fi, onde {vilao} guarda o pergaminho. O guarda da cela é o Pedro, que dorme em pé desde terça.',
           'Milena aparece na janelinha com a lhama: "Eu te tiro daqui, mas você vai ter que passar por quem está lá embaixo."',
@@ -86,7 +86,7 @@ window.CAMPANHAS = {
         mal: { texto: '{Vilao} termina de ler a senha. Com ela, faz uma proposta que ninguém em Russas recusa: paga um ano do aluguel do Tio Zenê, o Dragão. O dragão agora trabalha para o mal.', vai: 'dragao', ganha: { mal: ['fantZeneDragao'] } },
       },
       covil: {
-        n: 3, cenario: 'campos/casteloUno.jpg', titulo: 'O Covil do Dragão do Aluguel', arte: 'carta-fantasia-tio-zene-dragao', campo: null,
+        n: 3, cenario: 'historia-covil', titulo: 'O Covil do Dragão do Aluguel', arte: 'carta-fantasia-tio-zene-dragao', campo: null,
         abertura: [
           'O Tio Zenê, o Dragão do Aluguel, dorme em cima de uma pilha de boletos. {vilao} chegou antes e está tentando acordar o dragão para fazer um acordo.',
           '{Heroi} chega correndo, com a Gata Mãe no colo. Se o dragão acordar do lado errado, o reino inteiro vai pagar juros.',
@@ -96,7 +96,7 @@ window.CAMPANHAS = {
         mal: { texto: '{Vilao} acorda o dragão com um boleto pago. Agora o dragão protege a Torre do Sábio, onde o ritual da senha vai começar.', vai: 'torreSombria', ganha: { mal: ['fantContaDragao'] } },
       },
       estrada: {
-        n: 3, cenario: 'campos/machuPicchu.jpg', titulo: 'A Estrada das Lhamas', arte: 'carta-fantasia-carruagem', campo: null,
+        n: 3, cenario: 'historia-estrada', titulo: 'A Estrada das Lhamas', arte: 'carta-fantasia-carruagem', campo: null,
         abertura: [
           'A estrada do sul está tomada pela Carruagem Estressada e por uma manada de lhamas de guerra. No meio da confusão, {heroi} e {vilao} se encontram de novo.',
           'Milena grita do alto da carruagem: "Quem segurar as lhamas ganha carona até a torre!"',
@@ -106,7 +106,7 @@ window.CAMPANHAS = {
         mal: { texto: '{Vilao} rouba a carruagem inteira, lhamas incluídas, e se tranca na Torre do Sábio para começar o ritual.', vai: 'torreSombria', ganha: { mal: ['fantCarruagem'] } },
       },
       dragao: {
-        n: 3, cenario: 'campos/casteloUno.jpg', titulo: 'O Dragão Contratado', arte: 'carta-fantasia-conta-dragao', campo: null,
+        n: 3, cenario: 'historia-covil', titulo: 'O Dragão Contratado', arte: 'carta-fantasia-conta-dragao', campo: null,
         abertura: [
           'Com o aluguel em dia, o Tio Zenê voa sobre Russas cobrando de todo mundo. {Vilao} vai montado nas costas dele.',
           '{Heroi}, com a Milena e o Pedro (finalmente acordado), sobe a Colina da Guilda para enfrentar os dois. O Good End, Grão-Mestre da Guilda, empresta a última espada que sobrou.',
@@ -116,7 +116,7 @@ window.CAMPANHAS = {
         mal: { texto: 'O dragão pousa na Torre do Sábio com {vilao}. O ritual começa e o céu de Russas fica cinza de tela de carregamento.', vai: 'coroacao', ganha: { mal: ['fantSenhaWifi'] } },
       },
       torre: {
-        n: 4, cenario: 'campos/biblioteca.jpg', final: true, titulo: 'A Torre do Sábio', arte: 'carta-fantasia-paulo', campo: null,
+        n: 4, cenario: 'historia-torre', final: true, titulo: 'A Torre do Sábio', arte: 'carta-fantasia-paulo', campo: null,
         abertura: [
           'No alto da torre, o Paulo Solares, o Sábio, guarda o roteador antigo do reino. {Vilao} precisa dele para trocar a senha para sempre.',
           '{Heroi} chega com o reino inteiro atrás: a Tia Rosely com a panela, a Milena com a lhama, o Pedro de pijama. É o último duelo.',
@@ -126,7 +126,7 @@ window.CAMPANHAS = {
         mal: { fim: 'virada' },
       },
       torreSombria: {
-        n: 4, cenario: 'campos/castelo.jpg', final: true, titulo: 'A Torre Sombria', arte: 'carta-fantasia-heitor', campo: null,
+        n: 4, cenario: 'historia-torre-sombria', final: true, titulo: 'A Torre Sombria', arte: 'carta-fantasia-heitor', campo: null,
         abertura: [
           'A torre está cercada pelos homens do Heitor, o Cavaleiro Negro. Lá dentro, {Vilao} já digitou metade da senha nova.',
           '{Heroi} entra sozinho, com o que sobrou da viagem. Não tem plano. Tem um baralho e muita raiva.',
@@ -136,7 +136,7 @@ window.CAMPANHAS = {
         mal: { fim: 'offline' },
       },
       coroacao: {
-        n: 4, cenario: 'campos/castelo.jpg', final: true, titulo: 'A Coroação', arte: 'carta-fantasia-senha-wifi', campo: null,
+        n: 4, cenario: 'historia-trono', final: true, titulo: 'A Coroação', arte: 'carta-fantasia-senha-wifi', campo: null,
         abertura: [
           'O reino inteiro está ajoelhado sem sinal. {Vilao} está a uma palavra de virar Soberano de Russas, com a coroa já na cabeça.',
           '{Heroi} aparece no salão do trono com uma última carta guardada. "Antes de você trocar essa senha, a gente ainda tem um duelo."',

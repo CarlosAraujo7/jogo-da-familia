@@ -114,7 +114,7 @@
 <body>
   <div id="fundo"></div>
   <main id="app"></main>
-  <script src="../jogo/cartas.js?v=114"></script>
+  <script src="../jogo/cartas.js?v=115"></script>
   <script src="../jogo/cartas-historia.js?v=114"></script>
   <script src="../jogo/artes/lista.js?v=114"></script>
   <script src="campanha.js?v=2"></script>
@@ -216,7 +216,7 @@
       E.duelo = quando; salvar();
       const H = {
         cap: E.cap, quando, titulo: K.titulo, capitulo: `Capítulo ${K.n}`, eu: E.eu, mundo: 'fantasia',
-        cenario: K.cenario || 'campos/castelo.jpg',
+        cenario: K.cenario || 'castelo',
         lados: { [E.bem]: 'bem', [outro(E.bem)]: 'mal' },
         baralhos: { [E.bem]: baralho('bem').todas, [outro(E.bem)]: baralho('mal').todas },
         paciencia: d.paciencia || {}, mao, campo: d.campoInicial || {}, regras: C.regras,
