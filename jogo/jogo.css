@@ -2184,3 +2184,94 @@ html.pc .tp-parente { --moldura: #9a5f34; --topo: 92, 46, 16; --tipo-txt: #7a452
 .reacao-pc.r-dor .rp-fala { background: #ffe9e6; }
 .reacao-pc.r-dor .rp-fala::before { border-right-color: #ffe9e6; }
 .reacao-pc.deles.r-dor .rp-fala::before { border-left-color: #ffe9e6; border-right-color: transparent; }
+
+/* ================= Modo História (Carlos x Virna, 1x1, computador) — 20/12/2026 =================
+   Lei: daqui em diante só se mexe aqui. Tudo com .mesa.pc.hist; as outras mesas ficam como estão. */
+
+/* mesa inclinada em 3D (perspectiva 1200 px, 25°): os dois campos são um tabuleiro só, girando em volta da linha do meio */
+.mesa.pc.hist .op-campo { transform-origin: 50% calc(100% + 25px); transform: perspective(1200px) rotateX(25deg); }
+.mesa.pc.hist .meu-grade { align-self: start !important; margin-top: 41px; transform-origin: 50% -25px; transform: perspective(1200px) rotateX(25deg); }
+/* grade de 5 colunas: 14 px entre casas vizinhas e 16 px entre a fileira dos Personagens e a dos Truques */
+.mesa.pc.hist .linha { gap: 14px !important; }
+.mesa.pc.hist .meu-grade, .mesa.pc.hist .op-campo { row-gap: 16px !important; }
+/* Cemitério e baralho um pouco para fora da grade */
+.mesa.pc.hist .meu-grade .lado-gel, .mesa.pc.hist .meu-grade .lado-bar { margin-left: 24px; }
+.mesa.pc.hist .op-campo .lado-gel, .mesa.pc.hist .op-campo .lado-bar { margin-right: 24px; }
+/* cartas do adversário viradas para ele (180°), como no Master Duel; a força (ATQ/DEF) continua de pé, embaixo */
+.mesa.pc.hist .op-campo .slot .carta .face { rotate: 180deg; }
+
+/* linha do meio: o turno à esquerda, o botão da fase (medalhão) à direita */
+.mesa.pc.hist .hist-turno { position: fixed; z-index: 30; top: var(--linha-y, 50%); left: calc(var(--campo-esq, 400px) - 16px); translate: -100% -50%; pointer-events: none;
+  display: flex; align-items: baseline; gap: 8px; padding: 7px 16px; border-radius: 999px; color: #f6e7c8;
+  background: linear-gradient(180deg, rgba(44, 33, 24, .92), rgba(20, 15, 10, .92)); box-shadow: inset 0 0 0 1.5px rgba(201, 163, 90, .7), 0 6px 16px rgba(0, 0, 0, .5); }
+.mesa.pc.hist .hist-turno small { font: 600 12px/1 var(--cond); letter-spacing: .14em; text-transform: uppercase; color: rgba(243, 220, 166, .7); }
+.mesa.pc.hist .hist-turno b { font: 400 24px/1 var(--impacto, "Anton"), sans-serif; }
+.mesa.pc.hist .hist-turno span { font: 700 13px/1 var(--cond); color: rgba(246, 231, 200, .8); }
+.mesa.pc.hist > .centro { align-self: start !important; margin-top: calc(var(--linha-y, 450px) - 40px - 52px) !important; }
+
+/* botões da fase (Batalha / Fim do turno / Fase principal) na cor padrão da interface, sem vermelho nem laranja */
+.mesa.pc.hist .med-op.bat, .mesa.pc.hist .med-op.fim, .mesa.pc.hist .med-op { background: linear-gradient(180deg, #2c2118, #140f0a) !important; }
+.mesa.pc.hist .med-op svg, .mesa.pc.hist .med-op.bat svg, .mesa.pc.hist .med-op.fim svg { background: radial-gradient(circle at 50% 30%, #3a2b1e, #110c08 72%) !important; color: #f3dca6 !important; box-shadow: 0 0 0 1.5px #c9a35a !important; }
+.mesa.pc.hist .med-in.batalha b { color: #f6e7c8 !important; }
+
+/* mão: passar o mouse levanta pouco (35 px, 1,2x, 100 ms) com um brilho ciano; clicar levanta a carta inteira e trava nela */
+.mesa.pc.hist .mao .carta .pos { transform-origin: 50% 50% !important; transition: translate .1s ease-out, scale .1s ease-out, filter .1s ease-out, transform .1s ease-out !important; }
+.mesa.pc.hist .mao .carta:not(.hov):not(.sel) .pos { transition-duration: .16s !important; }
+.mesa.pc.hist .mao .carta.hov .pos { transform: none !important; translate: 0 -35px !important; scale: 1.2 !important; filter: drop-shadow(0 10px 14px rgba(0, 0, 0, .5)) !important; }
+.mesa.pc.hist .mao .carta.hov .face { box-shadow: 0 0 15px #00f0ff, 0 0 0 1px rgba(160, 250, 255, .7) !important; }
+.mesa.pc.hist .mao .carta.hov .in { transform: none !important; }
+.mesa.pc.hist .mao .carta.hov { z-index: 100 !important; }
+.mesa.pc.hist > .mao .carta.sel { z-index: 101 !important; }
+.mesa.pc.hist .mao .carta.sel .pos { transform: none !important; translate: 0 calc(var(--mw) * -.74) !important; scale: 1.2 !important; filter: drop-shadow(0 14px 18px rgba(0, 0, 0, .55)) !important; }
+.mesa.pc.hist .mao .carta.sel .face { box-shadow: 0 0 15px #00f0ff, 0 0 0 1.5px rgba(160, 250, 255, .85) !important; }
+.mesa.pc.hist .mao .carta.sel .in { transform: none !important; }
+.mesa.pc.hist .mao .carta .face.frente::after { display: none !important; }
+/* as casas vazias onde a carta escolhida pode ir pulsam com uma borda azul/dourada transparente */
+.mesa.pc.hist.tem-sel .meu-grade .slot:empty { animation: casa-pulsa-hist 1.1s ease-in-out infinite; }
+@keyframes casa-pulsa-hist { 50% { box-shadow: inset 0 0 0 2px rgba(110, 200, 255, .55), 0 0 14px rgba(255, 210, 110, .3); } }
+
+/* bordas de ação: uma chama contida em volta da carta, parada no lugar (só tremula; não corre em volta).
+   Dourado = dá para ativar; azul forte = dá para invocar ou agir; azul fraco = só dá para baixar. */
+.mesa.pc.hist .carta.ativavel .pos::before, .mesa.pc.hist .carta.aro-azul .pos::before, .mesa.pc.hist .carta.aro-azul-fraco .pos::before {
+  content: ""; position: absolute; inset: -2px; z-index: 5; pointer-events: none; border-radius: 6cqw; padding: 0 !important;
+  background: none !important; -webkit-mask: none !important; mask: none !important; filter: none !important;
+  --c1: rgba(255, 214, 110, .95); --c2: rgba(255, 180, 50, .55); --c3: rgba(255, 150, 30, .25);
+  box-shadow: 0 0 0 1.5px var(--c1), 0 0 6px 1px var(--c1), 0 0 14px 4px var(--c2), 0 0 26px 8px var(--c3), inset 0 0 8px var(--c2);
+  animation: chama-hist 1.7s ease-in-out var(--fase, 0s) infinite !important; }
+.mesa.pc.hist .carta.aro-azul .pos::before { --c1: rgba(120, 210, 255, .98); --c2: rgba(40, 150, 255, .6); --c3: rgba(30, 110, 255, .28); }
+.mesa.pc.hist .carta.aro-azul-fraco .pos::before { --c1: rgba(150, 205, 255, .6); --c2: rgba(90, 160, 255, .3); --c3: rgba(80, 140, 255, .12); }
+.mesa.pc.hist .carta.ativavel .face, .mesa.pc.hist .carta.aro-azul .face { box-shadow: 0 2px 6px rgba(0, 0, 0, .45) !important; }
+@keyframes chama-hist {
+  0%, 100% { opacity: .9; box-shadow: 0 0 0 1.5px var(--c1), 0 0 6px 1px var(--c1), 0 0 14px 4px var(--c2), 0 0 26px 8px var(--c3), inset 0 0 8px var(--c2); }
+  23% { opacity: 1; box-shadow: 0 0 0 1.5px var(--c1), 0 0 8px 2px var(--c1), 0 0 17px 5px var(--c2), 0 0 30px 10px var(--c3), inset 0 0 10px var(--c2); }
+  41% { opacity: .82; box-shadow: 0 0 0 1.5px var(--c1), 0 0 5px 1px var(--c1), 0 0 12px 3px var(--c2), 0 0 23px 7px var(--c3), inset 0 0 7px var(--c2); }
+  67% { opacity: .97; box-shadow: 0 0 0 1.5px var(--c1), 0 0 7px 2px var(--c1), 0 0 16px 5px var(--c2), 0 0 28px 9px var(--c3), inset 0 0 9px var(--c2); }
+}
+
+/* voo e impacto */
+.mesa .voo-hist .face { box-shadow: 0 2px 6px rgba(0, 0, 0, .45); }
+.fx.onda-hist { border-radius: 50%; z-index: 62; border: 2px solid rgba(140, 210, 255, .85); box-shadow: 0 0 16px rgba(90, 180, 255, .55), inset 0 0 12px rgba(120, 200, 255, .35); }
+.fx.pulso-hist { border-radius: 50%; z-index: 62; border: 3px solid var(--cor); box-shadow: 0 0 22px var(--cor), inset 0 0 16px var(--cor); }
+.fx.selo-tipo-hist { z-index: 63; width: 74px; height: 74px; border-radius: 50%; display: grid; place-items: center; align-content: center; gap: 2px; color: #fff;
+  background: radial-gradient(circle at 50% 35%, color-mix(in srgb, var(--cor) 55%, #000), rgba(0, 0, 0, .85) 72%); box-shadow: 0 0 0 2px var(--cor), 0 0 22px var(--cor); }
+.fx.selo-tipo-hist .ic { width: 30px; height: 30px; }
+.fx.selo-tipo-hist small { font: 700 10px/1 var(--cond); letter-spacing: .12em; text-transform: uppercase; }
+.fx.aura-hist { z-index: 62; border-radius: 8px; box-shadow: 0 0 0 2px #ffe08a, 0 0 24px 8px rgba(255, 200, 80, .6); }
+.fx.holo-hist { z-index: 63; border-radius: 6px; background-size: cover; background-position: 50% 25%; mix-blend-mode: screen; filter: saturate(1.3) brightness(1.2) drop-shadow(0 0 10px rgba(120, 220, 255, .8)); }
+.fx.flash-hist { inset: 0; width: 100vw; height: 100vh; z-index: 120; background: #fff; }
+.fx.rastro-hist { z-index: 55; border-radius: 6px; box-shadow: 0 0 18px 4px var(--cor); background: color-mix(in srgb, var(--cor) 25%, transparent); }
+.fx.racha-hist { position: fixed; z-index: 251; overflow: visible; }
+.fx.racha-hist path { fill: none; stroke: #ffb04a; stroke-width: 1.6; vector-effect: non-scaling-stroke; filter: drop-shadow(0 0 3px #ff6a1a) drop-shadow(0 0 6px #ff3a1a); stroke-dasharray: 1; stroke-dashoffset: 1; animation: racha-corre .22s ease-out forwards; }
+@keyframes racha-corre { to { stroke-dashoffset: 0; } }
+.fx.alma-hist { z-index: 252; width: 18px; height: 18px; border-radius: 50%; background: radial-gradient(circle, #fff, #ffd27a 45%, rgba(255, 150, 60, 0) 72%); box-shadow: 0 0 18px 6px rgba(255, 200, 110, .7); }
+.num-hist { position: fixed; z-index: 130; pointer-events: none; white-space: nowrap; font: 400 54px/1 var(--impacto, "Anton"), sans-serif; letter-spacing: .02em;
+  color: #ff2d2d; -webkit-text-stroke: 7px #1a0606; paint-order: stroke fill; text-shadow: 0 6px 14px rgba(0, 0, 0, .55); }
+.mesa.pc.hist [data-pac] span.pv-cai { color: #ff3a3a !important; text-shadow: 0 0 10px rgba(255, 40, 40, .8); animation: pv-pisca .25s steps(2) 2; }
+@keyframes pv-pisca { 50% { color: #fff; } }
+.fx.fim-hist { inset: 0; width: 100vw; height: 100vh; z-index: 119; background: radial-gradient(circle, rgba(0, 0, 0, .3), rgba(0, 0, 0, .9)); }
+/* corrente: o tabuleiro escurece 30% quando um efeito responde a outro */
+.corrente-escuro { position: fixed; inset: 0; z-index: 138; pointer-events: none; background: rgba(0, 0, 0, .3); }
+/* a arte inteira (clicar na arte do painel) cabe na altura da tela */
+body:has(.mesa.hist) .ver-arte img { max-height: calc(100vh - 48px); width: auto; }
+/* o indicador do turno fica na linha do meio, no começo do campo, sem quebrar em duas linhas */
+.mesa.pc.hist .hist-turno { left: var(--campo-esq, 400px); translate: 0 -50%; white-space: nowrap; width: max-content; padding: 5px 14px; flex-direction: row !important; align-items: center !important; }

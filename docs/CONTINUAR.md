@@ -35,6 +35,19 @@ Mesa no ar: versão `?v=101` em `jogo/index.html`. Para testar localmente, sirva
 - **Fusões:** nada de carta dividida com metade de uma arte e metade de outra. Cada fusão tem **uma arte nova** dela (gerada no Gemini). Enquanto não existe, usa uma arte provisória que já existe (segundo item do campo `foto`).
 - Os materiais da fusão são **por pessoa, não por carta**: qualquer carta do Pedro com qualquer carta da Milena, qualquer Carlos com qualquer Virna.
 
+## Modo História no computador: especificação de mesa (v117, 20/12/2026)
+
+Lei nova: só se mexe no Modo História 1x1 do computador. O código novo fica em `hist()` (jogo.js) e `.mesa.pc.hist` (fim do jogo.css). O bloco "Modo História (computador, 1x1)" do jogo.js tem as funções novas:
+- `linhaHist`;
+- `voarHist`: a carta voa como uma cópia por cima da mesa, porque o campo está inclinado em 3D;
+- `impactoHist`, `ativacaoHist`, `efeitoMonstroHist`, `ataqueHist`, `estilhacarHist`, `numeroHist` e `contarHist`.
+
+Para testar:
+- na página `historia/`, clique em Duelar;
+- ou abra `jogo/?historia&robo&semente=5` (o robô joga pelos dois, usando o duelo guardado na sessionStorage).
+
+O navegador guarda o jogo.js antigo: depois de editar, faça `fetch(url, {cache:'reload'})` dos arquivos ou aumente o `?v=`.
+
 ## Computador: bordas, painel e reações (v116, 20/12/2026)
 
 - Bordas como no Master Duel, que correm em volta da carta: dourado (`.ativavel`), azul forte (`.aro-azul`: Personagem que dá para invocar ou carta do campo com ação) e azul fraco (`.aro-azul-fraco`: Truque/Indireta da mão que só dá para baixar). Montadas em `htmlCarta`.

@@ -52,15 +52,41 @@ Fase atual: **juntar histórias, pessoas e fotos** na Coletânea. As cartas vêm
 
 ## Pedidos do Carlos e pendências (lista viva: leia antes de começar e atualize ao terminar)
 
-Regras fixas: o celular em pé está perfeito e não se mexe (no computador, tudo atrás de `pc()` / `html.pc` / `.mesa.pc`); nunca reverter sem perguntar; testar 1x1 e 4 jogadores.
+**Leis (20/12/2026):**
+1. **Agora só se mexe no Modo História, Carlos x Virna, 1x1, no computador.** Tudo novo fica atrás de `hist()` (JS) / `.mesa.hist` (CSS). As outras mesas (celular, 4 jogadores, mesa de sempre) não mudam.
+2. **Não supor nada: pesquisar antes.** Antes de dizer "no Master Duel é assim", olhar as imagens e o vídeo que o Carlos mandou (`C:\Users\vinic\Videos\2026-12-19 12-34-28.mp4`, o mod em `C:\Users\vinic\OneDrive\Documentos\Yugioh`) ou buscar. Exemplo do erro: no Master Duel o campo do adversário **não** fica menor nem mais longe; os dois campos têm praticamente o mesmo tamanho.
 
-Feito na v116 (20/12/2026): bordas de ação no estilo Master Duel (dourado = dá para ativar, azul forte = dá para invocar ou agir, azul fraco = Truque/Indireta que só dá para baixar, sem borda = sem ação), correndo como fluxo de energia; carta da mão sobe com o mouse; painel da carta à esquerda (nome, carta pequena com nível/ATQ/DEF, faixa do tipo, texto); pouso em um movimento só, sem riscos de luz; rostos de reação de Carlos e Virna (dor, vitória, susto) com balão; cenário do Trono em 2K.
+Regras fixas: o celular em pé está perfeito e não se mexe (no computador, tudo atrás de `pc()` / `html.pc` / `.mesa.pc`); nunca reverter sem perguntar; testar 1x1 (e 4 jogadores quando mexer fora do Modo História).
+
+Feito na v116 (20/12/2026): bordas de ação no estilo Master Duel (dourado = dá para ativar, azul forte = dá para invocar ou agir, azul fraco = Truque/Indireta que só dá para baixar, sem borda = sem ação), correndo como fluxo de energia (errado: o Carlos quer chama parada, corrigido na v117); carta da mão sobe com o mouse; painel da carta à esquerda (nome, carta pequena com nível/ATQ/DEF, faixa do tipo, texto); pouso em um movimento só, sem riscos de luz; rostos de reação de Carlos e Virna (dor, vitória, susto) com balão; cenário do Trono em 2K.
+
+Feito na v117 (20/12/2026, só no Modo História 1x1 do computador, atrás de `hist()`), seguindo a especificação que o Carlos colou:
+- Mesa inclinada (perspectiva 1200 px, 25°), os dois campos do mesmo tamanho de base e 57 px entre eles. O turno fica à esquerda dessa linha e o medalhão da fase à direita. As cartas do adversário ficam viradas 180°, com o ATQ/DEF de pé.
+- Mão:
+  - passar o mouse levanta 35 px e aumenta para 1,2x em 100 ms, com brilho ciano;
+  - clicar levanta a carta inteira e trava nela (as outras param de reagir ao mouse), com os botões logo acima dela;
+  - as casas vazias pulsam.
+- Bordas de ação como uma chama parada que tremula; não correm em volta da carta.
+- Carta para o campo:
+  - uma curva só de 250 ms, de 1,2x até o tamanho da casa;
+  - sem nenhum giro: a baixada já sai virada;
+  - impacto: tremor de 3 px, onda azulada e o ATQ/DEF acendendo;
+  - os raios de luz se espalhando foram tirados.
+- Ativação: pulso verde (Truque) ou magenta (Indireta) com o selo do tipo. Efeito de Personagem: pulinho, aura dourada e holograma da arte.
+- Corrente: a mesa escurece 30%.
+- Ataque e dano:
+  - golpe em 150 + 120 + 200 ms, com rastro e clarão branco, e tremor do tamanho da diferença de força;
+  - carta destruída racha, se parte em cacos e manda uma luz ao Cemitério;
+  - dano em número vermelho, e a Paciência pisca, treme e rola em 500 ms.
+- Botões de Batalha e Fim do turno na cor padrão. Arte do painel e "ver só a arte" na versão grande (760 px).
 
 Pendente:
-- Profundidade do tabuleiro como no Master Duel (campo do adversário mais longe e menor). Cuidado: a v111 tirou o 3D porque as cartas tremiam. Perguntar ao Carlos antes.
-- Cartas do adversário: no Master Duel ficam viradas 180° para quem joga (o texto de cabeça para baixo, ATK/DEF de pé). Confirmar com o Carlos se quer igual.
+- O Carlos vai testar a perspectiva da especificação. Ela deixa o campo do adversário uns 10% menor, e ele disse que no Master Duel os dois têm praticamente o mesmo tamanho. Perguntar se fica, se diminui o ângulo ou se volta ao plano.
+- A especificação pedia giro no meio do voo para a carta baixada; ficou sem giro, porque ele pediu isso direto.
+- Sacrifícios (Invocação-Tributo) ainda não existem nas regras: a animação de tributo da especificação espera essa regra.
+- Sons da especificação: só a contagem da Paciência é nova; os outros usam os sons que já existiam.
 - Efeitos de ataque maiores (chamas, feixe de luz, laser, impulso), sem os riscos de luz que ele não gosta.
-- Regras mais perto do Yu-Gi-Oh: velocidade de magia, armadilha e rápida só a partir do turno seguinte ao baixar, equipamento destruído junto com o alvo, uma vez por turno, sacrifícios; ajustar os efeitos das cartas a isso.
+- Regras mais perto do Yu-Gi-Oh: velocidade de magia, armadilha e rápida só a partir do turno seguinte ao baixar (hoje a baixada já fica dourada no mesmo turno), equipamento destruído junto com o alvo, uma vez por turno, sacrifícios; ajustar os efeitos das cartas a isso.
 - Cenas da história animadas (botão "Animar" do Gemini).
 - Rostos de reação para Pedro e Milena (só Carlos e Virna têm). Pedro não usa óculos; Milena é branca, de pele clara.
 - Ouvir e ajustar as 6 músicas que se revezam (v115).

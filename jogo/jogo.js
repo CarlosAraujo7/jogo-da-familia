@@ -549,7 +549,7 @@
     if (pc() && !o.solta) cls.push(c.dono === EU ? 'aliada' : 'inimiga');
     return `<div class="${cls.join(' ')}" ${o.solta ? '' : `data-uid="${c.uid}"`} data-dono="${c.dono}" data-virada="${virada ? 1 : 0}" ${estilo ? `style="${estilo}"` : ''}>
       <div class="pos" style="transform:${o.pos || NORMAL}"><div class="in" style="transform:${virada ? 'rotateY(180deg)' : 'none'}">
-        <div class="face frente">${!virada ? frente(c, /z-zoom/.test(o.cls || '')) : ''}</div>
+        <div class="face frente">${!virada ? frente(c, /z-zoom/.test(o.cls || '') || (hist() && /fm-carta/.test(o.cls || ''))) : ''}</div>
         <div class="face verso"></div>
       </div></div></div>`;
   }
@@ -861,6 +861,8 @@
      e ganha um leitor à esquerda, que mostra grande a carta que está sob o mouse. No menu dá para voltar ao jeito do celular. */
   const mouse_ = matchMedia('(pointer: fine)');
   const pc = () => !GIRO && ehComputador();
+  // Lei de 20/12/2026: daqui em diante só se mexe no Modo História (Carlos x Virna, 1x1, computador). Tudo novo fica atrás de hist().
+  const hist = () => pc() && !!S && !!S.historia && S.jogadores.length === 2;
   const deitado = () => pc() || (cfg.tela === 'deitado' && !document.documentElement.classList.contains('largo') ? (GIRO ? true : innerWidth > innerHeight) : false);
   function aplicarGiro() {
     const jogando = S && !mesa.hidden, telaDeitada = innerWidth > innerHeight;
@@ -901,6 +903,8 @@
     const era = mesa.classList.contains('deitado'), agora = deitado();
     mesa.classList.toggle('deitado', agora);
     mesa.classList.toggle('pc', pc());
+    mesa.classList.toggle('hist', hist());
+    mesa.classList.toggle('tem-sel', hist() && !!S.ui.sel);
     campoEl.classList.toggle('pc', pc());
     document.documentElement.classList.toggle('pc', pc());
     // virou o celular (ou mudou no menu): a mesa entra girando, com um "vush"
@@ -931,6 +935,8 @@
     const linOps = Math.ceil(nOps / colsOps());
     const altOps = () => pc() ? altCampo() + 66 : deitado() ? altCampo() + 30 + 10 : faixas ? nOps * (altCampo() + 12) + (nOps - 1) * 5 : linOps * (altCampo() + ow * .55 * 1.4 + 48) + (linOps - 1) * 6;
     for (let k = 0; k < 60; k++) {
+      // Modo História: os dois campos do mesmo tamanho (como no Master Duel) e uma linha de 50 px entre eles
+      if (hist()) { ow = fw; const tot = 40 + 66 + 2 * (fw * 1.4 * 2 + 16) + 50 + maoPc() * 1.4 * MAO_VIS + 10; if (tot <= H) break; fw *= .97; continue; }
       if (deitado()) {
         // altura: topo + adversários + o seu campo (Personagens e fundo); a mão fica na coluna da direita
         // no computador ainda entra a faixa dos botões do turno, entre os adversários e o seu campo
@@ -949,7 +955,8 @@
     if (pc()) {
       // como no Master Duel: o campo do adversário um pouco menor que o seu (fica "mais longe")
       // (com a mesa 3D a perspectiva já deixa o de longe menor)
-      if (nOps === 1) ow = Math.min(ow, fw * (tres3d() ? 1 : .86));
+      if (hist()) ow = fw;
+      else if (nOps === 1) ow = Math.min(ow, fw * (tres3d() ? 1 : .86));
       mw = maoPc(fw);
       mesa.style.setProperty('--hud', HUD() + 'px');
       mesa.style.setProperty('--dir', DIR() + 'px');
@@ -1036,6 +1043,7 @@
       <section class="meu${S.vez === EU && !S.fim ? ' davez' : ''}">${htmlMeu()}</section>
       <section class="mao">${htmlMao()}</section>
       ${pc() ? `<section class="leitor${leitorUid ? ' aberto' : ''}"><div class="leitor-c"></div></section>` : ''}
+      ${hist() ? `<div class="hist-turno ${S.vez === EU ? 'meu' : 'deles'}"><small>Turno</small><b>${S.volta}</b><span>${S.vez === EU ? 'Sua vez' : esc(J(S.vez).nome.split(/[ ,]/)[0])}</span></div>` : ''}
       ${htmlFolhas()}`;
     mesa.querySelectorAll(':scope > .folha, :scope > .dica').forEach(e => { if (tinha.has(e.className)) e.classList.add('ja'); });
     mesa.classList.toggle('balao-ja', tinhaBalao);
@@ -1046,6 +1054,7 @@
     elos();
     lerCarta(leitorUid);
     if (pc()) posFlut();
+    if (hist()) linhaHist();
     // o aviso de escolha fica na faixa do meio (Atacar / Passar a vez): em cima ele cobria a barra do adversário
     const dq = mesa.querySelector('.dica.escolha'), ce = mesa.querySelector('.centro');
     if (dq && ce && !mesa.classList.contains('deitado')) { const r = ce.getBoundingClientRect(), m = mesa.getBoundingClientRect(); dq.style.top = (r.top + r.height / 2 - (getComputedStyle(mesa).transform !== 'none' ? m.top : 0)) + 'px'; dq.classList.add('no-meio'); }
@@ -1360,6 +1369,8 @@
       marcar: toca((c, t) => { tom(c, t, .05, 1200, 900, .1, 'triangle'); estalo(c, t, .02, 'highpass', 3500, .15); }),
       cemiterio: toca((c, t, n = 1) => { for (let i = 0; i < Math.min(n, 4); i++) { sopro(c, t + i * .08, .22, 1600, 300, .16, .9); estalo(c, t + i * .08 + .18, .05, 'lowpass', 900, .25); } }),
       virar: toca((c, t) => { sopro(c, t, .1, 900, 2400, .16, 1.5); estalo(c, t + .08, .03, 'highpass', 2800, .3); }),
+      // Modo História: a Paciência descendo (tique-tique eletrônico que cai e para seco)
+      contagem: toca((c, t) => { for (let i = 0; i < 10; i++) tom(c, t + i * .045, .03, 1500 - i * 70, 1400 - i * 70, .045, 'square'); tom(c, t + .47, .07, 320, 180, .12, 'triangle'); }),
       posicao: toca((c, t) => { sopro(c, t, .16, 700, 1500, .14, 1.2); estalo(c, t + .14, .04, 'lowpass', 1100, .2); }),
       magia: toca((c, t) => { [660, 880, 1320, 1760].forEach((f, i) => tom(c, t + i * .05, .45, f, f * 1.01, .07, 'sine')); sopro(c, t, .5, 3000, 6000, .06, 3); }),
       armadilha: toca((c, t) => { tom(c, t, .12, 300, 300, .14, 'square'); tom(c, t + .1, .25, 420, 210, .16, 'square'); estalo(c, t, .04, 'highpass', 2500, .3); }),
@@ -1401,7 +1412,7 @@
   function capturar() {
     const cartas = new Map(), baralhos = {}, pacs = {};
     mesa.querySelectorAll('.carta[data-uid]').forEach(el => {
-      cartas.set(el.dataset.uid, { r: el.getBoundingClientRect(), pos: el.querySelector('.pos').style.transform, virada: el.dataset.virada, casa: !!el.closest('.slot') });
+      cartas.set(el.dataset.uid, { r: el.getBoundingClientRect(), rp: el.querySelector('.pos').getBoundingClientRect(), pos: el.querySelector('.pos').style.transform, virada: el.dataset.virada, casa: !!el.closest('.slot') });
     });
     mesa.querySelectorAll('[data-baralho]').forEach(el => { baralhos[el.dataset.baralho] = el.getBoundingClientRect(); });
     mesa.querySelectorAll('[data-pac]').forEach(el => { pacs[el.dataset.pac] = el.querySelector('i').style.width; });
@@ -1426,7 +1437,14 @@
         const mexeu = mesmaCasa ? Math.abs(dx) + Math.abs(dy) > 14 || Math.abs(sx - 1) > .12 : Math.abs(dx) + Math.abs(dy) > 1 || Math.abs(sx - 1) > .02;
         // da mão (ou do meio) para uma casa do campo: sai da mão subindo, viaja reta e cai pesada, sem girar
         const pousa = mexeu && !a.casa && !!el.closest('.slot');
-        if (pousa && pc()) {
+        if (pousa && hist()) {
+          // Modo História: a carta sai da mão já como vai ficar (virada ou não, de pé ou deitada), sem girar,
+          // numa curva rápida só, e encolhe de 1,2x até o tamanho da casa
+          const voo = el.dataset.dono === String(EU) ? 250 : 340;
+          voarHist(el, a.r, voo, a.rp);
+          pousar(el, voo);
+          maior = Math.max(maior, voo + 200);
+        } else if (pousa && pc()) {
           // computador: a carta desliza da mão até a casa numa curva só, cresce um pouco no meio e assenta macia
           // (a do adversário sai pequena da mão dele: voa um pouco mais devagar para dar para acompanhar)
           const voo = dur * (el.dataset.dono === String(EU) ? 1.35 : 1.7), cx = r.width / 2, cy = r.height / 2;
@@ -1470,8 +1488,9 @@
             { duration: dur * 1.3, easing: 'cubic-bezier(.3,.7,.3,1)' });
         }
         if (!pousa && a.virada !== virada) {
-          inn.animate([{ transform: `rotateY(${a.virada === '1' ? 180 : 0}deg)` }, { transform: `rotateY(${virada === '1' ? 180 : 0}deg)` }], { duration: dur * 1.2, easing: 'ease-in-out' });
-          maior = Math.max(maior, dur * 1.2);
+          const dv = hist() ? 150 : dur * 1.2;
+          inn.animate([{ transform: `rotateY(${a.virada === '1' ? 180 : 0}deg)` }, { transform: `rotateY(${virada === '1' ? 180 : 0}deg)` }], { duration: dv, easing: 'ease-in-out' });
+          maior = Math.max(maior, dv);
         }
         if (mexeu) maior = Math.max(maior, dur);
       } else {
@@ -1596,6 +1615,7 @@
       if (!el.isConnected) return;
       const peso = pesoDe(el), casa = el.closest('.slot') || el;
       som.baque(peso);
+      if (hist()) { impactoHist(el, casa, peso); return; }
       const inn = el.querySelector('.in'), base = inn ? getComputedStyle(inn).transform : 'none', b = base === 'none' ? '' : base + ' ';
       if (inn) inn.animate([{ transform: b + 'scale(1.06,.9)' }, { transform: b + 'scale(.98,1.03)', offset: .5 }, { transform: base }], { duration: 200, easing: 'ease-out' });
       const [x, y] = meio(casa), w = casa.getBoundingClientRect().width;
@@ -1664,6 +1684,7 @@
   function sumir(d, an) { const fora = () => d.remove(); an.finished.then(fora, fora); return an; }
   function flutuar(el, texto, tipo = 'info') {
     if (!el) return;
+    if (hist() && texto === 'Efeito!' && el.classList.contains('carta')) efeitoMonstroHist(el);
     const r = el.getBoundingClientRect();
     const d = document.createElement('div');
     d.className = 'flut ' + tipo; d.textContent = texto;
@@ -1834,6 +1855,7 @@
   // número de dano/cura: fonte de impacto, com contorno, sobe e some
   function numero(el, txt, tipo, grande) {
     if (!el) return;
+    if (hist() && tipo === 'dano') return numeroHist(el, txt);
     // na sua barra, o número fica logo acima dela: o contador da Paciência continua visível rodando
     const [x, y0] = meio(el), y = el.classList.contains('meu-info') ? el.getBoundingClientRect().top - 26 : y0;
     const d = document.createElement('div');
@@ -1886,6 +1908,7 @@
   function contar(P, de) {
     const el = mesa.querySelector(`[data-pac="${P.id}"] span`);
     if (!el) return;
+    if (hist()) return contarHist(el, P, de);
     const para = Math.max(0, P.paciencia), t0 = performance.now(), ms = 650;
     el.classList.add('contando');
     const passo = t => {
@@ -1922,6 +1945,7 @@
   async function seloFx(c) {
     const el = elDe(c);
     if (!el || !el.getBoundingClientRect().width) return;
+    if (hist()) return ativacaoHist(c, el);
     const cor = corDe(c), [x, y] = meio(el.closest('.slot') || el), w = el.getBoundingClientRect().width;
     const T = s => `translate(${x}px,${y}px) translate(-50%,-50%) scale(${s})`;
     fx('selo', [{ transform: T(.2), opacity: 0 }, { transform: T(1), opacity: 1, offset: .35 }, { transform: T(1.25), opacity: 0 }], { duration: 760, easing: 'cubic-bezier(.2,.8,.3,1)' }, `--cor:${cor};width:${w * 1.9}px;height:${w * 1.9}px`);
@@ -1936,6 +1960,7 @@
   async function baixadaFx(c) {
     const el = elDe(c);
     if (!el || !el.getBoundingClientRect().width) return;
+    if (hist()) return; // Modo História: a carta baixada só assenta (o impacto do pouso já basta)
     // splash do centro da carta para fora: anel que se abre, onda suave e pontinhos que espirram em volta.
     // O centro é o da casa (parada) e o tamanho, o da carta como ela está (de pé ou deitada).
     const casa = el.closest('.slot') || el, [x, y] = meio(casa), r = (el.querySelector('.pos') || el).getBoundingClientRect();
@@ -2160,6 +2185,195 @@
     await seloFx(c); // o mesmo selo de luz de quando se ativa um efeito, em dourado
   }
 
+
+  /* ================= Modo História (computador, 1x1): a especificação de 20/12/2026 =================
+     Tudo aqui só roda com hist(). Nada de raios de luz se espalhando ao pôr carta no campo (o Carlos odeia). */
+  // linha do meio entre os dois campos: o medalhão da fase fica à direita dela e o turno à esquerda
+  function linhaHist() {
+    const oc = mesa.querySelector('.op-campo'), mg = mesa.querySelector('.meu-grade');
+    if (!oc || !mg) return;
+    const a = oc.getBoundingClientRect(), b = mg.getBoundingClientRect();
+    mesa.style.setProperty('--linha-y', ((a.bottom + b.top) / 2).toFixed(0) + 'px');
+    mesa.style.setProperty('--campo-esq', Math.min(a.left, b.left).toFixed(0) + 'px');
+    mesa.style.setProperty('--campo-dir', Math.max(a.right, b.right).toFixed(0) + 'px');
+  }
+  // a carta voa da mão até a casa numa curva só (uma cópia por cima de tudo, porque o campo está inclinado em 3D)
+  function voarHist(el, r0, voo, rp) {
+    const r = el.getBoundingClientRect(), w = el.offsetWidth, h = el.offsetHeight;
+    if (!w || !r0 || !r0.width || !r.width) return;
+    const g = el.cloneNode(true);
+    g.removeAttribute('data-uid');
+    g.classList.remove('hov', 'sel', 'ativavel', 'aro-azul', 'aro-azul-fraco', 'pode', 'alvo');
+    g.classList.add('voo-hist');
+    g.style.cssText = `position:fixed;left:0;top:0;margin:0;--w:${w}px;width:${w}px;height:${h}px;z-index:300;pointer-events:none;transform-origin:0 0`;
+    mesa.append(g);
+    const meu = el.dataset.dono === String(EU);
+    // a sua sai do tamanho da carta levantada (1,2x); a do adversário sai da miniatura dele, já com metade do tamanho
+    // (a sua sai exatamente de onde está na tela: levantada e maior, se estava escolhida)
+    const daMao = meu && rp && rp.width;
+    if (daMao) r0 = rp;
+    const s0 = daMao ? Math.min(r0.width / w, r0.height / h * 1.4 / 1.4) : meu ? r0.width * 1.2 / w : Math.max(.45, r0.width / w), s1x = r.width / w, s1y = r.height / h;
+    const x0 = r0.left + r0.width / 2 - w * s0 / 2, y0 = r0.top + r0.height / 2 - h * s0 / 2;
+    const x1 = r.left, y1 = r.top;
+    // curva: o ponto do meio sobe um pouco (para a sua carta) ou desce (para a do adversário)
+    const cx = (x0 + x1) / 2 + (x1 - x0) * .08, cy = (y0 + y1) / 2 - (meu ? 46 : -30);
+    const kf = [];
+    for (let i = 0; i <= 10; i++) {
+      const t = i / 10, u = 1 - t, x = u * u * x0 + 2 * u * t * cx + t * t * x1, y = u * u * y0 + 2 * u * t * cy + t * t * y1;
+      const sx = s0 + (s1x - s0) * t, sy = s0 + (s1y - s0) * t;
+      kf.push({ transform: `translate(${x.toFixed(1)}px,${y.toFixed(1)}px) scale(${sx.toFixed(3)},${sy.toFixed(3)})`, filter: `drop-shadow(0 ${(14 * u).toFixed(0)}px ${(12 * u).toFixed(0)}px rgba(0,0,0,.5))` });
+    }
+    g.animate(kf, { duration: voo, easing: 'cubic-bezier(0.2,0.8,0.2,1)', fill: 'forwards' }).finished.then(() => g.remove(), () => g.remove());
+    el.animate([{ opacity: 0 }, { opacity: 0 }], { duration: voo });
+  }
+  // a carta encosta na casa: tremor de 3 px por 120 ms, uma onda azulada na casa e a força (ATQ/DEF) acende embaixo
+  function impactoHist(el, casa, peso) {
+    const [x, y] = meio(casa), er = (el.querySelector('.pos') || el).getBoundingClientRect(), w = Math.max(er.width, er.height);
+    const am = peso >= 3 ? 5 : 3;
+    mesa.animate([{ translate: '0 0' }, { translate: `${am}px ${-am * .6}px` }, { translate: `${-am}px ${am * .5}px` }, { translate: `${am * .5}px 0` }, { translate: '0 0' }], { duration: 120 });
+    const T = s => `translate(${x}px,${y}px) translate(-50%,-50%) scale(${s})`;
+    fx('onda-hist', [{ transform: T(.55), opacity: .95 }, { transform: T(1.9), opacity: 0 }], { duration: 480, easing: 'cubic-bezier(.1,.7,.3,1)' }, `width:${w * 1.05}px;height:${w * .78}px`);
+    const f = casa.querySelector('.forca-md');
+    if (f && el.dataset.virada !== '1') f.animate([{ opacity: 0, transform: 'scaleY(.2)', filter: 'drop-shadow(0 0 8px #7fe6ff) brightness(2)' }, { opacity: 1, transform: 'scaleY(1.1)', filter: 'drop-shadow(0 0 6px #7fe6ff) brightness(1.5)', offset: .4 }, { opacity: 1, transform: 'none', filter: 'none' }], { duration: 420, easing: 'ease-out' });
+  }
+  // Truque (verde esmeralda) ou Indireta (magenta): pulso de energia em volta e o selo do tipo no meio por 0,4 s
+  async function ativacaoHist(c, el) {
+    if (c.tipo === 'parente') return; // Personagem que entra: o impacto do pouso já basta
+    const casa = el.closest('.slot') || el, [x, y] = meio(casa), w = el.getBoundingClientRect().width;
+    const cor = c.tipo === 'indireta' ? '#ff3fb4' : '#2ee59d';
+    const T = s => `translate(${x}px,${y}px) translate(-50%,-50%) scale(${s})`;
+    fx('pulso-hist', [{ transform: T(.6), opacity: 1 }, { transform: T(2.3), opacity: 0 }], { duration: 620, easing: 'cubic-bezier(.15,.8,.3,1)' }, `--cor:${cor};width:${w}px;height:${w}px`);
+    fx('pulso-hist', [{ transform: T(.6), opacity: .7 }, { transform: T(1.7), opacity: 0 }], { duration: 620, delay: 90, easing: 'cubic-bezier(.15,.8,.3,1)' }, `--cor:${cor};width:${w}px;height:${w}px`);
+    const icone = c.tipo === 'indireta' ? 'armadilha' : c.sub === 'lugar' ? 'pino' : c.sub === 'equip' ? 'escudo' : c.sub === 'rapida' ? 'raio' : 'magia';
+    const rot = c.tipo === 'indireta' ? 'Indireta' : c.sub === 'lugar' ? 'Lugar' : c.sub === 'equip' ? 'Equipamento' : c.sub === 'rapida' ? 'Rápido' : 'Truque';
+    const d = fx('selo-tipo-hist', [{ transform: T(.4), opacity: 0 }, { transform: T(1.08), opacity: 1, offset: .25 }, { transform: T(1), opacity: 1, offset: .8 }, { transform: T(1.15), opacity: 0 }], { duration: 400, easing: 'ease-out' }, `--cor:${cor}`);
+    d.innerHTML = `${ic(icone)}<small>${rot}</small>`;
+    await acabou(el.animate([{ filter: 'none' }, { filter: `brightness(1.3) drop-shadow(0 0 10px ${cor})`, offset: .3 }, { filter: 'none' }], { duration: 520, easing: 'ease-out' }));
+  }
+  // efeito de Personagem: pulinho (1,15x), aura dourada pulsando e um holograma da arte por cima da casa por 0,5 s
+  function efeitoMonstroHist(el) {
+    const r = el.getBoundingClientRect(), im = el.querySelector('.c-arte img');
+    el.animate([{ transform: 'none' }, { transform: 'scale(1.15)', offset: .35 }, { transform: 'none' }], { duration: 420, easing: 'cubic-bezier(.2,.9,.3,1.2)' });
+    fx('aura-hist', [{ opacity: 0, transform: `translate(${r.left}px,${r.top}px) scale(1.15)` }, { opacity: 1, transform: `translate(${r.left}px,${r.top}px) scale(1)`, offset: .3 }, { opacity: .6, transform: `translate(${r.left}px,${r.top}px) scale(1.04)`, offset: .65 }, { opacity: 0, transform: `translate(${r.left}px,${r.top}px) scale(1)` }], { duration: 700 }, `width:${r.width}px;height:${r.height}px`);
+    if (im) {
+      const g = fx('holo-hist', [{ opacity: 0, transform: `translate(${r.left}px,${r.top - r.height * .15}px) scale(.9)` }, { opacity: .7, transform: `translate(${r.left}px,${r.top - r.height * .35}px) scale(1.05)`, offset: .4 }, { opacity: 0, transform: `translate(${r.left}px,${r.top - r.height * .55}px) scale(1.1)` }], { duration: 500, easing: 'ease-out' }, `width:${r.width}px;height:${r.width * .8}px;background-image:url("${im.src}")`);
+      g.setAttribute('aria-hidden', 'true');
+    }
+  }
+  // golpe: recua 15 px inclinando para trás (150 ms), investe com rastro (120 ms), bate com faíscas e clarão branco e volta (200 ms)
+  async function ataqueHist(el, alvoEl, a, dx, dy, forca) {
+    const d = Math.hypot(dx, dy) || 1, ux = dx / d, uy = dy / d;
+    const cor = atk(a) >= 2500 ? '#ffb347' : '#6fe8ff';
+    el.style.zIndex = 60;
+    const prep = `translate(${-ux * 15}px,${-uy * 15}px) scale(1.06) rotate(${-ux * 4}deg)`;
+    const bate = `translate(${dx * .84}px,${dy * .84}px) scale(1.04)`;
+    const a1 = el.animate([{ transform: 'none' }, { transform: prep }], { duration: 150, easing: 'cubic-bezier(.3,0,.4,1)', fill: 'forwards' });
+    await acabou(a1);
+    const a2 = el.animate([{ transform: prep, filter: 'none' }, { transform: bate, filter: `drop-shadow(0 0 12px ${cor})` }], { duration: 120, easing: 'cubic-bezier(.7,0,1,.6)', fill: 'forwards' });
+    rastroHist(el, cor);
+    som.investida();
+    await acabou(a2);
+    som.choque(forca >= 1);
+    const [x, y] = meio(alvoEl);
+    fx('flash-hist', [{ opacity: .9 }, { opacity: 0 }], { duration: 160, easing: 'ease-out' });
+    for (let i = 0, n = 16 + forca * 8; i < n; i++) {
+      const ang = Math.atan2(uy, ux) + (Math.random() - .5) * 2.6, dist = 60 + Math.random() * 110;
+      fx('faisca-pc', [{ transform: `translate(${x}px,${y}px) rotate(${ang}rad) scaleX(.4)`, opacity: 1 }, { transform: `translate(${x + Math.cos(ang) * dist}px,${y + Math.sin(ang) * dist}px) rotate(${ang}rad) scaleX(1)`, opacity: 0 }], { duration: 360 + Math.random() * 300, easing: 'cubic-bezier(.1,.8,.3,1)' });
+    }
+    alvoEl.animate([{ transform: 'none' }, { transform: `translate(${ux * 16}px,${uy * 16}px) rotate(${ux * 5}deg)`, offset: .3 }, { transform: 'none' }], { duration: 320, easing: 'cubic-bezier(.2,.8,.3,1)' });
+    // tremor do tamanho da diferença de força (o atacante contra o alvo ou contra o ataque direto)
+    const alvoC = alvoEl.dataset && alvoEl.dataset.uid && S.todas.get(alvoEl.dataset.uid);
+    const dif = Math.abs(atk(a) - (alvoC && alvoC.tipo === 'parente' ? (alvoC.defesa ? def(alvoC) : atk(alvoC)) : 0));
+    const am = Math.min(12, 3 + dif / 300);
+    mesa.animate([{ translate: '0 0' }, { translate: `${-ux * am}px ${-uy * am}px` }, { translate: `${ux * am * .6}px ${uy * am * .6}px` }, { translate: `${-ux * am * .3}px ${-uy * am * .3}px` }, { translate: '0 0' }], { duration: 260 });
+    if (forca >= 1) await estrondo(alvoEl, forca, atk(a));
+    const a3 = el.animate([{ transform: bate }, { transform: 'none' }], { duration: 200, easing: 'cubic-bezier(.2,.8,.2,1)' });
+    a1.cancel(); a2.cancel();
+    await acabou(a3);
+    el.style.zIndex = '';
+  }
+  function rastroHist(el, cor) {
+    for (let k = 0; k < 4; k++) setTimeout(() => {
+      const r = el.getBoundingClientRect();
+      if (!r.width) return;
+      fx('rastro-hist', [{ transform: `translate(${r.left}px,${r.top}px)`, opacity: .55 }, { transform: `translate(${r.left}px,${r.top}px) scale(.94)`, opacity: 0 }], { duration: 220 }, `width:${r.width}px;height:${r.height}px;--cor:${cor}`);
+    }, k * 28);
+  }
+  // carta destruída: racha com linhas de luz laranja, se parte em cacos que somem e uma luz voa em arco até o Cemitério
+  function estilhacarHist(el, c) {
+    const r = el.getBoundingClientRect(), w = el.offsetWidth, h = el.offsetHeight;
+    if (!r.width || !w) return;
+    const cx = .4 + Math.random() * .2, cy = .4 + Math.random() * .2;
+    // rachaduras
+    const borda = [[0, 0], [.35, 0], [.7, 0], [1, 0], [1, .35], [1, .7], [1, 1], [.65, 1], [.3, 1], [0, 1], [0, .65], [0, .3]].map(([a, b]) => [Math.min(1, Math.max(0, a + (Math.random() - .5) * .12)), Math.min(1, Math.max(0, b + (Math.random() - .5) * .12))]);
+    const sv = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+    sv.setAttribute('class', 'fx racha-hist'); sv.setAttribute('viewBox', '0 0 100 140'); sv.setAttribute('preserveAspectRatio', 'none');
+    sv.style.cssText = `left:${r.left}px;top:${r.top}px;width:${r.width}px;height:${r.height}px`;
+    sv.innerHTML = borda.filter((_, i) => i % 2 === 0).map(([a, b]) => { const mx = (cx + a) / 2 * 100 + (Math.random() - .5) * 10, my = (cy + b) / 2 * 140 + (Math.random() - .5) * 12; return `<path d="M${cx * 100} ${cy * 140} L${mx.toFixed(1)} ${my.toFixed(1)} L${a * 100} ${b * 140}" pathLength="1"/>`; }).join('');
+    camada.append(sv);
+    sv.animate([{ opacity: 1 }, { opacity: 1, offset: .7 }, { opacity: 0 }], { duration: 520 }).finished.then(() => sv.remove(), () => sv.remove());
+    // cacos (triângulos do centro até a borda)
+    setTimeout(() => {
+      el.style.visibility = 'hidden';
+      for (let i = 0; i < borda.length; i++) {
+        const p = borda[i], q = borda[(i + 1) % borda.length];
+        const g = el.cloneNode(true);
+        g.removeAttribute('data-uid'); g.classList.remove('hov', 'sel', 'ativavel', 'aro-azul', 'aro-azul-fraco', 'pode', 'alvo', 'mirado');
+        g.style.cssText = `position:fixed;left:0;top:0;margin:0;--w:${w}px;width:${w}px;height:${h}px;z-index:250;pointer-events:none;transform-origin:0 0;visibility:visible;clip-path:polygon(${cx * 100}% ${cy * 100}%,${p[0] * 100}% ${p[1] * 100}%,${q[0] * 100}% ${q[1] * 100}%)`;
+        mesa.append(g);
+        const mx = ((p[0] + q[0]) / 2 - cx), my = ((p[1] + q[1]) / 2 - cy), dist = 40 + Math.random() * 40, rot = (Math.random() - .5) * 70;
+        const sx = r.width / w, sy = r.height / h;
+        g.animate([{ transform: `translate(${r.left}px,${r.top}px) scale(${sx},${sy})`, opacity: 1, filter: 'brightness(1.3)' },
+          { transform: `translate(${r.left + mx * dist * 2}px,${r.top + my * dist * 2 + 40}px) scale(${sx},${sy}) rotate(${rot}deg)`, opacity: 0, filter: 'brightness(.8)' }],
+        { duration: 480 + Math.random() * 160, easing: 'cubic-bezier(.2,.6,.4,1)', fill: 'forwards' }).finished.then(() => g.remove(), () => g.remove());
+      }
+    }, 230);
+    // a alma: uma luz que sobe e cai em arco até o Cemitério do dono
+    setTimeout(() => {
+      const gy = mesa.querySelector(`[data-acao="cemiterio"][data-jog="${c.dono}"]`);
+      const [x0, y0] = [r.left + r.width / 2, r.top + r.height / 2], [x1, y1] = gy ? meio(gy) : [x0, y0 + 60];
+      const kf = [];
+      for (let i = 0; i <= 10; i++) { const t = i / 10, u = 1 - t, mx = (x0 + x1) / 2, my = Math.min(y0, y1) - 80; kf.push({ transform: `translate(${u * u * x0 + 2 * u * t * mx + t * t * x1}px,${u * u * y0 + 2 * u * t * my + t * t * y1}px) translate(-50%,-50%) scale(${1 - t * .5})`, opacity: t > .9 ? 0 : 1 }); }
+      fx('alma-hist', kf, { duration: 620, easing: 'cubic-bezier(.4,0,.6,1)' });
+    }, 420);
+  }
+  // número do dano: vermelho com contorno escuro, no meio do lado de quem levou; salta, sobe 40 px e some em 1 s
+  function numeroHist(el, txt) {
+    const lado = el.classList.contains('meu-info') ? mesa.querySelector('.meu-grade') : mesa.querySelector('.op-campo');
+    const [x, y] = meio(lado || el);
+    const d = document.createElement('div');
+    d.className = 'num-hist'; d.textContent = txt;
+    d.style.left = x + 'px'; d.style.top = y + 'px';
+    camada.append(d);
+    const T = 'translate(-50%,-50%)';
+    sumir(d, d.animate([
+      { transform: `${T} scale(.5)`, opacity: 0 },
+      { transform: `${T} translateY(-6px) scale(1.18)`, opacity: 1, offset: .14 },
+      { transform: `${T} scale(.96)`, offset: .24 },
+      { transform: `${T} translateY(-4px) scale(1.03)`, offset: .32 },
+      { transform: `${T} translateY(-28px) scale(1)`, opacity: 1, offset: .8 },
+      { transform: `${T} translateY(-40px) scale(1)`, opacity: 0 }], { duration: 1000, easing: 'ease-out', fill: 'forwards' }));
+  }
+  // Paciência: o visor pisca vermelho, treme e os dígitos rolam até o valor novo em 500 ms; no zero, a tela escurece com um impacto
+  function contarHist(el, P, de) {
+    const para = Math.max(0, P.paciencia), t0 = performance.now(), ms = 500, caixa = el.closest('[data-pac]') || el;
+    const desce = para < de;
+    el.classList.add('contando'); if (desce) el.classList.add('pv-cai');
+    if (desce) caixa.animate([{ translate: '0 0' }, { translate: '-4px 0' }, { translate: '4px 0' }, { translate: '-2px 0' }, { translate: '0 0' }], { duration: 300 });
+    if (desce) som.contagem && som.contagem();
+    const passo = t => {
+      const k = Math.min(1, (t - t0) / ms), v = Math.round(de + (para - de) * k);
+      el.textContent = Math.max(0, v);
+      if (k < 1 && el.isConnected) requestAnimationFrame(passo);
+      else {
+        el.classList.remove('contando');
+        setTimeout(() => el.classList.remove('pv-cai'), 250);
+        if (para <= 0) { fx('fim-hist', [{ opacity: 0 }, { opacity: .85, offset: .15 }, { opacity: .5 }], { duration: 1200 }); mesa.animate([{ translate: '0 0' }, { translate: '10px -6px' }, { translate: '-10px 6px' }, { translate: '6px 0' }, { translate: '0 0' }], { duration: 380 }); som.choque && som.choque(true); }
+      }
+    };
+    requestAnimationFrame(passo);
+  }
+
   /* v116: reações dos personagens (computador). Um rosto entra pelo lado de quem reage, com um balão:
      dor ao levar um golpe forte, vitória de quem bateu, susto quando o adversário invoca algo forte. */
   const FALAS = {
@@ -2212,6 +2426,13 @@
   function impacto(el, forte = true) {
     if (!el) return;
     const [x, y] = meio(el), t = (dx, dy) => `translate(${x + dx}px,${y + dy}px)`;
+    // Modo História: sem riscos de luz nem faíscas espalhadas; só uma onda azulada que se abre (e um tremor nos fortes)
+    if (hist()) {
+      const w = el.getBoundingClientRect().width || 80, T = k => `translate(${x}px,${y}px) translate(-50%,-50%) scale(${k})`;
+      fx('onda-hist', [{ transform: T(.5), opacity: .95 }, { transform: T(2.6), opacity: 0 }], { duration: 560, easing: 'cubic-bezier(.1,.7,.3,1)' }, `width:${w}px;height:${w * .8}px`);
+      if (forte) mesa.animate([{ translate: '0 0' }, { translate: '6px -4px' }, { translate: '-6px 4px' }, { translate: '3px 0' }, { translate: '0 0' }], { duration: 160 });
+      return;
+    }
     fx('flash', [{ transform: t(-5, -5) + ' scale(1)', opacity: 1 }, { transform: t(-5, -5) + ` scale(${forte ? 24 : 14})`, opacity: 0 }], { duration: 430, easing: 'cubic-bezier(.1,.7,.3,1)' });
     fx('anel', [{ transform: t(-5, -5) + ' scale(1)', opacity: 1 }, { transform: t(-5, -5) + ' scale(17)', opacity: 0 }], { duration: 540, easing: 'cubic-bezier(.1,.6,.3,1)' });
     for (let k = 0; k < 3; k++) {
@@ -2233,6 +2454,7 @@
   // carta destruída: em vez de cacos quadrados, ela se dissolve em pó e fagulhas que sobem e se espalham devagar,
   // de baixo para cima (o pó sai primeiro de onde a carta já sumiu)
   function estilhacar(el, c) {
+    if (hist()) return estilhacarHist(el, c);
     const r = el.getBoundingClientRect();
     const cor = { parente: '#e0b25a', truque: '#4fc38c', equip: '#e88a4a', lugar: '#5aa6e8', indireta: '#d0538f', fusao: '#a67ae6' }[tipoClasse(c)] || '#e0b25a';
     for (let k = 0; k < 42; k++) {
@@ -2299,6 +2521,7 @@
       el.classList.remove('carregando');
     }
     await mirar(el, alvoEl);
+    if (hist()) return ataqueHist(el, alvoEl, a, dx, dy, forca);
     const prep = `translate(${-dx * .1}px,${-dy * .1}px) scale(${1.15 + forca * .15}) rotate(${-giro}deg)`;
     const bate = `translate(${dx * .84}px,${dy * .84}px) scale(1.06) rotate(${giro}deg)`;
     el.style.zIndex = 60;
@@ -3002,6 +3225,7 @@
       S.ui.sel = daMao ? c.uid : null;
       mesa.querySelectorAll('.mao .carta.sel').forEach(e => e.classList.remove('sel'));
       if (daMao && o && o.closest) { const e = o.closest('.carta'); if (e) e.classList.add('sel'); }
+      mesa.classList.toggle('tem-sel', hist() && !!S.ui.sel);
     } else if (S.ui.sel !== (daMao ? c.uid : null)) { S.ui.sel = daMao ? c.uid : null; render(); }
     origemFixa = { r: r0, uid: c.uid };
     const L = c.dono === EU && S.vez === EU && !S.ui.ocupado && !S.fim && !S.ui.solta && ['monstros', 'fundo', 'mao'].includes(local(c)) ? acoesHumano(c).filter(a => !a.off) : [];
@@ -3044,7 +3268,7 @@
     const el = elDe(S.todas.get(f.dataset.uid));
     if (!el) { f.remove(); return; }
     const r = el.getBoundingClientRect(), daMao = !!el.closest('.mao'), mw = parseFloat(mesa.style.getPropertyValue('--mw')) || 120;
-    const topo = daMao ? r.top - mw * .42 - r.height * .04 : r.top;
+    const topo = daMao ? (hist() ? r.top - mw * .74 - r.height * .1 - 2 : r.top - mw * .42 - r.height * .04) : r.top;
     b.style.left = (r.left + r.width / 2).toFixed(1) + 'px';
     b.style.top = (topo - 12).toFixed(1) + 'px';
   }
@@ -3054,6 +3278,7 @@
     if (f) f.remove();
     if (lt) { leitorUid = null; lerCarta(null); }
     if (S && S.ui.sel) { S.ui.sel = null; mesa.querySelectorAll('.mao .carta.sel').forEach(e => e.classList.remove('sel')); }
+    mesa.classList.remove('tem-sel');
     return true;
   };
   addEventListener('keydown', ev => { if (ev.key === 'Escape') fecharFlut(); });
@@ -3153,7 +3378,7 @@
     if (Date.now() - soltouEm < 400) return;
     const t = ev.target, ui = S.ui;
     // computador: clicar na arte da carta grande mostra só a arte, inteira
-    if (pc() && t.closest('.leitor .c-arte.foto') && !t.closest('.c-base, .c-topo')) { const im = t.closest('.c-arte').querySelector('img'); if (im) verArte(im.src); return; }
+    if (pc() && t.closest('.leitor .c-arte.foto') && !t.closest('.c-base, .c-topo')) { const im = t.closest('.c-arte').querySelector('img'); if (im) verArte(hist() ? im.src.replace('/mini/', '/') : im.src); return; }
     // os botões em cima da carta (computador): clicar em outro lugar fecha; numa carta, já abre os dela
     if (pc() && (camada.querySelector('.sobre.flut') || leitorUid) && !t.closest('.leitor')) {
       // clicar fora fecha; numa carta ou num botão, fecha e segue (a outra carta já abre no lugar)
@@ -3428,8 +3653,10 @@
   // a carta da mão sob o mouse inclina para o lado dele e o brilho holográfico corre junto
   document.addEventListener('pointermove', e => {
     if (!pc() || !S) return;
-    const el = e.target.closest && e.target.closest(HOV);
+    let el = e.target.closest && e.target.closest(HOV);
     if (arr && arr.ativo) return;
+    // Modo História: com uma carta da mão escolhida, ela é o foco; as outras da mão não reagem ao mouse
+    if (el && hist() && S.ui.sel && el.closest('.mao') && el.dataset.uid !== S.ui.sel) el = null;
     marcarHov(el);
     if (!el || !el.closest('.mao')) return;
     const r = el.getBoundingClientRect(), x = (e.clientX - r.left) / r.width - .5, y = (e.clientY - r.top) / r.height - .5;
@@ -3475,6 +3702,7 @@
     el.animate([{ transform: 'translate(-50%,-50%) scale(2.6) rotate(-200deg)', opacity: 0 }, { transform: 'translate(-50%,-50%) scale(.9) rotate(12deg)', opacity: 1, offset: .7 }, { transform: 'translate(-50%,-50%) scale(1) rotate(0)' }], { duration: 520, easing: 'cubic-bezier(.2,.8,.3,1.2)' });
     corr.selos.set(n, { el, p, c });
     correnteDesenhar();
+    if (hist() && n >= 2 && !document.querySelector('.corrente-escuro')) { const e = document.createElement('div'); e.className = 'corrente-escuro'; document.body.append(e); e.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 250 }); }
     // o selo acompanha a carta se ela se mexer (redesenho da mesa, carta que vira ou muda de casa)
     if (!corr.raf) { const seguir = () => { if (!corr.selos.size) { corr.raf = 0; return; } corr.selos.forEach(x => { const q = correnteCentro(x.c); if (q && (Math.abs(q[0] - x.p[0]) + Math.abs(q[1] - x.p[1]) > 1)) { x.p = q; x.el.style.left = q[0] + 'px'; x.el.style.top = q[1] + 'px'; corr.mudou = 1; } }); if (corr.mudou) { corr.mudou = 0; correnteDesenhar(); } corr.raf = requestAnimationFrame(seguir); }; corr.raf = requestAnimationFrame(seguir); }
   }
@@ -3497,6 +3725,7 @@
     if (!pc()) return; // o celular fica como está
     const x = corr.selos.get(n); if (!x) return;
     corr.selos.delete(n);
+    if (!corr.selos.size) document.querySelectorAll('.corrente-escuro').forEach(e => e.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 300 }).finished.then(() => e.remove(), () => e.remove()));
     x.el.animate([{ transform: 'translate(-50%,-50%) scale(1)', opacity: 1 }, { transform: 'translate(-50%,-50%) scale(1.5) rotate(25deg)', opacity: 0, filter: 'blur(3px)' }], { duration: 360, easing: 'ease-in', fill: 'forwards' }).finished.then(() => x.el.remove(), () => x.el.remove());
     for (let k = 0; k < 8; k++) {
       const f = document.createElement('i'); f.className = 'corrente-caco';
