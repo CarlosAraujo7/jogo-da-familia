@@ -312,7 +312,7 @@
     const ab = ev.target.closest('[data-aba]');
     if (ab && ab.tagName === 'BUTTON') {
       const id = ab.dataset.aba;
-      if (id === 'historia') { location.href = '../historia/'; return; }
+      if (id === 'historia') { irPara('../historia/'); return; }
       if (id === 'cartas') { location.hash = 'cartas'; return; }
       if (id === 'duelo' || id === 'online') { cfg.modo = id === 'online' ? 'online' : 'robos'; REDE.erro = ''; salvarCfg(); }
       abaPc = id; telaInicio(); return;
@@ -1137,6 +1137,7 @@
 
   /* ---------- animação FLIP: cada carta voa de onde estava para onde foi ---------- */
   /* ================= sons: feitos na hora pelo Web Audio (sem arquivos para baixar) ================= */
+  const irPara = url => (window.irPara ? window.irPara(url) : (location.href = url));
   const som = (() => {
     let ctx = null, ruido = null;
     const pronto = () => cfg.som === false ? null : abrirCtx();
@@ -1370,7 +1371,7 @@
       if (carregando) return; carregando = true;
       for (const [nome, n] of Object.entries(AMOSTRAS)) for (let i = 0; i < n; i++) {
         const arq = nome + '-' + (['choque', 'quebra', 'estrondo', 'carga', 'acerto'].includes(nome) ? i : i + 1);
-        fetch('sons/' + arq + '.ogg').then(r => r.ok ? r.arrayBuffer() : Promise.reject()).then(b => c.decodeAudioData(b)).then(buf => { (BUF[nome] = BUF[nome] || []).push(buf); }).catch(() => { });
+        fetch('sons/' + arq + '.ogg?v=2').then(r => r.ok ? r.arrayBuffer() : Promise.reject()).then(b => c.decodeAudioData(b)).then(buf => { (BUF[nome] = BUF[nome] || []).push(buf); }).catch(() => { });
       }
     }
     // toca uma variação gravada; devolve false se ainda não tem (aí quem chamou toca o sintetizado)
@@ -1461,28 +1462,28 @@
     G('fechar', (c, t) => amostra(c, t, 'fechar', .35));
     G('compra', (c, t) => amostra(c, t, 'compra', .8));
     G('voo', (c, t) => amostra(c, t, 'voo', .6));
-    G('baque', (c, t, peso = 1) => { if (!amostra(c, t, 'pouso', .75 + peso * .1)) return false; if (peso >= 2) SINT.baque(peso - 1); });
+    G('baque', (c, t, peso = 1) => amostra(c, t, 'pouso', .7 + peso * .1)); // cada som já vem em camadas (estalo + grave + eco), sem somar outro
     G('estrondo', (c, t) => amostra(c, t, 'estrondo', .9));
-    G('acerto', (c, t) => { if (!amostra(c, t, 'acerto', .55)) return false; amostra(c, t, 'hit', .5); });
-    G('golpe', (c, t, forte) => { if (!amostra(c, t, 'golpe', forte ? .95 : .75)) return false; if (forte) SINT.golpe(forte); });
+    G('acerto', (c, t) => amostra(c, t, 'acerto', .7));
+    G('golpe', (c, t, forte) => amostra(c, t, 'golpe', forte ? .85 : .65));
     G('marcar', (c, t) => amostra(c, t, 'marcar', .6));
     G('cemiterio', (c, t, n = 1) => { for (let i = 0; i < Math.min(n, 3); i++) if (!amostra(c, t + i * .1, 'cemiterio', .5)) return false; });
     G('virar', (c, t) => amostra(c, t, 'virar', .65));
     G('posicao', (c, t) => amostra(c, t, 'posicao', .7, .9));
     G('magia', (c, t) => amostra(c, t, 'magia', .7));
     G('armadilha', (c, t) => amostra(c, t, 'armadilha', .75));
-    G('chamado', (c, t) => { if (!amostra(c, t, 'chamado', .7)) return false; SINT.chamado(); });
+    G('chamado', (c, t) => amostra(c, t, 'chamado', .75));
     G('batalha', (c, t) => amostra(c, t, 'batalha', .55));
     G('carga', (c, t, forca = 1) => amostra(c, t, 'carga', .55 + forca * .1, 1.05 - forca * .05));
     G('investida', (c, t) => amostra(c, t, 'investida', .8));
-    G('choque', (c, t, forte) => { if (!amostra(c, t, 'choque', .8)) return false; amostra(c, t, 'golpe', forte ? .85 : .5); if (forte) SINT.choque(forte); });
-    G('quebra', (c, t) => { if (!amostra(c, t, 'quebra', .85)) return false; amostra(c, t + .03, 'cacos', .55); });
+    G('choque', (c, t, forte) => amostra(c, t, 'choque', forte ? .95 : .8));
+    G('quebra', (c, t) => amostra(c, t, 'quebra', .85));
     G('bloqueio', (c, t) => amostra(c, t, 'choque', .65, 1.15));
     G('cura', (c, t) => amostra(c, t, 'cura', .6));
     G('vez', (c, t) => amostra(c, t, 'vez', .55));
     G('chacoalho', (c, t) => amostra(c, t, 'chacoalho', .7));
     G('sacrificio', (c, t) => amostra(c, t, 'sacrificio', .6));
-    G('desfaz', (c, t) => { if (!amostra(c, t, 'cacos', .5)) return false; SINT.desfaz(); });
+    G('desfaz', (c, t) => amostra(c, t, 'cacos', .55));
     G('clique', (c, t) => amostra(c, t, 'clique', .5));
     // dados: a primeira batida na mesa toca um dado de verdade rolando (as batidas menores e o rolar já estão nele)
     G('dado', (c, t, f = 1) => { if (!BUF.dado) return false; if (f >= 1) amostra(c, t, 'dado', .85); });
@@ -3883,12 +3884,12 @@
       if (c === 'tela') { cfg.tela = cfg.tela === 'deitado' ? 'pe' : 'deitado'; salvarCfg(); verMenu(); girarTela(); return; }
       if (c === 'som') { cfg.som = cfg.som === false; salvarCfg(); verMenu(); if (cfg.som) som.abrir(); }
       if (c === 'musica') { cfg.musica = cfg.musica === false; salvarCfg(); verMenu(); if (cfg.musica) { const q = mundoDaMusica(); if (q) som.musica.tocar(q); } else som.musica.parar(); }
-      if (c === 'historia') { location.href = '../historia/'; return; }
+      if (c === 'historia') { irPara('../historia/'); return; }
       if (c === 'denovo') { if (!S.historia) sessionStorage.setItem('duelo-auto', '1'); else sessionStorage.removeItem('duelo-historia-resultado'); location.reload(); }
-      if (c === 'opcoes' && S && S.historia) { location.href = '../historia/'; return; }
+      if (c === 'opcoes' && S && S.historia) { irPara('../historia/'); return; }
       if (c === 'opcoes') { if (REDE.peer) sairSala(); sessionStorage.removeItem('duelo-auto'); location.reload(); }
       if (c === 'revanche') { fecharCamada(); comecarSala(); }
-      if (c === 'coletanea') location.href = '../coletanea/';
+      if (c === 'coletanea') irPara('../coletanea/');
       return;
     }
     if (sobre && sobre.dataset.fecha && ev.target.classList.contains('fundo-escuro')) { fecharZoom(); return; }
@@ -4011,6 +4012,7 @@
     // no computador o jogo não entra sozinho em tela cheia (quem quiser aperta F11 ou usa o menu)
     if (!pedido && matchMedia('(pointer: fine)').matches) return;
     if (noApp() || document.fullscreenElement || !d.requestFullscreen) return;
+    if (window.__dentroDaCasca) { try { const t = window.top.document; if (!t.fullscreenElement) t.documentElement.requestFullscreen({ navigationUI: 'hide' }).catch(() => {}); } catch (e) { } return; } // a tela cheia é da casca
     d.requestFullscreen({ navigationUI: 'hide' }).catch(() => {});
   }
   function htmlInstalar() {

@@ -131,7 +131,12 @@ Nomes: só Carlos, Virna, Pedro e Milena aparecem com o nome real; os outros usa
 - [x] A tela escurecia na corrente e não voltava (v124).
 - [x] Seleções com círculos: trocar por efeitos melhores (v124). Conferir com o Carlos.
 - [x] O inimigo parecia comprar duas cartas: nas regras compra 1; era a animação (v124).
-- [ ] Gerar artes e animações no Gemini em várias abas, antes de esgotar o limite.
+- [ ] Gerar artes e animações no Gemini em várias abas, antes de esgotar o limite: cenas da própria história (não de cenário), na abertura de cada capítulo e maiores no meio do duelo, **só com o Carlos e a Virna** (nunca Pedro nem Milena).
+- [ ] Histórias e imagens no decorrer dos duelos, antes e depois também (não só na abertura do capítulo).
+- [ ] Trocar o bloquinho quadrado de reação (quando toma dano) pelo Carlos e pela Virna de corpo inteiro, com interações melhores (dor, vitória, susto, ataque).
+- [ ] Seguir fielmente as pendências de efeitos deste documento.
+- [x] Ao trocar do menu para a história, a tela cheia não pode sair (v125: a página de cima vira uma casca e as próximas abrem num quadro por cima, sem trocar de página).
+- [x] Efeitos sonoros adequados (v125: medidos no vídeo do Master Duel, onde cada som dura 1,5 a 2,5 s com grave forte e eco; os nossos eram estalos de 0,05 a 0,3 s. Refeitos em camadas: estalo + grave + sopro + brilho + eco). Conferir com o Carlos.
 
 ### Sons e música
 - [x] **Sons ruins (20/12):** trocar por sons no estilo do Master Duel. Os sons originais da Konami não podem ir para um repositório público (direitos autorais). Usar bibliotecas livres (CC0, como Kenney e Freesound) parecidas, ou gerar.

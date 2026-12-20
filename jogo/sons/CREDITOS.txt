@@ -6,3 +6,5 @@ Sons do Modo História (todos de domínio público, licença CC0 1.0: https://cr
 - "100 CC0 SFX" (OpenGameArt.org, 100-CC0-SFX_0.zip): slam, hit, glass, gong, explosion
 
 Convertidos para OGG mono, com volume igualado. Os nomes dizem onde cada um toca no jogo (pouso, voo, compra, choque...).
+
+v125: os sons foram refeitos em camadas (estalo CC0 + grave + sopro + brilho + eco) por um script próprio, para ficarem longos e graves como os de duelo. As camadas sintéticas são feitas do zero e também ficam em domínio público.

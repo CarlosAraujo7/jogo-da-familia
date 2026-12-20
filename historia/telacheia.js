@@ -4,16 +4,19 @@
    e, enquanto não está em tela cheia, um aviso discreto pede um clique. */
 (() => {
   if (!matchMedia('(pointer: fine)').matches) return;
-  const d = document.documentElement;
+  // dentro do quadro da casca (casca.js), a tela cheia que vale é a da página de cima
+  let D = document;
+  try { if (window.__dentroDaCasca) D = window.top.document; } catch (e) { }
+  const d = D.documentElement;
   if (!d.requestFullscreen) return;
   let aviso = null;
   const travarEsc = () => { try { navigator.keyboard && navigator.keyboard.lock && navigator.keyboard.lock(['Escape']).catch(() => {}); } catch (e) {} };
   const entrar = () => {
-    if (document.fullscreenElement) return;
+    if (D.fullscreenElement) return;
     d.requestFullscreen({ navigationUI: 'hide' }).then(travarEsc, () => {});
   };
   const mostrarAviso = () => {
-    if (document.fullscreenElement) { if (aviso) aviso.hidden = true; return; }
+    if (D.fullscreenElement) { if (aviso) aviso.hidden = true; return; }
     if (!aviso) {
       aviso = document.createElement('div');
       aviso.className = 'aviso-telacheia';
@@ -25,6 +28,6 @@
   };
   addEventListener('pointerdown', entrar, true);
   addEventListener('keydown', ev => { if (ev.key !== 'F11') entrar(); }, true);
-  document.addEventListener('fullscreenchange', () => { if (document.fullscreenElement) travarEsc(); mostrarAviso(); });
+  D.addEventListener('fullscreenchange', () => { if (D.fullscreenElement) travarEsc(); mostrarAviso(); });
   if (document.readyState === 'loading') addEventListener('DOMContentLoaded', mostrarAviso); else mostrarAviso();
 })();

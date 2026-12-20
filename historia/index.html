@@ -114,11 +114,12 @@
 <body>
   <div id="fundo"></div>
   <main id="app"></main>
-  <script src="../jogo/cartas.js?v=124"></script>
+  <script src="../jogo/cartas.js?v=125"></script>
   <script src="../jogo/cartas-historia.js?v=114"></script>
   <script src="../jogo/artes/lista.js?v=114"></script>
   <script src="campanha.js?v=2"></script>
-  <script src="telacheia.js?v=1"></script>
+  <script src="casca.js?v=1"></script>
+  <script src="telacheia.js?v=2"></script>
   <script>
   (() => {
     const C = CAMPANHAS.fantasia, app = document.getElementById('app'), fundo = document.getElementById('fundo');
@@ -224,7 +225,7 @@
       };
       sessionStorage.setItem('duelo-historia-duelo', JSON.stringify(H));
       sessionStorage.removeItem('duelo-historia-resultado');
-      document.body.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 350, fill: 'forwards' }).onfinish = () => { location.href = '../jogo/?historia'; };
+      document.body.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 350, fill: 'forwards' }).onfinish = () => { (window.irPara ? irPara('../jogo/?historia') : (location.href = '../jogo/?historia')); };
     }
     function venceu(lado) {
       const K = C.capitulos[E.cap], S = K[lado];
