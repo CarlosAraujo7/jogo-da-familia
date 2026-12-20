@@ -87,6 +87,7 @@ def main():
 CAMPOS = RAIZ / 'jogo' / 'campos'
 NOME_CAMPO = re.compile(r'^campo-([a-zA-Z0-9-]+)\.(jpe?g|png|webp)$', re.I)
 NOME_LARGO = re.compile(r'^largo-([a-zA-Z0-9-]+)\.(jpe?g|png|webp)$', re.I)
+NOME_REACAO = re.compile(r'^reacao-([a-z]+-[a-z]+)\.(jpe?g|png|webp)$', re.I)
 
 
 def campos():
@@ -114,6 +115,21 @@ def campos():
         if img.width > 1920:
             img = img.resize((1920, round(img.height * 1920 / img.width)), Image.LANCZOS)
         img.save(alvo, quality=84, optimize=True, progressive=True)
+    # rostos de reação do duelo (computador): reacao-<quem>-<jeito>.png vão para jogo/reacoes/ em 420 px
+    RE = RAIZ / 'jogo' / 'reacoes'
+    RE.mkdir(exist_ok=True)
+    for arq in arquivos():
+        m = NOME_REACAO.match(arq.name)
+        if not arq.is_file() or not m:
+            continue
+        alvo = RE / (m.group(1) + '.jpg')
+        if alvo.exists() and alvo.stat().st_mtime >= arq.stat().st_mtime:
+            continue
+        img = Image.open(arq).convert('RGB')
+        w, h = img.size
+        lado = min(w, h)  # quadrado no meio (algumas vêm 16:9)
+        img = img.crop(((w - lado) // 2, (h - lado) // 2, (w + lado) // 2, (h + lado) // 2)).resize((420, 420), Image.LANCZOS)
+        img.save(alvo, quality=82, optimize=True, progressive=True)
     # miniaturas para escolher o tabuleiro no menu (leves, para não baixar os cenários inteiros)
     (CAMPOS / 'mini').mkdir(exist_ok=True)
     for f in CAMPOS.glob('*.jpg'):
@@ -126,7 +142,8 @@ def campos():
         '/* Gerado por ferramentas/artes_jogo.py: cenários do tabuleiro em jogo/campos/. */\n'
         'window.CAMPOS_SITE = ' + json.dumps(feitos) + ';\n'
         'window.CAMPOS_V = ' + json.dumps(versao(CAMPOS)) + ';\n'
-        'window.CAMPOS_PC = ' + json.dumps(sorted(f.stem for f in PC.glob('*.jpg'))) + ';\n', encoding='utf-8')
+        'window.CAMPOS_PC = ' + json.dumps(sorted(f.stem for f in PC.glob('*.jpg'))) + ';\n'
+        'window.REACOES = ' + json.dumps(sorted(f.stem for f in RE.glob('*.jpg'))) + ';\n', encoding='utf-8')
     print(f'{len(feitos)} cenários em {CAMPOS}:', ', '.join(feitos))
 
 

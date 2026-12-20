@@ -49,3 +49,18 @@ Fase atual: **juntar histórias, pessoas e fotos** na Coletânea. As cartas vêm
 - Rascunhos de regras e tom: `docs/REGRAS.md`, `docs/LORE.md` e `docs/CRIANDO-CARTAS.md`. As histórias reais da Coletânea valem mais que os exemplos desses documentos. Por exemplo, o apelido Epifany veio de uma comanda de jantar, e não de um copo do McDonald's.
 - **Nomes:** só Carlos, Virna, Pedro e Milena aparecem com o nome real. Todas as outras pessoas usam um apelido parecido (easter egg), nas cartas, nos documentos, no jogo e nos prompts de arte. A tabela fica em `acervo/APELIDOS.md` (fora do Git, porque liga apelido e nome real). Nunca escreva no repositório o nome real de outra pessoa. A Coletânea continua com os nomes reais.
 - Algumas informações são **contexto, não piada**: saúde (física ou mental), vícios, brigas de família e assuntos parecidos. Antes de virar carta, pergunte à família se e como pode zoar.
+
+## Pedidos do Carlos e pendências (lista viva: leia antes de começar e atualize ao terminar)
+
+Regras fixas: o celular em pé está perfeito e não se mexe (no computador, tudo atrás de `pc()` / `html.pc` / `.mesa.pc`); nunca reverter sem perguntar; testar 1x1 e 4 jogadores.
+
+Feito na v116 (20/12/2026): bordas de ação no estilo Master Duel (dourado = dá para ativar, azul forte = dá para invocar ou agir, azul fraco = Truque/Indireta que só dá para baixar, sem borda = sem ação), correndo como fluxo de energia; carta da mão sobe com o mouse; painel da carta à esquerda (nome, carta pequena com nível/ATQ/DEF, faixa do tipo, texto); pouso em um movimento só, sem riscos de luz; rostos de reação de Carlos e Virna (dor, vitória, susto) com balão; cenário do Trono em 2K.
+
+Pendente:
+- Profundidade do tabuleiro como no Master Duel (campo do adversário mais longe e menor). Cuidado: a v111 tirou o 3D porque as cartas tremiam. Perguntar ao Carlos antes.
+- Cartas do adversário: no Master Duel ficam viradas 180° para quem joga (o texto de cabeça para baixo, ATK/DEF de pé). Confirmar com o Carlos se quer igual.
+- Efeitos de ataque maiores (chamas, feixe de luz, laser, impulso), sem os riscos de luz que ele não gosta.
+- Regras mais perto do Yu-Gi-Oh: velocidade de magia, armadilha e rápida só a partir do turno seguinte ao baixar, equipamento destruído junto com o alvo, uma vez por turno, sacrifícios; ajustar os efeitos das cartas a isso.
+- Cenas da história animadas (botão "Animar" do Gemini).
+- Rostos de reação para Pedro e Milena (só Carlos e Virna têm). Pedro não usa óculos; Milena é branca, de pele clara.
+- Ouvir e ajustar as 6 músicas que se revezam (v115).

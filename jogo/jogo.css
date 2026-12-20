@@ -2127,3 +2127,60 @@ html.pc .tp-parente { --moldura: #9a5f34; --topo: 92, 46, 16; --tipo-txt: #7a452
   box-shadow: 0 0 18px rgba(255, 210, 120, .35), inset 0 0 14px rgba(255, 220, 150, .25); filter: blur(.4px); }
 .fx.encaixe { position: fixed; left: 0; top: 0; border-radius: 8px; pointer-events: none; z-index: 62; box-shadow: 0 0 0 2px #fff3c8, 0 0 14px 4px rgba(255, 214, 120, .7), inset 0 0 12px rgba(255, 230, 170, .5); }
 .fx.onda-choque { position: fixed; left: 0; top: 0; border-radius: 50%; pointer-events: none; z-index: 4; border: 3px solid rgba(255, 240, 210, .7); box-shadow: 0 0 20px rgba(255, 230, 190, .45); }
+
+/* v116: bordas de ação no estilo do Master Duel, sempre correndo como um fluxo de energia.
+   Dourado = dá para ativar; azul forte = dá para invocar ou agir; azul fraco = só dá para baixar. */
+.mesa.pc .mao .carta.pode .face { box-shadow: 0 1px 4px rgba(0, 0, 0, .5) !important; }
+.mesa.pc .carta.aro-azul .pos::before, .mesa.pc .carta.aro-azul-fraco .pos::before {
+  content: ""; position: absolute; inset: -3px; z-index: 5; pointer-events: none; border-radius: 5cqw; padding: 3px;
+  background: conic-gradient(from var(--aro), rgba(70, 170, 255, .35) 0deg, rgba(70, 170, 255, .35) 150deg, #e6f6ff 200deg, #3ab4ff 235deg, rgba(70, 170, 255, .35) 290deg, rgba(70, 170, 255, .35) 360deg);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask-composite: exclude;
+  filter: drop-shadow(0 0 4px rgba(60, 170, 255, .95)) drop-shadow(0 0 12px rgba(40, 150, 255, .55));
+  animation: aro-corre 2s linear var(--fase, 0s) infinite; }
+.mesa.pc .carta.aro-azul-fraco .pos::before { inset: -2px; padding: 2px; opacity: .8; filter: drop-shadow(0 0 3px rgba(90, 180, 255, .6)); animation-duration: 3.2s; }
+.mesa.pc .carta.aro-azul .face { box-shadow: 0 0 0 1px rgba(120, 200, 255, .6), 0 0 16px 2px rgba(40, 150, 255, .3), 0 2px 6px rgba(0, 0, 0, .45) !important; }
+/* o dourado também corre mais como energia: dois pontos de luz em volta */
+.mesa.pc .carta.ativavel .pos::before {
+  background: conic-gradient(from var(--aro), rgba(255, 210, 100, .35) 0deg, #fff3c4 40deg, #ffc43a 70deg, rgba(255, 210, 100, .35) 120deg, rgba(255, 210, 100, .35) 180deg, #fff3c4 220deg, #ffc43a 250deg, rgba(255, 210, 100, .35) 300deg) !important;
+  animation-duration: 2s !important; }
+
+/* v116: painel da carta à esquerda, organizado como o do Master Duel */
+.mesa.pc > .leitor > .leitor-c { width: var(--lw); height: var(--lh, calc(var(--lw) * 1.4)); display: block; }
+.ficha-md { height: 100%; box-sizing: border-box; display: flex; flex-direction: column; overflow: hidden; color: #eef3ff;
+  background: linear-gradient(180deg, rgba(22, 40, 78, .96), rgba(10, 18, 40, .97) 40%, rgba(6, 12, 28, .97));
+  border: 1px solid rgba(190, 200, 230, .35); box-shadow: 0 0 0 1px rgba(0, 0, 0, .6), 0 16px 40px rgba(0, 0, 0, .6), inset 0 1px 0 rgba(255, 255, 255, .12);
+  clip-path: polygon(0 0, 100% 0, 100% calc(100% - 12px), calc(100% - 12px) 100%, 12px 100%, 0 calc(100% - 12px)); }
+.ficha-md .fm-topo { display: flex; align-items: center; gap: 8px; padding: 9px 12px; background: linear-gradient(180deg, #8a7146, #5e4a2a); border-bottom: 1px solid rgba(255, 230, 170, .35); }
+.ficha-md .fm-topo b { flex: 1; font: 600 clamp(16px, calc(var(--lw) * .066), 24px)/1.1 var(--titulo, Georgia), serif; color: #fff; text-shadow: 0 1px 2px #000; }
+.ficha-md .fm-topo .c-attr { position: static; width: 30px; height: 30px; flex: none; }
+.ficha-md .fm-meio { display: flex; gap: 12px; padding: 12px; align-items: flex-start; }
+.ficha-md .fm-mini { flex: none; width: 44%; }
+.ficha-md .fm-carta { --w: calc(var(--lw) * .44); pointer-events: auto; }
+.ficha-md .fm-carta .verso { display: none; }
+.ficha-md .fm-carta .face { backface-visibility: visible; }
+.ficha-md .fm-st { display: flex; flex-direction: column; gap: 8px; padding-top: 4px; }
+.ficha-md .fm-st span { display: flex; align-items: center; gap: 8px; }
+.ficha-md .fm-st .ic { width: 26px; height: 26px; padding: 4px; box-sizing: border-box; border-radius: 50%; background: radial-gradient(circle at 40% 35%, #f3f6ff, #9aa6c4); color: #22314f; flex: none; }
+.ficha-md .fm-st .fm-niv .ic { background: radial-gradient(circle at 40% 35%, #ffe9a0, #e09a1c); color: #7a3a00; fill: #ffd45a; }
+.ficha-md .fm-st b { font: 400 clamp(20px, calc(var(--lw) * .085), 30px)/1 var(--impacto, "Anton"), sans-serif; letter-spacing: .02em; color: #fff; text-shadow: 0 2px 0 rgba(0, 0, 0, .6); }
+.ficha-md .fm-st .fm-sub b { font-size: clamp(16px, calc(var(--lw) * .06), 22px); }
+.ficha-md .fm-tipo { margin: 0 0 0; padding: 7px 12px; font: 600 clamp(13px, calc(var(--lw) * .046), 17px)/1.2 var(--cond, sans-serif); color: #fff; background: linear-gradient(180deg, #8a7146, #6a5532); border-block: 1px solid rgba(255, 230, 170, .3); }
+.ficha-md .fm-texto { flex: 1; overflow: auto; padding: 12px 14px 18px; font: 400 clamp(13px, calc(var(--lw) * .045), 17px)/1.45 var(--texto, system-ui), sans-serif; color: #e9eefc; }
+.ficha-md .fm-texto i { display: block; margin-top: 10px; color: #b8c2dd; }
+.ficha-md .fm-texto .c-chamado { display: block; margin-bottom: 6px; color: #ffd98a; font-weight: 600; }
+
+/* v116: reações dos personagens (computador) */
+.reacao-pc { position: fixed; z-index: 400; pointer-events: none; display: flex; align-items: flex-end; gap: 10px; }
+.reacao-pc.meu { left: 22px; bottom: 26%; }
+.reacao-pc.deles { right: 22px; top: 14%; flex-direction: row-reverse; }
+.reacao-pc .rp-rosto { width: clamp(130px, 11vw, 190px); aspect-ratio: 1; border-radius: 16px; overflow: hidden; border: 3px solid #e8c06a; box-shadow: 0 10px 28px rgba(0, 0, 0, .6), 0 0 0 1px rgba(0, 0, 0, .6); background: #222; }
+.reacao-pc.deles .rp-rosto { border-color: #e2687a; }
+.reacao-pc .rp-rosto img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.reacao-pc .rp-fala { position: relative; margin-bottom: 18px; max-width: 220px; padding: 10px 14px; border-radius: 14px; background: #fffaf0; color: #2a1d17; font: 700 clamp(15px, 1.15vw, 19px)/1.2 var(--texto, system-ui), sans-serif; box-shadow: 0 8px 20px rgba(0, 0, 0, .45); }
+.reacao-pc .rp-fala b { display: block; font-size: .7em; letter-spacing: .08em; text-transform: uppercase; color: #8a6a3a; margin-bottom: 2px; }
+.reacao-pc.meu .rp-fala::before, .reacao-pc.deles .rp-fala::before { content: ""; position: absolute; bottom: 12px; width: 0; height: 0; border: 9px solid transparent; }
+.reacao-pc.meu .rp-fala::before { left: -16px; border-right-color: #fffaf0; }
+.reacao-pc.deles .rp-fala::before { right: -16px; border-left-color: #fffaf0; }
+.reacao-pc.r-dor .rp-fala { background: #ffe9e6; }
+.reacao-pc.r-dor .rp-fala::before { border-right-color: #ffe9e6; }
+.reacao-pc.deles.r-dor .rp-fala::before { border-left-color: #ffe9e6; border-right-color: transparent; }

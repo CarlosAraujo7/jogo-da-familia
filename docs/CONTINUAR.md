@@ -35,6 +35,14 @@ Mesa no ar: versão `?v=101` em `jogo/index.html`. Para testar localmente, sirva
 - **Fusões:** nada de carta dividida com metade de uma arte e metade de outra. Cada fusão tem **uma arte nova** dela (gerada no Gemini). Enquanto não existe, usa uma arte provisória que já existe (segundo item do campo `foto`).
 - Os materiais da fusão são **por pessoa, não por carta**: qualquer carta do Pedro com qualquer carta da Milena, qualquer Carlos com qualquer Virna.
 
+## Computador: bordas, painel e reações (v116, 20/12/2026)
+
+- Bordas como no Master Duel, que correm em volta da carta: dourado (`.ativavel`), azul forte (`.aro-azul`: Personagem que dá para invocar ou carta do campo com ação) e azul fraco (`.aro-azul-fraco`: Truque/Indireta da mão que só dá para baixar). Montadas em `htmlCarta`.
+- Painel da carta (`fichaPc` no `lerCarta`): no 1x1 vai do topo até a sua Paciência; com mais gente fica abaixo dos adversários.
+- Pouso: um movimento só da mão até a casa e um aro fino de encaixe (sem riscos de luz, poeira nem tremor no computador).
+- Reações: `tela.reacao(P, 'dor'|'vitoria'|'susto')`. O motor chama no `dano` (golpe de 1000 ou mais: dor; de 2000 ou mais: quem bateu comemora). `entradaEpica` faz o adversário se assustar. As artes são `acervo/artes/geral/reacao-<quem>-<jeito>.png`; o `artes_jogo.py` corta em quadrado e manda para `jogo/reacoes/` (lista em `window.REACOES`).
+- O que falta está na lista viva do `CLAUDE.md` (Pedidos do Carlos e pendências).
+
 ## Computador: menu, corrente, furacão e cenários em 2K (v115, 19/12/2026)
 - **Menu do computador novo** (`htmlInicioPc`): barra lateral com as abas (Duelar, Online, Modo História, Cartas, Regras, Som, Tabuleiro, Fotos) e o palco ao lado. "Quem é você?" com avatares grandes à esquerda e as escolhas à direita. O celular continua com o menu antigo.
 - **Tela cheia** no primeiro clique (opção `telaCheia`, em Som e ritmo). Se a pessoa sai da tela cheia, o jogo não força de novo.

@@ -279,6 +279,8 @@
     som.golpe(n >= 1000);
     if (g) golpe(el, g[1], n >= 2000 ? 'forte' : 'dano');
     tremer(el, n >= 1000);
+    // computador: quem levou o golpe faz careta; quem bateu comemora (só golpes fortes)
+    if (tela.reacao && n >= 1000) { tela.reacao(P, 'dor'); const b = J(S.vez); if (n >= 2000 && b && b !== P) setTimeout(() => tela.reacao(b, 'vitoria'), 2700); }
     if (P.id === EU) fx('ferida', [{ opacity: 0 }, { opacity: n >= 2000 ? 1 : .7, offset: .15 }, { opacity: 0 }], { duration: 700 });
     await render();
     contar(P, antes);
