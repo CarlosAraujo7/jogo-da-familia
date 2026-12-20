@@ -53,3 +53,24 @@ Object.assign(window.CARTAS, {
   histCela: { mundo: 'fantasia', historia: true, nome: 'A Cela da Masmorra', tipo: 'indireta', sub: 'normal', arte: '⛓️', foto: 'carta-historia-cela', gatilho: 'ataque', fx: 'destruirAtacante',
     efeito: 'Quando um adversário atacar você: o chão abre. Mande o Personagem que atacou para o Cemitério.', sabor: 'O Pedro era o guarda. Dormiu, e a cela ficou com fome.' },
 });
+
+/* Sincro (Modo História): ficam no baralho extra de cada lado. Dois Personagens seus para cima com as MESMAS
+   estrelas vão para o Cemitério e a Sincro entra com a soma: 3 + 3 = 6 estrelas, 4 + 4 = 8 estrelas.
+   Sem arte ainda: mostram o emoji até a arte chegar (o nome da arte já está em "foto"). */
+window.SINCROS = {
+  // ---------- lado do bem (A Guilda) ----------
+  sincBemDupla: { mundo: 'fantasia', historia: true, lado: 'bem', nome: 'Pedro e Milena, a Dupla da Estrada', tipo: 'parente', nivel: 8, atk: 2800, def: 2300, attr: 'familia', papel: 'Sincro', arte: '🤝', foto: 'carta-sincro-dupla-estrada',
+    hab: { quando: 'entrar', fx: 'buscar', texto: 'Ao entrar: um foi na frente e o outro lembrou do mapa. Busque 1 Personagem no baralho.' },
+    sabor: 'Um acorda o outro. Às vezes.' },
+  sincBemCoral: { mundo: 'fantasia', historia: true, lado: 'bem', nome: 'O Coral da Taverna', tipo: 'parente', nivel: 6, atk: 2200, def: 2000, attr: 'familia', papel: 'Sincro', arte: '🎶', foto: 'carta-sincro-coral-taverna',
+    hab: { quando: 'entrar', fx: 'curar', n: 1000, texto: 'Ao entrar: todo mundo cantando junto (e desafinado). Recupere 1000 de Paciência.' },
+    sabor: 'Ninguém sabe a letra. Todo mundo sabe o refrão.' },
+  // ---------- lado do mal (A Coroa Partida) ----------
+  sincMalExercito: { mundo: 'fantasia', historia: true, lado: 'mal', nome: 'O Exército da Coroa Partida', tipo: 'parente', nivel: 8, atk: 2900, def: 1900, attr: 'familia', papel: 'Sincro', arte: '⚔️', foto: 'carta-sincro-exercito-coroa',
+    hab: { quando: 'entrar', fx: 'destruir', alvo: 'parenteAdv', texto: 'Ao entrar: marcharam juntos, pela primeira vez no passo. Mande 1 Personagem do adversário para o Cemitério.' },
+    sabor: 'Dois guardas viraram um exército. A conta do rancho também.' },
+  sincMalConselho: { mundo: 'fantasia', historia: true, lado: 'mal', nome: 'O Conselho das Sombras', tipo: 'parente', nivel: 6, atk: 2300, def: 1500, attr: 'estudo', papel: 'Sincro', arte: '🕯️', foto: 'carta-sincro-conselho-sombras',
+    hab: { quando: 'entrar', fx: 'dano', n: 800, alvo: 'jogadorAdv', texto: 'Ao entrar: decidiram tudo numa reunião que podia ser um e-mail. O adversário perde 800 de Paciência.' },
+    sabor: 'A ata tem 40 páginas. Ninguém leu.' },
+};
+

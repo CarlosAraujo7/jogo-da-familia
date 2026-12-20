@@ -39,12 +39,12 @@ async function uma(cap) {
 (async () => {
   let erros = 0;
   for (const cap of Object.keys(C.capitulos)) {
-    const r = { bem: 0, mal: 0, turnos: 0, erros: 0 };
+    const r = { bem: 0, mal: 0, turnos: 0, erros: 0, sincro: 0 };
     for (let k = 0; k < n; k++) {
-      try { const x = await uma(cap); r[x.lado] = (r[x.lado] || 0) + 1; r.turnos += x.turnos; }
+      try { const x = await uma(cap); r[x.lado] = (r[x.lado] || 0) + 1; r.turnos += x.turnos; r.sincro += x.log.filter(l => /Sincro!/.test(typeof l === 'string' ? l : l.txt || l.t || '')).length; }
       catch (e) { r.erros++; erros++; if (r.erros === 1) console.log(`  ${cap}: ERRO`, e && e.stack || e); }
     }
-    console.log(`${C.capitulos[cap].n}. ${C.capitulos[cap].titulo.padEnd(32)} bem ${r.bem} × ${r.mal} mal · ${(r.turnos / n).toFixed(1)} turnos${r.erros ? ` · ${r.erros} erros` : ''}`);
+    console.log(`${C.capitulos[cap].n}. ${C.capitulos[cap].titulo.padEnd(32)} bem ${r.bem} × ${r.mal} mal · ${(r.turnos / n).toFixed(1)} turnos · ${r.sincro} Sincros${r.erros ? ` · ${r.erros} erros` : ''}`);
   }
   process.exit(erros ? 1 : 0);
 })();

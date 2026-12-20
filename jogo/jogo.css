@@ -2293,4 +2293,8 @@ body:has(.mesa.hist) .ver-arte img { max-height: calc(100vh - 48px); width: auto
 .letreiro.corr .lt-luz { display: none; }
 .letreiro.corr b { font-size: clamp(54px, 6.5vw, 104px); text-shadow: 0 0 14px rgba(160, 235, 255, .55), 0 4px 0 rgba(0, 0, 0, .45); }
 .corr-hist ~ .letreiro.corr { justify-content: flex-end; padding-right: calc(9vw + 350px); }
+/* Sincro (Modo História): moldura branca, como no Yu-Gi-Oh, e os anéis verdes da invocação */
+.tp-sincro  { --moldura: #d9dde3; --topo: 70, 78, 90;  --tipo-txt: #3d4652; --fundo-c: linear-gradient(165deg, #f7f8fa, #c3c9d2); --painel: rgba(248, 249, 251, .95); }
+.fx.anel-sincro { z-index: 62; border-radius: 50%; border: 2px solid rgba(150, 255, 200, .9); box-shadow: 0 0 10px rgba(80, 240, 170, .55), inset 0 0 8px rgba(80, 240, 170, .4); }
+.fx.nucleo-sincro { z-index: 63; border-radius: 50%; background: radial-gradient(circle, rgba(235, 255, 245, .95), rgba(110, 245, 185, .5) 45%, transparent 70%); }
 

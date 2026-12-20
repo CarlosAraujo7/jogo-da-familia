@@ -90,13 +90,19 @@ Feito na v118 (20/12/2026, só no Modo História 1x1 do computador), depois de m
 - Os dados nunca empatam na primeira rolada.
 - O medalhão de jogadas fica mais à esquerda, logo depois do campo.
 
+Feito na v119 (20/12/2026):
+- Sincro, só no Modo História. Dois Personagens seus, para cima e com as mesmas estrelas, vão para o Cemitério, e entra do baralho extra a Sincro com a soma das estrelas (3 + 3 = 6, 4 + 4 = 8). Não gasta a Invocação.
+- Cada lado tem 2 Sincros (`window.SINCROS` em `cartas-historia.js`, campo `lado`). A moldura é branca e a animação mostra anéis verdes.
+- O robô também faz Sincro, e o `historia_teste` conta quantas acontecem.
+- O pouso no campo ficou mais agressivo: a carta sobe rápido, segura no alto e despenca, com tranco, tremor maior e onda dupla.
+
 Pendente:
 - O Carlos vai testar a perspectiva da especificação. Ela deixa o campo do adversário uns 10% menor, e ele disse que no Master Duel os dois têm praticamente o mesmo tamanho. Perguntar se fica, se diminui o ângulo ou se volta ao plano.
 - A especificação pedia giro no meio do voo para a carta baixada; ficou sem giro, porque ele pediu isso direto.
 - Sacrifícios (Invocação-Tributo) ainda não existem nas regras: a animação de tributo da especificação espera essa regra.
 - Sons da especificação: só a contagem da Paciência é nova; os outros usam os sons que já existiam.
 - Efeitos de ataque maiores (chamas, feixe de luz, laser, impulso), sem os riscos de luz que ele não gosta.
-- Mecânica Sincro (o Carlos pediu): Personagens com as mesmas estrelas viram uma carta Sincro. Falta o Carlos dizer como (ver a resposta da v118).
+- Artes das 4 Sincros (`carta-sincro-*`): gerar no Gemini.
 - Do chat de descrição, ainda falta: fases com faixa para cada uma (Compra, Apoio, Principal 1, Batalha, Principal 2, Final), quadro com o texto do efeito no alto durante a ativação, histórico do duelo mais completo e estatísticas no fim.
 - Regras mais perto do Yu-Gi-Oh: velocidade de magia, equipamento destruído junto com o alvo, uma vez por turno, sacrifícios; ajustar os efeitos das cartas a isso.
 - Cenas da história animadas (botão "Animar" do Gemini).

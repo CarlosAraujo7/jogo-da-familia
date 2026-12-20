@@ -11,6 +11,7 @@
   const animarAtaque = (...a) => tela.animarAtaque ? tela.animarAtaque(...a) : undefined;
   const baixadaFx = (...a) => tela.baixadaFx ? tela.baixadaFx(...a) : undefined;
   const casarFx = (...a) => tela.casarFx ? tela.casarFx(...a) : undefined;
+  const sincroFx = (...a) => tela.sincroFx ? tela.sincroFx(...a) : casarFx(...a);
   const chamadoFx = (...a) => tela.chamadoFx ? tela.chamadoFx(...a) : undefined;
   const comando = (...a) => tela.comando ? tela.comando(...a) : undefined;
   const confronto = (...a) => tela.confronto ? tela.confronto(...a) : undefined;
@@ -82,6 +83,12 @@
   // as fusões de cada jogador nascem no Cartório (fora do baralho); casa = de quem é o Cartório
   function novaFusao(id, dono) {
     const c = { uid: 'c' + (++seq), id, ...FUSOES[id], fusao: true, casa: dono, dono, moita: false, defesa: false, buffAtk: 0, turnoEntrou: -1, mudou: false, atacou: false, baixadaTurno: -1 };
+    S.todas.set(c.uid, c);
+    return c;
+  }
+  // Sincro (só no Modo História): as cartas ficam no baralho extra de cada lado, fora do baralho
+  function novaSincro(id, dono) {
+    const c = { uid: 'c' + (++seq), id, ...globalThis.SINCROS[id], sincro: true, dono, moita: false, defesa: false, buffAtk: 0, turnoEntrou: -1, mudou: false, atacou: false, baixadaTurno: -1 };
     S.todas.set(c.uid, c);
     return c;
   }
@@ -204,6 +211,7 @@
     if (S.centro.includes(c)) return 'centro';
     if (P.cemiterio.includes(c)) return 'cemiterio';
     if (P.cartorio && P.cartorio.includes(c)) return 'cartorio';
+    if (P.extra && P.extra.includes(c)) return 'extra';
     return null;
   }
   const noCampo = c => !!c && J(c.dono).monstros.includes(c);
@@ -219,6 +227,7 @@
     if ((k = S.centro.indexOf(c)) >= 0) S.centro.splice(k, 1);
     if ((k = P.cemiterio.indexOf(c)) >= 0) P.cemiterio.splice(k, 1);
     if (P.cartorio && (k = P.cartorio.indexOf(c)) >= 0) P.cartorio.splice(k, 1);
+    if (P.extra && (k = P.extra.indexOf(c)) >= 0) P.extra.splice(k, 1);
   }
   function paraCemiterio(c) {
     tirar(c);
@@ -499,6 +508,47 @@
     await usarHab(F, 'entrar');
     await animando;
     if (noCampo(F) && !cartorio) {
+      const r = await perguntar({ tipo: 'invocacao', de: P, carta: F });
+      if (r) await corrente(r);
+    }
+  }
+
+  /* Sincro (Modo História): dois Personagens para cima no seu campo com as MESMAS estrelas vão para o Cemitério
+     e entra do baralho extra a Sincro com a soma das estrelas (3+3 = 6, 4+4 = 8). Não gasta a Invocação Normal.
+     com: a carta que você tocou entra entre os materiais; a outra é a mais fraca que serve. */
+  const serveSincro = m => m && !m.moita && !m.fusao && !m.sincro && m.tipo === 'parente';
+  function materiaisSincro(P, F, com) {
+    const n = F.nivel / 2;
+    const campo = P.monstros.filter(m => serveSincro(m) && (m.nivel || 4) === n).sort((a, b) => (a === com ? -1 : b === com ? 1 : atk(a) - atk(b)));
+    if (com && campo[0] !== com) return null;
+    return campo.length >= 2 ? campo.slice(0, 2) : null;
+  }
+  const sincronias = (P, c) => (P.extra || []).filter(F => materiaisSincro(P, F, c));
+  function podeSincro(P, F) {
+    if (S.fase !== 'principal' || S.vez !== P.id) return 'Espere a sua vez';
+    if (S.batalha) return 'Só fora da batalha';
+    if (!(P.extra || []).includes(F)) return 'Já está no campo';
+    if (!materiaisSincro(P, F)) return `Precisa de 2 Personagens de ${F.nivel / 2} estrelas no campo`;
+    return '';
+  }
+  async function sincronizar(P, F, mats) {
+    if (!(P.extra || []).includes(F) || !mats || mats.length !== 2 || mats.some(m => J(m.dono) !== P || !noCampo(m) || !serveSincro(m) || (m.nivel || 4) !== F.nivel / 2)) return;
+    const k = P.monstros.indexOf(mats[0]);
+    log(`Sincro! ${mats.map(m => m.nome).join(' + ')} (${F.nivel / 2} + ${F.nivel / 2} estrelas) viraram ${F.nome}.`);
+    await sincroFx(mats);
+    for (const m of mats) paraCemiterio(m);
+    tirar(F);
+    Object.assign(F, { dono: P.id, moita: false, defesa: false, buffAtk: 0, turnoEntrou: S.turno, mudou: false, atacou: false, duas: false });
+    P.monstros[k] = F;
+    const animando = render();
+    await pouso(F);
+    const el = elDe(F);
+    if (el) golpe(el, 'Sincro!', 'chamado');
+    if (P.id !== EU) await destaque(F, P, mats.map(nomeCurto).join(' + '), 'fez uma Sincro');
+    await entradaEpica(F);
+    await usarHab(F, 'entrar');
+    await animando;
+    if (noCampo(F)) {
       const r = await perguntar({ tipo: 'invocacao', de: P, carta: F });
       if (r) await corrente(r);
     }
@@ -937,7 +987,7 @@
     if (!S || c.dono !== EU || S.vez !== EU || S.ui.ocupado || S.fase !== 'principal' || S.fim) return false;
     const lc = local(c);
     if (lc === 'fundo') return c.moita && !podeAtivarNoCampo(eu(), c);
-    if (lc === 'monstros') return (!!habAtivar(c) && !podeUsarEfeito(c)) || (!S.batalha && !c.moita && !c.fusao && temJogada() && casamentos(eu(), c).length > 0);
+    if (lc === 'monstros') return (!!habAtivar(c) && !podeUsarEfeito(c)) || (!S.batalha && !c.moita && !c.fusao && temJogada() && casamentos(eu(), c).length > 0) || (!S.batalha && sincronias(eu(), c).length > 0);
     // na mão o dourado é só para o especial: Truque/Equipamento/Lugar que dá para ativar e Invocação Especial.
     // Invocação normal não brilha (no começo da vez quase toda Personagem dá para invocar, e a mão inteira acendia).
     if (lc === 'mao' && !S.batalha) return S.fase === 'principal' && (c.tipo === 'parente' ? !podeChamar(eu(), c) : c.tipo !== 'indireta' && !podeAtivarDaMao(eu(), c));
@@ -1016,6 +1066,7 @@
     else if (cmd.a === 'efeito') await usarEfeito(P, c);
     else if (cmd.a === 'posicao') await mudarPosicao(P, c);
     else if (cmd.a === 'casar') await casar(P, c, cmd.mats);
+    else if (cmd.a === 'sincro') await sincronizar(P, c, cmd.mats);
     S.slotPref = null;
   }
   // robô (ou você no modo ?robo): no online, a sua jogada automática também vai para a rede
@@ -1199,6 +1250,13 @@
       await jogar(P, { a: 'casar', c: F, mats: materiais(P, F) }); await espera(450);
       if (fora()) return;
     }
+    // Sincro: troca dois Personagens iguais pela Sincro quando ela é mais forte que os dois
+    for (const F of [...(P.extra || [])].sort((a, b) => b.atk - a.atk)) {
+      const ms = materiaisSincro(P, F);
+      if (!ms || podeSincro(P, F) || F.atk < Math.max(...ms.map(atk)) + 600 || sorte() < .1) continue;
+      await jogar(P, { a: 'sincro', c: F, mats: ms }); await espera(450);
+      if (fora()) return;
+    }
     // Efeitos de Personagem que dá para ativar
     for (const m of [...P.monstros]) {
       if (!m || podeUsarEfeito(m) || sorte() < .2) continue;
@@ -1352,6 +1410,8 @@
     else for (const P of S.jogadores) { const L = comSorte(() => baralhoDoMundo(mundoDe(P), cfg.baralho)); P.attr = L.attr; P.mundo = L.mundo || 'familia'; P.baralho = embaralhar(L.map(id => novaCarta(id, P.id))); }
     log(S.jogadores.map(P => `${P.nome}: ${MUNDOS[P.mundo]}`).join(' · ') + '.');
     for (const P of S.jogadores) P.cartorio = Object.keys(globalThis.FUSOES || {}).map(id => novaFusao(id, P.id));
+    // Modo História: cada lado tem o seu baralho extra de Sincros
+    for (const P of S.jogadores) P.extra = HIST ? Object.keys(globalThis.SINCROS || {}).filter(id => globalThis.SINCROS[id].lado === P.lado).map(id => novaSincro(id, P.id)) : [];
     S.inicio = S.vez = Math.floor(sorte() * S.jogadores.length);
     if (tela.estado) tela.estado(S, EU, cfg);
     if (tela.abrirMesa) tela.abrirMesa();
@@ -1398,7 +1458,7 @@
   /* ---------- dado para a ordem: todo mundo rola, quem tirar mais começa (empate rola de novo) ---------- */
 
   const Motor = {
-    NOMES, pacInicial, GATILHO, CANCELA, sorte, comSorte, embaralhar, FimDeJogo, prontoM, novaCarta, novaFusao, J, eu, AUTO, humano, outros, vivos, adversarios, bonusLugar, presoNaRede, habs, confere, ativos, bonusHab, atk, def, nEsp, temJogada, chamaNomes, quemChama, podeChamar, serveDe, materiais, materiaisComMao, melhorCasamento, casamentos, podeCasar, nomeCurto, semAtaque, nTrib, log, local, noCampo, tirar, paraCemiterio, coroa, ordemApos, efsLugar, comprar, GRITOS, dano, curar, eliminar, protegidoBatalha, destruirBatalha, destruir, podeInvocar, podeBaixar, alvosPossiveis, temAlvo, podeAtivarDaMao, podeMudar, semNinguem, apanhou, protegido, alvosDeAtaque, podeAtacar, podeAtivarNoCampo, podeJogarDaMao, invocar, casar, espaco, baixar, ativarDaMao, mudarPosicao, temHab, atacar, serve, elegiveis, perguntar, nomeAlvo, descEvento, corrente, anunciar, N, buff, danoJog, FX, habAtivar, podeUsarEfeito, usarEfeito, ativavel, ehDano, usarHab, usarLugares, resolver, rodar, jogar, valorMonstro, botAlvo, prejudica, botResponde, escolhaInvocacao, alvoDeAtaqueBot, botTurno, descartarExcesso, turno, proximo, novaVolta, novoJogo, partida,
+    NOMES, pacInicial, GATILHO, CANCELA, sorte, comSorte, embaralhar, FimDeJogo, prontoM, novaCarta, novaFusao, J, eu, AUTO, humano, outros, vivos, adversarios, bonusLugar, presoNaRede, habs, confere, ativos, bonusHab, atk, def, nEsp, temJogada, chamaNomes, quemChama, podeChamar, serveDe, materiais, materiaisComMao, melhorCasamento, casamentos, podeCasar, materiaisSincro, sincronias, podeSincro, sincronizar, novaSincro, nomeCurto, semAtaque, nTrib, log, local, noCampo, tirar, paraCemiterio, coroa, ordemApos, efsLugar, comprar, GRITOS, dano, curar, eliminar, protegidoBatalha, destruirBatalha, destruir, podeInvocar, podeBaixar, alvosPossiveis, temAlvo, podeAtivarDaMao, podeMudar, semNinguem, apanhou, protegido, alvosDeAtaque, podeAtacar, podeAtivarNoCampo, podeJogarDaMao, invocar, casar, espaco, baixar, ativarDaMao, mudarPosicao, temHab, atacar, serve, elegiveis, perguntar, nomeAlvo, descEvento, corrente, anunciar, N, buff, danoJog, FX, habAtivar, podeUsarEfeito, usarEfeito, ativavel, ehDano, usarHab, usarLugares, resolver, rodar, jogar, valorMonstro, botAlvo, prejudica, botResponde, escolhaInvocacao, alvoDeAtaqueBot, botTurno, descartarExcesso, turno, proximo, novaVolta, novoJogo, partida,
     ligar(t, c) { tela = t || {}; if (c) cfg = c; },
     usarCfg(c) { cfg = c; },
     modoAuto(v) { AUTO = !!v; },
