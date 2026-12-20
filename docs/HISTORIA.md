@@ -34,16 +34,42 @@ Finais: A Torre do Sábio   → bem: O Reino Reconectado · mal: A Virada na Úl
 
 Quem vence leva vantagem: a história piora para quem perde (por exemplo, o vilão que vence a taverna leva o Heitor e prende o herói na masmorra), e cada vitória põe uma carta nova no baralho do vencedor até o fim da campanha.
 
+## Como o duelo da história funciona (feito em 19/12/2026)
+
+- **Tela própria:** `historia/index.html` é a tela inicial do modo história (capa, escolha dos lados, capítulos, resultado e finais). Lá dentro, o duelo é a mesa de sempre (`jogo/`).
+- **O caminho:** o botão "Duelar" monta o duelo do capítulo, guarda em `sessionStorage` (`duelo-historia-duelo`) e abre `jogo/?historia`. A mesa lê isso, joga Carlos contra Virna e, no fim, grava quem venceu (`duelo-historia-resultado`) e mostra "Continuar a história". A campanha lê o resultado e segue pelo caminho do vencedor.
+- **Quem joga:** você escolhe com quem joga (Carlos ou Virna); o outro lado é o robô. Ainda falta duelar os dois de verdade (online ou no mesmo aparelho).
+- **Regras do 1x1** (em `CAMPANHAS.fantasia.regras`): **sem limite de jogadas**, 1 Invocação Normal por turno (como no Yu-Gi-Oh), 8000 de Paciência, mão de 5, compra 1, limite de 7 na mão, 5 casas. As regras da mesa normal continuam guardadas como estavam.
+- **Cada capítulo** muda o duelo: Paciência a mais para um lado, cartas que já começam no campo ou na mão, cartas a mais no baralho e o cenário da mesa (`cenario`).
+- **O motor** só muda quando o duelo vem da história (`globalThis.HISTORIA_DUELO`): `prepararCapitulo()` em `jogo/motor.js` aplica o capítulo; a faixa com o nome do capítulo aparece antes do "Duelo!".
+
+## Baralhos
+
+Dois estilos, para dar estratégia no 1x1:
+- **Bem (A Guilda):** chama aliados do baralho, cura, protege, devolve e traz gente de volta do Cemitério.
+- **Mal (A Coroa Partida):** destrói, enfraquece, rouba Personagens e cobra caro (o Rugido do Dragão limpa o campo, mas custa 1000).
+
+O baralho de um duelo = a base do lado + as cartas do protagonista (pelo nome) + o **chefe** do protagonista (do capítulo 3 em diante) + o **reforço** do capítulo + tudo o que esse lado **ganhou** nos capítulos anteriores. Assim os dois crescem juntos ao longo da história. Na tela do capítulo, "Ver os baralhos" mostra tudo (✦ = novas do capítulo).
+
+**Cartas novas** (`jogo/cartas-historia.js`, 17): os 4 chefes (Carlos Guardião da Senha e Virna Luz do Santuário no bem; Carlos Arquimago Proibido e Virna Feiticeira da Coroa Partida no mal), Pedro Sentinela, Milena Batedora, Guarda da Coroa, o Pergaminho da Senha (Lugar: compra 1 por turno), Oração da Clériga (traz do Cemitério para o campo), Vassourada da Tia Rosely (destrói a fila de trás), Bênção da Guilda, Muralha da Guilda, Portal de Volta para Casa, Ritual da Senha, Rugido do Dragão, Feitiço da Coroa e Cela da Masmorra. Dois efeitos novos no motor: `reviver` e `destruirFundoAdv`.
+
+**Equilíbrio:** `node ferramentas/historia_teste.js 30 Carlos` (ou `Virna`) roda 30 duelos robô contra robô em cada capítulo e mostra quantas vezes cada lado venceu. Hoje o bem vence de 30% a 55% (os capítulos do caminho sombrio são de propósito mais difíceis para o bem).
+
+## Artes
+
+Os prompts para o Gemini estão em `acervo/PROMPTS-HISTORIA.txt` (fora do Git): 2 fichas do Carlos e da Virna do mal, 7 personagens, 10 truques/objetos e 8 cenários verticais para a mesa de cada capítulo. Enquanto a arte não chega, a carta mostra o emoji e os capítulos usam artes que já existem.
+
 ## Arquivos
 
-- `historia/campanha.js`: tudo o que é da campanha, em dados. Cada capítulo tem a abertura (o texto), a regra do duelo daquele capítulo (Paciência extra, cartas que já começam no campo ou na mão, cartas a mais no baralho) e as duas saídas (`bem` e `mal`), com o texto, o próximo capítulo e a carta ganha. Os textos usam `{heroi}`, `{vilao}` (o nome) e `{Heroi}`, `{Vilao}` (o título do papel).
-- `historia/index.html`: a interface da campanha. **Por enquanto** ela deixa ler a história inteira escolhendo à mão quem venceu cada duelo, para revisar o texto e os caminhos. O progresso fica salvo no navegador (`duelo-historia`).
-- Os baralhos usam as cartas do mundo Fantasia que já existem. As cartas que ainda faltam (o Carlos e a Virna do lado do mal, e o Pergaminho da Senha) estão listadas em `CAMPANHAS.fantasia.NOVAS`.
+- `historia/index.html`: a tela do modo história.
+- `historia/campanha.js`: a campanha em dados (textos, caminhos, regras de cada duelo, baralhos, chefes, finais).
+- `jogo/cartas-historia.js`: as cartas novas.
+- `ferramentas/historia_teste.js`: o teste de equilíbrio no terminal.
 
 ## Próximos passos
 
-1. **O Carlos revisa a história**: os textos, os caminhos e os finais. Ajustar o que não combinar com a família (lembrar: saúde, vícios e brigas são contexto, não piada).
-2. **Ligar o duelo de verdade**: o botão do capítulo abre a mesa (`jogo/`) com um duelo Carlos x Virna já configurado (2 jogadores, os baralhos e as regras do capítulo) e, no fim, volta para a campanha com o resultado. Caminho sugerido: `historia/` guarda a configuração em `sessionStorage` e abre `jogo/?historia`; o `jogo.js` lê essa configuração, pula a tela inicial e, no fim do duelo, grava quem venceu e volta.
-3. **Modos de jogo**: os dois no mesmo aparelho (passando a vez), online (a sala que já existe) e contra o robô (para treinar um lado).
-4. **Artes novas** no Gemini: o Carlos e a Virna do mal, o Pergaminho da Senha e uma arte por capítulo (os capítulos usam as artes das cartas por enquanto).
-5. **Mais campanhas** depois desta: o Espaço e a Música já têm cartas prontas.
+1. **O Carlos revisa** a história, os caminhos, os finais e as cartas novas (lembrar: saúde, vícios e brigas são contexto, não piada).
+2. **Gerar as artes** no Gemini (fichas do mal primeiro) e os cenários dos capítulos.
+3. **Duelo de verdade entre os dois:** online (a sala que já existe, com as regras e os baralhos da história) ou no mesmo aparelho.
+4. **Efeitos de história na mesa:** fala dos personagens no começo e no fim do duelo, entrada especial dos chefes.
+5. **Mais campanhas:** Espaço e Música já têm cartas prontas.

@@ -808,6 +808,29 @@
       log(`${P.nome} gastou 2 de Combustível: o buraco negro puxou ${m.nome}.`);
       await destruir(m);
     },
+    // Modo História: Invocação Especial do Personagem mais forte do seu Cemitério (até o nível da carta)
+    reviver: async e => {
+      const P = e.jogador, k = P.monstros.indexOf(null);
+      const c = P.cemiterio.filter(x => x.tipo === 'parente' && !x.fusao && (x.nivel || 4) <= (e.carta.nivelMax || 8)).sort((a, b) => b.atk - a.atk)[0];
+      if (k < 0 || !c) { log(k < 0 ? 'Campo cheio: ninguém voltou.' : 'Ninguém no Cemitério para voltar.'); flutuar(elJog(P), k < 0 ? 'Campo cheio' : 'Cemitério vazio', 'info'); await render(); return; }
+      tirar(c);
+      Object.assign(c, { moita: false, defesa: false, buffAtk: 0, turnoEntrou: S.turno, mudou: false, atacou: false });
+      P.monstros[k] = c;
+      log(`${c.nome} voltou do Cemitério para o campo de ${P.nome} (Invocação Especial).`);
+      await render();
+      await chamadoFx(null, c);
+      await usarHab(c, 'entrar');
+    },
+    // Modo História: destrói cartas da fila de trás do adversário (primeiro as viradas)
+    destruirFundoAdv: async e => {
+      const L = adversarios(e.jogador).flatMap(x => x.fundo.filter(Boolean)).sort((a, b) => (b.moita ? 1 : 0) - (a.moita ? 1 : 0)).slice(0, N(e, 1));
+      if (!L.length) { log('O adversário não tinha nada atrás.'); flutuar(elJog(e.jogador), 'Nada atrás', 'info'); await render(); return; }
+      await Promise.all(L.map(c => { const el = elDe(c); if (!el) return null; tremer(el, true); estilhacar(el, c); som.quebra();
+        return acabou(el.animate([{ opacity: 1, filter: 'none' }, { opacity: 0, filter: 'brightness(1.8) blur(2px)', transform: 'scale(1.06)' }], { duration: 480, easing: 'ease-in', fill: 'forwards' })); }));
+      log(`Foram para o Cemitério: ${L.map(c => c.moita ? `${c.nome} (estava virada)` : c.nome).join(', ')}.`);
+      for (const c of L) paraCemiterio(c);
+      await render();
+    },
     destruirTodosAdv: async e => { const L = adversarios(e.jogador).flatMap(x => x.monstros.filter(Boolean)); if (L.length) await destruir(...L); },
     enfraquecerTodos: async e => {
       for (const x of adversarios(e.jogador)) for (const m of x.monstros) if (m) { m.buffAtk -= N(e, 300); flutuar(elDe(m), `−${N(e, 300)} ATQ`, 'dano'); }
@@ -1136,6 +1159,10 @@
       if (c.fx === 'chamarNome') usar = P.monstros.includes(null);
       if (c.fx === 'buffAttr') usar = P.monstros.some(m => m && !m.moita && m.attr === c.alvoAttr) && sorte() < .7;
       if (c.fx === 'perder') usar = P.paciencia > (c.n || 300) + 1500;
+      if (c.fx === 'reviver') usar = P.monstros.includes(null) && P.cemiterio.some(x => x.tipo === 'parente' && x.atk >= 1500);
+      if (c.fx === 'destruirFundoAdv') usar = adversarios(P).some(x => x.fundo.filter(Boolean).length >= Math.min(2, c.n || 1));
+      if (c.fx === 'destruirTodosAdv') usar = adversarios(P).reduce((n, x) => n + x.monstros.filter(Boolean).length, 0) >= 2 && P.paciencia > ((c.mais && c.mais.n) || 0) + 1000;
+      if (c.fx === 'controlar' && c.alvo) usar = P.monstros.includes(null) && alvosPossiveis(P, c.alvo).some(m => valorMonstro(m) >= 1400);
       if (!usar) continue;
       const alvo = c.alvo ? botAlvo(P, c) : undefined;
       if (c.alvo && !alvo) continue;
@@ -1278,6 +1305,7 @@
   function novoJogo(on) {
     seq = 0;
     let nomes;
+    const HIST = !on && globalThis.HISTORIA_DUELO;
     if (on) {
       // as regras do anfitrião valem só para este duelo (as suas continuam guardadas)
       if (!REDE.cfgAntes) REDE.cfgAntes = regrasDe(cfg);
@@ -1285,6 +1313,12 @@
       semente = on.semente >>> 0;
       nomes = on.nomes;
       EU = nomes.indexOf(on.eu);
+    } else if (HIST) {
+      // Modo História: Carlos contra Virna, com as regras e os baralhos do capítulo (as suas regras continuam guardadas)
+      if (!HIST.cfgAntes) HIST.cfgAntes = Object.fromEntries(Object.keys(HIST.regras || {}).map(k => [k, cfg[k]]));
+      cfg = { ...cfg, ...HIST.regras };
+      EU = 0;
+      nomes = [HIST.eu, HIST.eu === 'Carlos' ? 'Virna' : 'Carlos'];
     } else {
       salvarCfg();
       EU = 0;
@@ -1299,17 +1333,36 @@
       todas: new Map(), lugar: null, centro: [], vez: 0, inicio: 0, turno: 0, volta: 1, fase: '', jogadas: 0, invocacoes: 0,
       log: [], ui: { botoes: [] }, fim: false, nDec: 0, pacInicio: pacInicial(nomes.length),
       humanos: new Set(on ? on.humanos.map(n => nomes.indexOf(n)) : [0]),
+      historia: HIST || null,
     };
     // cada um joga com o baralho do seu mundo (no online, quem criou a sala escolhe para as pessoas e para os robôs)
     const prontos = Object.keys(MUNDOS).filter(prontoM);
     const mundoDe = P => { const m = S.humanos.has(P.id) ? cfg.mundo : cfg.mundoRobos; return m === 'surpresa' ? prontos[Math.floor(Math.random() * prontos.length)] : (MUNDOS[m] && prontoM(m) ? m : 'familia'); };
-    for (const P of S.jogadores) { const L = comSorte(() => baralhoDoMundo(mundoDe(P), cfg.baralho)); P.attr = L.attr; P.mundo = L.mundo || 'familia'; P.baralho = embaralhar(L.map(id => novaCarta(id, P.id))); }
+    if (HIST) for (const P of S.jogadores) { P.attr = 'familia'; P.mundo = HIST.mundo || 'fantasia'; P.lado = HIST.lados[P.nome]; P.baralho = embaralhar(HIST.baralhos[P.nome].filter(id => CARTAS[id]).map(id => novaCarta(id, P.id))); }
+    else for (const P of S.jogadores) { const L = comSorte(() => baralhoDoMundo(mundoDe(P), cfg.baralho)); P.attr = L.attr; P.mundo = L.mundo || 'familia'; P.baralho = embaralhar(L.map(id => novaCarta(id, P.id))); }
     log(S.jogadores.map(P => `${P.nome}: ${MUNDOS[P.mundo]}`).join(' · ') + '.');
     for (const P of S.jogadores) P.cartorio = Object.keys(globalThis.FUSOES || {}).map(id => novaFusao(id, P.id));
     S.inicio = S.vez = Math.floor(sorte() * S.jogadores.length);
     if (tela.estado) tela.estado(S, EU, cfg);
     if (tela.abrirMesa) tela.abrirMesa();
     partida();
+  }
+  /* Modo História: o que o capítulo dá a cada lado antes do duelo (Paciência a mais, cartas na mão, cartas já no campo) */
+  async function prepararCapitulo() {
+    const H = S.historia;
+    for (const P of S.jogadores) {
+      const lado = P.lado, pac = (H.paciencia || {})[lado] || 0;
+      if (pac) { P.paciencia += pac; log(`${P.nome} começa com ${pac} de Paciência a mais.`); }
+      for (const id of (H.mao || {})[lado] || []) if (CARTAS[id]) P.mao.push(novaCarta(id, P.id));
+      for (const id of (H.campo || {})[lado] || []) {
+        if (!CARTAS[id]) continue;
+        const c = novaCarta(id, P.id), fila = c.tipo === 'parente' ? P.monstros : P.fundo, k = fila.indexOf(null);
+        if (k < 0) continue;
+        fila[k] = c;
+        log(`${c.nome} já começa no campo de ${P.nome}.`);
+      }
+    }
+    await render();
   }
   async function partida() {
     try {
@@ -1318,9 +1371,11 @@
       if (cfg.dado) { await rolarDados(); await render(); }
       for (const P of S.jogadores) P.mao.push(...P.baralho.splice(-cfg.maoInicial));
       log(`Todo mundo comprou ${cfg.maoInicial} cartas.`);
+      if (S.historia) await prepararCapitulo();
       log('Baralhos: ' + S.jogadores.map(P => `${P.nome} ${ATRIBUTOS[P.attr]}`).join(', ') + '.');
       await render();
       // como no Master Duel: as cartas chegam na mão e o DUELO! se monta no meio da mesa
+      if (S.historia && S.historia.titulo) await faixa(S.historia.titulo, S.historia.capitulo || '', '#c9a35a');
       await letreiro('Duelo!');
       if (!cfg.dado) await faixa(J(S.vez).id === EU ? 'Você começa' : `${J(S.vez).nome} começa`, '', corDaVez(J(S.vez)), { pequena: true });
       for (;;) { await turno(); if (S.fim) return; if (proximo()) await novaVolta(); if (S.fim) return; }

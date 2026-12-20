@@ -112,7 +112,10 @@
     } catch { return { ...PADRAO }; }
   }
   // no duelo online, as regras do anfitrião não ficam guardadas no seu celular
-  function salvarCfg() { localStorage.setItem('duelo-cfg', JSON.stringify(REDE.on && REDE.cfgAntes ? { ...cfg, ...REDE.cfgAntes } : cfg)); }
+  function salvarCfg() {
+    const H = globalThis.HISTORIA_DUELO; // no Modo História as regras do capítulo não ficam guardadas
+    localStorage.setItem('duelo-cfg', JSON.stringify(REDE.on && REDE.cfgAntes ? { ...cfg, ...REDE.cfgAntes } : H && H.cfgAntes ? { ...cfg, ...H.cfgAntes } : cfg));
+  }
   const OPCOES = {
     eu: ['Quem é você?', NOMES.map(n => [n, n])],
     adversarios: ['Contra quantos?', [[1, '1', 'X1'], [2, '2', 'trio'], [3, '3', 'os quatro']]],
@@ -995,7 +998,9 @@
     const L = novo || vivos.find(c => c.uid === S.campoUid) || vivos[vivos.length - 1] || null;
     S.campoUid = L ? L.uid : null;
     // só Lugar com cenário próprio (jogo/campos/<código>.jpg) troca o tabuleiro
-    trocarCampo(L ? urlCampo(L.id) : campoPadrao(), L ? 'cenario' : null);
+    // Modo História: sem Lugar no campo, o tabuleiro é o cenário do capítulo
+    const hc = S.historia && S.historia.cenario;
+    trocarCampo(L ? urlCampo(L.id) : hc || campoPadrao(), L || hc ? 'cenario' : null);
     if (novo) setTimeout(() => faixa(`Campo: ${L.nome}`, `${J(L.dono).nome} mudou o lugar do duelo`, COR[J(L.dono).nome]), 50);
   }
 
@@ -2636,6 +2641,7 @@
     render();
     const v = vivos(), V = v.length === 1 ? v[0] : null;
     const venci = V && V.id === EU;
+    if (S.historia && V) sessionStorage.setItem('duelo-historia-resultado', JSON.stringify({ cap: S.historia.cap, venceu: V.nome, lado: V.lado, quando: S.historia.quando }));
     (venci ? som.vitoria : som.derrota)();
     const saidas = S.saidas || [];
     const ordem = [...(V ? [V] : [...v].sort((a, b) => b.paciencia - a.paciencia)), ...saidas.slice().reverse().map(s => J(s.id))].filter((x, i, a) => x && a.indexOf(x) === i);
@@ -2645,7 +2651,8 @@
       return `<li style="--cor:${COR[P.nome]};--i:${i}"><em>${i + 1}º</em><span class="av">${av(P.nome)}</span><b>${nome(P)}</b><small>${s ? `saiu na rodada ${s.volta}` : `${Math.max(0, P.paciencia)} de Paciência`}</small></li>`;
     };
     const titulo = venci ? 'Você venceu!' : V ? `${esc(V.nome)} venceu!` : 'Fim de jogo';
-    const sub = venci ? 'A família toda perdeu a paciência antes de você.' : eu().fora ? 'Você perdeu a paciência.' : '';
+    const sub = S.historia && V ? (V.lado === 'bem' ? 'O lado do bem venceu. A história segue o caminho dos heróis.' : 'O lado do mal venceu. A história toma o caminho sombrio.')
+      : venci ? 'A família toda perdeu a paciência antes de você.' : eu().fora ? 'Você perdeu a paciência.' : '';
     const md = S.maiorDano;
     // como no Master Duel: primeiro o letreiro grande (VITÓRIA! / DERROTA) em cima da mesa, depois o placar
     const painel = () => {
@@ -2655,7 +2662,8 @@
       <h2>${titulo}</h2>${sub ? `<p>${sub}</p>` : ''}
       <ol class="fim-lista">${ordem.map(linha).join('')}</ol>
       <p class="fim-numeros">${S.volta} rodada${S.volta > 1 ? 's' : ''}${md ? ` · maior pancada: −${md.n} em ${md.id === EU ? 'você' : esc(md.nome)}` : ''}</p>
-      <div class="zoom-bts">${!REDE.on ? '<button class="bt forte" data-c="denovo">Jogar de novo</button><button class="bt" data-c="opcoes">Mudar as opções</button>'
+      <div class="zoom-bts">${S.historia ? '<button class="bt forte" data-c="historia">Continuar a história</button><button class="bt" data-c="denovo">Duelar de novo</button>'
+        : !REDE.on ? '<button class="bt forte" data-c="denovo">Jogar de novo</button><button class="bt" data-c="opcoes">Mudar as opções</button>'
         : REDE.host ? '<button class="bt forte" data-c="revanche">Revanche</button><button class="bt" data-c="opcoes">Sair da sala</button>'
         : '<p class="fim-espera">Quem criou a sala pode pedir revanche.</p><button class="bt" data-c="opcoes">Sair da sala</button>'}</div>
     </div>`, false);
@@ -2917,7 +2925,9 @@
       if (c === 'tela') { cfg.tela = cfg.tela === 'deitado' ? 'pe' : 'deitado'; salvarCfg(); verMenu(); girarTela(); return; }
       if (c === 'som') { cfg.som = cfg.som === false; salvarCfg(); verMenu(); if (cfg.som) som.abrir(); }
       if (c === 'musica') { cfg.musica = cfg.musica === false; salvarCfg(); verMenu(); if (cfg.musica) { const q = mundoDaMusica(); if (q) som.musica.tocar(q); } else som.musica.parar(); }
-      if (c === 'denovo') { sessionStorage.setItem('duelo-auto', '1'); location.reload(); }
+      if (c === 'historia') { location.href = '../historia/'; return; }
+      if (c === 'denovo') { if (!S.historia) sessionStorage.setItem('duelo-auto', '1'); else sessionStorage.removeItem('duelo-historia-resultado'); location.reload(); }
+      if (c === 'opcoes' && S && S.historia) { location.href = '../historia/'; return; }
       if (c === 'opcoes') { if (REDE.peer) sairSala(); sessionStorage.removeItem('duelo-auto'); location.reload(); }
       if (c === 'revanche') { fecharCamada(); comecarSala(); }
       if (c === 'coletanea') location.href = '../coletanea/';
@@ -3187,6 +3197,7 @@
   lerArtes().then(() => {
     const link = /^#sala-([A-Za-z]{4})$/.exec(location.hash);
     if (link) { cfg.modo = 'online'; telaInicio(); entrarSala(link[1]); }
+    else if (/[?&]historia\b/.test(location.search) && sessionStorage.getItem('duelo-historia-duelo')) { globalThis.HISTORIA_DUELO = JSON.parse(sessionStorage.getItem('duelo-historia-duelo')); novoJogo(); }
     else if (sessionStorage.getItem('duelo-auto')) { sessionStorage.removeItem('duelo-auto'); novoJogo(); }
     else if (location.hash === '#cartas') galeria();
     else telaInicio();
