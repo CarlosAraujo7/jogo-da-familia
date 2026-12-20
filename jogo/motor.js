@@ -30,6 +30,7 @@
   const espera = (...a) => tela.espera ? tela.espera(...a) : undefined;
   const estilhacar = (...a) => tela.estilhacar ? tela.estilhacar(...a) : undefined;
   const faixa = (...a) => tela.faixa ? tela.faixa(...a) : undefined;
+  const faixaFase = (...a) => tela.faixaFase ? tela.faixaFase(...a) : undefined;
   const fimDeJogo = (...a) => tela.fimDeJogo ? tela.fimDeJogo(...a) : undefined;
   const flutuar = (...a) => tela.flutuar ? tela.flutuar(...a) : undefined;
   const frente = (...a) => tela.frente ? tela.frente(...a) : undefined;
@@ -611,7 +612,7 @@
     else a.atacou = true;
     const antes = apanhou(alvoJ);
     // a primeira investida do turno anuncia a Batalha (na sua vez, ela já apareceu quando você tocou em Atacar)
-    if (S.faixaBatalha !== S.turno) { S.faixaBatalha = S.turno; await faixa('Fase de batalha', '', corDaVez(P), { pequena: true }); }
+    if (S.faixaBatalha !== S.turno) { S.faixaBatalha = S.turno; if (!(await faixaFase('batalha', P))) await faixa('Fase de batalha', '', corDaVez(P), { pequena: true }); }
     alvoJ.atacadoPor.add(P.id);
     S.ui.mira = { a: a.uid, alvo: alvoC ? alvoC.uid : null };
     if (!antes && apanhou(alvoJ) && vivos().length > 2) {
@@ -1311,6 +1312,7 @@
       await dano(P, 300);
       if (P.fora) return;
     }
+    S.faseHist = null; await faixaFase('compra', P);
     let n = S.turno === 1 ? 0 : cfg.compra;
     if (cfg.maoVazia && P.mao.length === 0) n = 5;
     const k = coroa(), menor = Math.min(...vivos().map(x => x.paciencia));
@@ -1321,16 +1323,19 @@
     }
     if (n) { log(`${P.nome} comprou ${n} carta${n > 1 ? 's' : ''}.`); await comprar(P, n, (P.id === EU || S.historia) && n <= 2 && !AUTO); }
     if (P.fora) return;
+    await faixaFase('apoio', P);
     for (const m of [...P.monstros]) if (m && !m.moita) await usarHab(m, 'turno');
     if (P.fora) return;
     await usarLugares(P);
     if (P.fora) return;
     S.fase = 'principal';
+    await faixaFase('principal1', P);
     await render();
     if (!humano(P)) await botTurno(P);
     else if (P.id === EU && AUTO) { await botTurno(P); await decidir(P, 'cmd', null, () => ({ a: 'encerrar' })); }
     else await turnoHumano(P);
     S.fase = 'fim'; S.ui.sel = null; S.ui.ocupado = false;
+    await faixaFase('fim', P);
     const cansaram = [];
     for (const m of P.monstros) if (m && m.cansado === S.turno) { m.cansado = null; if (!m.defesa && !m.moita) { m.defesa = true; cansaram.push(m); log(`${m.nome} cansou (efeito dela) e ficou em defesa.`); } }
     await render();

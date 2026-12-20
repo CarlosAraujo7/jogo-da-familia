@@ -2,3 +2,6 @@
 audios/
 acervo/
 __pycache__/
+
+# sons do Master Duel tirados do jogo instalado: só no computador do Carlos, nunca no repositório público
+jogo/sons-md/

@@ -2442,3 +2442,12 @@ body:has(.mesa.hist) .ver-arte img { max-height: calc(100vh - 48px); width: auto
 .cena-hist .ch-texto { position: absolute; left: 0; right: 0; bottom: 11vh; z-index: 4; text-align: center; color: #f6ecd4; text-shadow: 0 3px 12px rgba(0, 0, 0, .9), 0 0 2px #000; }
 .cena-hist .ch-texto b { display: block; font: 900 clamp(34px, 4.2vw, 72px)/1.05 "Cinzel", Georgia, serif; letter-spacing: .03em; }
 .cena-hist .ch-texto span { display: block; margin-top: 6px; font: 700 clamp(16px, 1.5vw, 24px)/1.2 var(--texto, system-ui), sans-serif; letter-spacing: .08em; text-transform: uppercase; color: #e8c06a; }
+
+/* v127, Modo História: faixa de cada fase (Master Duel) na linha entre os campos */
+.mesa.hist .faixa-fase { position: fixed; z-index: 300; left: calc(var(--campo-esq, 30vw) - 40px); right: calc(100vw - var(--campo-dir, 70vw) - 40px); top: calc(var(--linha-y, 50vh) - 24px); height: 48px; display: grid; place-items: center; pointer-events: none;
+  background: linear-gradient(90deg, transparent 0, var(--ff) 9%, var(--ff) 91%, transparent 100%); box-shadow: 0 0 0 1px rgba(255,255,255,.08) inset, 0 6px 18px rgba(0,0,0,.45); }
+.mesa.hist .faixa-fase.meu { --ff: rgba(38, 92, 190, .92); }
+.mesa.hist .faixa-fase.deles { --ff: rgba(170, 28, 52, .92); }
+.mesa.hist .faixa-fase::before, .mesa.hist .faixa-fase::after { content: ''; position: absolute; left: 6%; right: 6%; height: 1px; background: linear-gradient(90deg, transparent, rgba(255,255,255,.55), transparent); top: 3px; }
+.mesa.hist .faixa-fase::after { top: auto; bottom: 3px; }
+.mesa.hist .faixa-fase b { font: italic 800 30px/1 "Barlow Condensed", system-ui, sans-serif; letter-spacing: .06em; text-transform: uppercase; color: #fff; text-shadow: 0 2px 6px rgba(0,0,0,.55); }

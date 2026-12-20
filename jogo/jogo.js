@@ -641,7 +641,7 @@
   // computador: o medalhão da vez, como o "Turno 6 · Princ. 1" do Master Duel (azul na sua vez, vermelho na dos outros)
   let medalhaoAntes = '', medalhaoAberto = false;
   function htmlMedalhao(P) {
-    const fase = S.fim ? 'Fim' : P.id !== EU ? esc(P.nome.split(/[ ,]/)[0]) : S.fase === 'compra' ? 'Compra' : S.fase === 'fim' ? 'Fim' : S.batalha ? 'Batalha' : 'Jogadas';
+    const fase = hist() && S.faseHist && !S.fim ? NOME_CURTO[S.faseHist] : S.fim ? 'Fim' : P.id !== EU ? esc(P.nome.split(/[ ,]/)[0]) : S.fase === 'compra' ? 'Compra' : S.fase === 'fim' ? 'Fim' : S.batalha ? 'Batalha' : 'Jogadas';
     const chave = S.volta + fase + P.id, novo = chave !== medalhaoAntes; medalhaoAntes = chave;
     return `<div class="medalhao ${P.id === EU ? 'meu' : 'deles'}${P.id === EU && S.fase === 'principal' && !S.fim ? ' clica' : ''}" data-acao="medalhao"><i class="med-in ${P.id === EU ? 'meu' : 'deles'}${S.batalha && P.id === EU ? ' batalha' : ''}${novo ? ' novo' : ''}" style="--cor:${COR[P.nome]}"><small>Rodada ${S.volta}</small><b>${fase}</b></i></div>`;
   }
@@ -1367,8 +1367,37 @@
       batalha: 1, magia: 2, chamado: 2, armadilha: 1, cemiterio: 1, cura: 1, sacrificio: 1, marcar: 1, vez: 1, clique: 1, fechar: 1, abrir: 1, investida: 2, posicao: 1, dado: 4, menu: 2, ler: 2, elo: 1 };
     const BUF = {};
     let carregando = false;
+    /* v127: no computador do Carlos, os sons do próprio Master Duel (tirados do jogo instalado para jogo/sons-md/,
+       fora do Git: o repositório é público). Sem essa pasta (no site), ficam os sons de sempre. */
+    const MD_SONS = {
+      pouso: ['SE_LAND_NORMAL', 'SE_LAND_NORMAL_MIDDLE'], pousoForte: ['SE_LAND_NORMAL_HIGH'], baixada: ['SE_LAND_MT_SET'],
+      voo: ['SE_CARD_MOVE_01', 'SE_CARD_MOVE_02', 'SE_CARD_MOVE_03', 'SE_CARD_MOVE_04'],
+      compra: ['SE_CARD_DRAW_01', 'SE_CARD_DRAW_02', 'SE_CARD_DRAW_03', 'SE_CARD_DRAW_04'],
+      virar: ['SE_CARD_CE_IN'], chacoalho: ['SE_CARD_DECK_CHECK'],
+      choque: ['SE_ATTACK_A_EARTH_DEFAULT_02', 'SE_ATTACK_A_LIGHT_DEFAULT_02', 'SE_ATTACK_A_DARK_DEFAULT_02', 'SE_ATTACK_A_FIRE_DEFAULT_02', 'SE_ATTACK_A_WIND_DEFAULT_02'],
+      quebra: ['SE_CARDBREAK_01', 'SE_CARDBREAK_02'], estrondo: ['SE_CARD_FINISH_BREAK_01', 'SE_CARD_FINISH_BREAK_02', 'SE_CARD_FINISH_BREAK_03'],
+      carga: ['SE_DUEL_CHAIN_NUMEFF_01', 'SE_DUEL_CHAIN_NUMEFF_02', 'SE_DUEL_CHAIN_NUMEFF_03'],
+      acerto: ['SE_ATTACK_A_EARTH_SPECIAL_02', 'SE_ATTACK_A_LIGHT_SPECIAL_02'], golpe: ['SE_COST_DAMAGE'], hit: ['SE_ATTACK_GUARD'],
+      cacos: ['SE_CARD_ST_BREAK'], batalha: ['SE_PHASE_BATTLE'], magia: ['SE_DUEL_ACTIVE_POSSIBLE'], chamado: ['SE_SMN_CMN_CARD_01', 'SE_SMN_CMN_CARD_02'],
+      armadilha: ['SE_DUELCHAIN_STACK01'], cemiterio: ['SE_CEMETERY_CARD'], cura: ['SE_LP_RECOVERY_PLAYER'], sacrificio: ['SE_CARD_RELEASE'],
+      marcar: ['SE_DUEL_SELECT'], vez: ['SE_NEXT_TURN_PLAYER'], vezDeles: ['SE_NEXT_TURN_RIVAL'], clique: ['SE_DUEL_DECIDE'], fechar: ['SE_CARDEXPAND_CLOSE'],
+      abrir: ['SE_CARDEXPAND_DISPLAY'], investida: ['SE_DISP_ATTACK'], direto: ['SE_DIRECT_ATTACK_PLAYER'], diretoDeles: ['SE_DIRECT_ATTACK_RIVAL'],
+      posicao: ['SE_DISP_DEFENS'], dado: ['SE_DICE_ROLL'], dadoFim: ['SE_DICE_DECIDE'], menu: ['SE_MENU_SELECT_01'], ler: ['SE_CARDVIEW_01'],
+      elo: ['SE_DUELCHAIN_STACK01'], resolve: ['SE_DUELCHAIN_RESOLVE01'], contar: ['SE_LP_COUNT'], sincro: ['SE_SMN_SYNCHRO_02'], fusao: ['SE_SMN_FUSION_02'],
+      fase_compra: ['SE_PHASE_DRAW'], fase_apoio: ['SE_PHASE_STANDBY'], fase_principal1: ['SE_PHASE_MAIN1'], fase_batalha: ['SE_PHASE_BATTLE'], fase_principal2: ['SE_PHASE_MAIN2'], fase_fim: ['SE_PHASE_END'],
+      faseDeles_compra: ['SE_PHASE_OPP_DRAW'], faseDeles_apoio: ['SE_PHASE_OPP_STANDBY'], faseDeles_principal1: ['SE_PHASE_OPP_MAIN1'], faseDeles_batalha: ['SE_PHASE_OPP_BATTLE'], faseDeles_principal2: ['SE_PHASE_OPP_MAIN2'], faseDeles_fim: ['SE_PHASE_OPP_END'],
+      vitoria: ['SE_DUEL_WIN'], derrota: ['SE_DUEL_LOSE'], inicio: ['SE_DUEL_START'],
+    };
+    let SONS_MD = false;
+    const carregar = (c, url, nome) => fetch(url).then(r => r.ok ? r.arrayBuffer() : Promise.reject()).then(b => c.decodeAudioData(b)).then(buf => { (BUF[nome] = BUF[nome] || []).push(buf); return true; });
     function carregarAmostras(c) {
       if (carregando) return; carregando = true;
+      carregar(c, 'sons-md/SE_LAND_NORMAL.ogg', 'pouso').then(() => {
+        SONS_MD = true;
+        for (const [nome, L] of Object.entries(MD_SONS)) L.forEach((arq, i) => { if (nome !== 'pouso' || i) carregar(c, 'sons-md/' + arq + '.ogg', nome).catch(() => { }); });
+      }).catch(() => antigas(c));
+    }
+    function antigas(c) {
       for (const [nome, n] of Object.entries(AMOSTRAS)) for (let i = 0; i < n; i++) {
         const arq = nome + '-' + (['choque', 'quebra', 'estrondo', 'carga', 'acerto'].includes(nome) ? i : i + 1);
         fetch('sons/' + arq + '.ogg?v=2').then(r => r.ok ? r.arrayBuffer() : Promise.reject()).then(b => c.decodeAudioData(b)).then(buf => { (BUF[nome] = BUF[nome] || []).push(buf); }).catch(() => { });
@@ -1486,6 +1515,13 @@
     G('desfaz', (c, t) => amostra(c, t, 'cacos', .55));
     G('clique', (c, t) => amostra(c, t, 'clique', .5));
     // dados: a primeira batida na mesa toca um dado de verdade rolando (as batidas menores e o rolar já estão nele)
+    // v127: com os sons do Master Duel, cada momento toca o som dele (o pouso forte, a vez de cada um, a fase)
+    const M = (nome, vol = .8) => (c, t) => SONS_MD ? amostra(c, t, nome, vol) : false;
+    G('baque', (c, t, peso = 1) => SONS_MD ? amostra(c, t, peso >= 2 && BUF.pousoForte ? 'pousoForte' : 'pouso', .8) : amostra(c, t, 'pouso', .7 + peso * .1));
+    G('abrir', (c, t) => amostra(c, t, SONS_MD ? 'abrir' : 'ler', .55));
+    SONS.faseMD = gravado((c, t, k, meu) => amostra(c, t, (meu ? 'fase_' : 'faseDeles_') + k, .75), null);
+    SONS.vezMD = gravado((c, t, meu) => amostra(c, t, meu ? 'vez' : 'vezDeles', .75), null);
+    SONS.md = gravado((c, t, nome, vol = .8) => amostra(c, t, nome, vol), null);
     G('dado', (c, t, f = 1) => { if (!BUF.dado) return false; if (f >= 1) amostra(c, t, 'dado', .85); });
     G('rolar', () => { if (!BUF.dado) return false; });
     return SONS;
@@ -1807,7 +1843,7 @@
     d.style.setProperty('--cor', cor || '#c98a2b');
     d.innerHTML = `<i class="fx-fita"></i><i class="fx-brilho"></i><b>${esc(txt)}</b>${sub ? `<span>${esc(sub)}</span>` : ''}`;
     camada.append(d);
-    som.vez();
+    if (hist() && o.grande) som.vezMD(S.vez === EU); else som.vez();
     const k = Math.sqrt(R()), fita = d.querySelector('.fx-fita'), brilho = d.querySelector('.fx-brilho'), tx = [...d.querySelectorAll('b, span')];
     fita.animate([{ transform: 'scaleX(0)', transformOrigin: '100% 50%', opacity: .4 }, { transform: 'scaleX(1)', transformOrigin: '100% 50%', opacity: 1 }], { duration: 240 * k, easing: 'cubic-bezier(.2,.8,.2,1)', fill: 'both' });
     brilho.animate([{ transform: 'translateX(110vw) skewX(-24deg)', opacity: 0 }, { transform: 'translateX(40vw) skewX(-24deg)', opacity: 1, offset: .4 }, { transform: 'translateX(-30vw) skewX(-24deg)', opacity: 0 }], { duration: 620 * k, easing: 'ease-out', fill: 'both' });
@@ -2618,6 +2654,31 @@
     mesa.style.setProperty('--linha-y', ((a.bottom + b.top) / 2).toFixed(0) + 'px');
     mesa.style.setProperty('--campo-esq', Math.min(a.left, b.left).toFixed(0) + 'px');
     mesa.style.setProperty('--campo-dir', Math.max(a.right, b.right).toFixed(0) + 'px');
+  }
+  /* v127: faixa de cada fase, como no vídeo do Master Duel: uma fita fina na linha entre os campos (azul na sua vez,
+     vermelha na do adversário) que abre da esquerda para a direita revelando o texto, segura ~0,7 s e se fecha. */
+  const FASES_HIST = { compra: 'Fase de Compra', apoio: 'Fase de Apoio', principal1: 'Fase Principal 1', batalha: 'Fase de Batalha', principal2: 'Fase Principal 2', fim: 'Fase Final' };
+  const NOME_CURTO = { compra: 'Compra', apoio: 'Apoio', principal1: 'Princ. 1', batalha: 'Batalha', principal2: 'Princ. 2', fim: 'Final' };
+  async function faixaFase(k, P) {
+    if (!hist()) return;
+    S.faseHist = k;
+    if (AUTO) { render(); return true; }
+    await livre();
+    linhaHist();
+    const d = document.createElement('div');
+    d.className = 'faixa-fase ' + (P.id === EU ? 'meu' : 'deles');
+    d.innerHTML = `<b>${esc(FASES_HIST[k])}</b>`;
+    mesa.append(d);
+    try { som.faseMD(k, P.id === EU); } catch (e) { }
+    const k_ = Math.sqrt(R());
+    const ab = d.animate([{ clipPath: 'inset(0 100% 0 0)' }, { clipPath: 'inset(0 0 0 0)' }], { duration: 220 * k_, easing: 'cubic-bezier(.2,.8,.2,1)', fill: 'both' });
+    d.querySelector('b').animate([{ transform: 'translateX(-40px)', opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 260 * k_, easing: 'ease-out', fill: 'both' });
+    await acabou(ab);
+    render();
+    await espera(620);
+    await acabou(d.animate([{ clipPath: 'inset(0 0 0 0)' }, { clipPath: 'inset(0 0 0 100%)' }], { duration: 200 * k_, easing: 'cubic-bezier(.6,0,.9,.4)', fill: 'forwards' }));
+    d.remove();
+    return true;
   }
   // a carta voa da mão até a casa numa curva só (uma cópia por cima de tudo, porque o campo está inclinado em 3D)
   function voarHist(el, r0, voo, rp) {
@@ -4053,8 +4114,8 @@
         // os botões do turno afundam e voltam antes de agir
         if (a === 'encerrar' || a === 'batalha' || a === 'jogadas') medalhaoAberto = false;
         if (a === 'encerrar') { apertar(ac, () => comando({ a: 'encerrar' })); return; }
-        if (a === 'batalha') { apertar(ac, () => { ui.sel = null; S.batalha = true; som.batalha(); render(); if (S.faixaBatalha !== S.turno) { S.faixaBatalha = S.turno; faixa('Fase de batalha', 'Arraste até o alvo', AZUL, { pequena: true }); } }); return; }
-        if (a === 'jogadas') { apertar(ac, () => { ui.sel = null; S.batalha = false; render(); }); return; }
+        if (a === 'batalha') { apertar(ac, () => { ui.sel = null; S.batalha = true; som.batalha(); render(); if (S.faixaBatalha !== S.turno) { S.faixaBatalha = S.turno; if (hist()) faixaFase('batalha', J(S.vez)); else faixa('Fase de batalha', 'Arraste até o alvo', AZUL, { pequena: true }); } }); return; }
+        if (a === 'jogadas') { apertar(ac, () => { ui.sel = null; S.batalha = false; render(); if (hist() && S.faseHist === 'batalha') faixaFase('principal2', J(S.vez)); }); return; }
       }
     }
     if (ac && ac.dataset.acao === 'cancelar-filtro') { ui.filtro = null; render(); return; }
@@ -4384,7 +4445,7 @@
   function correnteFim() { corr.selos.forEach(x => x.el.remove()); corr.selos.clear(); if (corr.svg) { corr.svg.remove(); corr.svg = null; } tirarEscuro(); }
 
   Object.assign(tela, {
-    correnteElo, correnteResolve, correnteParte, correnteFim, reacao, cenaPaciencia,
+    correnteElo, correnteResolve, correnteParte, correnteFim, reacao, cenaPaciencia, faixaFase,
     acabou, animarAtaque, baixadaFx, casarFx, sincroFx, chamadoFx, comando, confronto, contar, corDaVez, decidir, desfazerFx, destaque, elAlvo, elDe, elJog, elos, entradaEpica, escolher, escolherAlvo, espera, estilhacar, faixa, fimDeJogo, flutuar, frente, fx, golpe, letreiro, livre, mostrarErro, nEspNovo, numero, perguntarHumano, pouso, preCarregar, querAssistir, raioFx, regrasDe, render, revelarCompra, rolarDados, sacrificioFx, salvarCfg, seloFx, tremer, turnoHumano,
     som, REDE,
     estado: (s, e, c) => { S = s; EU = e; cfg = c; },
