@@ -2249,7 +2249,7 @@ html.pc .tp-parente { --moldura: #9a5f34; --topo: 92, 46, 16; --tipo-txt: #7a452
 }
 
 /* voo e impacto */
-.mesa .voo-hist .face { box-shadow: 0 2px 6px rgba(0, 0, 0, .45); }
+.voo-hist .face { box-shadow: 0 2px 6px rgba(0, 0, 0, .45); }
 .fx.onda-hist { border-radius: 50%; z-index: 62; border: 2px solid rgba(140, 210, 255, .85); box-shadow: 0 0 16px rgba(90, 180, 255, .55), inset 0 0 12px rgba(120, 200, 255, .35); }
 .fx.pulso-hist { border-radius: 50%; z-index: 62; border: 3px solid var(--cor); box-shadow: 0 0 22px var(--cor), inset 0 0 16px var(--cor); }
 .fx.selo-tipo-hist { z-index: 63; width: 74px; height: 74px; border-radius: 50%; display: grid; place-items: center; align-content: center; gap: 2px; color: #fff;
@@ -2278,9 +2278,9 @@ body:has(.mesa.hist) .ver-arte img { max-height: calc(100vh - 48px); width: auto
 
 /* v118 (Modo História no computador) */
 /* a carta do adversário voa já virada para ele, como fica na casa */
-.mesa.pc.hist .voo-hist.voo-op .face { rotate: 180deg; }
+.voo-hist.voo-op .face { rotate: 180deg; }
 /* sombra na mesa embaixo da carta que está pousando */
-.mesa.pc.hist .sombra-voo { position: fixed; z-index: 299; pointer-events: none; border-radius: 8px; background: rgba(0, 0, 0, .7); filter: blur(10px); }
+.sombra-voo { position: fixed; z-index: 299; pointer-events: none; border-radius: 8px; background: rgba(0, 0, 0, .7); filter: blur(10px); }
 /* o medalhão de jogadas/fase mais para a esquerda, logo depois do campo, na linha entre os dois lados */
 .mesa.pc.hist .centro .med-lugar { position: fixed; left: calc(var(--campo-dir, 1225px) + 22px); top: var(--linha-y, 50%); translate: 0 -50%; z-index: 30; }
 /* corrente como no Master Duel: as cartas da corrente grandes e inclinadas à direita, com o número do elo */
@@ -2451,3 +2451,34 @@ body:has(.mesa.hist) .ver-arte img { max-height: calc(100vh - 48px); width: auto
 .mesa.hist .faixa-fase::before, .mesa.hist .faixa-fase::after { content: ''; position: absolute; left: 6%; right: 6%; height: 1px; background: linear-gradient(90deg, transparent, rgba(255,255,255,.55), transparent); top: 3px; }
 .mesa.hist .faixa-fase::after { top: auto; bottom: 3px; }
 .mesa.hist .faixa-fase b { font: italic 800 30px/1 "Barlow Condensed", system-ui, sans-serif; letter-spacing: .06em; text-transform: uppercase; color: #fff; text-shadow: 0 2px 6px rgba(0,0,0,.55); }
+
+/* v128, Modo História: campo com as medidas do Master Duel (medidas no vídeo do Carlos, em 1280x720):
+   casas quase quadradas e coladas (6 px entre elas), a carta em pé dentro da casa, e mais espaço entre os dois campos */
+.mesa.pc.hist .meu-grade .linha, .mesa.pc.hist .op-campo .linha { gap: 6px !important; }
+.mesa.pc.hist .meu-grade .linha .slot, .mesa.pc.hist .op-campo .linha .slot { width: calc(var(--sw) * 1.42); height: calc(var(--sw) * 1.42); border-radius: 3px;
+  background: linear-gradient(160deg, rgba(255, 255, 255, .07), rgba(255, 255, 255, .02)) !important;
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .16), inset 0 0 0 4px rgba(0, 0, 0, .14), inset 0 0 0 5px rgba(255, 255, 255, .07) !important; }
+.mesa.pc.hist .meu-grade .linha .slot > .carta, .mesa.pc.hist .op-campo .linha .slot > .carta { --w: calc(var(--sw) * .98); }
+.mesa.pc.hist .meu-grade .linha .slot.def > .carta, .mesa.pc.hist .op-campo .linha .slot.def > .carta { --w: calc(var(--sw) * .98); }
+.mesa.pc.hist .meu-grade, .mesa.pc.hist .op-campo { row-gap: 8px !important; }
+.mesa.pc.hist .meu-grade { margin-top: 96px; }
+.mesa.pc.hist .op-campo { margin-top: -30px; }
+.dq-hist .dqh-carta { transform: none !important; } /* v128: sem inclinar */
+/* v128: faixa da fase do tamanho da do Master Duel (no vídeo: ~10% da altura da tela e ~62% da largura) */
+.mesa.hist .faixa-fase { left: 19vw !important; right: 19vw !important; height: 9.6vh !important; top: calc(var(--linha-y, 50vh) - 4.8vh) !important; }
+.mesa.hist .faixa-fase b { font-size: 5.6vh !important; letter-spacing: .07em; }
+/* v128: a placa do campo, como no Master Duel: uma laje firme e opaca embaixo das casas de cada um (não casas de vidro
+   soltas no cenário), com a borda de fora acesa na cor de cada lado (azul o seu, vermelho o dele) */
+.mesa.pc.hist .meu-grade, .mesa.pc.hist .op-campo { position: relative; isolation: isolate; }
+.mesa.pc.hist .meu-grade::before, .mesa.pc.hist .op-campo::before { content: ''; position: absolute; inset: -14px -18px; z-index: -1; border-radius: 6px; pointer-events: none;
+  background:
+    repeating-linear-gradient(90deg, rgba(255,255,255,.025) 0 1px, transparent 1px 64px),
+    repeating-linear-gradient(0deg, rgba(255,255,255,.02) 0 1px, transparent 1px 64px),
+    radial-gradient(120% 90% at 50% 40%, #3a4150 0%, #262b36 55%, #171a22 100%);
+  box-shadow: 0 0 0 1px rgba(255,255,255,.12), 0 0 0 4px rgba(0,0,0,.35), 0 18px 40px rgba(0,0,0,.55); }
+.mesa.pc.hist .meu-grade::after { content: '' !important; display: block !important; position: absolute; left: -18px; right: -18px; bottom: -14px; top: auto; height: 3px; opacity: 1 !important; z-index: 0; border-radius: 2px; pointer-events: none;
+  background: linear-gradient(90deg, transparent, #4fa9ff 15%, #8fd0ff 50%, #4fa9ff 85%, transparent); box-shadow: 0 0 14px 3px rgba(79,169,255,.55); }
+.mesa.pc.hist .op-campo::after { content: '' !important; display: block !important; position: absolute; left: -18px; right: -18px; top: -14px; height: 3px; z-index: 0; border-radius: 2px; pointer-events: none;
+  background: linear-gradient(90deg, transparent, #ff4a5e 15%, #ff8f9a 50%, #ff4a5e 85%, transparent); box-shadow: 0 0 14px 3px rgba(255,74,94,.5); }
+.mesa.pc.hist .meu-grade .linha .slot, .mesa.pc.hist .op-campo .linha .slot { background: linear-gradient(160deg, rgba(255,255,255,.09), rgba(0,0,0,.12)) !important;
+  box-shadow: inset 0 0 0 1px rgba(255,255,255,.22), inset 0 0 0 5px rgba(0,0,0,.18), inset 0 0 0 6px rgba(255,255,255,.08) !important; }

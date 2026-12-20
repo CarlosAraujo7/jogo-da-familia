@@ -30,8 +30,8 @@ Object.assign(window.CARTAS, {
     sabor: 'Trabalha por pão e por um lugar na foto oficial.' },
   // ---------- o objeto da campanha ----------
   histPergaminhoSenha: { mundo: 'fantasia', historia: true, nome: 'O Pergaminho da Senha', tipo: 'truque', sub: 'lugar', fx: 'lugar', arte: '📜', foto: 'carta-historia-pergaminho-senha',
-    lugar: { cada: 1, fx: 'comprar', n: 1, texto: 'quem tem a senha tem tudo: compre 1 carta.' },
-    efeito: 'Fica no campo. Em todo turno seu, quem tem a senha tem tudo: compre 1 carta.', sabor: 'Escrita à mão, com uma letra que só a Tia Rosely entende.' },
+    lugar: { cada: 1, fx: 'curar', n: 400, texto: 'quem tem a senha tem tudo: recupere 400 de Paciência.' },
+    efeito: 'Fica no campo. Em todo turno seu, quem tem a senha tem tudo: recupere 400 de Paciência.', sabor: 'Escrita à mão, com uma letra que só a Tia Rosely entende.' },
   // ---------- truques e indiretas do bem ----------
   histOracao: { mundo: 'fantasia', historia: true, nome: 'A Oração da Clériga', tipo: 'truque', sub: 'normal', arte: '🙏', foto: 'carta-historia-oracao', fx: 'reviver', nivelMax: 8,
     efeito: 'Invocação Especial: traga do seu Cemitério para o campo o Personagem mais forte.', sabor: '"Levanta, que a janta tá pronta."' },

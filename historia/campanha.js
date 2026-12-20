@@ -47,7 +47,7 @@ window.CAMPANHAS = {
       mal: { Carlos: 'histCarlosProibido', Virna: 'histVirnaCoroa' },
     },
     // regras de todo duelo da campanha (1x1, sem limite de jogadas, como no Yu-Gi-Oh: 1 Invocação Normal por turno)
-    regras: { adversarios: 1, jogadas: 0, invocacoes: 1, paciencia: 8000, pacGrupo: false, maoInicial: 5, compra: 1, limiteMao: 7, espacos: 5, apanhei: false, chegada: true, dado: true, mundo: 'fantasia', mundoRobos: 'fantasia' },
+    regras: { adversarios: 1, jogadas: 0, invocacoes: 1, paciencia: 8000, pacGrupo: false, maoInicial: 5, compra: 1, vitimismo: false, maoVazia: false, limiteMao: 7, espacos: 5, apanhei: false, chegada: true, dado: true, mundo: 'fantasia', mundoRobos: 'fantasia' },
     inicio: 'taverna',
     /* Cada capítulo: abertura (o que se lê antes do duelo), o duelo (regras deste capítulo) e as duas saídas.
        bem = o lado do bem venceu; mal = o lado do mal venceu. "ganha" põe cartas no baralho de um lado dali em diante. */

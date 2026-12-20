@@ -730,9 +730,11 @@
     log(`${e.jogador.nome} ativou ${c.nome}${e.alvo ? ' em ' + nomeAlvo(e.alvo) : ''}.`);
     if (e.acabouDeChegar) { tela.mostrarLog && tela.mostrarLog(); }
     else await render();
+    // v128 (Modo História): primeiro a carta aparece grande, depois vem o efeito dela na mesa
+    const mostra = !(e.jogador.id === EU && n === 1);
+    if (S.historia && mostra) await destaque(c, e.jogador, n > 1 ? `Bate-boca · resposta ${n - 1}` : (e.alvo ? 'Alvo: ' + nomeAlvo(e.alvo) : ''));
     if (c.tipo !== 'parente') await seloFx(c);
-    // a sua carta você já viu ao tocar nela para ativar: não mostra de novo
-    if (e.jogador.id === EU && n === 1) return;
+    if (S.historia || !mostra) return;
     // Lugar e Equipamento do adversário também vêm para o meio: na casa dele a carta é minúscula e só se via
     // um quadradinho com faíscas no canto da tela (19/12/2026)
     await destaque(c, e.jogador, n > 1 ? `Bate-boca · resposta ${n - 1}` : (e.alvo ? 'Alvo: ' + nomeAlvo(e.alvo) : ''));

@@ -1404,11 +1404,21 @@
       }
     }
     // toca uma variação gravada; devolve false se ainda não tem (aí quem chamou toca o sintetizado)
+    // v128: os sons do Master Duel já vêm mixados (com o eco deles): saem limpos, sem filtro, sem eco a mais,
+    // sem mudar o tom, só com um limitador que segura os picos quando vários tocam juntos (era isso que estourava)
+    let limpa = null;
+    function saidaLimpa(c) {
+      if (limpa) return limpa;
+      const g = c.createGain(); g.gain.value = .55;
+      const lim = c.createDynamicsCompressor(); lim.threshold.value = -6; lim.knee.value = 4; lim.ratio.value = 20; lim.attack.value = .002; lim.release.value = .12;
+      g.connect(lim).connect(c.destination);
+      return (limpa = g);
+    }
     function amostra(c, t, nome, vol = .8, ritmo = 1) {
       const L = BUF[nome]; if (!L || !L.length) return false;
       const s = c.createBufferSource(), g = c.createGain();
-      s.buffer = L[outro('a-' + nome, L.length)]; s.playbackRate.value = ritmo * (.96 + Math.random() * .08);
-      g.gain.value = vol; s.connect(g).connect(saida(c)); s.start(t);
+      s.buffer = L[outro('a-' + nome, L.length)]; s.playbackRate.value = SONS_MD ? 1 : ritmo * (.96 + Math.random() * .08);
+      g.gain.value = SONS_MD ? Math.min(2, vol) : vol; s.connect(g).connect(SONS_MD ? saidaLimpa(c) : saida(c)); s.start(t);
       return true;
     }
     // no Modo História, troca o som sintetizado pelo gravado (fn decide o que tocar; se não tocou nada, vai o sintetizado)
@@ -1489,7 +1499,7 @@
     G('menu', (c, t) => amostra(c, t, 'menu', .5));
     G('elo', (c, t) => amostra(c, t, 'elo', .6));
     G('fechar', (c, t) => amostra(c, t, 'fechar', .35));
-    G('compra', (c, t) => amostra(c, t, 'compra', .8));
+    G('compra', (c, t) => amostra(c, t, 'compra', SONS_MD ? 1.8 : .8)); // v128: a compra do Master Duel é baixinha: sobe para dar para ouvir
     G('voo', (c, t) => amostra(c, t, 'voo', .6));
     G('baque', (c, t, peso = 1) => amostra(c, t, 'pouso', .7 + peso * .1)); // cada som já vem em camadas (estalo + grave + eco), sem somar outro
     G('estrondo', (c, t) => amostra(c, t, 'estrondo', .9));
@@ -1560,7 +1570,7 @@
           // num caminho reto e longo como no Master Duel: sobe da mão, passa acima da casa e desce nela
           // duração pela distância (especificação: curta 250–350, média 350–500, longa 450–650 ms), já no ritmo do Modo História
           const ra = a.rp && a.rp.width ? a.rp : a.r, dd = ra ? Math.hypot(ra.left - r.left, ra.top - r.top) : 400;
-          const voo = Math.round(Math.min(760, Math.max(480, 300 + dd * .5)) * (el.dataset.dono === String(EU) ? 1 : 1.1));
+          const voo = Math.round((560 + Math.min(80, dd * .08)) * (el.dataset.dono === String(EU) ? 1 : 1.1)); // v128: ~0,55 s, como no Master Duel
           voarHist(el, a.r, voo, a.rp);
           pousar(el, voo);
           // o efeito só aparece depois que a carta assentou e o encaixe terminou
@@ -1645,7 +1655,7 @@
           el.animate([{ transform: `translate(${dx}px,${dy}px) scale(${sx},${sy})`, transformOrigin: '0 0', zIndex: 60 }, { transform: 'none', transformOrigin: '0 0', zIndex: 60 }], { duration: dur, delay: atraso, easing: ease, fill: 'backwards' });
           if (virada === '0' && !el.closest('.slot')) inn.animate([{ transform: 'rotateY(180deg)' }, { transform: 'rotateY(180deg)', offset: .35 }, { transform: 'rotateY(0deg)' }], { duration: dur * 1.3, delay: atraso, easing: 'ease-in-out', fill: 'backwards' });
           if (el.closest('.slot')) pousar(el, dur + atraso);
-          else if (el.dataset.dono === String(EU)) setTimeout(som.compra, atraso);
+          else if (el.dataset.dono === String(EU) || hist()) setTimeout(som.compra, atraso); // v128: a compra do adversário também tem som
         } else {
           el.animate([{ opacity: 0, transform: 'scale(.6)' }, { opacity: 1, transform: 'none' }], { duration: dur, delay: atraso, fill: 'backwards' });
         }
@@ -2031,8 +2041,9 @@
     const b = carta.getBoundingClientRect();
     d.querySelector('.dq-fundo').animate([{ opacity: 0 }, { opacity: 1 }], { duration: 261, fill: 'backwards' });
     const de = r && r.width ? `translate(${r.left + r.width / 2 - (b.left + b.width / 2)}px,${r.top + r.height / 2 - (b.top + b.height / 2)}px) scale(${r.width / b.width})${eu ? '' : ' rotate(180deg)'}` : 'translateY(40px) scale(.6)';
-    caixa.animate([{ transform: de, opacity: r && r.width ? 1 : 0 }, { transform: 'perspective(1400px) rotateY(16deg) translateY(-14px) scale(1.04)', opacity: 1, offset: .75 }, { transform: 'perspective(1400px) rotateY(12deg)', opacity: 1 }],
-      { duration: 539, easing: 'cubic-bezier(.25,.8,.3,1)', fill: 'backwards' });
+    // v128: a carta do adversário não gira para o seu lado: só aparece grande, de frente, e pronto
+    if (eu) caixa.animate([{ transform: de, opacity: r && r.width ? 1 : 0 }, { transform: 'none', opacity: 1 }], { duration: 420, easing: 'cubic-bezier(.25,.8,.3,1)', fill: 'backwards' });
+    else caixa.animate([{ transform: 'scale(.92)', opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 300, easing: 'cubic-bezier(.25,.8,.3,1)', fill: 'backwards' });
     quadro.animate([{ transform: 'translateX(-30px)', opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 365, delay: 331, easing: 'cubic-bezier(.2,.8,.3,1)', fill: 'backwards' });
     som.abrir && som.abrir();
     let clicou = false;
@@ -2043,7 +2054,8 @@
     const para = rr && rr.width ? `translate(${rr.left + rr.width / 2 - (b2.left + b2.width / 2)}px,${rr.top + rr.height / 2 - (b2.top + b2.height / 2)}px) scale(${rr.width / b2.width})${eu ? '' : ' rotate(180deg)'}` : 'scale(.6)';
     quadro.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 174, fill: 'forwards' });
     d.querySelector('.dq-fundo').animate([{ opacity: 1 }, { opacity: 0 }], { duration: 331, fill: 'forwards' });
-    await acabou(caixa.animate([{ transform: 'perspective(1400px) rotateY(12deg)', opacity: 1 }, { transform: para, opacity: rr && rr.width ? 1 : 0 }], { duration: 331, easing: 'cubic-bezier(.5,0,.3,1)', fill: 'forwards' }));
+    await acabou(eu && rr && rr.width ? caixa.animate([{ transform: 'none', opacity: 1 }, { transform: para, opacity: 1 }], { duration: 331, easing: 'cubic-bezier(.5,0,.3,1)', fill: 'forwards' })
+      : caixa.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 260, easing: 'ease-out', fill: 'forwards' }));
     d.remove();
     if (clicou) cartaCheia(c);
   }
@@ -2420,10 +2432,11 @@
         document.body.append(clone);
         const de = rp && rp.width ? `translate(${rp.left + rp.width / 2 - cxA}px,${rp.top + rp.height / 2 - cy0}px) scale(${rp.width / w})${dono === EU ? '' : ' rotate(180deg)'}` : 'translateY(200px) scale(.3)';
         const alto = `translate(0px,${topo - cy0 - 20}px) scale(1.45)${dono === EU ? '' : ' rotate(180deg)'}`;
-        som.voo && som.voo();
-        clone.animate([{ transform: de, opacity: 1, filter: 'brightness(.7)' }, { transform: alto, opacity: 1, filter: 'brightness(1.1) drop-shadow(0 0 22px #5dff9a)' }], { duration: 700, easing: 'cubic-bezier(.3,.7,.2,1)', fill: 'forwards' });
+        // v128: a Sincro só aparece depois que os anéis e as estrelas terminam: nasce da luz no alto, fica e desce
+        clone.style.opacity = '0';
+        setTimeout(() => { som.chamado && som.chamado(); clone.animate([{ transform: alto.replace('scale(1.45)', 'scale(.7)'), opacity: 0, filter: 'brightness(3) blur(6px)' }, { transform: alto, opacity: 1, filter: 'brightness(1.1) drop-shadow(0 0 22px #5dff9a)' }], { duration: 560, easing: 'cubic-bezier(.2,.8,.3,1)', fill: 'forwards' }); }, 1750 * .87);
       }
-      const t0 = performance.now(), D = 2900;
+      const t0 = performance.now(), D = 3600;
       const aneis = Array.from({ length: nA }, (_, i) => ({ y: topo + 50 + i * Math.min(78, (cy0 - topo - 90) / nA) }));
       const ests = Array.from({ length: nB }, (_, i) => ({ x0: pts[1 % pts.length][0] + (i - (nB - 1) / 2) * 30, y0: pts[1 % pts.length][1] - 50, atraso: i * 90 }));
       const rx = w * 1.45, ry = w * .36;
@@ -2435,7 +2448,7 @@
           // anéis: entram de baixo para cima, ficam; quando a carta desce, fecham em cima dela
           aneis.forEach((A, i) => {
             const k = Math.min(1, Math.max(0, (t - i * 110) / 420)), e = 1 - Math.pow(1 - k, 3);
-            const fecha = t > 2050 ? Math.min(1, (t - 2050) / 600) : 0, sai = t > D - 300 ? (D - t) / 300 : 1;
+            const fecha = t > 2600 ? Math.min(1, (t - 2600) / 600) : 0, sai = t > D - 300 ? (D - t) / 300 : 1;
             if (k <= 0) return;
             const y = cy0 + (A.y - cy0) * e * (1 - fecha), esc = (.4 + .6 * e) * (1 - fecha * .35);
             cx.lineWidth = 8; cx.strokeStyle = rgba(VERDE, .85 * sai); cx.shadowColor = VERDE; cx.shadowBlur = 22;
@@ -2455,13 +2468,13 @@
             brilho(cx, x, y, 44, VERDE, .5 * a);
           });
           // núcleo na casa, crescendo enquanto as estrelas chegam
-          if (t > 1500 && t < 2700) { const k = Math.min(1, (t - 1500) / 500), sai = t > 2400 ? (2700 - t) / 300 : 1; brilho(cx, cxA, cy0, 40 + 70 * k, VERDE, .6 * sai); }
+          if (t > 1500 && t < 3300) { const k = Math.min(1, (t - 1500) / 500), sai = t > 3000 ? (3300 - t) / 300 : 1; brilho(cx, cxA, cy0, 40 + 70 * k, VERDE, .6 * sai); }
           // 3) a Sincro desce pelos anéis até a casa e bate
-          if (t > 2050 && !desceu) {
+          if (t > 2600 && !desceu) {
             desceu = true;
             if (clone) clone.animate([{ transform: `translate(0px,${topo - cy0 - 20}px) scale(1.45)${dono === EU ? '' : ' rotate(180deg)'}`, filter: 'brightness(1.1) drop-shadow(0 0 22px #5dff9a)' }, { transform: dono === EU ? 'none' : 'rotate(180deg)', filter: 'drop-shadow(0 10px 14px rgba(0,0,0,.5))' }], { duration: 560, easing: 'cubic-bezier(.6,0,.9,.4)', fill: 'forwards' });
           }
-          if (t > 2050 + 560 / .87 && !tocou) {
+          if (t > 2600 + 560 / .87 && !tocou) {
             tocou = true;
             som.baque && som.baque(3); som.estrondo && som.estrondo();
             ondaCanvas(cxA, cy0, VERDE, w * 2, 820, 14); ondaCanvas(cxA, cy0, '#e8fff0', w * 1.3, 640, 5); faiscas(cxA, cy0, VERDE, 40, 1);
@@ -2671,12 +2684,12 @@
     mesa.append(d);
     try { som.faseMD(k, P.id === EU); } catch (e) { }
     const k_ = Math.sqrt(R());
-    const ab = d.animate([{ clipPath: 'inset(0 100% 0 0)' }, { clipPath: 'inset(0 0 0 0)' }], { duration: 220 * k_, easing: 'cubic-bezier(.2,.8,.2,1)', fill: 'both' });
-    d.querySelector('b').animate([{ transform: 'translateX(-40px)', opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 260 * k_, easing: 'ease-out', fill: 'both' });
+    const ab = d.animate([{ clipPath: 'inset(0 100% 0 0)' }, { clipPath: 'inset(0 0 0 0)' }], { duration: 320 * k_, easing: 'cubic-bezier(.2,.8,.2,1)', fill: 'both' });
+    d.querySelector('b').animate([{ transform: 'translateX(-60px)', opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 380 * k_, easing: 'ease-out', fill: 'both' });
     await acabou(ab);
     render();
-    await espera(620);
-    await acabou(d.animate([{ clipPath: 'inset(0 0 0 0)' }, { clipPath: 'inset(0 0 0 100%)' }], { duration: 200 * k_, easing: 'cubic-bezier(.6,0,.9,.4)', fill: 'forwards' }));
+    await espera(1150);
+    await acabou(d.animate([{ clipPath: 'inset(0 0 0 0)' }, { clipPath: 'inset(0 0 0 100%)' }], { duration: 300 * k_, easing: 'cubic-bezier(.6,0,.9,.4)', fill: 'forwards' }));
     d.remove();
     return true;
   }
@@ -2690,7 +2703,8 @@
     g.classList.add('voo-hist');
     if (el.dataset.dono !== String(EU)) g.classList.add('voo-op');
     g.style.cssText = `position:fixed;left:0;top:0;margin:0;--w:${w}px;width:${w}px;height:${h}px;z-index:300;pointer-events:none;transform-origin:0 0`;
-    mesa.append(g);
+    // v128: fora da mesa (a mesa é redesenhada no meio do voo e a cópia sumia, a carta pulava para a casa)
+    camada.append(g);
     const meu = el.dataset.dono === String(EU);
     // a sua sai do tamanho da carta levantada (1,2x); a do adversário sai da miniatura dele, já com metade do tamanho
     // (a sua sai exatamente de onde está na tela: levantada e maior, se estava escolhida)
@@ -2699,34 +2713,29 @@
     const s0 = daMao ? Math.min(r0.width / w, r0.height / h * 1.4 / 1.4) : meu ? r0.width * 1.2 / w : Math.max(.45, r0.width / w), s1x = r.width / w, s1y = r.height / h;
     const x0 = r0.left + r0.width / 2 - w * s0 / 2, y0 = r0.top + r0.height / 2 - h * s0 / 2;
     const x1 = r.left, y1 = r.top;
-    // v123, pela especificação do chat do Carlos: uma curva de Bézier cúbica só, da mão até o centro da casa,
-    // com ease-in-out cúbico (sai devagar, ganha velocidade e desacelera nos últimos 15–20%). A carta vai um pouco
-    // levantada da mesa (curva para cima), a escala diminui aos poucos até o tamanho da casa e a sombra se
-    // define conforme ela chega. Nada de parar no alto e cair.
+    // v128: como no Master Duel (medido quadro a quadro no vídeo do Carlos, 30 quadros por segundo):
+    //  1) a carta sai da mão subindo reta e rápida, EM PÉ (de frente para quem joga, sem inclinar com a mesa),
+    //     até ficar um pouco acima da casa, um pouco maior que a carta na casa (~20% do tempo);
+    //  2) fica parada no ar sobre a casa, descendo bem pouco, com a sombra na mesa embaixo (~55%);
+    //  3) desce e se deita na mesa: só no fim ela achata para a inclinação do campo (~25%).
     const sx1 = s1x, sy1 = s1y;
     const T = (x, y, sx, sy) => `translate(${x.toFixed(1)}px,${y.toFixed(1)}px) scale(${sx.toFixed(3)},${sy.toFixed(3)})`;
     const P0 = [x0 + w * s0 / 2, y0 + h * s0 / 2], P3 = [x1 + w * sx1 / 2, y1 + h * sy1 / 2];
-    const dist = Math.hypot(P3[0] - P0[0], P3[1] - P0[1]);
-    const arco = Math.min(120, 40 + dist * .16) * (meu ? 1 : -.6); // a sua sobe na tela; a do adversário desce na direção dele
-    const P1 = [P0[0] + (P3[0] - P0[0]) * .25, P0[1] + (P3[1] - P0[1]) * .25 - arco];
-    const P2 = [P0[0] + (P3[0] - P0[0]) * .8, P3[1] - arco * .55];
-    const bez = (t, k) => { const u = 1 - t; return u * u * u * P0[k] + 3 * u * u * t * P1[k] + 3 * u * t * t * P2[k] + t * t * t * P3[k]; };
-    const ease = t => t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
-    const kf = [];
-    for (let i = 0; i <= 30; i++) {
-      const e = ease(i / 30);
-      // levantada da mesa no meio do caminho (um pouco maior), voltando ao tamanho certo na chegada
-      const ergue = 1 + .08 * Math.sin(Math.PI * Math.min(1, e * 1.1));
-      const sx = (s0 + (sx1 - s0) * e) * ergue, sy = (s0 + (sy1 - s0) * e) * ergue;
-      kf.push({ transform: T(bez(e, 0) - w * sx / 2, bez(e, 1) - h * sy / 2, sx, sy), offset: i / 30 });
-    }
-    g.animate(kf, { duration: voo, easing: 'linear', fill: 'forwards' }).finished.then(() => g.remove(), () => g.remove());
-    // a sombra fica na mesa, embaixo da casa: difusa enquanto a carta vem levantada, definida quando ela encosta
+    const sUp = Math.max(sx1, sy1 * w / h * h / w) * 1.12; // em pé, sem achatar
+    const alto = h * sUp * .42 * (meu ? 1 : -.55);       // a sua fica acima da casa; a dele, um pouco abaixo (vem do lado dele)
+    const H1 = [P3[0], P3[1] - alto], H2 = [P3[0], P3[1] - alto * .82];
+    const kf = [], pos = (cx, cy, sx, sy, o, e) => kf.push({ transform: T(cx - w * sx / 2, cy - h * sy / 2, sx, sy), offset: o, easing: e });
+    pos(P0[0], P0[1], s0, s0, 0, 'cubic-bezier(.15,.75,.3,1)');
+    pos(H1[0], H1[1], sUp, sUp, .2, 'cubic-bezier(.4,0,.6,1)');
+    pos(H2[0], H2[1], sUp * .99, sUp * .99, .76, 'cubic-bezier(.55,0,.85,.45)');
+    kf.push({ transform: T(P3[0] - w * sx1 / 2, P3[1] - h * sy1 / 2, sx1, sy1), offset: 1 });
+    g.animate(kf, { duration: voo, fill: 'forwards' }).finished.then(() => g.remove(), () => g.remove());
+    // a sombra na mesa, embaixo da casa: aparece quando a carta chega no alto e fica definida quando ela deita
     const sb = document.createElement('div');
     sb.className = 'sombra-voo';
     sb.style.cssText = `left:${r.left}px;top:${r.top}px;width:${r.width}px;height:${r.height}px`;
-    mesa.append(sb);
-    sb.animate([{ opacity: 0, transform: 'scale(1.25)', filter: 'blur(14px)' }, { opacity: .3, transform: 'scale(1.15)', filter: 'blur(10px)', offset: .55 }, { opacity: .55, transform: 'scale(1.02)', filter: 'blur(4px)', offset: .97 }, { opacity: 0, transform: 'scale(1)', filter: 'blur(3px)' }], { duration: voo, fill: 'forwards' }).finished.then(() => sb.remove(), () => sb.remove());
+    camada.append(sb);
+    sb.animate([{ opacity: 0, transform: 'scale(.9)', filter: 'blur(12px)' }, { opacity: .32, transform: 'scale(.95)', filter: 'blur(9px)', offset: .22 }, { opacity: .38, transform: 'scale(.97)', filter: 'blur(8px)', offset: .76 }, { opacity: .6, transform: 'scale(1)', filter: 'blur(3px)', offset: .98 }, { opacity: 0, transform: 'scale(1)', filter: 'blur(3px)' }], { duration: voo, fill: 'forwards' }).finished.then(() => sb.remove(), () => sb.remove());
     el.animate([{ opacity: 0 }, { opacity: 0 }], { duration: voo });
   }
   // a carta encosta na casa: tremor de 3 px por 120 ms, uma onda azulada na casa e a força (ATQ/DEF) acende embaixo
@@ -2737,9 +2746,9 @@
     const pe = el.querySelector('.pos') || el;
     pe.animate([{ scale: '1' }, { scale: '.97', offset: .3 }, { scale: '1.02', offset: .65 }, { scale: '1' }], { duration: 190, easing: 'ease-out' });
     if (peso >= 2) { const am = peso >= 3 ? 7 : 4; mesa.animate([{ translate: '0 0' }, { translate: `0 ${am}px` }, { translate: `${-am * .5}px ${-am * .3}px` }, { translate: `${am * .3}px 0` }, { translate: '0 0' }], { duration: 260, easing: 'ease-out' }); }
-    const T = s => `translate(${x}px,${y}px) translate(-50%,-50%) scale(${s})`;
-    fx('onda-hist', [{ transform: T(.7), opacity: .8 }, { transform: T(peso >= 2 ? 2.4 : 1.9), opacity: 0 }], { duration: 520, easing: 'cubic-bezier(.1,.7,.3,1)' }, `width:${w * 1.05}px;height:${w * .78}px`);
-    if (peso >= 2) fx('onda-hist', [{ transform: T(.5), opacity: .7 }, { transform: T(1.8), opacity: 0 }], { duration: 480, delay: 70, easing: 'cubic-bezier(.1,.7,.3,1)', fill: 'backwards' }, `width:${w * 1.05}px;height:${w * .78}px`);
+    // v128: no Master Duel, ao deitar a carta acende um contorno de luz branca que se apaga em ~0,3 s (sem onda)
+    const fc = el.querySelector('.face');
+    if (fc) fc.animate([{ boxShadow: '0 0 0 1px rgba(255,255,255,.95), 0 0 18px 6px rgba(255,255,255,.75)' }, { boxShadow: '0 0 0 1px rgba(255,255,255,.4), 0 0 10px 3px rgba(255,255,255,.25)', offset: .45 }, { boxShadow: '0 2px 6px rgba(0,0,0,.45)' }], { duration: 380, easing: 'ease-out' });
     const f = casa.querySelector('.forca-md');
     if (f && el.dataset.virada !== '1') f.animate([{ opacity: 0, transform: 'translateY(6px)' }, { opacity: 1, transform: 'none', filter: 'drop-shadow(0 0 6px #7fe6ff)', offset: .5 }, { opacity: 1, transform: 'none', filter: 'none' }], { duration: 700, easing: 'ease-out' });
   }
@@ -2772,8 +2781,8 @@
     const T = s => `translate(${x}px,${y}px) translate(-50%,-50%) scale(${s})`;
     const icone = c.tipo === 'indireta' ? 'armadilha' : c.sub === 'lugar' ? 'pino' : c.sub === 'equip' ? 'escudo' : c.sub === 'rapida' ? 'raio' : 'magia';
     const rot = c.tipo === 'indireta' ? 'Indireta' : c.sub === 'lugar' ? 'Lugar' : c.sub === 'equip' ? 'Equipamento' : c.sub === 'rapida' ? 'Rápido' : 'Truque';
-    const d = fx('selo-tipo-hist', [{ transform: T(.7), opacity: 0 }, { transform: T(1), opacity: 1, offset: .2 }, { transform: T(1), opacity: 1, offset: .8 }, { transform: T(1.05), opacity: 0 }], { duration: 957, easing: 'ease-out' }, `--cor:${cor}`);
-    d.innerHTML = `${ic(icone)}<small>${rot}</small>`;
+    // v128: sem o selo gigante do tipo em cima da carta (o Carlos não quer); fica só a carta acesa na cor do tipo
+
     el.style.zIndex = 40;
     energiaHist(el, cor, 1150);
     await acabou(el.animate([{ transform: 'none', filter: 'none' }, { transform: 'translateY(-8px) scale(1.1)', filter: `drop-shadow(0 0 0 ${cor}) drop-shadow(0 0 9px ${cor})`, offset: .25 }, { transform: 'translateY(-8px) scale(1.1)', filter: `drop-shadow(0 0 0 ${cor}) drop-shadow(0 0 9px ${cor})`, offset: .75 }, { transform: 'none', filter: 'none' }], { duration: 957, easing: 'ease-in-out' }));
