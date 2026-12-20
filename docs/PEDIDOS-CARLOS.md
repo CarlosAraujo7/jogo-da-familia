@@ -111,7 +111,7 @@ Nomes: só Carlos, Virna, Pedro e Milena aparecem com o nome real; os outros usa
 - [x] **A tela do personagem com a fala do Carlos ou da Virna fica mais tempo (20/12)**, para dar tempo de ver.
 
 ### Fases, menus e histórico
-- [ ] Faixa para cada fase: Compra, Apoio, Principal 1, Batalha, Principal 2, Final.
+- [x] Faixa para cada fase: Compra, Apoio, Principal 1, Batalha, Principal 2, Final. (v127)
 - [ ] Botões de Batalha e Fim do turno com uma arte que combine com a mesa; o mesmo vale para o botão de configurações (19/12).
 - [ ] Histórico do duelo mais completo.
 - [ ] Tela de fim de duelo com o campeão, a foto de perfil, a comemoração e as estatísticas (18/12 e chat).
