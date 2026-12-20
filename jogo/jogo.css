@@ -2382,3 +2382,13 @@ body:has(.mesa.hist) .ver-arte img { max-height: calc(100vh - 48px); width: auto
 .dq-hist .dqh-texto i { display: block; margin-top: 8px; opacity: .7; }
 .dq-hist .dqh-extra { margin-top: 12px; padding-top: 10px; border-top: 1px solid rgba(255, 255, 255, .1); font-weight: 700; color: var(--cor); font-size: 14px; }
 .dq-hist .dqh-dica { margin-top: 12px; font-size: 11px; opacity: .5; }
+/* v123 · Modo História: baralho, extra e cemitério com o mesmo espaço (~28 px) até as casas, dos dois lados */
+.mesa.pc.hist .op-campo .lado-bar .pilha { translate: -29px 0; }
+.mesa.pc.hist .op-campo .lado-extra { margin-left: 62px !important; }
+.mesa.pc.hist .meu-grade .lado-extra { margin-right: 44px !important; }
+.mesa.pc.hist .meu-grade .lado-extra .pilha-extra { translate: -8px 0; }
+.mesa.pc.hist .meu-grade .lado-bar { margin-left: 30px !important; }
+/* v123 · Modo História: brilho parado, como no Master Duel (nada pulsando nem tremulando) */
+.mesa.pc.hist .carta.ativavel .pos::before, .mesa.pc.hist .carta.aro-azul .pos::before, .mesa.pc.hist .carta.aro-azul-fraco .pos::before { animation: none !important; opacity: 1; }
+.mesa.pc.hist.tem-sel .meu-grade .slot:empty { animation: none !important; box-shadow: inset 0 0 0 2px rgba(110, 200, 255, .5), 0 0 12px rgba(110, 200, 255, .25); }
+.mesa.pc.hist .medalhao.clica .med-in { animation: none !important; box-shadow: 0 0 0 2px #ffe08a, 0 0 0 4px rgba(0, 0, 0, .5), 0 0 18px 4px rgba(255, 210, 110, .3); }

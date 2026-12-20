@@ -116,6 +116,14 @@ Nomes: só Carlos, Virna, Pedro e Milena aparecem com o nome real; os outros usa
 - [ ] Histórico do duelo mais completo.
 - [ ] Tela de fim de duelo com o campeão, a foto de perfil, a comemoração e as estatísticas (18/12 e chat).
 
+### Pedidos de 20/12, segunda leva
+- [x] Espaço do cemitério e do baralho extra do adversário em relação aos campos (v123).
+- [x] Brilho das cartas parado, como no Master Duel: nada pulsando nem rápido (v123).
+- [x] Animações 15% mais rápidas (v123).
+- [x] Pouso das cartas pela especificação do segundo chat (curva única, duração pela distância, encaixe sutil) (v123).
+- [x] Efeitos de ativação sem pulsar, mais elaborados (v123). Conferir com o Carlos se ficou como ele quer.
+- [ ] Seguir a ordem da lista: faixas das fases, sacrifícios, regras YGO, fim de duelo, histórico, menu de resposta, botões, cemitério, baralhos e artes.
+
 ### Sons e música
 - [x] **Sons ruins (20/12):** trocar por sons no estilo do Master Duel. Os sons originais da Konami não podem ir para um repositório público (direitos autorais). Usar bibliotecas livres (CC0, como Kenney e Freesound) parecidas, ou gerar.
 - [ ] Os sons não podem ser curtos nem abafados: têm que ser soltos e encorpados (18/12 e 19/12). Por exemplo, um "pá" no golpe, uma destruição de verdade e variedade para não repetir.
