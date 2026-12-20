@@ -69,7 +69,7 @@ Nomes: só Carlos, Virna, Pedro e Milena aparecem com o nome real; os outros usa
 ### Campo
 - [x] **Defesa não descentraliza nada (20/12):** quando uma carta fica em defesa, o campo e os outros componentes não se mexem. O espaço entre as casas já tem que caber a carta deitada.
 - [x] **O campo vai se degradando** conforme o dono perde vida, o meu e o do adversário (20/12). Rachaduras e escurecimento aos poucos, sem pontilhado.
-- [ ] Os dois campos com praticamente o mesmo tamanho. Perguntar ao Carlos sobre a perspectiva de 25°, que deixa o do adversário uns 10% menor.
+- [x] Os dois campos com praticamente o mesmo tamanho. A perspectiva de 25° deixa o do adversário uns 10% menor; o Carlos testou e decidiu que fica como está (20/12/2026).
 - [ ] Bolinhas de invocação com uma arte melhor, como uma cruz igual à do logo das cartas (19/12).
 - [ ] Cemitério menor, mais redondo, na segunda fileira, perto de cada jogador (19/12).
 - [ ] Baralho longe da mão (19/12).
