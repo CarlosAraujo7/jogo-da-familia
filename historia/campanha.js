@@ -1,6 +1,6 @@
 /* Duelo em Família · Modo História (rascunho, 19/12/2026)
    Só Carlos contra Virna. Um fica do lado do bem e o outro do lado do mal (troca a cada campanha).
-   Cada capítulo é um duelo; quem vence decide para onde a história vai. Pedro, Milena e o resto da família
+   Cada capítulo é um duelo; quem vence decide para onde a história vai. O resto da família
    aparecem como figurantes (cartas, falas e ajudantes), nunca como duelistas.
 
    Marcas no texto: {heroi} e {vilao} = o nome; {Heroi} e {Vilao} = o título do papel ("Carlos, o Mago Erudito").
@@ -55,7 +55,7 @@ window.CAMPANHAS = {
       taverna: {
         n: 1, cenario: 'historia-taverna', titulo: 'A Noite da Taverna', arte: 'lugar-fantasia-taverna', campo: 'fantTaverna',
         abertura: [
-          'Sexta à noite na Taverna da Tia Rosely. Pedro dorme em cima do escudo, Milena dá cerveja de milho para a lhama, e a Senha do Wi-Fi Lendária brilha num pergaminho atrás do balcão.',
+          'Sexta à noite na Taverna da Tia Rosely. A taverna está quase vazia, a lareira estala e a Senha do Wi-Fi Lendária brilha num pergaminho atrás do balcão.',
           'De repente, as luzes apagam. Quando voltam, o pergaminho sumiu e {Vilao} está na porta, com ele na mão. "Agora quem decide quem tem internet sou eu."',
           '{Heroi} derruba a caneca e se levanta. Não dá tempo de chamar a guarda: o duelo é ali mesmo, entre as mesas.',
         ],
@@ -77,12 +77,12 @@ window.CAMPANHAS = {
       masmorra: {
         n: 2, cenario: 'historia-masmorra', titulo: 'A Masmorra da Senha', arte: 'lugar-fantasia-masmorra', campo: 'fantMasmorra',
         abertura: [
-          '{Heroi} foi levado para a Masmorra da Senha do Wi-Fi, onde {vilao} guarda o pergaminho. O guarda da cela é o Pedro, que dorme em pé desde terça.',
-          'Milena aparece na janelinha com a lhama: "Eu te tiro daqui, mas você vai ter que passar por quem está lá embaixo."',
+          '{Heroi} foi levado para a Masmorra da Senha do Wi-Fi e trancado numa cela. No corredor, {vilao} guarda o pergaminho e nem olha para trás.',
+          'A fechadura é velha e cede no terceiro chute. Para sair, só falta passar por quem está lá embaixo.',
           'Lá embaixo está {Vilao}, tentando ler a senha na luz de uma vela.',
         ],
         duelo: { reforco: { bem: ['fantMilenaLhama', 'histMilenaBatedora'], mal: ['histCela', 'fantMasmorra'] }, regra: 'O lado do mal começa com 500 de Paciência a mais (está em casa). A Masmorra começa no campo do mal.', paciencia: { mal: 500 }, campoInicial: { mal: ['fantMasmorra'] } },
-        bem: { texto: '{Heroi} escapa pela janela com a Milena e a lhama. {vilao} percebe tarde, pega o que dá e sai correndo pela estrada do sul.', vai: 'estrada', ganha: { bem: ['fantMilenaLhama'] } },
+        bem: { texto: '{Heroi} escapa pela janelinha da cela. {vilao} percebe tarde, pega o que dá e sai correndo pela estrada do sul.', vai: 'estrada', ganha: { bem: ['fantMilenaLhama'] } },
         mal: { texto: '{Vilao} termina de ler a senha. Com ela, faz uma proposta que ninguém em Russas recusa: paga um ano do aluguel do Tio Zenê, o Dragão. O dragão agora trabalha para o mal.', vai: 'dragao', ganha: { mal: ['fantZeneDragao'] } },
       },
       covil: {
@@ -99,17 +99,17 @@ window.CAMPANHAS = {
         n: 3, cenario: 'historia-estrada', titulo: 'A Estrada das Lhamas', arte: 'carta-fantasia-carruagem', campo: null,
         abertura: [
           'A estrada do sul está tomada pela Carruagem Estressada e por uma manada de lhamas de guerra. No meio da confusão, {heroi} e {vilao} se encontram de novo.',
-          'Milena grita do alto da carruagem: "Quem segurar as lhamas ganha carona até a torre!"',
+          'A carruagem não para, as lhamas não param, e a torre fica do outro lado da confusão. Quem segurar as lhamas ganha a carona.',
         ],
         duelo: { reforco: { bem: ['fantMilenaDomadora', 'fantLhama'], mal: ['fantCarruagem', 'histGuardaCoroa'] }, regra: 'Lhamas de Guerra no baralho dos dois e a Carruagem Estressada na mão de quem perdeu o último duelo.', extra: { bem: ['fantLhama'], mal: ['fantLhama'] }, maoInicial: { quemPerde: ['fantCarruagem'] } },
-        bem: { texto: '{Heroi} monta na lhama da Milena e chega à Torre do Sábio antes do pôr do sol. {vilao} chega logo atrás, coberto de poeira e muito irritado.', vai: 'torre', ganha: { bem: ['fantMilenaDomadora'] } },
+        bem: { texto: '{Heroi} monta na lhama mais brava da manada e chega à Torre do Sábio antes do pôr do sol. {vilao} chega logo atrás, coberto de poeira e muito irritado.', vai: 'torre', ganha: { bem: ['fantMilenaDomadora'] } },
         mal: { texto: '{Vilao} rouba a carruagem inteira, lhamas incluídas, e se tranca na Torre do Sábio para começar o ritual.', vai: 'torreSombria', ganha: { mal: ['fantCarruagem'] } },
       },
       dragao: {
         n: 3, cenario: 'historia-covil', titulo: 'O Dragão Contratado', arte: 'carta-fantasia-conta-dragao', campo: null,
         abertura: [
           'Com o aluguel em dia, o Tio Zenê voa sobre Russas cobrando de todo mundo. {Vilao} vai montado nas costas dele.',
-          '{Heroi}, com a Milena e o Pedro (finalmente acordado), sobe a Colina da Guilda para enfrentar os dois. O Good End, Grão-Mestre da Guilda, empresta a última espada que sobrou.',
+          '{Heroi} sobe sozinho a Colina da Guilda para enfrentar os dois. O Good End, Grão-Mestre da Guilda, empresta a última espada que sobrou.',
         ],
         duelo: { reforco: { bem: ['fantGoodEnd', 'histBencao'], mal: ['fantContaDragao', 'fantHeitor'] }, regra: 'O mal começa com o Dragão e o Ritual da Senha na mão (dá para chamar o Dragão sem sacrifício). O bem começa com a Espada Longa de Família e a Vassourada da Tia Rosely.', maoInicial: { mal: ['fantZeneDragao', 'histRitual'], bem: ['fantEspada', 'histVassourada'] } },
         bem: { texto: 'A espada acerta o boleto, e não o dragão: o contrato rasga e o Tio Zenê fica livre. {vilao} cai das costas dele e corre para a torre, a pé.', vai: 'torreSombria', ganha: { bem: ['fantGoodEnd'] } },
@@ -119,7 +119,7 @@ window.CAMPANHAS = {
         n: 4, cenario: 'historia-torre', final: true, titulo: 'A Torre do Sábio', arte: 'carta-fantasia-paulo', campo: null,
         abertura: [
           'No alto da torre, o Paulo Solares, o Sábio, guarda o roteador antigo do reino. {Vilao} precisa dele para trocar a senha para sempre.',
-          '{Heroi} chega com o reino inteiro atrás: a Tia Rosely com a panela, a Milena com a lhama, o Pedro de pijama. É o último duelo.',
+          '{Heroi} chega com o reino inteiro atrás: a Tia Rosely com a panela e metade da taverna de pijama. É o último duelo.',
         ],
         duelo: { reforco: { bem: ['fantGoodEnd', 'histOracao', 'fantGrandeAmor'], mal: ['histCela', 'histFeitico'] }, regra: 'O bem começa com 1000 de Paciência a mais (o reino está do lado dele).', paciencia: { bem: 1000 } },
         bem: { fim: 'reconectado' },
