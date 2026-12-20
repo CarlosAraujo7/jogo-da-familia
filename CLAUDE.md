@@ -108,6 +108,15 @@ Feito na v124 (20/12/2026, só no Modo História 1x1 do computador): a carta com
 Feito na v125 (20/12/2026): a tela cheia não sai mais ao ir do menu para a história e para o duelo (`historia/casca.js`: em tela cheia, a página de cima fica parada e as próximas abrem num quadro por cima; use `irPara(url)` para trocar de página); sons do Modo História refeitos em camadas, longos e graves como os medidos no vídeo do Master Duel (cada som já vem completo, sem somar outro por cima).
 Feito na v126 (20/12/2026): reação de corpo inteiro (`reacaoCorpo`, artes `jogo/reacoes/corpo-<quem>-<bem|mal>-<jeito>.webp`, recortadas do fundo verde pelo `artes_jogo.py`) e cenas grandes da história no duelo (`cenaHist`: antes dos dados, na metade da Paciência, por um fio e no fim; imagens em `jogo/cenas/cena-<capítulo>-<c|v>.jpg`, c = Carlos herói). Enquanto a pose não existir, volta o rosto de antes.
 Feito na v127 (20/12/2026): faixa de cada fase (Compra, Apoio, Principal 1, Batalha, Principal 2, Final) como no vídeo do Master Duel, na linha entre os campos, azul na sua vez e vermelha na dele; sons do próprio Master Duel, tirados do jogo instalado para `jogo/sons-md/` (fora do Git, porque o repositório é público: só tocam no computador do Carlos; no site ficam os de antes). Para extrair de novo: UnityPy + fsb5 lendo `masterduel_Data/data.unity3d` e `resources.resource`.
+Feito na v128 e v129 (20/12/2026, só no Modo História 1x1 do computador), depois de medir o campo e o pouso no vídeo do Master Duel:
+- Campo nas medidas do MD: casas quadradas e coladas (6 px), cada campo numa placa firme e escura, com a borda de fora azul (o seu) ou vermelha (o dele).
+- Pouso: a carta sobe em pé, para um instante no alto da casa com a sombra embaixo e deita na mesa; o brilho branco do encaixe aparece no fim. A cópia que voa fica na `#camada` (na mesa ela sumia quando a mesa se redesenhava).
+- Sons do MD sem estouro (`saidaLimpa`: sem compressor, eco nem filtro); som na compra dos dois; nenhuma carta compra 2 por turno (o Pergaminho da Senha agora cura 400).
+- A ativação do adversário só mostra a carta grande, sem girar; primeiro a carta e depois o efeito; sem o selo gigante na Armadilha; a Sincro só aparece depois dos anéis.
+- Faixas de fase maiores e mais demoradas.
+- O campo não racha nem escurece mais com a perda de Paciência (`desgaste` desligado).
+- Corrente de elos de metal de verdade (`correnteElosHist`), sem tracejado; seta de ataque cheia (`setaHist`), fina na carta e larga no alvo.
+- Cenas da história no tamanho em que foram geradas, numa moldura, sem zoom, e a abertura do capítulo contada em legendas (`H.abertura`, vindo de `campanha.js`).
 **Cenas da história (20/12/2026):** cenas animadas da própria história (não de cenário), na abertura de cada capítulo e maiores no meio do duelo. **Nelas aparecem só o Carlos e a Virna**: nunca Pedro, Milena nem outra pessoa. Prompts em `acervo/PROMPTS-CENAS.txt`.
 Pendente (lista completa em `docs/PEDIDOS-CARLOS.md`):
 - A especificação pedia giro no meio do voo para a carta baixada; ficou sem giro, porque ele pediu isso direto.

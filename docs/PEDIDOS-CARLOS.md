@@ -180,6 +180,21 @@ Nomes: só Carlos, Virna, Pedro e Milena aparecem com o nome real; os outros usa
   - medalhão de jogadas mais à esquerda.
 - [x] v119: Sincro com duas iguais; robô que faz Sincro; pouso mais agressivo.
 - [x] v120: artes das 4 Sincros; rostos de Pedro e Milena.
+- [x] v128/v129 (lista de 20/12 à tarde):
+  - áudio sem estouro;
+  - campo e pouso medidos no Master Duel;
+  - ativação do adversário sem giro;
+  - faixas de fase maiores;
+  - carta antes do efeito;
+  - corrente de elos (sem pontilhado);
+  - seta de ataque nova;
+  - som na compra;
+  - sem compra dupla;
+  - campo sem rachar;
+  - Sincro depois dos anéis;
+  - sem ícone gigante;
+  - cenas nítidas com a história em legendas.
+- [ ] Efeitos com cara profissional (nível After Effects) em todas as ações: ainda falta (pedido de 20/12).
 
 ## C. Registrados, mas congelados pela Lei 1 (celular, 4 jogadores, Coletânea)
 Não mexer, a não ser que o Carlos libere.
