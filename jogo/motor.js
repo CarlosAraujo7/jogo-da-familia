@@ -537,7 +537,7 @@
     if (!(P.extra || []).includes(F) || !mats || mats.length !== 2 || mats.some(m => J(m.dono) !== P || !noCampo(m) || !serveSincro(m) || (m.nivel || 4) !== F.nivel / 2)) return;
     const k = P.monstros.indexOf(mats[0]);
     log(`Sincro! ${mats.map(m => m.nome).join(' + ')} (${F.nivel / 2} + ${F.nivel / 2} estrelas) viraram ${F.nome}.`);
-    await sincroFx(mats);
+    await sincroFx(mats, F);
     for (const m of mats) paraCemiterio(m);
     tirar(F);
     Object.assign(F, { dono: P.id, moita: false, defesa: false, buffAtk: 0, turnoEntrou: S.turno, mudou: false, atacou: false, duas: false });

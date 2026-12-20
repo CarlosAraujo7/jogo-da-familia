@@ -124,6 +124,15 @@ Nomes: só Carlos, Virna, Pedro e Milena aparecem com o nome real; os outros usa
 - [x] Efeitos de ativação sem pulsar, mais elaborados (v123). Conferir com o Carlos se ficou como ele quer.
 - [ ] Seguir a ordem da lista: faixas das fases, sacrifícios, regras YGO, fim de duelo, histórico, menu de resposta, botões, cemitério, baralhos e artes.
 
+### Pedidos de 20/12, terceira leva
+- [x] A carta puxada do baralho bugava a frente (v124).
+- [x] A Sincro vinha do baralho normal; agora sai do baralho extra, com animação imersiva como a da Fusão (v124).
+- [x] Som de expandir a carta longo demais; o som de "rasgar" em todos os botões; cada coisa com o seu som (v124).
+- [x] A tela escurecia na corrente e não voltava (v124).
+- [x] Seleções com círculos: trocar por efeitos melhores (v124). Conferir com o Carlos.
+- [x] O inimigo parecia comprar duas cartas: nas regras compra 1; era a animação (v124).
+- [ ] Gerar artes e animações no Gemini em várias abas, antes de esgotar o limite.
+
 ### Sons e música
 - [x] **Sons ruins (20/12):** trocar por sons no estilo do Master Duel. Os sons originais da Konami não podem ir para um repositório público (direitos autorais). Usar bibliotecas livres (CC0, como Kenney e Freesound) parecidas, ou gerar.
 - [ ] Os sons não podem ser curtos nem abafados: têm que ser soltos e encorpados (18/12 e 19/12). Por exemplo, um "pá" no golpe, uma destruição de verdade e variedade para não repetir.

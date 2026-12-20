@@ -2392,3 +2392,23 @@ body:has(.mesa.hist) .ver-arte img { max-height: calc(100vh - 48px); width: auto
 .mesa.pc.hist .carta.ativavel .pos::before, .mesa.pc.hist .carta.aro-azul .pos::before, .mesa.pc.hist .carta.aro-azul-fraco .pos::before { animation: none !important; opacity: 1; }
 .mesa.pc.hist.tem-sel .meu-grade .slot:empty { animation: none !important; box-shadow: inset 0 0 0 2px rgba(110, 200, 255, .5), 0 0 12px rgba(110, 200, 255, .25); }
 .mesa.pc.hist .medalhao.clica .med-in { animation: none !important; box-shadow: 0 0 0 2px #ffe08a, 0 0 0 4px rgba(0, 0, 0, .5), 0 0 18px 4px rgba(255, 210, 110, .3); }
+/* v124 · Modo História: Sincro que sai do baralho extra e desce pelos anéis, com a mesa escurecida */
+.sincro-escuro { position: fixed; inset: 0; z-index: 330; pointer-events: none; background: radial-gradient(ellipse at 50% 55%, rgba(0, 10, 6, .35), rgba(0, 0, 0, .72)); opacity: 0; }
+.sincro-carta { position: fixed; z-index: 338; pointer-events: none; }
+.sincro-carta > .carta { width: 100%; height: 100%; }
+/* v124 · Modo História: seleção de alvo sem círculos, sem cantos e sem quadrado.
+   O que dá para escolher ganha um contorno claro e firme (sem pulsar) e uma setinha parada em cima;
+   com o mouse em cima (ou já travado), a carta sobe e o contorno fica dourado. */
+.mesa.pc.hist .slot .carta.mirado::before { display: none !important; }
+.mesa.pc.hist .slot .carta.alvo .pos::before { content: "" !important; display: block !important; position: absolute; inset: -3px; z-index: 5; pointer-events: none; border-radius: 6cqw;
+  animation: none !important; background: none !important; -webkit-mask: none !important; mask: none !important;
+  box-shadow: 0 0 0 2px rgba(200, 235, 255, .95), 0 0 10px 2px rgba(120, 200, 255, .7), 0 0 22px 6px rgba(80, 160, 255, .3) !important; }
+.mesa.pc.hist .slot .carta.alvo .pos { filter: none !important; }
+.mesa.pc.hist .slot .carta.alvo::after { content: "" !important; display: block !important; position: absolute; inset: auto; left: 50%; top: -22px; width: 18px; height: 12px; translate: -50% 0; z-index: 9; pointer-events: none;
+  background: #d6efff; clip-path: polygon(0 0, 100% 0, 50% 100%); filter: drop-shadow(0 0 4px rgba(120, 200, 255, .9)); animation: none !important; border: 0 !important; box-shadow: none !important; }
+.mesa.pc.hist .op-campo .slot .carta.alvo::after { top: auto !important; bottom: -22px; clip-path: polygon(50% 0, 100% 100%, 0 100%); }
+.mesa.pc.hist .slot .carta.alvo:hover .pos, .mesa.pc.hist .slot .carta.alvo.hov .pos, .mesa.pc.hist .slot .carta.mirado .pos { translate: 0 -8px; filter: brightness(1.1) !important; }
+.mesa.pc.hist .slot .carta.alvo:hover .pos::before, .mesa.pc.hist .slot .carta.alvo.hov .pos::before, .mesa.pc.hist .slot .carta.mirado .pos::before {
+  box-shadow: 0 0 0 2.5px #ffe7a0, 0 0 12px 3px rgba(255, 200, 80, .85), 0 0 28px 8px rgba(255, 160, 40, .35) !important; }
+.mesa.pc.hist .slot .carta.alvo:hover::after, .mesa.pc.hist .slot .carta.mirado::after { background: #ffd77a; filter: drop-shadow(0 0 5px rgba(255, 180, 60, .9)); }
+.mesa.pc.hist .slot .carta.mirado .pos::before { content: "" !important; display: block !important; position: absolute; inset: -3px; z-index: 5; border-radius: 6cqw; pointer-events: none; }

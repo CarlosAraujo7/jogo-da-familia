@@ -1363,7 +1363,7 @@
        em jogo/sons/CREDITOS.txt). Os do Master Duel são da Konami e não podem ir para um repositório público.
        Cada som tem algumas variações, sorteadas sem repetir a anterior; enquanto não carregou, toca o sintetizado. */
     const AMOSTRAS = { pouso: 4, voo: 4, compra: 5, virar: 2, chacoalho: 2, choque: 5, quebra: 5, estrondo: 2, carga: 3, acerto: 2, golpe: 3, hit: 3, cacos: 3,
-      batalha: 1, magia: 2, chamado: 2, armadilha: 1, cemiterio: 1, cura: 1, sacrificio: 1, marcar: 1, vez: 1, clique: 1, fechar: 1, abrir: 1, investida: 2, posicao: 1, dado: 4 };
+      batalha: 1, magia: 2, chamado: 2, armadilha: 1, cemiterio: 1, cura: 1, sacrificio: 1, marcar: 1, vez: 1, clique: 1, fechar: 1, abrir: 1, investida: 2, posicao: 1, dado: 4, menu: 2, ler: 2, elo: 1 };
     const BUF = {};
     let carregando = false;
     function carregarAmostras(c) {
@@ -1454,7 +1454,10 @@
     // o que cada som do Modo História toca (as camadas sintetizadas que ficam dão o peso que a gravação não tem)
     const SINT = { ...SONS };
     const G = (k, fn) => { SONS[k] = gravado(fn, SINT[k]); };
-    G('abrir', (c, t) => amostra(c, t, 'virar', .45, 1.1));
+    // cada coisa com o seu som (20/12): abrir/ler carta = um toque curto de carta; menu e botões = cliques de interface
+    G('abrir', (c, t) => amostra(c, t, 'ler', .55));
+    G('menu', (c, t) => amostra(c, t, 'menu', .5));
+    G('elo', (c, t) => amostra(c, t, 'elo', .6));
     G('fechar', (c, t) => amostra(c, t, 'fechar', .35));
     G('compra', (c, t) => amostra(c, t, 'compra', .8));
     G('voo', (c, t) => amostra(c, t, 'voo', .6));
@@ -1753,6 +1756,7 @@
     if (!S.fim && cfg.musica !== false) { const q = mundoDaMusica(); if (q) som.musica.tocar(q); }
     const antes = capturar();
     document.body.classList.toggle('hist-on', hist());
+    try { if (!corr.selos.size && document.querySelector('.corrente-escuro')) tirarEscuro(); } catch (e) { }
     pousos.clear();
     document.documentElement.style.setProperty('--fase', -Math.round(performance.now() % 2400) + 'ms');
     desenhar();
@@ -1857,6 +1861,15 @@
   /* a mira do ataque: um feixe sai do atacante até o alvo e um anel trava em cima dele (antes da investida) */
   async function mirar(el, alvoEl) {
     if (!el || !alvoEl) return;
+    // Modo História: sem linha nem círculo de mira. O alvo escolhido sobe um pouco e trava com o contorno dourado
+    // firme; a energia do efeito (ou o golpe) é que vai até ele depois
+    if (hist()) {
+      som.marcar && som.marcar();
+      const pe = alvoEl.querySelector('.pos') || alvoEl;
+      pe.animate([{ translate: '0 0', filter: 'none' }, { translate: '0 -8px', filter: 'brightness(1.12) drop-shadow(0 0 0 #ffd77a) drop-shadow(0 0 12px #ffc04a)', offset: .35 }, { translate: '0 -8px', filter: 'brightness(1.12) drop-shadow(0 0 0 #ffd77a) drop-shadow(0 0 12px #ffc04a)', offset: .8 }, { translate: '0 0', filter: 'none' }], { duration: 700, easing: 'ease-out' });
+      await new Promise(r_ => setTimeout(r_, 320));
+      return;
+    }
     const k = Math.sqrt(R());
     const [x1, y1] = meio(el), [x2, y2] = meio(alvoEl);
     const dist = Math.hypot(x2 - x1, y2 - y1), ang = Math.atan2(y2 - y1, x2 - x1) * 180 / Math.PI;
@@ -1910,8 +1923,10 @@
     pilha.animate([{ transform: 'none', opacity: 1 }, { transform: `translate(${ox}px,${oy}px) scale(${s0})${meu ? '' : ' rotate(180deg)'}`, opacity: .9 }], { duration: 400, easing: 'cubic-bezier(.5,0,.3,1)', fill: 'forwards' });
     // 4) a sua vira para você e brilha de leve; a do adversário continua de costas
     if (meu) {
+      // a frente é montada antes de virar (antes ela ficava vazia durante o giro e aparecia errada no fim)
+      const fr = el.querySelector('.face.frente'); if (fr && !fr.innerHTML.trim()) fr.innerHTML = frente(c);
+      el.dataset.virada = '0';
       await acabou(inn.animate([{ transform: 'rotateY(180deg)' }, { transform: 'rotateY(0deg)' }], { duration: 296, easing: 'cubic-bezier(.4,0,.2,1)', fill: 'forwards' }));
-      const fr = el.querySelector('.face.frente'); if (fr && !fr.innerHTML.trim()) fr.innerHTML = frente(c, true);
       el.animate([{ filter: 'drop-shadow(0 0 0 #ffd77a)' }, { filter: 'drop-shadow(0 0 16px #ffd77a)', offset: .3 }, { filter: 'drop-shadow(0 18px 24px rgba(0,0,0,.6))' }], { duration: 609 });
       await espera(520);
     } else await espera(160);
@@ -1919,7 +1934,8 @@
     d.remove();
   }
   async function revelarCompra(c) {
-    if (hist()) return compraHist(c);
+    // a do adversário não vem ao meio (o baralho indo e voltando com a carta parecia que ele comprava duas)
+    if (hist()) return c.dono === EU ? compraHist(c) : undefined;
     await livre();
     const b = mesa.querySelector(`[data-baralho="${EU}"]`), rb = b && b.getBoundingClientRect();
     if (!rb || !rb.width) return;
@@ -2334,68 +2350,102 @@
     for (let i = 0; i < 10; i++) { const ang = -Math.PI / 2 + i * Math.PI / 5, rr = i % 2 ? r * .45 : r; cx.lineTo(Math.cos(ang) * rr, Math.sin(ang) * rr); }
     cx.closePath(); cx.fillStyle = `rgba(255,240,190,${a})`; cx.shadowColor = rgba(cor, a); cx.shadowBlur = r * 1.6; cx.fill(); cx.restore();
   }
-  async function sincroHist(mats, els) {
+  async function sincroHist(mats, els, F) {
     partCanvas(); partRodar();
     const VERDE = '#5dff9a', OURO = '#ffd77a';
-    const pts = els.map(meio), w = els[0].getBoundingClientRect().width;
-    const cx0 = pts.reduce((a, p) => a + p[0], 0) / pts.length, cy0 = pts.reduce((a, p) => a + p[1], 0) / pts.length;
+    const pts = els.map(meio), r0 = els[0].getBoundingClientRect(), w = r0.width, h = r0.height;
+    // os anéis ficam em cima da casa onde a Sincro vai entrar (a do primeiro material)
+    const cxA = pts[0][0], cy0 = pts[0][1];
     const nA = Math.max(1, mats[0].nivel || 4), nB = Math.max(1, (mats[1] && mats[1].nivel) || nA);
     const topo = cy0 - Math.min(VH() * .42, 360);
-    som.chamado();
-    // 1) as duas cartas sobem e se desfazem
-    els.forEach(el => { el.style.zIndex = 60; });
-    await Promise.all(els.map(el => acabou(el.animate([
-      { transform: 'none', filter: 'none', opacity: 1 },
-      { transform: 'translateY(-34px) scale(1.08)', filter: 'brightness(1.25) drop-shadow(0 0 14px #5dff9a)', opacity: 1, offset: .45 },
-      { transform: 'translateY(-60px) scale(.7)', filter: 'brightness(1.6) blur(3px)', opacity: 0 }], { duration: 661, easing: 'cubic-bezier(.4,0,.3,1)', fill: 'forwards' }))));
-    // 2) anéis (as estrelas da primeira) e estrelas (da segunda); tudo desenhado no canvas
-    const t0 = performance.now(), D = 2300, cxA = cx0;
-    const aneis = Array.from({ length: nA }, (_, i) => ({ y: topo + 50 + i * Math.min(78, (cy0 - topo - 90) / nA) }));
-    const ests = Array.from({ length: nB }, (_, i) => ({ x0: pts[1 % pts.length][0] + (i - (nB - 1) / 2) * 30, y0: pts[1 % pts.length][1] - 50, atraso: i * 90 }));
-    const rx = w * 1.45, ry = w * .36;
-    let tocou = false;
-    await new Promise(res => {
-      setTimeout(res, D * .87 + 300);
-      PART.itens.push({ passo(cx, dt, agora) {
-        const t = (agora - t0) / .87; if (t > D) { res(); return false; } // 15% mais rápida (20/12)
-        // anéis: entram de baixo para cima girando, ficam e somem no fim
-        aneis.forEach((A, i) => {
-          const k = Math.min(1, Math.max(0, (t - i * 110) / 420)), e = 1 - Math.pow(1 - k, 3);
-          const sai = t > D - 420 ? (D - t) / 420 : 1;
-          if (k <= 0) return;
-          const y = cy0 + (A.y - cy0) * e, esc = .4 + .6 * e;
-          cx.lineWidth = 8; cx.strokeStyle = rgba(VERDE, .85 * sai); cx.shadowColor = VERDE; cx.shadowBlur = 22;
-          cx.beginPath(); cx.ellipse(cxA, y, rx * esc, ry * esc, 0, 0, Math.PI * 2); cx.stroke();
-          cx.lineWidth = 2.5; cx.strokeStyle = `rgba(230,255,240,${.9 * sai})`;
-          cx.beginPath(); cx.ellipse(cxA, y, rx * esc, ry * esc, 0, 0, Math.PI * 2); cx.stroke();
-          cx.shadowBlur = 0;
-        });
-        // estrelas: sobem até o alto, entram em fila pelo meio dos anéis e descem até o centro
-        ests.forEach((E, i) => {
-          const u = t - 260 - E.atraso; if (u < 0) return;
-          let x, y, a = 1;
-          if (u < 520) { const e = 1 - Math.pow(1 - u / 520, 3); x = E.x0 + (cxA - E.x0) * e; y = E.y0 + (topo - 10 - E.y0) * e; }
-          else if (u < 1250) { const e = (u - 520) / 730, ee = e * e; x = cxA; y = topo - 10 + (cy0 - 30 - topo + 10) * ee; }
-          else { x = cxA; y = cy0 - 30; a = Math.max(0, 1 - (u - 1250) / 300); }
-          estrela(cx, x, y, 18, OURO, a);
-          brilho(cx, x, y, 44, VERDE, .5 * a);
-        });
-        // núcleo: as estrelas se juntam e a energia desce na casa
-        const n = t - 1700;
-        if (n > 0) {
-          const k = Math.min(1, n / 450);
-          brilho(cx, cxA, cy0 - 30 + 30 * k, 50 + 90 * Math.sin(k * Math.PI), VERDE, .75 * (1 - k * .6));
-          if (!tocou) { tocou = true; som.acerto && som.acerto(); ondaCanvas(cxA, cy0, VERDE, w * 1.6, 760, 12); ondaCanvas(cxA, cy0, '#e8fff0', w * 1.1, 620, 5); }
-        }
-      } });
-      partRodar();
-    });
-    els.forEach(el => { el.style.zIndex = ''; });
+    // a mesa escurece (como na Fusão), e sempre volta no fim, aconteça o que acontecer
+    const escuro = document.createElement('div');
+    escuro.className = 'sincro-escuro';
+    document.body.append(escuro);
+    escuro.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 350, fill: 'forwards' });
+    let clone = null;
+    try {
+      som.chamado();
+      // 1) as duas cartas sobem e se desfazem em luz verde
+      els.forEach(el => { el.style.zIndex = 60; });
+      await Promise.all(els.map(el => acabou(el.animate([
+        { transform: 'none', filter: 'none', opacity: 1 },
+        { transform: 'translateY(-34px) scale(1.08)', filter: 'brightness(1.25) drop-shadow(0 0 14px #5dff9a)', opacity: 1, offset: .45 },
+        { transform: 'translateY(-60px) scale(.7)', filter: 'brightness(1.6) blur(3px)', opacity: 0 }], { duration: 661, easing: 'cubic-bezier(.4,0,.3,1)', fill: 'forwards' }))));
+      // 2) a Sincro sai do baralho extra do dono e espera no alto, grande, enquanto os anéis e as estrelas se formam
+      const dono = mats[0].dono, pilha = mesa.querySelector(dono === EU ? '.meu-grade .pilha-extra' : '.op-campo .pilha-extra');
+      const rp = pilha && pilha.getBoundingClientRect();
+      if (F) {
+        clone = document.createElement('div');
+        clone.className = 'sincro-carta';
+        clone.innerHTML = htmlCarta(F, { solta: true });
+        clone.style.cssText = `left:${cxA - w / 2}px;top:${cy0 - h / 2}px;width:${w}px;height:${h}px;--w:${w}px`;
+        document.body.append(clone);
+        const de = rp && rp.width ? `translate(${rp.left + rp.width / 2 - cxA}px,${rp.top + rp.height / 2 - cy0}px) scale(${rp.width / w})${dono === EU ? '' : ' rotate(180deg)'}` : 'translateY(200px) scale(.3)';
+        const alto = `translate(0px,${topo - cy0 - 20}px) scale(1.45)${dono === EU ? '' : ' rotate(180deg)'}`;
+        som.voo && som.voo();
+        clone.animate([{ transform: de, opacity: 1, filter: 'brightness(.7)' }, { transform: alto, opacity: 1, filter: 'brightness(1.1) drop-shadow(0 0 22px #5dff9a)' }], { duration: 700, easing: 'cubic-bezier(.3,.7,.2,1)', fill: 'forwards' });
+      }
+      const t0 = performance.now(), D = 2900;
+      const aneis = Array.from({ length: nA }, (_, i) => ({ y: topo + 50 + i * Math.min(78, (cy0 - topo - 90) / nA) }));
+      const ests = Array.from({ length: nB }, (_, i) => ({ x0: pts[1 % pts.length][0] + (i - (nB - 1) / 2) * 30, y0: pts[1 % pts.length][1] - 50, atraso: i * 90 }));
+      const rx = w * 1.45, ry = w * .36;
+      let tocou = false, desceu = false;
+      await new Promise(res => {
+        setTimeout(res, D * .87 + 300);
+        PART.itens.push({ passo(cx, dt, agora) {
+          const t = (agora - t0) / .87; if (t > D) { res(); return false; }
+          // anéis: entram de baixo para cima, ficam; quando a carta desce, fecham em cima dela
+          aneis.forEach((A, i) => {
+            const k = Math.min(1, Math.max(0, (t - i * 110) / 420)), e = 1 - Math.pow(1 - k, 3);
+            const fecha = t > 2050 ? Math.min(1, (t - 2050) / 600) : 0, sai = t > D - 300 ? (D - t) / 300 : 1;
+            if (k <= 0) return;
+            const y = cy0 + (A.y - cy0) * e * (1 - fecha), esc = (.4 + .6 * e) * (1 - fecha * .35);
+            cx.lineWidth = 8; cx.strokeStyle = rgba(VERDE, .85 * sai); cx.shadowColor = VERDE; cx.shadowBlur = 22;
+            cx.beginPath(); cx.ellipse(cxA, y, rx * esc, ry * esc, 0, 0, Math.PI * 2); cx.stroke();
+            cx.lineWidth = 2.5; cx.strokeStyle = `rgba(230,255,240,${.9 * sai})`;
+            cx.beginPath(); cx.ellipse(cxA, y, rx * esc, ry * esc, 0, 0, Math.PI * 2); cx.stroke();
+            cx.shadowBlur = 0;
+          });
+          // estrelas: sobem até o alto, entram em fila pelo meio dos anéis e descem até a casa
+          ests.forEach(E => {
+            const u = t - 260 - E.atraso; if (u < 0) return;
+            let x, y, a = 1;
+            if (u < 520) { const e = 1 - Math.pow(1 - u / 520, 3); x = E.x0 + (cxA - E.x0) * e; y = E.y0 + (topo - 10 - E.y0) * e; }
+            else if (u < 1250) { const e = (u - 520) / 730, ee = e * e; x = cxA; y = topo - 10 + (cy0 - 30 - topo + 10) * ee; }
+            else { x = cxA; y = cy0 - 30; a = Math.max(0, 1 - (u - 1250) / 300); }
+            estrela(cx, x, y, 18, OURO, a);
+            brilho(cx, x, y, 44, VERDE, .5 * a);
+          });
+          // núcleo na casa, crescendo enquanto as estrelas chegam
+          if (t > 1500 && t < 2700) { const k = Math.min(1, (t - 1500) / 500), sai = t > 2400 ? (2700 - t) / 300 : 1; brilho(cx, cxA, cy0, 40 + 70 * k, VERDE, .6 * sai); }
+          // 3) a Sincro desce pelos anéis até a casa e bate
+          if (t > 2050 && !desceu) {
+            desceu = true;
+            if (clone) clone.animate([{ transform: `translate(0px,${topo - cy0 - 20}px) scale(1.45)${dono === EU ? '' : ' rotate(180deg)'}`, filter: 'brightness(1.1) drop-shadow(0 0 22px #5dff9a)' }, { transform: dono === EU ? 'none' : 'rotate(180deg)', filter: 'drop-shadow(0 10px 14px rgba(0,0,0,.5))' }], { duration: 560, easing: 'cubic-bezier(.6,0,.9,.4)', fill: 'forwards' });
+          }
+          if (t > 2050 + 560 / .87 && !tocou) {
+            tocou = true;
+            som.baque && som.baque(3); som.estrondo && som.estrondo();
+            ondaCanvas(cxA, cy0, VERDE, w * 2, 820, 14); ondaCanvas(cxA, cy0, '#e8fff0', w * 1.3, 640, 5); faiscas(cxA, cy0, VERDE, 40, 1);
+            mesa.animate([{ translate: '0 0' }, { translate: '0 7px' }, { translate: '-4px -3px' }, { translate: '3px 1px' }, { translate: '0 0' }], { duration: 300, easing: 'ease-out' });
+          }
+        } });
+        partRodar();
+      });
+    } finally {
+      els.forEach(el => { el.style.zIndex = ''; });
+      // a carta de verdade entra no mesmo lugar do clone (sem voar de novo do baralho)
+      if (F) vemDe.set(F.uid, new DOMRect(cxA - w / 2, cy0 - h / 2, w, h));
+      escuro.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 400, fill: 'forwards' }).finished.then(() => escuro.remove(), () => escuro.remove());
+      setTimeout(() => escuro.remove(), 900);
+      if (clone) setTimeout(() => clone.remove(), 160);
+    }
   }
-  async function sincroFx(mats) {
+  async function sincroFx(mats, F) {
     const els = mats.map(elDe).filter(Boolean);
     if (!els.length) return;
-    if (hist()) return sincroHist(mats, els);
+    if (hist()) return sincroHist(mats, els, F);
     const k = Math.sqrt(R());
     som.chamado();
     const [cx, cy] = meio(els[0]), w = els[0].getBoundingClientRect().width;
@@ -3722,7 +3772,7 @@
     }).join('')}</div>`;
     camada.append(d);
     posFlut();
-    if (!mudo) som.abrir();
+    if (!mudo) (hist() ? som.menu : som.abrir)();
     d.querySelectorAll('.af').forEach((b, k) => b.animate([{ opacity: 0, transform: 'translateY(12px) scale(.6)' }, { opacity: 1, transform: 'none' }], { duration: 220, delay: k * 45, easing: 'cubic-bezier(.2,.9,.3,1.3)', fill: 'backwards' }));
   }
   // fecha os botões em cima da carta e a carta grande do leitor (computador)
@@ -3878,7 +3928,7 @@
     if (ui.escolha) {
       if (ac && ac.dataset.acao === 'cancelar') { ui.escolha.res(null); return; }
       // computador: um feixe sai da carta que pediu até a escolhida, para ficar claro o que foi escolhido
-      const feixe = alvo => { if (!pc() || !alvo) return; const q = ui.escolha.carta && (ui.escolha.carta.fonte || ui.escolha.carta), de = q && elDe(q); if (de && de !== alvo) mirar(de, alvo); som.abrir(); };
+      const feixe = alvo => { if (!pc() || !alvo) return; const q = ui.escolha.carta && (ui.escolha.carta.fonte || ui.escolha.carta), de = q && elDe(q); if (de && de !== alvo) mirar(de, alvo); if (!hist()) som.abrir(); };
       if (cartaEl && ui.escolha.uids.has(cartaEl.dataset.uid)) { feixe(cartaEl); ui.escolha.res({ uid: cartaEl.dataset.uid }); return; }
       if (jogEl && ui.escolha.jogs.has(+jogEl.dataset.jog)) { feixe(jogEl); ui.escolha.res({ jog: +jogEl.dataset.jog }); return; }
       // enquanto escolhe, dá para abrir qualquer carta que você vê para reler (a que pediu, as da mão, as do campo)
@@ -3899,7 +3949,7 @@
     if (ac) {
       const a = ac.dataset.acao;
       if (a === 'menu') return verMenu();
-      if (a === 'medalhao') { if (S.vez === EU && S.fase === 'principal') { medalhaoAberto = !medalhaoAberto; som.abrir(); render(); } return; }
+      if (a === 'medalhao') { if (S.vez === EU && S.fase === 'principal') { medalhaoAberto = !medalhaoAberto; (hist() ? som.menu : som.abrir)(); render(); } return; }
       if (a === 'log') return verLog();
       if (a === 'tema') { trocarTema(); return; }
       if (a === 'expandir') return verCampo(J(+ac.dataset.jog));
@@ -3972,7 +4022,7 @@
 
   /* ================= tema ================= */
   // computador: mouse e janela larga (a mesa do computador, no estilo do Master Duel). Lá o tema é sempre o escuro.
-  function ehComputador() { return matchMedia('(pointer: fine)').matches && innerWidth >= 1000 && innerWidth > innerHeight * 1.15 && cfg.telaPc === 'pc'; }
+  function ehComputador() { return matchMedia('(pointer: fine)').matches && innerWidth >= 1000 && innerWidth > innerHeight * 1.15 && (cfg.telaPc === 'pc' || /[?&]historia\b/.test(location.search)); } // o Modo História é sempre a mesa do computador
   // computador com a mesa do celular (o padrão desde a v109): a mesa em pé no meio da tela, o cenário enche os lados
   function ehLargo() { return matchMedia('(pointer: fine)').matches && innerWidth > innerHeight * 1.15 && !ehComputador(); }
   function temaClaro() { return cfg.tema === 'claro' && !ehComputador(); }
@@ -4192,7 +4242,7 @@
     if (!pc()) return; // o celular fica como está
     if (n === 2) correnteSelo(cartas[0], 1);
     correnteSelo(cartas[n - 1], n);
-    som.virar && som.virar();
+    (hist() ? som.elo : som.virar)();
     if (hist() && n >= 2) { corr.resolveu = false; await correnteHist(cartas, n); return; }
     await espera(380);
   }
@@ -4224,7 +4274,7 @@
     if (!pc()) return; // o celular fica como está
     const x = corr.selos.get(n); if (!x) return;
     corr.selos.delete(n);
-    if (!corr.selos.size) document.querySelectorAll('.corrente-escuro').forEach(e => e.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 300 }).finished.then(() => e.remove(), () => e.remove()));
+    if (!corr.selos.size) tirarEscuro();
     x.el.animate([{ transform: 'translate(-50%,-50%) scale(1)', opacity: 1 }, { transform: 'translate(-50%,-50%) scale(1.5) rotate(25deg)', opacity: 0, filter: 'blur(3px)' }], { duration: 360, easing: 'ease-in', fill: 'forwards' }).finished.then(() => x.el.remove(), () => x.el.remove());
     for (let k = 0; k < 8; k++) {
       const f = document.createElement('i'); f.className = 'corrente-caco';
@@ -4235,7 +4285,9 @@
     correnteDesenhar();
     await espera(160);
   }
-  function correnteFim() { corr.selos.forEach(x => x.el.remove()); corr.selos.clear(); if (corr.svg) { corr.svg.remove(); corr.svg = null; } }
+  // o escuro da corrente sai sempre que a corrente acaba (antes ficava preso quando um elo era anulado)
+  const tirarEscuro = () => document.querySelectorAll('.corrente-escuro').forEach(e => { if (e.dataset.saindo) return; e.dataset.saindo = 1; e.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 300, fill: 'forwards' }).finished.then(() => e.remove(), () => e.remove()); setTimeout(() => e.remove(), 600); });
+  function correnteFim() { corr.selos.forEach(x => x.el.remove()); corr.selos.clear(); if (corr.svg) { corr.svg.remove(); corr.svg = null; } tirarEscuro(); }
 
   Object.assign(tela, {
     correnteElo, correnteResolve, correnteParte, correnteFim, reacao,
