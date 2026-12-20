@@ -52,6 +52,8 @@ Fase atual: **juntar histórias, pessoas e fotos** na Coletânea. As cartas vêm
 
 ## Pedidos do Carlos e pendências (lista viva: leia antes de começar e atualize ao terminar)
 
+**Lista completa de tudo o que o Carlos pediu: `docs/PEDIDOS-CARLOS.md`.** Leia antes de começar, faça sem perguntar de volta e marque o que terminar.
+
 **Leis (20/12/2026):**
 1. **Agora só se mexe no Modo História, Carlos x Virna, 1x1, no computador.** Tudo novo fica atrás de `hist()` (JS) / `.mesa.hist` (CSS). As outras mesas (celular, 4 jogadores, mesa de sempre) não mudam.
 2. **Não supor nada: pesquisar antes.** Antes de dizer "no Master Duel é assim", olhar as imagens e o vídeo que o Carlos mandou (`C:\Users\vinic\Videos\2026-12-19 12-34-28.mp4`, o mod em `C:\Users\vinic\OneDrive\Documentos\Yugioh`) ou buscar. Exemplo do erro: no Master Duel o campo do adversário **não** fica menor nem mais longe; os dois campos têm praticamente o mesmo tamanho.

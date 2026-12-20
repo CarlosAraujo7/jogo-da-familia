@@ -233,7 +233,9 @@
     tirar(c);
     Object.assign(c, { moita: false, defesa: false, buffAtk: 0, atacou: false, mudou: false, equipado: null, contador: 0, duas: false });
     // a fusão não vai para o Cemitério: volta para o Cartório de quem casou (e pode casar de novo)
-    if (c.fusao) { c.dono = c.casa; J(c.casa).cartorio.push(c); log(`${c.nome} voltou para o Cartório.`); return; }
+    if (c.fusao && !S.historia) { c.dono = c.casa; J(c.casa).cartorio.push(c); log(`${c.nome} voltou para o Cartório.`); return; }
+    // Modo História (como no Yu-Gi-Oh): Fusão e Sincro destruídas vão para o Cemitério e não voltam ao baralho extra
+    if (c.fusao || c.sincro) c.dono = c.casa || c.dono;
     J(c.dono).cemiterio.push(c);
   }
   function coroa() {
@@ -763,7 +765,7 @@
     },
     tigrinho: async e => { if (!e.alvo.fora) await dano(e.alvo, N(e, 500)); if (!e.jogador.fora) await curar(e.jogador, N(e, 500)); },
     resgatar: async e => {
-      const P = e.jogador, L = P.cemiterio.filter(x => x.tipo === 'parente').sort((a, b) => b.atk - a.atk);
+      const P = e.jogador, L = P.cemiterio.filter(x => x.tipo === 'parente' && !x.fusao && !x.sincro).sort((a, b) => b.atk - a.atk);
       if (!L.length) { log('Não tinha Personagem no Cemitério para trazer de volta.'); flutuar(elJog(P), 'Cemitério vazio', 'info'); await render(); return; }
       tirar(L[0]); P.mao.push(L[0]);
       log(`${P.nome} trouxe ${L[0].nome} de volta para a mão.`);
@@ -837,7 +839,7 @@
     devolverInvocado: async e => {
       const c = e.evento && e.evento.carta;
       if (!noCampo(c)) return;
-      if (c.fusao) { paraCemiterio(c); await render(); return; }
+      if (c.fusao || c.sincro) { paraCemiterio(c); await render(); return; }
       const X = J(c.dono); tirar(c); Object.assign(c, { moita: false, defesa: false, buffAtk: 0 }); X.mao.push(c);
       log(`${c.nome} voltou para a mão de ${X.nome}.`);
       await render();
@@ -909,7 +911,7 @@
     },
     voltarMao: async e => {
       const c = e.carta.fonte, P = e.jogador;
-      if (!c || !P.cemiterio.includes(c)) return;
+      if (!c || !P.cemiterio.includes(c) || c.fusao || c.sincro) return;
       tirar(c); c.buffAtk = 0; P.mao.push(c);
       log(`${c.nome} voltou para a mão de ${P.nome}.`);
       await render();
@@ -1316,7 +1318,7 @@
       log(`Vitimismo: ${P.nome} está muito atrás e compra 1 carta a mais.`);
       flutuar(elJog(P), '+1 carta', 'cura');
     }
-    if (n) { log(`${P.nome} comprou ${n} carta${n > 1 ? 's' : ''}.`); await comprar(P, n, P.id === EU && n <= 2 && !AUTO); }
+    if (n) { log(`${P.nome} comprou ${n} carta${n > 1 ? 's' : ''}.`); await comprar(P, n, (P.id === EU || S.historia) && n <= 2 && !AUTO); }
     if (P.fora) return;
     for (const m of [...P.monstros]) if (m && !m.moita) await usarHab(m, 'turno');
     if (P.fora) return;

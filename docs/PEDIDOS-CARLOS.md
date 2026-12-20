@@ -1,0 +1,169 @@
+# Pedidos do Carlos: lista completa para fazer
+
+Juntei aqui **tudo** o que o Carlos pediu nas 4 conversas (16/12 a 20/12/2026).
+Para o agente que for trabalhar:
+- Leia antes de começar.
+- Faça sem perguntar de volta e sem parar no meio.
+- Marque `[x]` só depois de testar no navegador.
+- Ao terminar, mude o status aqui e no `CLAUDE.md`.
+- Pergunte só se uma regra fixa (abaixo) impedir, ou se dois pedidos se contradisserem.
+
+Os pedidos de regra, efeito e mesa feitos para o celular ou para 4 jogadores contam também para o Modo História, sempre que fizerem sentido no 1x1 do computador.
+Nomes: só Carlos, Virna, Pedro e Milena aparecem com o nome real; os outros usam os apelidos das cartas.
+
+## Leis e regras fixas
+
+- **Lei 1 (20/12):** só se mexe no **Modo História, Carlos x Virna, 1x1, no computador**. Tudo novo fica atrás de `hist()` (JS) ou `.mesa.hist` (CSS). As outras mesas (o celular, os 4 jogadores e a mesa de sempre) não mudam.
+- **Lei 2 (20/12):** não supor nada, pesquisar antes. Fontes:
+  - o vídeo `C:\Users\vinic\Videos\2026-12-19 12-34-28.mp4`;
+  - o mod do Master Duel em `C:\Users\vinic\OneDrive\Documentos\Yugioh`;
+  - os prints que o Carlos mandar;
+  - busca na internet.
+- O celular em pé está perfeito: não se mexe.
+- Nunca reverter sem perguntar qual versão.
+- A pasta `acervo/` fica como está, fora do Git (20/12).
+- Repositório público:
+  - nenhum nome real além dos 4;
+  - nada da Coletânea nem fotos originais;
+  - sem o código da família e sem a chave do Gemini.
+- Saúde, vícios e brigas de família são contexto, não piada. Pergunte antes de virar carta.
+- Artes:
+  - o Pedro **não usa óculos**;
+  - a Milena é **branca, de pele clara**;
+  - variar as fotos de referência;
+  - tom de exagero leve e fofo, nada de gore ou rosto derretido;
+  - estilo sem neon.
+- Efeitos visuais:
+  - nada de luzes piscando;
+  - nada de riscos ou raios de luz se espalhando;
+  - nada de pontilhado;
+  - nada de neon;
+  - nada de quadrado vermelho de seleção.
+  - "Se os efeitos não forem bons, só prejudicam."
+- Pode importar bibliotecas e efeitos prontos da internet (GSAP, partículas, shaders), muitos, para testar (20/12).
+- Usar o Gemini (até 6 abas no Claude in Chrome) para artes e animações, em paralelo com o código.
+
+## A. Pendentes: Modo História 1x1 no computador
+
+### Tela e abertura
+- [ ] **Tela cheia sempre (20/12):** ao abrir o link do jogo, já fica em tela cheia e não sai mais. Isso substitui o pedido de 19/12 de não abrir em tela cheia. O navegador não deixa entrar em tela cheia sem um clique, então ela entra no primeiro clique e volta sozinha se sair.
+- [ ] Tela inicial própria do Modo História, com outra interface. O duelo continua parecido.
+
+### Carta indo para o campo
+- [ ] **Mostrar o caminho da carta (20/12):** ela não pode ir quase instantaneamente para cima da casa, parar e só então pousar. O trajeto da mão até a casa tem que ser visto, reto e longo como no Master Duel, e depois vem o pouso agressivo.
+- [ ] **Primeiro a carta pousa, depois aparece o efeito** e ele é ativado (20/12). O som e o impacto acontecem no exato momento em que a carta bate na mesa, sem aviso depois (19/12).
+- [ ] Personagem muito forte pousa ainda mais pesado: racha o chão e treme a mesa (18/12). Ataque com mais de 4000 ainda mais estrondoso.
+- [ ] Carta do adversário vai direto para o campo dele, sem passar pelo meio da tela.
+
+### Compra de carta
+- [ ] **Compra como no Master Duel (20/12):** o baralho vai para o meio da tela, faz a animação de puxar a carta e a carta vai para a mão.
+
+### Mão e painel da carta
+- [ ] **Painel lateral (20/12):** clicar na carta do painel abre a **carta completa**. Só clicar de novo na arte, dentro dela, abre a arte sozinha.
+- [ ] **Carta que o adversário ativa (20/12):** ao clicar nela, abre a carta completa, não a arte.
+- [ ] A carta que estou lendo não fecha quando outro jogador age; ela fica aberta até eu fechar (18/12).
+- [ ] A carta aberta sai da mão crescendo e volta exatamente para o lugar dela, sem tremida no fim (18/12).
+- [ ] Mão: confirmar que o hover discreto e o clique que trava a carta continuam sem bugs quando entra carta nova (19/12 e 20/12).
+- [ ] Verso das cartas: sem bug ao passar o mouse e sem o "quadrado estranho" (19/12).
+
+### Campo
+- [ ] **Defesa não descentraliza nada (20/12):** quando uma carta fica em defesa, o campo e os outros componentes não se mexem. O espaço entre as casas já tem que caber a carta deitada.
+- [ ] **O campo vai se degradando** conforme o dono perde vida, o meu e o do adversário (20/12). Rachaduras e escurecimento aos poucos, sem pontilhado.
+- [ ] Os dois campos com praticamente o mesmo tamanho. Perguntar ao Carlos sobre a perspectiva de 25°, que deixa o do adversário uns 10% menor.
+- [ ] Bolinhas de invocação com uma arte melhor, como uma cruz igual à do logo das cartas (19/12).
+- [ ] Cemitério menor, mais redondo, na segunda fileira, perto de cada jogador (19/12).
+- [ ] Baralho longe da mão (19/12).
+- [ ] Carta posicionada não perde o logo nem dá bug no hover (19/12).
+
+### Baralho extra, Sincro e Fusão
+- [ ] **Baralho extra no canto esquerdo (20/12):** as Sincros e as Fusões ficam ali, visíveis.
+- [ ] **Só invoca o que ainda está no baralho extra.** Uma Sincro ou Fusão no Cemitério não pode ser invocada de novo.
+- [ ] **Animação da Sincro melhor (20/12):** mais elaborada e no padrão Master Duel.
+- [ ] Fusão em furacão: a carta nova sai do centro do redemoinho (19/12). Conferir se está no Modo História.
+- [ ] Sacrifício (Invocação-Tributo): ainda não existe nas regras. Os materiais ficam marcados, se dissolvem em luz, um pilar desce e o impacto é mais forte (especificação de 20/12 e pedido de 18/12). A carta forte entra na casa da que foi sacrificada.
+
+### Ataque
+- [ ] **Ataque mais agressivo (20/12):** a carta recua para pegar impulso e então avança com força.
+- [ ] **Escolher o alvo do ataque está feio (20/12):** refazer a seta, a mira e o destaque do alvo no estilo Master Duel, sem o quadrado vermelho.
+- [ ] **Ataque direto (20/12):**
+  - hoje a tela buga e a barra de vida do adversário sai do lugar; corrigir;
+  - o impacto tem que ser muito maior: golpe no rosto ou avatar do adversário, tremor, dano grande.
+- [ ] A seta não pode apontar para o jogador quando ele tem Personagem no campo, a não ser que a carta ataque direto (18/12 e 19/12).
+- [ ] Efeitos de ataque maiores (chamas, feixe, impulso), sem riscos de luz piscando.
+- [ ] Ao atacar Personagem virado para baixo, não mostrar a DEF dele antes de revelar (18/12).
+
+### Ativação, efeitos e alvos
+- [ ] **Ativação de carta resposta do adversário está feia (20/12):** fazer como no Master Duel, com a carta grande, o texto do efeito e o tipo.
+- [ ] **Efeito que mira uma carta (ex.: −500 de ATQ):**
+  - hoje vai uma linha fina com uma bolinha até o alvo;
+  - tem que ser algo bem mais elaborado: um poder maior, um destaque maior, partículas, impacto no alvo e o número subindo ou caindo (20/12);
+  - pode importar efeitos.
+- [ ] Ao escolher alvo de um efeito (inimigo ou aliado), deixar bem claro quais dá para escolher, com animação boa (19/12). Só dá para escolher cartas viradas para cima (19/12).
+- [ ] Menu de resposta ("ativar / deixar passar") como uma mensagem no centro, não uma caixa lateral grande (19/12).
+- [ ] Quadro com o texto do efeito no alto durante a ativação (chat de descrição).
+- [ ] O Equipamento só pode ser ativado se houver Personagem virado para cima (18/12).
+
+### Dano e Paciência
+- [ ] Números de dano com animação melhor e sem exagero de tamanho (19/12).
+- [ ] Ao chegar a 0: impacto final grave e tela de fim.
+
+### Reações e falas
+- [ ] **A tela do personagem com a fala do Carlos ou da Virna fica mais tempo (20/12)**, para dar tempo de ver.
+
+### Fases, menus e histórico
+- [ ] Faixa para cada fase: Compra, Apoio, Principal 1, Batalha, Principal 2, Final.
+- [ ] Botões de Batalha e Fim do turno com uma arte que combine com a mesa; o mesmo vale para o botão de configurações (19/12).
+- [ ] Histórico do duelo mais completo.
+- [ ] Tela de fim de duelo com o campeão, a foto de perfil, a comemoração e as estatísticas (18/12 e chat).
+
+### Sons e música
+- [ ] **Sons ruins (20/12):** trocar por sons no estilo do Master Duel. Os sons originais da Konami não podem ir para um repositório público (direitos autorais). Usar bibliotecas livres (CC0, como Kenney e Freesound) parecidas, ou gerar.
+- [ ] Os sons não podem ser curtos nem abafados: têm que ser soltos e encorpados (18/12 e 19/12). Por exemplo, um "pá" no golpe, uma destruição de verdade e variedade para não repetir.
+- [ ] Som de dados que pareça dados, tocando junto com a animação (18/12).
+- [ ] Música:
+  - o volume está baixo (19/12);
+  - ouvir e ajustar as 6 músicas que se revezam.
+
+### Regras perto do Yu-Gi-Oh
+- [ ] Velocidade de magia, Equipamento destruído junto com o alvo, "uma vez por turno" e sacrifícios. Ajustar os efeitos das cartas a isso.
+- [ ] Sem limite de ações por rodada no Modo História (pedido de 20/12; conferir).
+
+### História, cartas e artes
+- [ ] Baralhos próprios para cada duelo da história e cartas com efeitos e estratégias maiores, para combos no 1x1 (20/12).
+- [ ] Cenas da história animadas (botão "Animar" do Gemini).
+- [ ] Mais artes variadas dos 4, com bases diferentes, e não sempre a mesma ficha (19/12).
+- [ ] A Sincro precisa de arte em cada carta nova; o Gemini faz em paralelo.
+
+## B. Já feitos no Modo História (conferir que continuam)
+- [x] v116: bordas Master Duel (dourado ativa, azul forte invoca, azul fraco só baixa); rostos de reação de Carlos e Virna.
+- [x] v117:
+  - mesa inclinada;
+  - hover que levanta 35 px;
+  - clique que trava a carta, com os botões acima dela;
+  - borda em chama parada;
+  - sem giro ao baixar;
+  - ativação verde ou magenta com selo;
+  - corrente escurece a mesa;
+  - destruição em cacos;
+  - Paciência rolando;
+  - botões na cor padrão.
+- [x] v118:
+  - voo levantado;
+  - carta do adversário já vira para ele;
+  - tudo 1,5x mais devagar;
+  - sem clarões;
+  - corrente com cartas grandes, CORRENTE e RESOLVE;
+  - só a armadilha espera o turno;
+  - dados sem empate;
+  - medalhão de jogadas mais à esquerda.
+- [x] v119: Sincro com duas iguais; robô que faz Sincro; pouso mais agressivo.
+- [x] v120: artes das 4 Sincros; rostos de Pedro e Milena.
+
+## C. Registrados, mas congelados pela Lei 1 (celular, 4 jogadores, Coletânea)
+Não mexer, a não ser que o Carlos libere.
+- Celular: tudo o que foi pedido de 17/12 a 19/12 está feito e aprovado ("perfeito").
+  - Arrastar para invocar, seta de ataque, modo deitado, layouts, temas, cartas legíveis e cores por tipo.
+  - Duelo online (PeerJS).
+  - Mundos Fantasia, Música e Espaço.
+- Coletânea: site simples, histórias por texto ou áudio, perguntas por pessoa.
+- Ideias antigas ainda abertas fora do Modo História: mais 20 cartas por mundo; fotos de perfil.

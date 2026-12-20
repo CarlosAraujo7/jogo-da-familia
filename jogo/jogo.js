@@ -595,6 +595,20 @@
     if (pc()) return `<div class="gel pilha-gel${P.cemiterio.length ? '' : ' vazia'}" data-acao="cemiterio" data-jog="${P.id}" title="Cemitério">${P.cemiterio.length ? '<i class="pilha-verso gel-verso"></i>' : ''}${ic('cemiterio')}<b>${P.cemiterio.length}</b></div>`;
     return `<div class="gel" data-acao="cemiterio" data-jog="${P.id}">${topo ? htmlCarta(topo, { semPos: true }) : ic('cemiterio')}${P.cemiterio.length ? `<em>${P.cemiterio.length}</em>` : ''}</div>`;
   }
+  // Modo História: o campo de cada um vai se desgastando (escurece e racha) conforme ele perde Paciência
+  const pacMax = {};
+  function desgaste(P) {
+    if (!hist()) return '';
+    pacMax[P.id] = Math.max(pacMax[P.id] || 0, P.paciencia);
+    const d = Math.max(0, Math.min(1, 1 - P.paciencia / (pacMax[P.id] || 1)));
+    return ` style="--desg:${d.toFixed(3)}" data-desg="${d >= .7 ? 3 : d >= .45 ? 2 : d >= .2 ? 1 : 0}"`;
+  }
+  // Modo História: o baralho extra (Sincros e Fusões que ainda não saíram) fica no canto esquerdo, como no Master Duel
+  function htmlExtra(P) {
+    if (!hist()) return '';
+    const n = (P.extra || []).length + (P.cartorio || []).length;
+    return `<div class="pilha pilha-extra ${n ? '' : 'vazia'}" data-acao="extra" data-jog="${P.id}" title="Baralho extra">${n ? '<i class="pilha-verso"></i>' : ''}<b>${n}</b><small>Extra</small></div>`;
+  }
   function htmlBaralho(P) {
     return `<div class="pilha ${P.baralho.length ? '' : 'vazia'}" data-baralho="${P.id}">${P.baralho.length ? '<i class="pilha-verso"></i>' : ''}<b>${P.baralho.length}</b></div>`;
   }
@@ -614,7 +628,7 @@
         <div class="op-mao">${P.mao.map(x => htmlCarta(x, { virada: true, cls: 'mini' })).join('')}</div>
         ${pc() ? '' : htmlBaralho(P) + htmlGel(P)}
       </div></div>
-      ${pc() && outros().length === 1 ? `<div class="op-campo pc-campo md"><div class="lado lado-bar">${htmlBaralho(P)}</div><div class="linha l-f">${P.fundo.map(x => slot(x, P.id)).join('')}</div><div class="lado vazio"></div><div class="lado lado-gel">${htmlGel(P)}</div><div class="linha l-m">${P.monstros.map(x => slot(x, P.id)).join('')}</div><div class="lado vazio"></div></div>`
+      ${pc() && outros().length === 1 ? `<div class="op-campo pc-campo md"${desgaste(P)}><div class="lado lado-bar">${htmlBaralho(P)}</div><div class="linha l-f">${P.fundo.map(x => slot(x, P.id)).join('')}</div><div class="lado ${hist() ? 'lado-extra' : 'vazio'}">${htmlExtra(P)}</div><div class="lado lado-gel">${htmlGel(P)}</div><div class="linha l-m">${P.monstros.map(x => slot(x, P.id)).join('')}</div><div class="lado vazio"></div></div>`
         : pc() ? `<div class="op-campo pc-campo"><div class="lado lado-gel">${htmlGel(P)}</div><div class="linha l-f">${P.fundo.map(x => slot(x, P.id)).join('')}</div><div class="lado">${htmlBaralho(P)}</div><div class="linha l-m">${P.monstros.map(x => slot(x, P.id)).join('')}</div></div>`
         : `<div class="op-campo"><div class="linha l-f">${rot('magia')}${P.fundo.map(x => slot(x, P.id)).join('')}</div><div class="linha l-m">${rot('pessoa')}${P.monstros.map(x => slot(x, P.id)).join('')}</div></div>`}
     </div>`;
@@ -684,11 +698,11 @@
         <span class="av">${P.fora ? ic('caveira') : av(P.nome)}${c === P ? ic('coroa', 'coroa-av') : ''}</span><b>${esc(P.nome)}${!P.fora && apanhou(P) && vivos().length > 2 ? `<span class="selo">${ic('escudo')}Já apanhei</span>` : ''}</b>${htmlPac(P)}
         ${S.vez === EU ? `<span class="pips">Jogadas ${pips}</span>` : ''}
       </div>
-      ${pc() ? `<div class="meu-grade md">
+      ${pc() ? `<div class="meu-grade md"${desgaste(P)}>
         <div class="lado vazio"></div>
         <div class="linha l-monstros">${P.monstros.map((x, k) => slot(x, EU, { pode: podeAgir, k, fila: 'monstros' })).join('')}</div>
         <div class="lado lado-gel">${htmlGel(P)}</div>
-        <div class="lado vazio"></div>
+        <div class="lado ${hist() ? 'lado-extra' : 'vazio'}">${htmlExtra(P)}</div>
         <div class="linha l-fundo">${P.fundo.map((x, k) => slot(x, EU, { pode: c => !!(ui.resposta && ui.resposta.cand.includes(c)), k, fila: 'fundo' })).join('')}</div>
         <div class="lado lado-bar">${htmlBaralho(P)}</div>
       </div>` : `<div class="meu-grade">
@@ -1442,10 +1456,11 @@
         if (pousa && hist()) {
           // Modo História: a carta sai da mão já como vai ficar (virada ou não, de pé ou deitada), sem girar,
           // num caminho reto e longo como no Master Duel: sobe da mão, passa acima da casa e desce nela
-          const voo = el.dataset.dono === String(EU) ? 560 : 640;
+          const voo = el.dataset.dono === String(EU) ? 980 : 1080;
           voarHist(el, a.r, voo, a.rp);
           pousar(el, voo);
-          maior = Math.max(maior, voo + 200);
+          // o efeito só aparece depois que a carta assentou e a onda do impacto passou
+          maior = Math.max(maior, voo + 520);
         } else if (pousa && pc()) {
           // computador: a carta desliza da mão até a casa numa curva só, cresce um pouco no meio e assenta macia
           // (a do adversário sai pequena da mão dele: voa um pouco mais devagar para dar para acompanhar)
@@ -1673,6 +1688,7 @@
     if (!S) return Promise.resolve();
     if (!S.fim && cfg.musica !== false) { const q = mundoDaMusica(); if (q) som.musica.tocar(q); }
     const antes = capturar();
+    document.body.classList.toggle('hist-on', hist());
     pousos.clear();
     document.documentElement.style.setProperty('--fase', -Math.round(performance.now() % 2400) + 'ms');
     desenhar();
@@ -1798,7 +1814,48 @@
 
   /* a carta comprada na sua vez: sai do baralho virada, vem para o meio, vira com um anel dourado e vai para a mão */
   const vemDe = new Map(); // carta nova que aparece vindo de um lugar da tela (e não do baralho)
+  // Modo História, como pediu o Carlos: o baralho vai para o meio da tela, a carta é puxada de cima dele
+  // (a sua vira para você; a do adversário fica de costas), o baralho volta para o lugar e a carta vai para a mão
+  async function compraHist(c) {
+    await livre();
+    const meu = c.dono === EU;
+    const b = mesa.querySelector(`[data-baralho="${c.dono}"]`), rb = b && b.getBoundingClientRect();
+    if (!rb || !rb.width) return;
+    const cx = VW() / 2, cy = VH() * .47;
+    const w = Math.min(230, Math.max(140, VH() * .24)), h = w * 1.4;
+    const d = document.createElement('div');
+    d.className = 'compra-hist';
+    // o baralho: algumas cartas de costas empilhadas, do tamanho da carta que vai sair
+    d.innerHTML = `<div class="ch-pilha" style="width:${w}px;height:${h}px">${'<i class="pilha-verso ch-verso"></i>'.repeat(5)}</div>${htmlCarta(c, { cls: 'compra-carta', solta: true, virada: true })}`;
+    camada.append(d);
+    const pilha = d.querySelector('.ch-pilha'), el = d.querySelector('.carta'), inn = el.querySelector('.in');
+    el.style.cssText = `position:fixed;left:${cx - w / 2}px;top:${cy - h / 2}px;width:${w}px;height:${h}px;--w:${w}px;margin:0`;
+    pilha.style.cssText += `;position:fixed;left:${cx - w / 2}px;top:${cy - h / 2}px`;
+    const ox = rb.left + rb.width / 2 - cx, oy = rb.top + rb.height / 2 - cy, s0 = rb.width / w;
+    const ida = [{ transform: `translate(${ox}px,${oy}px) scale(${s0})${meu ? '' : ' rotate(180deg)'}` }, { transform: 'none' }];
+    // 1) o baralho (com a carta por cima) vem para o meio
+    som.compra && som.compra();
+    pilha.animate(ida, { duration: 520, easing: 'cubic-bezier(.3,.7,.2,1)', fill: 'backwards' });
+    await acabou(el.animate(ida, { duration: 520, easing: 'cubic-bezier(.3,.7,.2,1)', fill: 'backwards' }));
+    await espera(120);
+    // 2) a carta é puxada: desliza para cima, inclina e sai do baralho
+    const puxa = `translate(${meu ? 18 : -18}px,${-h * .58}px) rotate(${meu ? 6 : -6}deg) scale(1.06)`;
+    await acabou(el.animate([{ transform: 'none' }, { transform: `translateY(${-h * .12}px)`, offset: .25 }, { transform: puxa }], { duration: 420, easing: 'cubic-bezier(.4,0,.2,1)', fill: 'forwards' }));
+    som.virar && som.virar();
+    // 3) o baralho volta para o lugar dele
+    pilha.animate([{ transform: 'none', opacity: 1 }, { transform: `translate(${ox}px,${oy}px) scale(${s0})${meu ? '' : ' rotate(180deg)'}`, opacity: .9 }], { duration: 460, easing: 'cubic-bezier(.5,0,.3,1)', fill: 'forwards' });
+    // 4) a sua vira para você e brilha de leve; a do adversário continua de costas
+    if (meu) {
+      await acabou(inn.animate([{ transform: 'rotateY(180deg)' }, { transform: 'rotateY(0deg)' }], { duration: 340, easing: 'cubic-bezier(.4,0,.2,1)', fill: 'forwards' }));
+      const fr = el.querySelector('.face.frente'); if (fr && !fr.innerHTML.trim()) fr.innerHTML = frente(c, true);
+      el.animate([{ filter: 'drop-shadow(0 0 0 #ffd77a)' }, { filter: 'drop-shadow(0 0 16px #ffd77a)', offset: .3 }, { filter: 'drop-shadow(0 18px 24px rgba(0,0,0,.6))' }], { duration: 700 });
+      await espera(520);
+    } else await espera(160);
+    vemDe.set(c.uid, el.getBoundingClientRect());
+    d.remove();
+  }
   async function revelarCompra(c) {
+    if (hist()) return compraHist(c);
     await livre();
     const b = mesa.querySelector(`[data-baralho="${EU}"]`), rb = b && b.getBoundingClientRect();
     if (!rb || !rb.width) return;
@@ -1848,9 +1905,18 @@
       carta.animate([{ transform: 'scale(.4)', opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 320, easing: 'cubic-bezier(.2,.9,.3,1.15)' });
     }
     if (navigator.vibrate) navigator.vibrate(25);
-    await Promise.race([espera(1150), new Promise(res => d.addEventListener('click', res, { once: true }))]);
+    let clicou = false;
+    await Promise.race([espera(1150), new Promise(res => d.addEventListener('click', () => { clicou = true; res(); }, { once: true }))]);
     await acabou(d.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 200 }));
     d.remove();
+    // Modo História: clicar na carta que o adversário ativou abre a carta inteira para ler (não só a arte)
+    if (clicou && hist()) cartaCheia(c);
+  }
+  // a carta inteira, grande, no meio da tela (clicar na arte dela mostra só a arte; clicar fora fecha)
+  function cartaCheia(c) {
+    if (!c) return;
+    abrirCamada(`<div class="fundo-escuro">${htmlCarta(c, { cls: 'z-zoom', solta: true })}</div>`);
+    som.abrir();
   }
 
   /* ================= ações do jogo (valem para você e para os outros) ================= */
@@ -1979,9 +2045,122 @@
   }
 
   // a luz sai da carta e acerta o alvo (carta ou jogador)
+  /* ===== Modo História: efeitos em canvas (partículas com brilho somado, cauda contínua, ondas) ===== */
+  const PART = { cv: null, cx: null, itens: [], rodando: false };
+  function partCanvas() {
+    if (!PART.cv) {
+      PART.cv = document.createElement('canvas');
+      PART.cv.className = 'fx-canvas';
+      PART.cv.style.cssText = 'position:fixed;inset:0;width:100vw;height:100vh;pointer-events:none;z-index:335';
+      document.body.append(PART.cv);
+      PART.cx = PART.cv.getContext('2d');
+    }
+    const dpr = Math.min(2, devicePixelRatio || 1), W = Math.round(innerWidth * dpr), H = Math.round(innerHeight * dpr);
+    if (PART.cv.width !== W || PART.cv.height !== H) { PART.cv.width = W; PART.cv.height = H; }
+    PART.cx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    return PART.cx;
+  }
+  function partRodar() {
+    if (PART.rodando) return;
+    PART.rodando = true;
+    let ult = performance.now();
+    const passo = agora => {
+      const cx = partCanvas(), dt = Math.min(50, agora - ult) / 1000; ult = agora;
+      cx.clearRect(0, 0, innerWidth, innerHeight);
+      cx.globalCompositeOperation = 'lighter';
+      PART.itens = PART.itens.filter(p => { try { return p.passo(cx, dt, agora) !== false; } catch (e) { return false; } });
+      cx.globalCompositeOperation = 'source-over';
+      if (PART.itens.length) requestAnimationFrame(passo); else { PART.rodando = false; cx.clearRect(0, 0, innerWidth, innerHeight); }
+    };
+    requestAnimationFrame(passo);
+  }
+  const rgba = (hex, a) => { const n = parseInt(hex.slice(1), 16); return `rgba(${n >> 16 & 255},${n >> 8 & 255},${n & 255},${a})`; };
+  function brilho(cx, x, y, r, cor, a) {
+    const g = cx.createRadialGradient(x, y, 0, x, y, r);
+    g.addColorStop(0, `rgba(255,255,255,${a})`); g.addColorStop(.25, rgba(cor, a * .9)); g.addColorStop(1, rgba(cor, 0));
+    cx.fillStyle = g; cx.beginPath(); cx.arc(x, y, r, 0, Math.PI * 2); cx.fill();
+  }
+  // cauda do efeito: uma faixa só, contínua, que afina até sumir (nada de pontinhos)
+  function fita(cx, pts, larg, cor) {
+    const n = pts.length, esq = [], dir = [];
+    for (let i = 0; i < n; i++) {
+      const a = pts[Math.max(0, i - 1)], b = pts[Math.min(n - 1, i + 1)];
+      let nx = -(b[1] - a[1]), ny = b[0] - a[0]; const l = Math.hypot(nx, ny) || 1; nx /= l; ny /= l;
+      const w = larg * Math.pow(i / (n - 1), 1.3) / 2;
+      esq.push([pts[i][0] + nx * w, pts[i][1] + ny * w]); dir.push([pts[i][0] - nx * w, pts[i][1] - ny * w]);
+    }
+    const g = cx.createLinearGradient(pts[0][0], pts[0][1], pts[n - 1][0], pts[n - 1][1]);
+    g.addColorStop(0, 'rgba(0,0,0,0)'); g.addColorStop(1, cor);
+    cx.fillStyle = g; cx.beginPath(); cx.moveTo(esq[0][0], esq[0][1]);
+    for (const p of esq) cx.lineTo(p[0], p[1]);
+    for (const p of dir.reverse()) cx.lineTo(p[0], p[1]);
+    cx.closePath(); cx.fill();
+  }
+  function faiscas(x, y, cor, n, forca = 1) {
+    for (let i = 0; i < n; i++) {
+      const a = Math.random() * Math.PI * 2, v = (120 + Math.random() * 380) * forca, vida = .45 + Math.random() * .5;
+      let px = x, py = y, vx = Math.cos(a) * v, vy = Math.sin(a) * v, t = 0;
+      const r = 3 + Math.random() * 6;
+      PART.itens.push({ passo(cx, dt) { t += dt; if (t > vida) return false; vx *= .9; vy = vy * .9 + 260 * dt; px += vx * dt; py += vy * dt; brilho(cx, px, py, r * (1 - t / vida * .6), cor, 1 - t / vida); } });
+    }
+  }
+  function ondaCanvas(x, y, cor, raio, dur, largura = 10) {
+    const t0 = performance.now();
+    PART.itens.push({ passo(cx, dt, agora) {
+      const k = (agora - t0) / dur; if (k >= 1) return false;
+      const e = 1 - Math.pow(1 - k, 3), r = 8 + raio * e;
+      cx.strokeStyle = rgba(cor, (1 - k) * .9); cx.lineWidth = largura * (1 - k) + 1;
+      cx.beginPath(); cx.ellipse(x, y, r, r * .72, 0, 0, Math.PI * 2); cx.stroke();
+    } });
+  }
+  // o efeito sai da carta e acerta o alvo: carrega energia na carta, uma esfera com cauda contínua voa em arco
+  // até o alvo e explode nele (faíscas, duas ondas, tranco e brilho da cor do efeito no alvo)
+  async function raioHist(c, el, alvoEl) {
+    const cor = corDe(c), [x1, y1] = meio(el), [x2, y2] = meio(alvoEl);
+    partCanvas(); partRodar();
+    // 1) carga: partículas puxadas para a carta e a esfera crescendo
+    const tc = performance.now(), carga = 520;
+    for (let i = 0; i < 26; i++) {
+      const a = Math.random() * Math.PI * 2, d = 70 + Math.random() * 90, atr = Math.random() * .5;
+      PART.itens.push({ passo(cx, dt, agora) { const k = ((agora - tc) / carga - atr) / (1 - atr); if (k >= 1) return false; if (k < 0) return; const e = k * k; brilho(cx, x1 + Math.cos(a) * d * (1 - e), y1 + Math.sin(a) * d * (1 - e), 7 + 5 * k, cor, .9 * k + .1); } });
+    }
+    PART.itens.push({ passo(cx, dt, agora) { const k = (agora - tc) / carga; if (k >= 1) return false; brilho(cx, x1, y1, 24 + 50 * k, cor, .5 + .5 * k); } });
+    el.animate([{ filter: 'none' }, { filter: `drop-shadow(0 0 0 ${cor}) drop-shadow(0 0 14px ${cor})` }], { duration: carga, fill: 'forwards' }).finished.then(a => a.cancel(), () => {});
+    som.carga && som.carga(0);
+    await espera(carga / R());
+    // 2) voo em arco, com a cauda contínua (um traço só, que afina e some)
+    const dist = Math.hypot(x2 - x1, y2 - y1), voo = Math.min(780, 360 + dist * .55);
+    const nx = -(y2 - y1) / (dist || 1), ny = (x2 - x1) / (dist || 1), curva = Math.min(140, dist * .32) * (x2 >= x1 ? 1 : -1);
+    const mx = (x1 + x2) / 2 + nx * curva, my = (y1 + y2) / 2 + ny * curva - 40;
+    const ponto = k => { const u = 1 - k; return [u * u * x1 + 2 * u * k * mx + k * k * x2, u * u * y1 + 2 * u * k * my + k * k * y2]; };
+    const tv = performance.now(), cauda = [];
+    som.investida && som.investida();
+    await new Promise(res => {
+      setTimeout(res, voo + 250); // se o navegador parar de desenhar (aba escondida), segue mesmo assim
+      PART.itens.push({ passo(cx, dt, agora) {
+        const k = Math.min(1, (agora - tv) / voo), e = k < .5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2, [x, y] = ponto(e);
+        cauda.push([x, y]); if (cauda.length > 18) cauda.shift();
+        if (cauda.length > 2) { fita(cx, cauda, 46, rgba(cor, .7)); fita(cx, cauda, 14, 'rgba(255,255,255,.85)'); }
+        brilho(cx, x, y, 70, cor, 1); brilho(cx, x, y, 26, '#ffffff', 1);
+        if (k >= 1) { res(); return false; }
+      } });
+    });
+    // 3) impacto no alvo
+    som.acerto();
+    faiscas(x2, y2, cor, 60, 1.25);
+    ondaCanvas(x2, y2, cor, 190, 680, 18);
+    ondaCanvas(x2, y2, '#ffffff', 95, 420, 6);
+    const tb = performance.now();
+    PART.itens.push({ passo(cx, dt, agora) { const k = (agora - tb) / 380; if (k >= 1) return false; brilho(cx, x2, y2, 90 * (1 - k * .4), cor, 1 - k); } });
+    const alvo = alvoEl.querySelector('.pos') || alvoEl;
+    alvo.animate([{ transform: 'none', filter: 'none' }, { transform: 'translateY(-6px) scale(1.08)', filter: `brightness(1.5) drop-shadow(0 0 0 ${cor}) drop-shadow(0 0 16px ${cor})`, offset: .18 }, { transform: 'translateX(-5px)', offset: .34 }, { transform: 'translateX(4px)', offset: .5 }, { transform: 'none', filter: `drop-shadow(0 0 10px ${cor})`, offset: .7 }, { transform: 'none', filter: 'none' }], { duration: 900, easing: 'ease-out', composite: 'add' });
+    mesa.animate([{ translate: '0 0' }, { translate: '0 5px' }, { translate: '-3px -2px' }, { translate: '2px 1px' }, { translate: '0 0' }], { duration: 260 });
+    await espera(420);
+  }
   async function raioFx(c, alvoEl) {
     const el = elDe(c);
     if (!el || !alvoEl || !el.getBoundingClientRect().width || !alvoEl.getBoundingClientRect().width) return;
+    if (hist()) return raioHist(c, el, alvoEl);
     const cor = corDe(c), [x1, y1] = meio(el), [x2, y2] = meio(alvoEl);
     const dur = Math.min(420, 180 + Math.hypot(x2 - x1, y2 - y1) * .5);
     for (let k = 0; k < 7; k++) fx('bala', [{ transform: `translate(${x1}px,${y1}px) scale(${1 - k * .11})`, opacity: 0 }, { transform: `translate(${x1}px,${y1}px) scale(${1 - k * .11})`, opacity: 1, offset: .05 }, { transform: `translate(${x2}px,${y2}px) scale(${1 - k * .11})`, opacity: 1 }],
@@ -2238,18 +2417,20 @@
     const lift = h * s1y * (meu ? .55 : .4), sl = 1.16;
     const xm = x1 - w * (s1x * sl - s1x) / 2, ym = y1 - lift - h * (s1y * sl - s1y) / 2;
     const T = (x, y, sx, sy) => `translate(${x.toFixed(1)}px,${y.toFixed(1)}px) scale(${sx.toFixed(3)},${sy.toFixed(3)})`;
-    // pouso agressivo: sobe rápido, segura um instante lá em cima e despenca acelerando até bater na casa
+    // v121: o caminho tem que ser visto (o Carlos: "não ir quase instantaneamente para cima do campo"):
+    // a carta viaja da mão até acima da casa num movimento contínuo e legível (55% do tempo), segura um instante
+    // e só então despenca acelerando até bater na casa
     g.animate([
-      { transform: T(x0, y0, s0, s0), easing: 'cubic-bezier(.15,.85,.3,1)' },
-      { transform: T(xm, ym, s1x * sl, s1y * sl), offset: .3 },
-      { transform: T(xm, ym - 4, s1x * sl * 1.01, s1y * sl * 1.01), offset: .55, easing: 'cubic-bezier(.7,0,1,.5)' },
+      { transform: T(x0, y0, s0, s0), easing: 'cubic-bezier(.45,.05,.35,1)' },
+      { transform: T(xm, ym, s1x * sl, s1y * sl), offset: .6 },
+      { transform: T(xm, ym - 4, s1x * sl * 1.01, s1y * sl * 1.01), offset: .7, easing: 'cubic-bezier(.75,0,1,.45)' },
       { transform: T(x1, y1, s1x, s1y) }], { duration: voo, fill: 'forwards' }).finished.then(() => g.remove(), () => g.remove());
     // a sombra fica na mesa, embaixo da casa: aparece quando a carta chega no alto e encolhe até sumir sob ela
     const sb = document.createElement('div');
     sb.className = 'sombra-voo';
     sb.style.cssText = `left:${r.left}px;top:${r.top}px;width:${r.width}px;height:${r.height}px`;
     mesa.append(sb);
-    sb.animate([{ opacity: 0, transform: 'scale(.8)' }, { opacity: 0, transform: 'scale(.8)', offset: .12 }, { opacity: .55, transform: 'scale(1.08)', offset: .34 }, { opacity: .5, transform: 'scale(1)', offset: .92 }, { opacity: 0, transform: 'scale(.98)' }], { duration: voo, easing: 'ease-out' }).finished.then(() => sb.remove(), () => sb.remove());
+    sb.animate([{ opacity: 0, transform: 'scale(.8)' }, { opacity: 0, transform: 'scale(.8)', offset: .3 }, { opacity: .55, transform: 'scale(1.08)', offset: .6 }, { opacity: .5, transform: 'scale(1)', offset: .95 }, { opacity: 0, transform: 'scale(.98)' }], { duration: voo, easing: 'ease-out' }).finished.then(() => sb.remove(), () => sb.remove());
     el.animate([{ opacity: 0 }, { opacity: 0 }], { duration: voo });
   }
   // a carta encosta na casa: tremor de 3 px por 120 ms, uma onda azulada na casa e a força (ATQ/DEF) acende embaixo
@@ -2292,16 +2473,31 @@
   }
   // golpe: recua 15 px inclinando para trás (150 ms), investe com rastro (120 ms), bate com faíscas e clarão branco e volta (200 ms)
   async function ataqueHist(el, alvoEl, a, dx, dy, forca) {
+    // ataque direto: o alvo é a área do jogador. Não se mexe nela (ela tem a Paciência presa na tela: mexer
+    // nela tirava a barra de vida do lugar); a carta voa até o meio do campo dele e o golpe cai no retrato
+    const direto = !alvoEl.classList.contains('carta');
+    let alvoFx = alvoEl;
+    if (direto) {
+      const eu = alvoEl.classList.contains('meu-info');
+      const cab = eu ? alvoEl : alvoEl.querySelector('.op-cab') || alvoEl;
+      const campo = (eu ? mesa.querySelector('.meu-grade .l-monstros') : alvoEl.querySelector('.op-campo .l-m')) || alvoEl;
+      const [x1, y1] = meio(el), [x2, y2] = meio(campo);
+      dx = x2 - x1; dy = y2 - y1; alvoFx = cab;
+    }
     const d = Math.hypot(dx, dy) || 1, ux = dx / d, uy = dy / d;
     const cor = atk(a) >= 2500 ? '#ffb347' : '#6fe8ff';
     el.style.zIndex = 60;
-    const prep = `translate(${-ux * 15}px,${-uy * 15}px) scale(1.06) rotate(${-ux * 4}deg)`;
-    const bate = `translate(${dx * .84}px,${dy * .84}px) scale(1.04)`;
-    // preparação: o atacante se levanta e recua devagar, firme (sem piscar), e segura um instante antes de ir
-    const a1 = el.animate([{ transform: 'none', filter: 'none' }, { transform: prep, filter: `drop-shadow(0 0 10px ${cor})` }], { duration: 380, easing: 'cubic-bezier(.3,0,.3,1)', fill: 'forwards' });
+    // v121, mais agressivo: a carta pega impulso, recuando bem para trás e inclinando, e então dispara
+    const recuo = 48 + forca * 14;
+    const prep = `translate(${-ux * recuo}px,${-uy * recuo}px) scale(1.14) rotate(${-ux * 7}deg)`;
+    const bate = `translate(${dx * (direto ? 1 : .84)}px,${dy * (direto ? 1 : .84)}px) scale(1.08) rotate(${ux * 3}deg)`;
+    const a1 = el.animate([{ transform: 'none', filter: 'none' }, { transform: `translate(${-ux * recuo * .7}px,${-uy * recuo * .7}px) scale(1.1) rotate(${-ux * 5}deg)`, offset: .7, filter: `drop-shadow(0 0 10px ${cor})` }, { transform: prep, filter: `drop-shadow(0 0 12px ${cor})` }], { duration: 460, easing: 'cubic-bezier(.3,0,.25,1)', fill: 'forwards' });
     await acabou(a1);
-    await new Promise(r => setTimeout(r, 220));
-    const a2 = el.animate([{ transform: prep, filter: `drop-shadow(0 0 10px ${cor})` }, { transform: bate, filter: `drop-shadow(0 0 12px ${cor})` }], { duration: 230, easing: 'cubic-bezier(.7,0,1,.6)', fill: 'forwards' });
+    // segura a tensão, tremendo de leve, antes de disparar
+    const tr = el.animate([{ translate: '0 0' }, { translate: '1.5px -1px' }, { translate: '-1.5px 1px' }, { translate: '0 0' }], { duration: 90, iterations: 3 });
+    await new Promise(r => setTimeout(r, 260));
+    tr.cancel();
+    const a2 = el.animate([{ transform: prep, filter: `drop-shadow(0 0 12px ${cor})` }, { transform: bate, filter: `drop-shadow(0 0 14px ${cor})` }], { duration: 170, easing: 'cubic-bezier(.8,0,1,.7)', fill: 'forwards' });
     rastroHist(el, cor);
     som.investida();
     await acabou(a2);
@@ -2311,11 +2507,12 @@
       const ang = Math.atan2(uy, ux) + (Math.random() - .5) * 2.6, dist = 60 + Math.random() * 110;
       fx('faisca-pc', [{ transform: `translate(${x}px,${y}px) rotate(${ang}rad) scaleX(.4)`, opacity: 1 }, { transform: `translate(${x + Math.cos(ang) * dist}px,${y + Math.sin(ang) * dist}px) rotate(${ang}rad) scaleX(1)`, opacity: 0 }], { duration: 360 + Math.random() * 300, easing: 'cubic-bezier(.1,.8,.3,1)' });
     }
-    alvoEl.animate([{ transform: 'none' }, { transform: `translate(${ux * 16}px,${uy * 16}px) rotate(${ux * 5}deg)`, offset: .3 }, { transform: 'none' }], { duration: 520, easing: 'cubic-bezier(.2,.8,.3,1)' });
+    if (direto) golpeDiretoHist(alvoEl, alvoFx, x, y, ux, uy, forca);
+    else alvoEl.animate([{ transform: 'none' }, { transform: `translate(${ux * 22}px,${uy * 22}px) rotate(${ux * 6}deg)`, offset: .3 }, { transform: 'none' }], { duration: 560, easing: 'cubic-bezier(.2,.8,.3,1)' });
     // tremor do tamanho da diferença de força (o atacante contra o alvo ou contra o ataque direto)
     const alvoC = alvoEl.dataset && alvoEl.dataset.uid && S.todas.get(alvoEl.dataset.uid);
     const dif = Math.abs(atk(a) - (alvoC && alvoC.tipo === 'parente' ? (alvoC.defesa ? def(alvoC) : atk(alvoC)) : 0));
-    const am = Math.min(12, 3 + dif / 300);
+    const am = direto ? Math.min(22, 12 + dif / 400) : Math.min(14, 4 + dif / 300);
     mesa.animate([{ translate: '0 0' }, { translate: `${-ux * am}px ${-uy * am}px` }, { translate: `${ux * am * .6}px ${uy * am * .6}px` }, { translate: `${-ux * am * .3}px ${-uy * am * .3}px` }, { translate: '0 0' }], { duration: 320 });
     if (forca >= 1) await estrondo(alvoEl, forca, atk(a));
     // segura no impacto (o cálculo), depois volta devagar para a casa
@@ -2324,6 +2521,23 @@
     a1.cancel(); a2.cancel();
     await acabou(a3);
     el.style.zIndex = '';
+  }
+  // ataque direto: onda de choque no meio do campo do jogador, o retrato dele leva o tranco (sem sair do lugar)
+  // e a metade da mesa dele fica vermelha por um instante
+  function golpeDiretoHist(area, cab, x, y, ux, uy, forca) {
+    const T = s => `translate(${x}px,${y}px) translate(-50%,-50%) scale(${s})`;
+    fx('onda-direta', [{ transform: T(.3), opacity: 1 }, { transform: T(3.2), opacity: 0 }], { duration: 700, easing: 'cubic-bezier(.1,.7,.3,1)' });
+    fx('onda-direta fina', [{ transform: T(.2), opacity: .9 }, { transform: T(2.2), opacity: 0 }], { duration: 520, delay: 60, easing: 'cubic-bezier(.1,.7,.3,1)', fill: 'backwards' });
+    if (cab) {
+      cab.animate([{ translate: '0 0', scale: '1' }, { translate: `${ux * 14}px ${uy * 14}px`, scale: '1.08', offset: .2 }, { translate: `${-ux * 8}px ${-uy * 6}px`, offset: .45 }, { translate: `${ux * 4}px ${uy * 3}px`, offset: .7 }, { translate: '0 0', scale: '1' }], { duration: 620, easing: 'ease-out', composite: 'add' });
+      const rc = cab.getBoundingClientRect();
+      fx('golpe-retrato', [{ opacity: 0 }, { opacity: 1, offset: .15 }, { opacity: 0 }], { duration: 700 }, `left:${rc.left}px;top:${rc.top}px;width:${rc.width}px;height:${rc.height}px`);
+    }
+    const meu = area.classList.contains('meu-info') || !!area.closest('.meu');
+    const v = document.createElement('div');
+    v.className = 'vinheta-dano ' + (meu ? 'em-baixo' : 'em-cima');
+    document.body.append(v);
+    v.animate([{ opacity: 0 }, { opacity: .9 - (2 - forca) * .1, offset: .12 }, { opacity: 0 }], { duration: 1100, easing: 'ease-out' }).finished.then(() => v.remove(), () => v.remove());
   }
   function rastroHist(el, cor) {
     for (let k = 0; k < 4; k++) setTimeout(() => {
@@ -2423,7 +2637,8 @@
     if (!arte) return;
     const agora = performance.now();
     if (agora < reacaoAte && reacaoUlt !== 'dor' && jeito !== 'dor') return; // uma de cada vez; a dor fura a fila
-    reacaoAte = agora + 2600; reacaoUlt = jeito;
+    const fica = hist() ? 4400 : 2500; // Modo História: o rosto e a fala ficam mais tempo, para dar para ver
+    reacaoAte = agora + fica + 100; reacaoUlt = jeito;
     document.querySelectorAll('.reacao-pc').forEach(e => e.remove());
     const meu = P.id === EU, lista = FALAS[jeito], fala = lista[Math.floor(Math.random() * lista.length)];
     const d = document.createElement('div');
@@ -2431,7 +2646,7 @@
     d.innerHTML = `<div class="rp-rosto"><img src="reacoes/${arte}.jpg?v=${window.CAMPOS_V || 1}" alt=""></div><div class="rp-fala"><b>${esc(P.nome.split(/[ ,]/)[0])}</b>${esc(fala)}</div>`;
     document.body.append(d);
     const de = meu ? '-120%' : '120%';
-    d.animate([{ transform: `translateX(${de}) scale(.9)`, opacity: 0 }, { transform: 'translateX(0) scale(1.04)', opacity: 1, offset: .12 }, { transform: 'none', opacity: 1, offset: .2 }, { transform: 'none', opacity: 1, offset: .85 }, { transform: `translateX(${de})`, opacity: 0 }], { duration: 2500, easing: 'cubic-bezier(.2,.8,.3,1)' }).finished.then(() => d.remove(), () => d.remove());
+    d.animate([{ transform: `translateX(${de}) scale(.9)`, opacity: 0 }, { transform: 'translateX(0) scale(1.04)', opacity: 1, offset: hist() ? .07 : .12 }, { transform: 'none', opacity: 1, offset: hist() ? .12 : .2 }, { transform: 'none', opacity: 1, offset: hist() ? .92 : .85 }, { transform: `translateX(${de})`, opacity: 0 }], { duration: fica, easing: 'cubic-bezier(.2,.8,.3,1)' }).finished.then(() => d.remove(), () => d.remove());
     if (jeito === 'dor') d.querySelector('.rp-rosto').animate([{ transform: 'translateX(0)' }, { transform: 'translateX(-6px) rotate(-3deg)' }, { transform: 'translateX(5px) rotate(2deg)' }, { transform: 'translateX(-3px)' }, { transform: 'none' }], { duration: 420, delay: 260 });
   }
 
@@ -3333,10 +3548,13 @@
   }
   // o baralho extra do Modo História: as Sincros que você pode fazer
   function verExtra(P) {
-    const todas = [...S.todas.values()].filter(c => c.sincro && (P.extra.includes(c) || c.dono === P.id));
+    if (P.id !== EU) { flutuar(mesa.querySelector(`[data-acao="extra"][data-jog="${P.id}"]`), `${(P.extra || []).length + (P.cartorio || []).length} no baralho extra`, 'info'); return; }
+    const todas = [...S.todas.values()].filter(c => (c.sincro || c.fusao) && ((P.extra || []).includes(c) || (P.cartorio || []).includes(c) || (c.casa || c.dono) === P.id));
+    const disp = c => (P.extra || []).includes(c) || (P.cartorio || []).includes(c);
+    const ord = [...todas].sort((a, b) => disp(b) - disp(a));
     abrirCamada(`<div class="fundo-escuro"><div class="painel"><h3>${ic('raio')} Baralho extra</h3>
-      <p class="dica-pq">Na sua vez, com 2 Personagens para cima no campo com as mesmas estrelas, toque num deles e em Sincro. Os dois vão para o Cemitério e a Sincro entra com a soma das estrelas. Não gasta a sua Invocação.</p>
-      <div class="grade-cartas">${todas.map(c => `<div data-ver="${c.uid}">${htmlCarta(c, { solta: true })}<small class="cart-mat">${P.extra.includes(c) ? `2 Personagens de ${c.nivel / 2} estrelas` : 'Já saiu do baralho extra'}</small></div>`).join('')}</div></div></div>`);
+      <p class="dica-pq">Sincro: na sua vez, com 2 Personagens para cima com as mesmas estrelas, toque num deles e em Sincro. Fusão: com os noivos para cima, toque num deles e em Casar. Só sai o que ainda está aqui: a que vai para o Cemitério não volta.</p>
+      <div class="grade-cartas">${ord.map(c => `<div data-ver="${c.uid}" class="${disp(c) ? '' : 'ja-saiu'}">${htmlCarta(c, { solta: true })}<small class="cart-mat">${!disp(c) ? (local(c) === 'cemiterio' ? 'No Cemitério: não volta' : 'Já está no campo') : c.sincro ? `2 Personagens de ${c.nivel / 2} estrelas` : c.materiais.map(L => esc(L.join(' ou '))).join(' + ')}</small></div>`).join('')}</div></div></div>`);
   }
   function verCemiterio(P) {
     abrirCamada(`<div class="fundo-escuro"><div class="painel"><h3>${ic('cemiterio')} ${P.id === EU ? 'Seu Cemitério' : 'Cemitério de ' + esc(P.nome)} (${P.cemiterio.length})</h3>
@@ -3368,7 +3586,7 @@
       <button class="bt" data-c="fechar">${ic('play')} Continuar</button>
       ${REDE.on ? '' : `<button class="bt" data-c="denovo">${ic('refazer')} Recomeçar o duelo</button>`}
       ${S && eu() && eu().cartorio ? `<button class="bt" data-c="cartorio">${ic('amor')} Cartório (fusões)</button>` : ''}
-      ${S && S.historia && eu() ? `<button class="bt" data-c="extra">${ic('raio')} Baralho extra (Sincros)</button>` : ''}
+      ${S && S.historia && eu() ? `<button class="bt" data-c="extra">${ic('raio')} Baralho extra</button>` : ''}
       ${mouse_.matches && innerWidth >= 1000 ? `<button class="bt" data-c="telapc">${ic('girar')} Mesa ${cfg.telaPc === 'pc' ? 'do computador' : 'do celular'}</button>` : `<button class="bt" data-c="tela">${ic('girar')} Celular ${cfg.tela === 'deitado' ? 'deitado' : 'em pé'}</button>`}
       <button class="bt" data-c="som">${ic(cfg.som === false ? 'som-off' : 'som')} Sons ${cfg.som === false ? 'desligados' : 'ligados'}</button>
       <button class="bt" data-c="musica">${ic(cfg.musica === false ? 'som-off' : 'som')} Música ${cfg.musica === false ? 'desligada' : 'ligada'}</button>
@@ -3416,7 +3634,7 @@
     }
     if (sobre && sobre.dataset.fecha && ev.target.classList.contains('fundo-escuro')) { fecharZoom(); return; }
     const arteZoom = ev.target.closest('.z-zoom .c-arte.foto');
-    if (arteZoom && !ev.target.closest('.c-base, .c-topo')) { verArte(arteZoom.querySelector('img').src); return; }
+    if (arteZoom && !ev.target.closest('.c-base, .c-topo, .destaque')) { verArte(arteZoom.querySelector('img').src); return; }
     if (sobre && sobre.dataset.fecha && ev.target.closest('.z-zoom')) fecharZoom();
   });
 
@@ -3428,6 +3646,8 @@
     if (Date.now() - soltouEm < 400) return;
     const t = ev.target, ui = S.ui;
     // computador: clicar na arte da carta grande mostra só a arte, inteira
+    // Modo História: clicar na carta do painel abre a carta inteira; só na carta inteira a arte abre sozinha
+    if (hist() && t.closest('.leitor .carta')) { cartaCheia(S.todas.get(leitorUid)); return; }
     if (pc() && t.closest('.leitor .c-arte.foto') && !t.closest('.c-base, .c-topo')) { const im = t.closest('.c-arte').querySelector('img'); if (im) verArte(hist() ? im.src.replace('/mini/', '/') : im.src); return; }
     // os botões em cima da carta (computador): clicar em outro lugar fecha; numa carta, já abre os dela
     if (pc() && (camada.querySelector('.sobre.flut') || leitorUid) && !t.closest('.leitor')) {
@@ -3474,6 +3694,7 @@
       if (a === 'log') return verLog();
       if (a === 'tema') { trocarTema(); return; }
       if (a === 'expandir') return verCampo(J(+ac.dataset.jog));
+      if (a === 'extra') return verExtra(J(+ac.dataset.jog));
       if (a === 'cemiterio' && !cartaEl) return verCemiterio(J(+ac.dataset.jog));
       if (a === 'cemiterio' && cartaEl) return verCemiterio(J(+ac.dataset.jog));
       if (S.vez === EU && !ui.ocupado) {
@@ -3598,12 +3819,14 @@
     if (!a.seta) {
       a.seta = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
       a.seta.setAttribute('class', 'seta');
-      a.seta.innerHTML = '<defs><marker id="ponta" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="4" markerHeight="4" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z"/></marker></defs><path class="corpo" marker-end="url(#ponta)"/><circle class="mira" r="14"/>';
+      a.seta.innerHTML = '<defs><marker id="ponta" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="4" markerHeight="4" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z"/></marker></defs><path class="corpo" marker-end="url(#ponta)"/><path class="nucleo"/><circle class="mira" r="14"/>';
       document.body.append(a.seta);
     }
     const [x1, y1] = meio(a.el);
     const cx = (x1 + x2) / 2 + (y2 - y1) * .15, cy = (y1 + y2) / 2 - Math.abs(x2 - x1) * .15 - 30;
     a.seta.querySelector('.corpo').setAttribute('d', `M${x1},${y1} Q${cx},${cy} ${x2},${y2}`);
+    a.seta.querySelector('.nucleo').setAttribute('d', `M${x1},${y1} Q${cx},${cy} ${x2},${y2}`);
+    a.seta.classList.toggle('seta-hist', hist());
     const m = a.seta.querySelector('.mira');
     m.setAttribute('cx', x2); m.setAttribute('cy', y2);
     a.seta.classList.toggle('travou', travou);
