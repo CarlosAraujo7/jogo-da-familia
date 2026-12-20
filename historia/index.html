@@ -71,6 +71,10 @@
     .cap { display: grid; grid-template-columns: minmax(230px, 330px) 1fr; gap: 28px; align-items: start; }
     .cap > div { min-width: 0; }
     .cap .arte { width: 100%; aspect-ratio: 3 / 4; object-fit: cover; border-radius: 14px; box-shadow: 0 0 0 2px var(--ouro), 0 18px 36px rgba(0, 0, 0, .6); }
+    .cap.com-cena { grid-template-columns: 1fr; }
+    .cena-cap { width: 100%; aspect-ratio: 16 / 9; max-height: 52vh; overflow: hidden; border-radius: 14px; box-shadow: 0 0 0 2px var(--ouro), 0 18px 36px rgba(0, 0, 0, .6); }
+    .cena-cap img { width: 100%; height: 100%; object-fit: cover; display: block; animation: cenaZoom 22s ease-in-out infinite alternate; }
+    @keyframes cenaZoom { from { transform: scale(1.02); } to { transform: scale(1.1) translateX(-1.5%); } }
     .cap h2 { font-size: 34px; margin: 4px 0 14px; }
     .cap p { margin: 0 0 14px; }
     .regra { margin: 16px 0; padding: 12px 14px; border-radius: 12px; background: rgba(0, 0, 0, .32); font: 600 16px/1.4 "Barlow Condensed", sans-serif; letter-spacing: .02em; color: var(--txt2); }
@@ -114,9 +118,10 @@
 <body>
   <div id="fundo"></div>
   <main id="app"></main>
-  <script src="../jogo/cartas.js?v=125"></script>
+  <script src="../jogo/cartas.js?v=126"></script>
   <script src="../jogo/cartas-historia.js?v=114"></script>
   <script src="../jogo/artes/lista.js?v=114"></script>
+  <script src="../jogo/cenas/lista.js?v=126"></script>
   <script src="campanha.js?v=2"></script>
   <script src="casca.js?v=1"></script>
   <script src="telacheia.js?v=2"></script>
@@ -196,7 +201,9 @@
       const K = C.capitulos[E.cap], bem = E.bem, mal = outro(bem);
       fundoDe(ARTE(K.arte));
       const duelista = (lado, nome) => `<div class="duelista ${lado}"><img src="${retrato(lado, nome)}" alt=""><span><b>${esc(C.papeis[lado][nome])}</b><small>${nomeLado(lado)} · ${nome === E.eu ? 'você' : 'robô'}</small></span></div>`;
-      app.innerHTML = `${trilha()}<div class="cx cap entra"><img class="arte" src="${ARTE(K.arte)}" alt="">
+      // v126: a cena da própria história (Carlos e Virna), quando já existe; senão, a arte do capítulo
+      const cena = `cena-${E.cap}-${bem === 'Carlos' ? 'c' : 'v'}`, temCena = (window.CENAS || []).includes(cena);
+      app.innerHTML = `${trilha()}<div class="cx cap entra${temCena ? ' com-cena' : ''}">${temCena ? `<div class="cena-cap"><img src="../jogo/cenas/${cena}.jpg?v=${window.CENAS_V || 1}" alt=""></div>` : `<img class="arte" src="${ARTE(K.arte)}" alt="">`}
         <div><div class="sub">Capítulo ${K.n}${K.final ? ' · o último duelo' : ''}</div><h2>${esc(K.titulo)}</h2>
           ${K.abertura.map(p => `<p>${txt(p)}</p>`).join('')}
           <div class="duelistas">${duelista('bem', bem)}<em>×</em>${duelista('mal', mal)}</div>

@@ -130,6 +130,43 @@ def campos():
         lado = min(w, h)  # quadrado no meio (algumas vêm 16:9)
         img = img.crop(((w - lado) // 2, (h - lado) // 2, (w + lado) // 2, (h + lado) // 2)).resize((420, 420), Image.LANCZOS)
         img.save(alvo, quality=82, optimize=True, progressive=True)
+    # v126: Carlos e Virna de corpo inteiro (corpo-<quem>-<bem|mal>-<jeito>), gerados em fundo verde: tira o verde
+    import numpy as np
+    for arq in arquivos():
+        m = re.match(r'(corpo-[a-z]+-(?:bem|mal)-[a-z]+)\.(png|jpe?g)$', arq.name)
+        if not arq.is_file() or not m:
+            continue
+        alvo = RE / (m.group(1) + '.webp')
+        if alvo.exists() and alvo.stat().st_mtime >= arq.stat().st_mtime:
+            continue
+        a = np.asarray(Image.open(arq).convert('RGB')).astype(np.float32)
+        r, g, b = a[..., 0], a[..., 1], a[..., 2]
+        verde = g - np.maximum(r, b)
+        alfa = np.clip(1 - (verde - 18) / 50, 0, 1)
+        g2 = np.where(alfa < 1, np.minimum(g, np.maximum(r, b) + 6), g)  # tira o verde que vaza nas bordas
+        rgba = np.dstack([r, g2, b, alfa * 255]).astype(np.uint8)
+        img = Image.fromarray(rgba, 'RGBA')
+        caixa = img.getchannel('A').point(lambda v: 255 if v > 40 else 0).getbbox()
+        if caixa:
+            img = img.crop(caixa)
+        img.thumbnail((1000, 1000), Image.LANCZOS)
+        img.save(alvo, 'WEBP', quality=86, method=6)
+    # v126: cenas da história (cena-<capítulo>-<c|v>, 16:9) para a abertura do capítulo e o meio do duelo
+    CENAS = DESTINO.parent / 'cenas'
+    CENAS.mkdir(exist_ok=True)
+    for arq in arquivos():
+        m = re.match(r'(cena-[a-z0-9-]+)\.(png|jpe?g)$', arq.name)
+        if not arq.is_file() or not m:
+            continue
+        alvo = CENAS / (m.group(1) + '.jpg')
+        if alvo.exists() and alvo.stat().st_mtime >= arq.stat().st_mtime:
+            continue
+        img = Image.open(arq).convert('RGB')
+        img.thumbnail((1600, 1600), Image.LANCZOS)
+        img.save(alvo, quality=84, optimize=True, progressive=True)
+    (CENAS / 'lista.js').write_text('/* Gerado por ferramentas/artes_jogo.py: cenas da história em jogo/cenas/. */\n'
+        'window.CENAS = ' + json.dumps(sorted(f.stem for f in CENAS.glob('cena-*.jpg'))) + ';\n'
+        'window.CENAS_V = ' + json.dumps(versao(CENAS)) + ';\n', encoding='utf-8')
     # miniaturas para escolher o tabuleiro no menu (leves, para não baixar os cenários inteiros)
     (CAMPOS / 'mini').mkdir(exist_ok=True)
     for f in CAMPOS.glob('*.jpg'):
@@ -143,7 +180,8 @@ def campos():
         'window.CAMPOS_SITE = ' + json.dumps(feitos) + ';\n'
         'window.CAMPOS_V = ' + json.dumps(versao(CAMPOS)) + ';\n'
         'window.CAMPOS_PC = ' + json.dumps(sorted(f.stem for f in PC.glob('*.jpg'))) + ';\n'
-        'window.REACOES = ' + json.dumps(sorted(f.stem for f in RE.glob('*.jpg'))) + ';\n', encoding='utf-8')
+        'window.REACOES = ' + json.dumps(sorted(f.stem for f in RE.glob('*.jpg'))) + ';\n'
+        'window.CORPOS = ' + json.dumps(sorted(f.stem for f in RE.glob('corpo-*.webp'))) + ';\n', encoding='utf-8')
     print(f'{len(feitos)} cenários em {CAMPOS}:', ', '.join(feitos))
 
 

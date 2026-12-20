@@ -2888,10 +2888,43 @@
     vitoria: ['Toma essa!', 'Hahaha! Gostou?', 'É assim que se joga!', 'Mais uma pra conta!'],
     susto: ['Eita!', 'O quê?! Isso aí não!', 'Ih... ferrou.', 'Calma, calma...'],
   };
+  FALAS.ataque = ['Vai! Pode ir!', 'Ataca agora!', 'Segura essa!', 'Lá vai!'];
+  FALAS.confiante = ['Pode vir.', 'Hoje é meu.', 'Vamos ver quem manda.', 'Prepara o lenço.'];
   let reacaoAte = 0, reacaoUlt = '';
+  /* v126, Modo História: o Carlos e a Virna de corpo inteiro (jogo/reacoes/corpo-<quem>-<bem|mal>-<jeito>.webp,
+     lista em reacoes/corpos.js), grandes, entrando pelo lado de quem reage, cada jeito com o seu movimento. */
+  function reacaoCorpo(P, jeito, quem, fica) {
+    const lado = P.lado === 'mal' ? 'mal' : 'bem';
+    const arte = `corpo-${quem}-${lado}-${jeito}`;
+    if (!window.CORPOS || !CORPOS.includes(arte)) return false;
+    document.querySelectorAll('.reacao-pc,.reacao-corpo').forEach(e => e.remove());
+    const meu = P.id === EU, lista = FALAS[jeito], fala = lista[Math.floor(Math.random() * lista.length)];
+    const d = document.createElement('div');
+    d.className = `reacao-corpo ${meu ? 'meu' : 'deles'} r-${jeito}`;
+    d.innerHTML = `<img class="rc-corpo" src="reacoes/${arte}.webp?v=${window.CORPOS_V || 1}" alt=""><div class="rc-fala"><b>${esc(P.nome.split(/[ ,]/)[0])}</b>${esc(fala)}</div>`;
+    document.body.append(d);
+    const fora = meu ? '-115%' : '115%', s = meu ? 1 : -1; // s: para o meio da tela
+    const img = d.querySelector('.rc-corpo'), bal = d.querySelector('.rc-fala');
+    const entra = jeito === 'vitoria' ? [{ transform: 'translateY(110%)', opacity: 0 }, { transform: 'translateY(-4%)', opacity: 1, offset: .08 }, { transform: 'none', opacity: 1, offset: .12 }]
+      : [{ transform: `translateX(${fora})`, opacity: 0 }, { transform: `translateX(${s * 2}%)`, opacity: 1, offset: jeito === 'dor' ? .05 : .08 }, { transform: 'none', opacity: 1, offset: .12 }];
+    d.animate([...entra, { transform: 'none', opacity: 1, offset: .9 }, { transform: `translateX(${fora})`, opacity: 0 }], { duration: fica, easing: 'cubic-bezier(.2,.8,.3,1)' }).finished.then(() => d.remove(), () => d.remove());
+    const t0 = fica * .1;
+    if (jeito === 'dor') img.animate([{ transform: 'none' }, { transform: `translateX(${-s * 7}%) rotate(${-s * 7}deg)`, offset: .25 }, { transform: `translateX(${-s * 4}%) rotate(${-s * 3}deg)`, offset: .45 }, { transform: `translateX(${-s * 6}%) rotate(${-s * 5}deg)`, offset: .6 }, { transform: 'none' }], { duration: 700, delay: t0, easing: 'ease-out' });
+    if (jeito === 'vitoria') img.animate([{ transform: 'none' }, { transform: 'translateY(-7%)', offset: .3 }, { transform: 'none', offset: .55 }, { transform: 'translateY(-4%)', offset: .75 }, { transform: 'none' }], { duration: 900, delay: t0 + 120, easing: 'ease-in-out' });
+    if (jeito === 'susto') img.animate([{ transform: 'none' }, { transform: `translate(${-s * 9}%, -5%) scale(.96)`, offset: .3 }, { transform: `translateX(${-s * 6}%)`, offset: .6 }, { transform: `translateX(${-s * 7}%) rotate(${s}deg)`, offset: .75 }, { transform: 'none' }], { duration: 800, delay: t0, easing: 'ease-out' });
+    if (jeito === 'ataque') img.animate([{ transform: 'none' }, { transform: `translateX(${-s * 4}%)`, offset: .3 }, { transform: `translateX(${s * 10}%) scale(1.04)`, offset: .55 }, { transform: 'none' }], { duration: 750, delay: t0, easing: 'cubic-bezier(.3,0,.2,1)' });
+    bal.animate([{ opacity: 0, transform: 'scale(.6)' }, { opacity: 1, transform: 'scale(1.05)', offset: .6 }, { opacity: 1, transform: 'none' }], { duration: 320, delay: t0 + 150, fill: 'backwards', easing: 'ease-out' });
+    return true;
+  }
   function reacao(P, jeito) {
-    if (!pc() || !P || !window.REACOES) return;
+    if (!pc() || !P) return;
     const quem = (P.nome || '').split(/[ ,]/)[0].toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+    if (hist()) {
+      const agora = performance.now();
+      if (agora < reacaoAte && reacaoUlt !== 'dor' && jeito !== 'dor') return;
+      if (reacaoCorpo(P, jeito, quem, 4400)) { reacaoAte = agora + 4500; reacaoUlt = jeito; return; }
+    }
+    if (!window.REACOES || !FALAS[jeito] || jeito === 'ataque' || jeito === 'confiante') return;
     let arte = `${quem}-${jeito}`;
     if (!REACOES.includes(arte)) arte = jeito === 'susto' && REACOES.includes(`${quem}-dor`) ? `${quem}-dor` : '';
     if (!arte) return;
@@ -3539,7 +3572,65 @@
     if (navigator.vibrate) navigator.vibrate(15);
     return fim;
   }
+  /* v126, Modo História: cenas grandes da história no meio do duelo (antes, durante e depois).
+     cena: imagem 16:9 de jogo/cenas (CENAS, de cenas/lista.js) ou o corpo inteiro de quem está na cena. */
+  const cenasVistas = new Set();
+  function cenaHist({ img, corpos = [], titulo = '', texto = '', ms = 4200 }) {
+    if (!hist()) return Promise.resolve();
+    document.querySelectorAll('.cena-hist').forEach(e => e.remove());
+    const d = document.createElement('div');
+    d.className = 'cena-hist' + (img ? ' com-img' : '');
+    d.innerHTML = `<i class="ch-faixa"></i><i class="ch-faixa baixo"></i>${img ? `<div class="ch-quadro"><img src="cenas/${img}.jpg?v=${window.CENAS_V || 1}" alt=""></div>` : ''}<div class="ch-corpos">${corpos.map(c => `<img class="ch-corpo ${c.lado}" src="reacoes/${c.arte}.webp?v=${window.CORPOS_V || 1}" alt="">`).join('')}</div><div class="ch-texto">${titulo ? `<b>${esc(titulo)}</b>` : ''}${texto ? `<span>${esc(texto)}</span>` : ''}</div>`;
+    document.body.append(d);
+    const R_ = R();
+    const dur = ms * Math.min(R_, 1.2);
+    d.animate([{ opacity: 0 }, { opacity: 1, offset: .08 }, { opacity: 1, offset: .9 }, { opacity: 0 }], { duration: dur, fill: 'forwards' });
+    d.querySelectorAll('.ch-faixa').forEach((f, i) => f.animate([{ transform: `scaleY(0)` }, { transform: 'none', offset: .1 }, { transform: 'none', offset: .9 }, { transform: 'scaleY(0)' }], { duration: dur, fill: 'forwards', easing: 'ease-in-out' }));
+    const q = d.querySelector('.ch-quadro img'); if (q) q.animate([{ transform: 'scale(1.04) translateX(1%)' }, { transform: 'scale(1.12) translateX(-1%)' }], { duration: dur, easing: 'linear', fill: 'forwards' });
+    d.querySelectorAll('.ch-corpo').forEach((c, i) => c.animate([{ transform: `translateX(${c.classList.contains('dir') ? 40 : -40}%)`, opacity: 0 }, { transform: 'none', opacity: 1, offset: .14 }, { transform: 'none', opacity: 1, offset: .88 }, { opacity: 0 }], { duration: dur, delay: i * 140, easing: 'cubic-bezier(.2,.8,.3,1)', fill: 'both' }));
+    const tx = d.querySelector('.ch-texto'); tx.animate([{ opacity: 0, transform: 'translateY(18px)' }, { opacity: 1, transform: 'none', offset: .16 }, { opacity: 1, offset: .88 }, { opacity: 0 }], { duration: dur, fill: 'both' });
+    try { som.vez(); } catch (e) { }
+    return new Promise(res => {
+      const fim = () => { d.remove(); res(); };
+      const t = setTimeout(fim, dur);
+      d.addEventListener('click', () => { clearTimeout(t); fim(); }, { once: true }); // um clique pula
+    });
+  }
+  const corpoDe = (P, jeito) => { const quem = (P.nome || '').split(/[ ,]/)[0].toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, ''); const a = `corpo-${quem}-${P.lado === 'mal' ? 'mal' : 'bem'}-${jeito}`; return window.CORPOS && CORPOS.includes(a) ? a : null; };
+  async function cenaAbertura() {
+    if (!hist() || cenasVistas.has('abertura')) return;
+    cenasVistas.add('abertura');
+    const H = S.historia, heroi = S.jogadores.find(P => P.lado === 'bem');
+    const id = `cena-${H.cap}-${heroi && /^carlos/i.test(heroi.nome) ? 'c' : 'v'}`;
+    if (!window.CENAS || !CENAS.includes(id)) return;
+    await cenaHist({ img: id, titulo: H.titulo || '', texto: H.capitulo || '', ms: 5200 });
+  }
+  // a Paciência passou da metade ou ficou por um fio: a cena do momento, com quem está sofrendo de corpo inteiro
+  function cenaPaciencia(P, antes) {
+    if (!hist() || !P) return;
+    const H = S.historia || {}, ini = ((H.regras && H.regras.paciencia) || 8000) + ((H.paciencia && H.paciencia[P.lado]) || 0);
+    const marcos = [[ini / 2, 'metade', 'Paciência pela metade!'], [1500, 'fio', 'Por um fio!']];
+    for (const [m, k, tit] of marcos) {
+      const chave = k + P.id;
+      if (antes > m && P.paciencia <= m && P.paciencia > 0 && !cenasVistas.has(chave)) {
+        cenasVistas.add(chave);
+        const a = corpoDe(P, 'dor'); if (!a) return;
+        const outro = S.jogadores.find(Q => Q !== P), b = outro && corpoDe(outro, 'vitoria');
+        const corpos = [{ arte: a, lado: P.id === EU ? 'esq' : 'dir' }]; if (b) corpos.push({ arte: b, lado: P.id === EU ? 'dir' : 'esq' });
+        setTimeout(() => cenaHist({ corpos, titulo: tit, texto: `${P.nome.split(/[ ,]/)[0]} está com ${P.paciencia} de Paciência.`, ms: 3600 }), 900);
+        return;
+      }
+    }
+  }
+  function cenaFim(V) {
+    if (!hist() || !V) return;
+    const P = S.jogadores.find(Q => Q !== V);
+    const a = corpoDe(V, 'vitoria'), b = P && corpoDe(P, 'dor');
+    const corpos = []; if (a) corpos.push({ arte: a, lado: V.id === EU ? 'esq' : 'dir' }); if (b) corpos.push({ arte: b, lado: V.id === EU ? 'dir' : 'esq' });
+    if (corpos.length) cenaHist({ corpos, titulo: `${V.nome.split(/[ ,]/)[0]} venceu!`, texto: S.historia && S.historia.titulo || '', ms: 4200 });
+  }
   async function rolarDados() {
+    await cenaAbertura();
     const d = document.createElement('div');
     d.className = 'dados';
     d.innerHTML = `<div class="dd-caixa"><h2>Quem começa?</h2><p>Cada um rola um dado. Quem tirar mais começa.</p>
@@ -3586,6 +3677,7 @@
     render();
     const v = vivos(), V = v.length === 1 ? v[0] : null;
     const venci = V && V.id === EU;
+    cenaFim(V);
     if (S.historia && V) sessionStorage.setItem('duelo-historia-resultado', JSON.stringify({ cap: S.historia.cap, venceu: V.nome, lado: V.lado, quando: S.historia.quando }));
     (venci ? som.vitoria : som.derrota)();
     const saidas = S.saidas || [];
@@ -4292,7 +4384,7 @@
   function correnteFim() { corr.selos.forEach(x => x.el.remove()); corr.selos.clear(); if (corr.svg) { corr.svg.remove(); corr.svg = null; } tirarEscuro(); }
 
   Object.assign(tela, {
-    correnteElo, correnteResolve, correnteParte, correnteFim, reacao,
+    correnteElo, correnteResolve, correnteParte, correnteFim, reacao, cenaPaciencia,
     acabou, animarAtaque, baixadaFx, casarFx, sincroFx, chamadoFx, comando, confronto, contar, corDaVez, decidir, desfazerFx, destaque, elAlvo, elDe, elJog, elos, entradaEpica, escolher, escolherAlvo, espera, estilhacar, faixa, fimDeJogo, flutuar, frente, fx, golpe, letreiro, livre, mostrarErro, nEspNovo, numero, perguntarHumano, pouso, preCarregar, querAssistir, raioFx, regrasDe, render, revelarCompra, rolarDados, sacrificioFx, salvarCfg, seloFx, tremer, turnoHumano,
     som, REDE,
     estado: (s, e, c) => { S = s; EU = e; cfg = c; },

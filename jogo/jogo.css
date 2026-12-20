@@ -2412,3 +2412,33 @@ body:has(.mesa.hist) .ver-arte img { max-height: calc(100vh - 48px); width: auto
   box-shadow: 0 0 0 2.5px #ffe7a0, 0 0 12px 3px rgba(255, 200, 80, .85), 0 0 28px 8px rgba(255, 160, 40, .35) !important; }
 .mesa.pc.hist .slot .carta.alvo:hover::after, .mesa.pc.hist .slot .carta.mirado::after { background: #ffd77a; filter: drop-shadow(0 0 5px rgba(255, 180, 60, .9)); }
 .mesa.pc.hist .slot .carta.mirado .pos::before { content: "" !important; display: block !important; position: absolute; inset: -3px; z-index: 5; border-radius: 6cqw; pointer-events: none; }
+
+/* v126, Modo História: reação de corpo inteiro (no lugar do rosto quadrado) */
+.reacao-corpo { position: fixed; z-index: 400; pointer-events: none; height: 74vh; aspect-ratio: 9 / 16; }
+.reacao-corpo.meu { left: 1vw; bottom: -2vh; }
+.reacao-corpo.deles { right: 1vw; top: 3vh; height: 64vh; }
+.reacao-corpo .rc-corpo { width: 100%; height: 100%; object-fit: contain; object-position: bottom; display: block; filter: drop-shadow(0 18px 26px rgba(0, 0, 0, .55)) drop-shadow(0 0 2px rgba(0, 0, 0, .6)); }
+.reacao-corpo.deles .rc-corpo { transform-origin: top; }
+.reacao-corpo .rc-fala { position: absolute; top: 9%; max-width: 240px; padding: 10px 14px; border-radius: 14px; background: #fffaf0; color: #2a1d17; font: 700 clamp(16px, 1.2vw, 21px)/1.2 var(--texto, system-ui), sans-serif; box-shadow: 0 8px 20px rgba(0, 0, 0, .45); white-space: nowrap; }
+.reacao-corpo.meu .rc-fala { left: 72%; }
+.reacao-corpo.deles .rc-fala { right: 72%; }
+.reacao-corpo .rc-fala b { display: block; font-size: .7em; letter-spacing: .08em; text-transform: uppercase; color: #8a6a3a; margin-bottom: 2px; }
+.reacao-corpo .rc-fala::before { content: ""; position: absolute; bottom: -14px; width: 0; height: 0; border: 9px solid transparent; }
+.reacao-corpo.meu .rc-fala::before { left: 14px; border-top-color: #fffaf0; }
+.reacao-corpo.deles .rc-fala::before { right: 14px; border-top-color: #fffaf0; }
+.reacao-corpo.r-dor .rc-fala { background: #ffe9e6; }
+.reacao-corpo.r-dor .rc-fala::before { border-top-color: #ffe9e6; }
+
+/* v126, Modo História: cena grande da história (cinema), antes, durante e depois do duelo */
+.cena-hist { position: fixed; inset: 0; z-index: 420; display: grid; place-items: center; background: rgba(6, 5, 10, .72); cursor: pointer; overflow: hidden; }
+.cena-hist .ch-faixa { position: absolute; left: 0; right: 0; top: 0; height: 9vh; background: #000; transform-origin: top; z-index: 3; }
+.cena-hist .ch-faixa.baixo { top: auto; bottom: 0; transform-origin: bottom; }
+.cena-hist .ch-quadro { position: absolute; inset: 9vh 0; overflow: hidden; }
+.cena-hist .ch-quadro img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.cena-hist .ch-corpos { position: absolute; inset: 9vh 4vw 9vh; z-index: 2; }
+.cena-hist .ch-corpo { position: absolute; bottom: 0; height: 100%; aspect-ratio: 9 / 16; object-fit: contain; object-position: bottom; filter: drop-shadow(0 20px 30px rgba(0, 0, 0, .6)); }
+.cena-hist .ch-corpo.esq { left: 6%; }
+.cena-hist .ch-corpo.dir { right: 6%; scale: -1 1; }
+.cena-hist .ch-texto { position: absolute; left: 0; right: 0; bottom: 11vh; z-index: 4; text-align: center; color: #f6ecd4; text-shadow: 0 3px 12px rgba(0, 0, 0, .9), 0 0 2px #000; }
+.cena-hist .ch-texto b { display: block; font: 900 clamp(34px, 4.2vw, 72px)/1.05 "Cinzel", Georgia, serif; letter-spacing: .03em; }
+.cena-hist .ch-texto span { display: block; margin-top: 6px; font: 700 clamp(16px, 1.5vw, 24px)/1.2 var(--texto, system-ui), sans-serif; letter-spacing: .08em; text-transform: uppercase; color: #e8c06a; }
