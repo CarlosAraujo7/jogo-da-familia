@@ -1,0 +1,8 @@
+Sons do Modo História (todos de domínio público, licença CC0 1.0: https://creativecommons.org/publicdomain/zero/1.0/)
+
+- Kenney Vleugels (www.kenney.nl): Casino Audio, Interface Sounds, Sci-fi Sounds, RPG Sound Pack, Digital SFX Set
+  (baixados do OpenGameArt.org: kenney_casino-audio.zip, kenney_interfaceSounds.zip, sci-fi_sounds.zip,
+  RPGsounds_Kenney.zip, Digital_SFX_Set.zip)
+- "100 CC0 SFX" (OpenGameArt.org, 100-CC0-SFX_0.zip): slam, hit, glass, gong, explosion
+
+Convertidos para OGG mono, com volume igualado. Os nomes dizem onde cada um toca no jogo (pouso, voo, compra, choque...).

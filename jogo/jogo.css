@@ -2366,3 +2366,19 @@ body:has(.mesa.hist) .ver-arte img { max-height: calc(100vh - 48px); width: auto
 .hist-on .fx.mira-anel::after { border-style: solid; inset: 18%; opacity: .7; }
 .hist-on .fx.mira-anel { border-color: #ffc94a; box-shadow: 0 0 16px 3px rgba(255, 170, 40, .8), inset 0 0 16px 2px rgba(255, 170, 40, .5); }
 .hist-on .fx.mira-feixe { background: linear-gradient(90deg, rgba(255, 140, 60, 0), #ff9a4a 30%, #fff1d8) !important; box-shadow: 0 0 14px rgba(255, 140, 60, .9) !important; }
+/* v121 · Modo História: ativação do adversário como no Master Duel (carta grande inclinada + quadro com o texto) */
+.destaque.dq-hist { display: flex; align-items: center; justify-content: center; gap: 34px; z-index: 150; cursor: pointer; }
+.destaque.dq-hist .dq-fundo { background: radial-gradient(ellipse at 45% 50%, rgba(0, 0, 0, .42), rgba(0, 0, 0, .7)); }
+.dq-hist .dqh-carta { position: relative; transform: perspective(1400px) rotateY(12deg); transform-origin: 50% 50%; filter: drop-shadow(0 30px 40px rgba(0, 0, 0, .7)) drop-shadow(0 0 18px color-mix(in srgb, var(--cor) 55%, transparent)); }
+.dq-hist .dqh-carta .z-zoom { --w: min(330px, calc((100vh - 220px) / 1.4)); }
+.dq-hist .dqh-quadro { position: relative; width: min(430px, 34vw); padding: 18px 22px 16px; border-radius: 10px; color: #f3ead8;
+  background: linear-gradient(180deg, rgba(22, 20, 28, .96), rgba(12, 11, 16, .96)); border: 1.5px solid color-mix(in srgb, var(--cor) 70%, #000);
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, .05) inset, 0 20px 40px rgba(0, 0, 0, .6); }
+.dq-hist .dqh-quadro::before { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 5px; border-radius: 10px 10px 0 0; background: var(--cor); }
+.dq-hist .dqh-quem { display: inline-block; font: 700 13px/1 var(--titulo); letter-spacing: .06em; text-transform: uppercase; color: #fff; background: var(--corq); padding: 6px 10px; border-radius: 5px; margin-bottom: 10px; }
+.dq-hist .dqh-tipo { font-size: 12px; font-weight: 700; color: var(--cor); letter-spacing: .03em; margin-bottom: 4px; }
+.dq-hist .dqh-nome { font: 700 24px/1.1 var(--titulo); margin-bottom: 10px; }
+.dq-hist .dqh-texto { font-size: 15px; line-height: 1.45; color: #e2d9c6; max-height: 40vh; overflow: auto; }
+.dq-hist .dqh-texto i { display: block; margin-top: 8px; opacity: .7; }
+.dq-hist .dqh-extra { margin-top: 12px; padding-top: 10px; border-top: 1px solid rgba(255, 255, 255, .1); font-weight: 700; color: var(--cor); font-size: 14px; }
+.dq-hist .dqh-dica { margin-top: 12px; font-size: 11px; opacity: .5; }

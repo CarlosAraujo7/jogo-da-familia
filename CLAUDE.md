@@ -100,13 +100,14 @@ Feito na v119 (20/12/2026):
 
 Feito na v120 (20/12/2026): artes das 4 Sincros e rostos de reação (dor, vitória e susto) do Pedro e da Milena, gerados no Gemini.
 
-Pendente:
+Feito na v121 e v122 (20/12/2026, só no Modo História 1x1 do computador): lista completa dos pedidos em `docs/PEDIDOS-CARLOS.md`; tela cheia desde o primeiro clique (e volta se sair); a carta vai ao campo com o caminho visível e o efeito só depois do pouso; clicar no painel ou na carta que o adversário ativou abre a carta inteira; baralho extra no canto (Sincro e Fusão não voltam do Cemitério); defesa sem empurrar o campo; ataque com recuo e ataque direto sem tirar a vida do lugar; efeito de alvo em canvas (esfera com cauda contínua e impacto); compra com o baralho no meio da tela; campo que escurece e racha com a perda de Paciência; falas mais longas; mira sem tracejado nem quadrado vermelho; Sincro com anéis verdes e estrelas; ativação do adversário com a carta grande e um quadro com o texto; sons gravados CC0 em `jogo/sons/` (créditos em `jogo/sons/CREDITOS.txt`) e música mais alta.
+
+Pendente (lista completa em `docs/PEDIDOS-CARLOS.md`):
 - O Carlos vai testar a perspectiva da especificação. Ela deixa o campo do adversário uns 10% menor, e ele disse que no Master Duel os dois têm praticamente o mesmo tamanho. Perguntar se fica, se diminui o ângulo ou se volta ao plano.
 - A especificação pedia giro no meio do voo para a carta baixada; ficou sem giro, porque ele pediu isso direto.
 - Sacrifícios (Invocação-Tributo) ainda não existem nas regras: a animação de tributo da especificação espera essa regra.
-- Sons da especificação: só a contagem da Paciência é nova; os outros usam os sons que já existiam.
 - Efeitos de ataque maiores (chamas, feixe de luz, laser, impulso), sem os riscos de luz que ele não gosta.
-- Do chat de descrição, ainda falta: fases com faixa para cada uma (Compra, Apoio, Principal 1, Batalha, Principal 2, Final), quadro com o texto do efeito no alto durante a ativação, histórico do duelo mais completo e estatísticas no fim.
+- Do chat de descrição, ainda falta: fases com faixa para cada uma (Compra, Apoio, Principal 1, Batalha, Principal 2, Final), histórico do duelo mais completo e estatísticas no fim.
 - Regras mais perto do Yu-Gi-Oh: velocidade de magia, equipamento destruído junto com o alvo, uma vez por turno, sacrifícios; ajustar os efeitos das cartas a isso.
 - Cenas da história animadas (botão "Animar" do Gemini).
 - Ouvir e ajustar as 6 músicas que se revezam (v115).

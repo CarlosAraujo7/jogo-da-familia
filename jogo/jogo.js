@@ -1246,7 +1246,7 @@
       let T = B;
       const escolher = i => { const C = CANCOES[i % CANCOES.length]; T = { ...B, ...C, tom: B.tom + (C.transp || 0), bpm: Math.round((C.bpm || B.bpm) * (B.longe ? .85 : 1)) }; };
       escolher(cancaoAtual);
-      const mestre = c.createGain(); mestre.gain.setValueAtTime(0.0001, t0); mestre.gain.exponentialRampToValueAtTime(.34, t0 + 4);
+      const mestre = c.createGain(); mestre.gain.setValueAtTime(0.0001, t0); mestre.gain.exponentialRampToValueAtTime(hist() ? .52 : .34, t0 + 4); // Modo História: música mais alta (estava baixa)
       // eco no tempo da música e um "salão" curto: dá corpo sem embolar
       const eco = c.createDelay(2), volta = c.createGain(), molhado = c.createGain();
       eco.delayTime.value = 60 / T.bpm * .75; volta.gain.value = T.longe ? .42 : .28; molhado.gain.value = .3;
@@ -1359,9 +1359,37 @@
     const toca = fn => (...a) => { const c = pronto(); if (c) fn(c, c.currentTime + .005, ...a); };
     const ultimo = {};
     const outro = (q, n) => { let i = Math.floor(Math.random() * n); if (n > 1 && i === ultimo[q]) i = (i + 1 + Math.floor(Math.random() * (n - 1))) % n; return (ultimo[q] = i); };
+    /* Modo História: sons gravados de verdade (pacotes CC0 do Kenney e do OpenGameArt, em jogo/sons/; créditos
+       em jogo/sons/CREDITOS.txt). Os do Master Duel são da Konami e não podem ir para um repositório público.
+       Cada som tem algumas variações, sorteadas sem repetir a anterior; enquanto não carregou, toca o sintetizado. */
+    const AMOSTRAS = { pouso: 4, voo: 4, compra: 5, virar: 2, chacoalho: 2, choque: 5, quebra: 5, estrondo: 2, carga: 3, acerto: 2, golpe: 3, hit: 3, cacos: 3,
+      batalha: 1, magia: 2, chamado: 2, armadilha: 1, cemiterio: 1, cura: 1, sacrificio: 1, marcar: 1, vez: 1, clique: 1, fechar: 1, abrir: 1, investida: 2, posicao: 1, dado: 4 };
+    const BUF = {};
+    let carregando = false;
+    function carregarAmostras(c) {
+      if (carregando) return; carregando = true;
+      for (const [nome, n] of Object.entries(AMOSTRAS)) for (let i = 0; i < n; i++) {
+        const arq = nome + '-' + (['choque', 'quebra', 'estrondo', 'carga', 'acerto'].includes(nome) ? i : i + 1);
+        fetch('sons/' + arq + '.ogg').then(r => r.ok ? r.arrayBuffer() : Promise.reject()).then(b => c.decodeAudioData(b)).then(buf => { (BUF[nome] = BUF[nome] || []).push(buf); }).catch(() => { });
+      }
+    }
+    // toca uma variação gravada; devolve false se ainda não tem (aí quem chamou toca o sintetizado)
+    function amostra(c, t, nome, vol = .8, ritmo = 1) {
+      const L = BUF[nome]; if (!L || !L.length) return false;
+      const s = c.createBufferSource(), g = c.createGain();
+      s.buffer = L[outro('a-' + nome, L.length)]; s.playbackRate.value = ritmo * (.96 + Math.random() * .08);
+      g.gain.value = vol; s.connect(g).connect(saida(c)); s.start(t);
+      return true;
+    }
+    // no Modo História, troca o som sintetizado pelo gravado (fn decide o que tocar; se não tocou nada, vai o sintetizado)
+    const gravado = (fn, sint) => (...a) => {
+      const c = pronto(); if (!c) return;
+      if (hist()) { carregarAmostras(c); if (fn(c, c.currentTime + .005, ...a) !== false) return; }
+      if (sint) sint(...a);
+    };
     const VOOS = [[.32, 350, 1800, 1.2], [.26, 500, 2600, 1.6], [.38, 260, 1300, 1], [.3, 420, 2200, 2.2]];
     const BAQUES = [[2500, 900, 300, 0], [3200, 1150, 360, .045], [2100, 760, 250, 0], [2800, 1000, 330, .06]];
-    return {
+    const SONS = {
       musica,
       abrir: toca((c, t) => sopro(c, t, .26, 500, 2600, .22)),
       fechar: toca((c, t) => sopro(c, t, .2, 2200, 600, .12)),
@@ -1423,6 +1451,40 @@
       chacoalho: toca((c, t, n = 1) => { const v = Math.min(1, .55 + n * .15); for (let i = 0; i < 9; i++) { const tt = t + i * .032 + Math.random() * .02; estalo(c, tt, .01, 'highpass', 2600 + Math.random() * 1500, .22 * v); estalo(c, tt, .02, 'bandpass', 1500 + Math.random() * 800, .14 * v); } }),
       rolar: toca((c, t, dur = .5) => { let tt = 0, g = .06; for (let i = 0; tt < dur && i < 14; i++) { const v = .32 * Math.pow(.8, i); estalo(c, t + tt, .012, 'highpass', 3000 + Math.random() * 1200, v); estalo(c, t + tt, .02, 'bandpass', 1700 + Math.random() * 600, v * .8); tt += g; g *= 1.18; } }),
     };
+    // o que cada som do Modo História toca (as camadas sintetizadas que ficam dão o peso que a gravação não tem)
+    const SINT = { ...SONS };
+    const G = (k, fn) => { SONS[k] = gravado(fn, SINT[k]); };
+    G('abrir', (c, t) => amostra(c, t, 'virar', .45, 1.1));
+    G('fechar', (c, t) => amostra(c, t, 'fechar', .35));
+    G('compra', (c, t) => amostra(c, t, 'compra', .8));
+    G('voo', (c, t) => amostra(c, t, 'voo', .6));
+    G('baque', (c, t, peso = 1) => { if (!amostra(c, t, 'pouso', .75 + peso * .1)) return false; if (peso >= 2) SINT.baque(peso - 1); });
+    G('estrondo', (c, t) => amostra(c, t, 'estrondo', .9));
+    G('acerto', (c, t) => { if (!amostra(c, t, 'acerto', .55)) return false; amostra(c, t, 'hit', .5); });
+    G('golpe', (c, t, forte) => { if (!amostra(c, t, 'golpe', forte ? .95 : .75)) return false; if (forte) SINT.golpe(forte); });
+    G('marcar', (c, t) => amostra(c, t, 'marcar', .6));
+    G('cemiterio', (c, t, n = 1) => { for (let i = 0; i < Math.min(n, 3); i++) if (!amostra(c, t + i * .1, 'cemiterio', .5)) return false; });
+    G('virar', (c, t) => amostra(c, t, 'virar', .65));
+    G('posicao', (c, t) => amostra(c, t, 'posicao', .7, .9));
+    G('magia', (c, t) => amostra(c, t, 'magia', .7));
+    G('armadilha', (c, t) => amostra(c, t, 'armadilha', .75));
+    G('chamado', (c, t) => { if (!amostra(c, t, 'chamado', .7)) return false; SINT.chamado(); });
+    G('batalha', (c, t) => amostra(c, t, 'batalha', .55));
+    G('carga', (c, t, forca = 1) => amostra(c, t, 'carga', .55 + forca * .1, 1.05 - forca * .05));
+    G('investida', (c, t) => amostra(c, t, 'investida', .8));
+    G('choque', (c, t, forte) => { if (!amostra(c, t, 'choque', .8)) return false; amostra(c, t, 'golpe', forte ? .85 : .5); if (forte) SINT.choque(forte); });
+    G('quebra', (c, t) => { if (!amostra(c, t, 'quebra', .85)) return false; amostra(c, t + .03, 'cacos', .55); });
+    G('bloqueio', (c, t) => amostra(c, t, 'choque', .65, 1.15));
+    G('cura', (c, t) => amostra(c, t, 'cura', .6));
+    G('vez', (c, t) => amostra(c, t, 'vez', .55));
+    G('chacoalho', (c, t) => amostra(c, t, 'chacoalho', .7));
+    G('sacrificio', (c, t) => amostra(c, t, 'sacrificio', .6));
+    G('desfaz', (c, t) => { if (!amostra(c, t, 'cacos', .5)) return false; SINT.desfaz(); });
+    G('clique', (c, t) => amostra(c, t, 'clique', .5));
+    // dados: a primeira batida na mesa toca um dado de verdade rolando (as batidas menores e o rolar já estão nele)
+    G('dado', (c, t, f = 1) => { if (!BUF.dado) return false; if (f >= 1) amostra(c, t, 'dado', .85); });
+    G('rolar', () => { if (!BUF.dado) return false; });
+    return SONS;
   })();
 
   function capturar() {
@@ -1889,7 +1951,49 @@
     d.remove();
   }
 
+  // Modo História: a ativação do adversário como no Master Duel. A carta sai da casa dela e fica grande à esquerda
+  // do meio, um pouco inclinada; ao lado, um quadro com quem ativou, o tipo, o nome e o texto do efeito.
+  // Clicar na carta abre a carta inteira; clicar em outro lugar segue o jogo.
+  async function destaqueHist(c, quem, extra, acao) {
+    await livre();
+    const el = elDe(c), r = el && el.getBoundingClientRect();
+    const cor = corDe(c), eu = quem.id === EU;
+    const d = document.createElement('div');
+    d.className = 'destaque dq-hist';
+    d.style.setProperty('--cor', cor);
+    d.innerHTML = `<div class="dq-fundo"></div>
+      <div class="dqh-carta">${htmlCarta(c, { cls: 'z-zoom', solta: true })}</div>
+      <div class="dqh-quadro">
+        <div class="dqh-quem" style="--corq:${COR[quem.nome] || '#555'}">${eu ? 'Você ' + esc(acao) : esc(quem.nome.split(/[ ,]/)[0]) + ' ' + esc(acao)}</div>
+        <div class="dqh-tipo">${esc(tipoDe(c))}</div>
+        <div class="dqh-nome">${esc(c.nome)}</div>
+        <div class="dqh-texto">${textoDe(c)}</div>
+        ${extra ? `<div class="dqh-extra">${esc(extra)}</div>` : ''}
+        <div class="dqh-dica">Clique na carta para ler inteira</div>
+      </div>`;
+    camada.append(d);
+    const caixa = d.querySelector('.dqh-carta'), carta = caixa.querySelector('.carta'), quadro = d.querySelector('.dqh-quadro');
+    const b = carta.getBoundingClientRect();
+    d.querySelector('.dq-fundo').animate([{ opacity: 0 }, { opacity: 1 }], { duration: 300, fill: 'backwards' });
+    const de = r && r.width ? `translate(${r.left + r.width / 2 - (b.left + b.width / 2)}px,${r.top + r.height / 2 - (b.top + b.height / 2)}px) scale(${r.width / b.width})${eu ? '' : ' rotate(180deg)'}` : 'translateY(40px) scale(.6)';
+    caixa.animate([{ transform: de, opacity: r && r.width ? 1 : 0 }, { transform: 'perspective(1400px) rotateY(16deg) translateY(-14px) scale(1.04)', opacity: 1, offset: .75 }, { transform: 'perspective(1400px) rotateY(12deg)', opacity: 1 }],
+      { duration: 620, easing: 'cubic-bezier(.25,.8,.3,1)', fill: 'backwards' });
+    quadro.animate([{ transform: 'translateX(-30px)', opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 420, delay: 380, easing: 'cubic-bezier(.2,.8,.3,1)', fill: 'backwards' });
+    som.abrir && som.abrir();
+    let clicou = false;
+    // tempo para ler: cresce com o tamanho do texto (entre 2,6 s e 5 s)
+    const ler = Math.min(5000, 2600 + quadro.querySelector('.dqh-texto').textContent.length * 12);
+    await Promise.race([new Promise(r_ => setTimeout(r_, ler)), new Promise(res => d.addEventListener('click', ev => { clicou = !!ev.target.closest('.dqh-carta'); res(); }, { once: true }))]);
+    const rr = el && el.isConnected && el.getBoundingClientRect(), b2 = caixa.getBoundingClientRect();
+    const para = rr && rr.width ? `translate(${rr.left + rr.width / 2 - (b2.left + b2.width / 2)}px,${rr.top + rr.height / 2 - (b2.top + b2.height / 2)}px) scale(${rr.width / b2.width})${eu ? '' : ' rotate(180deg)'}` : 'scale(.6)';
+    quadro.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 200, fill: 'forwards' });
+    d.querySelector('.dq-fundo').animate([{ opacity: 1 }, { opacity: 0 }], { duration: 380, fill: 'forwards' });
+    await acabou(caixa.animate([{ transform: 'perspective(1400px) rotateY(12deg)', opacity: 1 }, { transform: para, opacity: rr && rr.width ? 1 : 0 }], { duration: 380, easing: 'cubic-bezier(.5,0,.3,1)', fill: 'forwards' }));
+    d.remove();
+    if (clicou) cartaCheia(c);
+  }
   async function destaque(c, quem, extra, acao = 'ativou') {
+    if (hist()) return destaqueHist(c, quem, extra, acao);
     await livre();
     const el = elDe(c), r = el && el.getBoundingClientRect();
     const d = document.createElement('div');
@@ -2103,6 +2207,7 @@
       const r = 3 + Math.random() * 6;
       PART.itens.push({ passo(cx, dt) { t += dt; if (t > vida) return false; vx *= .9; vy = vy * .9 + 260 * dt; px += vx * dt; py += vy * dt; brilho(cx, px, py, r * (1 - t / vida * .6), cor, 1 - t / vida); } });
     }
+    partRodar();
   }
   function ondaCanvas(x, y, cor, raio, dur, largura = 10) {
     const t0 = performance.now();
@@ -2112,6 +2217,7 @@
       cx.strokeStyle = rgba(cor, (1 - k) * .9); cx.lineWidth = largura * (1 - k) + 1;
       cx.beginPath(); cx.ellipse(x, y, r, r * .72, 0, 0, Math.PI * 2); cx.stroke();
     } });
+    partRodar();
   }
   // o efeito sai da carta e acerta o alvo: carrega energia na carta, uma esfera com cauda contínua voa em arco
   // até o alvo e explode nele (faíscas, duas ondas, tranco e brilho da cor do efeito no alvo)
@@ -2218,9 +2324,76 @@
   const semVoo = new Set(); // cartas que sumiram no "puf": não voam para o Cemitério no próximo desenho
   /* Sincro: os dois materiais se levantam, anéis verdes descem em volta deles e eles se fundem num ponto de luz
      no lugar do primeiro (sem piscar). A Sincro cai ali logo depois. */
+  // Modo História: a Sincro no estilo do Master Duel. As duas cartas sobem e se desfazem nas estrelas delas;
+  // a primeira vira anéis verdes empilhados, as estrelas da outra entram em fila pelos anéis, juntam no meio
+  // e a energia desce para a casa onde a Sincro vai entrar (sem clarão e sem raios)
+  function estrela(cx, x, y, r, cor, a) {
+    cx.save(); cx.translate(x, y); cx.beginPath();
+    for (let i = 0; i < 10; i++) { const ang = -Math.PI / 2 + i * Math.PI / 5, rr = i % 2 ? r * .45 : r; cx.lineTo(Math.cos(ang) * rr, Math.sin(ang) * rr); }
+    cx.closePath(); cx.fillStyle = `rgba(255,240,190,${a})`; cx.shadowColor = rgba(cor, a); cx.shadowBlur = r * 1.6; cx.fill(); cx.restore();
+  }
+  async function sincroHist(mats, els) {
+    partCanvas(); partRodar();
+    const VERDE = '#5dff9a', OURO = '#ffd77a';
+    const pts = els.map(meio), w = els[0].getBoundingClientRect().width;
+    const cx0 = pts.reduce((a, p) => a + p[0], 0) / pts.length, cy0 = pts.reduce((a, p) => a + p[1], 0) / pts.length;
+    const nA = Math.max(1, mats[0].nivel || 4), nB = Math.max(1, (mats[1] && mats[1].nivel) || nA);
+    const topo = cy0 - Math.min(VH() * .42, 360);
+    som.chamado();
+    // 1) as duas cartas sobem e se desfazem
+    els.forEach(el => { el.style.zIndex = 60; });
+    await Promise.all(els.map(el => acabou(el.animate([
+      { transform: 'none', filter: 'none', opacity: 1 },
+      { transform: 'translateY(-34px) scale(1.08)', filter: 'brightness(1.25) drop-shadow(0 0 14px #5dff9a)', opacity: 1, offset: .45 },
+      { transform: 'translateY(-60px) scale(.7)', filter: 'brightness(1.6) blur(3px)', opacity: 0 }], { duration: 760, easing: 'cubic-bezier(.4,0,.3,1)', fill: 'forwards' }))));
+    // 2) anéis (as estrelas da primeira) e estrelas (da segunda); tudo desenhado no canvas
+    const t0 = performance.now(), D = 2300, cxA = cx0;
+    const aneis = Array.from({ length: nA }, (_, i) => ({ y: topo + 50 + i * Math.min(78, (cy0 - topo - 90) / nA) }));
+    const ests = Array.from({ length: nB }, (_, i) => ({ x0: pts[1 % pts.length][0] + (i - (nB - 1) / 2) * 30, y0: pts[1 % pts.length][1] - 50, atraso: i * 90 }));
+    const rx = w * 1.45, ry = w * .36;
+    let tocou = false;
+    await new Promise(res => {
+      setTimeout(res, D + 300);
+      PART.itens.push({ passo(cx, dt, agora) {
+        const t = agora - t0; if (t > D) { res(); return false; }
+        // anéis: entram de baixo para cima girando, ficam e somem no fim
+        aneis.forEach((A, i) => {
+          const k = Math.min(1, Math.max(0, (t - i * 110) / 420)), e = 1 - Math.pow(1 - k, 3);
+          const sai = t > D - 420 ? (D - t) / 420 : 1;
+          if (k <= 0) return;
+          const y = cy0 + (A.y - cy0) * e, esc = .4 + .6 * e;
+          cx.lineWidth = 8; cx.strokeStyle = rgba(VERDE, .85 * sai); cx.shadowColor = VERDE; cx.shadowBlur = 22;
+          cx.beginPath(); cx.ellipse(cxA, y, rx * esc, ry * esc, 0, 0, Math.PI * 2); cx.stroke();
+          cx.lineWidth = 2.5; cx.strokeStyle = `rgba(230,255,240,${.9 * sai})`;
+          cx.beginPath(); cx.ellipse(cxA, y, rx * esc, ry * esc, 0, 0, Math.PI * 2); cx.stroke();
+          cx.shadowBlur = 0;
+        });
+        // estrelas: sobem até o alto, entram em fila pelo meio dos anéis e descem até o centro
+        ests.forEach((E, i) => {
+          const u = t - 260 - E.atraso; if (u < 0) return;
+          let x, y, a = 1;
+          if (u < 520) { const e = 1 - Math.pow(1 - u / 520, 3); x = E.x0 + (cxA - E.x0) * e; y = E.y0 + (topo - 10 - E.y0) * e; }
+          else if (u < 1250) { const e = (u - 520) / 730, ee = e * e; x = cxA; y = topo - 10 + (cy0 - 30 - topo + 10) * ee; }
+          else { x = cxA; y = cy0 - 30; a = Math.max(0, 1 - (u - 1250) / 300); }
+          estrela(cx, x, y, 18, OURO, a);
+          brilho(cx, x, y, 44, VERDE, .5 * a);
+        });
+        // núcleo: as estrelas se juntam e a energia desce na casa
+        const n = t - 1700;
+        if (n > 0) {
+          const k = Math.min(1, n / 450);
+          brilho(cx, cxA, cy0 - 30 + 30 * k, 50 + 90 * Math.sin(k * Math.PI), VERDE, .75 * (1 - k * .6));
+          if (!tocou) { tocou = true; som.acerto && som.acerto(); ondaCanvas(cxA, cy0, VERDE, w * 1.6, 760, 12); ondaCanvas(cxA, cy0, '#e8fff0', w * 1.1, 620, 5); }
+        }
+      } });
+      partRodar();
+    });
+    els.forEach(el => { el.style.zIndex = ''; });
+  }
   async function sincroFx(mats) {
     const els = mats.map(elDe).filter(Boolean);
     if (!els.length) return;
+    if (hist()) return sincroHist(mats, els);
     const k = Math.sqrt(R());
     som.chamado();
     const [cx, cy] = meio(els[0]), w = els[0].getBoundingClientRect().width;

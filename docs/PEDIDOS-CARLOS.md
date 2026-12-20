@@ -46,29 +46,29 @@ Nomes: só Carlos, Virna, Pedro e Milena aparecem com o nome real; os outros usa
 ## A. Pendentes: Modo História 1x1 no computador
 
 ### Tela e abertura
-- [ ] **Tela cheia sempre (20/12):** ao abrir o link do jogo, já fica em tela cheia e não sai mais. Isso substitui o pedido de 19/12 de não abrir em tela cheia. O navegador não deixa entrar em tela cheia sem um clique, então ela entra no primeiro clique e volta sozinha se sair.
+- [x] **Tela cheia sempre (20/12):** ao abrir o link do jogo, já fica em tela cheia e não sai mais. Isso substitui o pedido de 19/12 de não abrir em tela cheia. O navegador não deixa entrar em tela cheia sem um clique, então ela entra no primeiro clique e volta sozinha se sair.
 - [ ] Tela inicial própria do Modo História, com outra interface. O duelo continua parecido.
 
 ### Carta indo para o campo
-- [ ] **Mostrar o caminho da carta (20/12):** ela não pode ir quase instantaneamente para cima da casa, parar e só então pousar. O trajeto da mão até a casa tem que ser visto, reto e longo como no Master Duel, e depois vem o pouso agressivo.
-- [ ] **Primeiro a carta pousa, depois aparece o efeito** e ele é ativado (20/12). O som e o impacto acontecem no exato momento em que a carta bate na mesa, sem aviso depois (19/12).
+- [x] **Mostrar o caminho da carta (20/12):** ela não pode ir quase instantaneamente para cima da casa, parar e só então pousar. O trajeto da mão até a casa tem que ser visto, reto e longo como no Master Duel, e depois vem o pouso agressivo.
+- [x] **Primeiro a carta pousa, depois aparece o efeito** e ele é ativado (20/12). O som e o impacto acontecem no exato momento em que a carta bate na mesa, sem aviso depois (19/12).
 - [ ] Personagem muito forte pousa ainda mais pesado: racha o chão e treme a mesa (18/12). Ataque com mais de 4000 ainda mais estrondoso.
 - [ ] Carta do adversário vai direto para o campo dele, sem passar pelo meio da tela.
 
 ### Compra de carta
-- [ ] **Compra como no Master Duel (20/12):** o baralho vai para o meio da tela, faz a animação de puxar a carta e a carta vai para a mão.
+- [x] **Compra como no Master Duel (20/12):** o baralho vai para o meio da tela, faz a animação de puxar a carta e a carta vai para a mão.
 
 ### Mão e painel da carta
-- [ ] **Painel lateral (20/12):** clicar na carta do painel abre a **carta completa**. Só clicar de novo na arte, dentro dela, abre a arte sozinha.
-- [ ] **Carta que o adversário ativa (20/12):** ao clicar nela, abre a carta completa, não a arte.
+- [x] **Painel lateral (20/12):** clicar na carta do painel abre a **carta completa**. Só clicar de novo na arte, dentro dela, abre a arte sozinha.
+- [x] **Carta que o adversário ativa (20/12):** ao clicar nela, abre a carta completa, não a arte.
 - [ ] A carta que estou lendo não fecha quando outro jogador age; ela fica aberta até eu fechar (18/12).
 - [ ] A carta aberta sai da mão crescendo e volta exatamente para o lugar dela, sem tremida no fim (18/12).
 - [ ] Mão: confirmar que o hover discreto e o clique que trava a carta continuam sem bugs quando entra carta nova (19/12 e 20/12).
 - [ ] Verso das cartas: sem bug ao passar o mouse e sem o "quadrado estranho" (19/12).
 
 ### Campo
-- [ ] **Defesa não descentraliza nada (20/12):** quando uma carta fica em defesa, o campo e os outros componentes não se mexem. O espaço entre as casas já tem que caber a carta deitada.
-- [ ] **O campo vai se degradando** conforme o dono perde vida, o meu e o do adversário (20/12). Rachaduras e escurecimento aos poucos, sem pontilhado.
+- [x] **Defesa não descentraliza nada (20/12):** quando uma carta fica em defesa, o campo e os outros componentes não se mexem. O espaço entre as casas já tem que caber a carta deitada.
+- [x] **O campo vai se degradando** conforme o dono perde vida, o meu e o do adversário (20/12). Rachaduras e escurecimento aos poucos, sem pontilhado.
 - [ ] Os dois campos com praticamente o mesmo tamanho. Perguntar ao Carlos sobre a perspectiva de 25°, que deixa o do adversário uns 10% menor.
 - [ ] Bolinhas de invocação com uma arte melhor, como uma cruz igual à do logo das cartas (19/12).
 - [ ] Cemitério menor, mais redondo, na segunda fileira, perto de cada jogador (19/12).
@@ -76,16 +76,16 @@ Nomes: só Carlos, Virna, Pedro e Milena aparecem com o nome real; os outros usa
 - [ ] Carta posicionada não perde o logo nem dá bug no hover (19/12).
 
 ### Baralho extra, Sincro e Fusão
-- [ ] **Baralho extra no canto esquerdo (20/12):** as Sincros e as Fusões ficam ali, visíveis.
-- [ ] **Só invoca o que ainda está no baralho extra.** Uma Sincro ou Fusão no Cemitério não pode ser invocada de novo.
-- [ ] **Animação da Sincro melhor (20/12):** mais elaborada e no padrão Master Duel.
+- [x] **Baralho extra no canto esquerdo (20/12):** as Sincros e as Fusões ficam ali, visíveis.
+- [x] **Só invoca o que ainda está no baralho extra.** Uma Sincro ou Fusão no Cemitério não pode ser invocada de novo.
+- [x] **Animação da Sincro melhor (20/12):** mais elaborada e no padrão Master Duel.
 - [ ] Fusão em furacão: a carta nova sai do centro do redemoinho (19/12). Conferir se está no Modo História.
 - [ ] Sacrifício (Invocação-Tributo): ainda não existe nas regras. Os materiais ficam marcados, se dissolvem em luz, um pilar desce e o impacto é mais forte (especificação de 20/12 e pedido de 18/12). A carta forte entra na casa da que foi sacrificada.
 
 ### Ataque
-- [ ] **Ataque mais agressivo (20/12):** a carta recua para pegar impulso e então avança com força.
-- [ ] **Escolher o alvo do ataque está feio (20/12):** refazer a seta, a mira e o destaque do alvo no estilo Master Duel, sem o quadrado vermelho.
-- [ ] **Ataque direto (20/12):**
+- [x] **Ataque mais agressivo (20/12):** a carta recua para pegar impulso e então avança com força.
+- [x] **Escolher o alvo do ataque está feio (20/12):** refazer a seta, a mira e o destaque do alvo no estilo Master Duel, sem o quadrado vermelho.
+- [x] **Ataque direto (20/12):**
   - hoje a tela buga e a barra de vida do adversário sai do lugar; corrigir;
   - o impacto tem que ser muito maior: golpe no rosto ou avatar do adversário, tremor, dano grande.
 - [ ] A seta não pode apontar para o jogador quando ele tem Personagem no campo, a não ser que a carta ataque direto (18/12 e 19/12).
@@ -93,14 +93,14 @@ Nomes: só Carlos, Virna, Pedro e Milena aparecem com o nome real; os outros usa
 - [ ] Ao atacar Personagem virado para baixo, não mostrar a DEF dele antes de revelar (18/12).
 
 ### Ativação, efeitos e alvos
-- [ ] **Ativação de carta resposta do adversário está feia (20/12):** fazer como no Master Duel, com a carta grande, o texto do efeito e o tipo.
-- [ ] **Efeito que mira uma carta (ex.: −500 de ATQ):**
+- [x] **Ativação de carta resposta do adversário está feia (20/12):** fazer como no Master Duel, com a carta grande, o texto do efeito e o tipo.
+- [x] **Efeito que mira uma carta (ex.: −500 de ATQ):**
   - hoje vai uma linha fina com uma bolinha até o alvo;
   - tem que ser algo bem mais elaborado: um poder maior, um destaque maior, partículas, impacto no alvo e o número subindo ou caindo (20/12);
   - pode importar efeitos.
 - [ ] Ao escolher alvo de um efeito (inimigo ou aliado), deixar bem claro quais dá para escolher, com animação boa (19/12). Só dá para escolher cartas viradas para cima (19/12).
 - [ ] Menu de resposta ("ativar / deixar passar") como uma mensagem no centro, não uma caixa lateral grande (19/12).
-- [ ] Quadro com o texto do efeito no alto durante a ativação (chat de descrição).
+- [x] Quadro com o texto do efeito no alto durante a ativação (chat de descrição).
 - [ ] O Equipamento só pode ser ativado se houver Personagem virado para cima (18/12).
 
 ### Dano e Paciência
@@ -108,7 +108,7 @@ Nomes: só Carlos, Virna, Pedro e Milena aparecem com o nome real; os outros usa
 - [ ] Ao chegar a 0: impacto final grave e tela de fim.
 
 ### Reações e falas
-- [ ] **A tela do personagem com a fala do Carlos ou da Virna fica mais tempo (20/12)**, para dar tempo de ver.
+- [x] **A tela do personagem com a fala do Carlos ou da Virna fica mais tempo (20/12)**, para dar tempo de ver.
 
 ### Fases, menus e histórico
 - [ ] Faixa para cada fase: Compra, Apoio, Principal 1, Batalha, Principal 2, Final.
@@ -117,11 +117,11 @@ Nomes: só Carlos, Virna, Pedro e Milena aparecem com o nome real; os outros usa
 - [ ] Tela de fim de duelo com o campeão, a foto de perfil, a comemoração e as estatísticas (18/12 e chat).
 
 ### Sons e música
-- [ ] **Sons ruins (20/12):** trocar por sons no estilo do Master Duel. Os sons originais da Konami não podem ir para um repositório público (direitos autorais). Usar bibliotecas livres (CC0, como Kenney e Freesound) parecidas, ou gerar.
+- [x] **Sons ruins (20/12):** trocar por sons no estilo do Master Duel. Os sons originais da Konami não podem ir para um repositório público (direitos autorais). Usar bibliotecas livres (CC0, como Kenney e Freesound) parecidas, ou gerar.
 - [ ] Os sons não podem ser curtos nem abafados: têm que ser soltos e encorpados (18/12 e 19/12). Por exemplo, um "pá" no golpe, uma destruição de verdade e variedade para não repetir.
-- [ ] Som de dados que pareça dados, tocando junto com a animação (18/12).
+- [x] Som de dados que pareça dados, tocando junto com a animação (18/12).
 - [ ] Música:
-  - o volume está baixo (19/12);
+  - o volume está baixo (19/12); [x] mais alto no Modo História (v121)
   - ouvir e ajustar as 6 músicas que se revezam.
 
 ### Regras perto do Yu-Gi-Oh
