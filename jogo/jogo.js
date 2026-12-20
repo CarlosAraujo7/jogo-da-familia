@@ -598,6 +598,7 @@
   // Modo História: o campo de cada um vai se desgastando (escurece e racha) conforme ele perde Paciência
   const pacMax = {};
   function desgaste(P) {
+    return ''; // v128: tirado a pedido do Carlos (o campo rachando com a perda de Paciência ficou horrível)
     if (!hist()) return '';
     pacMax[P.id] = Math.max(pacMax[P.id] || 0, P.paciencia);
     const d = Math.max(0, Math.min(1, 1 - P.paciencia / (pacMax[P.id] || 1)));
@@ -3645,18 +3646,26 @@
   /* v126, Modo História: cenas grandes da história no meio do duelo (antes, durante e depois).
      cena: imagem 16:9 de jogo/cenas (CENAS, de cenas/lista.js) ou o corpo inteiro de quem está na cena. */
   const cenasVistas = new Set();
-  function cenaHist({ img, corpos = [], titulo = '', texto = '', ms = 4200 }) {
+  function cenaHist({ img, corpos = [], titulo = '', texto = '', ms = 4200, legendas = [] }) {
     if (!hist()) return Promise.resolve();
     document.querySelectorAll('.cena-hist').forEach(e => e.remove());
     const d = document.createElement('div');
     d.className = 'cena-hist' + (img ? ' com-img' : '');
-    d.innerHTML = `<i class="ch-faixa"></i><i class="ch-faixa baixo"></i>${img ? `<div class="ch-quadro"><img src="cenas/${img}.jpg?v=${window.CENAS_V || 1}" alt=""></div>` : ''}<div class="ch-corpos">${corpos.map(c => `<img class="ch-corpo ${c.lado}" src="reacoes/${c.arte}.webp?v=${window.CORPOS_V || 1}" alt="">`).join('')}</div><div class="ch-texto">${titulo ? `<b>${esc(titulo)}</b>` : ''}${texto ? `<span>${esc(texto)}</span>` : ''}</div>`;
+    const src = img ? `cenas/${img}.jpg?v=${window.CENAS_V || 1}` : '';
+    d.innerHTML = `<i class="ch-faixa"></i><i class="ch-faixa baixo"></i>${img ? `<div class="ch-fundo" style="background-image:url('${src}')"></div><div class="ch-quadro"><img src="${src}" alt=""></div>` : ''}<div class="ch-corpos">${corpos.map(c => `<img class="ch-corpo ${c.lado}" src="reacoes/${c.arte}.webp?v=${window.CORPOS_V || 1}" alt="">`).join('')}</div><div class="ch-texto">${titulo ? `<b>${esc(titulo)}</b>` : ''}${texto ? `<span>${esc(texto)}</span>` : ''}</div>`;
     document.body.append(d);
     const R_ = R();
     const dur = ms * Math.min(R_, 1.2);
     d.animate([{ opacity: 0 }, { opacity: 1, offset: .08 }, { opacity: 1, offset: .9 }, { opacity: 0 }], { duration: dur, fill: 'forwards' });
     d.querySelectorAll('.ch-faixa').forEach((f, i) => f.animate([{ transform: `scaleY(0)` }, { transform: 'none', offset: .1 }, { transform: 'none', offset: .9 }, { transform: 'scaleY(0)' }], { duration: dur, fill: 'forwards', easing: 'ease-in-out' }));
-    const q = d.querySelector('.ch-quadro img'); if (q) q.animate([{ transform: 'scale(1.04) translateX(1%)' }, { transform: 'scale(1.12) translateX(-1%)' }], { duration: dur, easing: 'linear', fill: 'forwards' });
+    // v128: sem zoom na imagem (ampliar a cena de 1344 px deixava borrado); ela entra parada e nítida
+    const q = d.querySelector('.ch-quadro'); if (q) q.animate([{ opacity: 0, transform: 'translateY(14px)' }, { opacity: 1, transform: 'none' }], { duration: 600, easing: 'cubic-bezier(.2,.8,.3,1)', fill: 'backwards' });
+    // a história contada em legendas, uma frase por vez, por baixo da imagem
+    if (legendas.length) {
+      const lg = document.createElement('div'); lg.className = 'ch-legenda'; d.append(lg);
+      const cada = (dur - 900) / legendas.length;
+      legendas.forEach((t, i) => setTimeout(() => { if (!d.isConnected) return; lg.textContent = t; lg.animate([{ opacity: 0, transform: 'translateY(8px)' }, { opacity: 1, transform: 'none', offset: .12 }, { opacity: 1, offset: .9 }, { opacity: 0 }], { duration: cada, fill: 'both' }); }, 500 + i * cada));
+    }
     d.querySelectorAll('.ch-corpo').forEach((c, i) => c.animate([{ transform: `translateX(${c.classList.contains('dir') ? 40 : -40}%)`, opacity: 0 }, { transform: 'none', opacity: 1, offset: .14 }, { transform: 'none', opacity: 1, offset: .88 }, { opacity: 0 }], { duration: dur, delay: i * 140, easing: 'cubic-bezier(.2,.8,.3,1)', fill: 'both' }));
     const tx = d.querySelector('.ch-texto'); tx.animate([{ opacity: 0, transform: 'translateY(18px)' }, { opacity: 1, transform: 'none', offset: .16 }, { opacity: 1, offset: .88 }, { opacity: 0 }], { duration: dur, fill: 'both' });
     try { som.vez(); } catch (e) { }
@@ -3673,7 +3682,10 @@
     const H = S.historia, heroi = S.jogadores.find(P => P.lado === 'bem');
     const id = `cena-${H.cap}-${heroi && /^carlos/i.test(heroi.nome) ? 'c' : 'v'}`;
     if (!window.CENAS || !CENAS.includes(id)) return;
-    await cenaHist({ img: id, titulo: H.titulo || '', texto: H.capitulo || '', ms: 5200 });
+    const leg = (H.abertura || []).filter(Boolean);
+    // cada frase fica o tempo de ser lida (cerca de 14 letras por segundo, entre 3,5 e 7 s)
+    const ms = Math.max(5200, leg.reduce((t, f) => t + Math.max(3500, Math.min(7000, f.length * 70)), 1200));
+    await cenaHist({ img: id, titulo: H.titulo || '', texto: H.capitulo || '', ms, legendas: leg });
   }
   // a Paciência passou da metade ou ficou por um fio: a cena do momento, com quem está sofrendo de corpo inteiro
   function cenaPaciencia(P, antes) {
@@ -4250,9 +4262,36 @@
     a.seta.querySelector('.corpo').setAttribute('d', `M${x1},${y1} Q${cx},${cy} ${x2},${y2}`);
     a.seta.querySelector('.nucleo').setAttribute('d', `M${x1},${y1} Q${cx},${cy} ${x2},${y2}`);
     a.seta.classList.toggle('seta-hist', hist());
+    if (hist()) setaHist(a.seta, x1, y1, cx, cy, x2, y2);
     const m = a.seta.querySelector('.mira');
     m.setAttribute('cx', x2); m.setAttribute('cy', y2);
     a.seta.classList.toggle('travou', travou);
+  }
+  /* v128, Modo História: a seta é uma peça cheia (fina na carta, larga perto do alvo, com a ponta grande),
+     em degradê com contorno escuro, sem nada correndo nem piscando */
+  function setaHist(svg, x1, y1, cx, cy, x2, y2) {
+    let f = svg.querySelector('.seta-forma');
+    if (!f) {
+      svg.insertAdjacentHTML('beforeend', '<defs><linearGradient id="seta-gr" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#7a1d10" stop-opacity=".2"/><stop offset=".35" stop-color="#d9462a"/><stop offset="1" stop-color="#ffb347"/></linearGradient></defs><path class="seta-forma"/><path class="seta-brilho"/>');
+      f = svg.querySelector('.seta-forma');
+    }
+    const B = (t, a, b, c) => (1 - t) * (1 - t) * a + 2 * (1 - t) * t * b + t * t * c;
+    const D = (t, a, b, c) => 2 * (1 - t) * (b - a) + 2 * t * (c - b);
+    const len = Math.hypot(x2 - x1, y2 - y1), cab = Math.min(46, Math.max(26, len * .14));
+    // o corpo vai até onde começa a ponta
+    let tf = 1; for (let t = 1; t > 0; t -= .01) { if (Math.hypot(B(t, x1, cx, x2) - x2, B(t, y1, cy, y2) - y2) >= cab) { tf = t; break; } }
+    const N = 28, esq = [], dir = [], meio = [];
+    for (let i = 0; i <= N; i++) {
+      const t = tf * i / N, x = B(t, x1, cx, x2), y = B(t, y1, cy, y2), dx = D(t, x1, cx, x2), dy = D(t, y1, cy, y2), m = Math.hypot(dx, dy) || 1;
+      const w = 3 + 9 * Math.pow(i / N, .8), nx = -dy / m, ny = dx / m;
+      esq.push([x + nx * w, y + ny * w]); dir.push([x - nx * w, y - ny * w]); meio.push([x + nx * w * .35, y + ny * w * .35]);
+    }
+    const e = esq[N], d = dir[N], bx = B(tf, x1, cx, x2), by = B(tf, y1, cy, y2), ux = (x2 - bx) / cab, uy = (y2 - by) / cab;
+    const lw = cab * .62, a1 = [bx - uy * lw, by + ux * lw], a2 = [bx + uy * lw, by - ux * lw];
+    const P = q => q[0].toFixed(1) + ',' + q[1].toFixed(1);
+    f.setAttribute('d', 'M' + esq.map(P).join(' L') + ' L' + P(a1) + ' L' + x2.toFixed(1) + ',' + y2.toFixed(1) + ' L' + P(a2) + ' L' + dir.slice().reverse().map(P).join(' L') + ' Z');
+    svg.querySelector('.seta-brilho').setAttribute('d', 'M' + meio.slice(4).map(P).join(' L'));
+    const g = svg.querySelector('#seta-gr'); g.setAttribute('x1', x1); g.setAttribute('y1', y1); g.setAttribute('x2', x2); g.setAttribute('y2', y2);
   }
   function zonaEm(x, y) {
     let melhor = null;
@@ -4385,7 +4424,29 @@
     if (!corr.svg) { corr.svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg'); corr.svg.setAttribute('class', 'corrente-fio'); document.body.append(corr.svg); }
     const pts = [...corr.selos.values()].sort((a, b) => a.n - b.n).map(x => x.p);
     corr.svg.setAttribute('viewBox', `0 0 ${innerWidth} ${innerHeight}`);
+    if (hist()) { correnteElosHist(pts); return; }
     corr.svg.innerHTML = pts.slice(1).map((p, i) => { const q = pts[i]; return `<line x1="${q[0]}" y1="${q[1]}" x2="${p[0]}" y2="${p[1]}"/>`; }).join('');
+  }
+  /* v128, Modo História: uma corrente de verdade (elos de metal encaixados, um de frente e o seguinte de lado),
+     e não um tracejado. Os elos novos aparecem um a um, de uma carta até a outra. */
+  function correnteElosHist(pts) {
+    corr.svg.classList.add('hist');
+    const L = 22, defs = `<defs><linearGradient id="elo-ouro" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff2c4"/><stop offset=".45" stop-color="#e0b45c"/><stop offset="1" stop-color="#7a5418"/></linearGradient></defs>`;
+    let html = defs;
+    corr.feitos = corr.feitos || new Set();
+    pts.slice(1).forEach((p, i) => {
+      const q = pts[i], dx = p[0] - q[0], dy = p[1] - q[1], d = Math.hypot(dx, dy), ang = Math.atan2(dy, dx) * 180 / Math.PI;
+      const n = Math.max(2, Math.floor(d / L)), chave = i + ':' + n;
+      const novo = !corr.feitos.has(i); corr.feitos.add(i);
+      for (let j = 0; j < n; j++) {
+        const t = (j + .5) / n, x = q[0] + dx * t, y = q[1] + dy * t, deLado = j % 2;
+        const atraso = novo ? (j * 28) : 0;
+        html += `<g transform="translate(${x.toFixed(1)},${y.toFixed(1)}) rotate(${ang.toFixed(1)})"><g class="elo${novo ? ' novo' : ''}" style="animation-delay:${atraso}ms">${deLado
+          ? `<rect x="${-L * .62}" y="-2.6" width="${L * 1.24}" height="5.2" rx="2.6" fill="url(#elo-ouro)" stroke="#4a3210" stroke-width="1"/>`
+          : `<ellipse rx="${L * .62}" ry="${L * .34}" fill="none" stroke="#4a3210" stroke-width="6.5"/><ellipse rx="${L * .62}" ry="${L * .34}" fill="none" stroke="url(#elo-ouro)" stroke-width="4.2"/>`}</g></g>`;
+      }
+    });
+    corr.svg.innerHTML = html;
   }
   function correnteSelo(c, n) {
     if (corr.selos.has(n)) return;
@@ -4451,7 +4512,7 @@
   }
   // o escuro da corrente sai sempre que a corrente acaba (antes ficava preso quando um elo era anulado)
   const tirarEscuro = () => document.querySelectorAll('.corrente-escuro').forEach(e => { if (e.dataset.saindo) return; e.dataset.saindo = 1; e.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 300, fill: 'forwards' }).finished.then(() => e.remove(), () => e.remove()); setTimeout(() => e.remove(), 600); });
-  function correnteFim() { corr.selos.forEach(x => x.el.remove()); corr.selos.clear(); if (corr.svg) { corr.svg.remove(); corr.svg = null; } tirarEscuro(); }
+  function correnteFim() { corr.selos.forEach(x => x.el.remove()); corr.selos.clear(); corr.feitos = null; if (corr.svg) { corr.svg.remove(); corr.svg = null; } tirarEscuro(); }
 
   Object.assign(tela, {
     correnteElo, correnteResolve, correnteParte, correnteFim, reacao, cenaPaciencia, faixaFase,

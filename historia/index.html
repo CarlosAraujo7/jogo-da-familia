@@ -229,6 +229,7 @@
         lados: { [E.bem]: 'bem', [outro(E.bem)]: 'mal' },
         baralhos: { [E.bem]: baralho('bem').todas, [outro(E.bem)]: baralho('mal').todas },
         paciencia: d.paciencia || {}, mao, campo: d.campoInicial || {}, regras: C.regras,
+        abertura: (K.abertura || []).map(txt), // v128: a história contada em legendas na cena de abertura do duelo
       };
       sessionStorage.setItem('duelo-historia-duelo', JSON.stringify(H));
       sessionStorage.removeItem('duelo-historia-resultado');

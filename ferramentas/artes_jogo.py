@@ -114,7 +114,7 @@ def campos():
         img = Image.open(arq).convert('RGB')
         if img.width > 1920:
             img = img.resize((1920, round(img.height * 1920 / img.width)), Image.LANCZOS)
-        img.save(alvo, quality=84, optimize=True, progressive=True)
+        img.save(alvo, quality=93, optimize=True, progressive=True, subsampling=0)
     # rostos de reação do duelo (computador): reacao-<quem>-<jeito>.png vão para jogo/reacoes/ em 420 px
     RE = RAIZ / 'jogo' / 'reacoes'
     RE.mkdir(exist_ok=True)
@@ -163,7 +163,7 @@ def campos():
             continue
         img = Image.open(arq).convert('RGB')
         img.thumbnail((1600, 1600), Image.LANCZOS)
-        img.save(alvo, quality=84, optimize=True, progressive=True)
+        img.save(alvo, quality=93, optimize=True, progressive=True, subsampling=0)
     (CENAS / 'lista.js').write_text('/* Gerado por ferramentas/artes_jogo.py: cenas da história em jogo/cenas/. */\n'
         'window.CENAS = ' + json.dumps(sorted(f.stem for f in CENAS.glob('cena-*.jpg'))) + ';\n'
         'window.CENAS_V = ' + json.dumps(versao(CENAS)) + ';\n', encoding='utf-8')
