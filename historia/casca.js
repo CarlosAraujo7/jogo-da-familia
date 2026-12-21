@@ -34,6 +34,9 @@
       document.documentElement.style.overflow = 'hidden';
       calar();
     }
+    // v141: a página pode ter sumido aos poucos antes de trocar (a história escurece o corpo antes do duelo):
+    // o quadro mora dentro dela, então ela volta a aparecer, senão o duelo roda escondido numa tela preta
+    for (const el of [document.documentElement, document.body]) { try { el.getAnimations().forEach(x => x.cancel()); el.style.opacity = ''; } catch (e) { } }
     quadro.src = abs.href;
   };
   const deCima = window.top === window;

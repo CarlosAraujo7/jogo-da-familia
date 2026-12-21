@@ -69,7 +69,7 @@ Nomes: só Carlos, Virna, Pedro e Milena aparecem com o nome real; os outros usa
 ### Campo
 - [x] **Defesa não descentraliza nada (20/12):** quando uma carta fica em defesa, o campo e os outros componentes não se mexem. O espaço entre as casas já tem que caber a carta deitada.
 - [x] **O campo vai se degradando** conforme o dono perde vida, o meu e o do adversário (20/12). Rachaduras e escurecimento aos poucos, sem pontilhado.
-- [x] Os dois campos com praticamente o mesmo tamanho. A perspectiva de 25° deixa o do adversário uns 10% menor; o Carlos testou e decidiu que fica como está (20/12/2026).
+- [x] Os dois campos com praticamente o mesmo tamanho. A perspectiva era de 25° (20/12/2026); em 21/12 o Carlos achou que dava tontura e caiu para 8°.
 - [ ] Bolinhas de invocação com uma arte melhor, como uma cruz igual à do logo das cartas (19/12).
 - [ ] Cemitério menor, mais redondo, na segunda fileira, perto de cada jogador (19/12).
 - [ ] Baralho longe da mão (19/12).
@@ -168,6 +168,15 @@ O Carlos gostou muito do estado geral ("tá ficando legal"); o que mais incomoda
 - [x] (v137) Depois da Batalha, o botão diz "Fase principal": chamar de "Fase principal 2" e deixar claro.
 - [x] (v136) Ativação de armadilha do adversário: tirar o círculo roxo em volta da carta (o resto do efeito ele gostou).
 - Gostou: seta de ataque, artes, casamento (virar a carta) "100% perfeito", abrir a carta e o cemitério.
+
+### Pedidos de 21/12 (depois de jogar a v140)
+- [x] (v141) Às vezes a tela fica preta ao entrar, e ao clicar em "Começar o duelo" a tela fica preta com o duelo rodando por trás. Causa: a página do capítulo escurece antes de trocar e, em tela cheia, o duelo abria dentro dela.
+- [x] (v141) Pouso: a carta era posicionada "pela bunda" (deitava aos poucos) e com um zoom estranho, dos dois lados. Agora ela voa no próprio plano do campo e chega inteira de uma vez, no tamanho da casa.
+- [x] (v141) Tabuleiro com zoom demais: campo 20% menor (era 10%).
+- [x] (v141) A inclinação do campo dá tontura: caiu de 25° para 8° (`--incl-hist`).
+- [x] (v141) O texto "Fase principal 2" não cabia no balão: agora numa linha, com a legenda menor embaixo.
+- [x] (v141) Rachaduras do tabuleiro com artes próprias (Gemini, três forças: leve, média e forte, cada uma em 3 variações), em vez de traços em código. `ferramentas/rachas_jogo.py` tira o fundo verde e grava em `jogo/ui/`.
+- [ ] Cartas mais variadas e com jogabilidade melhor: hoje quase toda armadilha é "quando atacar, destruo o monstro", e os truques são aumentar ATQ e destruir. Quer bem mais cartas e efeitos mais trabalhados (exemplos: tomar o controle por um turno, anular o ataque e devolver o dano, travar uma fase do adversário, pegar uma carta do Cemitério dele, efeitos que dependem de quem está no campo).
 
 ### Sons e música
 - [x] **Sons ruins (20/12):** trocar por sons no estilo do Master Duel. Os sons originais da Konami não podem ir para um repositório público (direitos autorais). Usar bibliotecas livres (CC0, como Kenney e Freesound) parecidas, ou gerar.

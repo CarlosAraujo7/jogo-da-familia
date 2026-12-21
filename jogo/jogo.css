@@ -2189,8 +2189,9 @@ html.pc .tp-parente { --moldura: #9a5f34; --topo: 92, 46, 16; --tipo-txt: #7a452
    Lei: daqui em diante só se mexe aqui. Tudo com .mesa.pc.hist; as outras mesas ficam como estão. */
 
 /* mesa inclinada em 3D (perspectiva 1200 px, 25°): os dois campos são um tabuleiro só, girando em volta da linha do meio */
-.mesa.pc.hist .op-campo { transform-origin: 50% calc(100% + 25px); transform: perspective(1200px) rotateX(25deg); }
-.mesa.pc.hist .meu-grade { align-self: start !important; margin-top: 41px; transform-origin: 50% -25px; transform: perspective(1200px) rotateX(25deg); }
+/* v141: o Carlos achou a inclinação de 25° tonta: agora é bem leve (8°) */
+.mesa.pc.hist .op-campo { transform-origin: 50% calc(100% + 25px); transform: perspective(1200px) rotateX(var(--incl-hist, 8deg)); }
+.mesa.pc.hist .meu-grade { align-self: start !important; margin-top: 41px; transform-origin: 50% -25px; transform: perspective(1200px) rotateX(var(--incl-hist, 8deg)); }
 /* grade de 5 colunas: 14 px entre casas vizinhas e 16 px entre a fileira dos Personagens e a dos Truques */
 .mesa.pc.hist .linha { gap: 14px !important; }
 .mesa.pc.hist .meu-grade, .mesa.pc.hist .op-campo { row-gap: 16px !important; }
@@ -2664,3 +2665,30 @@ html.pc .painel.menu-painel.cf-hist { display: block; width: min(600px, 92vw); m
 .cf-hist .cf-vol b { width: 30px; text-align: right; font-size: 13px; color: #cfc8b8; font-variant-numeric: tabular-nums; }
 .cf-hist .cf-vol.mudo { opacity: .45; }
 .cf-hist .cf-link { background: none; border: 0; padding: 10px 0 4px; color: #9fb7e6; font: inherit; font-size: 13px; cursor: pointer; text-decoration: underline; text-underline-offset: 3px; }
+
+/* v141: sombra do voo no chão do próprio campo (dentro da caixa inclinada) */
+.sombra-voo.plano { position: absolute; }
+
+/* v141: "Fase principal 2" cabia mal no balão: o nome e a explicação ficam um embaixo do outro, dentro do botão */
+.mesa.pc.hist .med-op .mo-txt { display: flex; flex-direction: column; align-items: flex-start; gap: 3px; min-width: 0; }
+.mesa.pc.hist .med-op .mo-txt b { white-space: nowrap; font-size: 15px; }
+.mesa.pc.hist .med-op .mo-txt small { margin: 0; max-width: none; text-align: left; white-space: nowrap; opacity: .75; }
+
+/* v141: rachaduras com arte própria (gerada no Gemini, sem o fundo verde: ferramentas/rachas_jogo.py) */
+.mesa.pc.hist .linha .slot[data-racha="1"][data-rv="0"] { --racha: url("ui/racha-1-0.webp?v=1"); }
+.mesa.pc.hist .linha .slot[data-racha="1"][data-rv="1"] { --racha: url("ui/racha-1-1.webp?v=1"); }
+.mesa.pc.hist .linha .slot[data-racha="1"][data-rv="2"] { --racha: url("ui/racha-1-2.webp?v=1"); }
+.mesa.pc.hist .linha .slot[data-racha="2"][data-rv="0"] { --racha: url("ui/racha-2-0.webp?v=1"); }
+.mesa.pc.hist .linha .slot[data-racha="2"][data-rv="1"] { --racha: url("ui/racha-2-1.webp?v=1"); }
+.mesa.pc.hist .linha .slot[data-racha="2"][data-rv="2"] { --racha: url("ui/racha-2-2.webp?v=1"); }
+.mesa.pc.hist .linha .slot[data-racha="3"][data-rv="0"] { --racha: url("ui/racha-3-0.webp?v=1"); }
+.mesa.pc.hist .linha .slot[data-racha="3"][data-rv="1"] { --racha: url("ui/racha-3-1.webp?v=1"); }
+.mesa.pc.hist .linha .slot[data-racha="3"][data-rv="2"] { --racha: url("ui/racha-3-2.webp?v=1"); }
+.mesa.pc.hist .linha .slot[data-racha], .mesa.pc.hist .linha .slot.racha-giro[data-racha] { background: var(--racha) var(--racha-pos, 50% 50%) / var(--racha-tam, 170%) auto no-repeat, linear-gradient(160deg, rgba(255,255,255,.07), rgba(0,0,0,.2)) !important; }
+/* v141: a rachadura maior que a casa, para aparecer a pedra quebrada (inteira numa casa pequena só sobravam riscos pretos) */
+.mesa.pc.hist .linha .slot[data-racha="1"] { --racha-tam: 210%; }
+.mesa.pc.hist .linha .slot[data-racha="1"][data-rv="0"] { --racha-pos: 0% 0%; }
+.mesa.pc.hist .linha .slot[data-racha="1"][data-rv="1"] { --racha-pos: 100% 0%; }
+.mesa.pc.hist .linha .slot[data-racha="1"][data-rv="2"] { --racha-pos: 100% 100%; }
+.mesa.pc.hist .linha .slot[data-racha="2"] { --racha-tam: 180%; }
+.mesa.pc.hist .linha .slot[data-racha="3"] { --racha-tam: 150%; }

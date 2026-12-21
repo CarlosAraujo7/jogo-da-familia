@@ -661,7 +661,7 @@
         const atacantes = P.monstros.filter(m => m && !m.moita && !m.defesa && !m.atacou).length;
         const semAtq = semAtaque() ? 'Rodada de chegada' : !atacantes ? 'Ninguém pode atacar' : '';
         menu = `<div class="med-menu">${S.batalha
-          ? `<button class="med-op" data-acao="jogadas" ${oc}>${ic('magia')}<b>${hist() ? 'Fase principal 2' : 'Fase principal'}</b>${hist() ? '<small>Voltar a jogar cartas</small>' : ''}</button>`
+          ? `<button class="med-op" data-acao="jogadas" ${oc}>${ic('magia')}${hist() ? '<span class="mo-txt"><b>Fase principal 2</b><small>Voltar a jogar cartas</small></span>' : '<b>Fase principal</b>'}</button>`
           : `<button class="med-op bat" data-acao="batalha" ${oc || (semAtq ? 'disabled' : '')}>${ic('espada')}<b>Batalha</b>${semAtq ? `<small>${semAtq}</small>` : ''}</button>`}
           <button class="med-op fim" data-acao="encerrar" ${oc}>${ic('fim')}<b>Fim do turno</b></button></div>`;
       }
@@ -977,7 +977,8 @@
       // como no Master Duel: o campo do adversário um pouco menor que o seu (fica "mais longe")
       // (com a mesa 3D a perspectiva já deixa o de longe menor)
       // v136: no Modo História as casas ficam 10% menores, para sobrar distância entre os campos e até a mão (como no MD)
-      if (hist()) { fw *= .9; ow = fw; }
+      // v141: o Carlos ainda achou o tabuleiro com muito zoom: as casas ficam 20% menores que o que cabe
+      if (hist()) { fw *= .8; ow = fw; }
       else if (nOps === 1) ow = Math.min(ow, fw * (tres3d() ? 1 : .86));
       mw = maoPc(fw);
       mesa.style.setProperty('--hud', HUD() + 'px');
@@ -2837,8 +2838,70 @@
     await new Promise(r => setTimeout(r, 200));
     return true;
   }
-  // a carta voa da mão até a casa numa curva só (uma cópia por cima de tudo, porque o campo está inclinado em 3D)
+  /* v141: o Carlos viu a carta pousar "pela bunda" (a cópia voava reta na tela e só no fim achatava para a
+     inclinação do campo, então a parte de baixo encostava antes) e com um zoom estranho (a cópia esticava
+     diferente na largura e na altura). Agora a cópia voa dentro de uma caixa com a MESMA inclinação do campo:
+     sai da mão de pé, vai deitando no caminho até ficar paralela à mesa, um pouco acima da casa, e desce reta,
+     encostando inteira de uma vez, do tamanho exato da carta na casa. */
   function voarHist(el, r0, voo, rp) {
+    const w = el.offsetWidth, h = el.offsetHeight, plano = el.closest('.op-campo, .meu-grade');
+    if (!w || !r0 || !r0.width || !plano) return voarHistTela(el, r0, voo, rp);
+    const meu = el.dataset.dono === String(EU);
+    const daMao = meu && rp && rp.width;
+    if (daMao) r0 = rp;
+    // a posição da casa no campo sem a inclinação (só para medir; volta na mesma hora, sem aparecer)
+    const tr = plano.style.transform; plano.style.transform = 'none';
+    const pr = plano.getBoundingClientRect(), er = el.getBoundingClientRect();
+    plano.style.transform = tr;
+    const cs = getComputedStyle(plano);
+    if (!cs.transform || cs.transform === 'none') return voarHistTela(el, r0, voo, rp);
+    const [ox, oy] = cs.transformOrigin.split(' ').map(parseFloat);
+    const F = new DOMMatrix().translate(pr.left + ox, pr.top + oy).multiply(new DOMMatrix(cs.transform)).translate(-ox, -oy);
+    const proj = (X, Y) => { const p = F.transformPoint(new DOMPoint(X, Y, 0, 1)); return [p.x / p.w, p.y / p.w]; };
+    // ponto da tela → ponto no chão do campo (para a carta sair exatamente de onde está a da mão)
+    const noChao = (x, y) => {
+      const a1 = F.m11 - x * F.m14, b1 = F.m21 - x * F.m24, c1 = x * F.m44 - F.m41;
+      const a2 = F.m12 - y * F.m14, b2 = F.m22 - y * F.m24, c2 = y * F.m44 - F.m42, det = a1 * b2 - a2 * b1;
+      if (Math.abs(det) < 1e-9) return null;
+      const X = (c1 * b2 - c2 * b1) / det, Y = (a1 * c2 - a2 * c1) / det;
+      return F.transformPoint(new DOMPoint(X, Y, 0, 1)).w > .2 ? [X, Y] : null;
+    };
+    const L0 = er.left - pr.left, T0 = er.top - pr.top, Xs = L0 + w / 2, Ys = T0 + h / 2;
+    const ini = noChao(r0.left + r0.width / 2, r0.top + r0.height / 2);
+    if (!ini) return voarHistTela(el, r0, voo, rp);
+    const [Xh, Yh] = ini;
+    // tamanho de saída: o da carta na mão (a sua, levantada; a do adversário, a miniatura, com pelo menos 45%)
+    const ws = daMao ? r0.width : meu ? r0.width * 1.2 : Math.max(.45 * w, r0.width);
+    const pw = proj(Xh + w / 2, Yh)[0] - proj(Xh - w / 2, Yh)[0];
+    const s0 = pw > 1 ? ws / pw : 1;
+    const incl = parseFloat(cs.getPropertyValue('--incl-hist')) || 8;
+    const caixa = document.createElement('div');
+    caixa.className = 'voo-plano';
+    caixa.style.cssText = `position:fixed;left:${pr.left}px;top:${pr.top}px;width:${pr.width}px;height:${pr.height}px;margin:0;pointer-events:none;z-index:300;transform-style:preserve-3d;transform-origin:${cs.transformOrigin};transform:${cs.transform}`;
+    const g = el.cloneNode(true);
+    g.removeAttribute('data-uid');
+    g.classList.remove('hov', 'sel', 'ativavel', 'aro-azul', 'aro-azul-fraco', 'pode', 'alvo');
+    g.classList.add('voo-hist');
+    if (!meu) g.classList.add('voo-op');
+    g.style.cssText = `position:absolute;left:${L0}px;top:${T0}px;margin:0;--w:${w}px;width:${w}px;height:${h}px;transform-origin:50% 50%`;
+    // a sombra fica no chão do campo, embaixo da casa, e se define enquanto a carta desce
+    const sb = document.createElement('div');
+    sb.className = 'sombra-voo plano';
+    sb.style.cssText = `position:absolute;left:${L0}px;top:${T0}px;width:${w}px;height:${h}px`;
+    caixa.append(sb, g);
+    camada.append(caixa);
+    const alto = h * .32;
+    const T = (x, y, z, rx, k) => `translate3d(${x.toFixed(1)}px,${y.toFixed(1)}px,${z.toFixed(1)}px) rotateX(${rx.toFixed(2)}deg) scale(${k.toFixed(3)})`;
+    const vg = g.animate([
+      { transform: T(Xh - Xs, Yh - Ys, 0, -incl, s0), offset: 0, easing: 'cubic-bezier(.42,0,.38,1)' },
+      { transform: T(0, 0, alto, 0, 1), offset: .62, easing: 'cubic-bezier(.45,0,.7,1)' },
+      { transform: T(0, 0, 0, 0, 1), offset: 1 }], { duration: voo, fill: 'forwards' });
+    sb.animate([{ opacity: 0, transform: 'scale(.9)', filter: 'blur(12px)' }, { opacity: .3, transform: 'scale(.95)', filter: 'blur(9px)', offset: .62 }, { opacity: .6, transform: 'scale(1)', filter: 'blur(3px)', offset: .98 }, { opacity: 0, transform: 'scale(1)', filter: 'blur(3px)' }], { duration: voo, fill: 'forwards' });
+    vg.finished.then(() => caixa.remove(), () => caixa.remove());
+    el.animate([{ opacity: 0 }, { opacity: 0 }], { duration: voo });
+  }
+  // o voo antigo, reto na tela (fica para quando não dá para medir o campo)
+  function voarHistTela(el, r0, voo, rp) {
     const r = el.getBoundingClientRect(), w = el.offsetWidth, h = el.offsetHeight;
     if (!w || !r0 || !r0.width || !r.width) return;
     const g = el.cloneNode(true);

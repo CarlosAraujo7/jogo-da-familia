@@ -63,7 +63,7 @@ Regras fixas: o celular em pé está perfeito e não se mexe (no computador, tud
 Feito na v116 (20/12/2026): bordas de ação no estilo Master Duel (dourado = dá para ativar, azul forte = dá para invocar ou agir, azul fraco = Truque/Indireta que só dá para baixar, sem borda = sem ação), correndo como fluxo de energia (errado: o Carlos quer chama parada, corrigido na v117); carta da mão sobe com o mouse; painel da carta à esquerda (nome, carta pequena com nível/ATQ/DEF, faixa do tipo, texto); pouso em um movimento só, sem riscos de luz; rostos de reação de Carlos e Virna (dor, vitória, susto) com balão; cenário do Trono em 2K.
 
 Feito na v117 (20/12/2026, só no Modo História 1x1 do computador, atrás de `hist()`), seguindo a especificação que o Carlos colou:
-- Mesa inclinada (perspectiva 1200 px, 25°; o Carlos testou e decidiu que fica assim, 20/12/2026), os dois campos do mesmo tamanho de base e 57 px entre eles. O turno fica à esquerda dessa linha e o medalhão da fase à direita. As cartas do adversário ficam viradas 180°, com o ATQ/DEF de pé.
+- Mesa inclinada (perspectiva 1200 px; era 25°, e na v141 caiu para 8° porque dava tontura, 21/12/2026), os dois campos do mesmo tamanho de base e 57 px entre eles. O turno fica à esquerda dessa linha e o medalhão da fase à direita. As cartas do adversário ficam viradas 180°, com o ATQ/DEF de pé.
 - Mão:
   - passar o mouse levanta 35 px e aumenta para 1,2x em 100 ms, com brilho ciano;
   - clicar levanta a carta inteira e trava nela (as outras param de reagir ao mouse), com os botões logo acima dela;
@@ -151,6 +151,13 @@ Feito na v140 (21/12/2026, só no Modo História 1x1 do computador):
 - Sincro mais fluida: os anéis começam enquanto os materiais se desfazem e a carta espera mais baixo.
 - Menu de configurações próprio (`verMenuHist`): velocidade das animações, cenas no meio do duelo, abertura narrada, volume dos efeitos e da música (`volHist`, `som.volumes`), tela cheia e registro do duelo.
 - Artes com gente genérica refeitas com os rostos de quem já tem carta (Sincros, Guarda da Coroa, Feitiço, Cela, Portal, Vassourada, Rugido, Bênção, Muralha, Oração, Marmita, Baú Falso, Esfinge e Conta do Dragão). Prompts na PARTE 6 e 7 de `acervo/PROMPTS-HISTORIA.txt`. O `acervo/colar.ps1` guarda a arte anterior em `acervo/artes-antigas/` antes de gravar por cima.
+Feito na v141 (21/12/2026, só no Modo História 1x1 do computador):
+- Tela preta ao começar o duelo: a página do capítulo escurecia antes de trocar e, em tela cheia, o duelo abria dentro dela. O `casca.js` agora desfaz o escurecer antes de abrir a próxima página.
+- Campo inclinado só 8° (`--incl-hist`) e 20% menor.
+- Pouso no plano do campo (`voarHist`): a cópia voa dentro de uma caixa com a mesma inclinação do campo, então chega inteira e no tamanho da casa, dos dois lados. O voo antigo, reto na tela, ficou como `voarHistTela`, para quando não dá para medir.
+- Rachaduras do tabuleiro com artes do Gemini (`acervo/artes/geral/racha-leve|media|forte.png`, fundo verde); `python -I ferramentas/rachas_jogo.py` grava `jogo/ui/racha-N-V.webp`. Cada uma aparece maior que a casa, para ver a pedra quebrada.
+- "Fase principal 2" cabe no balão.
+- `Jogar.bat` na raiz liga o servidor local (porta 8767) se não estiver ligado e abre o menu do jogo.
 **Cenas da história (20/12/2026):** cenas animadas da própria história (não de cenário), na abertura de cada capítulo e maiores no meio do duelo. **Nelas aparecem só o Carlos e a Virna**: nunca Pedro, Milena nem outra pessoa. Prompts em `acervo/PROMPTS-CENAS.txt`.
 Pendente (lista completa em `docs/PEDIDOS-CARLOS.md`):
 - A especificação pedia giro no meio do voo para a carta baixada; ficou sem giro, porque ele pediu isso direto.
