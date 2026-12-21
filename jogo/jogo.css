@@ -2709,3 +2709,18 @@ html.pc .painel.menu-painel.cf-hist { display: block; width: min(600px, 92vw); m
 /* v145 · Modo História: rachadura no chão da casa quando um Personagem muito forte pousa (por baixo da carta) */
 .mesa.pc.hist .linha .slot { position: relative; }
 .mesa.pc.hist .slot > .racha-pouso { position: absolute; inset: -38%; z-index: 0; pointer-events: none; background: center / contain no-repeat; }
+
+/* v148 · Modo História: escolha de alvo mais clara (pedido de 19/12). O que não dá para escolher escurece bem
+   (cartas e casas vazias); os alvos sobem um pouco uma vez só, com o contorno aparecendo aos poucos (sem pulsar),
+   e a seta em cima ficou maior. */
+.mesa.pc.hist.escolhendo .carta[data-uid]:not(.alvo) .face { filter: brightness(.32) saturate(.45) !important; transition: filter .3s ease; }
+.mesa.pc.hist.escolhendo .linha .slot:not(:has(.carta.alvo)) { opacity: .55; transition: opacity .3s ease; }
+.mesa.pc.hist.escolhendo .pilha, .mesa.pc.hist.escolhendo .pilha-gel { opacity: .5; transition: opacity .3s ease; }
+.mesa.pc.hist .slot .carta.alvo .pos { animation: alvoSobeHist .32s cubic-bezier(.2, .8, .3, 1) both !important; }
+.mesa.pc.hist .slot .carta.alvo .pos::before { animation: alvoAcendeHist .32s ease-out both !important; inset: -4px !important;
+  box-shadow: 0 0 0 3px rgba(210, 240, 255, .98), 0 0 12px 3px rgba(120, 200, 255, .75), 0 0 26px 8px rgba(80, 160, 255, .32) !important; }
+@keyframes alvoSobeHist { from { translate: 0 0; } to { translate: 0 -5px; } }
+@keyframes alvoAcendeHist { from { opacity: 0; } to { opacity: 1; } }
+.mesa.pc.hist .slot .carta.alvo::after { width: 26px !important; height: 17px !important; top: -30px !important; }
+.mesa.pc.hist .op-campo .slot .carta.alvo::after { top: auto !important; bottom: -30px !important; }
+.mesa.pc.hist .slot .carta.alvo:hover .pos, .mesa.pc.hist .slot .carta.alvo.hov .pos, .mesa.pc.hist .slot .carta.mirado .pos { translate: 0 -10px !important; }

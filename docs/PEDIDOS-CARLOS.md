@@ -62,9 +62,9 @@ Nomes: só Carlos, Virna, Pedro e Milena aparecem com o nome real; os outros usa
 - [x] **Painel lateral (20/12):** clicar na carta do painel abre a **carta completa**. Só clicar de novo na arte, dentro dela, abre a arte sozinha.
 - [x] **Carta que o adversário ativa (20/12):** ao clicar nela, abre a carta completa, não a arte.
 - [x] A carta que estou lendo não fecha quando outro jogador age; ela fica aberta até eu fechar (18/12). Conferido no código em 20/12: ela só fecha com uma jogada sua (invocar, atacar, ativar) ou quando começa outro duelo.
-- [ ] A carta aberta sai da mão crescendo e volta exatamente para o lugar dela, sem tremida no fim (18/12).
-- [ ] Mão: confirmar que o hover discreto e o clique que trava a carta continuam sem bugs quando entra carta nova (19/12 e 20/12).
-- [ ] Verso das cartas: sem bug ao passar o mouse e sem o "quadrado estranho" (19/12).
+- [x] A carta aberta sai da mão crescendo e volta exatamente para o lugar dela, sem tremida no fim (18/12). Conferido na v148 (Modo História no computador), medindo quadro a quadro: sobe, trava e volta às mesmas medidas, sem tremer.
+- [x] Mão: confirmar que o hover discreto e o clique que trava a carta continuam sem bugs quando entra carta nova (19/12 e 20/12). Conferido na v148.
+- [x] Verso das cartas: sem bug ao passar o mouse e sem o "quadrado estranho" (19/12). Conferido na v148, nas suas cartas baixadas e nas do adversário.
 
 ### Campo
 - [x] **Defesa não descentraliza nada (20/12):** quando uma carta fica em defesa, o campo e os outros componentes não se mexem. O espaço entre as casas já tem que caber a carta deitada.
@@ -98,7 +98,7 @@ Nomes: só Carlos, Virna, Pedro e Milena aparecem com o nome real; os outros usa
   - hoje vai uma linha fina com uma bolinha até o alvo;
   - tem que ser algo bem mais elaborado: um poder maior, um destaque maior, partículas, impacto no alvo e o número subindo ou caindo (20/12);
   - pode importar efeitos.
-- [ ] Ao escolher alvo de um efeito (inimigo ou aliado), deixar bem claro quais dá para escolher, com animação boa (19/12). Só dá para escolher cartas viradas para cima (19/12).
+- [x] Ao escolher alvo de um efeito (inimigo ou aliado), deixar bem claro quais dá para escolher, com animação boa (19/12). Só dá para escolher cartas viradas para cima (19/12). v148: o resto da mesa escurece bem (cartas, casas e pilhas), os alvos sobem uma vez só com o contorno aparecendo aos poucos (sem pulsar) e a seta é maior; a regra de só mirar carta para cima já valia.
 - [x] Menu de resposta ("ativar / deixar passar") como uma mensagem no centro, não uma caixa lateral grande (19/12). No computador ele já é uma mensagem só no meio da mesa; v132: no Modo História o ícone não pulsa mais.
 - [x] Quadro com o texto do efeito no alto durante a ativação (chat de descrição).
 - [x] O Equipamento só pode ser ativado se houver Personagem virado para cima (18/12). Conferido em 20/12: os 5 Equipamentos miram só Personagem seu virado para cima; sem nenhum, a carta diz "Não tem alvo".
