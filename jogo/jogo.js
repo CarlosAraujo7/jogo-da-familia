@@ -269,7 +269,7 @@
       <aside class="pcm-lado">
         <header class="pcm-marca"><small>${online ? 'Duelo online' : 'Mesa de teste'}</small><h1>Duelo</h1></header>
         <nav class="pcm-nav">${nav.map(([id, i, t, sub]) => `<button class="${aba === id ? 'on' : ''}" data-aba="${id}"${REDE.sala && id === 'duelo' ? ' disabled' : ''}>${ic(i)}<span><b>${t}</b><small>${esc(sub)}</small></span></button>`).join('')}</nav>
-        <footer class="pcm-pe">${document.documentElement.requestFullscreen ? `<button class="pcm-tc" data-acao="telacheia">${ic('telacheia')} ${document.fullscreenElement ? 'Sair da tela cheia' : 'Tela cheia'}</button>` : ''}<a class="link" href="../coletanea/">Voltar para a Coletânea</a></footer>
+        <footer class="pcm-pe">${pedidoInstalar && !noApp() ? `<button class="pcm-tc pcm-instalar" data-acao="instalar">${ic('baixar')} Instalar o jogo no computador</button>` : ''}${document.documentElement.requestFullscreen ? `<button class="pcm-tc" data-acao="telacheia">${ic('telacheia')} ${document.fullscreenElement ? 'Sair da tela cheia' : 'Tela cheia'}</button>` : ''}<a class="link" href="../coletanea/">Voltar para a Coletânea</a></footer>
       </aside>
       <section class="pcm-palco" data-aba="${aba}">${palco}</section>
     </div>`;
@@ -1900,7 +1900,7 @@
     luz.animate([{ opacity: 0, transform: 'scaleX(.1)' }, { opacity: 0, transform: 'scaleX(.1)', offset: .55 }, { opacity: 1, transform: 'scaleX(1.05)', offset: .7 }, { opacity: .8, transform: 'scaleX(1)' }], { duration: junta + 200 * k, fill: 'both' });
     await espera(junta / R());
     b.animate([{ transform: 'scale(1.08)', filter: 'brightness(2)' }, { transform: 'scale(1)', filter: 'brightness(1)' }], { duration: 260 * k, easing: 'ease-out' });
-    await espera(760);
+    await espera(hist() && /corr/.test(tipo) ? 300 : 760);
     luz.animate([{ opacity: .8 }, { opacity: 0 }], { duration: 320 * k, fill: 'forwards' });
     await acabou(b.animate([{ transform: 'scale(1)', opacity: 1, letterSpacing: '0em', filter: 'blur(0)' }, { transform: 'scale(1.25)', opacity: 0, letterSpacing: '.12em', filter: 'blur(6px)' }], { duration: 340 * k, easing: 'ease-in', fill: 'forwards' }));
     d.remove();
@@ -2049,7 +2049,7 @@
     som.abrir && som.abrir();
     let clicou = false;
     // tempo para ler: cresce com o tamanho do texto (entre 2,6 s e 5 s)
-    const ler = Math.min(5000, 2600 + quadro.querySelector('.dqh-texto').textContent.length * 12);
+    const ler = eu ? Math.min(5000, 2600 + quadro.querySelector('.dqh-texto').textContent.length * 12) : Math.min(3200, 1700 + quadro.querySelector('.dqh-texto').textContent.length * 6); // v130: a do adversário fica menos (clique abre a carta inteira)
     await Promise.race([new Promise(r_ => setTimeout(r_, ler)), new Promise(res => d.addEventListener('click', ev => { clicou = !!ev.target.closest('.dqh-carta'); res(); }, { once: true }))]);
     const rr = el && el.isConnected && el.getBoundingClientRect(), b2 = caixa.getBoundingClientRect();
     const para = rr && rr.width ? `translate(${rr.left + rr.width / 2 - (b2.left + b2.width / 2)}px,${rr.top + rr.height / 2 - (b2.top + b2.height / 2)}px) scale(${rr.width / b2.width})${eu ? '' : ' rotate(180deg)'}` : 'scale(.6)';
@@ -2095,6 +2095,8 @@
   // número de dano/cura: fonte de impacto, com contorno, sobe e some
   function numero(el, txt, tipo, grande) {
     if (!el) return;
+    // v130: no golpe de batalha o número dourado do impacto já voou até o painel (como no Master Duel): não repete
+    if (hist() && tipo === 'dano' && performance.now() - ultimoImpacto < 3000) return;
     if (hist() && tipo === 'dano') return numeroHist(el, txt);
     // na sua barra, o número fica logo acima dela: o contador da Paciência continua visível rodando
     const [x, y0] = meio(el), y = el.classList.contains('meu-info') ? el.getBoundingClientRect().top - 26 : y0;
@@ -2435,9 +2437,19 @@
         const alto = `translate(0px,${topo - cy0 - 20}px) scale(1.45)${dono === EU ? '' : ' rotate(180deg)'}`;
         // v128: a Sincro só aparece depois que os anéis e as estrelas terminam: nasce da luz no alto, fica e desce
         clone.style.opacity = '0';
-        setTimeout(() => { som.chamado && som.chamado(); clone.animate([{ transform: alto.replace('scale(1.45)', 'scale(.7)'), opacity: 0, filter: 'brightness(3) blur(6px)' }, { transform: alto, opacity: 1, filter: 'brightness(1.1) drop-shadow(0 0 22px #5dff9a)' }], { duration: 560, easing: 'cubic-bezier(.2,.8,.3,1)', fill: 'forwards' }); }, 1750 * .87);
+        /* v130, como a invocação do baralho extra no vídeo do Master Duel (156,6 a 161,9 s): a carta nasce de uma explosão
+           de luz grande no meio da tela, com dois anéis girando em volta, segura, encolhe até o alto da casa e desce pelos anéis */
+        const centro = `translate(${VW() / 2 - cxA}px,${VH() * .46 - cy0}px) scale(2.3)${dono === EU ? '' : ' rotate(180deg)'}`;
+        setTimeout(() => {
+          som.chamado && som.chamado();
+          clone.animate([
+            { transform: centro.replace('scale(2.3)', 'scale(1.2)'), opacity: 0, filter: 'brightness(4) blur(8px)' },
+            { transform: centro, opacity: 1, filter: 'brightness(1.6) drop-shadow(0 0 30px #e8fff0)', offset: .2 },
+            { transform: centro, opacity: 1, filter: 'brightness(1) drop-shadow(0 0 22px #5dff9a)', offset: .7 },
+            { transform: alto, opacity: 1, filter: 'brightness(1.1) drop-shadow(0 0 22px #5dff9a)' }], { duration: 1650 * .87, easing: 'cubic-bezier(.3,.6,.3,1)', fill: 'forwards' });
+        }, 1750 * .87);
       }
-      const t0 = performance.now(), D = 3600;
+      const t0 = performance.now(), D = 4500;
       const aneis = Array.from({ length: nA }, (_, i) => ({ y: topo + 50 + i * Math.min(78, (cy0 - topo - 90) / nA) }));
       const ests = Array.from({ length: nB }, (_, i) => ({ x0: pts[1 % pts.length][0] + (i - (nB - 1) / 2) * 30, y0: pts[1 % pts.length][1] - 50, atraso: i * 90 }));
       const rx = w * 1.45, ry = w * .36;
@@ -2449,7 +2461,7 @@
           // anéis: entram de baixo para cima, ficam; quando a carta desce, fecham em cima dela
           aneis.forEach((A, i) => {
             const k = Math.min(1, Math.max(0, (t - i * 110) / 420)), e = 1 - Math.pow(1 - k, 3);
-            const fecha = t > 2600 ? Math.min(1, (t - 2600) / 600) : 0, sai = t > D - 300 ? (D - t) / 300 : 1;
+            const fecha = t > 3500 ? Math.min(1, (t - 3500) / 600) : 0, sai = t > D - 300 ? (D - t) / 300 : 1;
             if (k <= 0) return;
             const y = cy0 + (A.y - cy0) * e * (1 - fecha), esc = (.4 + .6 * e) * (1 - fecha * .35);
             cx.lineWidth = 8; cx.strokeStyle = rgba(VERDE, .85 * sai); cx.shadowColor = VERDE; cx.shadowBlur = 22;
@@ -2468,14 +2480,26 @@
             estrela(cx, x, y, 18, OURO, a);
             brilho(cx, x, y, 44, VERDE, .5 * a);
           });
+          // v130: na revelação no meio da tela, a explosão de luz e dois anéis inclinados girando em volta da carta
+          if (t > 1750 && t < 3150) {
+            const u = (t - 1750) / 1400, sai = u > .8 ? (1 - u) / .2 : 1, X = VW() / 2, Y = VH() * .46;
+            if (u < .25) brilho(cx, X, Y, 120 + 520 * u, '#e8fff0', (.25 - u) * 3);
+            [[0, 1], [1.1, -1]].forEach(([fase, dir]) => {
+              const ang = fase + dir * u * 5.2;
+              cx.save(); cx.translate(X, Y); cx.rotate(ang * .25);
+              cx.lineWidth = 3; cx.strokeStyle = `rgba(220,255,235,${.75 * sai})`; cx.shadowColor = '#bfffd8'; cx.shadowBlur = 16;
+              cx.beginPath(); cx.ellipse(0, 0, w * 2.6, w * .55, 0, ang, ang + Math.PI * 1.5); cx.stroke();
+              cx.restore(); cx.shadowBlur = 0;
+            });
+          }
           // núcleo na casa, crescendo enquanto as estrelas chegam
-          if (t > 1500 && t < 3300) { const k = Math.min(1, (t - 1500) / 500), sai = t > 3000 ? (3300 - t) / 300 : 1; brilho(cx, cxA, cy0, 40 + 70 * k, VERDE, .6 * sai); }
+          if (t > 1500 && t < 4200) { const k = Math.min(1, (t - 1500) / 500), sai = t > 3900 ? (4200 - t) / 300 : 1; brilho(cx, cxA, cy0, 40 + 70 * k, VERDE, .6 * sai); }
           // 3) a Sincro desce pelos anéis até a casa e bate
-          if (t > 2600 && !desceu) {
+          if (t > 3500 && !desceu) {
             desceu = true;
             if (clone) clone.animate([{ transform: `translate(0px,${topo - cy0 - 20}px) scale(1.45)${dono === EU ? '' : ' rotate(180deg)'}`, filter: 'brightness(1.1) drop-shadow(0 0 22px #5dff9a)' }, { transform: dono === EU ? 'none' : 'rotate(180deg)', filter: 'drop-shadow(0 10px 14px rgba(0,0,0,.5))' }], { duration: 560, easing: 'cubic-bezier(.6,0,.9,.4)', fill: 'forwards' });
           }
-          if (t > 2600 + 560 / .87 && !tocou) {
+          if (t > 3500 + 560 / .87 && !tocou) {
             tocou = true;
             som.baque && som.baque(3); som.estrondo && som.estrondo();
             ondaCanvas(cxA, cy0, VERDE, w * 2, 820, 14); ondaCanvas(cxA, cy0, '#e8fff0', w * 1.3, 640, 5); faiscas(cxA, cy0, VERDE, 40, 1);
@@ -2675,23 +2699,27 @@
   const NOME_CURTO = { compra: 'Compra', apoio: 'Apoio', principal1: 'Princ. 1', batalha: 'Batalha', principal2: 'Princ. 2', fim: 'Final' };
   async function faixaFase(k, P) {
     if (!hist()) return;
-    S.faseHist = k;
-    if (AUTO) { render(); return true; }
+    if (k !== 'batalha') await soltarCena();
+    if (k !== 'vez') S.faseHist = k;
+    if (AUTO && !/[?&]assistir\b/.test(location.search)) { render(); return true; } // ?robo&assistir: o robô joga por você, mas mostra tudo como numa partida de verdade (para gravar e conferir)
     await livre();
     linhaHist();
+    render(); // v130: como no Master Duel, o medalhão já muda para a fase nova antes da faixa entrar
+    const vez = k === 'vez', meu = P.id === EU;
     const d = document.createElement('div');
-    d.className = 'faixa-fase ' + (P.id === EU ? 'meu' : 'deles');
-    d.innerHTML = `<b>${esc(FASES_HIST[k])}</b>`;
+    d.className = 'faixa-fase ' + (meu ? 'meu' : 'deles') + (vez ? ' vez' : '');
+    d.innerHTML = `<b>${esc(vez ? (meu ? 'Sua vez' : `Vez de ${P.nome.split(/[ ,]/)[0]}`) : FASES_HIST[k])}</b>`;
     mesa.append(d);
-    try { som.faseMD(k, P.id === EU); } catch (e) { }
-    const k_ = Math.sqrt(R());
-    const ab = d.animate([{ clipPath: 'inset(0 100% 0 0)' }, { clipPath: 'inset(0 0 0 0)' }], { duration: 320 * k_, easing: 'cubic-bezier(.2,.8,.2,1)', fill: 'both' });
-    d.querySelector('b').animate([{ transform: 'translateX(-60px)', opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 380 * k_, easing: 'ease-out', fill: 'both' });
-    await acabou(ab);
-    render();
-    await espera(1150);
-    await acabou(d.animate([{ clipPath: 'inset(0 0 0 0)' }, { clipPath: 'inset(0 0 0 100%)' }], { duration: 300 * k_, easing: 'cubic-bezier(.6,0,.9,.4)', fill: 'forwards' }));
+    try { vez ? som.vezMD(meu) : som.faseMD(k, meu); } catch (e) { }
+    /* v130, medido quadro a quadro no vídeo do Master Duel (30 q/s):
+       TURN CHANGE entra em 270 ms revelando o texto da esquerda para a direita, segura 470 ms e sai em 130 ms;
+       cada fase entra em 130 ms, segura 670 ms e sai em 100 ms; entre uma faixa e a próxima, ~200 ms de mesa limpa. */
+    const [ent, seg, sai] = vez ? [270, 470, 130] : [130, 670, 100];
+    await acabou(d.animate([{ clipPath: 'inset(0 100% 0 0)' }, { clipPath: 'inset(0 0 0 0)' }], { duration: ent, easing: 'cubic-bezier(.3,.7,.4,1)', fill: 'both' }));
+    await new Promise(r => setTimeout(r, seg));
+    await acabou(d.animate([{ clipPath: 'inset(0 0 0 0)' }, { clipPath: 'inset(0 0 0 100%)' }], { duration: sai, easing: 'cubic-bezier(.6,0,.9,.4)', fill: 'forwards' }));
     d.remove();
+    await new Promise(r => setTimeout(r, 200));
     return true;
   }
   // a carta voa da mão até a casa numa curva só (uma cópia por cima de tudo, porque o campo está inclinado em 3D)
@@ -2818,17 +2846,16 @@
     const d = Math.hypot(dx, dy) || 1, ux = dx / d, uy = dy / d;
     const cor = atk(a) >= 2500 ? '#ffb347' : '#6fe8ff';
     el.style.zIndex = 60;
-    // v121, mais agressivo: a carta pega impulso, recuando bem para trás e inclinando, e então dispara
-    const recuo = 48 + forca * 14;
-    const prep = `translate(${-ux * recuo}px,${-uy * recuo}px) scale(1.14) rotate(${-ux * 7}deg)`;
-    const bate = `translate(${dx * (direto ? 1 : .84)}px,${dy * (direto ? 1 : .84)}px) scale(1.08) rotate(${ux * 3}deg)`;
-    const a1 = el.animate([{ transform: 'none', filter: 'none' }, { transform: `translate(${-ux * recuo * .7}px,${-uy * recuo * .7}px) scale(1.1) rotate(${-ux * 5}deg)`, offset: .7, filter: `drop-shadow(0 0 10px ${cor})` }, { transform: prep, filter: `drop-shadow(0 0 12px ${cor})` }], { duration: 400, easing: 'cubic-bezier(.3,0,.25,1)', fill: 'forwards' });
+    /* v130, medido no vídeo do Master Duel (34,8 a 35,4 s): a carta sobe na direção da câmera (fica maior, com a sombra
+       ficando para trás na mesa) em ~400 ms, segura um instante e mergulha no alvo em ~120 ms. Sem recuar nem tremer. */
+    const sobe = 1.32 + forca * .08;
+    const prep = `translate(${-ux * 10}px,${-uy * 10 - 26}px) scale(${sobe})`;
+    const bate = `translate(${dx * (direto ? 1 : .9)}px,${dy * (direto ? 1 : .9)}px) scale(1.06)`;
+    const a1 = el.animate([{ transform: 'none', filter: 'none' }, { transform: prep, filter: `drop-shadow(0 34px 22px rgba(0,0,0,.55)) brightness(1.08)` }],
+      { duration: 400, easing: 'cubic-bezier(.2,.7,.3,1)', fill: 'forwards' });
     await acabou(a1);
-    // segura a tensão, tremendo de leve, antes de disparar
-    const tr = el.animate([{ translate: '0 0' }, { translate: '1.5px -1px' }, { translate: '-1.5px 1px' }, { translate: '0 0' }], { duration: 78, iterations: 3 });
-    await new Promise(r => setTimeout(r, 226));
-    tr.cancel();
-    const a2 = el.animate([{ transform: prep, filter: `drop-shadow(0 0 12px ${cor})` }, { transform: bate, filter: `drop-shadow(0 0 14px ${cor})` }], { duration: 148, easing: 'cubic-bezier(.8,0,1,.7)', fill: 'forwards' });
+    await new Promise(r => setTimeout(r, 90));
+    const a2 = el.animate([{ transform: prep, filter: `drop-shadow(0 34px 22px rgba(0,0,0,.55)) brightness(1.08)` }, { transform: bate, filter: `drop-shadow(0 6px 6px rgba(0,0,0,.5))` }], { duration: 120, easing: 'cubic-bezier(.7,0,1,.6)', fill: 'forwards' });
     rastroHist(el, cor);
     som.investida();
     await acabou(a2);
@@ -2846,12 +2873,42 @@
     const am = direto ? Math.min(22, 12 + dif / 400) : Math.min(14, 4 + dif / 300);
     mesa.animate([{ translate: '0 0' }, { translate: `${-ux * am}px ${-uy * am}px` }, { translate: `${ux * am * .6}px ${uy * am * .6}px` }, { translate: `${-ux * am * .3}px ${-uy * am * .3}px` }, { translate: '0 0' }], { duration: 278 });
     if (forca >= 1) await estrondo(alvoEl, forca, atk(a));
+    numeroImpacto(a, alvoC, direto ? alvoFx : alvoEl, direto, direto ? (alvoEl.classList.contains('meu-info') ? EU : (alvoEl.dataset.jog != null ? +alvoEl.dataset.jog : S.jogadores.find(P => P.id !== a.dono).id)) : null);
     // segura no impacto (o cálculo), depois volta devagar para a casa
     await new Promise(r => setTimeout(r, 261));
     const a3 = el.animate([{ transform: bate, filter: `drop-shadow(0 0 12px ${cor})` }, { transform: 'none', filter: 'none' }], { duration: 331, easing: 'cubic-bezier(.2,.8,.2,1)' });
     a1.cancel(); a2.cancel();
     await acabou(a3);
     el.style.zIndex = '';
+  }
+  /* v130: o dano aparece grande e dourado no ponto do golpe, em cima de quem leva (no Master Duel o "200" nasce no
+     impacto, fica ~0,8 s e só depois vai para a Paciência). Em defesa sem dano, nada aparece. */
+  let ultimoImpacto = -1e9;
+  function numeroImpacto(a, alvoC, ondeEl, direto, alvoDono) {
+    const A = atk(a);
+    let n = 0, onde = ondeEl, quem = direto ? alvoDono : null;
+    if (direto) n = A;
+    else if (alvoC && alvoC.tipo === 'parente') {
+      const D = alvoC.defesa ? def(alvoC) : atk(alvoC);
+      if (!alvoC.defesa && A > D) { n = A - D; quem = alvoC.dono; }
+      else if (A < D) { n = D - A; onde = elDe(a) || ondeEl; quem = a.dono; }
+    }
+    if (!n || !onde) return;
+    ultimoImpacto = performance.now();
+    const [x, y] = meio(onde), d = document.createElement('div');
+    d.className = 'num-impacto'; d.textContent = n; d.style.left = x + 'px'; d.style.top = y + 'px';
+    camada.append(d);
+    /* v130, como no vídeo do Master Duel (35,4 a 37,4 s): o número nasce grande em cima de quem levou o golpe,
+       segura, voa em ~150 ms até o painel de Paciência de quem perdeu e fica ali, menor, enquanto a vida desce */
+    const pac = quem != null && mesa.querySelector(`[data-pac="${quem}"]`), rp = pac && pac.getBoundingClientRect();
+    const fim = rp && rp.width ? [rp.right + 34 - x, rp.top + rp.height / 2 - y] : [0, -60];
+    sumir(d, d.animate([
+      { transform: 'translate(-50%,-50%) scale(1.9)', opacity: 0 },
+      { transform: 'translate(-50%,-50%) scale(1)', opacity: 1, offset: .1 },
+      { transform: 'translate(-50%,-50%) scale(1)', opacity: 1, offset: .42 },
+      { transform: `translate(calc(-50% + ${fim[0]}px),calc(-50% + ${fim[1]}px)) scale(.55)`, opacity: 1, offset: .52, easing: 'linear' },
+      { transform: `translate(calc(-50% + ${fim[0]}px),calc(-50% + ${fim[1]}px)) scale(.55)`, opacity: 1, offset: .9 },
+      { transform: `translate(calc(-50% + ${fim[0]}px),calc(-50% + ${fim[1] - 10}px)) scale(.5)`, opacity: 0 }], { duration: 1500, easing: 'cubic-bezier(.2,.8,.3,1)', fill: 'forwards' }));
   }
   // ataque direto: onda de choque no meio do campo do jogador, o retrato dele leva o tranco (sem sair do lugar)
   // e a metade da mesa dele fica vermelha por um instante
@@ -3024,6 +3081,8 @@
   }
 
   async function estrondo(el, forca, valor) {
+    // v130: no Modo História só o tranco (o número é o do impacto, que voa até o painel)
+    if (hist()) { for (let k = 0; k < forca; k++) { await espera(80); impacto(el, true); } return; }
     const d = document.createElement('div');
     d.className = 'estrondo f' + forca;
     d.innerHTML = `<b>${valor}</b>`;
@@ -3664,7 +3723,7 @@
     if (legendas.length) {
       const lg = document.createElement('div'); lg.className = 'ch-legenda'; d.append(lg);
       const cada = (dur - 900) / legendas.length;
-      legendas.forEach((t, i) => setTimeout(() => { if (!d.isConnected) return; lg.textContent = t; lg.animate([{ opacity: 0, transform: 'translateY(8px)' }, { opacity: 1, transform: 'none', offset: .12 }, { opacity: 1, offset: .9 }, { opacity: 0 }], { duration: cada, fill: 'both' }); }, 500 + i * cada));
+      legendas.forEach((t, i) => setTimeout(() => { if (!d.isConnected) return; lg.innerHTML = t; lg.animate([{ opacity: 0, transform: 'translateY(8px)' }, { opacity: 1, transform: 'none', offset: .12 }, { opacity: 1, offset: .9 }, { opacity: 0 }], { duration: cada, fill: 'both' }); }, 500 + i * cada));
     }
     d.querySelectorAll('.ch-corpo').forEach((c, i) => c.animate([{ transform: `translateX(${c.classList.contains('dir') ? 40 : -40}%)`, opacity: 0 }, { transform: 'none', opacity: 1, offset: .14 }, { transform: 'none', opacity: 1, offset: .88 }, { opacity: 0 }], { duration: dur, delay: i * 140, easing: 'cubic-bezier(.2,.8,.3,1)', fill: 'both' }));
     const tx = d.querySelector('.ch-texto'); tx.animate([{ opacity: 0, transform: 'translateY(18px)' }, { opacity: 1, transform: 'none', offset: .16 }, { opacity: 1, offset: .88 }, { opacity: 0 }], { duration: dur, fill: 'both' });
@@ -3688,6 +3747,8 @@
     await cenaHist({ img: id, titulo: H.titulo || '', texto: H.capitulo || '', ms, legendas: leg });
   }
   // a Paciência passou da metade ou ficou por um fio: a cena do momento, com quem está sofrendo de corpo inteiro
+  let cenaPendente = null;
+  async function soltarCena() { const f = cenaPendente; cenaPendente = null; if (f) await f(); }
   function cenaPaciencia(P, antes) {
     if (!hist() || !P) return;
     const H = S.historia || {}, ini = ((H.regras && H.regras.paciencia) || 8000) + ((H.paciencia && H.paciencia[P.lado]) || 0);
@@ -3699,13 +3760,62 @@
         const a = corpoDe(P, 'dor'); if (!a) return;
         const outro = S.jogadores.find(Q => Q !== P), b = outro && corpoDe(outro, 'vitoria');
         const corpos = [{ arte: a, lado: P.id === EU ? 'esq' : 'dir' }]; if (b) corpos.push({ arte: b, lado: P.id === EU ? 'dir' : 'esq' });
-        setTimeout(() => cenaHist({ corpos, titulo: tit, texto: `${P.nome.split(/[ ,]/)[0]} está com ${P.paciencia} de Paciência.`, ms: 3600 }), 900);
+        const mostrar = () => { if (S.fim || P.paciencia <= 0) return Promise.resolve(); return cenaHist({ corpos, titulo: tit, texto: `${P.nome.split(/[ ,]/)[0]} está com ${P.paciencia} de Paciência.`, ms: 3600 }); };
+        if (S.faseHist === 'batalha') cenaPendente = mostrar; // v130: na batalha, a cena espera a batalha acabar
+        else setTimeout(mostrar, 900);
         return;
       }
     }
   }
+  /* v130: fim do duelo no Modo História, medido no vídeo do Master Duel (346 a 355 s): um respiro depois do golpe final,
+     as letras de VITÓRIA ou DERROTA se juntam em cima da mesa (sem tela preta), uma faixa com o motivo, os dois
+     duelistas com a coroa no vencedor e, por fim, o placar com os números do duelo e os botões */
+  const t0Duelo = performance.now();
+  async function fimHist(V, venci) {
+    await new Promise(r => setTimeout(r, 900));
+    await cenaFimHist(V);
+    const P2 = S.jogadores, perdedor = V && P2.find(Q => Q !== V);
+    const titulo = venci ? 'VITÓRIA' : V ? 'DERROTA' : 'FIM DE JOGO';
+    const cor = venci ? '#ffd45a' : '#ff6b78';
+    const motivo = perdedor ? `Paciência de ${esc(perdedor.nome.split(/[ ,]/)[0])} reduzida a 0` : 'O duelo acabou';
+    const e = id => (S.est && S.est[id]) || {};
+    const min = Math.max(1, Math.round((performance.now() - t0Duelo) / 60000));
+    const linhas = [['Dano causado', P => e(P.id).causado || 0], ['Maior golpe', P => P.maiorGolpe || 0], ['Personagens invocados', P => e(P.id).invocou || 0],
+      ['Sincros', P => e(P.id).sincros || 0], ['Cartas ativadas', P => e(P.id).ativou || 0], ['Ataques', P => e(P.id).ataques || 0], ['Personagens no Cemitério', P => e(P.id).perdidos || 0]];
+    const lado = P => `<div class="fm-j${P === V ? ' venceu' : ''}" style="--cor:${COR[P.nome]}"><span class="av">${av(P.nome)}</span><b>${esc(P.nome.split(/[ ,]/)[0])}</b>${P === V ? `<i class="fm-coroa">${ic('coroa')}</i>` : ''}<small>${Math.max(0, P.paciencia)}</small></div>`;
+    const [A, B] = [P2.find(P => P.id === EU) || P2[0], P2.find(P => P.id !== EU) || P2[1]];
+    abrirCamada(`<div class="fim-md${venci ? ' venci' : ''}" style="--cor:${cor}">
+      <h2 class="fm-titulo">${[...titulo].map(ch => ch === ' ' ? '<span class="esp"> </span>' : `<span>${ch}</span>`).join('')}</h2>
+      <div class="fm-faixa"><p>${motivo}</p><div class="fm-jogs">${lado(A)}<em>×</em>${lado(B)}</div></div>
+      <table class="fm-placar"><thead><tr><th>${esc(A.nome.split(/[ ,]/)[0])}</th><th></th><th>${esc(B.nome.split(/[ ,]/)[0])}</th></tr></thead><tbody>
+        ${linhas.map(([n, f]) => { const a = f(A), b = f(B); return `<tr><td class="${a > b ? 'mais' : ''}">${a}</td><th>${n}</th><td class="${b > a ? 'mais' : ''}">${b}</td></tr>`; }).join('')}
+      </tbody></table>
+      <p class="fm-rodape">${S.volta} rodada${S.volta > 1 ? 's' : ''} · ${min} min · ${esc(S.historia.titulo || '')}</p>
+      <div class="fm-bts"><button class="bt forte" data-c="historia">Continuar a história</button><button class="bt" data-c="denovo">Duelar de novo</button></div>
+    </div>`, false);
+    const f = document.querySelector('.fim-md');
+    if (!f) return;
+    f.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 300 });
+    som.choque && som.choque(true);
+    f.querySelectorAll('.fm-titulo span:not(.esp)').forEach((l, i) => {
+      const dx = (Math.random() - .5) * 300, dy = (Math.random() - .5) * 200, rot = (Math.random() - .5) * 50;
+      l.animate([{ transform: `translate(${dx}px,${dy}px) rotate(${rot}deg) scale(2.4)`, opacity: 0, filter: 'blur(8px)' },
+        { transform: 'scale(.94)', opacity: 1, filter: 'blur(0)', offset: .75 }, { transform: 'none', opacity: 1 }], { duration: 520, delay: i * 55, easing: 'cubic-bezier(.2,.8,.25,1)', fill: 'backwards' });
+    });
+    const depois = 520 + titulo.length * 55;
+    f.querySelector('.fm-faixa').animate([{ clipPath: 'inset(0 50% 0 50%)', opacity: 0 }, { clipPath: 'inset(0 0 0 0)', opacity: 1 }], { duration: 380, delay: depois, easing: 'cubic-bezier(.2,.8,.3,1)', fill: 'backwards' });
+    f.querySelectorAll('.fm-placar tr').forEach((tr, i) => tr.animate([{ transform: 'translateY(14px)', opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 300, delay: depois + 500 + i * 70, easing: 'ease-out', fill: 'backwards' }));
+    f.querySelectorAll('.fm-rodape, .fm-bts').forEach(x => x.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 300, delay: depois + 1100, fill: 'backwards' }));
+  }
+  async function cenaFimHist(V) {
+    if (!V) return;
+    const P = S.jogadores.find(Q => Q !== V);
+    const a = corpoDe(V, 'vitoria'), b = P && corpoDe(P, 'dor');
+    const corpos = []; if (a) corpos.push({ arte: a, lado: V.id === EU ? 'esq' : 'dir' }); if (b) corpos.push({ arte: b, lado: V.id === EU ? 'dir' : 'esq' });
+    if (corpos.length) await cenaHist({ corpos, titulo: `${V.nome.split(/[ ,]/)[0]} venceu!`, texto: S.historia && S.historia.titulo || '', ms: 4200 });
+  }
   function cenaFim(V) {
-    if (!hist() || !V) return;
+    if (!hist() || !V || S.historia) return;
     const P = S.jogadores.find(Q => Q !== V);
     const a = corpoDe(V, 'vitoria'), b = P && corpoDe(P, 'dor');
     const corpos = []; if (a) corpos.push({ arte: a, lado: V.id === EU ? 'esq' : 'dir' }); if (b) corpos.push({ arte: b, lado: V.id === EU ? 'dir' : 'esq' });
@@ -3773,6 +3883,7 @@
     const sub = S.historia && V ? (V.lado === 'bem' ? 'O lado do bem venceu. A história segue o caminho dos heróis.' : 'O lado do mal venceu. A história toma o caminho sombrio.')
       : venci ? 'A família toda perdeu a paciência antes de você.' : eu().fora ? 'Você perdeu a paciência.' : '';
     const md = S.maiorDano;
+    if (hist() && S.historia) return fimHist(V, venci);
     // como no Master Duel: primeiro o letreiro grande (VITÓRIA! / DERROTA) em cima da mesa, depois o placar
     const painel = () => {
     abrirCamada(`<div class="fundo-escuro fim${venci ? ' venci' : ''}">
@@ -4424,7 +4535,7 @@
     if (!corr.svg) { corr.svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg'); corr.svg.setAttribute('class', 'corrente-fio'); document.body.append(corr.svg); }
     const pts = [...corr.selos.values()].sort((a, b) => a.n - b.n).map(x => x.p);
     corr.svg.setAttribute('viewBox', `0 0 ${innerWidth} ${innerHeight}`);
-    if (hist()) { correnteElosHist(pts); return; }
+    if (hist()) { corr.svg.innerHTML = ''; return; } // v130: no Master Duel não há linha entre as cartas da corrente (a carta grande com o número é que mostra o elo)
     corr.svg.innerHTML = pts.slice(1).map((p, i) => { const q = pts[i]; return `<line x1="${q[0]}" y1="${q[1]}" x2="${p[0]}" y2="${p[1]}"/>`; }).join('');
   }
   /* v128, Modo História: uma corrente de verdade (elos de metal encaixados, um de frente e o seguinte de lado),
@@ -4486,10 +4597,23 @@
     d.remove();
     await lt;
   }
+  async function eloGrandeHist(c, n) {
+    const d = document.createElement('div');
+    d.className = 'corr-hist resolve';
+    d.innerHTML = `<div class="ch-cartas"><div class="ch-c" style="--i:0">${htmlCarta(c, { cls: 'z-zoom', solta: true })}</div><b class="ch-n">${n}</b></div>`;
+    camada.append(d);
+    const cc = d.querySelector('.ch-cartas');
+    await acabou(cc.animate([{ transform: 'translateX(40px) scale(.94)', opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 220, easing: 'cubic-bezier(.2,.8,.3,1)', fill: 'backwards' }));
+    await new Promise(r => setTimeout(r, 520));
+    await acabou(cc.animate([{ opacity: 1 }, { opacity: 0, transform: 'translateX(-30px)' }], { duration: 200, easing: 'ease-in', fill: 'forwards' }));
+    d.remove();
+  }
   async function correnteResolve(c, n) {
     if (!pc()) return; // o celular fica como está
     const x = corr.selos.get(n); if (!x) return;
     if (hist() && corr.selos.size >= 2 && !corr.resolveu) { corr.resolveu = true; await letreiro('RESOLVE', 'junta corr', '#ffffff', true); }
+    // v130: como no Master Duel, cada elo que resolve aparece grande, inclinado, com o número dele, antes do efeito
+    if (hist() && corr.selos.size >= 2) await eloGrandeHist(c, n);
     x.el.classList.add('resolve');
     const el = elDe(c);
     if (el) el.animate(hist() ? [{ filter: 'none' }, { filter: 'drop-shadow(0 0 10px #ffd56a)', offset: .3 }, { filter: 'drop-shadow(0 0 10px #ffd56a)', offset: .7 }, { filter: 'none' }] : [{ filter: 'brightness(1)' }, { filter: 'brightness(1.8) drop-shadow(0 0 18px #ffd56a)' }, { filter: 'brightness(1)' }], { duration: hist() ? 900 : 520 });

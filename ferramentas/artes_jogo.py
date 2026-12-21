@@ -155,7 +155,7 @@ def campos():
     CENAS = DESTINO.parent / 'cenas'
     CENAS.mkdir(exist_ok=True)
     for arq in arquivos():
-        m = re.match(r'(cena-[a-z0-9-]+)\.(png|jpe?g)$', arq.name)
+        m = re.match(r'(cena-[A-Za-z0-9-]+)\.(png|jpe?g)$', arq.name)
         if not arq.is_file() or not m:
             continue
         alvo = CENAS / (m.group(1) + '.jpg')

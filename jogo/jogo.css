@@ -2506,3 +2506,46 @@ body:has(.mesa.hist) .corrente-selo i::before { border-style: solid !important; 
 .cena-hist .ch-quadro { width: min(1344px, 82vw, calc(54vh * 16 / 9)) !important; margin-top: 7vh !important; }
 .cena-hist .ch-texto { top: 9.6vh !important; }
 .cena-hist .ch-legenda { bottom: 9.8vh; }
+/* v130: a troca de turno, como o TURN CHANGE do Master Duel: a faixa de lado a lado, mais alta, letras maiores */
+.mesa.hist .faixa-fase.vez { left: 0 !important; right: 0 !important; height: 12vh !important; top: calc(var(--linha-y, 50vh) - 6vh) !important; }
+.mesa.hist .faixa-fase.vez b { font-size: 7.4vh !important; }
+body:has(.mesa.hist) .reacao-corpo.deles { top: 15vh; height: 60vh; }
+.pcm-tc.pcm-instalar { background: rgba(201, 163, 90, .22); color: #ffe7b0; margin-bottom: 8px; }
+/* v130: número do dano no ponto do golpe, como o do Master Duel (dourado, com contorno vermelho escuro) */
+.num-impacto { position: fixed; z-index: 330; pointer-events: none; font: 400 64px/1 "Anton", Impact, sans-serif; color: #ffd75e; letter-spacing: .02em;
+  -webkit-text-stroke: 3px #7a1608; paint-order: stroke fill; text-shadow: 0 0 18px rgba(255, 150, 40, .75), 0 4px 0 #4a0a04; }
+
+/* v130: fim do duelo do Modo História como no Master Duel: por cima da mesa (sem tela preta), letras que se juntam,
+   faixa com o motivo e os dois duelistas, placar com os números do duelo */
+.fim-md { position: fixed; inset: 0; z-index: 400; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1.6vh;
+  background: radial-gradient(ellipse at 50% 42%, rgba(8,10,20,.35), rgba(4,5,10,.78) 75%); color: #f3ecdd; font-family: inherit; }
+.fim-md .fm-titulo { margin: 0; font: 400 14vh/1 "Anton", Impact, sans-serif; letter-spacing: .04em; color: #fff;
+  -webkit-text-stroke: 2px color-mix(in srgb, var(--cor) 70%, #000); paint-order: stroke fill;
+  text-shadow: 0 0 26px color-mix(in srgb, var(--cor) 60%, transparent), 0 6px 0 rgba(0,0,0,.55); }
+.fim-md .fm-titulo span { display: inline-block; }
+.fim-md .fm-titulo .esp { width: .3em; }
+.fim-md .fm-faixa { width: min(980px, 86vw); padding: 1vh 0 1.4vh; text-align: center;
+  background: linear-gradient(90deg, transparent, rgba(10,14,30,.92) 12%, rgba(10,14,30,.92) 88%, transparent);
+  border-top: 1px solid color-mix(in srgb, var(--cor) 55%, transparent); border-bottom: 1px solid color-mix(in srgb, var(--cor) 55%, transparent); }
+.fim-md .fm-faixa p { margin: 0 0 1vh; font-size: 2.1vh; letter-spacing: .08em; color: #d9d2c2; }
+.fim-md .fm-jogs { display: flex; align-items: center; justify-content: center; gap: 5vw; }
+.fim-md .fm-jogs > em { font-style: normal; font-size: 3vh; color: #8a8576; }
+.fim-md .fm-j { position: relative; display: flex; align-items: center; gap: 12px; min-width: 220px; }
+.fim-md .fm-j:last-child { flex-direction: row-reverse; text-align: right; }
+.fim-md .fm-j .av { width: 6.4vh; height: 6.4vh; border-radius: 50%; overflow: hidden; border: 3px solid var(--cor); display: grid; place-items: center; background: #222; }
+.fim-md .fm-j .av img { width: 100%; height: 100%; object-fit: cover; }
+.fim-md .fm-j b { font-size: 2.8vh; }
+.fim-md .fm-j small { font-size: 1.9vh; color: #b9b2a2; }
+.fim-md .fm-j:not(.venceu) { opacity: .7; }
+.fim-md .fm-coroa { position: absolute; top: -2.6vh; left: 1.5vh; width: 3.6vh; height: 3.6vh; color: #ffd45a; }
+.fim-md .fm-j:last-child .fm-coroa { left: auto; right: 1.5vh; }
+.fim-md .fm-coroa svg { width: 100%; height: 100%; }
+.fim-md .fm-placar { border-collapse: collapse; min-width: min(620px, 80vw); font-size: 2vh; background: rgba(8,10,20,.72); border-radius: 10px; overflow: hidden; }
+.fim-md .fm-placar th, .fim-md .fm-placar td { padding: .75vh 22px; }
+.fim-md .fm-placar thead th { font-size: 1.9vh; color: #c9a35a; letter-spacing: .06em; border-bottom: 1px solid rgba(201,163,90,.3); }
+.fim-md .fm-placar tbody th { font-weight: 400; color: #b9b2a2; text-align: center; }
+.fim-md .fm-placar td { width: 120px; text-align: center; font-variant-numeric: tabular-nums; font-size: 2.3vh; }
+.fim-md .fm-placar td.mais { color: #ffe08a; font-weight: 700; }
+.fim-md .fm-placar tbody tr + tr { border-top: 1px solid rgba(255,255,255,.06); }
+.fim-md .fm-rodape { margin: 0; color: #9a9384; font-size: 1.8vh; }
+.fim-md .fm-bts { display: flex; gap: 14px; }

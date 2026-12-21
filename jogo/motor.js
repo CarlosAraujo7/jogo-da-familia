@@ -97,6 +97,7 @@
   const eu = () => S.jogadores[EU];
   // só para testar em localhost: ?robo faz o seu lado jogar sozinho (e, no duelo online, mandar as decisões pela rede)
   let AUTO = typeof location !== 'undefined' && location.hostname === 'localhost' && /[?&]robo\b/.test(location.search);
+  const ASSISTIR = typeof location !== 'undefined' && /[?&]assistir\b/.test(location.search); // ?robo&assistir: mostra tudo como numa partida de verdade
   /* Quem decide por si: na mesa de teste, só você; no duelo online, cada lugar ocupado por uma pessoa.
      Os robôs decidem com a sorte da partida (a mesma em todo celular), então não precisam mandar nada. */
   const humano = P => REDE.on ? S.humanos.has(P.id) : P.id === EU;
@@ -231,6 +232,7 @@
     if (P.extra && (k = P.extra.indexOf(c)) >= 0) P.extra.splice(k, 1);
   }
   function paraCemiterio(c) {
+    if (c && c.tipo === 'parente' && noCampo(c)) est(J(c.dono), 'perdidos');
     tirar(c);
     Object.assign(c, { moita: false, defesa: false, buffAtk: 0, atacou: false, mudou: false, equipado: null, contador: 0, duas: false });
     // a fusão não vai para o Cemitério: volta para o Cartório de quem casou (e pode casar de novo)
@@ -279,12 +281,16 @@
 
   /* dano na Paciência: número grande, um grito da família conforme o tamanho, o contador descendo
      e, se for em você, a tela pisca vermelha nas bordas */
+  // v130: números do duelo para o placar do fim (Modo História)
+  function est(P, k, n = 1) { if (!P) return; S.est = S.est || {}; const e = S.est[P.id] = S.est[P.id] || {}; e[k] = (e[k] || 0) + n; }
   const GRITOS = [[3000, 'Voadora!'], [2000, 'Chinelada!'], [1000, 'Pancada!'], [400, 'Toma!']];
   async function dano(P, n) {
     if (n <= 0 || P.fora) return;
     const antes = P.paciencia;
     P.paciencia -= n;
     if (!S.maiorDano || n > S.maiorDano.n) S.maiorDano = { n, id: P.id, nome: P.nome };
+    est(P, 'sofrido', n);
+    if (S.jogadores.length === 2) { const o = S.jogadores.find(x => x !== P); est(o, 'causado', n); if (!o.maiorGolpe || n > o.maiorGolpe) o.maiorGolpe = n; }
     log(`${P.nome} perdeu ${n} de Paciência.`);
     const el = elJog(P), g = GRITOS.find(([m]) => n >= m);
     numero(el, '−' + n, 'dano', n >= 2000);
@@ -471,7 +477,7 @@
     Object.assign(c, { moita, defesa: moita, turnoEntrou: S.turno, mudou: false, atacou: false });
     P.monstros[k] = c;
     if (especial) S.chamou = S.turno; else S.invocacoes++;
-    S.jogadas++;
+    S.jogadas++; est(P, 'invocou');
     const quem = especial && quemChama(P, c);
     log(moita ? `${P.nome} baixou um Personagem virado.` : especial ? `Chamado: ${quem ? quem.nome : P.nome} chamou ${c.nome} (Invocação Especial, ATQ ${atk(c)}).` : `${P.nome} invocou ${c.nome} (ATQ ${atk(c)}).`);
     const animando = render();
@@ -538,6 +544,7 @@
   async function sincronizar(P, F, mats) {
     if (!(P.extra || []).includes(F) || !mats || mats.length !== 2 || mats.some(m => J(m.dono) !== P || !noCampo(m) || !serveSincro(m) || (m.nivel || 4) !== F.nivel / 2)) return;
     const k = P.monstros.indexOf(mats[0]);
+    est(P, 'sincros');
     log(`Sincro! ${mats.map(m => m.nome).join(' + ')} (${F.nivel / 2} + ${F.nivel / 2} estrelas) viraram ${F.nome}.`);
     await sincroFx(mats, F);
     for (const m of mats) paraCemiterio(m);
@@ -613,7 +620,7 @@
     const antes = apanhou(alvoJ);
     // a primeira investida do turno anuncia a Batalha (na sua vez, ela já apareceu quando você tocou em Atacar)
     if (S.faixaBatalha !== S.turno) { S.faixaBatalha = S.turno; if (!(await faixaFase('batalha', P))) await faixa('Fase de batalha', '', corDaVez(P), { pequena: true }); }
-    alvoJ.atacadoPor.add(P.id);
+    alvoJ.atacadoPor.add(P.id); est(P, 'ataques');
     S.ui.mira = { a: a.uid, alvo: alvoC ? alvoC.uid : null };
     if (!antes && apanhou(alvoJ) && vivos().length > 2) {
       log(`${alvoJ.nome} já apanhou ${alvoJ.atacadoPor.size >= 2 ? 'de 2' : 'sem ninguém em casa'} hoje: ninguém mais ataca ${alvoJ.id === EU ? 'você até a sua vez' : alvoJ.nome + ' até a vez de ' + alvoJ.nome}.`);
@@ -633,11 +640,14 @@
     if (alvoC && !noCampo(alvoC)) { log('O alvo saiu do campo; o ataque parou.'); await render(); return; }
     await render();
     if (!alvoC) await letreiro('Ataque direto', 'passa');
+    // v130, Modo História: a carta virada é revelada antes do golpe (como no Yu-Gi-Oh), e não há o confronto de números:
+    // no Master Duel o dano aparece no impacto
+    if (S.historia && alvoC && alvoC.moita) { alvoC.moita = false; som.virar(); log(`Era ${alvoC.nome}!`); await render(); await espera(350); }
     await animarAtaque(a, alvoC ? elDe(alvoC) : elJog(alvoJ));
     if (!alvoC) { await dano(alvoJ, atk(a)); return; }
     if (alvoC.moita) { alvoC.moita = false; som.virar(); log(`Era ${alvoC.nome}!`); await render(); await espera(350); }
     const A = atk(a);
-    await confronto(a, alvoC, A, alvoC.defesa ? def(alvoC) : atk(alvoC), alvoC.defesa);
+    if (!S.historia) await confronto(a, alvoC, A, alvoC.defesa ? def(alvoC) : atk(alvoC), alvoC.defesa);
     if (!alvoC.defesa) {
       const D = atk(alvoC);
       if (A > D) { await destruirBatalha(alvoC); await dano(alvoJ, A - D); }
@@ -727,7 +737,7 @@
     const c = e.carta;
     if (local(c) === 'fundo' && c.moita) { c.moita = false; som.virar(); if (c.tipo === 'indireta') som.armadilha(); await render(); }
     if (c.tipo !== 'indireta' && c.tipo !== 'parente') som.magia();
-    log(`${e.jogador.nome} ativou ${c.nome}${e.alvo ? ' em ' + nomeAlvo(e.alvo) : ''}.`);
+    log(`${e.jogador.nome} ativou ${c.nome}${e.alvo ? ' em ' + nomeAlvo(e.alvo) : ''}.`); est(e.jogador, 'ativou');
     if (e.acabouDeChegar) { tela.mostrarLog && tela.mostrarLog(); }
     else await render();
     // v128 (Modo História): primeiro a carta aparece grande, depois vem o efeito dela na mesa
@@ -1308,7 +1318,9 @@
     P.atacadoPor.clear();
     const tarde = cfg.tarde && S.volta >= cfg.tarde;
     await render();
-    await faixa(P.id === EU ? 'Sua vez!' : `Vez de ${P.nome}`, `Rodada ${S.volta}${semAtaque() ? (S.jogadores.length > 2 ? ' · rodada de chegada, ninguém ataca' : ' · quem começa não ataca') : tarde ? ' · tá tarde, gente' : ''}`, corDaVez(P), { grande: true });
+    // v130, Modo História: o "Vez de ..." vai junto na faixa da Fase de Compra (eram duas faixas seguidas)
+    // v130, Modo História: a troca de turno é uma faixa como as das fases (o TURN CHANGE do Master Duel)
+    if (!(await faixaFase('vez', P))) await faixa(P.id === EU ? 'Sua vez!' : `Vez de ${P.nome}`, `Rodada ${S.volta}${semAtaque() ? (S.jogadores.length > 2 ? ' · rodada de chegada, ninguém ataca' : ' · quem começa não ataca') : tarde ? ' · tá tarde, gente' : ''}`, corDaVez(P), { grande: true });
     if (tarde) {
       log(`Tá tarde, gente: ${P.nome} perde 300.`);
       await dano(P, 300);
@@ -1323,7 +1335,7 @@
       log(`Vitimismo: ${P.nome} está muito atrás e compra 1 carta a mais.`);
       flutuar(elJog(P), '+1 carta', 'cura');
     }
-    if (n) { log(`${P.nome} comprou ${n} carta${n > 1 ? 's' : ''}.`); await comprar(P, n, (P.id === EU || S.historia) && n <= 2 && !AUTO); }
+    if (n) { log(`${P.nome} comprou ${n} carta${n > 1 ? 's' : ''}.`); await comprar(P, n, (P.id === EU || S.historia) && n <= 2 && (!AUTO || ASSISTIR)); }
     if (P.fora) return;
     await faixaFase('apoio', P);
     for (const m of [...P.monstros]) if (m && !m.moita) await usarHab(m, 'turno');
@@ -1455,7 +1467,7 @@
       log('Baralhos: ' + S.jogadores.map(P => `${P.nome} ${ATRIBUTOS[P.attr]}`).join(', ') + '.');
       await render();
       // como no Master Duel: as cartas chegam na mão e o DUELO! se monta no meio da mesa
-      if (S.historia && S.historia.titulo) await faixa(S.historia.titulo, S.historia.capitulo || '', '#c9a35a');
+      if (S.historia && S.historia.titulo && !(S.historia.abertura && S.historia.abertura.length)) await faixa(S.historia.titulo, S.historia.capitulo || '', '#c9a35a'); // v130: com a cena de abertura, o título já apareceu
       await letreiro('Duelo!');
       if (!cfg.dado) await faixa(J(S.vez).id === EU ? 'Você começa' : `${J(S.vez).nome} começa`, '', corDaVez(J(S.vez)), { pequena: true });
       for (;;) { await turno(); if (S.fim) return; if (proximo()) await novaVolta(); if (S.fim) return; }

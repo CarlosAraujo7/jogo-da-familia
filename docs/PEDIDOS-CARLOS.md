@@ -90,7 +90,7 @@ Nomes: só Carlos, Virna, Pedro e Milena aparecem com o nome real; os outros usa
   - o impacto tem que ser muito maior: golpe no rosto ou avatar do adversário, tremor, dano grande.
 - [ ] A seta não pode apontar para o jogador quando ele tem Personagem no campo, a não ser que a carta ataque direto (18/12 e 19/12).
 - [ ] Efeitos de ataque maiores (chamas, feixe, impulso), sem riscos de luz piscando.
-- [ ] Ao atacar Personagem virado para baixo, não mostrar a DEF dele antes de revelar (18/12).
+- [x] Ao atacar Personagem virado para baixo, não mostrar a DEF dele antes de revelar (18/12). v130: no Modo História a carta vira antes do golpe e não há comparação de números.
 
 ### Ativação, efeitos e alvos
 - [x] **Ativação de carta resposta do adversário está feia (20/12):** fazer como no Master Duel, com a carta grande, o texto do efeito e o tipo.
@@ -104,8 +104,8 @@ Nomes: só Carlos, Virna, Pedro e Milena aparecem com o nome real; os outros usa
 - [ ] O Equipamento só pode ser ativado se houver Personagem virado para cima (18/12).
 
 ### Dano e Paciência
-- [ ] Números de dano com animação melhor e sem exagero de tamanho (19/12).
-- [ ] Ao chegar a 0: impacto final grave e tela de fim.
+- [x] Números de dano com animação melhor e sem exagero de tamanho (19/12). v130: um número só, que voa até o painel de quem perdeu, como no Master Duel.
+- [x] Ao chegar a 0: impacto final grave e tela de fim. v130: respiro, cena dos dois e VITÓRIA/DERROTA como no Master Duel.
 
 ### Reações e falas
 - [x] **A tela do personagem com a fala do Carlos ou da Virna fica mais tempo (20/12)**, para dar tempo de ver.
@@ -114,7 +114,7 @@ Nomes: só Carlos, Virna, Pedro e Milena aparecem com o nome real; os outros usa
 - [x] Faixa para cada fase: Compra, Apoio, Principal 1, Batalha, Principal 2, Final. (v127)
 - [ ] Botões de Batalha e Fim do turno com uma arte que combine com a mesa; o mesmo vale para o botão de configurações (19/12).
 - [ ] Histórico do duelo mais completo.
-- [ ] Tela de fim de duelo com o campeão, a foto de perfil, a comemoração e as estatísticas (18/12 e chat).
+- [x] Tela de fim de duelo com o campeão, a foto de perfil, a comemoração e as estatísticas (18/12 e chat). v130: coroa no vencedor, foto, motivo e placar com os números do duelo.
 
 ### Pedidos de 20/12, segunda leva
 - [x] Espaço do cemitério e do baralho extra do adversário em relação aos campos (v123).
@@ -131,9 +131,9 @@ Nomes: só Carlos, Virna, Pedro e Milena aparecem com o nome real; os outros usa
 - [x] A tela escurecia na corrente e não voltava (v124).
 - [x] Seleções com círculos: trocar por efeitos melhores (v124). Conferir com o Carlos.
 - [x] O inimigo parecia comprar duas cartas: nas regras compra 1; era a animação (v124).
-- [ ] Gerar artes e animações no Gemini em várias abas, antes de esgotar o limite: cenas da própria história (não de cenário), na abertura de cada capítulo e maiores no meio do duelo, **só com o Carlos e a Virna** (nunca Pedro nem Milena).
+- [ ] Gerar artes e animações no Gemini em várias abas, antes de esgotar o limite: cenas da própria história (não de cenário), na abertura de cada capítulo e maiores no meio do duelo, **só com o Carlos e a Virna** (nunca Pedro nem Milena). v130: cenas dos 9 capítulos nas duas versões e 12 poses de corpo inteiro prontas; faltam as animações ("Animar") e as poses de susto.
 - [ ] Histórias e imagens no decorrer dos duelos, antes e depois também (não só na abertura do capítulo). v126: cena grande de cinema antes dos dados, na metade da Paciência, "por um fio" e no fim; a abertura do capítulo mostra a cena. Falta gerar as cenas dos outros capítulos e as poses que faltam.
-- [ ] Trocar o bloquinho quadrado de reação (quando toma dano) pelo Carlos e pela Virna de corpo inteiro, com interações melhores (dor, vitória, susto, ataque). v126: feito no código (corpo grande pelo lado, movimento próprio de cada reação); prontas só as poses de dor do Carlos (bem e mal) e da Virna (bem). Faltam as outras no Gemini.
+- [ ] Trocar o bloquinho quadrado de reação (quando toma dano) pelo Carlos e pela Virna de corpo inteiro, com interações melhores (dor, vitória, susto, ataque). v126: feito no código (corpo grande pelo lado, movimento próprio de cada reação); prontas só as poses de dor do Carlos (bem e mal) e da Virna (bem). v130: prontas ataque, dor e vitória dos quatro lados; falta susto.
 - [ ] Seguir fielmente as pendências de efeitos deste documento.
 - [x] Ao trocar do menu para a história, a tela cheia não pode sair (v125: a página de cima vira uma casca e as próximas abrem num quadro por cima, sem trocar de página).
 - [x] Efeitos sonoros adequados (v125: medidos no vídeo do Master Duel, onde cada som dura 1,5 a 2,5 s com grave forte e eco; os nossos eram estalos de 0,05 a 0,3 s. Refeitos em camadas: estalo + grave + sopro + brilho + eco). Conferir com o Carlos.
