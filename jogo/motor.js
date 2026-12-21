@@ -203,7 +203,8 @@
   // rodada de chegada: com 3 ou 4 jogadores ninguém ataca na 1ª rodada; no 1x1 (como no Yu-Gi-Oh) só quem começa não ataca
   const semAtaque = () => cfg.chegada && S.volta === 1 && (S.jogadores.length > 2 || S.vez === S.inicio);
   const nTrib = c => (S && S.semTrib === S.turno && c.dono === S.vez ? 0 : c.nivel >= 7 ? 2 : c.nivel >= 5 ? 1 : 0);
-  const log = m => { S.log.push(m); if (S.log.length > 300) S.log.shift(); };
+  // v130: cada linha guarda também a rodada, o turno e de quem era a vez (histórico agrupado do Modo História)
+  const log = m => { S.log.push(m); (S.logMeta = S.logMeta || []).push({ turno: S.turno, volta: S.volta, vez: S.vez }); if (S.log.length > 300) { S.log.shift(); S.logMeta.shift(); } };
 
   function local(c) {
     const P = J(c.dono);

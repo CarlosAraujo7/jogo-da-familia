@@ -53,7 +53,7 @@ Nomes: só Carlos, Virna, Pedro e Milena aparecem com o nome real; os outros usa
 - [x] **Mostrar o caminho da carta (20/12):** ela não pode ir quase instantaneamente para cima da casa, parar e só então pousar. O trajeto da mão até a casa tem que ser visto, reto e longo como no Master Duel, e depois vem o pouso agressivo.
 - [x] **Primeiro a carta pousa, depois aparece o efeito** e ele é ativado (20/12). O som e o impacto acontecem no exato momento em que a carta bate na mesa, sem aviso depois (19/12).
 - [ ] Personagem muito forte pousa ainda mais pesado: racha o chão e treme a mesa (18/12). Ataque com mais de 4000 ainda mais estrondoso.
-- [ ] Carta do adversário vai direto para o campo dele, sem passar pelo meio da tela.
+- [x] Carta do adversário vai direto para o campo dele, sem passar pelo meio da tela. Conferido na gravação de 20/12: ela sai do lado dele e pousa na casa.
 
 ### Compra de carta
 - [x] **Compra como no Master Duel (20/12):** o baralho vai para o meio da tela, faz a animação de puxar a carta e a carta vai para a mão.
@@ -80,7 +80,7 @@ Nomes: só Carlos, Virna, Pedro e Milena aparecem com o nome real; os outros usa
 - [x] **Só invoca o que ainda está no baralho extra.** Uma Sincro ou Fusão no Cemitério não pode ser invocada de novo.
 - [x] **Animação da Sincro melhor (20/12):** mais elaborada e no padrão Master Duel.
 - [ ] Fusão em furacão: a carta nova sai do centro do redemoinho (19/12). Conferir se está no Modo História.
-- [ ] Sacrifício (Invocação-Tributo): ainda não existe nas regras. Os materiais ficam marcados, se dissolvem em luz, um pilar desce e o impacto é mais forte (especificação de 20/12 e pedido de 18/12). A carta forte entra na casa da que foi sacrificada.
+- [x] Sacrifício (Invocação-Tributo): ainda não existe nas regras. Conferido em 20/12: já existe (nível 5 e 6 pede 1, nível 7 ou mais pede 2; a carta forte entra na casa da sacrificada). v131: depois das brasas, um pilar de luz dourada desce na casa, com anel no chão, sem piscar. Os materiais ficam marcados, se dissolvem em luz, um pilar desce e o impacto é mais forte (especificação de 20/12 e pedido de 18/12). A carta forte entra na casa da que foi sacrificada.
 
 ### Ataque
 - [x] **Ataque mais agressivo (20/12):** a carta recua para pegar impulso e então avança com força.
@@ -88,8 +88,8 @@ Nomes: só Carlos, Virna, Pedro e Milena aparecem com o nome real; os outros usa
 - [x] **Ataque direto (20/12):**
   - hoje a tela buga e a barra de vida do adversário sai do lugar; corrigir;
   - o impacto tem que ser muito maior: golpe no rosto ou avatar do adversário, tremor, dano grande.
-- [ ] A seta não pode apontar para o jogador quando ele tem Personagem no campo, a não ser que a carta ataque direto (18/12 e 19/12).
-- [ ] Efeitos de ataque maiores (chamas, feixe, impulso), sem riscos de luz piscando.
+- [x] A seta não pode apontar para o jogador quando ele tem Personagem no campo, a não ser que a carta ataque direto (18/12 e 19/12). Conferido em 20/12: o jogador só vira alvo quando não tem nenhum Personagem.
+- [ ] Efeitos de ataque maiores (chamas, feixe, impulso), sem riscos de luz piscando. v131: medido de perto no vídeo do MD (35,3 a 35,9 s): a batida é uma nuvem de fogo laranja que sobe e se desfaz em cima do alvo, e o número é vermelho com contorno branco. Feito assim, sem os riscos de luz. Falta feixe e impulso para golpes muito fortes.
 - [x] Ao atacar Personagem virado para baixo, não mostrar a DEF dele antes de revelar (18/12). v130: no Modo História a carta vira antes do golpe e não há comparação de números.
 
 ### Ativação, efeitos e alvos
@@ -99,9 +99,9 @@ Nomes: só Carlos, Virna, Pedro e Milena aparecem com o nome real; os outros usa
   - tem que ser algo bem mais elaborado: um poder maior, um destaque maior, partículas, impacto no alvo e o número subindo ou caindo (20/12);
   - pode importar efeitos.
 - [ ] Ao escolher alvo de um efeito (inimigo ou aliado), deixar bem claro quais dá para escolher, com animação boa (19/12). Só dá para escolher cartas viradas para cima (19/12).
-- [ ] Menu de resposta ("ativar / deixar passar") como uma mensagem no centro, não uma caixa lateral grande (19/12).
+- [x] Menu de resposta ("ativar / deixar passar") como uma mensagem no centro, não uma caixa lateral grande (19/12). No computador ele já é uma mensagem só no meio da mesa; v132: no Modo História o ícone não pulsa mais.
 - [x] Quadro com o texto do efeito no alto durante a ativação (chat de descrição).
-- [ ] O Equipamento só pode ser ativado se houver Personagem virado para cima (18/12).
+- [x] O Equipamento só pode ser ativado se houver Personagem virado para cima (18/12). Conferido em 20/12: os 5 Equipamentos miram só Personagem seu virado para cima; sem nenhum, a carta diz "Não tem alvo".
 
 ### Dano e Paciência
 - [x] Números de dano com animação melhor e sem exagero de tamanho (19/12). v130: um número só, que voa até o painel de quem perdeu, como no Master Duel.
@@ -113,7 +113,7 @@ Nomes: só Carlos, Virna, Pedro e Milena aparecem com o nome real; os outros usa
 ### Fases, menus e histórico
 - [x] Faixa para cada fase: Compra, Apoio, Principal 1, Batalha, Principal 2, Final. (v127)
 - [ ] Botões de Batalha e Fim do turno com uma arte que combine com a mesa; o mesmo vale para o botão de configurações (19/12).
-- [ ] Histórico do duelo mais completo.
+- [x] Histórico do duelo mais completo. v131: no Modo História, "Registro do duelo" agrupado por turno (o mais novo em cima), com a cor e a foto de quem jogou, a carta citada em miniatura (clique abre) e cores para dano, cura, ataque e jogada.
 - [x] Tela de fim de duelo com o campeão, a foto de perfil, a comemoração e as estatísticas (18/12 e chat). v130: coroa no vencedor, foto, motivo e placar com os números do duelo.
 
 ### Pedidos de 20/12, segunda leva
@@ -131,9 +131,9 @@ Nomes: só Carlos, Virna, Pedro e Milena aparecem com o nome real; os outros usa
 - [x] A tela escurecia na corrente e não voltava (v124).
 - [x] Seleções com círculos: trocar por efeitos melhores (v124). Conferir com o Carlos.
 - [x] O inimigo parecia comprar duas cartas: nas regras compra 1; era a animação (v124).
-- [ ] Gerar artes e animações no Gemini em várias abas, antes de esgotar o limite: cenas da própria história (não de cenário), na abertura de cada capítulo e maiores no meio do duelo, **só com o Carlos e a Virna** (nunca Pedro nem Milena). v130: cenas dos 9 capítulos nas duas versões e 12 poses de corpo inteiro prontas; faltam as animações ("Animar") e as poses de susto.
-- [ ] Histórias e imagens no decorrer dos duelos, antes e depois também (não só na abertura do capítulo). v126: cena grande de cinema antes dos dados, na metade da Paciência, "por um fio" e no fim; a abertura do capítulo mostra a cena. Falta gerar as cenas dos outros capítulos e as poses que faltam.
-- [ ] Trocar o bloquinho quadrado de reação (quando toma dano) pelo Carlos e pela Virna de corpo inteiro, com interações melhores (dor, vitória, susto, ataque). v126: feito no código (corpo grande pelo lado, movimento próprio de cada reação); prontas só as poses de dor do Carlos (bem e mal) e da Virna (bem). v130: prontas ataque, dor e vitória dos quatro lados; falta susto.
+- [ ] Gerar artes e animações no Gemini em várias abas, antes de esgotar o limite: cenas da própria história (não de cenário), na abertura de cada capítulo e maiores no meio do duelo, **só com o Carlos e a Virna** (nunca Pedro nem Milena). v130: cenas dos 9 capítulos nas duas versões e 12 poses de corpo inteiro prontas; faltam as animações ("Animar") e as poses de susto. v131: poses de susto prontas e cenas dos 6 finais da campanha nas duas versões (Carlos herói e Virna heroína).
+- [x] Histórias e imagens no decorrer dos duelos, antes e depois também (não só na abertura do capítulo). v126: cena grande de cinema antes dos dados, na metade da Paciência, "por um fio" e no fim; a abertura do capítulo mostra a cena. Falta gerar as cenas dos outros capítulos e as poses que faltam.
+- [x] Trocar o bloquinho quadrado de reação (quando toma dano) pelo Carlos e pela Virna de corpo inteiro, com interações melhores (dor, vitória, susto, ataque). v126: feito no código (corpo grande pelo lado, movimento próprio de cada reação); prontas só as poses de dor do Carlos (bem e mal) e da Virna (bem). v130: prontas ataque, dor e vitória dos quatro lados. v131: susto pronto também (16 poses).
 - [ ] Seguir fielmente as pendências de efeitos deste documento.
 - [x] Ao trocar do menu para a história, a tela cheia não pode sair (v125: a página de cima vira uma casca e as próximas abrem num quadro por cima, sem trocar de página).
 - [x] Efeitos sonoros adequados (v125: medidos no vídeo do Master Duel, onde cada som dura 1,5 a 2,5 s com grave forte e eco; os nossos eram estalos de 0,05 a 0,3 s. Refeitos em camadas: estalo + grave + sopro + brilho + eco). Conferir com o Carlos.
@@ -147,8 +147,8 @@ Nomes: só Carlos, Virna, Pedro e Milena aparecem com o nome real; os outros usa
   - ouvir e ajustar as 6 músicas que se revezam.
 
 ### Regras perto do Yu-Gi-Oh
-- [ ] Velocidade de magia, Equipamento destruído junto com o alvo, "uma vez por turno" e sacrifícios. Ajustar os efeitos das cartas a isso.
-- [ ] Sem limite de ações por rodada no Modo História (pedido de 20/12; conferir).
+- [ ] Velocidade de magia, Equipamento destruído junto com o alvo, "uma vez por turno" e sacrifícios. Ajustar os efeitos das cartas a isso. Conferido em 20/12: efeito de Personagem ativado é uma vez por turno, o Equipamento cai junto, o sacrifício existe e só cartas baixadas desde o turno anterior respondem (Truque não responde, como magia normal). Falta: magia rápida e efeitos rápidos de Personagem.
+- [x] Sem limite de ações por rodada no Modo História (pedido de 20/12). Conferido: as regras da campanha usam `jogadas: 0` (sem limite); só a Invocação continua uma por turno, como no Yu-Gi-Oh.
 
 ### História, cartas e artes
 - [ ] Baralhos próprios para cada duelo da história e cartas com efeitos e estratégias maiores, para combos no 1x1 (20/12).

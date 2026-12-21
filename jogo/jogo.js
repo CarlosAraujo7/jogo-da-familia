@@ -2386,6 +2386,35 @@
         { filter: 'brightness(1.8) saturate(.4) drop-shadow(0 0 10px #fff1d6)', transform: 'translateY(-6px) scale(1.04)', opacity: 1, offset: .35 },
         { filter: 'brightness(2.6) saturate(0) blur(3px) drop-shadow(0 0 16px #fff1d6)', transform: 'translateY(-24px) scale(.94)', opacity: 0 }], { duration: 900, easing: 'ease-in', fill: 'forwards' }));
     }));
+    if (hist() && tribs.length) await pilarHist(tribs);
+  }
+  /* v130 (pedido do sacrifício): depois que os materiais viram brasa, um pilar de luz dourada desce do alto até a
+     casa onde o Personagem forte vai entrar, com um anel no chão. Entra e sai suave, sem piscar. */
+  function pilarHist(tribs) {
+    const el = elDe(tribs[0]);
+    if (!el) return Promise.resolve();
+    const r = el.getBoundingClientRect(), x = r.left + r.width / 2, y = r.top + r.height / 2, w = r.width * .9;
+    partCanvas();
+    const t0 = performance.now(), D = 760, OURO = '#ffd77a';
+    return new Promise(res => {
+      setTimeout(res, D * .8);
+      PART.itens.push({ passo(cx, dt, agora) {
+        const t = (agora - t0) / D; if (t > 1) return false;
+        const desce = Math.min(1, t / .35), e = 1 - Math.pow(1 - desce, 3), sai = t > .6 ? (1 - t) / .4 : 1;
+        const topo = -20, fundo = topo + (y - topo) * e;
+        const g = cx.createLinearGradient(0, topo, 0, fundo);
+        g.addColorStop(0, rgba(OURO, 0)); g.addColorStop(.6, rgba(OURO, .35 * sai)); g.addColorStop(1, `rgba(255,248,225,${.75 * sai})`);
+        cx.fillStyle = g; cx.fillRect(x - w / 2, topo, w, fundo - topo);
+        cx.fillStyle = `rgba(255,252,240,${.5 * sai})`; cx.fillRect(x - w * .12, topo, w * .24, fundo - topo);
+        if (desce >= 1) {
+          const k = Math.min(1, (t - .35) / .4);
+          cx.lineWidth = 4; cx.strokeStyle = rgba(OURO, .8 * sai); cx.shadowColor = OURO; cx.shadowBlur = 14;
+          cx.beginPath(); cx.ellipse(x, y, w * (.6 + k * .9), w * (.6 + k * .9) * .35, 0, 0, Math.PI * 2); cx.stroke(); cx.shadowBlur = 0;
+          brilho(cx, x, y, w * .9, OURO, .45 * sai);
+        }
+      } });
+      partRodar();
+    });
   }
   /* Casamento: os noivos se levantam, entram num redemoinho (espiral que fecha e acelera, com vento e faíscas
      girando junto) e somem num "puf" de luz e fumaça; a fusão cai logo depois, no lugar do primeiro */
@@ -2409,7 +2438,8 @@
     // os anéis ficam em cima da casa onde a Sincro vai entrar (a do primeiro material)
     const cxA = pts[0][0], cy0 = pts[0][1];
     const nA = Math.max(1, mats[0].nivel || 4), nB = Math.max(1, (mats[1] && mats[1].nivel) || nA);
-    const topo = cy0 - Math.min(VH() * .42, 360);
+    // v131: a Sincro do adversário (lá em cima) sobe em direção ao meio da mesa, e não para fora da tela
+    const topo = mats[0].dono === EU ? cy0 - Math.min(VH() * .42, 360) : cy0 + Math.min(VH() * .36, 300);
     // a mesa escurece (como na Fusão), e sempre volta no fim, aconteça o que acontecer
     const escuro = document.createElement('div');
     escuro.className = 'sincro-escuro';
@@ -2439,18 +2469,18 @@
         clone.style.opacity = '0';
         /* v130, como a invocação do baralho extra no vídeo do Master Duel (156,6 a 161,9 s): a carta nasce de uma explosão
            de luz grande no meio da tela, com dois anéis girando em volta, segura, encolhe até o alto da casa e desce pelos anéis */
-        const centro = `translate(${VW() / 2 - cxA}px,${VH() * .46 - cy0}px) scale(2.3)${dono === EU ? '' : ' rotate(180deg)'}`;
+        const escC = Math.max(1.6, VH() * .42 / h), centro = `translate(${VW() / 2 - cxA}px,${VH() * .46 - cy0}px) scale(${escC})${dono === EU ? '' : ' rotate(180deg)'}`;
         setTimeout(() => {
           som.chamado && som.chamado();
           clone.animate([
-            { transform: centro.replace('scale(2.3)', 'scale(1.2)'), opacity: 0, filter: 'brightness(4) blur(8px)' },
+            { transform: centro.replace(`scale(${escC})`, `scale(${escC * .5})`), opacity: 0, filter: 'brightness(4) blur(8px)' },
             { transform: centro, opacity: 1, filter: 'brightness(1.6) drop-shadow(0 0 30px #e8fff0)', offset: .2 },
             { transform: centro, opacity: 1, filter: 'brightness(1) drop-shadow(0 0 22px #5dff9a)', offset: .7 },
             { transform: alto, opacity: 1, filter: 'brightness(1.1) drop-shadow(0 0 22px #5dff9a)' }], { duration: 1650 * .87, easing: 'cubic-bezier(.3,.6,.3,1)', fill: 'forwards' });
         }, 1750 * .87);
       }
       const t0 = performance.now(), D = 4500;
-      const aneis = Array.from({ length: nA }, (_, i) => ({ y: topo + 50 + i * Math.min(78, (cy0 - topo - 90) / nA) }));
+      const sent = topo < cy0 ? 1 : -1, aneis = Array.from({ length: nA }, (_, i) => ({ y: topo + sent * 50 + i * sent * Math.min(78, (Math.abs(cy0 - topo) - 90) / nA) }));
       const ests = Array.from({ length: nB }, (_, i) => ({ x0: pts[1 % pts.length][0] + (i - (nB - 1) / 2) * 30, y0: pts[1 % pts.length][1] - 50, atraso: i * 90 }));
       const rx = w * 1.45, ry = w * .36;
       let tocou = false, desceu = false;
@@ -2474,9 +2504,9 @@
           ests.forEach(E => {
             const u = t - 260 - E.atraso; if (u < 0) return;
             let x, y, a = 1;
-            if (u < 520) { const e = 1 - Math.pow(1 - u / 520, 3); x = E.x0 + (cxA - E.x0) * e; y = E.y0 + (topo - 10 - E.y0) * e; }
-            else if (u < 1250) { const e = (u - 520) / 730, ee = e * e; x = cxA; y = topo - 10 + (cy0 - 30 - topo + 10) * ee; }
-            else { x = cxA; y = cy0 - 30; a = Math.max(0, 1 - (u - 1250) / 300); }
+            if (u < 520) { const e = 1 - Math.pow(1 - u / 520, 3); x = E.x0 + (cxA - E.x0) * e; y = E.y0 + (topo - sent * 10 - E.y0) * e; }
+            else if (u < 1250) { const e = (u - 520) / 730, ee = e * e; x = cxA; y = topo - sent * 10 + (cy0 - sent * 30 - topo + sent * 10) * ee; }
+            else { x = cxA; y = cy0 - sent * 30; a = Math.max(0, 1 - (u - 1250) / 300); }
             estrela(cx, x, y, 18, OURO, a);
             brilho(cx, x, y, 44, VERDE, .5 * a);
           });
@@ -2486,9 +2516,13 @@
             if (u < .25) brilho(cx, X, Y, 120 + 520 * u, '#e8fff0', (.25 - u) * 3);
             [[0, 1], [1.1, -1]].forEach(([fase, dir]) => {
               const ang = fase + dir * u * 5.2;
-              cx.save(); cx.translate(X, Y); cx.rotate(ang * .25);
-              cx.lineWidth = 3; cx.strokeStyle = `rgba(220,255,235,${.75 * sai})`; cx.shadowColor = '#bfffd8'; cx.shadowBlur = 16;
-              cx.beginPath(); cx.ellipse(0, 0, w * 2.6, w * .55, 0, ang, ang + Math.PI * 1.5); cx.stroke();
+              // órbita inteira e inclinada que gira devagar em volta da carta (nada de risco solto)
+              const R = VH() * .3, inc = fase ? .5 : -.5;
+              cx.save(); cx.translate(X, Y); cx.rotate(inc + Math.sin(ang * .5) * .12);
+              cx.lineWidth = 3; cx.strokeStyle = `rgba(220,255,235,${.6 * sai})`; cx.shadowColor = '#bfffd8'; cx.shadowBlur = 16;
+              cx.beginPath(); cx.ellipse(0, 0, R * 1.25, R * .28, 0, 0, Math.PI * 2); cx.stroke();
+              const px = Math.cos(ang * 2) * R * 1.25, py = Math.sin(ang * 2) * R * .28;
+              brilho(cx, px, py, 26, '#bfffd8', .8 * sai);
               cx.restore(); cx.shadowBlur = 0;
             });
           }
@@ -2861,10 +2895,9 @@
     await acabou(a2);
     som.choque(forca >= 1);
     const [x, y] = meio(alvoEl);
-    for (let i = 0, n = 10 + forca * 6; i < n; i++) {
-      const ang = Math.atan2(uy, ux) + (Math.random() - .5) * 2.6, dist = 60 + Math.random() * 110;
-      fx('faisca-pc', [{ transform: `translate(${x}px,${y}px) rotate(${ang}rad) scaleX(.4)`, opacity: 1 }, { transform: `translate(${x + Math.cos(ang) * dist}px,${y + Math.sin(ang) * dist}px) rotate(${ang}rad) scaleX(1)`, opacity: 0 }], { duration: 313 + Math.random() * 300, easing: 'cubic-bezier(.1,.8,.3,1)' });
-    }
+    // v131: como no Master Duel (35,3 a 35,9 s), a batida é uma nuvem de fogo laranja e amarela que sobe e se desfaz
+    // em cima do alvo (sem riscos de luz)
+    fogoImpacto(x, y, (alvoEl.getBoundingClientRect().width || 80), forca);
     if (direto) golpeDiretoHist(alvoEl, alvoFx, x, y, ux, uy, forca);
     else alvoEl.animate([{ transform: 'none' }, { transform: `translate(${ux * 22}px,${uy * 22}px) rotate(${ux * 6}deg)`, offset: .3 }, { transform: 'none' }], { duration: 487, easing: 'cubic-bezier(.2,.8,.3,1)' });
     // tremor do tamanho da diferença de força (o atacante contra o alvo ou contra o ataque direto)
@@ -2883,6 +2916,28 @@
   }
   /* v130: o dano aparece grande e dourado no ponto do golpe, em cima de quem leva (no Master Duel o "200" nasce no
      impacto, fica ~0,8 s e só depois vai para a Paciência). Em defesa sem dano, nada aparece. */
+  function fogoImpacto(x, y, w, forca) {
+    partCanvas();
+    const t0 = performance.now(), D = 900 + forca * 150, n = 14 + forca * 5;
+    const bolas = Array.from({ length: n }, (_, i) => {
+      const ang = (i / n) * Math.PI * 2 + Math.random() * .6, dist = w * (.3 + Math.random() * .55);
+      return { dx: Math.cos(ang) * dist, dy: Math.sin(ang) * dist * .6, r: w * (.16 + Math.random() * .14), sobe: w * (.25 + Math.random() * .5), atraso: Math.random() * 90 };
+    });
+    PART.itens.push({ passo(cx, dt, agora) {
+      const t = agora - t0; if (t > D) return false;
+      // miolo claro só nos primeiros instantes
+      if (t < 220) brilho(cx, x, y, w * (.4 + t / 220 * .7), '#ffd36a', .5 * (1 - t / 220));
+      bolas.forEach(B => {
+        const u = Math.max(0, (t - B.atraso) / (D - B.atraso)); if (u <= 0) return;
+        const e = 1 - Math.pow(1 - Math.min(1, u * 2.2), 3), a = u < .25 ? 1 : Math.max(0, 1 - (u - .25) / .75);
+        const bx = x + B.dx * (.4 + e), by = y + B.dy * (.4 + e) - B.sobe * u, r = B.r * (.5 + e * .8);
+        const g = cx.createRadialGradient(bx, by, 0, bx, by, r);
+        g.addColorStop(0, `rgba(255,230,160,${.55 * a})`); g.addColorStop(.5, `rgba(255,160,40,${.42 * a})`); g.addColorStop(1, 'rgba(200,80,10,0)');
+        cx.fillStyle = g; cx.beginPath(); cx.arc(bx, by, r, 0, Math.PI * 2); cx.fill();
+      });
+    } });
+    partRodar();
+  }
   let ultimoImpacto = -1e9;
   function numeroImpacto(a, alvoC, ondeEl, direto, alvoDono) {
     const A = atk(a);
@@ -4123,7 +4178,32 @@
     cl.style.transformOrigin = '0 0';
     caixa.dataset.jog = P.id;
   }
+  /* v130: histórico do Modo História como o registro do duelo do Master Duel: agrupado por turno (o mais novo em
+     cima), cada turno com a cor e a foto de quem jogou, e a carta citada em miniatura (clique para abrir) */
+  function verLogHist() {
+    const meta = S.logMeta || [], nomes = [...S.todas.values()].filter(c => c.nome && c.nome.length > 3).sort((a, b) => b.nome.length - a.nome.length);
+    const grupos = [];
+    S.log.forEach((m, i) => {
+      const k = meta[i] || { turno: 0, vez: null };
+      let g = grupos[grupos.length - 1];
+      if (!g || g.turno !== k.turno) grupos.push(g = { turno: k.turno, vez: k.vez, itens: [] });
+      g.itens.push(m);
+    });
+    const carta = m => { const c = nomes.find(c => m.includes(c.nome)); return c && visivelPraMim(c) ? c : null; };
+    const linha = m => {
+      const c = carta(m), a = c && arteDe(c);
+      const tipo = /perdeu \d+ de Paciência|saiu do jogo/.test(m) ? ' dano' : /recuperou/.test(m) ? ' cura' : /atacou/.test(m) ? ' ataque' : /ativou|Sincro|invocou|chamou/.test(m) ? ' jogada' : '';
+      return `<li class="lh-i${tipo}">${a ? `<span class="lh-mini" data-ver="${c.uid}"><img src="${urlArte(a, false)}" alt=""></span>` : '<span class="lh-mini vazio"></span>'}<p>${esc(m)}</p></li>`;
+    };
+    const cab = g => {
+      const P = g.turno > 0 && g.vez != null ? J(g.vez) : null;
+      return P ? `<header style="--cor:${COR[P.nome]}"><span class="av">${av(P.nome)}</span><b>Turno ${g.turno}</b><small>${esc(P.nome.split(/[ ,]/)[0])}</small></header>` : `<header><b>Antes do duelo</b></header>`;
+    };
+    abrirCamada(`<div class="fundo-escuro"><div class="painel log-hist"><h3>Registro do duelo</h3>
+      ${grupos.reverse().map(g => `<section class="lh-turno">${cab(g)}<ol>${g.itens.map(linha).join('')}</ol></section>`).join('')}</div></div>`);
+  }
   function verLog() {
+    if (hist()) return verLogHist();
     abrirCamada(`<div class="fundo-escuro"><div class="painel"><h3>O que aconteceu</h3><ol reversed>${[...S.log].reverse().map(m => `<li>${esc(m)}</li>`).join('')}</ol></div></div>`);
   }
   function verMenu() {

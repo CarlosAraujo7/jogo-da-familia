@@ -125,6 +125,12 @@ Feito na v130 (20/12/2026, só no Modo História 1x1 do computador), depois de g
 - Fim do duelo como no MD: um respiro, a cena dos dois, VITÓRIA ou DERROTA em letras que se juntam por cima da mesa, faixa com o motivo, os dois duelistas com a coroa no vencedor e o placar (dano causado, maior golpe, invocados, Sincros, ativadas, ataques, Personagens no Cemitério, rodadas e minutos).
 - Cenas da história de todos os 9 capítulos, nas duas versões (só Carlos e Virna); 12 poses de corpo inteiro (ataque, dor e vitória de cada lado); cenários novos da taverna (era uma escrivaninha com livros), do trono (era cópia do covil) e do covil do dragão. As antigas ficam em `acervo/artes-antigas/`, fora de `acervo/artes/` para o `artes_jogo.py` não ler.
 - O jogo inteiro (menu, duelos e Modo História) pode ser instalado como app no computador: `app-pc.webmanifest`, `sw-pc.js` e `app-pc.js` na raiz trocam o manifesto só no computador (o do celular continua o de sempre). No menu do computador aparece "Instalar o jogo no computador" quando o navegador oferece.
+Feito na v131 e v132 (20/12/2026, só no Modo História 1x1 do computador):
+- Registro do duelo agrupado por turno, com a cor e a foto de quem jogou e a carta citada em miniatura.
+- Sacrifício: depois das brasas, um pilar de luz dourada desce na casa (a regra de Invocação-Tributo já existia).
+- Sincro do adversário: a revelação fica no meio da mesa (antes saía da tela) e as órbitas são elipses inteiras.
+- Golpe como no vídeo do MD: nuvem de fogo laranja em cima do alvo (sem riscos de luz) e número vermelho com contorno branco.
+- Poses de susto dos quatro lados (16 poses de corpo inteiro) e cenas dos 6 finais da campanha nas duas versões (`jogo/cenas/cena-fim-<final>-<c|v>.jpg`, na página "Fim da campanha").
 **Cenas da história (20/12/2026):** cenas animadas da própria história (não de cenário), na abertura de cada capítulo e maiores no meio do duelo. **Nelas aparecem só o Carlos e a Virna**: nunca Pedro, Milena nem outra pessoa. Prompts em `acervo/PROMPTS-CENAS.txt`.
 Pendente (lista completa em `docs/PEDIDOS-CARLOS.md`):
 - A especificação pedia giro no meio do voo para a carta baixada; ficou sem giro, porque ele pediu isso direto.

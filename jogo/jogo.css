@@ -2511,9 +2511,9 @@ body:has(.mesa.hist) .corrente-selo i::before { border-style: solid !important; 
 .mesa.hist .faixa-fase.vez b { font-size: 7.4vh !important; }
 body:has(.mesa.hist) .reacao-corpo.deles { top: 15vh; height: 60vh; }
 .pcm-tc.pcm-instalar { background: rgba(201, 163, 90, .22); color: #ffe7b0; margin-bottom: 8px; }
-/* v130: número do dano no ponto do golpe, como o do Master Duel (dourado, com contorno vermelho escuro) */
-.num-impacto { position: fixed; z-index: 330; pointer-events: none; font: 400 64px/1 "Anton", Impact, sans-serif; color: #ffd75e; letter-spacing: .02em;
-  -webkit-text-stroke: 3px #7a1608; paint-order: stroke fill; text-shadow: 0 0 18px rgba(255, 150, 40, .75), 0 4px 0 #4a0a04; }
+/* v131: número do dano no ponto do golpe, como o do Master Duel (medido de perto: vermelho com contorno branco grosso) */
+.num-impacto { position: fixed; z-index: 330; pointer-events: none; font: 400 72px/1 "Anton", Impact, sans-serif; color: #e3121c; letter-spacing: .02em;
+  -webkit-text-stroke: 6px #fff; paint-order: stroke fill; text-shadow: 0 3px 0 #5a0006, 0 0 16px rgba(0, 0, 0, .55); }
 
 /* v130: fim do duelo do Modo História como no Master Duel: por cima da mesa (sem tela preta), letras que se juntam,
    faixa com o motivo e os dois duelistas, placar com os números do duelo */
@@ -2549,3 +2549,26 @@ body:has(.mesa.hist) .reacao-corpo.deles { top: 15vh; height: 60vh; }
 .fim-md .fm-placar tbody tr + tr { border-top: 1px solid rgba(255,255,255,.06); }
 .fim-md .fm-rodape { margin: 0; color: #9a9384; font-size: 1.8vh; }
 .fim-md .fm-bts { display: flex; gap: 14px; }
+
+/* v130: registro do duelo do Modo História, agrupado por turno */
+.painel.log-hist { width: min(620px, 60vw); max-height: 82vh; overflow-y: auto; padding: 18px 20px; text-align: left; }
+.painel.log-hist h3 { margin: 0 0 12px; text-align: center; }
+.log-hist .lh-turno { margin: 0 0 12px; border-radius: 10px; background: rgba(255,255,255,.035); overflow: hidden; }
+.log-hist .lh-turno header { display: flex; align-items: center; gap: 10px; padding: 7px 12px; background: linear-gradient(90deg, color-mix(in srgb, var(--cor, #888) 30%, transparent), transparent); border-left: 4px solid var(--cor, #888); }
+.log-hist .lh-turno header .av { width: 28px; height: 28px; border-radius: 50%; overflow: hidden; display: grid; place-items: center; background: #222; flex: none; }
+.log-hist .lh-turno header .av img { width: 100%; height: 100%; object-fit: cover; }
+.log-hist .lh-turno header b { font-size: 14px; letter-spacing: .04em; }
+.log-hist .lh-turno header small { margin-left: auto; color: #b9b2a2; font-size: 12px; }
+.log-hist ol { list-style: none; margin: 0; padding: 4px 0; }
+.log-hist .lh-i { display: flex; align-items: center; gap: 10px; padding: 4px 12px; font-size: 13px; line-height: 1.35; color: #ddd6c6; }
+.log-hist .lh-i p { margin: 0; }
+.log-hist .lh-mini { width: 30px; height: 30px; flex: none; border-radius: 5px; overflow: hidden; cursor: pointer; box-shadow: 0 0 0 1px rgba(255,255,255,.15); }
+.log-hist .lh-mini img { width: 100%; height: 100%; object-fit: cover; }
+.log-hist .lh-mini.vazio { box-shadow: none; cursor: default; }
+.log-hist .lh-i.dano p { color: #ff9a8f; }
+.log-hist .lh-i.cura p { color: #9be7a8; }
+.log-hist .lh-i.ataque p { color: #ffd59a; }
+.log-hist .lh-i.jogada p { color: #f3ecdd; font-weight: 600; }
+
+/* v132: no Modo História, o "Quer responder?" fica parado: sem o ícone pulsando (o Carlos não quer nada pulsando) */
+.mesa.hist .folha.resposta .r-icone { animation: none; }

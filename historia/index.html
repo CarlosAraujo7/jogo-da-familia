@@ -105,6 +105,8 @@
     .vitoria-tit.bem { color: #9cc8ff; text-shadow: 0 0 26px rgba(74, 155, 255, .6); } .vitoria-tit.mal { color: #ff9a9f; text-shadow: 0 0 26px rgba(255, 74, 85, .6); }
     .fim { text-align: center; }
     .fim img { width: min(300px, 70vw); aspect-ratio: 3 / 4; object-fit: cover; border-radius: 16px; box-shadow: 0 0 0 2px var(--ouro), 0 18px 40px rgba(0, 0, 0, .6); margin: 18px 0; }
+    .fim .cena-fim { width: min(900px, 92vw); margin: 18px auto; }
+    .fim .cena-fim img { width: 100%; height: 100%; aspect-ratio: auto; margin: 0; border-radius: 0; box-shadow: none; }
     .fim h2 { font-size: 42px; }
     .fim p { max-width: 640px; margin: 10px auto 22px; font-size: 20px; }
     .teste { margin-top: 22px; padding-top: 14px; border-top: 1px dashed rgba(201, 163, 90, .3); }
@@ -124,7 +126,7 @@
   <script src="../jogo/cartas.js?v=126"></script>
   <script src="../jogo/cartas-historia.js?v=128"></script>
   <script src="../jogo/artes/lista.js?v=114"></script>
-  <script src="../jogo/cenas/lista.js?v=126"></script>
+  <script src="../jogo/cenas/lista.js?v=131"></script>
   <script src="campanha.js?v=5"></script>
   <script src="casca.js?v=1"></script>
   <script src="telacheia.js?v=2"></script>
@@ -254,7 +256,9 @@
     function final() {
       const F = C.finais[E.fim], ultimo = E.trilha[E.trilha.length - 1];
       fundoDe(ARTE(F.arte));
-      app.innerHTML = `${trilha()}<div class="cx fim entra"><div class="sub">Fim da campanha</div><img src="${ARTE(F.arte)}" alt=""><h2 class="vitoria-tit ${ultimo ? ultimo.venceu : ''}">${esc(F.titulo)}</h2><p>${txt(F.texto)}</p>
+      // v131: a cena do final (só Carlos e Virna), quando já existe; senão, a arte da carta
+      const cenaF = `cena-fim-${E.fim}-${E.bem === 'Carlos' ? 'c' : 'v'}`, temCenaF = (window.CENAS || []).includes(cenaF);
+      app.innerHTML = `${trilha()}<div class="cx fim entra"><div class="sub">Fim da campanha</div>${temCenaF ? `<div class="cena-cap cena-fim"><img src="../jogo/cenas/${cenaF}.jpg?v=${window.CENAS_V || 1}" alt=""></div>` : `<img src="${ARTE(F.arte)}" alt="">`}<h2 class="vitoria-tit ${ultimo ? ultimo.venceu : ''}">${esc(F.titulo)}</h2><p>${txt(F.texto)}</p>
         <div class="acoes" style="justify-content:center"><button class="bt forte" data-ir="denovo">Jogar de novo</button><button class="bt" data-ir="trocar">Trocar os lados</button><button class="bt fino" data-ir="capa">Capa</button></div></div>`;
       on('denovo', () => { E = { bem: E.bem, eu: E.eu, cap: C.inicio, trilha: [], ganhos: { bem: [], mal: [] } }; salvar(); capitulo(); });
       on('trocar', () => escolha(outro(E.bem), E.eu));
