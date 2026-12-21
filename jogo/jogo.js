@@ -2903,16 +2903,33 @@
     // acima da casa, mais perto da câmera (~13% maior) e com a sombra já na casa (43%); fica no alto descendo bem
     // devagar (até 84%) e só então cai rápido e encaixa (a queda do MD dura uns 70 ms)
     const T = (x, y, z, rx, k) => `translate3d(${x.toFixed(1)}px,${y.toFixed(1)}px,${z.toFixed(1)}px) rotateX(${rx.toFixed(2)}deg) scale(${k.toFixed(3)})`;
-    const vg = g.animate([
-      // v144: o Carlos viu uma "quicada" no pouso: a carta parava no alto, caía e ainda encolhia e crescia ao encostar.
-      // Agora: sobe até acima da casa e já desce num movimento só, firme, sem parar no ar e sem encolher e crescer
-      { transform: T(Xh - Xs, Yh - Ys, 0, -incl, s0), offset: 0, easing: 'cubic-bezier(.3,.2,.35,1)' },
-      // o ponto alto fica NO CAMINHO (ainda um pouco antes da casa) e levantado para a câmera (z), não acima da casa na tela:
-      // antes a carta passava da casa, voltava para cima e descia (a quicada que aparecia nos quadros)
-      { transform: T((Xh - Xs) * .07, (Yh - Ys) * .07, 85, -incl * .35, 1.04), offset: .5, easing: 'cubic-bezier(.45,0,.8,.5)' },
-      { transform: T(0, 0, 0, 0, 1), offset: 1 }], { duration: voo, fill: 'forwards' });
-    sb.animate([{ opacity: 0, transform: 'scale(.92)', filter: 'blur(12px)' }, { opacity: .4, transform: 'scale(1.03)', filter: 'blur(9px)', offset: .5 },
-      { opacity: .7, transform: 'scale(1)', filter: 'blur(2px)', offset: .99 }, { opacity: 0, transform: 'scale(1)', filter: 'blur(2px)' }], { duration: voo, fill: 'forwards' });
+    /* v145: o Carlos viu que a carta não ia direto para o lugar certo. Nos quadros, a cópia terminava maior e mais baixa
+       que a carta de verdade, e pulava para o lugar na troca. Agora o destino é MEDIDO: a cópia é posta no fim do voo,
+       comparada com a carta real na tela, e corrigida (posição e tamanho) antes de voar. */
+    const meioR = q => [q.left + q.width / 2, q.top + q.height / 2];
+    g.style.transform = T(0, 0, 0, 0, 1);
+    let dX = 0, dY = 0, k1 = 1;
+    for (let i = 0; i < 2; i++) {
+      const rg = g.getBoundingClientRect(), re = el.getBoundingClientRect();
+      const a1 = noChao(...meioR(rg)), a2 = noChao(...meioR(re));
+      if (!a1 || !a2 || !rg.width) break;
+      dX += a2[0] - a1[0]; dY += a2[1] - a1[1]; k1 *= re.width / rg.width;
+      g.style.transform = T(dX, dY, 0, 0, k1);
+    }
+    g.style.transform = '';
+    sb.style.transform = ''; sb.style.left = (L0 + dX) + 'px'; sb.style.top = (T0 + dY) + 'px'; sb.style.width = w * k1 + 'px'; sb.style.height = h * k1 + 'px';
+    sb.style.marginLeft = (w - w * k1) / 2 + 'px'; sb.style.marginTop = (h - h * k1) / 2 + 'px';
+    // caminho reto da mão até a casa (a posição só desacelera, nunca volta); a carta se ergue para a câmera no meio
+    // do caminho e assenta no fim, firme
+    const P0x = Xh - Xs, P0y = Yh - Ys, ease = t => 1 - Math.pow(1 - t, 2.4);
+    const kf = [];
+    for (let i = 0; i <= 20; i++) {
+      const t = i / 20, e = ease(t), lift = Math.sin(Math.PI * Math.min(1, t / .92)) * (t < .92 ? 1 : 0);
+      kf.push({ transform: T(P0x + (dX - P0x) * e, P0y + (dY - P0y) * e, 70 * lift, -incl * (1 - Math.min(1, t / .8)), s0 + (k1 - s0) * e + .05 * lift), offset: t });
+    }
+    const vg = g.animate(kf, { duration: voo, fill: 'forwards', easing: 'linear' });
+    sb.animate([{ opacity: 0, filter: 'blur(12px)' }, { opacity: .35, filter: 'blur(9px)', offset: .5 },
+      { opacity: .7, filter: 'blur(2px)', offset: .97 }, { opacity: 0, filter: 'blur(2px)' }], { duration: voo, fill: 'forwards' });
     vg.finished.then(() => caixa.remove(), () => caixa.remove());
     el.animate([{ opacity: 0 }, { opacity: 0 }], { duration: voo });
   }
@@ -2969,7 +2986,18 @@
     // Só os Personagens fortes (peso 2 e 3) ainda fazem a mesa tremer um pouco.
     // v144: sem o encaixe 97% → 102% → 100% (parecia que a carta quicava). A carta para firme na casa.
     // Personagem forte (peso 2 e 3): a mesa afunda um pouco de uma vez e volta devagar, sem sacudir para os lados
-    if (peso >= 2) { const am = peso >= 3 ? 5 : 3; mesa.animate([{ translate: '0 0' }, { translate: `0 ${am}px`, offset: .18 }, { translate: '0 0' }], { duration: 300, easing: 'cubic-bezier(.2,.7,.3,1)' }); }
+    if (peso >= 2) { const am = peso >= 3 ? 8 : 3; mesa.animate([{ translate: '0 0' }, { translate: `0 ${am}px`, offset: .18 }, { translate: '0 0' }], { duration: peso >= 3 ? 420 : 300, easing: 'cubic-bezier(.2,.7,.3,1)' }); }
+    // v145 (pedido de 18/12): Personagem muito forte (7 estrelas ou mais, ou ATQ 2800+) racha o chão da casa ao pousar
+    // (arte do Gemini, a mesma das rachaduras do tabuleiro) e levanta poeira; a rachadura some devagar
+    if (peso >= 3) {
+      const rc = document.createElement('i');
+      rc.className = 'racha-pouso';
+      rc.style.backgroundImage = `url(ui/racha-3-${Math.floor(Math.random() * 3)}.webp)`;
+      casa.append(rc);
+      rc.animate([{ opacity: 0, transform: 'scale(.55)' }, { opacity: 1, transform: 'scale(1)', offset: .05 }, { opacity: 1, transform: 'scale(1)', offset: .7 }, { opacity: 0, transform: 'scale(1)' }], { duration: 2600, easing: 'ease-out', fill: 'forwards' }).finished.then(() => rc.remove(), () => rc.remove());
+      faiscas(x, y + w * .3, '#c9a77a', 26, .55);
+      ondaCanvas(x, y + w * .25, '#d8c29c', w * 1.3, 620, 14);
+    }
     // v128: no Master Duel, ao deitar a carta acende um contorno de luz branca que se apaga em ~0,3 s (sem onda)
     const fc = el.querySelector('.face');
     if (fc) fc.animate([{ boxShadow: '0 0 0 1px rgba(255,255,255,.95), 0 0 18px 6px rgba(255,255,255,.75)' }, { boxShadow: '0 0 0 1px rgba(255,255,255,.4), 0 0 10px 3px rgba(255,255,255,.25)', offset: .45 }, { boxShadow: '0 2px 6px rgba(0,0,0,.45)' }], { duration: 380, easing: 'ease-out' });

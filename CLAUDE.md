@@ -169,6 +169,9 @@ Feito na v143 (21/12/2026, só no Modo História):
 Feito na v144 (21/12/2026, só no Modo História 1x1 do computador):
 - Pouso firme: o ponto alto do voo fica no caminho da carta (um pouco antes da casa, levantado para a câmera), sem passar da casa e voltar; sem o encaixe 97% → 102%; a ativação na casa só acende, sem subir.
 - Ativação mais fluida (medida na gravação: Cela 6 s, Truque com alvo 5 s): carta grande de 1,1 a 2 s (`destaqueHist`), o efeito começa enquanto ela sai e com a carta ainda acesa (`ativacaoHist`), esfera mais rápida (`raioHist`) e corrente com esperas menores.
+Feito na v145 (21/12/2026, só no Modo História 1x1 do computador):
+- Pouso que vai direto ao lugar certo: o fim do voo é medido na carta real (`voarHist` põe a cópia no fim, compara com `el` na tela e corrige posição e tamanho) e o caminho é reto, só desacelerando, com a carta se erguendo para a câmera no meio.
+- Personagem muito forte (peso 3) racha o chão da casa ao pousar (`.racha-pouso`, arte `jogo/ui/racha-3-N.webp`), com poeira e a mesa afundando mais.
 **Cenas da história (20/12/2026):** cenas animadas da própria história (não de cenário), na abertura de cada capítulo e maiores no meio do duelo. **Nelas aparecem só o Carlos e a Virna**: nunca Pedro, Milena nem outra pessoa. Prompts em `acervo/PROMPTS-CENAS.txt`.
 Pendente (lista completa em `docs/PEDIDOS-CARLOS.md`):
 - A especificação pedia giro no meio do voo para a carta baixada; ficou sem giro, porque ele pediu isso direto.

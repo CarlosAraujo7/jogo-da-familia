@@ -52,7 +52,7 @@ Nomes: só Carlos, Virna, Pedro e Milena aparecem com o nome real; os outros usa
 ### Carta indo para o campo
 - [x] **Mostrar o caminho da carta (20/12):** ela não pode ir quase instantaneamente para cima da casa, parar e só então pousar. O trajeto da mão até a casa tem que ser visto, reto e longo como no Master Duel, e depois vem o pouso agressivo.
 - [x] **Primeiro a carta pousa, depois aparece o efeito** e ele é ativado (20/12). O som e o impacto acontecem no exato momento em que a carta bate na mesa, sem aviso depois (19/12).
-- [ ] Personagem muito forte pousa ainda mais pesado: racha o chão e treme a mesa (18/12). Ataque com mais de 4000 ainda mais estrondoso.
+- [x] Personagem muito forte pousa ainda mais pesado: racha o chão e treme a mesa (18/12). Ataque com mais de 4000 ainda mais estrondoso. v135: golpe de 4000+ com feixe de luz e onda. v145: no Modo História, Personagem de 7 estrelas ou ATQ 2800+ racha o chão da casa ao pousar (arte de rachadura do Gemini), levanta poeira e a mesa afunda mais.
 - [x] Carta do adversário vai direto para o campo dele, sem passar pelo meio da tela. Conferido na gravação de 20/12: ela sai do lado dele e pousa na casa.
 
 ### Compra de carta
@@ -183,6 +183,7 @@ O Carlos gostou muito do estado geral ("tá ficando legal"); o que mais incomoda
 
 ### Pedidos de 21/12 (depois de jogar a v143)
 - [x] (v144) No pouso a carta dava uma quicada. Medido quadro a quadro: ela chegava na casa, subia de novo para "pairar" acima dela e só então descia; ao encostar ainda encolhia e crescia (97% → 102%). Agora o ponto alto fica no caminho, levantado para a câmera, e a carta desce direto e para firme. Também não sobe mais 8 px logo depois do pouso quando ativa um efeito (só acende).
+- [x] (v145) O pouso ainda não ia direto para o lugar certo. Nos quadros ampliados, a cópia que voa terminava maior e mais baixa que a carta de verdade e pulava para o lugar na troca. Agora o fim do voo é medido na carta real (posição e tamanho) e o caminho é reto da mão até a casa: a carta só desacelera, se ergue para a câmera no meio e assenta.
 - [x] (v144) Ativar armadilha e afins não estava fluido. Medido na gravação: a Cela levava 6 s (2,7 s de carta grande parada, 1 s de brilho e só então o efeito) e os Truques com alvo, 5 s. No Master Duel a carta da corrente fica grande ~1,2 s. Agora a carta grande fica de 1,1 a 2 s, o efeito começa enquanto ela sai e enquanto a carta ainda brilha, a esfera carrega e voa mais rápido e a corrente (CORRENTE, elo grande e RESOLVE) espera menos.
 
 ### Sons e música
