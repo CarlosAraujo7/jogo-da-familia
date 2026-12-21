@@ -131,6 +131,10 @@ Feito na v131 e v132 (20/12/2026, só no Modo História 1x1 do computador):
 - Sincro do adversário: a revelação fica no meio da mesa (antes saía da tela) e as órbitas são elipses inteiras.
 - Golpe como no vídeo do MD: nuvem de fogo laranja em cima do alvo (sem riscos de luz) e número vermelho com contorno branco.
 - Poses de susto dos quatro lados (16 poses de corpo inteiro) e cenas dos 6 finais da campanha nas duas versões (`jogo/cenas/cena-fim-<final>-<c|v>.jpg`, na página "Fim da campanha").
+Feito na v133 a v135 (21/12/2026, só no Modo História 1x1 do computador):
+- Velocidade de magia como no Yu-Gi-Oh: Truque normal, Lugar e Equipamento = 1 (não respondem); Truque Rápido e Indireta = 2; Indireta que anula uma ativação = 3, e contra ela só entra outra 3 (`velocidade` no `motor.js`). O painel da carta mostra a velocidade.
+- Golpe de ATQ 2500 ou mais solta uma onda de impulso no chão; de 4000 ou mais, um feixe de luz desce no alvo antes (`impulsoHist`).
+- Medalhão da fase e botões de Batalha e Fim do turno com arte própria (`jogo/ui/medalhao.webp`, gerada no Gemini e recortada do fundo verde).
 **Cenas da história (20/12/2026):** cenas animadas da própria história (não de cenário), na abertura de cada capítulo e maiores no meio do duelo. **Nelas aparecem só o Carlos e a Virna**: nunca Pedro, Milena nem outra pessoa. Prompts em `acervo/PROMPTS-CENAS.txt`.
 Pendente (lista completa em `docs/PEDIDOS-CARLOS.md`):
 - A especificação pedia giro no meio do voo para a carta baixada; ficou sem giro, porque ele pediu isso direto.

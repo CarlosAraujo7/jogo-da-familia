@@ -89,7 +89,7 @@ Nomes: só Carlos, Virna, Pedro e Milena aparecem com o nome real; os outros usa
   - hoje a tela buga e a barra de vida do adversário sai do lugar; corrigir;
   - o impacto tem que ser muito maior: golpe no rosto ou avatar do adversário, tremor, dano grande.
 - [x] A seta não pode apontar para o jogador quando ele tem Personagem no campo, a não ser que a carta ataque direto (18/12 e 19/12). Conferido em 20/12: o jogador só vira alvo quando não tem nenhum Personagem.
-- [ ] Efeitos de ataque maiores (chamas, feixe, impulso), sem riscos de luz piscando. v131: medido de perto no vídeo do MD (35,3 a 35,9 s): a batida é uma nuvem de fogo laranja que sobe e se desfaz em cima do alvo, e o número é vermelho com contorno branco. Feito assim, sem os riscos de luz. Falta feixe e impulso para golpes muito fortes.
+- [x] Efeitos de ataque maiores (chamas, feixe, impulso), sem riscos de luz piscando. v131: medido de perto no vídeo do MD (35,3 a 35,9 s): a batida é uma nuvem de fogo laranja que sobe e se desfaz em cima do alvo, e o número é vermelho com contorno branco. Feito assim, sem os riscos de luz. v133: golpe de ATQ 2500 ou mais solta uma onda de impulso no chão; de 4000 ou mais, um feixe de luz desce no alvo antes da onda.
 - [x] Ao atacar Personagem virado para baixo, não mostrar a DEF dele antes de revelar (18/12). v130: no Modo História a carta vira antes do golpe e não há comparação de números.
 
 ### Ativação, efeitos e alvos
@@ -112,7 +112,7 @@ Nomes: só Carlos, Virna, Pedro e Milena aparecem com o nome real; os outros usa
 
 ### Fases, menus e histórico
 - [x] Faixa para cada fase: Compra, Apoio, Principal 1, Batalha, Principal 2, Final. (v127)
-- [ ] Botões de Batalha e Fim do turno com uma arte que combine com a mesa; o mesmo vale para o botão de configurações (19/12).
+- [ ] Botões de Batalha e Fim do turno com uma arte que combine com a mesa; o mesmo vale para o botão de configurações (19/12). v135: no Modo História, o medalhão da fase ganhou uma moldura de bronze e ouro com pedras azuis (gerada no Gemini, `jogo/ui/medalhao.webp`), e os botões, borda de bronze com o ícone dentro do medalhão. Falta o botão de configurações.
 - [x] Histórico do duelo mais completo. v131: no Modo História, "Registro do duelo" agrupado por turno (o mais novo em cima), com a cor e a foto de quem jogou, a carta citada em miniatura (clique abre) e cores para dano, cura, ataque e jogada.
 - [x] Tela de fim de duelo com o campeão, a foto de perfil, a comemoração e as estatísticas (18/12 e chat). v130: coroa no vencedor, foto, motivo e placar com os números do duelo.
 
@@ -147,7 +147,7 @@ Nomes: só Carlos, Virna, Pedro e Milena aparecem com o nome real; os outros usa
   - ouvir e ajustar as 6 músicas que se revezam.
 
 ### Regras perto do Yu-Gi-Oh
-- [ ] Velocidade de magia, Equipamento destruído junto com o alvo, "uma vez por turno" e sacrifícios. Ajustar os efeitos das cartas a isso. Conferido em 20/12: efeito de Personagem ativado é uma vez por turno, o Equipamento cai junto, o sacrifício existe e só cartas baixadas desde o turno anterior respondem (Truque não responde, como magia normal). Falta: magia rápida e efeitos rápidos de Personagem.
+- [ ] Velocidade de magia, Equipamento destruído junto com o alvo, "uma vez por turno" e sacrifícios. Ajustar os efeitos das cartas a isso. Conferido em 20/12: efeito de Personagem ativado é uma vez por turno, o Equipamento cai junto, o sacrifício existe e só cartas baixadas desde o turno anterior respondem (Truque não responde, como magia normal). Falta: efeitos rápidos de Personagem. v133: velocidade de magia no Modo História: Truque normal, Lugar e Equipamento têm velocidade 1 (não respondem); Truque Rápido e Indireta, 2; Indireta que anula uma ativação (Contramágica), 3. Contra uma velocidade 3 só entra outra 3. O painel da carta mostra a velocidade.
 - [x] Sem limite de ações por rodada no Modo História (pedido de 20/12). Conferido: as regras da campanha usam `jogadas: 0` (sem limite); só a Invocação continua uma por turno, como no Yu-Gi-Oh.
 
 ### História, cartas e artes

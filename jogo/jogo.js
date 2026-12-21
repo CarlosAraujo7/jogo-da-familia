@@ -504,7 +504,7 @@
     return `<div class="ficha-md tp-${tipoClasse(c)}">
       <div class="fm-topo"><b>${esc(c.nome)}</b>${c.attr && ICONES[c.attr] ? `<em class="c-attr at-${c.attr}">${ic(c.attr)}</em>` : ''}</div>
       <div class="fm-meio"><div class="fm-mini">${htmlCarta(c, { cls: 'fm-carta', solta: true })}</div>${st}</div>
-      <div class="fm-tipo">[${esc(tipoDe(c)).replace(/ · /g, '/')}]</div>
+      <div class="fm-tipo">[${esc(tipoDe(c)).replace(/ · /g, '/')}]${hist() && !p ? `<span class="fm-vel" title="Velocidade de magia: só responde a uma carta de velocidade igual ou menor">Velocidade ${c.tipo === 'indireta' ? (c.gatilho === 'ativacao' ? 3 : 2) : c.sub === 'rapida' ? 2 : 1}</span>` : ''}</div>
       <div class="fm-texto">${textoDe(c)}</div>
     </div>`;
   }
@@ -2898,6 +2898,9 @@
     // v131: como no Master Duel (35,3 a 35,9 s), a batida é uma nuvem de fogo laranja e amarela que sobe e se desfaz
     // em cima do alvo (sem riscos de luz)
     fogoImpacto(x, y, (alvoEl.getBoundingClientRect().width || 80), forca);
+    // v133: golpe forte (ATQ 2500 ou mais) solta uma onda de impulso no chão; muito forte (4000 ou mais), um feixe de luz
+    // desce no alvo antes da onda. Tudo suave, sem piscar e sem riscos de luz.
+    if (atk(a) >= 2500) impulsoHist(x, y, (alvoEl.getBoundingClientRect().width || 80), atk(a) >= 4000);
     if (direto) golpeDiretoHist(alvoEl, alvoFx, x, y, ux, uy, forca);
     else alvoEl.animate([{ transform: 'none' }, { transform: `translate(${ux * 22}px,${uy * 22}px) rotate(${ux * 6}deg)`, offset: .3 }, { transform: 'none' }], { duration: 487, easing: 'cubic-bezier(.2,.8,.3,1)' });
     // tremor do tamanho da diferença de força (o atacante contra o alvo ou contra o ataque direto)
@@ -2916,6 +2919,29 @@
   }
   /* v130: o dano aparece grande e dourado no ponto do golpe, em cima de quem leva (no Master Duel o "200" nasce no
      impacto, fica ~0,8 s e só depois vai para a Paciência). Em defesa sem dano, nada aparece. */
+  function impulsoHist(x, y, w, feixe) {
+    partCanvas();
+    const t0 = performance.now(), D = feixe ? 1300 : 1000, QUENTE = '#ffc26b';
+    PART.itens.push({ passo(cx, dt, agora) {
+      const t = agora - t0; if (t > D) return false;
+      if (feixe && t < 520) {
+        // feixe: uma coluna larga que desce do alto até o alvo e se dissolve (sem linhas finas)
+        const desce = Math.min(1, t / 180), sai = t < 260 ? 1 : 1 - (t - 260) / 260, topo = -20, fundo = topo + (y - topo) * (1 - Math.pow(1 - desce, 3));
+        const g = cx.createLinearGradient(0, topo, 0, fundo);
+        g.addColorStop(0, rgba(QUENTE, 0)); g.addColorStop(.7, rgba(QUENTE, .3 * sai)); g.addColorStop(1, `rgba(255,244,215,${.6 * sai})`);
+        const lw = w * (1.1 - desce * .3);
+        cx.fillStyle = g; cx.fillRect(x - lw / 2, topo, lw, fundo - topo);
+      }
+      // ondas no chão: duas elipses deitadas (a mesa é inclinada), que abrem e somem devagar
+      [0, 170].forEach(atraso => {
+        const u = (t - atraso - (feixe ? 140 : 0)) / (D - 300); if (u <= 0 || u >= 1) return;
+        const e = 1 - Math.pow(1 - u, 3), R = w * (.7 + e * (feixe ? 3.4 : 2.4)), a = (1 - u) * .55;
+        cx.lineWidth = Math.max(1.5, w * .09 * (1 - u)); cx.strokeStyle = rgba(QUENTE, a);
+        cx.beginPath(); cx.ellipse(x, y, R, R * .38, 0, 0, Math.PI * 2); cx.stroke();
+      });
+    } });
+    partRodar();
+  }
   function fogoImpacto(x, y, w, forca) {
     partCanvas();
     const t0 = performance.now(), D = 900 + forca * 150, n = 14 + forca * 5;

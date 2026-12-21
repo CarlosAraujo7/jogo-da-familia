@@ -663,6 +663,9 @@
   }
 
   /* ---------- bate-boca (corrente de respostas) ---------- */
+  // velocidade de magia: 1 = Truque normal, Lugar, Equipamento e efeito de Personagem; 2 = Truque Rápido e Indireta;
+  // 3 = Indireta que responde a uma ativação (anula)
+  const velocidade = c => c.tipo === 'indireta' ? (c.gatilho === 'ativacao' ? 3 : 2) : (c.tipo === 'truque' && c.sub === 'rapida' ? 2 : 1);
   function serve(P, c, ev) {
     if (ev.de === P) return false;
     const g = c.tipo === 'indireta' ? c.gatilho : (c.sub === 'rapida' ? (c.gatilho || 'livre') : null);
@@ -670,6 +673,9 @@
     if (g === 'ataque' && !(ev.tipo === 'ataque' && ev.alvoJogador === P)) return false;
     if (g === 'invocacao' && !(ev.tipo === 'invocacao' && atk(ev.carta) >= (c.minAtk || 0))) return false;
     if (g === 'ativacao' && ev.tipo !== 'ativacao') return false;
+    // Modo História: velocidade de magia como no Yu-Gi-Oh. Contra uma resposta que anula (velocidade 3, como a
+    // Contramágica) só entra outra resposta que anula; Truque Rápido e Indireta comum (velocidade 2) não.
+    if (S.historia && ev.tipo === 'ativacao' && velocidade(ev.elo.carta) > velocidade(c)) return false;
     return temAlvo(P, c);
   }
   function elegiveis(P, ev) {
