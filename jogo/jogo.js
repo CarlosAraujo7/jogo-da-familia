@@ -486,7 +486,7 @@
   function tipoClasse(c) { return c.fusao ? 'fusao' : c.sincro ? 'sincro' : c.sub === 'lugar' ? 'lugar' : c.sub === 'equip' ? 'equip' : c.tipo; }
 
   function tipoDe(c) {
-    return c.fusao ? `Fusão · ${ATRIBUTOS[c.attr] || ''} · ${c.papel}` : c.sincro ? `Sincro · ${ATRIBUTOS[c.attr] || ''} · ${c.nivel / 2} + ${c.nivel / 2} estrelas` : c.tipo === 'parente' ? `${c.especial ? '★ ' : ''}Personagem${c.especial ? ' Especial' : habs(c).length ? ' de Efeito' : ''} · ${ATRIBUTOS[c.attr] || ''} · ${c.papel}` : c.sub === 'lugar' ? `Lugar · ${ATRIBUTOS[c.alvoAttr] || 'todos'}` : c.sub === 'equip' ? 'Truque de Equipamento' : `${c.tipo === 'truque' ? 'Truque' : 'Indireta'} ${SUB[c.sub]}`;
+    return c.fusao ? `Fusão · ${ATRIBUTOS[c.attr] || ''} · ${c.papel}` : c.sincro ? `Sincro · ${ATRIBUTOS[c.attr] || ''} · 2 de ${c.nivel} estrelas` : c.tipo === 'parente' ? `${c.especial ? '★ ' : ''}Personagem${c.especial ? ' Especial' : habs(c).length ? ' de Efeito' : ''} · ${ATRIBUTOS[c.attr] || ''} · ${c.papel}` : c.sub === 'lugar' ? `Lugar · ${ATRIBUTOS[c.alvoAttr] || 'todos'}` : c.sub === 'equip' ? 'Truque de Equipamento' : `${c.tipo === 'truque' ? 'Truque' : 'Indireta'} ${SUB[c.sub]}`;
   }
   function textoDe(c) {
     const chama = chamaNomes(c);
@@ -657,7 +657,7 @@
         const atacantes = P.monstros.filter(m => m && !m.moita && !m.defesa && !m.atacou).length;
         const semAtq = semAtaque() ? 'Rodada de chegada' : !atacantes ? 'Ninguém pode atacar' : '';
         menu = `<div class="med-menu">${S.batalha
-          ? `<button class="med-op" data-acao="jogadas" ${oc}>${ic('magia')}<b>Fase principal</b></button>`
+          ? `<button class="med-op" data-acao="jogadas" ${oc}>${ic('magia')}<b>${hist() ? 'Fase principal 2' : 'Fase principal'}</b>${hist() ? '<small>Voltar a jogar cartas</small>' : ''}</button>`
           : `<button class="med-op bat" data-acao="batalha" ${oc || (semAtq ? 'disabled' : '')}>${ic('espada')}<b>Batalha</b>${semAtq ? `<small>${semAtq}</small>` : ''}</button>`}
           <button class="med-op fim" data-acao="encerrar" ${oc}>${ic('fim')}<b>Fim do turno</b></button></div>`;
       }
@@ -972,7 +972,8 @@
     if (pc()) {
       // como no Master Duel: o campo do adversário um pouco menor que o seu (fica "mais longe")
       // (com a mesa 3D a perspectiva já deixa o de longe menor)
-      if (hist()) ow = fw;
+      // v136: no Modo História as casas ficam 10% menores, para sobrar distância entre os campos e até a mão (como no MD)
+      if (hist()) { fw *= .9; ow = fw; }
       else if (nOps === 1) ow = Math.min(ow, fw * (tres3d() ? 1 : .86));
       mw = maoPc(fw);
       mesa.style.setProperty('--hud', HUD() + 'px');
@@ -1026,7 +1027,8 @@
     const topo = ro.bottom + 14, base = ri.top - 14, livre = rm.left - 40;
     // painel do Master Duel: encostado à esquerda, alto, do topo até perto da sua Paciência
     const topoPc = S.jogadores.length === 2 ? 76 : topo; // 1x1: logo abaixo do menu, como no Master Duel; com mais gente, abaixo dos adversários
-    const w = Math.max(240, Math.min(400, livre, innerWidth * .21)), h = Math.max(320, base - topoPc);
+    // v137: no Modo História o painel é mais largo (o Carlos pediu), como o do Master Duel, que passa por cima da beira do campo
+    const w = hist() ? Math.max(280, Math.min(430, innerWidth * .25)) : Math.max(240, Math.min(400, livre, innerWidth * .21)), h = Math.max(320, base - topoPc);
     lt.style.setProperty('--lw', w.toFixed(0) + 'px');
     lt.style.setProperty('--lh', h.toFixed(0) + 'px');
     lt.style.left = '16px';
@@ -1071,7 +1073,7 @@
     elos();
     lerCarta(leitorUid);
     if (pc()) posFlut();
-    if (hist()) linhaHist();
+    if (hist()) { linhaHist(); rachasHist(); }
     // o aviso de escolha fica na faixa do meio (Atacar / Passar a vez): em cima ele cobria a barra do adversário
     const dq = mesa.querySelector('.dica.escolha'), ce = mesa.querySelector('.centro');
     if (dq && ce && !mesa.classList.contains('deitado')) { const r = ce.getBoundingClientRect(), m = mesa.getBoundingClientRect(); dq.style.top = (r.top + r.height / 2 - (getComputedStyle(mesa).transform !== 'none' ? m.top : 0)) + 'px'; dq.classList.add('no-meio'); }
@@ -1390,12 +1392,24 @@
       vitoria: ['SE_DUEL_WIN'], derrota: ['SE_DUEL_LOSE'], inicio: ['SE_DUEL_START'],
     };
     let SONS_MD = false;
-    const carregar = (c, url, nome) => fetch(url).then(r => r.ok ? r.arrayBuffer() : Promise.reject()).then(b => c.decodeAudioData(b)).then(buf => { (BUF[nome] = BUF[nome] || []).push(buf); return true; });
+    // v136: cada som do Master Duel é medido ao carregar (volume médio da parte mais alta, em 300 ms, e o pico),
+    // para tocar todos nivelados (os arquivos do MD vêm com volumes muito diferentes: o pouso saía ~19 dB acima do menu)
+    const MEDIDA = new WeakMap();
+    function medir(buf) {
+      const n = buf.length, ch = buf.numberOfChannels, d = new Float32Array(n);
+      for (let k = 0; k < ch; k++) { const x = buf.getChannelData(k); for (let i = 0; i < n; i++) d[i] += x[i] / ch; }
+      let pk = 0; for (let i = 0; i < n; i++) pk = Math.max(pk, Math.abs(d[i]));
+      const jan = Math.min(n, Math.round(buf.sampleRate * .3)); let soma = 0, mx = 0;
+      for (let i = 0; i < n; i++) { soma += d[i] * d[i]; if (i >= jan) soma -= d[i - jan] * d[i - jan]; if (i >= jan - 1) mx = Math.max(mx, soma / jan); }
+      MEDIDA.set(buf, { rms: 10 * Math.log10(mx + 1e-12), pk: 20 * Math.log10(pk + 1e-9) });
+    }
+    // a posição de cada arquivo é fixa (a ordem de chegada variava), e cada ação toca sempre o primeiro: um som só por ação
+    const carregar = (c, url, nome, i = 0) => fetch(url).then(r => r.ok ? r.arrayBuffer() : Promise.reject()).then(b => c.decodeAudioData(b)).then(buf => { medir(buf); (BUF[nome] = BUF[nome] || [])[i] = buf; return true; });
     function carregarAmostras(c) {
       if (carregando) return; carregando = true;
       carregar(c, 'sons-md/SE_LAND_NORMAL.ogg', 'pouso').then(() => {
         SONS_MD = true;
-        for (const [nome, L] of Object.entries(MD_SONS)) L.forEach((arq, i) => { if (nome !== 'pouso' || i) carregar(c, 'sons-md/' + arq + '.ogg', nome).catch(() => { }); });
+        for (const [nome, L] of Object.entries(MD_SONS)) L.forEach((arq, i) => { if (i === 0 && nome !== 'pouso') carregar(c, 'sons-md/' + arq + '.ogg', nome, 0).catch(() => { }); });
       }).catch(() => antigas(c));
     }
     function antigas(c) {
@@ -1410,16 +1424,30 @@
     let limpa = null;
     function saidaLimpa(c) {
       if (limpa) return limpa;
-      const g = c.createGain(); g.gain.value = .55;
-      const lim = c.createDynamicsCompressor(); lim.threshold.value = -6; lim.knee.value = 4; lim.ratio.value = 20; lim.attack.value = .002; lim.release.value = .12;
+      // v136: com os sons já nivelados, o limitador só segura um pico raro (antes ele apertava tudo e soava estourado)
+      const g = c.createGain(); g.gain.value = 1;
+      const lim = c.createDynamicsCompressor(); lim.threshold.value = -3; lim.knee.value = 6; lim.ratio.value = 4; lim.attack.value = .003; lim.release.value = .2;
       g.connect(lim).connect(c.destination);
       return (limpa = g);
     }
+    // v136: volume de cada ação (em dB, já nivelado): interface baixinha, mesa no meio, golpes acima. Nada passa de -3 dB no pico.
+    const NIVEL = { menu: -37, clique: -36, marcar: -36, abrir: -36, fechar: -38, ler: -36, compra: -34, voo: -35, chacoalho: -34,
+      baixada: -31, pouso: -29, pousoForte: -26, virar: -31, posicao: -31, cemiterio: -32, sacrificio: -30, cura: -31, contar: -34,
+      magia: -29, armadilha: -29, chamado: -29, elo: -30, resolve: -30, carga: -30, sincro: -26, fusao: -26,
+      investida: -27, choque: -25, acerto: -26, golpe: -26, hit: -27, quebra: -26, cacos: -28, estrondo: -23, direto: -25, diretoDeles: -25,
+      batalha: -30, vez: -30, vezDeles: -30, dado: -30, dadoFim: -31, vitoria: -24, derrota: -24, inicio: -28 };
     function amostra(c, t, nome, vol = .8, ritmo = 1) {
       const L = BUF[nome]; if (!L || !L.length) return false;
       const s = c.createBufferSource(), g = c.createGain();
-      s.buffer = L[outro('a-' + nome, L.length)]; s.playbackRate.value = SONS_MD ? 1 : ritmo * (.96 + Math.random() * .08);
-      g.gain.value = SONS_MD ? Math.min(2, vol) : vol; s.connect(g).connect(SONS_MD ? saidaLimpa(c) : saida(c)); s.start(t);
+      if (SONS_MD) {
+        const buf = L.find(Boolean); if (!buf) return false;
+        const m = MEDIDA.get(buf) || { rms: -20, pk: -3 }, alvo = NIVEL[nome] ?? (/^fase/.test(nome) ? -31 : -30);
+        s.buffer = buf; s.playbackRate.value = 1;
+        g.gain.value = Math.min(Math.pow(10, (alvo - m.rms) / 20), Math.pow(10, (-3 - m.pk) / 20));
+      } else {
+        s.buffer = L[outro('a-' + nome, L.length)]; s.playbackRate.value = ritmo * (.96 + Math.random() * .08); g.gain.value = vol;
+      }
+      s.connect(g).connect(SONS_MD ? saidaLimpa(c) : saida(c)); s.start(t);
       return true;
     }
     // no Modo História, troca o som sintetizado pelo gravado (fn decide o que tocar; se não tocou nada, vai o sintetizado)
@@ -1528,7 +1556,9 @@
     // dados: a primeira batida na mesa toca um dado de verdade rolando (as batidas menores e o rolar já estão nele)
     // v127: com os sons do Master Duel, cada momento toca o som dele (o pouso forte, a vez de cada um, a fase)
     const M = (nome, vol = .8) => (c, t) => SONS_MD ? amostra(c, t, nome, vol) : false;
-    G('baque', (c, t, peso = 1) => SONS_MD ? amostra(c, t, peso >= 2 && BUF.pousoForte ? 'pousoForte' : 'pouso', .8) : amostra(c, t, 'pouso', .7 + peso * .1));
+    // v136: carta virada, Truque e Indireta baixam com o som de baixar do MD (baixinho); Personagem pousa sempre com o
+    // mesmo som; só o muito forte (nível 7 ou mais, ou ATQ 2800 ou mais) usa o pouso pesado
+    G('baque', (c, t, peso = 1) => SONS_MD ? amostra(c, t, peso === 0 && BUF.baixada ? 'baixada' : peso >= 3 && BUF.pousoForte ? 'pousoForte' : 'pouso') : amostra(c, t, 'pouso', .7 + peso * .1));
     G('abrir', (c, t) => amostra(c, t, SONS_MD ? 'abrir' : 'ler', .55));
     SONS.faseMD = gravado((c, t, k, meu) => amostra(c, t, (meu ? 'fase_' : 'faseDeles_') + k, .75), null);
     SONS.vezMD = gravado((c, t, meu) => amostra(c, t, meu ? 'vez' : 'vezDeles', .75), null);
@@ -2469,7 +2499,7 @@
         clone.style.opacity = '0';
         /* v130, como a invocação do baralho extra no vídeo do Master Duel (156,6 a 161,9 s): a carta nasce de uma explosão
            de luz grande no meio da tela, com dois anéis girando em volta, segura, encolhe até o alto da casa e desce pelos anéis */
-        const escC = Math.max(1.6, VH() * .42 / h), centro = `translate(${VW() / 2 - cxA}px,${VH() * .46 - cy0}px) scale(${escC})${dono === EU ? '' : ' rotate(180deg)'}`;
+        const escC = Math.max(1.6, VH() * .42 / h), centro = `translate(${VW() / 2 - cxA}px,${VH() * .46 - cy0}px) scale(${escC})${dono === EU ? '' : ' rotate(0deg)'}`; // v137: a do adversário aparece de pé para você (como no MD) e só vira para ele ao ir para a casa
         setTimeout(() => {
           som.chamado && som.chamado();
           clone.animate([
@@ -2719,6 +2749,35 @@
   /* ================= Modo História (computador, 1x1): a especificação de 20/12/2026 =================
      Tudo aqui só roda com hist(). Nada de raios de luz se espalhando ao pôr carta no campo (o Carlos odeia). */
   // linha do meio entre os dois campos: o medalhão da fase fica à direita dela e o turno à esquerda
+  /* v137: o Carlos agora quer o campo rachando com a perda de Paciência, mas como parede rachada em casas
+     sorteadas (e não o campo todo escurecendo, como na v126). Cada lado sorteia uma ordem de casas no começo do duelo;
+     quanto mais Paciência perdida, mais casas racham, e as que já racharam ficam piores. A rachadura fica na placa,
+     embaixo da carta. */
+  const ordemRacha = {};
+  let rachaDe = null;
+  function rachasHist() {
+    if (rachaDe !== S) { rachaDe = S; for (const k in ordemRacha) delete ordemRacha[k]; for (const k in pacMax) delete pacMax[k]; } // duelo novo, campo novo
+    for (const P of S.jogadores) {
+      pacMax[P.id] = Math.max(pacMax[P.id] || 0, P.paciencia, S.pacInicio || 0);
+      const d = Math.max(0, Math.min(1, 1 - P.paciencia / (pacMax[P.id] || 1)));
+      const g = mesa.querySelector(P.id === EU ? '.meu-grade' : '.op-campo');
+      if (!g) continue;
+      const casas = [...g.querySelectorAll('.linha .slot')];
+      if (!ordemRacha[P.id] || ordemRacha[P.id].length !== casas.length) {
+        const o = casas.map((_, i) => i);
+        for (let i = o.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [o[i], o[j]] = [o[j], o[i]]; }
+        ordemRacha[P.id] = o.map(i => ({ i, v: Math.floor(Math.random() * 3), giro: Math.random() < .5 }));
+      }
+      const n = Math.round(d * casas.length * 1.1);
+      casas.forEach(el => { el.removeAttribute('data-racha'); el.removeAttribute('data-rv'); el.classList.remove('racha-giro'); });
+      ordemRacha[P.id].slice(0, n).forEach((R, k) => {
+        const el = casas[R.i]; if (!el) return;
+        // as primeiras a rachar são as mais rachadas
+        const forca = Math.min(3, 1 + Math.floor((n - k) / 3));
+        el.dataset.racha = forca; el.dataset.rv = R.v; if (R.giro) el.classList.add('racha-giro');
+      });
+    }
+  }
   function linhaHist() {
     const oc = mesa.querySelector('.op-campo'), mg = mesa.querySelector('.meu-grade');
     if (!oc || !mg) return;
@@ -2749,9 +2808,15 @@
        TURN CHANGE entra em 270 ms revelando o texto da esquerda para a direita, segura 470 ms e sai em 130 ms;
        cada fase entra em 130 ms, segura 670 ms e sai em 100 ms; entre uma faixa e a próxima, ~200 ms de mesa limpa. */
     const [ent, seg, sai] = vez ? [270, 470, 130] : [130, 670, 100];
-    await acabou(d.animate([{ clipPath: 'inset(0 100% 0 0)' }, { clipPath: 'inset(0 0 0 0)' }], { duration: ent, easing: 'cubic-bezier(.3,.7,.4,1)', fill: 'both' }));
+    /* v137: o Carlos achou a faixa "seca". Agora ela abre do meio para fora (altura), o texto chega deslizando e
+       desacelera, segue andando devagar enquanto a faixa está parada (como no MD) e sai pelo outro lado enquanto a faixa fecha. */
+    const tx = d.querySelector('b'), tot = ent + seg + sai + 160;
+    tx.animate([{ transform: 'translateX(-90px)', opacity: 0, letterSpacing: '.32em' }, { transform: 'translateX(-8px)', opacity: 1, letterSpacing: '.14em', offset: (ent + 120) / tot },
+      { transform: 'translateX(10px)', opacity: 1, letterSpacing: '.12em', offset: (ent + seg + 60) / tot }, { transform: 'translateX(110px)', opacity: 0, letterSpacing: '.12em' }],
+      { duration: tot, easing: 'linear', fill: 'both' });
+    await acabou(d.animate([{ clipPath: 'inset(50% 0 50% 0)', opacity: .6 }, { clipPath: 'inset(0 0 0 0)', opacity: 1 }], { duration: ent + 60, easing: 'cubic-bezier(.2,.9,.3,1)', fill: 'both' }));
     await new Promise(r => setTimeout(r, seg));
-    await acabou(d.animate([{ clipPath: 'inset(0 0 0 0)' }, { clipPath: 'inset(0 0 0 100%)' }], { duration: sai, easing: 'cubic-bezier(.6,0,.9,.4)', fill: 'forwards' }));
+    await acabou(d.animate([{ clipPath: 'inset(0 0 0 0)', opacity: 1 }, { clipPath: 'inset(50% 0 50% 0)', opacity: .4 }], { duration: sai + 100, easing: 'cubic-bezier(.6,0,.8,.5)', fill: 'forwards' }));
     d.remove();
     await new Promise(r => setTimeout(r, 200));
     return true;
@@ -2788,9 +2853,10 @@
     const alto = h * sUp * .42 * (meu ? 1 : -.55);       // a sua fica acima da casa; a dele, um pouco abaixo (vem do lado dele)
     const H1 = [P3[0], P3[1] - alto], H2 = [P3[0], P3[1] - alto * .82];
     const kf = [], pos = (cx, cy, sx, sy, o, e) => kf.push({ transform: T(cx - w * sx / 2, cy - h * sy / 2, sx, sy), offset: o, easing: e });
-    pos(P0[0], P0[1], s0, s0, 0, 'cubic-bezier(.15,.75,.3,1)');
-    pos(H1[0], H1[1], sUp, sUp, .2, 'cubic-bezier(.4,0,.6,1)');
-    pos(H2[0], H2[1], sUp * .99, sUp * .99, .76, 'cubic-bezier(.55,0,.85,.45)');
+    // v136: o Carlos achou que a carta saía da mão num flash e ficava lenta no alto. Agora é um movimento contínuo:
+    // sai acelerando aos poucos e desacelera até um pouco acima da casa (60%), e desce direto para deitar, sem parar no ar
+    pos(P0[0], P0[1], s0, s0, 0, 'cubic-bezier(.42,0,.38,1)');
+    pos(H1[0], H1[1], sUp, sUp, .6, 'cubic-bezier(.5,0,.75,.6)');
     kf.push({ transform: T(P3[0] - w * sx1 / 2, P3[1] - h * sy1 / 2, sx1, sy1), offset: 1 });
     g.animate(kf, { duration: voo, fill: 'forwards' }).finished.then(() => g.remove(), () => g.remove());
     // a sombra na mesa, embaixo da casa: aparece quando a carta chega no alto e fica definida quando ela deita
@@ -2798,7 +2864,7 @@
     sb.className = 'sombra-voo';
     sb.style.cssText = `left:${r.left}px;top:${r.top}px;width:${r.width}px;height:${r.height}px`;
     camada.append(sb);
-    sb.animate([{ opacity: 0, transform: 'scale(.9)', filter: 'blur(12px)' }, { opacity: .32, transform: 'scale(.95)', filter: 'blur(9px)', offset: .22 }, { opacity: .38, transform: 'scale(.97)', filter: 'blur(8px)', offset: .76 }, { opacity: .6, transform: 'scale(1)', filter: 'blur(3px)', offset: .98 }, { opacity: 0, transform: 'scale(1)', filter: 'blur(3px)' }], { duration: voo, fill: 'forwards' }).finished.then(() => sb.remove(), () => sb.remove());
+    sb.animate([{ opacity: 0, transform: 'scale(.9)', filter: 'blur(12px)' }, { opacity: .32, transform: 'scale(.95)', filter: 'blur(9px)', offset: .45 }, { opacity: .38, transform: 'scale(.97)', filter: 'blur(8px)', offset: .62 }, { opacity: .6, transform: 'scale(1)', filter: 'blur(3px)', offset: .98 }, { opacity: 0, transform: 'scale(1)', filter: 'blur(3px)' }], { duration: voo, fill: 'forwards' }).finished.then(() => sb.remove(), () => sb.remove());
     el.animate([{ opacity: 0 }, { opacity: 0 }], { duration: voo });
   }
   // a carta encosta na casa: tremor de 3 px por 120 ms, uma onda azulada na casa e a força (ATQ/DEF) acende embaixo
@@ -2817,7 +2883,7 @@
   }
   // energia de ativação (v123): um anel no chão que se abre devagar, um brilho firme atrás da carta (entra,
   // fica e sai, sem pulsar) e partículas da cor do efeito subindo devagar da carta. Nada piscando.
-  function energiaHist(el, cor, dur = 1000) {
+  function energiaHist(el, cor, dur = 1000, anel = true) {
     const r = (el.querySelector('.pos') || el).getBoundingClientRect(), x = r.left + r.width / 2, y = r.top + r.height / 2;
     partCanvas();
     const t0 = performance.now(), mot = Array.from({ length: 34 }, () => ({ x: x + (Math.random() - .5) * r.width * 1.05, y: y + (Math.random() - .1) * r.height * .55, v: 40 + Math.random() * 70, a0: Math.random() * dur * .45, tam: 3 + Math.random() * 4, osc: Math.random() * 6 }));
@@ -2827,7 +2893,7 @@
       brilho(cx, x, y, Math.max(r.width, r.height) * .85, cor, .38 * a);
       // anel no chão, embaixo da carta
       const k = Math.min(1, t / (dur * .8)), rr = r.width * (.6 + .5 * (1 - Math.pow(1 - k, 3)));
-      cx.lineWidth = 3; cx.strokeStyle = rgba(cor, .7 * sai * (1 - k * .5)); cx.beginPath(); cx.ellipse(x, r.bottom - r.height * .08, rr, rr * .32, 0, 0, Math.PI * 2); cx.stroke();
+      if (anel) { cx.lineWidth = 3; cx.strokeStyle = rgba(cor, .7 * sai * (1 - k * .5)); cx.beginPath(); cx.ellipse(x, r.bottom - r.height * .08, rr, rr * .32, 0, 0, Math.PI * 2); cx.stroke(); }
       for (const m of mot) {
         const u = t - m.a0; if (u < 0) continue;
         const vida = dur - m.a0, f = u / vida, py = m.y - m.v * u / 1000 * 1.6, px = m.x + Math.sin(m.osc + u / 220) * 6;
@@ -2847,7 +2913,7 @@
     // v128: sem o selo gigante do tipo em cima da carta (o Carlos não quer); fica só a carta acesa na cor do tipo
 
     el.style.zIndex = 40;
-    energiaHist(el, cor, 1150);
+    energiaHist(el, cor, 1150, c.tipo !== 'indireta'); // v136: sem o círculo roxo no chão da Indireta (o Carlos não gostou)
     await acabou(el.animate([{ transform: 'none', filter: 'none' }, { transform: 'translateY(-8px) scale(1.1)', filter: `drop-shadow(0 0 0 ${cor}) drop-shadow(0 0 9px ${cor})`, offset: .25 }, { transform: 'translateY(-8px) scale(1.1)', filter: `drop-shadow(0 0 0 ${cor}) drop-shadow(0 0 9px ${cor})`, offset: .75 }, { transform: 'none', filter: 'none' }], { duration: 957, easing: 'ease-in-out' }));
     el.style.zIndex = '';
   }
@@ -2879,17 +2945,37 @@
     }
     const d = Math.hypot(dx, dy) || 1, ux = dx / d, uy = dy / d;
     const cor = atk(a) >= 2500 ? '#ffb347' : '#6fe8ff';
-    el.style.zIndex = 60;
+    /* v136: o golpe anima uma cópia por cima de tudo (na #camada, como o voo da mão). Dentro do campo inclinado a
+       carta passava por baixo da placa do adversário. A cópia começa exatamente como a carta aparece na tela. */
+    const orig = el, rr = orig.getBoundingClientRect(), ww = orig.offsetWidth || rr.width, hh = orig.offsetHeight || rr.height;
+    const sx0 = rr.width / ww, sy0 = rr.height / hh;
+    el = orig.cloneNode(true);
+    el.removeAttribute('data-uid');
+    el.classList.remove('hov', 'sel', 'ativavel', 'aro-azul', 'aro-azul-fraco', 'pode', 'alvo', 'mira');
+    el.classList.add('voo-hist');
+    if (orig.dataset.dono !== String(EU)) el.classList.add('voo-op');
+    el.style.cssText = `position:fixed;left:${rr.left + rr.width / 2 - ww / 2}px;top:${rr.top + rr.height / 2 - hh / 2}px;margin:0;--w:${ww}px;width:${ww}px;height:${hh}px;z-index:300;pointer-events:none;transform:scale(${sx0},${sy0})`;
+    camada.append(el);
+    orig.style.visibility = 'hidden';
+    const B = `scale(${sx0},${sy0})`;
+    try {
     /* v130, medido no vídeo do Master Duel (34,8 a 35,4 s): a carta sobe na direção da câmera (fica maior, com a sombra
        ficando para trás na mesa) em ~400 ms, segura um instante e mergulha no alvo em ~120 ms. Sem recuar nem tremer. */
-    const sobe = 1.32 + forca * .08;
-    const prep = `translate(${-ux * 10}px,${-uy * 10 - 26}px) scale(${sobe})`;
-    const bate = `translate(${dx * (direto ? 1 : .9)}px,${dy * (direto ? 1 : .9)}px) scale(1.06)`;
-    const a1 = el.animate([{ transform: 'none', filter: 'none' }, { transform: prep, filter: `drop-shadow(0 34px 22px rgba(0,0,0,.55)) brightness(1.08)` }],
-      { duration: 400, easing: 'cubic-bezier(.2,.7,.3,1)', fill: 'forwards' });
+    /* v137: golpe final (o que zera a Paciência): mais devagar, como se pegasse impulso. A carta sobe bem mais, segura,
+       mergulha e o impacto fica em câmera lenta. Ataque direto forte (ATQ 2000 ou mais) pesa mais: tremor maior e mais longo. */
+    const alvoJ = direto ? (alvoEl.classList.contains('meu-info') ? J(EU) : J(alvoEl.dataset.jog != null ? +alvoEl.dataset.jog : S.jogadores.find(P => P.id !== a.dono).id)) : J(S.jogadores.find(P => P.id !== a.dono).id);
+    const alvoC0 = !direto && alvoEl.dataset && alvoEl.dataset.uid && S.todas.get(alvoEl.dataset.uid);
+    const danoPrev = direto ? atk(a) : (alvoC0 && alvoC0.tipo === 'parente' && !alvoC0.defesa ? Math.max(0, atk(a) - atk(alvoC0)) : 0);
+    const letal = !!alvoJ && danoPrev > 0 && danoPrev >= alvoJ.paciencia, pesado = letal || (direto && atk(a) >= 2000);
+    if (letal) ataqueHist.letal = true;
+    const sobe = 1.32 + forca * .08 + (letal ? .35 : 0);
+    const prep = `translate(${-ux * (letal ? 24 : 10)}px,${-uy * (letal ? 24 : 10) - (letal ? 70 : 26)}px) scale(${sobe * Math.max(sx0, sy0)})`;
+    const bate = `translate(${dx * (direto ? 1 : .9)}px,${dy * (direto ? 1 : .9)}px) scale(${1.06 * sx0},${1.06 * sy0})`;
+    const a1 = el.animate([{ transform: B, filter: 'none' }, { transform: prep, filter: `drop-shadow(0 34px 22px rgba(0,0,0,.55)) brightness(1.08)` }],
+      { duration: letal ? 1150 : 400, easing: letal ? 'cubic-bezier(.3,0,.2,1)' : 'cubic-bezier(.2,.7,.3,1)', fill: 'forwards' });
     await acabou(a1);
-    await new Promise(r => setTimeout(r, 90));
-    const a2 = el.animate([{ transform: prep, filter: `drop-shadow(0 34px 22px rgba(0,0,0,.55)) brightness(1.08)` }, { transform: bate, filter: `drop-shadow(0 6px 6px rgba(0,0,0,.5))` }], { duration: 120, easing: 'cubic-bezier(.7,0,1,.6)', fill: 'forwards' });
+    await new Promise(r => setTimeout(r, letal ? 480 : 90));
+    const a2 = el.animate([{ transform: prep, filter: `drop-shadow(0 34px 22px rgba(0,0,0,.55)) brightness(1.08)` }, { transform: bate, filter: `drop-shadow(0 6px 6px rgba(0,0,0,.5))` }], { duration: letal ? 170 : 120, easing: 'cubic-bezier(.7,0,1,.6)', fill: 'forwards' });
     rastroHist(el, cor);
     som.investida();
     await acabou(a2);
@@ -2906,16 +2992,19 @@
     // tremor do tamanho da diferença de força (o atacante contra o alvo ou contra o ataque direto)
     const alvoC = alvoEl.dataset && alvoEl.dataset.uid && S.todas.get(alvoEl.dataset.uid);
     const dif = Math.abs(atk(a) - (alvoC && alvoC.tipo === 'parente' ? (alvoC.defesa ? def(alvoC) : atk(alvoC)) : 0));
-    const am = direto ? Math.min(22, 12 + dif / 400) : Math.min(14, 4 + dif / 300);
-    mesa.animate([{ translate: '0 0' }, { translate: `${-ux * am}px ${-uy * am}px` }, { translate: `${ux * am * .6}px ${uy * am * .6}px` }, { translate: `${-ux * am * .3}px ${-uy * am * .3}px` }, { translate: '0 0' }], { duration: 278 });
+    const am = (direto ? Math.min(22, 12 + dif / 400) : Math.min(14, 4 + dif / 300)) * (letal ? 1.6 : pesado ? 1.3 : 1);
+    if (pesado) mesa.animate([{ translate: '0 0' }, { translate: `${-ux * am}px ${-uy * am}px` }, { translate: `${ux * am * .8}px ${uy * am * .7}px`, offset: .22 }, { translate: `${-ux * am * .55}px ${-uy * am * .5 + am * .3}px`, offset: .42 },
+      { translate: `${ux * am * .3}px ${uy * am * .3}px`, offset: .62 }, { translate: `${-ux * am * .12}px ${-uy * am * .12}px`, offset: .82 }, { translate: '0 0' }], { duration: letal ? 900 : 620, easing: 'ease-out' });
+    else mesa.animate([{ translate: '0 0' }, { translate: `${-ux * am}px ${-uy * am}px` }, { translate: `${ux * am * .6}px ${uy * am * .6}px` }, { translate: `${-ux * am * .3}px ${-uy * am * .3}px` }, { translate: '0 0' }], { duration: 278 });
+    if (pesado && direto) { const rc = alvoFx.getBoundingClientRect(); rachaTela(rc.left + rc.width / 2, rc.top + rc.height / 2, letal); }
     if (forca >= 1) await estrondo(alvoEl, forca, atk(a));
     numeroImpacto(a, alvoC, direto ? alvoFx : alvoEl, direto, direto ? (alvoEl.classList.contains('meu-info') ? EU : (alvoEl.dataset.jog != null ? +alvoEl.dataset.jog : S.jogadores.find(P => P.id !== a.dono).id)) : null);
-    // segura no impacto (o cálculo), depois volta devagar para a casa
-    await new Promise(r => setTimeout(r, 261));
-    const a3 = el.animate([{ transform: bate, filter: `drop-shadow(0 0 12px ${cor})` }, { transform: 'none', filter: 'none' }], { duration: 331, easing: 'cubic-bezier(.2,.8,.2,1)' });
+    // segura no impacto (o cálculo), depois volta devagar para a casa (no golpe final, segura bem mais)
+    await new Promise(r => setTimeout(r, letal ? 900 : 261));
+    const a3 = el.animate([{ transform: bate, filter: `drop-shadow(0 0 12px ${cor})` }, { transform: B, filter: 'none' }], { duration: 331, easing: 'cubic-bezier(.2,.8,.2,1)', fill: 'forwards' });
     a1.cancel(); a2.cancel();
     await acabou(a3);
-    el.style.zIndex = '';
+    } finally { el.remove(); orig.style.visibility = ''; }
   }
   /* v130: o dano aparece grande e dourado no ponto do golpe, em cima de quem leva (no Master Duel o "200" nasce no
      impacto, fica ~0,8 s e só depois vai para a Paciência). Em defesa sem dano, nada aparece. */
@@ -2993,6 +3082,24 @@
   }
   // ataque direto: onda de choque no meio do campo do jogador, o retrato dele leva o tranco (sem sair do lugar)
   // e a metade da mesa dele fica vermelha por um instante
+  /* v137: ataque direto forte: o vidro da tela trinca onde o golpe caiu (linhas escuras e finas saindo do ponto),
+     fica um instante e some devagar. Sem piscar e sem luz. */
+  function rachaTela(x, y, forte) {
+    const NS = 'http://www.w3.org/2000/svg', sv = document.createElementNS(NS, 'svg');
+    sv.setAttribute('class', 'racha-tela'); sv.setAttribute('width', innerWidth); sv.setAttribute('height', innerHeight);
+    const n = forte ? 11 : 7, R = Math.min(innerWidth, innerHeight) * (forte ? .34 : .22);
+    let d = '';
+    for (let i = 0; i < n; i++) {
+      let a = i / n * Math.PI * 2 + Math.random() * .4, px = x, py = y; d += `M${x} ${y}`;
+      const passos = 5 + Math.floor(Math.random() * 3);
+      for (let k = 0; k < passos; k++) { a += (Math.random() - .5) * .5; const l = R / passos * (.6 + Math.random() * .8); px += Math.cos(a) * l; py += Math.sin(a) * l; d += ` L${px.toFixed(1)} ${py.toFixed(1)}`; }
+    }
+    for (let k = 1; k <= 2; k++) { const r = R * .18 * k; let first = true; for (let i = 0; i <= n; i++) { const a = i / n * Math.PI * 2, rr = r * (.8 + Math.random() * .4); d += `${first ? 'M' : 'L'}${(x + Math.cos(a) * rr).toFixed(1)} ${(y + Math.sin(a) * rr).toFixed(1)}`; first = false; } }
+    sv.innerHTML = `<path d="${d}" fill="none" stroke="rgba(0,0,0,.7)" stroke-width="3" stroke-linejoin="round"/><path d="${d}" fill="none" stroke="rgba(255,255,255,.35)" stroke-width="1" stroke-linejoin="round" transform="translate(1 1)"/>`;
+    document.body.append(sv);
+    sv.animate([{ opacity: 0, clipPath: `circle(0px at ${x}px ${y}px)` }, { opacity: 1, clipPath: `circle(${R * 1.3}px at ${x}px ${y}px)`, offset: .12 }, { opacity: 1, offset: .6 }, { opacity: 0 }],
+      { duration: forte ? 2200 : 1500, easing: 'ease-out', fill: 'forwards' }).finished.then(() => sv.remove(), () => sv.remove());
+  }
   function golpeDiretoHist(area, cab, x, y, ux, uy, forca) {
     const T = s => `translate(${x}px,${y}px) translate(-50%,-50%) scale(${s})`;
     fx('onda-direta', [{ transform: T(.3), opacity: 1 }, { transform: T(3.2), opacity: 0 }], { duration: 609, easing: 'cubic-bezier(.1,.7,.3,1)' });
@@ -3046,7 +3153,7 @@
     }, 230);
     // a alma: uma luz que sobe e cai em arco até o Cemitério do dono
     setTimeout(() => {
-      const gy = mesa.querySelector(`[data-acao="cemiterio"][data-jog="${c.dono}"]`);
+      const gy = mesa.querySelector(`[data-acao="cemiterio"][data-jog="${c ? c.dono : -1}"]`);
       const [x0, y0] = [r.left + r.width / 2, r.top + r.height / 2], [x1, y1] = gy ? meio(gy) : [x0, y0 + 60];
       const kf = [];
       for (let i = 0; i <= 10; i++) { const t = i / 10, u = 1 - t, mx = (x0 + x1) / 2, my = Math.min(y0, y1) - 80; kf.push({ transform: `translate(${u * u * x0 + 2 * u * t * mx + t * t * x1}px,${u * u * y0 + 2 * u * t * my + t * t * y1}px) translate(-50%,-50%) scale(${1 - t * .5})`, opacity: t > .9 ? 0 : 1 }); }
@@ -3801,18 +3908,43 @@
     // v128: sem zoom na imagem (ampliar a cena de 1344 px deixava borrado); ela entra parada e nítida
     const q = d.querySelector('.ch-quadro'); if (q) q.animate([{ opacity: 0, transform: 'translateY(14px)' }, { opacity: 1, transform: 'none' }], { duration: 600, easing: 'cubic-bezier(.2,.8,.3,1)', fill: 'backwards' });
     // a história contada em legendas, uma frase por vez, por baixo da imagem
+    /* v137: o Carlos clicava na abertura narrada e ela sumia sem explicar. Agora o clique só passa para a próxima
+       frase (na última, fecha), e um aviso embaixo diz isso; Esc pula a abertura inteira. */
+    let proxFrase = null;
     if (legendas.length) {
       const lg = document.createElement('div'); lg.className = 'ch-legenda'; d.append(lg);
+      const av = document.createElement('div'); av.className = 'ch-aviso'; av.textContent = 'Clique para continuar · Esc para pular'; d.append(av);
       const cada = (dur - 900) / legendas.length;
-      legendas.forEach((t, i) => setTimeout(() => { if (!d.isConnected) return; lg.innerHTML = t; lg.animate([{ opacity: 0, transform: 'translateY(8px)' }, { opacity: 1, transform: 'none', offset: .12 }, { opacity: 1, offset: .9 }, { opacity: 0 }], { duration: cada, fill: 'both' }); }, 500 + i * cada));
+      let i = -1, tm = null;
+      proxFrase = () => {
+        if (!d.isConnected) return false;
+        i++; if (i >= legendas.length) return false;
+        clearTimeout(tm);
+        lg.innerHTML = legendas[i];
+        lg.getAnimations().forEach(x => x.cancel());
+        lg.animate([{ opacity: 0, transform: 'translateY(8px)' }, { opacity: 1, transform: 'none', offset: .12 }, { opacity: 1, offset: .9 }, { opacity: 0 }], { duration: cada, fill: 'both' });
+        tm = setTimeout(() => { if (i < legendas.length - 1) proxFrase(); }, cada);
+        return true;
+      };
+      setTimeout(proxFrase, 500);
     }
     d.querySelectorAll('.ch-corpo').forEach((c, i) => c.animate([{ transform: `translateX(${c.classList.contains('dir') ? 40 : -40}%)`, opacity: 0 }, { transform: 'none', opacity: 1, offset: .14 }, { transform: 'none', opacity: 1, offset: .88 }, { opacity: 0 }], { duration: dur, delay: i * 140, easing: 'cubic-bezier(.2,.8,.3,1)', fill: 'both' }));
     const tx = d.querySelector('.ch-texto'); tx.animate([{ opacity: 0, transform: 'translateY(18px)' }, { opacity: 1, transform: 'none', offset: .16 }, { opacity: 1, offset: .88 }, { opacity: 0 }], { duration: dur, fill: 'both' });
     try { som.vez(); } catch (e) { }
     return new Promise(res => {
-      const fim = () => { d.remove(); res(); };
-      const t = setTimeout(fim, dur);
-      d.addEventListener('click', () => { clearTimeout(t); fim(); }, { once: true }); // um clique pula
+      let t = null;
+      const fim = () => { clearTimeout(t); removeEventListener('keydown', tecla); d.remove(); res(); };
+      const tecla = e => { if (e.key === 'Escape') fim(); };
+      addEventListener('keydown', tecla);
+      t = setTimeout(fim, dur);
+      d.addEventListener('click', () => {
+        if (proxFrase && proxFrase()) {
+          // a cena fica até a última frase ser lida
+          clearTimeout(t); d.getAnimations({ subtree: true }).forEach(x => { const g = x.effect && x.effect.target; if (g && !g.classList.contains('ch-legenda') && x.currentTime > 400) x.pause(); }); t = setTimeout(fim, Math.max(3500, dur / Math.max(1, legendas.length)));
+          return;
+        }
+        fim();
+      }); // sem frases (ou na última): um clique fecha
     });
   }
   const corpoDe = (P, jeito) => { const quem = (P.nome || '').split(/[ ,]/)[0].toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, ''); const a = `corpo-${quem}-${P.lado === 'mal' ? 'mal' : 'bem'}-${jeito}`; return window.CORPOS && CORPOS.includes(a) ? a : null; };
@@ -3852,8 +3984,28 @@
      as letras de VITÓRIA ou DERROTA se juntam em cima da mesa (sem tela preta), uma faixa com o motivo, os dois
      duelistas com a coroa no vencedor e, por fim, o placar com os números do duelo e os botões */
   const t0Duelo = performance.now();
+  /* v137: no Modo História, quem perde tem o campo desfeito e as cartas da mão quebradas uma a uma (o motor chama
+     antes de mandar tudo ao Cemitério); só então vêm a faixa, a cena e a VITÓRIA */
+  async function quebraFinal(perd) {
+    if (!hist() || !perd) return;
+    {
+      const g = mesa.querySelector(perd.id === EU ? '.meu-grade' : '.op-campo');
+      const campo = g ? [...g.querySelectorAll('.linha .carta')] : [];
+      campo.forEach((el, i) => setTimeout(() => { try { estilhacarHist(el, null); el.style.visibility = 'hidden'; } catch (e) { } }, i * 90));
+      if (campo.length) { try { som.quebra && som.quebra(); } catch (e) { } await new Promise(r => setTimeout(r, 450 + campo.length * 90)); }
+      const mao = [...mesa.querySelectorAll(perd.id === EU ? '.mao .carta' : '.op-mao .carta')];
+      for (const el of mao) {
+        try { estilhacarHist(el, null); el.style.visibility = 'hidden'; som.quebra && som.quebra(); } catch (e) { }
+        await new Promise(r => setTimeout(r, 260));
+      }
+      if (mao.length) await new Promise(r => setTimeout(r, 600));
+    }
+  }
   async function fimHist(V, venci) {
-    await new Promise(r => setTimeout(r, 900));
+    await new Promise(r => setTimeout(r, 700));
+    /* v137: depois do golpe final o campo de quem perdeu é desfeito e as cartas da mão dele se quebram uma a uma;
+       só então vêm a cena e a VITÓRIA */
+    ataqueHist.letal = false;
     await cenaFimHist(V);
     const P2 = S.jogadores, perdedor = V && P2.find(Q => Q !== V);
     const titulo = venci ? 'VITÓRIA' : V ? 'DERROTA' : 'FIM DE JOGO';
@@ -3863,14 +4015,11 @@
     const min = Math.max(1, Math.round((performance.now() - t0Duelo) / 60000));
     const linhas = [['Dano causado', P => e(P.id).causado || 0], ['Maior golpe', P => P.maiorGolpe || 0], ['Personagens invocados', P => e(P.id).invocou || 0],
       ['Sincros', P => e(P.id).sincros || 0], ['Cartas ativadas', P => e(P.id).ativou || 0], ['Ataques', P => e(P.id).ataques || 0], ['Personagens no Cemitério', P => e(P.id).perdidos || 0]];
-    const lado = P => `<div class="fm-j${P === V ? ' venceu' : ''}" style="--cor:${COR[P.nome]}"><span class="av">${av(P.nome)}</span><b>${esc(P.nome.split(/[ ,]/)[0])}</b>${P === V ? `<i class="fm-coroa">${ic('coroa')}</i>` : ''}<small>${Math.max(0, P.paciencia)}</small></div>`;
+    const lado = P => `<div class="fm-j${P === V ? ' venceu' : ''}" style="--cor:${COR[P.nome]}"><span class="av">${av(P.nome)}</span><b>${esc(P.nome.split(/[ ,]/)[0])}</b>${P === V ? `<i class="fm-coroa">${ic('coroa')}</i>` : ''}</div>`; // v137: sem a tabela de números e sem a Paciência que sobrou
     const [A, B] = [P2.find(P => P.id === EU) || P2[0], P2.find(P => P.id !== EU) || P2[1]];
     abrirCamada(`<div class="fim-md${venci ? ' venci' : ''}" style="--cor:${cor}">
       <h2 class="fm-titulo">${[...titulo].map(ch => ch === ' ' ? '<span class="esp"> </span>' : `<span>${ch}</span>`).join('')}</h2>
       <div class="fm-faixa"><p>${motivo}</p><div class="fm-jogs">${lado(A)}<em>×</em>${lado(B)}</div></div>
-      <table class="fm-placar"><thead><tr><th>${esc(A.nome.split(/[ ,]/)[0])}</th><th></th><th>${esc(B.nome.split(/[ ,]/)[0])}</th></tr></thead><tbody>
-        ${linhas.map(([n, f]) => { const a = f(A), b = f(B); return `<tr><td class="${a > b ? 'mais' : ''}">${a}</td><th>${n}</th><td class="${b > a ? 'mais' : ''}">${b}</td></tr>`; }).join('')}
-      </tbody></table>
       <p class="fm-rodape">${S.volta} rodada${S.volta > 1 ? 's' : ''} · ${min} min · ${esc(S.historia.titulo || '')}</p>
       <div class="fm-bts"><button class="bt forte" data-c="historia">Continuar a história</button><button class="bt" data-c="denovo">Duelar de novo</button></div>
     </div>`, false);
@@ -4180,7 +4329,7 @@
     const ord = [...todas].sort((a, b) => disp(b) - disp(a));
     abrirCamada(`<div class="fundo-escuro"><div class="painel"><h3>${ic('raio')} Baralho extra</h3>
       <p class="dica-pq">Sincro: na sua vez, com 2 Personagens para cima com as mesmas estrelas, toque num deles e em Sincro. Fusão: com os noivos para cima, toque num deles e em Casar. Só sai o que ainda está aqui: a que vai para o Cemitério não volta.</p>
-      <div class="grade-cartas">${ord.map(c => `<div data-ver="${c.uid}" class="${disp(c) ? '' : 'ja-saiu'}">${htmlCarta(c, { solta: true })}<small class="cart-mat">${!disp(c) ? (local(c) === 'cemiterio' ? 'No Cemitério: não volta' : 'Já está no campo') : c.sincro ? `2 Personagens de ${c.nivel / 2} estrelas` : c.materiais.map(L => esc(L.join(' ou '))).join(' + ')}</small></div>`).join('')}</div></div></div>`);
+      <div class="grade-cartas">${ord.map(c => `<div data-ver="${c.uid}" class="${disp(c) ? '' : 'ja-saiu'}">${htmlCarta(c, { solta: true })}<small class="cart-mat">${!disp(c) ? (local(c) === 'cemiterio' ? 'No Cemitério: não volta' : 'Já está no campo') : c.sincro ? `2 Personagens de ${c.nivel} estrelas` : c.materiais.map(L => esc(L.join(' ou '))).join(' + ')}</small></div>`).join('')}</div></div></div>`);
   }
   function verCemiterio(P) {
     abrirCamada(`<div class="fundo-escuro"><div class="painel"><h3>${ic('cemiterio')} ${P.id === EU ? 'Seu Cemitério' : 'Cemitério de ' + esc(P.nome)} (${P.cemiterio.length})</h3>
@@ -4310,6 +4459,9 @@
     if (btn) { const b = ui.botoes[+btn.dataset.btn]; if (b && !b.off) { if (btn.classList.contains('op-solta')) apertar(btn, b.fn); else b.fn(); } return; }
     const ac = t.closest('[data-acao]');
     const cartaEl = t.closest('.carta[data-uid]');
+    // v137: clicar no baralho do adversário mostra quantas cartas ele tem (como no extra dele)
+    const bar = hist() && !ui.solta && t.closest('[data-baralho]');
+    if (bar && +bar.dataset.baralho !== EU) { const P = J(+bar.dataset.baralho); flutuar(bar, `${P.baralho.length} no baralho`, 'info'); som.clique && som.clique(); return; }
     if (ui.solta) {
       if (ac && ac.dataset.acao === 'cancelar-solta') { ui.solta = null; render(); }
       else if (cartaEl && t.closest('.solta-carta')) { const c = S.todas.get(cartaEl.dataset.uid); if (c) zoom(c); } // tocar na carta abre ela grande
@@ -4450,7 +4602,7 @@
     if (a.tipo === 'mao') {
       if (c.tipo === 'parente') { if (!podeInvocar(P, c) || !podeChamar(P, c)) vagas('l-monstros', escolha); }
       else if (c.sub === 'lugar' || c.sub === 'equip') { if (!podeAtivarDaMao(P, c)) vagas('l-fundo', () => humanoAtivarMao(c)); }
-      else if (c.tipo === 'indireta') { if (!podeBaixar(P)) vagas('l-fundo', () => humanoBaixar(c)); }
+      else if (c.tipo === 'indireta') { if (!podeBaixar(P)) vagas('l-fundo', hist() ? escolha : () => humanoBaixar(c)); } // v137: no Modo História soltar a Indireta abre o menu (Baixar), como no MD
       else {
         if (!podeAtivarDaMao(P, c)) add('.centro', () => humanoAtivarMao(c));
         if (!podeBaixar(P) || !podeAtivarDaMao(P, c)) vagas('l-fundo', escolha);
@@ -4746,7 +4898,7 @@
 
   Object.assign(tela, {
     correnteElo, correnteResolve, correnteParte, correnteFim, reacao, cenaPaciencia, faixaFase,
-    acabou, animarAtaque, baixadaFx, casarFx, sincroFx, chamadoFx, comando, confronto, contar, corDaVez, decidir, desfazerFx, destaque, elAlvo, elDe, elJog, elos, entradaEpica, escolher, escolherAlvo, espera, estilhacar, faixa, fimDeJogo, flutuar, frente, fx, golpe, letreiro, livre, mostrarErro, nEspNovo, numero, perguntarHumano, pouso, preCarregar, querAssistir, raioFx, regrasDe, render, revelarCompra, rolarDados, sacrificioFx, salvarCfg, seloFx, tremer, turnoHumano,
+    acabou, animarAtaque, baixadaFx, casarFx, sincroFx, quebraFinal, chamadoFx, comando, confronto, contar, corDaVez, decidir, desfazerFx, destaque, elAlvo, elDe, elJog, elos, entradaEpica, escolher, escolherAlvo, espera, estilhacar, faixa, fimDeJogo, flutuar, frente, fx, golpe, letreiro, livre, mostrarErro, nEspNovo, numero, perguntarHumano, pouso, preCarregar, querAssistir, raioFx, regrasDe, render, revelarCompra, rolarDados, sacrificioFx, salvarCfg, seloFx, tremer, turnoHumano,
     som, REDE,
     estado: (s, e, c) => { S = s; EU = e; cfg = c; },
     mostrarLog: () => { const lg = mesa.querySelector('.j-log'); if (lg) lg.textContent = S.log[S.log.length - 1] || ''; },

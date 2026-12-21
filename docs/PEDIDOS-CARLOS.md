@@ -138,6 +138,37 @@ Nomes: só Carlos, Virna, Pedro e Milena aparecem com o nome real; os outros usa
 - [x] Ao trocar do menu para a história, a tela cheia não pode sair (v125: a página de cima vira uma casca e as próximas abrem num quadro por cima, sem trocar de página).
 - [x] Efeitos sonoros adequados (v125: medidos no vídeo do Master Duel, onde cada som dura 1,5 a 2,5 s com grave forte e eco; os nossos eram estalos de 0,05 a 0,3 s. Refeitos em camadas: estalo + grave + sopro + brilho + eco). Conferir com o Carlos.
 
+### Pedidos de 21/12 (depois de jogar a v135)
+O Carlos gostou muito do estado geral ("tá ficando legal"); o que mais incomoda é o som e o pouso da carta.
+- [x] (v136) Sons estourados, altos e exagerados: só baixar uma carta faz um estrondo de ação grande. O som de comprar carta também parece estourado. O de clicar no menu está bom.
+- [x] (v136) Cada ação tem um som só, sempre o mesmo (baixar virada é sempre o mesmo som). Não variar o som a cada pouso.
+- [x] (v136) Pouso: a carta sai da mão num flash rápido demais e fica lenta em cima do campo antes de assentar. Fazer um movimento contínuo, sem esse contraste. É o maior problema.
+- [x] (v137) Baralho, extra e cemitério vazam pela lateral da placa do campo: ficam fora da placa, dos dois lados.
+- [x] (v137) No baralho do adversário, o número (ex.: 16) está desalinhado da carta; no extra dele está certo.
+- [x] (v137) Menu que aparece ao clicar numa carta: mais largo e com os cantos levemente arredondados.
+- [x] (v137) Quadro do perfil com a Paciência: hoje muito arredondado; quer uma ponta cortada e o resto levemente arredondado.
+- [x] (v137) Faixas das fases (os traços de Fase de Batalha etc.): animação ainda seca, melhorar.
+- [x] (v136) Ataque: a carta passa por baixo da placa do campo; tem que ir por cima. Ver a colisão entre as cartas no Master Duel.
+- [x] (v137) Sincro do adversário: a carta grande apareceu de cabeça para baixo para mim. Ver no MD como aparece a invocação do adversário.
+- [x] (v137) Mais distância entre os dois campos (no MD as duas zonas extras do meio dão profundidade) e entre a mão e o campo.
+- [x] (v137) O campo se deteriora com a perda de Paciência: rachaduras como muro rachado aparecendo em casas aleatórias (agora ele quer; antes tinha pedido para tirar o escurecer).
+- [x] (v137) Ataque direto com mais peso, principalmente o forte: uma animação mais dolorosa que uma névoa de cores.
+- [x] (v137) Golpe final: mais lento, como se pegasse impulso; bate, termina de destruir o campo, as cartas da mão do adversário são destruídas uma por uma, e só então aparece VITÓRIA.
+- [x] (v137) Tirar o placar de estatísticas do fim (dano causado, maior golpe...). Manter "Paciência de X reduzida a 0", sem mostrar a Paciência que sobrou.
+- [x] (v137) Página do capítulo: precisa rolar para ler; tem que caber na tela. Clicar na abertura narrada pula sem explicar.
+- [x] (v137) Traço azul acima das cartas no meu lado do campo (na placa): tirar, não precisa.
+- [x] (v137) Arrastar uma armadilha para o campo tem que abrir o menu de decisão ("Baixar"), mesmo que seja a única opção.
+- [ ] Sincro mais perto da mecânica e da fluidez do MD.
+- [ ] Mais efeitos de Personagem em defesa e ao virar (efeito ao ser virado).
+- [ ] Mais Sincros, de 1, 2, 3 e 4 estrelas (mais fracas), com sentido. A Sincro NÃO soma estrelas: dois de 4 estrelas dão uma Sincro de 4 estrelas, com algum ganho (efeito ou ATQ/DEF maiores), com equilíbrio. Feito na v137: a Sincro não soma mais (as 4 viraram de 3 e 4 estrelas, com ATQ acima dos dois materiais e o efeito ao entrar). Falta: Sincros de 1 e 2 estrelas, que pedem Personagens de 1 e 2 estrelas (hoje o menor é de 3).
+- [x] (v137) Passar o mouse nas cartas da mão do adversário: um movimento pequeno.
+- [x] (v137) Clicar no baralho do adversário mostra quantas cartas tem, como já acontece no extra dele.
+- [x] (v137) Tirar o "jogadas sem limite" embaixo do meu perfil.
+- [ ] Menu de configurações ainda para ajeitar.
+- [x] (v137) Depois da Batalha, o botão diz "Fase principal": chamar de "Fase principal 2" e deixar claro.
+- [x] (v136) Ativação de armadilha do adversário: tirar o círculo roxo em volta da carta (o resto do efeito ele gostou).
+- Gostou: seta de ataque, artes, casamento (virar a carta) "100% perfeito", abrir a carta e o cemitério.
+
 ### Sons e música
 - [x] **Sons ruins (20/12):** trocar por sons no estilo do Master Duel. Os sons originais da Konami não podem ir para um repositório público (direitos autorais). Usar bibliotecas livres (CC0, como Kenney e Freesound) parecidas, ou gerar.
 - [ ] Os sons não podem ser curtos nem abafados: têm que ser soltos e encorpados (18/12 e 19/12). Por exemplo, um "pá" no golpe, uma destruição de verdade e variedade para não repetir.

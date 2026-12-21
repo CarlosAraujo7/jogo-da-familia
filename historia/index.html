@@ -75,6 +75,16 @@
     .cap > div { min-width: 0; }
     .cap .arte { width: 100%; aspect-ratio: 3 / 4; object-fit: cover; border-radius: 14px; box-shadow: 0 0 0 2px var(--ouro), 0 18px 36px rgba(0, 0, 0, .6); }
     .cap.com-cena { grid-template-columns: 1fr; }
+    /* v137: no computador o capítulo cabe na tela sem rolar: a cena à esquerda e o texto à direita */
+    @media (min-width: 1000px) and (pointer: fine) {
+      main:has(.cap.com-cena) { max-width: min(1500px, 96vw); padding-top: 16px; padding-bottom: 16px; min-height: 100vh; box-sizing: border-box; display: flex; flex-direction: column; justify-content: center; }
+      .cap.com-cena { grid-template-columns: minmax(0, 1.25fr) minmax(360px, 1fr); align-items: center; gap: 26px; padding: 20px 24px; max-height: calc(100vh - 80px); box-sizing: border-box; }
+      .cap.com-cena .cena-cap { max-height: calc(100vh - 130px); }
+      .cap.com-cena > div:last-child { max-height: calc(100vh - 130px); overflow: auto; padding-right: 6px; }
+      .cap.com-cena h2 { font-size: 30px; margin: 2px 0 10px; }
+      .cap.com-cena p { margin: 0 0 10px; font-size: 15.5px; line-height: 1.45; }
+      .trilha { margin-bottom: 10px; }
+    }
     .cena-cap { width: 100%; aspect-ratio: 16 / 9; max-height: 52vh; overflow: hidden; border-radius: 14px; box-shadow: 0 0 0 2px var(--ouro), 0 18px 36px rgba(0, 0, 0, .6); }
     .cena-cap img { width: 100%; height: 100%; object-fit: cover; display: block; animation: cenaZoom 22s ease-in-out infinite alternate; }
     @keyframes cenaZoom { from { transform: scale(1.02); } to { transform: scale(1.1) translateX(-1.5%); } }

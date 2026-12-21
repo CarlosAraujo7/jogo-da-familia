@@ -334,7 +334,8 @@
     // quem sai: as cartas do campo apagam e se desfazem, e o lugar da pessoa fica cinza com um "Saiu!" carimbado
     await espera(900); // deixa o número do dano terminar antes do carimbo
     const area = elJog(P), els = [...P.monstros, ...P.fundo].filter(Boolean).map(elDe).filter(Boolean);
-    if (area) { golpe(area, 'Saiu!', 'forte'); area.animate([{ filter: 'none' }, { filter: 'grayscale(1) brightness(.7)' }], { duration: 700, fill: 'forwards' }); }
+    if (S.historia && tela.quebraFinal) { await tela.quebraFinal(P); els.length = 0; } // Modo História: o campo e a mão se quebram um a um
+    else if (area) { golpe(area, 'Saiu!', 'forte'); area.animate([{ filter: 'none' }, { filter: 'grayscale(1) brightness(.7)' }], { duration: 700, fill: 'forwards' }); }
     await Promise.all(els.map((el, i) => espera(i * 70).then(() => acabou(el.animate([{ filter: 'none', opacity: 1 }, { filter: 'grayscale(1) brightness(.55)', opacity: 1, offset: .4 }, { filter: 'grayscale(1) brightness(.3) blur(2px)', transform: 'translateY(10px) scale(.9)', opacity: 0 }], { duration: 560, easing: 'ease-in', fill: 'forwards' })))));
     for (const c of [...P.monstros, ...P.fundo, ...P.mao]) if (c) paraCemiterio(c);
     log(`${P.nome} perdeu a paciência e saiu do jogo!`);
@@ -525,11 +526,11 @@
   }
 
   /* Sincro (Modo História): dois Personagens para cima no seu campo com as MESMAS estrelas vão para o Cemitério
-     e entra do baralho extra a Sincro com a soma das estrelas (3+3 = 6, 4+4 = 8). Não gasta a Invocação Normal.
+     e entra do baralho extra a Sincro dessas mesmas estrelas (v137: não soma; 4+4 = Sincro de 4). Não gasta a Invocação Normal.
      com: a carta que você tocou entra entre os materiais; a outra é a mais fraca que serve. */
   const serveSincro = m => m && !m.moita && !m.fusao && !m.sincro && m.tipo === 'parente';
   function materiaisSincro(P, F, com) {
-    const n = F.nivel / 2;
+    const n = F.nivel;
     const campo = P.monstros.filter(m => serveSincro(m) && (m.nivel || 4) === n).sort((a, b) => (a === com ? -1 : b === com ? 1 : atk(a) - atk(b)));
     if (com && campo[0] !== com) return null;
     return campo.length >= 2 ? campo.slice(0, 2) : null;
@@ -539,14 +540,14 @@
     if (S.fase !== 'principal' || S.vez !== P.id) return 'Espere a sua vez';
     if (S.batalha) return 'Só fora da batalha';
     if (!(P.extra || []).includes(F)) return 'Já está no campo';
-    if (!materiaisSincro(P, F)) return `Precisa de 2 Personagens de ${F.nivel / 2} estrelas no campo`;
+    if (!materiaisSincro(P, F)) return `Precisa de 2 Personagens de ${F.nivel} estrelas no campo`;
     return '';
   }
   async function sincronizar(P, F, mats) {
-    if (!(P.extra || []).includes(F) || !mats || mats.length !== 2 || mats.some(m => J(m.dono) !== P || !noCampo(m) || !serveSincro(m) || (m.nivel || 4) !== F.nivel / 2)) return;
+    if (!(P.extra || []).includes(F) || !mats || mats.length !== 2 || mats.some(m => J(m.dono) !== P || !noCampo(m) || !serveSincro(m) || (m.nivel || 4) !== F.nivel)) return;
     const k = P.monstros.indexOf(mats[0]);
     est(P, 'sincros');
-    log(`Sincro! ${mats.map(m => m.nome).join(' + ')} (${F.nivel / 2} + ${F.nivel / 2} estrelas) viraram ${F.nome}.`);
+    log(`Sincro! ${mats.map(m => m.nome).join(' + ')} (${F.nivel} + ${F.nivel} estrelas) viraram ${F.nome}.`);
     await sincroFx(mats, F);
     for (const m of mats) paraCemiterio(m);
     tirar(F);

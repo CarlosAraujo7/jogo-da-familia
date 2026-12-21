@@ -135,6 +135,16 @@ Feito na v133 a v135 (21/12/2026, só no Modo História 1x1 do computador):
 - Velocidade de magia como no Yu-Gi-Oh: Truque normal, Lugar e Equipamento = 1 (não respondem); Truque Rápido e Indireta = 2; Indireta que anula uma ativação = 3, e contra ela só entra outra 3 (`velocidade` no `motor.js`). O painel da carta mostra a velocidade.
 - Golpe de ATQ 2500 ou mais solta uma onda de impulso no chão; de 4000 ou mais, um feixe de luz desce no alvo antes (`impulsoHist`).
 - Medalhão da fase e botões de Batalha e Fim do turno com arte própria (`jogo/ui/medalhao.webp`, gerada no Gemini e recortada do fundo verde).
+Feito na v136 a v139 (21/12/2026, só no Modo História 1x1 do computador), pelos pedidos de 21/12 em `docs/PEDIDOS-CARLOS.md`:
+- Sons do MD sem estouro: um som só por ação (sempre o mesmo) e cada um no volume medido (`NIVEL`, `medir`), com limitador suave.
+- Pouso num movimento contínuo (sem sair num flash e ficar lento no alto). O golpe anima uma cópia na `#camada`, por cima da placa do adversário.
+- Campo: baralho, extra e cemitério fora da placa, dos dois lados; o número do baralho do adversário alinhado; casas 10% menores, com mais distância entre os campos e até a mão; sem o traço azul.
+- Rachaduras de parede em casas sorteadas conforme a Paciência cai (`rachasHist`); trinca na tela no ataque direto forte (`rachaTela`).
+- Golpe final mais lento, com impulso; depois o campo e a mão de quem perdeu se quebram um a um, e só então vêm a cena e a VITÓRIA. O fim não tem mais a tabela de números nem a Paciência que sobrou.
+- Sincro: não soma estrelas (4 + 4 = Sincro de 4); as 4 Sincros viraram de 3 e 4 estrelas. A do adversário aparece de pé para você.
+- Faixas de fase que abrem do meio e com o texto deslizando. Painel da carta mais largo e arredondado, perfil com um canto cortado, sem "jogadas sem limite".
+- Botão "Fase principal 2"; clicar no baralho do adversário mostra quantas cartas ele tem; arrastar uma Indireta abre o menu com "Baixar"; a mão do adversário reage ao mouse; a armadilha do adversário sem o anel roxo.
+- Página do capítulo cabe na tela (cena à esquerda, texto à direita). Na abertura narrada o clique passa a frase e Esc pula, com um aviso.
 **Cenas da história (20/12/2026):** cenas animadas da própria história (não de cenário), na abertura de cada capítulo e maiores no meio do duelo. **Nelas aparecem só o Carlos e a Virna**: nunca Pedro, Milena nem outra pessoa. Prompts em `acervo/PROMPTS-CENAS.txt`.
 Pendente (lista completa em `docs/PEDIDOS-CARLOS.md`):
 - A especificação pedia giro no meio do voo para a carta baixada; ficou sem giro, porque ele pediu isso direto.
