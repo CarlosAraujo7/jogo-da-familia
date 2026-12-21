@@ -61,7 +61,7 @@ Nomes: só Carlos, Virna, Pedro e Milena aparecem com o nome real; os outros usa
 ### Mão e painel da carta
 - [x] **Painel lateral (20/12):** clicar na carta do painel abre a **carta completa**. Só clicar de novo na arte, dentro dela, abre a arte sozinha.
 - [x] **Carta que o adversário ativa (20/12):** ao clicar nela, abre a carta completa, não a arte.
-- [ ] A carta que estou lendo não fecha quando outro jogador age; ela fica aberta até eu fechar (18/12).
+- [x] A carta que estou lendo não fecha quando outro jogador age; ela fica aberta até eu fechar (18/12). Conferido no código em 20/12: ela só fecha com uma jogada sua (invocar, atacar, ativar) ou quando começa outro duelo.
 - [ ] A carta aberta sai da mão crescendo e volta exatamente para o lugar dela, sem tremida no fim (18/12).
 - [ ] Mão: confirmar que o hover discreto e o clique que trava a carta continuam sem bugs quando entra carta nova (19/12 e 20/12).
 - [ ] Verso das cartas: sem bug ao passar o mouse e sem o "quadrado estranho" (19/12).
