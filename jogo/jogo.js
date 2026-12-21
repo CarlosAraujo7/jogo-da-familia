@@ -2098,15 +2098,19 @@
     som.abrir && som.abrir();
     let clicou = false;
     // tempo para ler: cresce com o tamanho do texto (entre 2,6 s e 5 s)
-    const ler = eu ? Math.min(5000, 2600 + quadro.querySelector('.dqh-texto').textContent.length * 12) : Math.min(3200, 1700 + quadro.querySelector('.dqh-texto').textContent.length * 6); // v130: a do adversário fica menos (clique abre a carta inteira)
+    // v144: o Carlos achou a ativação travada. No Master Duel a carta da corrente fica grande ~1,2 s; aqui fica entre 1,1 e 2 s
+    // (o texto continua no painel da carta à esquerda, e o clique abre a carta inteira)
+    const ler = Math.min(2000, 1100 + quadro.querySelector('.dqh-texto').textContent.length * 4);
     await Promise.race([new Promise(r_ => setTimeout(r_, ler)), new Promise(res => d.addEventListener('click', ev => { clicou = !!ev.target.closest('.dqh-carta'); res(); }, { once: true }))]);
     const rr = el && el.isConnected && el.getBoundingClientRect(), b2 = caixa.getBoundingClientRect();
     const para = rr && rr.width ? `translate(${rr.left + rr.width / 2 - (b2.left + b2.width / 2)}px,${rr.top + rr.height / 2 - (b2.top + b2.height / 2)}px) scale(${rr.width / b2.width})${eu ? '' : ' rotate(180deg)'}` : 'scale(.6)';
     quadro.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 174, fill: 'forwards' });
     d.querySelector('.dq-fundo').animate([{ opacity: 1 }, { opacity: 0 }], { duration: 331, fill: 'forwards' });
-    await acabou(eu && rr && rr.width ? caixa.animate([{ transform: 'none', opacity: 1 }, { transform: para, opacity: 1 }], { duration: 331, easing: 'cubic-bezier(.5,0,.3,1)', fill: 'forwards' })
-      : caixa.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 260, easing: 'ease-out', fill: 'forwards' }));
-    d.remove();
+    const sai = eu && rr && rr.width ? caixa.animate([{ transform: 'none', opacity: 1 }, { transform: para, opacity: 1 }], { duration: 331, easing: 'cubic-bezier(.5,0,.3,1)', fill: 'forwards' })
+      : caixa.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 260, easing: 'ease-out', fill: 'forwards' });
+    // v144: o efeito na mesa começa enquanto a carta grande ainda sai (antes esperava ela sumir de todo)
+    sai.finished.then(() => d.remove(), () => d.remove());
+    await espera(120);
     if (clicou) cartaCheia(c);
   }
   async function destaque(c, quem, extra, acao = 'ativou') {
@@ -2344,7 +2348,7 @@
     const cor = corDe(c), [x1, y1] = meio(el), [x2, y2] = meio(alvoEl);
     partCanvas(); partRodar();
     // 1) carga: partículas puxadas para a carta e a esfera crescendo
-    const tc = performance.now(), carga = 520;
+    const tc = performance.now(), carga = 340; // v144: era 520
     for (let i = 0; i < 26; i++) {
       const a = Math.random() * Math.PI * 2, d = 70 + Math.random() * 90, atr = Math.random() * .5;
       PART.itens.push({ passo(cx, dt, agora) { const k = ((agora - tc) / carga - atr) / (1 - atr); if (k >= 1) return false; if (k < 0) return; const e = k * k; brilho(cx, x1 + Math.cos(a) * d * (1 - e), y1 + Math.sin(a) * d * (1 - e), 7 + 5 * k, cor, .9 * k + .1); } });
@@ -2354,7 +2358,7 @@
     som.carga && som.carga(0);
     await espera(carga / R());
     // 2) voo em arco, com a cauda contínua (um traço só, que afina e some)
-    const dist = Math.hypot(x2 - x1, y2 - y1), voo = Math.min(780, 360 + dist * .55);
+    const dist = Math.hypot(x2 - x1, y2 - y1), voo = Math.min(600, 300 + dist * .42); // v144: era até 780
     const nx = -(y2 - y1) / (dist || 1), ny = (x2 - x1) / (dist || 1), curva = Math.min(140, dist * .32) * (x2 >= x1 ? 1 : -1);
     const mx = (x1 + x2) / 2 + nx * curva, my = (y1 + y2) / 2 + ny * curva - 40;
     const ponto = k => { const u = 1 - k; return [u * u * x1 + 2 * u * k * mx + k * k * x2, u * u * y1 + 2 * u * k * my + k * k * y2]; };
@@ -2380,7 +2384,7 @@
     const alvo = alvoEl.querySelector('.pos') || alvoEl;
     alvo.animate([{ transform: 'none', filter: 'none' }, { transform: 'translateY(-6px) scale(1.08)', filter: `brightness(1.5) drop-shadow(0 0 0 ${cor}) drop-shadow(0 0 16px ${cor})`, offset: .18 }, { transform: 'translateX(-5px)', offset: .34 }, { transform: 'translateX(4px)', offset: .5 }, { transform: 'none', filter: `drop-shadow(0 0 10px ${cor})`, offset: .7 }, { transform: 'none', filter: 'none' }], { duration: 783, easing: 'ease-out', composite: 'add' });
     mesa.animate([{ translate: '0 0' }, { translate: '0 5px' }, { translate: '-3px -2px' }, { translate: '2px 1px' }, { translate: '0 0' }], { duration: 226 });
-    await espera(420);
+    await espera(280);
   }
   async function raioFx(c, alvoEl) {
     const el = elDe(c);
@@ -2900,12 +2904,15 @@
     // devagar (até 84%) e só então cai rápido e encaixa (a queda do MD dura uns 70 ms)
     const T = (x, y, z, rx, k) => `translate3d(${x.toFixed(1)}px,${y.toFixed(1)}px,${z.toFixed(1)}px) rotateX(${rx.toFixed(2)}deg) scale(${k.toFixed(3)})`;
     const vg = g.animate([
-      { transform: T(Xh - Xs, Yh - Ys, 0, -incl, s0), offset: 0, easing: 'cubic-bezier(.33,.15,.4,1)' },
-      { transform: T(0, -h * .24, 60, -incl * .5, 1.15), offset: .42, easing: 'cubic-bezier(.4,0,.6,1)' },
-      { transform: T(0, -h * .17, 45, -incl * .3, 1.12), offset: .84, easing: 'cubic-bezier(.6,0,1,.6)' },
+      // v144: o Carlos viu uma "quicada" no pouso: a carta parava no alto, caía e ainda encolhia e crescia ao encostar.
+      // Agora: sobe até acima da casa e já desce num movimento só, firme, sem parar no ar e sem encolher e crescer
+      { transform: T(Xh - Xs, Yh - Ys, 0, -incl, s0), offset: 0, easing: 'cubic-bezier(.3,.2,.35,1)' },
+      // o ponto alto fica NO CAMINHO (ainda um pouco antes da casa) e levantado para a câmera (z), não acima da casa na tela:
+      // antes a carta passava da casa, voltava para cima e descia (a quicada que aparecia nos quadros)
+      { transform: T((Xh - Xs) * .07, (Yh - Ys) * .07, 85, -incl * .35, 1.04), offset: .5, easing: 'cubic-bezier(.45,0,.8,.5)' },
       { transform: T(0, 0, 0, 0, 1), offset: 1 }], { duration: voo, fill: 'forwards' });
-    sb.animate([{ opacity: 0, transform: 'scale(.92)', filter: 'blur(12px)' }, { opacity: .4, transform: 'scale(1.04)', filter: 'blur(9px)', offset: .42 },
-      { opacity: .5, transform: 'scale(1.02)', filter: 'blur(6px)', offset: .84 }, { opacity: .7, transform: 'scale(1)', filter: 'blur(2px)', offset: .99 }, { opacity: 0, transform: 'scale(1)', filter: 'blur(2px)' }], { duration: voo, fill: 'forwards' });
+    sb.animate([{ opacity: 0, transform: 'scale(.92)', filter: 'blur(12px)' }, { opacity: .4, transform: 'scale(1.03)', filter: 'blur(9px)', offset: .5 },
+      { opacity: .7, transform: 'scale(1)', filter: 'blur(2px)', offset: .99 }, { opacity: 0, transform: 'scale(1)', filter: 'blur(2px)' }], { duration: voo, fill: 'forwards' });
     vg.finished.then(() => caixa.remove(), () => caixa.remove());
     el.animate([{ opacity: 0 }, { opacity: 0 }], { duration: voo });
   }
@@ -2960,9 +2967,9 @@
     const [x, y] = meio(casa), er = (el.querySelector('.pos') || el).getBoundingClientRect(), w = Math.max(er.width, er.height);
     // v123 (especificação): encaixe sutil, que dá peso sem quicar: 100% → 97% → 102% → 100% em 190 ms.
     // Só os Personagens fortes (peso 2 e 3) ainda fazem a mesa tremer um pouco.
-    const pe = el.querySelector('.pos') || el;
-    pe.animate([{ scale: '1' }, { scale: '.97', offset: .3 }, { scale: '1.02', offset: .65 }, { scale: '1' }], { duration: 190, easing: 'ease-out' });
-    if (peso >= 2) { const am = peso >= 3 ? 7 : 4; mesa.animate([{ translate: '0 0' }, { translate: `0 ${am}px` }, { translate: `${-am * .5}px ${-am * .3}px` }, { translate: `${am * .3}px 0` }, { translate: '0 0' }], { duration: 260, easing: 'ease-out' }); }
+    // v144: sem o encaixe 97% → 102% → 100% (parecia que a carta quicava). A carta para firme na casa.
+    // Personagem forte (peso 2 e 3): a mesa afunda um pouco de uma vez e volta devagar, sem sacudir para os lados
+    if (peso >= 2) { const am = peso >= 3 ? 5 : 3; mesa.animate([{ translate: '0 0' }, { translate: `0 ${am}px`, offset: .18 }, { translate: '0 0' }], { duration: 300, easing: 'cubic-bezier(.2,.7,.3,1)' }); }
     // v128: no Master Duel, ao deitar a carta acende um contorno de luz branca que se apaga em ~0,3 s (sem onda)
     const fc = el.querySelector('.face');
     if (fc) fc.animate([{ boxShadow: '0 0 0 1px rgba(255,255,255,.95), 0 0 18px 6px rgba(255,255,255,.75)' }, { boxShadow: '0 0 0 1px rgba(255,255,255,.4), 0 0 10px 3px rgba(255,255,255,.25)', offset: .45 }, { boxShadow: '0 2px 6px rgba(0,0,0,.45)' }], { duration: 380, easing: 'ease-out' });
@@ -3002,8 +3009,10 @@
 
     el.style.zIndex = 40;
     energiaHist(el, cor, 1150, c.tipo !== 'indireta'); // v136: sem o círculo roxo no chão da Indireta (o Carlos não gostou)
-    await acabou(el.animate([{ transform: 'none', filter: 'none' }, { transform: 'translateY(-8px) scale(1.1)', filter: `drop-shadow(0 0 0 ${cor}) drop-shadow(0 0 9px ${cor})`, offset: .25 }, { transform: 'translateY(-8px) scale(1.1)', filter: `drop-shadow(0 0 0 ${cor}) drop-shadow(0 0 9px ${cor})`, offset: .75 }, { transform: 'none', filter: 'none' }], { duration: 957, easing: 'ease-in-out' }));
-    el.style.zIndex = '';
+    // v144: a carta fica firme na casa (subir 8 px e crescer logo depois do pouso parecia uma quicada); só acende na cor do tipo
+    const acende = el.animate([{ filter: 'none' }, { filter: `drop-shadow(0 0 0 ${cor}) drop-shadow(0 0 9px ${cor})`, offset: .25 }, { filter: `drop-shadow(0 0 0 ${cor}) drop-shadow(0 0 9px ${cor})`, offset: .75 }, { filter: 'none' }], { duration: 957, easing: 'ease-in-out' });
+    acende.finished.then(() => { el.style.zIndex = ''; }, () => { el.style.zIndex = ''; });
+    await espera(380); // v144: o efeito começa com a carta ainda acesa (antes esperava o brilho inteiro, ~1 s)
   }
   // efeito de Personagem: pulinho (1,15x), aura dourada pulsando e um holograma da arte por cima da casa por 0,5 s
   function efeitoMonstroHist(el) {
@@ -3011,7 +3020,7 @@
     // v123: a carta sobe um pouco e fica com o contorno dourado firme (sem pulinho nem aura pulsando),
     // com a energia dourada subindo dela
     el.style.zIndex = 40;
-    el.animate([{ transform: 'none', filter: 'none' }, { transform: 'translateY(-8px) scale(1.08)', filter: 'drop-shadow(0 0 0 #ffd77a) drop-shadow(0 0 9px #ffd77a)', offset: .25 }, { transform: 'translateY(-8px) scale(1.08)', filter: 'drop-shadow(0 0 0 #ffd77a) drop-shadow(0 0 9px #ffd77a)', offset: .75 }, { transform: 'none', filter: 'none' }], { duration: 900, easing: 'ease-in-out' }).finished.then(() => { el.style.zIndex = ''; }, () => { el.style.zIndex = ''; });
+    el.animate([{ filter: 'none' }, { filter: 'drop-shadow(0 0 0 #ffd77a) drop-shadow(0 0 9px #ffd77a)', offset: .25 }, { filter: 'drop-shadow(0 0 0 #ffd77a) drop-shadow(0 0 9px #ffd77a)', offset: .75 }, { filter: 'none' }], { duration: 900, easing: 'ease-in-out' }) // v144: firme na casa, sem subir.finished.then(() => { el.style.zIndex = ''; }, () => { el.style.zIndex = ''; });
     energiaHist(el, '#ffd77a', 1000);
     if (im) {
       const g = fx('holo-hist', [{ opacity: 0, transform: `translate(${r.left}px,${r.top - r.height * .15}px) scale(.9)` }, { opacity: .7, transform: `translate(${r.left}px,${r.top - r.height * .35}px) scale(1.05)`, offset: .4 }, { opacity: 0, transform: `translate(${r.left}px,${r.top - r.height * .55}px) scale(1.1)` }], { duration: 500, easing: 'ease-out' }, `width:${r.width}px;height:${r.width * .8}px;background-image:url("${im.src}")`);
@@ -4983,7 +4992,7 @@
     d.querySelectorAll('.ch-c').forEach((e, i) => e.animate([{ transform: 'translateX(60vw) rotate(-14deg)', opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 420 * k, delay: i * 70 * k, easing: 'cubic-bezier(.2,.8,.25,1)', fill: 'backwards' }));
     d.querySelector('.ch-n').animate([{ transform: 'scale(2.4)', opacity: 0 }, { transform: 'scale(1)', opacity: 1 }], { duration: 380 * k, delay: 300 * k, easing: 'cubic-bezier(.2,.8,.25,1.2)', fill: 'backwards' });
     const lt = letreiro('CORRENTE', 'junta corr', '#ffffff', true);
-    await espera(1500);
+    await espera(1000); // v144: como no Master Duel (~1,2 s com a entrada); era 1,5 s
     await acabou(d.animate([{ opacity: 1 }, { opacity: 0, transform: 'translateX(4vw)' }], { duration: 320 * k, easing: 'ease-in', fill: 'forwards' }));
     d.remove();
     await lt;
@@ -4995,9 +5004,10 @@
     camada.append(d);
     const cc = d.querySelector('.ch-cartas');
     await acabou(cc.animate([{ transform: 'translateX(40px) scale(.94)', opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 220, easing: 'cubic-bezier(.2,.8,.3,1)', fill: 'backwards' }));
-    await new Promise(r => setTimeout(r, 520));
-    await acabou(cc.animate([{ opacity: 1 }, { opacity: 0, transform: 'translateX(-30px)' }], { duration: 200, easing: 'ease-in', fill: 'forwards' }));
-    d.remove();
+    await new Promise(r => setTimeout(r, 380)); // v144: era 520
+    const sai = cc.animate([{ opacity: 1 }, { opacity: 0, transform: 'translateX(-30px)' }], { duration: 200, easing: 'ease-in', fill: 'forwards' });
+    sai.finished.then(() => d.remove(), () => d.remove());
+    await espera(90);
   }
   async function correnteResolve(c, n) {
     if (!pc()) return; // o celular fica como está
@@ -5008,7 +5018,7 @@
     x.el.classList.add('resolve');
     const el = elDe(c);
     if (el) el.animate(hist() ? [{ filter: 'none' }, { filter: 'drop-shadow(0 0 10px #ffd56a)', offset: .3 }, { filter: 'drop-shadow(0 0 10px #ffd56a)', offset: .7 }, { filter: 'none' }] : [{ filter: 'brightness(1)' }, { filter: 'brightness(1.8) drop-shadow(0 0 18px #ffd56a)' }, { filter: 'brightness(1)' }], { duration: hist() ? 900 : 520 });
-    await espera(420);
+    await espera(hist() ? 220 : 420); // v144: no Modo História o elo resolve logo
   }
   async function correnteParte(n) {
     if (!pc()) return; // o celular fica como está

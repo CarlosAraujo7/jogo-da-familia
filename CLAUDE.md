@@ -166,6 +166,9 @@ Feito na v143 (21/12/2026, só no Modo História):
 - Baralho próprio em cada capítulo: `duelo.tema` tem, por lado, as cartas que saem (`tira`), as que entram (`poe`, marcadas com ✦) e o estilo (ex.: "Casa cheia: cura e Paciência sobrando"), mostrado no cartão do duelista. O baralho sai sempre de `CAMPANHAS.fantasia.montar()`, usado pela página e pelo `historia_teste`.
 - Botões de configurações e do registro do duelo com a moldura do medalhão.
 - A página da história carrega `campanha.js` e as cartas com a versão nova (estava em `?v=5`).
+Feito na v144 (21/12/2026, só no Modo História 1x1 do computador):
+- Pouso firme: o ponto alto do voo fica no caminho da carta (um pouco antes da casa, levantado para a câmera), sem passar da casa e voltar; sem o encaixe 97% → 102%; a ativação na casa só acende, sem subir.
+- Ativação mais fluida (medida na gravação: Cela 6 s, Truque com alvo 5 s): carta grande de 1,1 a 2 s (`destaqueHist`), o efeito começa enquanto ela sai e com a carta ainda acesa (`ativacaoHist`), esfera mais rápida (`raioHist`) e corrente com esperas menores.
 **Cenas da história (20/12/2026):** cenas animadas da própria história (não de cenário), na abertura de cada capítulo e maiores no meio do duelo. **Nelas aparecem só o Carlos e a Virna**: nunca Pedro, Milena nem outra pessoa. Prompts em `acervo/PROMPTS-CENAS.txt`.
 Pendente (lista completa em `docs/PEDIDOS-CARLOS.md`):
 - A especificação pedia giro no meio do voo para a carta baixada; ficou sem giro, porque ele pediu isso direto.

@@ -181,6 +181,10 @@ O Carlos gostou muito do estado geral ("tá ficando legal"); o que mais incomoda
 - [x] (v142) O campo ficou com pouco zoom ("ficou ruim"): agora segue as medidas do Master Duel em tela cheia (carta de 71 px em 720 px de altura, casas quadradas e coladas), diminuindo só o necessário para caber a mão e os perfis.
 - [x] (v142) O pouso ainda não estava 100%: refeito quadro a quadro pelo vídeo do MD (sobe até um pouco acima da casa, maior e com a sombra embaixo, paira e cai rápido; o brilho vem logo depois).
 
+### Pedidos de 21/12 (depois de jogar a v143)
+- [x] (v144) No pouso a carta dava uma quicada. Medido quadro a quadro: ela chegava na casa, subia de novo para "pairar" acima dela e só então descia; ao encostar ainda encolhia e crescia (97% → 102%). Agora o ponto alto fica no caminho, levantado para a câmera, e a carta desce direto e para firme. Também não sobe mais 8 px logo depois do pouso quando ativa um efeito (só acende).
+- [x] (v144) Ativar armadilha e afins não estava fluido. Medido na gravação: a Cela levava 6 s (2,7 s de carta grande parada, 1 s de brilho e só então o efeito) e os Truques com alvo, 5 s. No Master Duel a carta da corrente fica grande ~1,2 s. Agora a carta grande fica de 1,1 a 2 s, o efeito começa enquanto ela sai e enquanto a carta ainda brilha, a esfera carrega e voa mais rápido e a corrente (CORRENTE, elo grande e RESOLVE) espera menos.
+
 ### Sons e música
 - [x] **Sons ruins (20/12):** trocar por sons no estilo do Master Duel. Os sons originais da Konami não podem ir para um repositório público (direitos autorais). Usar bibliotecas livres (CC0, como Kenney e Freesound) parecidas, ou gerar.
 - [ ] Os sons não podem ser curtos nem abafados: têm que ser soltos e encorpados (18/12 e 19/12). Por exemplo, um "pá" no golpe, uma destruição de verdade e variedade para não repetir.
