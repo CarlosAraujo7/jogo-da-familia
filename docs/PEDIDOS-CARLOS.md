@@ -112,7 +112,7 @@ Nomes: só Carlos, Virna, Pedro e Milena aparecem com o nome real; os outros usa
 
 ### Fases, menus e histórico
 - [x] Faixa para cada fase: Compra, Apoio, Principal 1, Batalha, Principal 2, Final. (v127)
-- [ ] Botões de Batalha e Fim do turno com uma arte que combine com a mesa; o mesmo vale para o botão de configurações (19/12). v135: no Modo História, o medalhão da fase ganhou uma moldura de bronze e ouro com pedras azuis (gerada no Gemini, `jogo/ui/medalhao.webp`), e os botões, borda de bronze com o ícone dentro do medalhão. Falta o botão de configurações.
+- [x] Botões de Batalha e Fim do turno com uma arte que combine com a mesa; o mesmo vale para o botão de configurações (19/12). v135: no Modo História, o medalhão da fase ganhou uma moldura de bronze e ouro com pedras azuis (gerada no Gemini, `jogo/ui/medalhao.webp`), e os botões, borda de bronze com o ícone dentro do medalhão. v143: o botão de configurações e o do registro do duelo ganharam a mesma moldura do medalhão.
 - [x] Histórico do duelo mais completo. v131: no Modo História, "Registro do duelo" agrupado por turno (o mais novo em cima), com a cor e a foto de quem jogou, a carta citada em miniatura (clique abre) e cores para dano, cura, ataque e jogada.
 - [x] Tela de fim de duelo com o campeão, a foto de perfil, a comemoração e as estatísticas (18/12 e chat). v130: coroa no vencedor, foto, motivo e placar com os números do duelo.
 
@@ -194,7 +194,7 @@ O Carlos gostou muito do estado geral ("tá ficando legal"); o que mais incomoda
 - [x] Sem limite de ações por rodada no Modo História (pedido de 20/12). Conferido: as regras da campanha usam `jogadas: 0` (sem limite); só a Invocação continua uma por turno, como no Yu-Gi-Oh.
 
 ### História, cartas e artes
-- [ ] Baralhos próprios para cada duelo da história e cartas com efeitos e estratégias maiores, para combos no 1x1 (20/12).
+- [x] Baralhos próprios para cada duelo da história e cartas com efeitos e estratégias maiores, para combos no 1x1 (20/12). v142: 16 cartas novas com efeitos variados. v143: cada capítulo tem um tema por lado (`duelo.tema` em `campanha.js`: troca cartas genéricas por cartas do lugar), com o estilo do baralho escrito no cartão de cada duelista.
 - [ ] Cenas da história animadas (botão "Animar" do Gemini).
 - [ ] Mais artes variadas dos 4, com bases diferentes, e não sempre a mesma ficha (19/12).
 - [x] (v140) A Sincro precisa de arte em cada carta nova; o Gemini faz em paralelo.

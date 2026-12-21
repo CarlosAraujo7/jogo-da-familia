@@ -12,11 +12,7 @@ const PADRAO = { eu: BEM, adversarios: 1, paciencia: 8000, baralho: 40, maoInici
   ritmo: 'normal', chegada: true, dado: false, fimBaralho: 'reembaralhar', apanhei: true, vitimismo: true, pacGrupo: true, mundo: 'familia', mundoRobos: 'familia' };
 
 // o mesmo baralho que historia/index.html monta (sem cartas ganhas: cada capítulo testado sozinho)
-function baralho(lado, cap) {
-  const K = C.capitulos[cap], B = C.baralhos[lado], nome = lado === 'bem' ? BEM : MAL, d = K.duelo;
-  const base = [...B[nome], ...B.comum].flatMap(([id, k]) => Array(k).fill(id));
-  return [...base, ...(K.n >= 3 ? [C.chefes[lado][nome]] : []), ...((d.reforco || {})[lado] || []), ...((d.extra || {})[lado] || [])];
-}
+function baralho(lado, cap) { return C.montar(lado, lado === 'bem' ? BEM : MAL, cap).todas; }
 function duelo(cap) {
   const d = C.capitulos[cap].duelo, mao = { bem: [], mal: [] };
   for (const [k, L] of Object.entries(d.maoInicial || {})) mao[k === 'quemPerde' ? 'bem' : k].push(...L);

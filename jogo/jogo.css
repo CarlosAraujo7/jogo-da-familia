@@ -2699,3 +2699,10 @@ html.pc .painel.menu-painel.cf-hist { display: block; width: min(600px, 92vw); m
 .mesa.pc.hist .linha .slot[data-racha="3"] { --racha-tam: 150%; }
 /* v142: o seu perfil fica preso no canto de baixo da tela (com o campo do tamanho do MD, a grade passava da altura e cortava o número) */
 .mesa.pc.hist .meu-info { position: fixed; left: 16px; bottom: 14px; margin: 0 !important; z-index: 40; }
+/* v143 · Modo História: botão de configurações e do registro do duelo com a mesma moldura de bronze do medalhão
+   (arte do Gemini, jogo/ui/medalhao.webp), como os botões de Batalha e Fim do turno */
+.mesa.pc.hist .md-engr, .mesa.pc.hist .md-dock button { width: 58px; height: 58px; color: #f6e2b0; border: 0 !important;
+  background: url(ui/medalhao.webp) center / 100% 100% no-repeat !important; box-shadow: 0 8px 18px rgba(0, 0, 0, .55) !important; }
+.mesa.pc.hist .md-engr svg, .mesa.pc.hist .md-dock svg { width: 22px; height: 22px; filter: drop-shadow(0 1px 2px rgba(0, 0, 0, .9)); }
+.mesa.pc.hist .md-engr:hover, .mesa.pc.hist .md-dock button:hover { transform: scale(1.06); filter: brightness(1.12);
+  box-shadow: 0 0 16px 3px rgba(255, 210, 110, .35), 0 8px 18px rgba(0, 0, 0, .55) !important; }

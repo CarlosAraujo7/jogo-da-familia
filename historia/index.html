@@ -100,6 +100,9 @@
     .duelista small { font: 600 13px/1.2 "Barlow Condensed", sans-serif; letter-spacing: .05em; opacity: .75; }
     .duelistas > em { font: 900 22px/1 "Cinzel", serif; color: var(--ouro2); font-style: normal; }
     details.baralho { margin-top: 14px; }
+    /* v143: o estilo do baralho de cada lado, dentro do cartão do duelista */
+    .duelista .estilo { display: block; margin-top: 4px; font: italic 500 12.5px/1.25 "Barlow", sans-serif; opacity: .9; }
+    .cap .duelistas { margin: 10px 0 4px; } .cap .regra { margin-top: 8px; } .cap .duelista { padding: 7px 10px; } .cap .duelista img { width: 46px; height: 62px; } .cap .acoes { margin-top: 12px; } .cap details.teste { margin-top: 6px; } .cap details.baralho { margin-top: 8px; }
     details.baralho summary { cursor: pointer; font: 600 15px/1 "Barlow Condensed", sans-serif; letter-spacing: .06em; color: var(--ouro); }
     .cartas { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-top: 12px; }
     .cartas ul { margin: 0; padding: 0; list-style: none; font: 500 15px/1.5 "Barlow Condensed", sans-serif; }
@@ -133,11 +136,11 @@
 <body>
   <div id="fundo"></div>
   <main id="app"></main>
-  <script src="../jogo/cartas.js?v=126"></script>
-  <script src="../jogo/cartas-historia.js?v=128"></script>
-  <script src="../jogo/artes/lista.js?v=114"></script>
+  <script src="../jogo/cartas.js?v=150"></script>
+  <script src="../jogo/cartas-historia.js?v=150"></script>
+  <script src="../jogo/artes/lista.js?v=150"></script>
   <script src="../jogo/cenas/lista.js?v=131"></script>
-  <script src="campanha.js?v=5"></script>
+  <script src="campanha.js?v=150"></script>
   <script src="casca.js?v=2"></script>
   <script src="telacheia.js?v=2"></script>
   <script>
@@ -164,12 +167,7 @@
     const fundoDe = f => { fundo.style.backgroundImage = `url("${f}")`; };
 
     /* ---------- o baralho de um lado neste capítulo ---------- */
-    function baralho(lado, cap = E.cap) {
-      const K = C.capitulos[cap], B = C.baralhos[lado], nome = quemDe(lado), d = K.duelo;
-      const base = [...B[nome], ...B.comum].flatMap(([id, n]) => Array(n).fill(id));
-      const novas = [...(K.n >= 3 ? [C.chefes[lado][nome]] : []), ...((d.reforco || {})[lado] || []), ...((d.extra || {})[lado] || []), ...(E.ganhos[lado] || [])];
-      return { base, novas, todas: [...base, ...novas].filter(id => CARTAS[id]) };
-    }
+    function baralho(lado, cap = E.cap) { return C.montar(lado, quemDe(lado), cap, E.ganhos[lado] || []); } // v143: o mesmo para a página e o teste
     function listaBaralho(lado) {
       const { base, novas } = baralho(lado);
       const cont = new Map(), nova = new Set(novas);
@@ -215,7 +213,7 @@
     function capitulo() {
       const K = C.capitulos[E.cap], bem = E.bem, mal = outro(bem);
       fundoDe(ARTE(K.arte));
-      const duelista = (lado, nome) => `<div class="duelista ${lado}"><img src="${retrato(lado, nome)}" alt=""><span><b>${esc(C.papeis[lado][nome])}</b><small>${nomeLado(lado)} · ${nome === E.eu ? 'você' : 'robô'}</small></span></div>`;
+      const duelista = (lado, nome) => `<div class="duelista ${lado}"><img src="${retrato(lado, nome)}" alt=""><span><b>${esc(C.papeis[lado][nome])}</b><small>${nomeLado(lado)} · ${nome === E.eu ? 'você' : 'robô'}</small>${baralho(lado).estilo ? `<i class="estilo">${esc(baralho(lado).estilo)}</i>` : ''}</span></div>`;
       // v126: a cena da própria história (Carlos e Virna), quando já existe; senão, a arte do capítulo
       const cena = `cena-${E.cap}-${bem === 'Carlos' ? 'c' : 'v'}`, temCena = (window.CENAS || []).includes(cena);
       app.innerHTML = `${trilha()}<div class="cx cap entra${temCena ? ' com-cena' : ''}">${temCena ? `<div class="cena-cap"><img src="../jogo/cenas/${cena}.jpg?v=${window.CENAS_V || 1}" alt=""></div>` : `<img class="arte" src="${ARTE(K.arte)}" alt="">`}

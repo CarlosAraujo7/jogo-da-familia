@@ -162,6 +162,10 @@ Feito na v142 (21/12/2026, só no Modo História 1x1 do computador):
 - Campo nas medidas do Master Duel em tela cheia (carta de ~71 px em 720 px de altura, casas de 1,6x a carta, coladas), encolhendo só o necessário para caber a mão (`caber` em `tamanhos`); o seu perfil fica preso no canto de baixo e o campo do adversário desce para o perfil dele não cobrir o baralho extra.
 - Pouso medido quadro a quadro no vídeo do MD: sobe até acima da casa (1,15x, com a sombra embaixo), paira e cai rápido; o brilho vem logo depois.
 - 16 cartas novas da história (8 de cada lado) com efeitos novos no `motor.js`: refletir, encerrarBatalha, adormecer, abraco, blindar, trocarAD, chamarIguais, flechas, roubarAtacante, pedagio, semBatalha, roubarCemiterio, emprestar, descartarAtivador, desafio e cobranca (`travaBatalha`, `volta` para o controle que volta ao dono, alvo `parenteQualquer`). O robô sabe usar todas, e o `historia_teste` conta quantas vezes cada uma entra. Artes na PARTE 8 de `acervo/PROMPTS-HISTORIA.txt`.
+Feito na v143 (21/12/2026, só no Modo História):
+- Baralho próprio em cada capítulo: `duelo.tema` tem, por lado, as cartas que saem (`tira`), as que entram (`poe`, marcadas com ✦) e o estilo (ex.: "Casa cheia: cura e Paciência sobrando"), mostrado no cartão do duelista. O baralho sai sempre de `CAMPANHAS.fantasia.montar()`, usado pela página e pelo `historia_teste`.
+- Botões de configurações e do registro do duelo com a moldura do medalhão.
+- A página da história carrega `campanha.js` e as cartas com a versão nova (estava em `?v=5`).
 **Cenas da história (20/12/2026):** cenas animadas da própria história (não de cenário), na abertura de cada capítulo e maiores no meio do duelo. **Nelas aparecem só o Carlos e a Virna**: nunca Pedro, Milena nem outra pessoa. Prompts em `acervo/PROMPTS-CENAS.txt`.
 Pendente (lista completa em `docs/PEDIDOS-CARLOS.md`):
 - A especificação pedia giro no meio do voo para a carta baixada; ficou sem giro, porque ele pediu isso direto.
