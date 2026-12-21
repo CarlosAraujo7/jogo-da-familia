@@ -71,7 +71,11 @@
   const $ = (s, r = document) => r.querySelector(s);
   const inicio = $('#inicio'), mesa = $('#mesa'), camada = $('#camada');
   const esc = s => String(s).replace(/[&<>"']/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]));
-  const R = () => (RITMO[cfg.ritmo] || 1) * (lento() ? 1.3 : 1);
+  // v140: no Modo História, a velocidade das animações vem do menu de configurações (Calma, Normal, Rápida)
+  const ANIM_HIST = { calmo: 1.25, normal: 1, rapido: .75 };
+  const R = () => (RITMO[cfg.ritmo] || 1) * (lento() ? 1.3 * (ANIM_HIST[cfg.animHist] || 1) : 1);
+  // v140: volumes do Modo História (0 a 100; 100 é o nível de sempre), numa curva que soa por igual
+  const volHist = k => { if (!lento()) return 1; const v = cfg[k] ?? 100; return Math.pow(Math.max(0, Math.min(100, v)) / 100, 1.8); };
   // no Modo História do computador tudo anda 1,3x mais devagar (era 1,5x; o Carlos pediu 15% mais rápido em 20/12)
   function lento() { try { return hist(); } catch (e) { return false; } }
   /* enquadramento: em que altura da arte (0 = topo, 1 = pé) fica quem importa. Na carta com texto,
@@ -1183,7 +1187,7 @@
         musica.parar(true);
         if (pc()) { trilhaPc(c, mundo); return; }
         const T = TEMAS[mundo] || TEMAS.familia;
-        const mestre = c.createGain(); mestre.gain.setValueAtTime(0.0001, c.currentTime); mestre.gain.exponentialRampToValueAtTime(.055, c.currentTime + 3);
+        const mestre = c.createGain(); mestre.gain.setValueAtTime(0.0001, c.currentTime); mestre.gain.exponentialRampToValueAtTime(Math.max(.0002, .055 * volHist('volMusica')), c.currentTime + 3);
         const filtro = c.createBiquadFilter(); filtro.type = 'lowpass'; filtro.frequency.value = T.luz;
         // eco suave (dá o "espaço" sem pesar)
         const eco = c.createDelay(1.5), volta = c.createGain(), molhado = c.createGain();
@@ -1216,7 +1220,7 @@
           }
         };
         agendar();
-        mus = { mundo, mestre, timer: setInterval(agendar, 300) };
+        mus = { mundo, mestre, base: .055, timer: setInterval(agendar, 300) };
       },
       parar(rapido) {
         if (!mus) return;
@@ -1250,7 +1254,7 @@
       let T = B;
       const escolher = i => { const C = CANCOES[i % CANCOES.length]; T = { ...B, ...C, tom: B.tom + (C.transp || 0), bpm: Math.round((C.bpm || B.bpm) * (B.longe ? .85 : 1)) }; };
       escolher(cancaoAtual);
-      const mestre = c.createGain(); mestre.gain.setValueAtTime(0.0001, t0); mestre.gain.exponentialRampToValueAtTime(hist() ? .52 : .34, t0 + 4); // Modo História: música mais alta (estava baixa)
+      const mestre = c.createGain(); mestre.gain.setValueAtTime(0.0001, t0); mestre.gain.exponentialRampToValueAtTime(Math.max(.0002, (hist() ? .52 : .34) * volHist('volMusica')), t0 + 4); // Modo História: música mais alta (estava baixa)
       // eco no tempo da música e um "salão" curto: dá corpo sem embolar
       const eco = c.createDelay(2), volta = c.createGain(), molhado = c.createGain();
       eco.delayTime.value = 60 / T.bpm * .75; volta.gain.value = T.longe ? .42 : .28; molhado.gain.value = .3;
@@ -1309,20 +1313,20 @@
       // virada de canção: um prato que sobe e explode (anuncia a música nova)
       function prateEm(t) { const s = c.createBufferSource(), f = c.createBiquadFilter(), g = c.createGain(); s.buffer = ruido; s.loop = true; f.type = 'highpass'; f.frequency.setValueAtTime(3000, t - bar / 2); f.frequency.exponentialRampToValueAtTime(9000, t); g.gain.setValueAtTime(0.0001, t - bar / 2); g.gain.exponentialRampToValueAtTime(.08, t); g.gain.exponentialRampToValueAtTime(0.0001, t + 1.6); s.connect(f).connect(g).connect(bBat); s.start(Math.max(c.currentTime, t - bar / 2)); s.stop(t + 1.7); }
       agendar();
-      mus = { mundo, mestre, timer: setInterval(agendar, 400) };
+      mus = { mundo, mestre, base: hist() ? .52 : .34, timer: setInterval(agendar, 400) };
     }
     // aba escondida: a música para; voltou, continua
     document.addEventListener('visibilitychange', () => { if (document.hidden) musica.parar(true); else if (musicaQuer) musica.tocar(musicaQuer); });
     /* saída dos efeitos: um realce nos agudos e na presença (os sons soavam abafados) e um compressor leve,
        que segura as pancadas fortes sem estourar */
-    let mixer = null;
+    let mixer = null, mixVol = null;
     function saida(c) {
       if (mixer) return mixer;
       if (pc()) {
         const grave = c.createBiquadFilter(); grave.type = 'highpass'; grave.frequency.value = 70;
         const macio = c.createBiquadFilter(); macio.type = 'lowpass'; macio.frequency.value = 6500;
         const comp = c.createDynamicsCompressor(); comp.threshold.value = -20; comp.knee.value = 10; comp.ratio.value = 4; comp.attack.value = .004; comp.release.value = .25;
-        const vol = c.createGain(); vol.gain.value = .75;
+        const vol = c.createGain(); vol.gain.value = .75 * volHist('volSom'); mixVol = [vol, .75];
         // salão curto (um eco que some em ~1 s): o som deixa de ser um clique seco
         const sala = c.createConvolver(), n = Math.floor(c.sampleRate * 1.1), ir = c.createBuffer(2, n, c.sampleRate);
         for (let ch = 0; ch < 2; ch++) { const d = ir.getChannelData(ch); for (let i = 0; i < n; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / n, 3.2); }
@@ -1427,6 +1431,7 @@
       // v136: com os sons já nivelados, o limitador só segura um pico raro (antes ele apertava tudo e soava estourado)
       const g = c.createGain(); g.gain.value = 1;
       const lim = c.createDynamicsCompressor(); lim.threshold.value = -3; lim.knee.value = 6; lim.ratio.value = 4; lim.attack.value = .003; lim.release.value = .2;
+      g.gain.value = volHist('volSom');
       g.connect(lim).connect(c.destination);
       return (limpa = g);
     }
@@ -1458,8 +1463,16 @@
     };
     const VOOS = [[.32, 350, 1800, 1.2], [.26, 500, 2600, 1.6], [.38, 260, 1300, 1], [.3, 420, 2200, 2.2]];
     const BAQUES = [[2500, 900, 300, 0], [3200, 1150, 360, .045], [2100, 760, 250, 0], [2800, 1000, 330, .06]];
+    // v140: aplica na hora os volumes do menu de configurações (efeitos e música)
+    function volumes() {
+      const c = ctx; if (!c) return;
+      const t = c.currentTime;
+      if (limpa) limpa.gain.setTargetAtTime(volHist('volSom'), t, .05);
+      if (mixVol) mixVol[0].gain.setTargetAtTime(mixVol[1] * volHist('volSom'), t, .05);
+      if (mus && mus.mestre && mus.base) { mus.mestre.gain.cancelScheduledValues(t); mus.mestre.gain.setTargetAtTime(Math.max(.0002, mus.base * volHist('volMusica')), t, .15); }
+    }
     const SONS = {
-      musica,
+      musica, volumes,
       abrir: toca((c, t) => sopro(c, t, .26, 500, 2600, .22)),
       fechar: toca((c, t) => sopro(c, t, .2, 2200, 600, .12)),
       compra: toca((c, t) => sopro(c, t, .14, 1800, 3800, .08, 2)),
@@ -2469,7 +2482,8 @@
     const cxA = pts[0][0], cy0 = pts[0][1];
     const nA = Math.max(1, mats[0].nivel || 4), nB = Math.max(1, (mats[1] && mats[1].nivel) || nA);
     // v131: a Sincro do adversário (lá em cima) sobe em direção ao meio da mesa, e não para fora da tela
-    const topo = mats[0].dono === EU ? cy0 - Math.min(VH() * .42, 360) : cy0 + Math.min(VH() * .36, 300);
+    // v140: os anéis ficam mais baixos (antes passavam do alto da tela e a carta subia demais antes de descer)
+    const topo = mats[0].dono === EU ? cy0 - Math.min(VH() * .27, 230) : cy0 + Math.min(VH() * .25, 210);
     // a mesa escurece (como na Fusão), e sempre volta no fim, aconteça o que acontecer
     const escuro = document.createElement('div');
     escuro.className = 'sincro-escuro';
@@ -2480,10 +2494,12 @@
       som.chamado();
       // 1) as duas cartas sobem e se desfazem em luz verde
       els.forEach(el => { el.style.zIndex = 60; });
-      await Promise.all(els.map(el => acabou(el.animate([
+      // v140: os anéis já começam enquanto as duas cartas se desfazem (antes havia uma pausa vazia entre as duas coisas)
+      const desfaz = Promise.all(els.map(el => acabou(el.animate([
         { transform: 'none', filter: 'none', opacity: 1 },
         { transform: 'translateY(-34px) scale(1.08)', filter: 'brightness(1.25) drop-shadow(0 0 14px #5dff9a)', opacity: 1, offset: .45 },
         { transform: 'translateY(-60px) scale(.7)', filter: 'brightness(1.6) blur(3px)', opacity: 0 }], { duration: 661, easing: 'cubic-bezier(.4,0,.3,1)', fill: 'forwards' }))));
+      await new Promise(r => setTimeout(r, 260));
       // 2) a Sincro sai do baralho extra do dono e espera no alto, grande, enquanto os anéis e as estrelas se formam
       const dono = mats[0].dono, pilha = mesa.querySelector(dono === EU ? '.meu-grade .pilha-extra' : '.op-campo .pilha-extra');
       const rp = pilha && pilha.getBoundingClientRect();
@@ -3957,7 +3973,7 @@
     const leg = (H.abertura || []).filter(Boolean);
     // cada frase fica o tempo de ser lida (cerca de 14 letras por segundo, entre 3,5 e 7 s)
     const ms = Math.max(5200, leg.reduce((t, f) => t + Math.max(3500, Math.min(7000, f.length * 70)), 1200));
-    await cenaHist({ img: id, titulo: H.titulo || '', texto: H.capitulo || '', ms, legendas: leg });
+    if (cfg.aberturaHist !== false) await cenaHist({ img: id, titulo: H.titulo || '', texto: H.capitulo || '', ms, legendas: leg });
   }
   // a Paciência passou da metade ou ficou por um fio: a cena do momento, com quem está sofrendo de corpo inteiro
   let cenaPendente = null;
@@ -3973,7 +3989,7 @@
         const a = corpoDe(P, 'dor'); if (!a) return;
         const outro = S.jogadores.find(Q => Q !== P), b = outro && corpoDe(outro, 'vitoria');
         const corpos = [{ arte: a, lado: P.id === EU ? 'esq' : 'dir' }]; if (b) corpos.push({ arte: b, lado: P.id === EU ? 'dir' : 'esq' });
-        const mostrar = () => { if (S.fim || P.paciencia <= 0) return Promise.resolve(); return cenaHist({ corpos, titulo: tit, texto: `${P.nome.split(/[ ,]/)[0]} está com ${P.paciencia} de Paciência.`, ms: 3600 }); };
+        const mostrar = () => { if (S.fim || P.paciencia <= 0 || cfg.cenasHist === false) return Promise.resolve(); return cenaHist({ corpos, titulo: tit, texto: `${P.nome.split(/[ ,]/)[0]} está com ${P.paciencia} de Paciência.`, ms: 3600 }); };
         if (S.faseHist === 'batalha') cenaPendente = mostrar; // v130: na batalha, a cena espera a batalha acabar
         else setTimeout(mostrar, 900);
         return;
@@ -4381,7 +4397,40 @@
     if (hist()) return verLogHist();
     abrirCamada(`<div class="fundo-escuro"><div class="painel"><h3>O que aconteceu</h3><ol reversed>${[...S.log].reverse().map(m => `<li>${esc(m)}</li>`).join('')}</ol></div></div>`);
   }
+  // v140: configurações do Modo História, como o menu do MD: seções (Duelo, Som, Tela) com controles de verdade
+  function verMenuHist() {
+    const seg = (k, ops, atual) => `<div class="cf-seg">${ops.map(([v, r]) => `<button class="${atual === v ? 'on' : ''}" data-c="cfg" data-k="${k}" data-v="${v}">${r}</button>`).join('')}</div>`;
+    const deslize = (k, rot, ligado) => `<label class="cf-vol${ligado ? '' : ' mudo'}"><span>${rot}</span><input type="range" min="0" max="100" step="5" value="${cfg[k] ?? 100}" data-vol="${k}"><b>${cfg[k] ?? 100}</b></label>`;
+    const chave = (c, rot, on, nota = '') => `<button class="cf-chave${on ? ' on' : ''}" data-c="${c}"><span>${rot}${nota ? `<small>${nota}</small>` : ''}</span><i></i></button>`;
+    abrirCamada(`<div class="fundo-escuro"><div class="painel menu-painel cf-hist"><h3>Configurações</h3>
+      <div class="cf-acoes">
+        <button class="bt forte" data-c="fechar">${ic('play')} Continuar o duelo</button>
+        ${S && eu() ? `<button class="bt" data-c="extra">${ic('raio')} Baralho extra</button>` : ''}
+        ${S ? `<button class="bt" data-c="registro">${ic('livro')} Registro do duelo</button>` : ''}
+        <button class="bt" data-c="denovo">${ic('refazer')} Recomeçar o duelo</button>
+      </div>
+      <section class="cf-sec"><h4>Duelo</h4>
+        <div class="cf-linha"><span>Velocidade das animações</span>${seg('animHist', [['calmo', 'Calma'], ['normal', 'Normal'], ['rapido', 'Rápida']], cfg.animHist || 'normal')}</div>
+        ${chave('cenas', 'Cenas da história no meio do duelo', cfg.cenasHist !== false, 'Na metade da Paciência e por um fio')}
+        ${chave('abertura', 'Abertura narrada do capítulo', cfg.aberturaHist !== false, 'Antes dos dados')}
+      </section>
+      <section class="cf-sec"><h4>Som</h4>
+        ${chave('som', 'Efeitos sonoros', cfg.som !== false)}
+        ${deslize('volSom', 'Volume dos efeitos', cfg.som !== false)}
+        ${chave('musica', 'Música', cfg.musica !== false)}
+        ${deslize('volMusica', 'Volume da música', cfg.musica !== false)}
+      </section>
+      <section class="cf-sec"><h4>Tela</h4>
+        ${!noApp() && document.documentElement.requestFullscreen ? chave('telacheia', 'Tela cheia', !!document.fullscreenElement) : ''}
+        <button class="cf-link" data-c="telapc">Usar a mesa do celular neste computador</button>
+      </section>
+      <div class="cf-acoes baixo">
+        <button class="bt" data-c="opcoes">${ic('ajustes')} Voltar ao capítulo</button>
+        <button class="bt" data-c="coletanea">${ic('livro')} Voltar para a Coletânea</button>
+      </div></div></div>`);
+  }
   function verMenu() {
+    if (hist()) return verMenuHist();
     abrirCamada(`<div class="fundo-escuro"><div class="painel menu-painel"><h3>Menu</h3>
       <button class="bt" data-c="fechar">${ic('play')} Continuar</button>
       ${REDE.on ? '' : `<button class="bt" data-c="denovo">${ic('refazer')} Recomeçar o duelo</button>`}
@@ -4397,6 +4446,14 @@
       <button class="bt" data-c="coletanea">${ic('livro')} Voltar para a Coletânea</button></div></div>`);
   }
 
+  // v140: volumes do menu de configurações, aplicados enquanto arrasta
+  camada.addEventListener('input', ev => {
+    const r = ev.target.closest('input[data-vol]'); if (!r) return;
+    cfg[r.dataset.vol] = +r.value; salvarCfg();
+    const b = r.parentElement.querySelector('b'); if (b) b.textContent = r.value;
+    som.volumes();
+  });
+  camada.addEventListener('change', ev => { const r = ev.target.closest('input[data-vol="volSom"]'); if (r && cfg.som !== false) som.menu && som.menu(); });
   camada.addEventListener('click', ev => {
     const zb = ev.target.closest('[data-zb]');
     if (zb && S && S.ui.zoomBts) { const fn = S.ui.zoomBts[+zb.dataset.zb]; apertar(zb, () => { fecharCamada(); if (leitorUid && pc()) { leitorUid = null; lerCarta(null); } if (fn) fn(); }); return; }
@@ -4418,10 +4475,14 @@
       if (c === 'extra') verExtra(eu());
       if (c === 'campo') verCampo(J(+b.dataset.jog));
       if (c === 'layout') { cfg.layoutOps = cfg.layoutOps === 'grade' ? 'faixas' : 'grade'; salvarCfg(); fecharCamada(); render(); }
-      if (c === 'telacheia') { telaCheia(true); fecharCamada(); }
+      if (c === 'telacheia') { if (hist() && document.fullscreenElement) { document.exitFullscreen().catch(() => { }); fecharCamada(); return; } telaCheia(true); fecharCamada(); }
       if (c === 'tema') { trocarTema(); fecharCamada(); }
       if (c === 'telapc') { cfg.telaPc = cfg.telaPc === 'pc' ? 'celular' : 'pc'; salvarCfg(); aplicarTema(); verMenu(); girarTela(); return; }
       if (c === 'tela') { cfg.tela = cfg.tela === 'deitado' ? 'pe' : 'deitado'; salvarCfg(); verMenu(); girarTela(); return; }
+      if (c === 'cfg') { cfg[b.dataset.k] = b.dataset.v; salvarCfg(); verMenu(); return; }
+      if (c === 'cenas') { cfg.cenasHist = cfg.cenasHist === false; salvarCfg(); verMenu(); return; }
+      if (c === 'abertura') { cfg.aberturaHist = cfg.aberturaHist === false; salvarCfg(); verMenu(); return; }
+      if (c === 'registro') { verLog(); return; }
       if (c === 'som') { cfg.som = cfg.som === false; salvarCfg(); verMenu(); if (cfg.som) som.abrir(); }
       if (c === 'musica') { cfg.musica = cfg.musica === false; salvarCfg(); verMenu(); if (cfg.musica) { const q = mundoDaMusica(); if (q) som.musica.tocar(q); } else som.musica.parar(); }
       if (c === 'historia') { irPara('../historia/'); return; }

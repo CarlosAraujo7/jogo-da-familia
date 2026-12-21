@@ -2636,3 +2636,31 @@ body:has(.mesa.hist) .reacao-corpo.deles { top: 15vh; height: 60vh; }
 .racha-tela { position: fixed; inset: 0; z-index: 320; pointer-events: none; filter: drop-shadow(0 1px 1px rgba(0,0,0,.5)); }
 /* v137: aviso na abertura narrada (o clique passa a frase; Esc pula) */
 .cena-hist .ch-aviso { position: absolute; left: 50%; bottom: 3.2vh; translate: -50% 0; z-index: 4; font: 600 13px/1 system-ui, sans-serif; letter-spacing: .06em; color: rgba(246, 236, 212, .6); text-shadow: 0 1px 3px #000; pointer-events: none; }
+
+/* v140: configurações do Modo História (só no computador), no jeito do menu do MD */
+html.pc .painel.menu-painel.cf-hist { display: block; width: min(600px, 92vw); max-height: 88vh; overflow-y: auto; padding: 20px 22px; text-align: left; }
+.cf-hist h3 { text-align: center; margin: 0 0 14px; }
+.cf-hist .cf-acoes { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 14px; }
+.cf-hist .cf-acoes .bt.forte { grid-column: 1 / -1; justify-content: center; }
+.cf-hist .cf-acoes.baixo { margin: 14px 0 0; grid-template-columns: 1fr 1fr; }
+.cf-hist .cf-acoes .bt { justify-content: center; padding: 0 10px; }
+.cf-hist .cf-sec { background: rgba(255,255,255,.035); border-radius: 10px; padding: 4px 14px 8px; margin-bottom: 10px; border-left: 3px solid rgba(120,170,255,.55); }
+.cf-hist .cf-sec h4 { margin: 8px 0 4px; font-size: 12px; letter-spacing: .14em; text-transform: uppercase; color: #9fb7e6; }
+.cf-hist .cf-linha, .cf-hist .cf-chave, .cf-hist .cf-vol { display: flex; align-items: center; gap: 12px; min-height: 42px; width: 100%; border-bottom: 1px solid rgba(255,255,255,.06); font-size: 14px; color: #e6dfcf; }
+.cf-hist .cf-sec > :last-child { border-bottom: 0; }
+.cf-hist .cf-linha > span, .cf-hist .cf-chave > span, .cf-hist .cf-vol > span { flex: 1; }
+.cf-hist small { display: block; font-size: 11.5px; color: #a49d8e; margin-top: 2px; }
+.cf-hist .cf-seg { display: flex; border-radius: 8px; overflow: hidden; box-shadow: 0 0 0 1px rgba(255,255,255,.14); }
+.cf-hist .cf-seg button { background: transparent; color: #cfc8b8; border: 0; padding: 7px 13px; font: inherit; font-size: 13px; cursor: pointer; transition: background .15s ease, color .15s ease; }
+.cf-hist .cf-seg button + button { box-shadow: -1px 0 0 rgba(255,255,255,.14); }
+.cf-hist .cf-seg button:hover { background: rgba(255,255,255,.07); }
+.cf-hist .cf-seg button.on { background: #2f5fb3; color: #fff; }
+.cf-hist .cf-chave { background: transparent; border-left: 0; border-right: 0; border-top: 0; padding: 6px 0; font: inherit; font-size: 14px; text-align: left; cursor: pointer; }
+.cf-hist .cf-chave i { position: relative; width: 40px; height: 22px; flex: none; border-radius: 11px; background: rgba(255,255,255,.16); transition: background .18s ease; }
+.cf-hist .cf-chave i::after { content: ''; position: absolute; left: 3px; top: 3px; width: 16px; height: 16px; border-radius: 50%; background: #ddd; transition: transform .18s ease; }
+.cf-hist .cf-chave.on i { background: #2f5fb3; }
+.cf-hist .cf-chave.on i::after { transform: translateX(18px); background: #fff; }
+.cf-hist .cf-vol input { flex: 0 0 200px; accent-color: #3d74d6; cursor: pointer; }
+.cf-hist .cf-vol b { width: 30px; text-align: right; font-size: 13px; color: #cfc8b8; font-variant-numeric: tabular-nums; }
+.cf-hist .cf-vol.mudo { opacity: .45; }
+.cf-hist .cf-link { background: none; border: 0; padding: 10px 0 4px; color: #9fb7e6; font: inherit; font-size: 13px; cursor: pointer; text-decoration: underline; text-underline-offset: 3px; }

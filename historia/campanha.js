@@ -22,7 +22,7 @@ window.CAMPANHAS = {
        + o reforço do capítulo + tudo o que esse lado ganhou nos capítulos anteriores. Assim os dois crescem juntos. */
     baralhos: {
       bem: {
-        Carlos: [['fantCarlosMago', 2], ['fantCarlosArqui', 1], ['fantCarlosRede', 1]],
+        Carlos: [['fantCarlosMago', 2], ['fantCarlosArqui', 1], ['fantCarlosRede', 2]], // v140: 2 Redes, material da Soneca da Guilda (1 estrela)
         Virna: [['fantVirnaCleriga', 2], ['fantVirnaAmora', 2], ['fantAmora', 1]],
         comum: [['fantPedroPaladino', 2], ['histPedroSentinela', 1], ['histMilenaBatedora', 1], ['fantMilenaDomadora', 1], ['fantLhama', 2], ['fantGataMae', 1], ['fantRosely', 1], ['fantPaulo', 1], ['fantPedroPaladino', 1], ['fantPlacido', 1],
           ['fantPocao', 1], ['fantPergaminho', 1], ['fantSino', 2], ['fantEspada', 1], ['fantPizza', 1], ['fantMarmita', 1], ['histBencao', 2], ['histVassourada', 1], ['histPortal', 1], ['histOracao', 1],
@@ -31,7 +31,7 @@ window.CAMPANHAS = {
       mal: {
         Carlos: [['fantCarlosArqui', 1], ['fantCarlosRede', 1], ['fantLucymar', 1]], // menos Carlos: o Heitor ganha ATQ por cada Carlos no campo
         Virna: [['fantVirnaCleriga', 1], ['fantVirnaAmora', 1], ['fantAmora', 2]],
-        comum: [['fantHeitor', 1], ['histGuardaCoroa', 2], ['fantVenancio', 1], ['fantBibia', 1], ['fantLucymar', 1], ['fantRejane', 1], ['fantCarlotinho', 1], ['fantPedroSono', 1],
+        comum: [['fantHeitor', 1], ['histGuardaCoroa', 2], ['fantVenancio', 1], ['fantBibia', 1], ['fantLucymar', 1], ['fantRejane', 1], ['fantCarlotinho', 1], ['fantPedroSono', 2],
           ['histPergaminhoSenha', 1], ['fantBolaFogo', 1], ['fantBanho', 1], ['histRitual', 1], ['fantD20', 1], ['fantPergaminho', 1], ['histFeitico', 1],
           ['histCela', 1], ['fantBauFalso', 1], ['fantEmboscada', 1], ['fantContramagica', 1]],
       },

@@ -70,8 +70,39 @@ window.SINCROS = {
   sincMalExercito: { mundo: 'fantasia', historia: true, lado: 'mal', nome: 'O Exército da Coroa Partida', tipo: 'parente', nivel: 4, atk: 2500, def: 1600, attr: 'familia', papel: 'Sincro', arte: '⚔️', foto: 'carta-sincro-exercito-coroa',
     hab: { quando: 'entrar', fx: 'destruir', alvo: 'parenteAdv', texto: 'Ao entrar: marcharam juntos, pela primeira vez no passo. Mande 1 Personagem do adversário para o Cemitério.' },
     sabor: 'Dois guardas viraram um exército. A conta do rancho também.' },
-  sincMalConselho: { mundo: 'fantasia', historia: true, lado: 'mal', nome: 'O Conselho das Sombras', tipo: 'parente', nivel: 3, atk: 1900, def: 1400, attr: 'estudo', papel: 'Sincro', arte: '🕯️', foto: 'carta-sincro-conselho-sombras',
+  sincMalConselho: { mundo: 'fantasia', historia: true, lado: 'mal', nome: 'O Conselho das Sombras', tipo: 'parente', nivel: 4, atk: 2300, def: 1500, attr: 'estudo', papel: 'Sincro', arte: '🕯️', foto: 'carta-sincro-conselho-sombras',
     hab: { quando: 'entrar', fx: 'dano', n: 800, alvo: 'jogadorAdv', texto: 'Ao entrar: decidiram tudo numa reunião que podia ser um e-mail. O adversário perde 800 de Paciência.' },
     sabor: 'A ata tem 40 páginas. Ninguém leu.' },
+  // v140: Sincros de 1 e 2 estrelas (mais fracas), com Personagens que no Modo História têm 1 ou 2 estrelas (nivelHist)
+  sincBemSoneca: { mundo: 'fantasia', historia: true, lado: 'bem', nome: 'A Soneca da Guilda', tipo: 'parente', nivel: 1, atk: 1100, def: 1500, attr: 'familia', papel: 'Sincro', arte: '💤', foto: 'carta-sincro-soneca-guilda',
+    hab: { quando: 'entrar', fx: 'curar', n: 600, texto: 'Ao entrar: todo mundo deitou "só cinco minutinhos". Recupere 600 de Paciência.' },
+    sabor: 'Ninguém lembra quem dormiu primeiro.' },
+  sincBemTaverna: { mundo: 'fantasia', historia: true, lado: 'bem', nome: 'A Taverna Cheia', tipo: 'parente', nivel: 2, atk: 1600, def: 1500, attr: 'familia', papel: 'Sincro', arte: '🍻', foto: 'carta-sincro-taverna-cheia',
+    hab: { quando: 'entrar', fx: 'comprar', n: 1, texto: 'Ao entrar: alguém sempre traz uma novidade para a mesa. Compre 1 carta.' },
+    sabor: 'Tem gato no balcão, tem gato no barril, tem gato no chapéu.' },
+  sincMalMadrugada: { mundo: 'fantasia', historia: true, lado: 'mal', nome: 'O Turno da Madrugada', tipo: 'parente', nivel: 1, atk: 1100, def: 1600, attr: 'familia', papel: 'Sincro', arte: '🌙', foto: 'carta-sincro-turno-madrugada',
+    hab: { quando: 'entrar', fx: 'dano', n: 400, alvo: 'jogadorAdv', texto: 'Ao entrar: os dois roncaram tão alto que acordaram o reino. O adversário perde 400 de Paciência.' },
+    sabor: 'Dois vigias, zero olhos abertos.' },
+  sincMalFofoca: { mundo: 'fantasia', historia: true, lado: 'mal', nome: 'A Fofoca do Reino', tipo: 'parente', nivel: 2, atk: 1700, def: 1200, attr: 'familia', papel: 'Sincro', arte: '🗣️', foto: 'carta-sincro-fofoca-reino',
+    hab: { quando: 'entrar', fx: 'enfraquecer', n: 600, alvo: 'parenteAdv', texto: 'Ao entrar: espalharam um boato. 1 Personagem do adversário perde 600 de ATQ até o fim do turno.' },
+    sabor: 'Ninguém sabe quem começou. Todo mundo sabe o final.' },
 };
 
+
+/* v140 · efeitos que só valem no Modo História (habHist): ao ser virado (como o FLIP do Yu-Gi-Oh) e quando for
+   atacado em defesa. As outras mesas continuam com as cartas como sempre. */
+(() => {
+  const H = (id, ...L) => { if (window.CARTAS[id]) window.CARTAS[id].habHist = L; };
+  H('fantPedroSono', { quando: 'defender', fx: 'enfraquecerAtacante', n: 800, texto: 'Quando for atacado em defesa: acordou assustado e caiu em cima do atacante. Ele perde 800 de ATQ.' });
+  H('fantGataMae', { quando: 'virar', fx: 'destruir', alvo: 'parenteAdv', texto: 'Ao ser virada: acordou do cochilo no portão e expulsou o intruso. Mande 1 Personagem do adversário para o Cemitério.' });
+  H('fantCarlotinho', { quando: 'defender', fx: 'curar', n: 500, texto: 'Quando for atacado em defesa: é fofo demais para apanhar. Recupere 500 de Paciência.' });
+  H('fantLucymar', { quando: 'defender', fx: 'danoTodos', n: 400, texto: 'Quando for atacada em defesa: a Vigia toca o sino da torre. O adversário perde 400 de Paciência.' });
+  H('fantCarlosRede', { quando: 'virar', fx: 'curar', n: 800, texto: 'Ao ser virado: acordou da soneca descansado. Recupere 800 de Paciência.' });
+  H('histPedroSentinela', { quando: 'virar', fx: 'comprar', n: 1, texto: 'Ao ser virado: acordou no susto e achou um bilhete no bolso. Compre 1 carta.' });
+  H('fantBibia', { quando: 'virar', fx: 'danoTodos', n: 300, texto: 'Ao ser virada: "e o namoro?". O adversário perde 300 de Paciência.' });
+  H('fantRejane', { quando: 'defender', fx: 'enfraquecerAtacante', n: 600, texto: 'Quando for atacada em defesa: reclamou bem alto. O atacante perde 600 de ATQ.' });
+  // estrelas próprias do Modo História (os mais fracos descem para 1 e 2 estrelas e servem de material para as Sincros pequenas)
+  const N = (id, n) => { if (window.CARTAS[id]) window.CARTAS[id].nivelHist = n; };
+  N('fantCarlosRede', 1); N('fantPedroSono', 1); N('fantAmora', 2); N('fantRosely', 2); N('fantRejane', 2);
+  H('fantRosely', { quando: 'virar', fx: 'comprar', n: 1, texto: 'Ao ser virada: achou uma carta embaixo do balcão. Compre 1 carta.' });
+})();

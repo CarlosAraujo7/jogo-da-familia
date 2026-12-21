@@ -145,6 +145,12 @@ Feito na v136 a v139 (21/12/2026, só no Modo História 1x1 do computador), pelo
 - Faixas de fase que abrem do meio e com o texto deslizando. Painel da carta mais largo e arredondado, perfil com um canto cortado, sem "jogadas sem limite".
 - Botão "Fase principal 2"; clicar no baralho do adversário mostra quantas cartas ele tem; arrastar uma Indireta abre o menu com "Baixar"; a mão do adversário reage ao mouse; a armadilha do adversário sem o anel roxo.
 - Página do capítulo cabe na tela (cena à esquerda, texto à direita). Na abertura narrada o clique passa a frase e Esc pula, com um aviso.
+Feito na v140 (21/12/2026, só no Modo História 1x1 do computador):
+- Efeitos de Personagem ao defender e ao ser virado (`habHist` com `quando: 'defender'` e `'virar'`, só na história); o robô baixa virado quem tem esse efeito.
+- Sincros de 1 e 2 estrelas (Soneca da Guilda, Taverna Cheia, Turno da Madrugada, Fofoca do Reino), com Personagens de 1 e 2 estrelas só na história (`nivelHist`).
+- Sincro mais fluida: os anéis começam enquanto os materiais se desfazem e a carta espera mais baixo.
+- Menu de configurações próprio (`verMenuHist`): velocidade das animações, cenas no meio do duelo, abertura narrada, volume dos efeitos e da música (`volHist`, `som.volumes`), tela cheia e registro do duelo.
+- Artes com gente genérica refeitas com os rostos de quem já tem carta (Sincros, Guarda da Coroa, Feitiço, Cela, Portal, Vassourada, Rugido, Bênção, Muralha, Oração, Marmita, Baú Falso, Esfinge e Conta do Dragão). Prompts na PARTE 6 e 7 de `acervo/PROMPTS-HISTORIA.txt`. O `acervo/colar.ps1` guarda a arte anterior em `acervo/artes-antigas/` antes de gravar por cima.
 **Cenas da história (20/12/2026):** cenas animadas da própria história (não de cenário), na abertura de cada capítulo e maiores no meio do duelo. **Nelas aparecem só o Carlos e a Virna**: nunca Pedro, Milena nem outra pessoa. Prompts em `acervo/PROMPTS-CENAS.txt`.
 Pendente (lista completa em `docs/PEDIDOS-CARLOS.md`):
 - A especificação pedia giro no meio do voo para a carta baixada; ficou sem giro, porque ele pediu isso direto.

@@ -79,6 +79,7 @@
   function novaCarta(id, dono) {
     const c = { uid: 'c' + (++seq), id, ...CARTAS[id], dono, moita: false, defesa: false, buffAtk: 0, turnoEntrou: -1, mudou: false, atacou: false, baixadaTurno: -1 };
     S.todas.set(c.uid, c);
+    if (S.historia && c.nivelHist) c.nivel = c.nivelHist; // v140: estrelas próprias do Modo História (para as Sincros de 1 e 2)
     return c;
   }
   // as fusões de cada jogador nascem no Cartório (fora do baralho); casa = de quem é o Cartório
@@ -125,7 +126,8 @@
   /* Efeitos de Personagem (campo hab, um objeto ou uma lista):
      quando 'entrar' (ao ser invocado com a cara para cima), 'sair' (ao ir do campo para o Cemitério),
      'turno' (no começo de cada turno do dono) ou 'sempre' (passivo, enquanto estiver no campo, para cima). */
-  const habs = c => [].concat(c.hab || []);
+  // habHist: efeitos que só valem no Modo História (v140: efeitos ao ser virado e em defesa), sem mudar as outras mesas
+  const habs = c => [].concat(c.hab || [], (S && S.historia && c.habHist) || []);
   const confere = (h, m) => (!h.attr || m.attr === h.attr) && (!h.nomes || h.nomes.some(x => m.nome.includes(x)));
   const ativos = c => { const P = S && S.jogadores && S.jogadores[c.dono]; return P && P.monstros.includes(c) && !c.moita; };
   function bonusHab(c, k) {
@@ -606,10 +608,12 @@
 
   async function mudarPosicao(P, c) {
     if (podeMudar(c)) return; // regra: quem entrou, já mudou ou já atacou neste turno não troca de posição (só efeito de carta)
+    const virou = c.moita;
     if (c.moita) { c.moita = false; c.defesa = false; som.virar(); log(`${P.nome} virou ${c.nome} para cima.`); }
     else { som.posicao(); c.defesa = !c.defesa; log(`${P.nome} pôs ${c.nome} em ${c.defesa ? 'defesa' : 'ataque'}.`); }
     c.mudou = true;
     await render();
+    if (virou && S.historia) await usarHab(c, 'virar');
   }
 
   /* ---------- ataque ---------- */
@@ -644,7 +648,8 @@
     if (!alvoC) await letreiro('Ataque direto', 'passa');
     // v130, Modo História: a carta virada é revelada antes do golpe (como no Yu-Gi-Oh), e não há o confronto de números:
     // no Master Duel o dano aparece no impacto
-    if (S.historia && alvoC && alvoC.moita) { alvoC.moita = false; som.virar(); log(`Era ${alvoC.nome}!`); await render(); await espera(350); }
+    let virouNoAtaque = false;
+    if (S.historia && alvoC && alvoC.moita) { alvoC.moita = false; virouNoAtaque = true; som.virar(); log(`Era ${alvoC.nome}!`); await render(); await espera(350); }
     await animarAtaque(a, alvoC ? elDe(alvoC) : elJog(alvoJ));
     if (!alvoC) { await dano(alvoJ, atk(a)); return; }
     if (alvoC.moita) { alvoC.moita = false; som.virar(); log(`Era ${alvoC.nome}!`); await render(); await espera(350); }
@@ -660,7 +665,11 @@
       if (A > D) await destruirBatalha(alvoC);
       else if (A < D) { som.bloqueio(); flutuar(elDe(alvoC), 'Segurou!', 'info'); await dano(P, D - A); }
       else { som.bloqueio(); flutuar(elDe(alvoC), 'Empate!', 'info'); log('Empate: ninguém se machucou.'); }
+      // Modo História: efeito de quem foi atacado em defesa (depois do cálculo, mesmo que tenha sido destruído)
+      if (S.historia && !S.fim) await usarHab(alvoC, 'defender', null, { atacante: a });
     }
+    // Modo História: efeito ao ser virado (como o FLIP do Yu-Gi-Oh): resolve depois da batalha
+    if (virouNoAtaque && !S.fim) await usarHab(alvoC, 'virar', null, { atacante: a });
   }
 
   /* ---------- bate-boca (corrente de respostas) ---------- */
@@ -1019,7 +1028,7 @@
   }
   const ehDano = c => c.fx === 'dano' || c.fx === 'pix' || c.fx === 'status' || c.fx === 'tigrinho';
 
-  async function usarHab(c, quando, lista) {
+  async function usarHab(c, quando, lista, evento) {
     for (const h of lista || habs(c)) {
       if ((!lista && h.quando !== quando) || !FX[h.fx]) continue;
       const P = J(c.dono);
@@ -1033,7 +1042,7 @@
       }
       log(`Efeito de ${c.nome}: ${h.texto || ''}`.replace(/: $/, '.'));
       flutuar(elDe(c) || elJog(P), 'Efeito!', 'info');
-      await FX[h.fx]({ carta: fonte, jogador: P, alvo });
+      await FX[h.fx]({ carta: fonte, jogador: P, alvo, evento });
       for (const p of [].concat(h.mais || [])) if (!P.fora && FX[p.fx]) await FX[p.fx]({ carta: { ...fonte, ...p }, jogador: P, alvo });
       await render();
     }
@@ -1163,6 +1172,10 @@
     if (!melhor) return null;
     const forte = Math.max(0, ...adversarios(P).flatMap(x => x.monstros.filter(m => m && !m.moita && !m.defesa).map(atk)));
     melhor.moita = melhor.c.atk < forte && melhor.c.def > melhor.c.atk;
+    // Modo História: quem tem efeito ao ser virado ou em defesa costuma ir virado (para o efeito acontecer)
+    if (S.historia && !melhor.moita && habs(melhor.c).some(h => h.quando === 'virar' || h.quando === 'defender') && sorte() < .7) melhor.moita = true;
+    // Modo História: se este Personagem fecha uma Sincro com outro do mesmo nível já de cara para cima, entra de cara para cima
+    if (S.historia && melhor.moita && (P.extra || []).some(F => F.nivel === (melhor.c.nivel || 4)) && P.monstros.some(m => serveSincro(m) && (m.nivel || 4) === (melhor.c.nivel || 4))) melhor.moita = false;
     return melhor;
   }
 
@@ -1277,7 +1290,7 @@
     // Sincro: troca dois Personagens iguais pela Sincro quando ela é mais forte que os dois
     for (const F of [...(P.extra || [])].sort((a, b) => b.atk - a.atk)) {
       const ms = materiaisSincro(P, F);
-      if (!ms || podeSincro(P, F) || F.atk < Math.max(...ms.map(atk)) + 600 || sorte() < .1) continue;
+      if (!ms || podeSincro(P, F) || F.atk < Math.max(...ms.map(atk)) + (F.nivel <= 2 ? 300 : 600) || sorte() < .1) continue;
       await jogar(P, { a: 'sincro', c: F, mats: ms }); await espera(450);
       if (fora()) return;
     }

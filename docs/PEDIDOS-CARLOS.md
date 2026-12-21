@@ -158,13 +158,13 @@ O Carlos gostou muito do estado geral ("tá ficando legal"); o que mais incomoda
 - [x] (v137) Página do capítulo: precisa rolar para ler; tem que caber na tela. Clicar na abertura narrada pula sem explicar.
 - [x] (v137) Traço azul acima das cartas no meu lado do campo (na placa): tirar, não precisa.
 - [x] (v137) Arrastar uma armadilha para o campo tem que abrir o menu de decisão ("Baixar"), mesmo que seja a única opção.
-- [ ] Sincro mais perto da mecânica e da fluidez do MD.
-- [ ] Mais efeitos de Personagem em defesa e ao virar (efeito ao ser virado).
-- [ ] Mais Sincros, de 1, 2, 3 e 4 estrelas (mais fracas), com sentido. A Sincro NÃO soma estrelas: dois de 4 estrelas dão uma Sincro de 4 estrelas, com algum ganho (efeito ou ATQ/DEF maiores), com equilíbrio. Feito na v137: a Sincro não soma mais (as 4 viraram de 3 e 4 estrelas, com ATQ acima dos dois materiais e o efeito ao entrar). Falta: Sincros de 1 e 2 estrelas, que pedem Personagens de 1 e 2 estrelas (hoje o menor é de 3).
+- [x] (v140) Sincro mais perto da mecânica e da fluidez do MD: os anéis começam enquanto os materiais se desfazem, e a carta espera mais baixo antes de descer.
+- [x] (v140) Mais efeitos de Personagem em defesa e ao virar (efeito ao ser virado): 9 Personagens ganharam um efeito ao defender ou ao ser virado, só na história.
+- [x] (v140) Mais Sincros, de 1, 2, 3 e 4 estrelas (mais fracas), com sentido. A Sincro NÃO soma estrelas: dois de 4 estrelas dão uma Sincro de 4 estrelas, com algum ganho (efeito ou ATQ/DEF maiores), com equilíbrio. Feito na v137: a Sincro não soma mais (as 4 viraram de 3 e 4 estrelas, com ATQ acima dos dois materiais e o efeito ao entrar). v140: 4 Sincros de 1 e 2 estrelas e Personagens de 1 e 2 estrelas na história.
 - [x] (v137) Passar o mouse nas cartas da mão do adversário: um movimento pequeno.
 - [x] (v137) Clicar no baralho do adversário mostra quantas cartas tem, como já acontece no extra dele.
 - [x] (v137) Tirar o "jogadas sem limite" embaixo do meu perfil.
-- [ ] Menu de configurações ainda para ajeitar.
+- [x] (v140) Menu de configurações ainda para ajeitar: painel próprio com Duelo (velocidade das animações, cenas, abertura narrada), Som (efeitos e música, cada um com volume) e Tela.
 - [x] (v137) Depois da Batalha, o botão diz "Fase principal": chamar de "Fase principal 2" e deixar claro.
 - [x] (v136) Ativação de armadilha do adversário: tirar o círculo roxo em volta da carta (o resto do efeito ele gostou).
 - Gostou: seta de ataque, artes, casamento (virar a carta) "100% perfeito", abrir a carta e o cemitério.
@@ -185,7 +185,8 @@ O Carlos gostou muito do estado geral ("tá ficando legal"); o que mais incomoda
 - [ ] Baralhos próprios para cada duelo da história e cartas com efeitos e estratégias maiores, para combos no 1x1 (20/12).
 - [ ] Cenas da história animadas (botão "Animar" do Gemini).
 - [ ] Mais artes variadas dos 4, com bases diferentes, e não sempre a mesma ficha (19/12).
-- [ ] A Sincro precisa de arte em cada carta nova; o Gemini faz em paralelo.
+- [x] (v140) A Sincro precisa de arte em cada carta nova; o Gemini faz em paralelo.
+- [x] (v140) Artes com gente genérica (Sincros, cartas da história) refeitas com os rostos dos nossos personagens (qualquer figurante; Carlos e Virna seguem os protagonistas).
 
 ## B. Já feitos no Modo História (conferir que continuam)
 - [x] v116: bordas Master Duel (dourado ativa, azul forte invoca, azul fraco só baixa); rostos de reação de Carlos e Virna.
