@@ -145,8 +145,12 @@
     for (const m of outros) for (const h of habs(m)) if (h.quando === 'sempre' && h.fx === 'aura' && h[k] && confere(h, c)) b += h[k];
     return b;
   }
-  const atk = c => Math.max(0, c.atk + (c.buffAtk || 0) + bonusLugar(c, 'atk') + bonusHab(c, 'atk'));
-  const def = c => Math.max(0, c.def + bonusLugar(c, 'def') + bonusHab(c, 'def'));
+  // v142 (Modo História): "A Troca de Plantão" troca o ATQ e a DEF de um Personagem até o fim do turno
+  const trocou = c => !!S && c.troca === S.turno;
+  const atk = c => Math.max(0, (trocou(c) ? c.def : c.atk) + (c.buffAtk || 0) + bonusLugar(c, 'atk') + bonusHab(c, 'atk'));
+  const def = c => Math.max(0, (trocou(c) ? c.atk : c.def) + bonusLugar(c, 'def') + bonusHab(c, 'def'));
+  // v142 (Modo História): a Batalha pode ser travada (Toque de Recolher) ou encerrada no meio (Hora da Janta!)
+  const travaBatalha = P => !S || !S.historia ? '' : P.semBatalha === S.turno ? 'Toque de recolher' : S.fimBatalha === S.turno ? 'A batalha acabou' : '';
   const nEsp = () => (S && S.esp) || nEspNovo();
   const temJogada = () => !cfg.jogadas || S.jogadas < cfg.jogadas;
   /* Chamado (Invocação Especial): o Personagem cujo texto cita alguém entra da mão, sem sacrifício e sem
@@ -237,7 +241,8 @@
   function paraCemiterio(c) {
     if (c && c.tipo === 'parente' && noCampo(c)) est(J(c.dono), 'perdidos');
     tirar(c);
-    Object.assign(c, { moita: false, defesa: false, buffAtk: 0, atacou: false, mudou: false, equipado: null, contador: 0, duas: false });
+    if (c.volta) { c.dono = c.volta.dono; c.volta = null; } // v142: emprestado (Lábia, Empréstimo) vai para o Cemitério de quem é
+    Object.assign(c, { moita: false, defesa: false, buffAtk: 0, atacou: false, mudou: false, equipado: null, contador: 0, duas: false, troca: null });
     // a fusão não vai para o Cemitério: volta para o Cartório de quem casou (e pode casar de novo)
     if (c.fusao && !S.historia) { c.dono = c.casa; J(c.casa).cartorio.push(c); log(`${c.nome} voltou para o Cartório.`); return; }
     // Modo História (como no Yu-Gi-Oh): Fusão e Sincro destruídas vão para o Cemitério e não voltam ao baralho extra
@@ -367,6 +372,8 @@
   const destruirBatalha = (...cs) => destruir(...cs.filter(c => !protegidoBatalha(c)));
   async function destruir(...cs) {
     cs = cs.filter(noCampo);
+    // v142 (Modo História): "Ninguém Mexe com a Minha Família" protege os Personagens do dono neste turno
+    cs = cs.filter(c => { if (J(c.dono).blindado !== S.turno) return true; flutuar(elDe(c), 'Protegido!', 'cura'); log(`${c.nome} não foi para o Cemitério: ninguém mexe com a família.`); return false; });
     await Promise.all(cs.map(c => {
       const el = elDe(c);
       if (!el) return null;
@@ -401,6 +408,7 @@
     if (tipo === 'parenteAdv') return adversarios(P).flatMap(x => x.monstros.filter(m => m && !m.moita));
     if (tipo === 'parenteAdv4') return adversarios(P).flatMap(x => x.monstros.filter(m => m && !m.moita && (m.nivel || 4) <= 4));
     if (tipo === 'parenteMeu') return P.monstros.filter(m => m && !m.moita);
+    if (tipo === 'parenteQualquer') return S.jogadores.filter(x => !x.fora).flatMap(x => x.monstros.filter(m => m && !m.moita));
     if (tipo === 'jogadorAdv') return adversarios(P);
     return [];
   }
@@ -437,6 +445,7 @@
   function podeAtacar(P, c) {
     if (S.fase !== 'principal') return 'Espere a sua vez';
     if (semAtaque()) return 'Rodada de chegada';
+    if (travaBatalha(P)) return travaBatalha(P);
     if (P.id === EU && !S.batalha) return 'Toque em Atacar primeiro';
     if (c.defesa) return 'Está em defesa';
     if (c.atacou) return 'Já atacou';
@@ -979,6 +988,116 @@
       flutuar(elDe(e.alvo), `+${N(e, 300)} ATQ`, 'cura');
       await render();
     },
+    /* ---------- v142, Modo História: efeitos novos, mais variados que "destruo" e "aumento o ATQ" ---------- */
+    // O Espelho da Torre: anula o ataque e devolve metade do ATQ do atacante em quem atacou
+    refletir: async e => {
+      const ev = e.evento, a = ev && ev.atacante; if (!ev) return;
+      ev.anulado = true;
+      if (a && ev.de && !ev.de.fora) { log(`O golpe de ${a.nome} bateu no espelho e voltou.`); await dano(ev.de, Math.floor(atk(a) / 2)); }
+    },
+    // Hora da Janta!: anula o ataque e a Batalha de quem atacou acaba
+    encerrarBatalha: async e => {
+      const ev = e.evento; if (!ev) return;
+      ev.anulado = true; S.fimBatalha = S.turno;
+      log('A janta está na mesa: a Batalha acabou.'); flutuar(elJog(ev.de), 'Fim da Batalha', 'info'); await render();
+    },
+    // Canção de Ninar: o Personagem que acabou de entrar dorme (vira para baixo, em defesa)
+    adormecer: async e => {
+      const c = e.evento && e.evento.carta; if (!noCampo(c)) return;
+      Object.assign(c, { moita: true, defesa: true });
+      som.virar(); log(`${c.nome} pegou no sono e virou para baixo.`); await render();
+    },
+    // Abraço em Grupo: cada Personagem seu ganha 200 de ATQ por Personagem seu no campo
+    abraco: async e => {
+      const L = e.jogador.monstros.filter(m => m && !m.moita), n = N(e, 200) * e.jogador.monstros.filter(Boolean).length;
+      if (!L.length) { log('Não tinha ninguém para abraçar.'); flutuar(elJog(e.jogador), 'Ninguém no campo', 'info'); await render(); return; }
+      for (const m of L) { m.buffAtk += n; flutuar(elDe(m), `+${n} ATQ`, 'cura'); }
+      log(`Abraço em grupo: os Personagens de ${e.jogador.nome} ganharam ${n} de ATQ até o fim do turno.`); await render();
+    },
+    // Ninguém Mexe com a Minha Família: neste turno, os seus Personagens não vão para o Cemitério
+    blindar: async e => {
+      e.jogador.blindado = S.turno;
+      log(`Neste turno ninguém manda os Personagens de ${e.jogador.nome} para o Cemitério.`); flutuar(elJog(e.jogador), 'Família protegida', 'cura'); await render();
+    },
+    // A Troca de Plantão: o ATQ e a DEF de 1 Personagem trocam até o fim do turno
+    trocarAD: async e => {
+      const c = e.alvo; if (!noCampo(c)) return;
+      c.troca = c.troca === S.turno ? null : S.turno;
+      log(`${c.nome} trocou de plantão: ATQ ${atk(c)} e DEF ${def(c)} até o fim do turno.`); flutuar(elDe(c), 'ATQ ⇄ DEF', 'info'); await render();
+    },
+    // O Mutirão da Guilda: chama do baralho alguém com as mesmas estrelas de um Personagem seu para cima (prepara a Sincro)
+    chamarIguais: async e => {
+      const P = e.jogador, k = P.monstros.indexOf(null);
+      const niveis = new Set(P.monstros.filter(m => m && !m.moita && !m.sincro && !m.fusao).map(m => m.nivel || 4));
+      const ok = c => c.tipo === 'parente' && niveis.has(c.nivel || 4) && (c.nivel || 4) <= 4;
+      const L = P.baralho.filter(ok), c = L.find(x => (P.extra || []).some(F => F.nivel === (x.nivel || 4))) || L[0];
+      if (k < 0 || !c) { log(k < 0 ? 'Campo cheio: ninguém veio ajudar.' : 'Ninguém com as mesmas estrelas no baralho.'); flutuar(elJog(P), k < 0 ? 'Campo cheio' : 'Ninguém veio', 'info'); await render(); return; }
+      P.baralho.splice(P.baralho.indexOf(c), 1);
+      Object.assign(c, { moita: false, defesa: false, turnoEntrou: S.turno, mudou: false, atacou: false });
+      P.monstros[k] = c;
+      log(`${c.nome} veio do baralho ajudar no mutirão (Invocação Especial, ${c.nivel || 4} estrelas).`);
+      await render(); await chamadoFx(null, c); await usarHab(c, 'entrar');
+    },
+    // Milena, Arqueira da Guilda: 300 de dano para cada Personagem seu no campo
+    flechas: async e => {
+      const n = N(e, 300) * e.jogador.monstros.filter(Boolean).length;
+      for (const x of adversarios(e.jogador)) await dano(x, n);
+    },
+    // A Lábia da Coroa: o atacante para e passa para o seu lado até o fim do seu próximo turno
+    roubarAtacante: async e => {
+      const ev = e.evento, a = ev && ev.atacante, P = e.jogador; if (!ev) return;
+      ev.anulado = true;
+      const k = P.monstros.indexOf(null);
+      if (!noCampo(a) || k < 0) { if (k < 0) log('Sem espaço no campo: o atacante só parou.'); return; }
+      const dono = a.dono; tirar(a);
+      Object.assign(a, { dono: P.id, volta: { dono, turno: S.turno + 1 }, atacou: false, defesa: false, buffAtk: 0, mudou: false });
+      P.monstros[k] = a;
+      log(`${a.nome} se convenceu e passou para o lado de ${P.nome} até o fim do próximo turno.`); flutuar(elDe(a), 'Convencido!', 'info'); await render();
+    },
+    // O Pedágio do Reino: quem invocou perde metade do ATQ do Personagem que entrou
+    pedagio: async e => { const ev = e.evento; if (ev && ev.carta && ev.de && !ev.de.fora) await dano(ev.de, Math.floor(atk(ev.carta) / 2)); },
+    // Toque de Recolher: no próximo turno do adversário ninguém dele ataca
+    semBatalha: async e => {
+      for (const x of adversarios(e.jogador)) x.semBatalha = S.turno + 1;
+      log('Toque de recolher: no próximo turno, ninguém do adversário ataca.'); flutuar(elJog(e.jogador), 'Toque de recolher', 'info'); await render();
+    },
+    // Necromancia de Brechó: o Personagem mais forte do Cemitério do adversário entra no seu campo
+    roubarCemiterio: async e => {
+      const P = e.jogador, k = P.monstros.indexOf(null);
+      const c = adversarios(P).flatMap(x => x.cemiterio).filter(x => x.tipo === 'parente' && !x.fusao && !x.sincro && (x.nivel || 4) <= (e.carta.nivelMax || 6)).sort((a, b) => b.atk - a.atk)[0];
+      if (k < 0 || !c) { log(k < 0 ? 'Campo cheio: ninguém veio do brechó.' : 'O Cemitério do adversário não tinha ninguém que servisse.'); flutuar(elJog(P), k < 0 ? 'Campo cheio' : 'Nada no brechó', 'info'); await render(); return; }
+      tirar(c);
+      Object.assign(c, { dono: P.id, casa: P.id, moita: false, defesa: false, buffAtk: 0, turnoEntrou: S.turno, mudou: false, atacou: false });
+      P.monstros[k] = c;
+      log(`${c.nome} saiu do Cemitério do adversário e veio lutar por ${P.nome} (Invocação Especial).`);
+      await render(); await chamadoFx(null, c); await usarHab(c, 'entrar');
+    },
+    // O Empréstimo Sem Volta: pega 1 Personagem do adversário até o fim do turno (ele pode atacar)
+    emprestar: async e => {
+      const P = e.jogador, m = e.alvo, k = P.monstros.indexOf(null);
+      if (!noCampo(m)) return;
+      if (k < 0) { log('Não tinha espaço no campo para o emprestado.'); flutuar(elJog(P), 'Campo cheio', 'info'); await render(); return; }
+      const dono = m.dono; tirar(m);
+      Object.assign(m, { dono: P.id, volta: { dono, turno: S.turno }, atacou: false, defesa: false, buffAtk: 0, mudou: false, turnoEntrou: -1 });
+      P.monstros[k] = m;
+      log(`${P.nome} pegou ${m.nome} emprestado até o fim do turno.`); flutuar(elDe(m), 'Emprestado!', 'info'); await render();
+    },
+    // A Multa da Biblioteca: quem ativou a carta anulada descarta 1 carta
+    descartarAtivador: async e => {
+      const X = e.evento && e.evento.elo && e.evento.elo.jogador; if (!X || X.fora || !X.mao.length) return;
+      const c = X.mao[Math.floor(sorte() * X.mao.length)]; paraCemiterio(c); som.cemiterio();
+      log(`${X.nome} pagou a multa e descartou ${c.nome}.`); await render();
+    },
+    // Desafio no Corredor: o seu Personagem mais forte e o alvo medem o ATQ; o mais fraco vai para o Cemitério
+    desafio: async e => {
+      const P = e.jogador, alvo = e.alvo, meu = P.monstros.filter(m => m && !m.moita).sort((a, b) => atk(b) - atk(a))[0];
+      if (!noCampo(alvo) || !meu) { log('Ninguém do seu lado para aceitar o desafio.'); flutuar(elJog(P), 'Ninguém para desafiar', 'info'); await render(); return; }
+      const A = atk(meu), B = atk(alvo);
+      log(`Desafio no corredor: ${meu.nome} (${A}) contra ${alvo.nome} (${B}).`); await espera(400);
+      await destruir(...(A > B ? [alvo] : A < B ? [meu] : [meu, alvo]));
+    },
+    // Venâncio, Cobrador da Coroa: o adversário perde 150 por carta na mão
+    cobranca: async e => { for (const x of adversarios(e.jogador)) if (x.mao.length) await dano(x, N(e, 150) * x.mao.length); },
     controlar: async e => {
       const P = e.jogador, m = e.alvo;
       if (!noCampo(m)) return;
@@ -1119,6 +1238,13 @@
       if (mata) return mata;
       return [...L].sort((a, b) => b.paciencia - a.paciencia + (sorte() - .5) * 400)[0];
     }
+    if (c.fx === 'desafio') { const f = Math.max(0, ...P.monstros.filter(m => m && !m.moita).map(atk)); const ok = L.filter(m => atk(m) < f); return [...(ok.length ? ok : L)].sort((a, b) => atk(b) - atk(a))[0]; }
+    if (c.fx === 'trocarAD') {
+      // o seu que defende melhor do que ataca vira atacante; ou o atacante do adversário que tem pouca DEF
+      if (ev && ev.tipo === 'ataque' && L.includes(ev.atacante) && def(ev.atacante) < atk(ev.atacante)) return ev.atacante;
+      const meu = L.filter(m => m.dono === P.id && !m.defesa && m.def - m.atk >= 500).sort((a, b) => (b.def - b.atk) - (a.def - a.atk))[0];
+      return meu || null;
+    }
     if (c.alvo === 'parenteMeu') {
       if (ev && ev.tipo === 'ataque' && ev.alvo && ev.alvo.dono === P.id) return ev.alvo;
       return [...L].sort((a, b) => atk(b) - atk(a))[0];
@@ -1143,11 +1269,15 @@
       if (ev.tipo === 'ataque') {
         const A = atk(ev.atacante), V = ev.alvo ? valorMonstro(ev.alvo) : 0;
         const perde = !ev.alvo || ev.alvo.moita || A >= V;
-        if (c.fx === 'anularAtaque' || c.fx === 'destruirAtacante' || c.fx === 'enfraquecerAtacante') quer = (perde && (!ev.alvo ? A >= 700 : true)) || sorte() < .15;
+        if (['anularAtaque', 'destruirAtacante', 'enfraquecerAtacante', 'refletir', 'encerrarBatalha', 'roubarAtacante'].includes(c.fx)) quer = (perde && (!ev.alvo ? A >= 700 : true)) || sorte() < .15;
         if (c.fx === 'buff' || c.fx === 'pizza') quer = !!ev.alvo && !ev.alvo.defesa && !ev.alvo.moita && A >= atk(ev.alvo) && atk(ev.alvo) + (c.n || 700) > A;
       }
       if (ev.tipo === 'invocacao' && (c.fx === 'destruirInvocado' || c.fx === 'devolverInvocado')) quer = atk(ev.carta) >= 1200 || sorte() < .4;
       if (ev.tipo === 'ataque' && c.fx === 'defesaAtacante') quer = true;
+      // v142, Modo História
+      if (ev.tipo === 'ataque' && c.fx === 'trocarAD') quer = !!ev.alvo && !ev.alvo.moita && !ev.alvo.defesa && def(ev.atacante) < atk(ev.alvo) && atk(ev.atacante) >= atk(ev.alvo);
+      if (ev.tipo === 'ataque' && c.fx === 'blindar') quer = !!ev.alvo && !ev.alvo.moita && atk(ev.atacante) >= valorMonstro(ev.alvo);
+      if (ev.tipo === 'invocacao' && (c.fx === 'adormecer' || c.fx === 'pedagio')) quer = atk(ev.carta) >= 1500 || sorte() < .3;
       if (c.gatilho === 'livre' && !ehDano(c)) quer = sorte() < .15;
       if (ev.tipo === 'ativacao' && c.fx === 'anularAtivacao') quer = prejudica(P, ev.elo) ? sorte() < .85 : sorte() < .08;
       if (ehDano(c)) quer = sorte() < .18;
@@ -1255,6 +1385,14 @@
       if (c.fx === 'invocarDoBaralho') usar = P.monstros.includes(null);
       if (c.fx === 'cartorio') usar = !podeAtivarDaMao(P, c);
       if (c.fx === 'chamarNome') usar = P.monstros.includes(null);
+      // v142, Modo História
+      if (c.fx === 'abraco') usar = !semAtaque() && P.monstros.filter(m => m && !m.moita && !m.defesa).length >= 2 && sorte() < .8;
+      if (c.fx === 'blindar' || c.fx === 'trocarAD') usar = false; // ficam baixadas, para responder
+      if (c.fx === 'chamarIguais') usar = P.monstros.includes(null) && P.monstros.some(m => m && !m.moita && !m.sincro && P.baralho.some(x => x.tipo === 'parente' && (x.nivel || 4) === (m.nivel || 4) && (x.nivel || 4) <= 4));
+      if (c.fx === 'semBatalha') usar = adversarios(P).some(x => x.monstros.filter(m => m && !m.moita).reduce((t, m) => t + atk(m), 0) >= 2000) && sorte() < .8;
+      if (c.fx === 'roubarCemiterio') usar = P.monstros.includes(null) && adversarios(P).some(x => x.cemiterio.some(m => m.tipo === 'parente' && !m.fusao && !m.sincro && m.atk >= 1400));
+      if (c.fx === 'emprestar') usar = !semAtaque() && P.monstros.includes(null) && alvosPossiveis(P, 'parenteAdv').some(m => atk(m) >= 1500);
+      if (c.fx === 'desafio') { const f = Math.max(0, ...P.monstros.filter(m => m && !m.moita).map(atk)); usar = alvosPossiveis(P, 'parenteAdv').some(m => atk(m) < f && atk(m) >= 1200); }
       if (c.fx === 'buffAttr') usar = P.monstros.some(m => m && !m.moita && m.attr === c.alvoAttr) && sorte() < .7;
       if (c.fx === 'perder') usar = P.paciencia > (c.n || 300) + 1500;
       if (c.fx === 'reviver') usar = P.monstros.includes(null) && P.cemiterio.some(x => x.tipo === 'parente' && x.atk >= 1500);
@@ -1301,10 +1439,10 @@
       if (fora()) return;
     }
     // Batalha
-    if (!semAtaque()) {
+    if (!semAtaque() && !travaBatalha(P)) {
       await espera(350);
       for (const a of [...P.monstros]) {
-        if (fora()) return;
+        if (fora() || travaBatalha(P)) return;
         if (!a || !noCampo(a) || a.defesa || a.atacou) continue;
         const t = alvoDeAtaqueBot(P, a);
         if (!t) continue;
@@ -1377,6 +1515,14 @@
     if (cansaram.length) { som.posicao(); for (const m of cansaram) flutuar(elDe(m), 'Cansou: defesa', 'info'); await espera(700); }
     if (!P.fora) await descartarExcesso(P);
     for (const x of S.jogadores) for (const m of x.monstros) if (m) m.buffAtk = 0;
+    // v142 (Modo História): quem foi emprestado volta para o dono no fim do turno combinado
+    for (const x of S.jogadores) for (const m of [...x.monstros]) if (m && m.volta && m.volta.turno <= S.turno) {
+      const D = J(m.volta.dono), k = D.monstros.indexOf(null); tirar(m);
+      if (k < 0 || D.fora) { m.volta = null; m.dono = D.id; D.cemiterio.push(m); log(`${m.nome} não tinha lugar para voltar e foi para o Cemitério.`); continue; }
+      Object.assign(m, { dono: D.id, volta: null, atacou: false, defesa: false, mudou: false });
+      D.monstros[k] = m; log(`${m.nome} voltou para o campo de ${D.nome}.`);
+    }
+    await render();
   }
 
   function proximo() {
@@ -1501,7 +1647,7 @@
   /* ---------- dado para a ordem: todo mundo rola, quem tirar mais começa (empate rola de novo) ---------- */
 
   const Motor = {
-    NOMES, pacInicial, GATILHO, CANCELA, sorte, comSorte, embaralhar, FimDeJogo, prontoM, novaCarta, novaFusao, J, eu, AUTO, humano, outros, vivos, adversarios, bonusLugar, presoNaRede, habs, confere, ativos, bonusHab, atk, def, nEsp, temJogada, chamaNomes, quemChama, podeChamar, serveDe, materiais, materiaisComMao, melhorCasamento, casamentos, podeCasar, materiaisSincro, sincronias, podeSincro, sincronizar, novaSincro, nomeCurto, semAtaque, nTrib, log, local, noCampo, tirar, paraCemiterio, coroa, ordemApos, efsLugar, comprar, GRITOS, dano, curar, eliminar, protegidoBatalha, destruirBatalha, destruir, podeInvocar, podeBaixar, alvosPossiveis, temAlvo, podeAtivarDaMao, podeMudar, semNinguem, apanhou, protegido, alvosDeAtaque, podeAtacar, podeAtivarNoCampo, podeJogarDaMao, invocar, casar, espaco, baixar, ativarDaMao, mudarPosicao, temHab, atacar, serve, elegiveis, perguntar, nomeAlvo, descEvento, corrente, anunciar, N, buff, danoJog, FX, habAtivar, podeUsarEfeito, usarEfeito, ativavel, ehDano, usarHab, usarLugares, resolver, rodar, jogar, valorMonstro, botAlvo, prejudica, botResponde, escolhaInvocacao, alvoDeAtaqueBot, botTurno, descartarExcesso, turno, proximo, novaVolta, novoJogo, partida,
+    NOMES, pacInicial, GATILHO, CANCELA, sorte, comSorte, embaralhar, FimDeJogo, prontoM, novaCarta, novaFusao, J, eu, AUTO, humano, outros, vivos, adversarios, bonusLugar, presoNaRede, habs, confere, ativos, bonusHab, atk, def, nEsp, temJogada, chamaNomes, quemChama, podeChamar, serveDe, materiais, materiaisComMao, melhorCasamento, casamentos, podeCasar, materiaisSincro, sincronias, podeSincro, sincronizar, novaSincro, nomeCurto, semAtaque, travaBatalha, nTrib, log, local, noCampo, tirar, paraCemiterio, coroa, ordemApos, efsLugar, comprar, GRITOS, dano, curar, eliminar, protegidoBatalha, destruirBatalha, destruir, podeInvocar, podeBaixar, alvosPossiveis, temAlvo, podeAtivarDaMao, podeMudar, semNinguem, apanhou, protegido, alvosDeAtaque, podeAtacar, podeAtivarNoCampo, podeJogarDaMao, invocar, casar, espaco, baixar, ativarDaMao, mudarPosicao, temHab, atacar, serve, elegiveis, perguntar, nomeAlvo, descEvento, corrente, anunciar, N, buff, danoJog, FX, habAtivar, podeUsarEfeito, usarEfeito, ativavel, ehDano, usarHab, usarLugares, resolver, rodar, jogar, valorMonstro, botAlvo, prejudica, botResponde, escolhaInvocacao, alvoDeAtaqueBot, botTurno, descartarExcesso, turno, proximo, novaVolta, novoJogo, partida,
     ligar(t, c) { tela = t || {}; if (c) cfg = c; },
     usarCfg(c) { cfg = c; },
     modoAuto(v) { AUTO = !!v; },

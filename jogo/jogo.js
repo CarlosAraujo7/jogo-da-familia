@@ -5,7 +5,7 @@
 (() => {
   'use strict';
   // as regras ficam no motor.js; aqui só a tela (desenho, animações, sons e toques)
-  const { sincronias, materiaisSincro, podeSincro, AUTO, CANCELA, FimDeJogo, J, N, NOMES, adversarios, alvosDeAtaque, alvosPossiveis, apanhou, atacar, ativavel, atk, baixar, casamentos, casar, chamaNomes, coroa, dano, def, descEvento, destruir, efsLugar, espaco, eu, habAtivar, habs, invocar, jogar, local, log, materiais, nEsp, nTrib, noCampo, nomeCurto, novaCarta, novoJogo, outros, pacInicial, partida, perguntar, podeAtacar, podeAtivarDaMao, podeAtivarNoCampo, podeBaixar, podeCasar, podeChamar, podeInvocar, podeJogarDaMao, podeMudar, podeUsarEfeito, prontoM, protegido, quemChama, rodar, semAtaque, serve, sorte, tirar, turno, vivos } = window.Motor;
+  const { sincronias, materiaisSincro, podeSincro, AUTO, CANCELA, FimDeJogo, J, N, NOMES, adversarios, alvosDeAtaque, alvosPossiveis, apanhou, atacar, ativavel, atk, baixar, casamentos, casar, chamaNomes, coroa, dano, def, descEvento, destruir, efsLugar, espaco, eu, habAtivar, habs, invocar, jogar, local, log, materiais, nEsp, nTrib, noCampo, nomeCurto, novaCarta, novoJogo, outros, pacInicial, partida, perguntar, podeAtacar, podeAtivarDaMao, podeAtivarNoCampo, podeBaixar, podeCasar, podeChamar, podeInvocar, podeJogarDaMao, podeMudar, podeUsarEfeito, prontoM, protegido, quemChama, rodar, semAtaque, travaBatalha, serve, sorte, tirar, turno, vivos } = window.Motor;
   const tela = {};
 
   const COR = { Carlos: '#4a8fe0', Virna: '#e0557f', Pedro: '#3fb26f', Milena: '#a36be0' };
@@ -659,7 +659,7 @@
       let menu = '';
       if (meu && medalhaoAberto) {
         const atacantes = P.monstros.filter(m => m && !m.moita && !m.defesa && !m.atacou).length;
-        const semAtq = semAtaque() ? 'Rodada de chegada' : !atacantes ? 'Ninguém pode atacar' : '';
+        const semAtq = semAtaque() ? 'Rodada de chegada' : travaBatalha(P) || (!atacantes ? 'Ninguém pode atacar' : '');
         menu = `<div class="med-menu">${S.batalha
           ? `<button class="med-op" data-acao="jogadas" ${oc}>${ic('magia')}${hist() ? '<span class="mo-txt"><b>Fase principal 2</b><small>Voltar a jogar cartas</small></span>' : '<b>Fase principal</b>'}</button>`
           : `<button class="med-op bat" data-acao="batalha" ${oc || (semAtq ? 'disabled' : '')}>${ic('espada')}<b>Batalha</b>${semAtq ? `<small>${semAtq}</small>` : ''}</button>`}
@@ -674,7 +674,7 @@
     if (P.id === EU && S.fase === 'principal' && !S.fim) {
       const oc = S.ui.ocupado ? 'disabled' : '';
       const atacantes = P.monstros.filter(m => m && !m.moita && !m.defesa && !m.atacou).length;
-      const semAtq = semAtaque() ? 'Rodada de chegada' : !atacantes ? 'Ninguém pode atacar' : '';
+      const semAtq = semAtaque() ? 'Rodada de chegada' : travaBatalha(P) || (!atacantes ? 'Ninguém pode atacar' : '');
       return `
       <div class="turno-bts">
         ${S.batalha
@@ -978,7 +978,12 @@
       // (com a mesa 3D a perspectiva já deixa o de longe menor)
       // v136: no Modo História as casas ficam 10% menores, para sobrar distância entre os campos e até a mão (como no MD)
       // v141: o Carlos ainda achou o tabuleiro com muito zoom: as casas ficam 20% menores que o que cabe
-      if (hist()) { fw *= .8; ow = fw; }
+      if (hist()) {
+        // v142: carta do tamanho da do Master Duel em tela cheia (71 px de largura em 720 px de altura), sem passar da tela:
+        // os dois campos ocupam ~8,9 cartas de altura; a mão pode cobrir um pouco a fileira de trás (como no MD)
+        const caber = (VH() * .9 - maoPc() * 1.4 * MAO_VIS) / 8.54;
+        fw = Math.min(VH() * .0986, caber, (VW() - 420) / 9.2); ow = fw;
+      }
       else if (nOps === 1) ow = Math.min(ow, fw * (tres3d() ? 1 : .86));
       mw = maoPc(fw);
       mesa.style.setProperty('--hud', HUD() + 'px');
@@ -1615,7 +1620,7 @@
           // num caminho reto e longo como no Master Duel: sobe da mão, passa acima da casa e desce nela
           // duração pela distância (especificação: curta 250–350, média 350–500, longa 450–650 ms), já no ritmo do Modo História
           const ra = a.rp && a.rp.width ? a.rp : a.r, dd = ra ? Math.hypot(ra.left - r.left, ra.top - r.top) : 400;
-          const voo = Math.round((560 + Math.min(80, dd * .08)) * (el.dataset.dono === String(EU) ? 1 : 1.1)); // v128: ~0,55 s, como no Master Duel
+          const voo = Math.round((500 + Math.min(60, dd * .06)) * (el.dataset.dono === String(EU) ? 1 : 1.1)); // v142: ~0,5 s, como no Master Duel (470 ms medidos)
           voarHist(el, a.r, voo, a.rp);
           pousar(el, voo);
           // o efeito só aparece depois que a carta assentou e o encaixe terminou
@@ -2890,13 +2895,17 @@
     sb.style.cssText = `position:absolute;left:${L0}px;top:${T0}px;width:${w}px;height:${h}px`;
     caixa.append(sb, g);
     camada.append(caixa);
-    const alto = h * .32;
+    // v142: como no Master Duel (medido quadro a quadro no vídeo do Carlos, 190 s): sobe rápido da mão até um pouco
+    // acima da casa, mais perto da câmera (~13% maior) e com a sombra já na casa (43%); fica no alto descendo bem
+    // devagar (até 84%) e só então cai rápido e encaixa (a queda do MD dura uns 70 ms)
     const T = (x, y, z, rx, k) => `translate3d(${x.toFixed(1)}px,${y.toFixed(1)}px,${z.toFixed(1)}px) rotateX(${rx.toFixed(2)}deg) scale(${k.toFixed(3)})`;
     const vg = g.animate([
-      { transform: T(Xh - Xs, Yh - Ys, 0, -incl, s0), offset: 0, easing: 'cubic-bezier(.42,0,.38,1)' },
-      { transform: T(0, 0, alto, 0, 1), offset: .62, easing: 'cubic-bezier(.45,0,.7,1)' },
+      { transform: T(Xh - Xs, Yh - Ys, 0, -incl, s0), offset: 0, easing: 'cubic-bezier(.33,.15,.4,1)' },
+      { transform: T(0, -h * .24, 60, -incl * .5, 1.15), offset: .42, easing: 'cubic-bezier(.4,0,.6,1)' },
+      { transform: T(0, -h * .17, 45, -incl * .3, 1.12), offset: .84, easing: 'cubic-bezier(.6,0,1,.6)' },
       { transform: T(0, 0, 0, 0, 1), offset: 1 }], { duration: voo, fill: 'forwards' });
-    sb.animate([{ opacity: 0, transform: 'scale(.9)', filter: 'blur(12px)' }, { opacity: .3, transform: 'scale(.95)', filter: 'blur(9px)', offset: .62 }, { opacity: .6, transform: 'scale(1)', filter: 'blur(3px)', offset: .98 }, { opacity: 0, transform: 'scale(1)', filter: 'blur(3px)' }], { duration: voo, fill: 'forwards' });
+    sb.animate([{ opacity: 0, transform: 'scale(.92)', filter: 'blur(12px)' }, { opacity: .4, transform: 'scale(1.04)', filter: 'blur(9px)', offset: .42 },
+      { opacity: .5, transform: 'scale(1.02)', filter: 'blur(6px)', offset: .84 }, { opacity: .7, transform: 'scale(1)', filter: 'blur(2px)', offset: .99 }, { opacity: 0, transform: 'scale(1)', filter: 'blur(2px)' }], { duration: voo, fill: 'forwards' });
     vg.finished.then(() => caixa.remove(), () => caixa.remove());
     el.animate([{ opacity: 0 }, { opacity: 0 }], { duration: voo });
   }
@@ -3555,7 +3564,7 @@
       const v = await escolher('Escolha um adversário', { jogs: new Set(L.map(x => x.id)), carta: c });
       return v ? J(v.jog) : CANCELA;
     }
-    const v = await escolher(c.alvo === 'parenteMeu' ? 'Escolha um Personagem seu' : 'Escolha um Personagem de um adversário', { uids: new Set(L.map(x => x.uid)), carta: c });
+    const v = await escolher(c.alvo === 'parenteMeu' ? 'Escolha um Personagem seu' : c.alvo === 'parenteQualquer' ? 'Escolha um Personagem' : 'Escolha um Personagem de um adversário', { uids: new Set(L.map(x => x.uid)), carta: c });
     return v ? S.todas.get(v.uid) : CANCELA;
   }
 

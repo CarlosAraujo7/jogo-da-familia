@@ -23,8 +23,11 @@ function duelo(cap) {
   return { cap, titulo: C.capitulos[cap].titulo, eu: BEM, lados: { [BEM]: 'bem', [MAL]: 'mal' }, baralhos: { [BEM]: baralho('bem', cap), [MAL]: baralho('mal', cap) },
     paciencia: d.paciencia || {}, mao, campo: d.campoInicial || {}, regras: C.regras };
 }
-const QUAIS = {};
-process.on('exit', () => console.log('Sincros:', JSON.stringify(QUAIS)));
+const QUAIS = {}, NOVAS = {};
+// v142: quantas vezes cada carta nova foi ativada (para ver se o robô usa todas)
+const IDS_NOVAS = ['histEspelho', 'histHoraJanta', 'histCancaoNinar', 'histAbraco', 'histFamilia', 'histTrocaPlantao', 'histMutirao', 'histMilenaArqueira', 'histLabia', 'histPedagio', 'histMulta', 'histToque', 'histBrecho', 'histEmprestimo', 'histDesafio', 'histVenancioCobrador'];
+const NOMES_NOVAS = IDS_NOVAS.map(id => globalThis.CARTAS[id].nome);
+process.on('exit', () => { console.log('Sincros:', JSON.stringify(QUAIS)); console.log('Cartas novas usadas:', JSON.stringify(Object.fromEntries(NOMES_NOVAS.map(x => [x, NOVAS[x] || 0])))); });
 async function uma(cap) {
   const cfg = { ...PADRAO };
   const tela = { decidir: (P, tipo, fnLocal, fnRobo) => fnRobo(), querAssistir: () => true, nEspNovo: () => 5, salvarCfg: () => {}, estado: () => {}, REDE: { on: false } };
@@ -43,7 +46,7 @@ async function uma(cap) {
   for (const cap of Object.keys(C.capitulos)) {
     const r = { bem: 0, mal: 0, turnos: 0, erros: 0, sincro: 0 };
     for (let k = 0; k < n; k++) {
-      try { const x = await uma(cap); r[x.lado] = (r[x.lado] || 0) + 1; r.turnos += x.turnos; r.sincro += x.log.filter(l => /Sincro!/.test(typeof l === 'string' ? l : l.txt || l.t || '')).length; x.log.forEach(l => { const m = /viraram (.+?)\./.exec(typeof l === 'string' ? l : l.txt || l.t || ''); if (m) QUAIS[m[1]] = (QUAIS[m[1]] || 0) + 1; }); r.flip = (r.flip || 0) + x.log.filter(l => /Ao ser virad|atacad[oa] em defesa/.test(typeof l === 'string' ? l : l.txt || l.t || '')).length; }
+      try { const x = await uma(cap); r[x.lado] = (r[x.lado] || 0) + 1; r.turnos += x.turnos; r.sincro += x.log.filter(l => /Sincro!/.test(typeof l === 'string' ? l : l.txt || l.t || '')).length; x.log.forEach(l => { const m = /viraram (.+?)\./.exec(typeof l === 'string' ? l : l.txt || l.t || ''); if (m) QUAIS[m[1]] = (QUAIS[m[1]] || 0) + 1; }); x.log.forEach(l => { const t = typeof l === 'string' ? l : ''; for (const nm of NOMES_NOVAS) if (t.includes('ativou ' + nm) || t.startsWith('Efeito de ' + nm)) NOVAS[nm] = (NOVAS[nm] || 0) + 1; }); r.flip = (r.flip || 0) + x.log.filter(l => /Ao ser virad|atacad[oa] em defesa/.test(typeof l === 'string' ? l : l.txt || l.t || '')).length; }
       catch (e) { r.erros++; erros++; if (r.erros === 1) console.log(`  ${cap}: ERRO`, e && e.stack || e); }
     }
     console.log(`${C.capitulos[cap].n}. ${C.capitulos[cap].titulo.padEnd(32)} bem ${r.bem} × ${r.mal} mal · ${(r.turnos / n).toFixed(1)} turnos · ${r.sincro} Sincros · ${r.flip || 0} efeitos virado/defesa${r.erros ? ` · ${r.erros} erros` : ''}`);

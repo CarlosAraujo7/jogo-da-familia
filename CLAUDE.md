@@ -158,6 +158,10 @@ Feito na v141 (21/12/2026, só no Modo História 1x1 do computador):
 - Rachaduras do tabuleiro com artes do Gemini (`acervo/artes/geral/racha-leve|media|forte.png`, fundo verde); `python -I ferramentas/rachas_jogo.py` grava `jogo/ui/racha-N-V.webp`. Cada uma aparece maior que a casa, para ver a pedra quebrada.
 - "Fase principal 2" cabe no balão.
 - `Jogar.bat` na raiz liga o servidor local (porta 8767) se não estiver ligado e abre o menu do jogo.
+Feito na v142 (21/12/2026, só no Modo História 1x1 do computador):
+- Campo nas medidas do Master Duel em tela cheia (carta de ~71 px em 720 px de altura, casas de 1,6x a carta, coladas), encolhendo só o necessário para caber a mão (`caber` em `tamanhos`); o seu perfil fica preso no canto de baixo e o campo do adversário desce para o perfil dele não cobrir o baralho extra.
+- Pouso medido quadro a quadro no vídeo do MD: sobe até acima da casa (1,15x, com a sombra embaixo), paira e cai rápido; o brilho vem logo depois.
+- 16 cartas novas da história (8 de cada lado) com efeitos novos no `motor.js`: refletir, encerrarBatalha, adormecer, abraco, blindar, trocarAD, chamarIguais, flechas, roubarAtacante, pedagio, semBatalha, roubarCemiterio, emprestar, descartarAtivador, desafio e cobranca (`travaBatalha`, `volta` para o controle que volta ao dono, alvo `parenteQualquer`). O robô sabe usar todas, e o `historia_teste` conta quantas vezes cada uma entra. Artes na PARTE 8 de `acervo/PROMPTS-HISTORIA.txt`.
 **Cenas da história (20/12/2026):** cenas animadas da própria história (não de cenário), na abertura de cada capítulo e maiores no meio do duelo. **Nelas aparecem só o Carlos e a Virna**: nunca Pedro, Milena nem outra pessoa. Prompts em `acervo/PROMPTS-CENAS.txt`.
 Pendente (lista completa em `docs/PEDIDOS-CARLOS.md`):
 - A especificação pedia giro no meio do voo para a carta baixada; ficou sem giro, porque ele pediu isso direto.

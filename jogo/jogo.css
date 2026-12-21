@@ -2455,11 +2455,11 @@ body:has(.mesa.hist) .ver-arte img { max-height: calc(100vh - 48px); width: auto
 
 /* v128, Modo História: campo com as medidas do Master Duel (medidas no vídeo do Carlos, em 1280x720):
    casas quase quadradas e coladas (6 px entre elas), a carta em pé dentro da casa, e mais espaço entre os dois campos */
-.mesa.pc.hist .meu-grade .linha, .mesa.pc.hist .op-campo .linha { gap: 6px !important; }
-.mesa.pc.hist .meu-grade .linha .slot, .mesa.pc.hist .op-campo .linha .slot { width: calc(var(--sw) * 1.42); height: calc(var(--sw) * 1.42); border-radius: 3px;
+.mesa.pc.hist .meu-grade .linha, .mesa.pc.hist .op-campo .linha { gap: 4px !important; }
+.mesa.pc.hist .meu-grade .linha .slot, .mesa.pc.hist .op-campo .linha .slot { width: calc(var(--sw) * 1.6); height: calc(var(--sw) * 1.6); border-radius: 3px;
   background: linear-gradient(160deg, rgba(255, 255, 255, .07), rgba(255, 255, 255, .02)) !important;
   box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .16), inset 0 0 0 4px rgba(0, 0, 0, .14), inset 0 0 0 5px rgba(255, 255, 255, .07) !important; }
-.mesa.pc.hist .meu-grade .linha .slot > .carta, .mesa.pc.hist .op-campo .linha .slot > .carta { --w: calc(var(--sw) * .98); }
+.mesa.pc.hist .meu-grade .linha .slot > .carta, .mesa.pc.hist .op-campo .linha .slot > .carta { --w: var(--sw); }
 .mesa.pc.hist .meu-grade .linha .slot.def > .carta, .mesa.pc.hist .op-campo .linha .slot.def > .carta { --w: calc(var(--sw) * .98); }
 .mesa.pc.hist .meu-grade, .mesa.pc.hist .op-campo { row-gap: 8px !important; }
 .mesa.pc.hist .meu-grade { margin-top: 96px; }
@@ -2608,7 +2608,12 @@ body:has(.mesa.hist) .reacao-corpo.deles { top: 15vh; height: 60vh; }
 .mesa.pc.hist .op-campo .lado-bar .pilha, .mesa.pc.hist .op-campo .lado-bar .pilha > b, .mesa.pc.hist .op-campo .lado-bar .pilha > em { rotate: 0deg !important; }
 /* mais distância entre os dois campos (no MD as zonas extras do meio dão profundidade) e entre o seu campo e a mão */
 .mesa.pc.hist .op-campo { margin-bottom: 34px; }
-.mesa.pc.hist .meu-grade { margin-top: 34px; margin-bottom: 18px; }
+.mesa.pc.hist .meu-grade { margin-top: calc(34px + 3.4vh); margin-bottom: 18px; }
+/* v142: o campo do adversário desce um pouco, para o perfil dele (no canto de cima) não cobrir o baralho extra */
+.mesa.pc.hist .op-campo { margin-top: calc(-30px + 4.6vh); }
+/* v142: espaço entre os campos como no Master Duel em tela cheia (133 px em 720 px de altura, com as zonas do meio); a dobra da inclinação fica no meio dele */
+.mesa.pc.hist .meu-grade { transform-origin: 50% calc(-25px - 1.7vh); }
+.mesa.pc.hist .op-campo { transform-origin: 50% calc(100% + 25px + 1.7vh); }
 /* v137: quadro do perfil com a Paciência: um canto cortado (o de dentro da tela) e o resto só levemente arredondado */
 .mesa.pc.hist .meu-info, .mesa.pc.hist .op-cab { border-radius: 6px 20px 6px 6px !important; corner-top-right-shape: bevel; }
 .mesa.pc.hist .op-cab { border-radius: 6px 6px 6px 20px !important; corner-top-right-shape: round; corner-bottom-left-shape: bevel; }
@@ -2692,3 +2697,5 @@ html.pc .painel.menu-painel.cf-hist { display: block; width: min(600px, 92vw); m
 .mesa.pc.hist .linha .slot[data-racha="1"][data-rv="2"] { --racha-pos: 100% 100%; }
 .mesa.pc.hist .linha .slot[data-racha="2"] { --racha-tam: 180%; }
 .mesa.pc.hist .linha .slot[data-racha="3"] { --racha-tam: 150%; }
+/* v142: o seu perfil fica preso no canto de baixo da tela (com o campo do tamanho do MD, a grade passava da altura e cortava o número) */
+.mesa.pc.hist .meu-info { position: fixed; left: 16px; bottom: 14px; margin: 0 !important; z-index: 40; }

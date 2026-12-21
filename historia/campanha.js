@@ -25,15 +25,19 @@ window.CAMPANHAS = {
         Carlos: [['fantCarlosMago', 2], ['fantCarlosArqui', 1], ['fantCarlosRede', 2]], // v140: 2 Redes, material da Soneca da Guilda (1 estrela)
         Virna: [['fantVirnaCleriga', 2], ['fantVirnaAmora', 2], ['fantAmora', 1]],
         comum: [['fantPedroPaladino', 2], ['histPedroSentinela', 1], ['histMilenaBatedora', 1], ['fantMilenaDomadora', 1], ['fantLhama', 2], ['fantGataMae', 1], ['fantRosely', 1], ['fantPaulo', 1], ['fantPedroPaladino', 1], ['fantPlacido', 1],
-          ['fantPocao', 1], ['fantPergaminho', 1], ['fantSino', 2], ['fantEspada', 1], ['fantPizza', 1], ['fantMarmita', 1], ['histBencao', 2], ['histVassourada', 1], ['histPortal', 1], ['histOracao', 1],
-          ['fantEscudo', 1], ['histMuralha', 2], ['fantReforcos', 1], ['fantContramagica', 1]],
+          ['fantPocao', 1], ['fantPergaminho', 1], ['fantSino', 1], ['fantEspada', 1], ['fantPizza', 1], ['fantMarmita', 1], ['histBencao', 1], ['histVassourada', 1], ['histPortal', 1], ['histOracao', 1],
+          ['fantEscudo', 1], ['histMuralha', 1], ['fantReforcos', 1], ['fantContramagica', 1],
+          // v142: cartas novas, com jogadas mais variadas
+          ['histMilenaArqueira', 1], ['histEspelho', 1], ['histHoraJanta', 1], ['histCancaoNinar', 1], ['histAbraco', 1], ['histFamilia', 1], ['histTrocaPlantao', 1], ['histMutirao', 2]],
       },
       mal: {
         Carlos: [['fantCarlosArqui', 1], ['fantCarlosRede', 1], ['fantLucymar', 1]], // menos Carlos: o Heitor ganha ATQ por cada Carlos no campo
         Virna: [['fantVirnaCleriga', 1], ['fantVirnaAmora', 1], ['fantAmora', 2]],
-        comum: [['fantHeitor', 1], ['histGuardaCoroa', 2], ['fantVenancio', 1], ['fantBibia', 1], ['fantLucymar', 1], ['fantRejane', 1], ['fantCarlotinho', 1], ['fantPedroSono', 2],
+        comum: [['fantHeitor', 1], ['histGuardaCoroa', 2], ['fantVenancio', 1], ['fantBibia', 1], ['fantLucymar', 1], ['fantRejane', 1], ['fantCarlotinho', 1], ['fantPedroSono', 2], ['histVenancioCobrador', 1],
           ['histPergaminhoSenha', 1], ['fantBolaFogo', 1], ['fantBanho', 1], ['histRitual', 1], ['fantD20', 1], ['fantPergaminho', 1], ['histFeitico', 1],
-          ['histCela', 1], ['fantBauFalso', 1], ['fantEmboscada', 1], ['fantContramagica', 1]],
+          ['histCela', 1], ['fantEmboscada', 1],
+          // v142: cartas novas, com jogadas mais variadas (saíram o Baú Falso e a Contramágica, que repetiam a Cela e a Multa)
+          ['histLabia', 1], ['histPedagio', 1], ['histMulta', 1], ['histToque', 1], ['histBrecho', 1], ['histEmprestimo', 1], ['histDesafio', 1]],
       },
     },
     // retrato de cada protagonista em cada lado (enquanto a arte do chefe não chega)
