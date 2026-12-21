@@ -195,7 +195,7 @@ O Carlos gostou muito do estado geral ("tá ficando legal"); o que mais incomoda
   - ouvir e ajustar as 6 músicas que se revezam.
 
 ### Regras perto do Yu-Gi-Oh
-- [ ] Velocidade de magia, Equipamento destruído junto com o alvo, "uma vez por turno" e sacrifícios. Ajustar os efeitos das cartas a isso. Conferido em 20/12: efeito de Personagem ativado é uma vez por turno, o Equipamento cai junto, o sacrifício existe e só cartas baixadas desde o turno anterior respondem (Truque não responde, como magia normal). Falta: efeitos rápidos de Personagem. v133: velocidade de magia no Modo História: Truque normal, Lugar e Equipamento têm velocidade 1 (não respondem); Truque Rápido e Indireta, 2; Indireta que anula uma ativação (Contramágica), 3. Contra uma velocidade 3 só entra outra 3. O painel da carta mostra a velocidade.
+- [x] Velocidade de magia, Equipamento destruído junto com o alvo, "uma vez por turno" e sacrifícios. Ajustar os efeitos das cartas a isso. Conferido em 20/12: efeito de Personagem ativado é uma vez por turno, o Equipamento cai junto, o sacrifício existe e só cartas baixadas desde o turno anterior respondem (Truque não responde, como magia normal). v147: efeitos rápidos de Personagem feitos (Clériga, Domadora, Plácido e Good End). v133: velocidade de magia no Modo História: Truque normal, Lugar e Equipamento têm velocidade 1 (não respondem); Truque Rápido e Indireta, 2; Indireta que anula uma ativação (Contramágica), 3. Contra uma velocidade 3 só entra outra 3. O painel da carta mostra a velocidade.
 - [x] Sem limite de ações por rodada no Modo História (pedido de 20/12). Conferido: as regras da campanha usam `jogadas: 0` (sem limite); só a Invocação continua uma por turno, como no Yu-Gi-Oh.
 
 ### História, cartas e artes

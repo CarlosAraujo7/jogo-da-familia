@@ -684,9 +684,22 @@
   /* ---------- bate-boca (corrente de respostas) ---------- */
   // velocidade de magia: 1 = Truque normal, Lugar, Equipamento e efeito de Personagem; 2 = Truque Rápido e Indireta;
   // 3 = Indireta que responde a uma ativação (anula)
-  const velocidade = c => c.tipo === 'indireta' ? (c.gatilho === 'ativacao' ? 3 : 2) : (c.tipo === 'truque' && c.sub === 'rapida' ? 2 : 1);
+  /* v147 · efeito rápido de Personagem (Modo História, como o "efeito rápido" de monstro do Yu-Gi-Oh): habHist com
+     quando: 'rapido'. Um Personagem seu, para cima, responde a uma jogada do adversário (ataque, invocação, ativação
+     ou qualquer uma, pelo gatilho), uma vez por turno, com velocidade 2. Não vai para o Cemitério depois. */
+  const habRapido = c => (S && S.historia && c && c.tipo === 'parente') ? habs(c).find(h => h.quando === 'rapido') || null : null;
+  const fonteRapida = c => { const h = habRapido(c); return h ? { ...h, nome: c.nome, uid: c.uid, dono: c.dono, fonte: c, tipo: 'parente', efeito: h.texto } : c; };
+  const velocidade = c => c.tipo === 'parente' ? 2 : c.tipo === 'indireta' ? (c.gatilho === 'ativacao' ? 3 : 2) : (c.tipo === 'truque' && c.sub === 'rapida' ? 2 : 1);
   function serve(P, c, ev) {
     if (ev.de === P) return false;
+    if (c.tipo === 'parente') {
+      const h = habRapido(c);
+      if (!h || c.moita || !noCampo(c) || c.usouEfeito === S.turno) return false;
+      const f = fonteRapida(c);
+      if (h.gatilho && h.gatilho !== 'livre' && !servePorGatilho(P, h.gatilho, f, ev)) return false;
+      if (ev.tipo === 'ativacao' && velocidade(ev.elo.carta) > 2) return false;
+      return !h.alvo || alvosPossiveis(P, h.alvo, f).length > 0;
+    }
     const g = c.tipo === 'indireta' ? c.gatilho : (c.sub === 'rapida' ? (c.gatilho || 'livre') : null);
     if (!g) return false;
     if (g === 'ataque' && !(ev.tipo === 'ataque' && ev.alvoJogador === P)) return false;
@@ -697,9 +710,16 @@
     if (S.historia && ev.tipo === 'ativacao' && velocidade(ev.elo.carta) > velocidade(c)) return false;
     return temAlvo(P, c);
   }
+  function servePorGatilho(P, g, c, ev) {
+    if (g === 'ataque') return ev.tipo === 'ataque' && ev.alvoJogador === P;
+    if (g === 'invocacao') return ev.tipo === 'invocacao' && atk(ev.carta) >= (c.minAtk || 0);
+    if (g === 'ativacao') return ev.tipo === 'ativacao';
+    return true;
+  }
   function elegiveis(P, ev) {
     if (P.fora) return [];
     let L = P.fundo.filter(c => c && c.moita && c.baixadaTurno < S.turno && serve(P, c, ev));
+    if (S.historia) L = L.concat(P.monstros.filter(c => c && habRapido(c) && serve(P, c, ev)));
     // "Não perguntar neste turno": vale por jogador (no online, todos os celulares precisam saber)
     if (P.silencio === S.turno) L = L.filter(c => c.gatilho === 'ataque' && ev.tipo === 'ataque');
     return L;
@@ -748,6 +768,7 @@
         log(`${e.carta.nome} foi anulada.`);
         flutuar(elDe(e.carta), 'Anulada!', 'info');
         await espera(300);
+        if (e.carta.tipo === 'parente') { await render(); continue; }
         if (local(e.carta) && e.devolver) { const X = J(e.carta.dono); tirar(e.carta); e.carta.moita = false; X.mao.push(e.carta); log(`${e.carta.nome} voltou para a mão de ${X.nome}: não pode jogar lixo no lixo.`); }
         else if (local(e.carta)) paraCemiterio(e.carta);
         await render();
@@ -761,14 +782,18 @@
 
   async function anunciar(e, n) {
     const c = e.carta;
+    if (habRapido(c) && local(c) === 'monstros') c.usouEfeito = S.turno;
     if (local(c) === 'fundo' && c.moita) { c.moita = false; som.virar(); if (c.tipo === 'indireta') som.armadilha(); await render(); }
     if (c.tipo !== 'indireta' && c.tipo !== 'parente') som.magia();
     log(`${e.jogador.nome} ativou ${c.nome}${e.alvo ? ' em ' + nomeAlvo(e.alvo) : ''}.`); est(e.jogador, 'ativou');
     if (e.acabouDeChegar) { tela.mostrarLog && tela.mostrarLog(); }
     else await render();
     // v128 (Modo História): primeiro a carta aparece grande, depois vem o efeito dela na mesa
-    const mostra = !(e.jogador.id === EU && n === 1);
-    if (S.historia && mostra) await destaque(c, e.jogador, n > 1 ? `Bate-boca · resposta ${n - 1}` : (e.alvo ? 'Alvo: ' + nomeAlvo(e.alvo) : ''));
+    // v147: o efeito rápido de Personagem sempre aparece grande (mesmo o seu, como elo 1 em resposta a um ataque): sem isso
+    // a carta só acendia na casa e o ataque sumia sem explicação
+    const rap = habRapido(c), mostra = !(e.jogador.id === EU && n === 1) || !!rap;
+    if (rap) flutuar(elDe(c), 'Efeito!', 'info');
+    if (S.historia && mostra) await destaque(c, e.jogador, (rap ? 'Efeito rápido' : '') + (n > 1 ? `${rap ? ' · ' : ''}Bate-boca · resposta ${n - 1}` : (e.alvo ? (rap ? ' · ' : '') + 'Alvo: ' + nomeAlvo(e.alvo) : '')));
     if (c.tipo !== 'parente') await seloFx(c);
     if (S.historia || !mostra) return;
     // Lugar e Equipamento do adversário também vêm para o meio: na casa dele a carta é minúscula e só se via
@@ -1179,6 +1204,17 @@
 
   async function resolver(e) {
     const c = e.carta;
+    if (habRapido(c)) {
+      const f = fonteRapida(c), P = e.jogador;
+      if (!noCampo(c) || c.moita) { log(`${c.nome} saiu do campo: o efeito não aconteceu.`); await render(); return; }
+      if (e.alvo) await raioFx(c, elAlvo(e));
+      log(`Efeito rápido de ${c.nome}: ${f.texto || ''}`.replace(/: $/, '.'));
+      flutuar(elDe(c), 'Efeito!', 'info');
+      if (FX[f.fx]) await FX[f.fx]({ ...e, carta: f });
+      for (const p of [].concat(f.mais || [])) if (!P.fora && FX[p.fx]) await FX[p.fx]({ ...e, carta: { ...f, ...p } });
+      await render();
+      return;
+    }
     if (c.tipo !== 'parente' && c.sub !== 'lugar') await raioFx(c, elAlvo(e));
     await FX[c.fx](e);
     for (const p of [].concat(c.mais || [])) if (!e.jogador.fora && FX[p.fx]) await FX[p.fx]({ ...e, carta: { ...c, ...p } });
@@ -1264,7 +1300,8 @@
   }
 
   function botResponde(P, ev, cand) {
-    for (const c of cand) {
+    for (const c0 of cand) {
+      const c = fonteRapida(c0); // efeito rápido de Personagem: o robô pensa no efeito, não na carta
       let quer = false;
       if (ev.tipo === 'ataque') {
         const A = atk(ev.atacante), V = ev.alvo ? valorMonstro(ev.alvo) : 0;
@@ -1278,13 +1315,13 @@
       if (ev.tipo === 'ataque' && c.fx === 'trocarAD') quer = !!ev.alvo && !ev.alvo.moita && !ev.alvo.defesa && def(ev.atacante) < atk(ev.alvo) && atk(ev.atacante) >= atk(ev.alvo);
       if (ev.tipo === 'ataque' && c.fx === 'blindar') quer = !!ev.alvo && !ev.alvo.moita && atk(ev.atacante) >= valorMonstro(ev.alvo);
       if (ev.tipo === 'invocacao' && (c.fx === 'adormecer' || c.fx === 'pedagio')) quer = atk(ev.carta) >= 1500 || sorte() < .3;
-      if (c.gatilho === 'livre' && !ehDano(c)) quer = sorte() < .15;
+      if (c.gatilho === 'livre' && !ehDano(c)) quer = (c.tipo === 'parente' && quer) || sorte() < .15;
       if (ev.tipo === 'ativacao' && c.fx === 'anularAtivacao') quer = prejudica(P, ev.elo) ? sorte() < .85 : sorte() < .08;
       if (ehDano(c)) quer = sorte() < .18;
       if (!quer) continue;
       const alvo = c.alvo ? botAlvo(P, c, ev) : undefined;
       if (c.alvo && !alvo) continue;
-      return { carta: c, jogador: P, alvo };
+      return { carta: c0, jogador: P, alvo };
     }
     return null;
   }
@@ -1647,7 +1684,7 @@
   /* ---------- dado para a ordem: todo mundo rola, quem tirar mais começa (empate rola de novo) ---------- */
 
   const Motor = {
-    NOMES, pacInicial, GATILHO, CANCELA, sorte, comSorte, embaralhar, FimDeJogo, prontoM, novaCarta, novaFusao, J, eu, AUTO, humano, outros, vivos, adversarios, bonusLugar, presoNaRede, habs, confere, ativos, bonusHab, atk, def, nEsp, temJogada, chamaNomes, quemChama, podeChamar, serveDe, materiais, materiaisComMao, melhorCasamento, casamentos, podeCasar, materiaisSincro, sincronias, podeSincro, sincronizar, novaSincro, nomeCurto, semAtaque, travaBatalha, nTrib, log, local, noCampo, tirar, paraCemiterio, coroa, ordemApos, efsLugar, comprar, GRITOS, dano, curar, eliminar, protegidoBatalha, destruirBatalha, destruir, podeInvocar, podeBaixar, alvosPossiveis, temAlvo, podeAtivarDaMao, podeMudar, semNinguem, apanhou, protegido, alvosDeAtaque, podeAtacar, podeAtivarNoCampo, podeJogarDaMao, invocar, casar, espaco, baixar, ativarDaMao, mudarPosicao, temHab, atacar, serve, elegiveis, perguntar, nomeAlvo, descEvento, corrente, anunciar, N, buff, danoJog, FX, habAtivar, podeUsarEfeito, usarEfeito, ativavel, ehDano, usarHab, usarLugares, resolver, rodar, jogar, valorMonstro, botAlvo, prejudica, botResponde, escolhaInvocacao, alvoDeAtaqueBot, botTurno, descartarExcesso, turno, proximo, novaVolta, novoJogo, partida,
+    NOMES, pacInicial, GATILHO, CANCELA, sorte, comSorte, embaralhar, FimDeJogo, prontoM, novaCarta, novaFusao, J, eu, AUTO, humano, outros, vivos, adversarios, bonusLugar, presoNaRede, habs, confere, ativos, bonusHab, atk, def, nEsp, temJogada, chamaNomes, quemChama, podeChamar, serveDe, materiais, materiaisComMao, melhorCasamento, casamentos, podeCasar, materiaisSincro, sincronias, podeSincro, sincronizar, novaSincro, nomeCurto, semAtaque, travaBatalha, nTrib, log, local, noCampo, tirar, paraCemiterio, coroa, ordemApos, efsLugar, comprar, GRITOS, dano, curar, eliminar, protegidoBatalha, destruirBatalha, destruir, podeInvocar, podeBaixar, alvosPossiveis, temAlvo, podeAtivarDaMao, podeMudar, semNinguem, apanhou, protegido, alvosDeAtaque, podeAtacar, podeAtivarNoCampo, podeJogarDaMao, invocar, casar, espaco, baixar, ativarDaMao, mudarPosicao, temHab, atacar, serve, elegiveis, perguntar, nomeAlvo, descEvento, corrente, anunciar, N, buff, danoJog, FX, habAtivar, habRapido, fonteRapida, podeUsarEfeito, usarEfeito, ativavel, ehDano, usarHab, usarLugares, resolver, rodar, jogar, valorMonstro, botAlvo, prejudica, botResponde, escolhaInvocacao, alvoDeAtaqueBot, botTurno, descartarExcesso, turno, proximo, novaVolta, novoJogo, partida,
     ligar(t, c) { tela = t || {}; if (c) cfg = c; },
     usarCfg(c) { cfg = c; },
     modoAuto(v) { AUTO = !!v; },

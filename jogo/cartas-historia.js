@@ -141,5 +141,10 @@ window.SINCROS = {
   // estrelas próprias do Modo História (os mais fracos descem para 1 e 2 estrelas e servem de material para as Sincros pequenas)
   const N = (id, n) => { if (window.CARTAS[id]) window.CARTAS[id].nivelHist = n; };
   N('fantCarlosRede', 1); N('fantPedroSono', 1); N('fantAmora', 2); N('fantRosely', 2); N('fantRejane', 2);
+  // v147 · efeitos rápidos de Personagem (respondem na vez do adversário, 1 vez por turno, com a carta para cima)
+  H('fantVirnaCleriga', { quando: 'rapido', gatilho: 'ataque', fx: 'enfraquecerAtacante', n: 600, texto: 'Efeito rápido (1 vez por turno, na vez do adversário): quando ele atacar, a Clériga ergue a mão e o atacante perde 600 de ATQ.' });
+  H('fantMilenaDomadora', { quando: 'rapido', gatilho: 'invocacao', fx: 'adormecer', minAtk: 1500, texto: 'Efeito rápido (1 vez por turno, na vez do adversário): quando ele invocar um Personagem de ATQ 1500 ou mais, ela assobia e o invocado pega no sono (vira para baixo, em defesa).' });
+  H('fantPlacido', { quando: 'rapido', gatilho: 'ataque', fx: 'anularAtaque', texto: 'Efeito rápido (1 vez por turno, na vez do adversário): quando ele atacar, para o ataque no meio do caminho.' });
+  H('fantGoodEnd', { quando: 'rapido', gatilho: 'livre', fx: 'buff', alvo: 'parenteMeu', n: 500, texto: 'Efeito rápido (1 vez por turno, na vez do adversário): em resposta a qualquer jogada dele, 1 Personagem seu ganha 500 de ATQ até o fim do turno.' });
   H('fantRosely', { quando: 'virar', fx: 'comprar', n: 1, texto: 'Ao ser virada: achou uma carta embaixo do balcão. Compre 1 carta.' });
 })();

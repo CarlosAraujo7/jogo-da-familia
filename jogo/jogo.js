@@ -5,7 +5,7 @@
 (() => {
   'use strict';
   // as regras ficam no motor.js; aqui só a tela (desenho, animações, sons e toques)
-  const { sincronias, materiaisSincro, podeSincro, AUTO, CANCELA, FimDeJogo, J, N, NOMES, adversarios, alvosDeAtaque, alvosPossiveis, apanhou, atacar, ativavel, atk, baixar, casamentos, casar, chamaNomes, coroa, dano, def, descEvento, destruir, efsLugar, espaco, eu, habAtivar, habs, invocar, jogar, local, log, materiais, nEsp, nTrib, noCampo, nomeCurto, novaCarta, novoJogo, outros, pacInicial, partida, perguntar, podeAtacar, podeAtivarDaMao, podeAtivarNoCampo, podeBaixar, podeCasar, podeChamar, podeInvocar, podeJogarDaMao, podeMudar, podeUsarEfeito, prontoM, protegido, quemChama, rodar, semAtaque, travaBatalha, serve, sorte, tirar, turno, vivos } = window.Motor;
+  const { sincronias, materiaisSincro, podeSincro, AUTO, CANCELA, FimDeJogo, J, N, NOMES, adversarios, alvosDeAtaque, alvosPossiveis, apanhou, atacar, ativavel, atk, baixar, casamentos, casar, chamaNomes, coroa, dano, def, descEvento, destruir, efsLugar, espaco, eu, habAtivar, fonteRapida, habs, invocar, jogar, local, log, materiais, nEsp, nTrib, noCampo, nomeCurto, novaCarta, novoJogo, outros, pacInicial, partida, perguntar, podeAtacar, podeAtivarDaMao, podeAtivarNoCampo, podeBaixar, podeCasar, podeChamar, podeInvocar, podeJogarDaMao, podeMudar, podeUsarEfeito, prontoM, protegido, quemChama, rodar, semAtaque, travaBatalha, serve, sorte, tirar, turno, vivos } = window.Motor;
   const tela = {};
 
   const COR = { Carlos: '#4a8fe0', Virna: '#e0557f', Pedro: '#3fb26f', Milena: '#a36be0' };
@@ -801,7 +801,7 @@
         <div class="r-topo"><span class="r-icone">${ic('raio')}</span><div><b>Quer responder?</b><small>${r.cand.length} carta${um ? '' : 's'} sua${um ? '' : 's'} pode${um ? '' : 'm'} entrar agora</small></div></div>
         ${r.ms ? `<div class="tempo"><i style="animation-duration:${rest}ms"></i></div>` : ''}
         <div class="r-evento">${ori ? `<div class="r-ori">${htmlCarta(ori, { solta: true, virada: false })}</div>` : ''}<p>${esc(r.texto)}</p></div>
-        <div class="r-cands">${r.cand.map(c => `<div class="r-cand">${htmlCarta(c, { solta: true })}<div class="txt"><b>${esc(c.nome)}</b><span>${esc(c.efeito)}</span></div>${botao(ic('raio') + ' Ativar', () => r.ativar(c), { cls: 'forte especial' })}</div>`).join('')}</div>
+        <div class="r-cands">${r.cand.map(c => `<div class="r-cand">${htmlCarta(c, { solta: true })}<div class="txt"><b>${esc(c.nome)}</b><span>${esc(c.tipo === 'parente' ? fonteRapida(c).efeito : c.efeito)}</span></div>${botao(ic('raio') + ' Ativar', () => r.ativar(c), { cls: 'forte especial' })}</div>`).join('')}</div>
         <div class="r-bts">${botao('Deixar passar', () => r.passar(), { cls: 'forte' })}${botao('Não perguntar neste turno', () => r.silenciar(), { cls: 'fino' })}</div>
       </div>`;
     } else if (ui.descarte) {
@@ -3774,7 +3774,7 @@
       r.silenciar = () => fim({ silenciar: true });
       r.ativar = async c => {
         clearTimeout(timer);
-        const alvo = await escolherAlvo(P, c);
+        const alvo = await escolherAlvo(P, fonteRapida(c)); // v147: no efeito rápido de Personagem, o alvo é o do efeito
         if (alvo === CANCELA) { r.t0 = Date.now(); r.ms = ms ? Math.max(4000, ms / 2) : 0; liga(r.ms); render(); return; }
         fim({ carta: c, jogador: P, alvo });
       };
