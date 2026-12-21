@@ -1918,6 +1918,9 @@
   /* letreiro grande (DUELO!, VITÓRIA!, ATAQUE DIRETO): as letras chegam espalhadas e grandes, se juntam com
      um tranco e um brilho, seguram e saem. "passa": o texto atravessa a tela da direita para a esquerda */
   async function letreiro(txt, tipo = 'junta', cor = '#ffffff', mudo = false) {
+    // v146: no Modo História a faixa ATAQUE DIRETO entra junto com o golpe (ataqueHist), como no Master Duel; a do motor,
+    // que vinha antes e esperava, sairia repetida
+    if (hist() && tipo === 'passa' && txt === 'Ataque direto') return;
     await livre();
     const k = Math.sqrt(R());
     const d = document.createElement('div');
@@ -1938,18 +1941,19 @@
       return;
     }
     if (!mudo) som.choque(true);
+    const rap = /rapido/.test(tipo), LD = rap ? 300 : 460, LA = rap ? 25 : 45; // v146: 'rapido' = a faixa do ataque direto, que precisa sumir antes do golpe
     letras.forEach((l, i) => {
       const dx = (Math.random() - .5) * 260, dy = (Math.random() - .5) * 180, rot = (Math.random() - .5) * 50, s = 2 + Math.random() * 1.4;
       l.animate([
         { transform: `translate(${dx}px,${dy}px) rotate(${rot}deg) scale(${s})`, opacity: 0, filter: 'blur(8px)' },
         { transform: 'translate(0,0) rotate(0) scale(.92)', opacity: 1, filter: 'blur(0)', offset: .75 },
-        { transform: 'none', opacity: 1, filter: 'blur(0)' }], { duration: 460 * k, delay: i * 45 * k, easing: 'cubic-bezier(.2,.8,.25,1)', fill: 'both' });
+        { transform: 'none', opacity: 1, filter: 'blur(0)' }], { duration: LD * k, delay: i * LA * k, easing: 'cubic-bezier(.2,.8,.25,1)', fill: 'both' });
     });
-    const junta = (460 + letras.length * 45) * k;
+    const junta = (LD + letras.length * LA) * k;
     luz.animate([{ opacity: 0, transform: 'scaleX(.1)' }, { opacity: 0, transform: 'scaleX(.1)', offset: .55 }, { opacity: 1, transform: 'scaleX(1.05)', offset: .7 }, { opacity: .8, transform: 'scaleX(1)' }], { duration: junta + 200 * k, fill: 'both' });
     await espera(junta / R());
     b.animate([{ transform: 'scale(1.08)', filter: 'brightness(2)' }, { transform: 'scale(1)', filter: 'brightness(1)' }], { duration: 260 * k, easing: 'ease-out' });
-    await espera(hist() && /corr/.test(tipo) ? 300 : 760);
+    await espera(rap ? 150 : hist() && /corr/.test(tipo) ? 300 : 760);
     luz.animate([{ opacity: .8 }, { opacity: 0 }], { duration: 320 * k, fill: 'forwards' });
     await acabou(b.animate([{ transform: 'scale(1)', opacity: 1, letterSpacing: '0em', filter: 'blur(0)' }, { transform: 'scale(1.25)', opacity: 0, letterSpacing: '.12em', filter: 'blur(6px)' }], { duration: 340 * k, easing: 'ease-in', fill: 'forwards' }));
     d.remove();
@@ -3093,13 +3097,16 @@
     const danoPrev = direto ? atk(a) : (alvoC0 && alvoC0.tipo === 'parente' && !alvoC0.defesa ? Math.max(0, atk(a) - atk(alvoC0)) : 0);
     const letal = !!alvoJ && danoPrev > 0 && danoPrev >= alvoJ.paciencia, pesado = letal || (direto && atk(a) >= 2000);
     if (letal) ataqueHist.letal = true;
+    // v146: como no Master Duel (DIRECT ATTACK enquanto a carta sobe), a faixa ATAQUE DIRETO entra junto, sem atrasar o golpe
+    if (direto) letreiro('ATAQUE DIRETO', 'junta rapido', '#ffffff', true).catch(() => {});
+    const corLado = (J(a.dono) || {}).lado === 'mal' ? '#b45cff' : '#5fb7ff';
     const sobe = 1.32 + forca * .08 + (letal ? .35 : 0);
     const prep = `translate(${-ux * (letal ? 24 : 10)}px,${-uy * (letal ? 24 : 10) - (letal ? 70 : 26)}px) scale(${sobe * Math.max(sx0, sy0)})`;
     const bate = `translate(${dx * (direto ? 1 : .9)}px,${dy * (direto ? 1 : .9)}px) scale(${1.06 * sx0},${1.06 * sy0})`;
     const a1 = el.animate([{ transform: B, filter: 'none' }, { transform: prep, filter: `drop-shadow(0 34px 22px rgba(0,0,0,.55)) brightness(1.08)` }],
       { duration: letal ? 1150 : 400, easing: letal ? 'cubic-bezier(.3,0,.2,1)' : 'cubic-bezier(.2,.7,.3,1)', fill: 'forwards' });
     await acabou(a1);
-    await new Promise(r => setTimeout(r, letal ? 480 : 90));
+    await new Promise(r => setTimeout(r, letal ? 480 : direto ? 340 : 90)); // v146: no ataque direto, a faixa sai antes do golpe
     const a2 = el.animate([{ transform: prep, filter: `drop-shadow(0 34px 22px rgba(0,0,0,.55)) brightness(1.08)` }, { transform: bate, filter: `drop-shadow(0 6px 6px rgba(0,0,0,.5))` }], { duration: letal ? 170 : 120, easing: 'cubic-bezier(.7,0,1,.6)', fill: 'forwards' });
     rastroHist(el, cor);
     som.investida();
@@ -3108,7 +3115,13 @@
     const [x, y] = meio(alvoEl);
     // v131: como no Master Duel (35,3 a 35,9 s), a batida é uma nuvem de fogo laranja e amarela que sobe e se desfaz
     // em cima do alvo (sem riscos de luz)
-    fogoImpacto(x, y, (alvoEl.getBoundingClientRect().width || 80), forca);
+    // no ataque direto o alvo é a área inteira do jogador: o tamanho do golpe vem da carta que ataca
+    const wAlvo = direto ? rr.width * 1.4 : (alvoEl.getBoundingClientRect().width || 80);
+    // v146: como no Master Duel, uma esfera de energia da cor de quem ataca explode em cima do alvo (maior quanto mais forte)
+    esferaGolpe(x, y, wAlvo, corLado, atk(a), letal);
+    fogoImpacto(x, y, wAlvo, forca);
+    if (atk(a) >= 2500) chamasHist(x, y, wAlvo, atk(a) >= 4000 || letal);
+    if (direto) { const rc = alvoFx.getBoundingClientRect(); cupulaHist(rc.left + rc.width / 2, rc.top + rc.height / 2, Math.min(170, Math.max(rc.height * 1.6, 110)), corLado, letal); }
     // v133: golpe forte (ATQ 2500 ou mais) solta uma onda de impulso no chão; muito forte (4000 ou mais), um feixe de luz
     // desce no alvo antes da onda. Tudo suave, sem piscar e sem riscos de luz.
     if (atk(a) >= 2500) impulsoHist(x, y, (alvoEl.getBoundingClientRect().width || 80), atk(a) >= 4000);
@@ -3153,6 +3166,69 @@
         cx.lineWidth = Math.max(1.5, w * .09 * (1 - u)); cx.strokeStyle = rgba(QUENTE, a);
         cx.beginPath(); cx.ellipse(x, y, R, R * .38, 0, 0, Math.PI * 2); cx.stroke();
       });
+    } });
+    partRodar();
+  }
+  /* v146 · golpe como no Master Duel (vídeo do Carlos): uma esfera de energia na cor de quem ataca (azul no bem, roxo
+     no mal) cresce em cima do alvo com o miolo claro, segura um instante e se desfaz, soltando lascas de energia
+     (triângulos, não riscos de luz). O tamanho cresce com o ATQ. */
+  function esferaGolpe(x, y, w, cor, forcaAtk, letal) {
+    partCanvas();
+    const t0 = performance.now(), k = Math.min(2.4, .9 + forcaAtk / 2200) * (letal ? 1.35 : 1), D = 620 + k * 160, R = w * .9 * k;
+    const lascas = Array.from({ length: 10 + Math.round(k * 5) }, () => ({ a: Math.random() * Math.PI * 2, v: R * (1 + Math.random() * 1.2), t: w * (.08 + Math.random() * .08), g: Math.random() * 6, atr: 80 + Math.random() * 120 }));
+    PART.itens.push({ passo(cx, dt, agora) {
+      const t = agora - t0; if (t > D) return false;
+      const u = t / D, cresce = 1 - Math.pow(1 - Math.min(1, t / 240), 3), sai = u < .55 ? 1 : 1 - (u - .55) / .45;
+      const r = R * (.35 + .65 * cresce) * (1 + u * .12);
+      cx.save(); cx.globalCompositeOperation = 'lighter';
+      const g = cx.createRadialGradient(x, y, 0, x, y, r);
+      g.addColorStop(0, `rgba(255,255,255,${.9 * sai})`); g.addColorStop(.18, rgba(cor, .85 * sai)); g.addColorStop(.7, rgba(cor, .35 * sai)); g.addColorStop(1, rgba(cor, 0));
+      cx.fillStyle = g; cx.beginPath(); cx.arc(x, y, r, 0, Math.PI * 2); cx.fill();
+      // borda da esfera
+      cx.lineWidth = Math.max(1.5, w * .05 * sai); cx.strokeStyle = rgba(cor, .55 * sai);
+      cx.beginPath(); cx.arc(x, y, r * .92, 0, Math.PI * 2); cx.stroke();
+      for (const L of lascas) {
+        const q = (t - L.atr) / (D - L.atr); if (q <= 0 || q >= 1) continue;
+        const e = 1 - Math.pow(1 - q, 2), d = r * .5 + L.v * e, px = x + Math.cos(L.a) * d, py = y + Math.sin(L.a) * d * .8, al = (1 - q) * .9;
+        cx.save(); cx.translate(px, py); cx.rotate(L.a + L.g * q);
+        cx.fillStyle = `rgba(255,255,255,${al})`; cx.beginPath(); cx.moveTo(L.t * 1.6, 0); cx.lineTo(-L.t * .7, L.t * .6); cx.lineTo(-L.t * .7, -L.t * .6); cx.closePath(); cx.fill();
+        cx.restore();
+      }
+      cx.restore();
+    } });
+    partRodar();
+  }
+  // chamas subindo do alvo no golpe forte (ATQ 2500 ou mais): línguas de fogo largas e macias, sem riscos
+  function chamasHist(x, y, w, grande) {
+    partCanvas();
+    const t0 = performance.now(), D = grande ? 1500 : 1100, n = grande ? 34 : 22;
+    const L = Array.from({ length: n }, () => ({ dx: (Math.random() - .5) * w * 1.3, atr: Math.random() * D * .45, v: w * (1.1 + Math.random() * (grande ? 1.6 : 1)), r: w * (.14 + Math.random() * .12), osc: Math.random() * 6 }));
+    PART.itens.push({ passo(cx, dt, agora) {
+      const t = agora - t0; if (t > D) return false;
+      cx.save(); cx.globalCompositeOperation = 'lighter';
+      for (const F of L) {
+        const q = (t - F.atr) / (D * .55); if (q <= 0 || q >= 1) continue;
+        const px = x + F.dx * (1 - q * .4) + Math.sin(F.osc + q * 5) * w * .06, py = y + w * .2 - F.v * q, r = F.r * (1 - q * .55), a = q < .2 ? q / .2 : 1 - (q - .2) / .8;
+        const g = cx.createRadialGradient(px, py, 0, px, py, r);
+        g.addColorStop(0, `rgba(255,240,190,${.7 * a})`); g.addColorStop(.45, `rgba(255,150,40,${.5 * a})`); g.addColorStop(1, 'rgba(190,50,10,0)');
+        cx.fillStyle = g; cx.beginPath(); cx.ellipse(px, py, r * .8, r * 1.3, 0, 0, Math.PI * 2); cx.fill();
+      }
+      cx.restore();
+    } });
+    partRodar();
+  }
+  // ataque direto: uma cúpula de luz em volta de quem apanhou (no MD, uma bolha clara que estoura em volta do número)
+  function cupulaHist(x, y, w, cor, letal) {
+    partCanvas();
+    const t0 = performance.now(), D = letal ? 1100 : 800, R = w * (letal ? 1.5 : 1.15);
+    PART.itens.push({ passo(cx, dt, agora) {
+      const t = agora - t0; if (t > D) return false;
+      const u = t / D, e = 1 - Math.pow(1 - Math.min(1, t / 260), 3), a = u < .4 ? 1 : 1 - (u - .4) / .6, r = R * (.4 + .6 * e);
+      cx.save(); cx.globalCompositeOperation = 'lighter';
+      const g = cx.createRadialGradient(x, y, r * .2, x, y, r);
+      g.addColorStop(0, `rgba(255,255,255,${.12 * a})`); g.addColorStop(.75, `rgba(255,225,235,${.28 * a})`); g.addColorStop(.95, rgba(cor, .55 * a)); g.addColorStop(1, rgba(cor, 0));
+      cx.fillStyle = g; cx.beginPath(); cx.arc(x, y, r, 0, Math.PI * 2); cx.fill();
+      cx.restore();
     } });
     partRodar();
   }

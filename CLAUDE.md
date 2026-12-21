@@ -172,6 +172,9 @@ Feito na v144 (21/12/2026, só no Modo História 1x1 do computador):
 Feito na v145 (21/12/2026, só no Modo História 1x1 do computador):
 - Pouso que vai direto ao lugar certo: o fim do voo é medido na carta real (`voarHist` põe a cópia no fim, compara com `el` na tela e corrige posição e tamanho) e o caminho é reto, só desacelerando, com a carta se erguendo para a câmera no meio.
 - Personagem muito forte (peso 3) racha o chão da casa ao pousar (`.racha-pouso`, arte `jogo/ui/racha-3-N.webp`), com poeira e a mesa afundando mais.
+Feito na v146 (21/12/2026, só no Modo História 1x1 do computador), pelo golpe do vídeo do Master Duel:
+- Golpe com uma esfera de energia na cor de quem ataca (azul no bem, roxo no mal) que explode em cima do alvo e solta lascas (`esferaGolpe`); com ATQ 2500 ou mais, chamas largas sobem do alvo (`chamasHist`); no ataque direto, uma cúpula clara em volta de quem apanhou (`cupulaHist`).
+- ATAQUE DIRETO entra enquanto a carta sobe e sai antes da batida (`letreiro` tipo `'junta rapido'`); a faixa antiga do motor não aparece mais no Modo História.
 **Cenas da história (20/12/2026):** cenas animadas da própria história (não de cenário), na abertura de cada capítulo e maiores no meio do duelo. **Nelas aparecem só o Carlos e a Virna**: nunca Pedro, Milena nem outra pessoa. Prompts em `acervo/PROMPTS-CENAS.txt`.
 Pendente (lista completa em `docs/PEDIDOS-CARLOS.md`):
 - A especificação pedia giro no meio do voo para a carta baixada; ficou sem giro, porque ele pediu isso direto.

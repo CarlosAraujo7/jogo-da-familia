@@ -89,7 +89,7 @@ Nomes: só Carlos, Virna, Pedro e Milena aparecem com o nome real; os outros usa
   - hoje a tela buga e a barra de vida do adversário sai do lugar; corrigir;
   - o impacto tem que ser muito maior: golpe no rosto ou avatar do adversário, tremor, dano grande.
 - [x] A seta não pode apontar para o jogador quando ele tem Personagem no campo, a não ser que a carta ataque direto (18/12 e 19/12). Conferido em 20/12: o jogador só vira alvo quando não tem nenhum Personagem.
-- [x] Efeitos de ataque maiores (chamas, feixe, impulso), sem riscos de luz piscando. v131: medido de perto no vídeo do MD (35,3 a 35,9 s): a batida é uma nuvem de fogo laranja que sobe e se desfaz em cima do alvo, e o número é vermelho com contorno branco. Feito assim, sem os riscos de luz. v133: golpe de ATQ 2500 ou mais solta uma onda de impulso no chão; de 4000 ou mais, um feixe de luz desce no alvo antes da onda.
+- [x] Efeitos de ataque maiores (chamas, feixe, impulso), sem riscos de luz piscando. v131: medido de perto no vídeo do MD (35,3 a 35,9 s): a batida é uma nuvem de fogo laranja que sobe e se desfaz em cima do alvo, e o número é vermelho com contorno branco. Feito assim, sem os riscos de luz. v133: golpe de ATQ 2500 ou mais solta uma onda de impulso no chão; de 4000 ou mais, um feixe de luz desce no alvo antes da onda. v146: esfera de energia na cor de quem ataca com lascas (como no vídeo do MD), chamas largas no golpe forte, cúpula no ataque direto e ATAQUE DIRETO entrando enquanto a carta sobe.
 - [x] Ao atacar Personagem virado para baixo, não mostrar a DEF dele antes de revelar (18/12). v130: no Modo História a carta vira antes do golpe e não há comparação de números.
 
 ### Ativação, efeitos e alvos
