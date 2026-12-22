@@ -190,6 +190,10 @@ Feito na v152 (22/12/2026, só no Modo História): segunda versão da arte das 6
 Feito na v153 (22/12/2026, só no Modo História):
 - Vídeo da cena pequeno na página do capítulo (`CENAS_VIDEO` em `jogo/cenas/lista.js`, até 860 px, com a imagem parada de capa). O `artes_jogo.py` copia `acervo/videos/cena-*.mp4` sem som, recomprimidos com o ffmpeg; os ruins ficam em `acervo/videos/descartados/`. Por enquanto só a ponte (versão do Carlos herói).
 - Pouso: sem as faixas de luz retas que subiam acima da carta (pareciam pilares dourados na casa de cima); a luz fica colada na borda e a coroa e a moldura de pontas ficam perto da carta. O emblema (`emblemaHist`) tem o tamanho da carta, por cima da arte embranquecida, com espadas largas como no MD. A carta virada acende ao deitar (`pousoMD(er, 1, true)`: luz fria, clarão e poeira).
+Feito na v154 (22/12/2026, só no Modo História):
+- Vídeos das cenas da taverna (as duas versões), da ponte da Virna e da masmorra do Carlos (5 no total, com o da ponte do Carlos). O Gemini bloqueia novos vídeos depois de uns 4 seguidos e libera horas depois; faltam masmorra-v e os capítulos 3 e 4 (textos de animação em `acervo/PROMPTS-CENAS.txt`, "VÍDEOS DAS CENAS"; `acervo/pegavideo.sh <nome>` leva o vídeo da Downloads e faz uma prancha).
+- Emblema do pouso com arte desenhada no Gemini (`jogo/ui/emblema-espadas.webp` e `emblema-escudo.webp`, recortadas do verde pelo `artes_jogo.py`), no lugar do desenho em SVG, que ficou só de reserva.
+- Pouso do Personagem forte mais leve: 90 pontas na moldura em vez de 150, sem degradê nem sombra borrada em cada uma.
 **Cenas da história (20/12/2026):** cenas animadas da própria história (não de cenário), na abertura de cada capítulo e maiores no meio do duelo. **Nelas aparecem só o Carlos e a Virna**: nunca Pedro, Milena nem outra pessoa. Prompts em `acervo/PROMPTS-CENAS.txt`.
 Pendente (lista completa em `docs/PEDIDOS-CARLOS.md`):
 - A especificação pedia giro no meio do voo para a carta baixada; ficou sem giro, porque ele pediu isso direto.

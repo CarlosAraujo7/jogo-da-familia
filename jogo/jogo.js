@@ -2863,6 +2863,7 @@
      encostando inteira de uma vez, do tamanho exato da carta na casa. */
   const voando = new Map();
   function voarHist(el, r0, voo, rp) {
+    emblemas();
     if (el.dataset.uid) voando.set(el.dataset.uid, performance.now() + voo);
     const w = el.offsetWidth, h = el.offsetHeight, plano = el.closest('.op-campo, .meu-grade');
     if (!w || !r0 || !r0.width || !plano) return voarHistTela(el, r0, voo, rp);
@@ -3003,12 +3004,16 @@
   const SVG_ESCUDO = '<svg viewBox="0 0 100 140" preserveAspectRatio="none"><path fill="#fff" stroke="rgba(120,120,120,.55)" stroke-width="1.2" d="M50 18 L86 32 Q86 92 50 124 Q14 92 14 32 Z"/><path fill="none" stroke="rgba(150,170,200,.8)" stroke-width="4" d="M50 32 L74 41 Q73 84 50 106 Q27 84 26 41 Z"/></svg>';
   /* v153 (vídeo do MD, 25,6 s): o emblema fica do tamanho exato da carta, por cima da arte embranquecida, e some de uma
      vez depois de ~0,75 s. Antes ele saía 15% maior que a carta, com brilho azul, e parecia solto da carta. */
+  // carregadas na primeira carta que voa no Modo História (o celular nunca baixa)
+  const EMBLEMAS = {}, emblemas = () => { if (!EMBLEMAS.espadas) for (const k of ['espadas', 'escudo']) { const im = new Image(); im.src = `ui/emblema-${k}.webp?v=1`; EMBLEMAS[k] = im; } };
   function emblemaHist(r, defesa) {
     const d = document.createElement('div');
     d.className = 'emblema-hist';
     d.style.cssText = `position:fixed;left:${r.left}px;top:${r.top}px;width:${r.width}px;height:${r.height}px;z-index:310;pointer-events:none;border-radius:4px;overflow:hidden`;
-    d.innerHTML = `<i style="position:absolute;inset:0;background:rgba(255,255,255,.62)"></i><i style="position:absolute;inset:${defesa ? '8% 10%' : '6% 8%'};display:block;filter:drop-shadow(0 0 3px rgba(255,255,255,.9))">${defesa ? SVG_ESCUDO : SVG_ESPADAS}</i>`;
-    if (r.width > r.height) d.querySelector('i:last-child').style.inset = '10% 24%'; // em defesa a carta está deitada
+    // v153: as espadas (e o escudo) são artes desenhadas no Gemini (jogo/ui/emblema-*.webp); o desenho em SVG fica só se a arte não carregar
+    const arte = EMBLEMAS[defesa ? 'escudo' : 'espadas'];
+    d.innerHTML = `<i style="position:absolute;inset:0;background:rgba(255,255,255,.55)"></i><i style="position:absolute;inset:${defesa ? '8% 10%' : '6% 8%'};display:block;filter:drop-shadow(0 0 4px rgba(255,255,255,.85)) drop-shadow(0 1px 2px rgba(0,0,0,.35))">${arte && arte.complete && arte.naturalWidth ? `<img src="${arte.src}" style="width:100%;height:100%;object-fit:contain;display:block" alt="">` : (defesa ? SVG_ESCUDO : SVG_ESPADAS)}</i>`;
+    if (r.width > r.height) d.querySelector('i:last-child').style.inset = '8% 22%'; // em defesa a carta está deitada
     camada.append(d);
     d.animate([{ opacity: 0 }, { opacity: 1, offset: .08 }, { opacity: 1, offset: .9 }, { opacity: 0 }], { duration: Math.round(800 * Math.sqrt(R())), easing: 'linear', fill: 'forwards' })
       .finished.then(() => d.remove(), () => d.remove());
@@ -3037,7 +3042,7 @@
     const fais = forte ? Array.from({ length: 10 }, (_, i) => ({ a: Math.random() * Math.PI * 2, v: U * K * (i < 5 ? 2.3 + Math.random() * .3 : .8 + Math.random() * .8), vida: 300 + Math.random() * 700, t: U * (.025 + Math.random() * .03) })) : [];
     const po = Array.from({ length: forte ? 16 : 9 }, () => ({ a: Math.random() * Math.PI * 2, d: .8 + Math.random() * .4, r: .18 + Math.random() * .14 }));
     const flut = peso >= 3 ? Array.from({ length: 6 }, () => ({ x: (Math.random() - .5) * U * 1.6, y: (Math.random() - .3) * U, v: U * (.25 + Math.random() * .3), vida: 1000 + Math.random() * 2000, f: Math.random() * 6 })) : [];
-    const pontas = forte ? Array.from({ length: 150 }, () => ({ q: Math.random(), L: Math.pow(Math.random(), 1.8), a: .35 + Math.random() * .65, b: .006 + Math.random() * .014 })).sort((p, q) => p.q - q.q) : [];
+    const pontas = forte ? Array.from({ length: 90 }, () => ({ q: Math.random(), L: Math.pow(Math.random(), 1.8), a: .35 + Math.random() * .65, b: .006 + Math.random() * .014 })).sort((p, q) => p.q - q.q) : [];
     const D = (peso >= 3 ? 3000 : forte ? 1900 : 1000) * V;
     PART.itens.push({ passo(cx, dt, agora) {
       const t = agora - t0; if (t > D) return false;
@@ -3089,14 +3094,14 @@
           cx.shadowBlur = 0; } }
         // moldura de pontas (card_impact, fxt_imp_006): pontas finas e irregulares, mais densas, em volta da carta, 64% → 100%, 0,6 s
         { const u = t / (600 * V); if (u < 1) { const s = (.9 + .14 * u) * (peso >= 3 ? 1.12 : 1.04), a = .8 * fade(u, .52), W2 = w * s / 2, H2 = h * s / 2, per = 4 * (W2 + H2);
-          cx.shadowColor = 'rgba(255,255,255,.8)'; cx.shadowBlur = U * .05;
+          // v153: sem sombra borrada e sem um degradê por ponta (pesava e travava no Personagem forte); a ponta afina até sumir
+          cx.fillStyle = '#fff';
           for (const P of pontas) { const q = P.q * per; let x, y, nx, ny;
             if (q < W2 * 2) { x = cxm - W2 + q; y = cym - H2; nx = 0; ny = -1; } else if (q < W2 * 2 + H2 * 2) { x = cxm + W2; y = cym - H2 + (q - W2 * 2); nx = 1; ny = 0; }
             else if (q < W2 * 4 + H2 * 2) { x = cxm + W2 - (q - W2 * 2 - H2 * 2); y = cym + H2; nx = 0; ny = 1; } else { x = cxm - W2; y = cym + H2 - (q - W2 * 4 - H2 * 2); nx = -1; ny = 0; }
             const len = U * (.03 + .2 * P.L) * K, b = U * P.b, x0 = x - nx * len * .25, y0 = y - ny * len * .25;
-            const g = cx.createLinearGradient(x0, y0, x + nx * len, y + ny * len); g.addColorStop(0, `rgba(255,255,255,${a * P.a})`); g.addColorStop(1, 'rgba(255,255,255,0)');
-            cx.fillStyle = g; cx.beginPath(); cx.moveTo(x0 - ny * b, y0 + nx * b); cx.lineTo(x + nx * len, y + ny * len); cx.lineTo(x0 + ny * b, y0 - nx * b); cx.closePath(); cx.fill(); }
-          cx.shadowBlur = 0;
+            cx.globalAlpha = a * P.a * .8; cx.beginPath(); cx.moveTo(x0 - ny * b, y0 + nx * b); cx.lineTo(x + nx * len, y + ny * len); cx.lineTo(x0 + ny * b, y0 - nx * b); cx.closePath(); cx.fill(); }
+          cx.globalAlpha = 1;
           cx.lineWidth = U * .025; cx.strokeStyle = `rgba(255,255,255,${.45 * a})`; rr(cx, cxm, cym, W2 * 2, H2 * 2, 3); cx.stroke(); } }
         // faíscas (Particle_01/02): pontos claros que saem para fora e somem depois da metade da vida
         for (const F of fais) { const u = t / (F.vida * V); if (u >= 1) continue; const d = U * .45 + F.v * (F.vida / 1000) * (1 - Math.pow(1 - u, 2)) * .6;

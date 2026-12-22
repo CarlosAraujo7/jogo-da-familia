@@ -151,6 +151,26 @@ def campos():
             img = img.crop(caixa)
         img.thumbnail((1000, 1000), Image.LANCZOS)
         img.save(alvo, 'WEBP', quality=86, method=6)
+    # v153: emblemas da posição no pouso (emblema-espadas, emblema-escudo), gerados em fundo verde: vão para jogo/ui/ sem o verde
+    UI = RAIZ / 'jogo' / 'ui'
+    for arq in arquivos():
+        m = re.match(r'(emblema-[a-z]+)\.(png|jpe?g)$', arq.name)
+        if not arq.is_file() or not m:
+            continue
+        alvo = UI / (m.group(1) + '.webp')
+        if alvo.exists() and alvo.stat().st_mtime >= arq.stat().st_mtime:
+            continue
+        a = np.asarray(Image.open(arq).convert('RGB')).astype(np.float32)
+        r, g, b = a[..., 0], a[..., 1], a[..., 2]
+        verde = g - np.maximum(r, b)
+        alfa = np.clip(1 - (verde - 18) / 50, 0, 1)
+        g2 = np.where(alfa < 1, np.minimum(g, np.maximum(r, b) + 6), g)
+        img = Image.fromarray(np.dstack([r, g2, b, alfa * 255]).astype(np.uint8), 'RGBA')
+        caixa = img.getchannel('A').point(lambda v: 255 if v > 40 else 0).getbbox()
+        if caixa:
+            img = img.crop(caixa)
+        img.thumbnail((512, 512), Image.LANCZOS)
+        img.save(alvo, 'WEBP', quality=88, method=6)
     # v126: cenas da história (cena-<capítulo>-<c|v>, 16:9) para a abertura do capítulo e o meio do duelo
     CENAS = DESTINO.parent / 'cenas'
     CENAS.mkdir(exist_ok=True)
