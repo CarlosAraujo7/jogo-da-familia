@@ -1606,6 +1606,10 @@
       const r = el.getBoundingClientRect();
       const pos = el.querySelector('.pos'), inn = el.querySelector('.in');
       const virada = el.dataset.virada;
+      // v149: a carta que ainda está voando (cópia na #camada) fica escondida mesmo se a mesa se redesenhar no meio do voo
+      // (antes a carta de verdade aparecia na casa, translúcida e girando, antes da cópia chegar)
+      const fimVoo = voando.get(el.dataset.uid);
+      if (fimVoo && fimVoo > performance.now()) { el.animate([{ opacity: 0 }, { opacity: 0 }], { duration: fimVoo - performance.now() }); return; }
       if (a && semVoo.has(el.dataset.uid)) { semVoo.delete(el.dataset.uid); el.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 300, delay: 500 }); return; }
       if (a) {
         let dx = a.r.left - r.left, dy = a.r.top - r.top, sx = a.r.width / r.width, sy = a.r.height / r.height;
@@ -1624,7 +1628,7 @@
           voarHist(el, a.r, voo, a.rp);
           pousar(el, voo);
           // o efeito só aparece depois que a carta assentou e o encaixe terminou
-          maior = Math.max(maior, voo + 380);
+          maior = Math.max(maior, voo + 600); // v149: espera o emblema da posição aparecer antes do efeito
         } else if (pousa && pc()) {
           // computador: a carta desliza da mão até a casa numa curva só, cresce um pouco no meio e assenta macia
           // (a do adversário sai pequena da mão dele: voa um pouco mais devagar para dar para acompanhar)
@@ -2856,7 +2860,9 @@
      diferente na largura e na altura). Agora a cópia voa dentro de uma caixa com a MESMA inclinação do campo:
      sai da mão de pé, vai deitando no caminho até ficar paralela à mesa, um pouco acima da casa, e desce reta,
      encostando inteira de uma vez, do tamanho exato da carta na casa. */
+  const voando = new Map();
   function voarHist(el, r0, voo, rp) {
+    if (el.dataset.uid) voando.set(el.dataset.uid, performance.now() + voo);
     const w = el.offsetWidth, h = el.offsetHeight, plano = el.closest('.op-campo, .meu-grade');
     if (!w || !r0 || !r0.width || !plano) return voarHistTela(el, r0, voo, rp);
     const meu = el.dataset.dono === String(EU);
@@ -2923,17 +2929,24 @@
     g.style.transform = '';
     sb.style.transform = ''; sb.style.left = (L0 + dX) + 'px'; sb.style.top = (T0 + dY) + 'px'; sb.style.width = w * k1 + 'px'; sb.style.height = h * k1 + 'px';
     sb.style.marginLeft = (w - w * k1) / 2 + 'px'; sb.style.marginTop = (h - h * k1) / 2 + 'px';
-    // caminho reto da mão até a casa (a posição só desacelera, nunca volta); a carta se ergue para a câmera no meio
-    // do caminho e assenta no fim, firme
-    const P0x = Xh - Xs, P0y = Yh - Ys, ease = t => 1 - Math.pow(1 - t, 2.4);
+    /* v149, medido de novo quadro a quadro no vídeo do MD (24,95 a 26,3 s), porque o Carlos achou o pouso sem destaque:
+       1) 0–42%: a carta vai da mão até ACIMA da casa, erguida para a câmera (bem mais alta e ~12% maior), com a sombra
+          já na casa; 2) 42–66%: segura no alto; 3) 66–100%: cai reta e acelerando na casa medida (sem passar dela e
+          sem voltar). Ao tocar, uma luz branca sobe pelas bordas e o emblema da posição aparece (impactoHist). */
+    const P0x = Xh - Xs, P0y = Yh - Ys, sobeY = -h * .4, sobeZ = 110;
+    const eo = t => 1 - Math.pow(1 - t, 3), ei = t => t * t;
     const kf = [];
-    for (let i = 0; i <= 20; i++) {
-      const t = i / 20, e = ease(t), lift = Math.sin(Math.PI * Math.min(1, t / .92)) * (t < .92 ? 1 : 0);
-      kf.push({ transform: T(P0x + (dX - P0x) * e, P0y + (dY - P0y) * e, 70 * lift, -incl * (1 - Math.min(1, t / .8)), s0 + (k1 - s0) * e + .05 * lift), offset: t });
+    for (let i = 0; i <= 24; i++) {
+      const t = i / 24;
+      let x, y, L, k, rx;
+      if (t <= .42) { const u = eo(t / .42); x = P0x + (dX - P0x) * u; y = P0y + (dY - P0y) * u; L = u; k = s0 + (k1 - s0) * u; rx = -incl * (1 - u); }
+      else if (t <= .66) { const u = (t - .42) / .24; x = dX; y = dY; L = 1 - .08 * u; k = k1; rx = 0; }
+      else { const u = ei((t - .66) / .34); x = dX; y = dY; L = .92 * (1 - u); k = k1; rx = 0; }
+      kf.push({ transform: T(x, y + sobeY * L, sobeZ * L, rx, k * (1 + .12 * L)), offset: t });
     }
     const vg = g.animate(kf, { duration: voo, fill: 'forwards', easing: 'linear' });
-    sb.animate([{ opacity: 0, filter: 'blur(12px)' }, { opacity: .35, filter: 'blur(9px)', offset: .5 },
-      { opacity: .7, filter: 'blur(2px)', offset: .97 }, { opacity: 0, filter: 'blur(2px)' }], { duration: voo, fill: 'forwards' });
+    sb.animate([{ opacity: 0, filter: 'blur(14px)' }, { opacity: .42, filter: 'blur(10px)', offset: .42 }, { opacity: .48, filter: 'blur(9px)', offset: .66 },
+      { opacity: .8, filter: 'blur(2px)', offset: .98 }, { opacity: 0, filter: 'blur(2px)' }], { duration: voo, fill: 'forwards' });
     vg.finished.then(() => caixa.remove(), () => caixa.remove());
     el.animate([{ opacity: 0 }, { opacity: 0 }], { duration: voo });
   }
@@ -2984,6 +2997,26 @@
     el.animate([{ opacity: 0 }, { opacity: 0 }], { duration: voo });
   }
   // a carta encosta na casa: tremor de 3 px por 120 ms, uma onda azulada na casa e a força (ATQ/DEF) acende embaixo
+  const SVG_ESPADAS = '<svg viewBox="0 0 100 100"><g fill="#fff"><g transform="rotate(-42 50 50)"><path d="M47.5 6 L52.5 6 L53.5 62 L46.5 62 Z"/><rect x="36" y="62" width="28" height="5" rx="2"/><rect x="47" y="67" width="6" height="15" rx="1.5"/><circle cx="50" cy="86" r="4.5"/></g><g transform="rotate(42 50 50)"><path d="M47.5 6 L52.5 6 L53.5 62 L46.5 62 Z"/><rect x="36" y="62" width="28" height="5" rx="2"/><rect x="47" y="67" width="6" height="15" rx="1.5"/><circle cx="50" cy="86" r="4.5"/></g></g></svg>';
+  const SVG_ESCUDO = '<svg viewBox="0 0 100 100"><path fill="#fff" d="M50 8 L84 20 Q84 64 50 92 Q16 64 16 20 Z"/><path fill="none" stroke="rgba(160,200,255,.9)" stroke-width="4" d="M50 20 L73 28 Q72 60 50 80 Q28 60 27 28 Z"/></svg>';
+  function emblemaHist(r, defesa) {
+    const lado = Math.max(r.width, r.height) * 1.15, d = document.createElement('div');
+    d.className = 'emblema-hist';
+    d.style.cssText = `position:fixed;left:${r.left + r.width / 2 - lado / 2}px;top:${r.top + r.height / 2 - lado / 2}px;width:${lado}px;height:${lado}px;z-index:310;pointer-events:none;filter:drop-shadow(0 0 6px rgba(255,255,255,.9)) drop-shadow(0 0 14px rgba(140,200,255,.7))`;
+    d.innerHTML = defesa ? SVG_ESCUDO : SVG_ESPADAS;
+    camada.append(d);
+    d.animate([{ opacity: 0, transform: 'scale(.6)' }, { opacity: 1, transform: 'scale(1.1)', offset: .14 }, { opacity: 1, transform: 'scale(1)', offset: .26 },
+      { opacity: .95, transform: 'scale(1)', offset: .8 }, { opacity: 0, transform: 'scale(.97)' }], { duration: Math.round(720 * Math.sqrt(R())), easing: 'ease-out', fill: 'forwards' })
+      .finished.then(() => d.remove(), () => d.remove());
+  }
+  function bordaLuzHist(r) {
+    const d = document.createElement('div');
+    d.className = 'borda-luz-hist';
+    d.style.cssText = `position:fixed;left:${r.left - 6}px;top:${r.top - r.height * .35}px;width:${r.width + 12}px;height:${r.height * 1.35}px;z-index:305;pointer-events:none;transform-origin:50% 100%`;
+    camada.append(d);
+    d.animate([{ opacity: 0, transform: 'scaleY(.2)' }, { opacity: 1, transform: 'scaleY(1)', offset: .4 }, { opacity: 0, transform: 'scaleY(1.05)' }], { duration: 300, easing: 'ease-out', fill: 'forwards' })
+      .finished.then(() => d.remove(), () => d.remove());
+  }
   function impactoHist(el, casa, peso) {
     const [x, y] = meio(casa), er = (el.querySelector('.pos') || el).getBoundingClientRect(), w = Math.max(er.width, er.height);
     // v123 (especificação): encaixe sutil, que dá peso sem quicar: 100% → 97% → 102% → 100% em 190 ms.
@@ -3002,6 +3035,11 @@
       faiscas(x, y + w * .3, '#c9a77a', 26, .55);
       ondaCanvas(x, y + w * .25, '#d8c29c', w * 1.3, 620, 14);
     }
+    // v149: como no MD, ao tocar a casa uma luz branca sobe pelas bordas da carta e o emblema da posição aparece grande
+    // por cima (espadas cruzadas em ataque, escudo em defesa) por ~0,7 s; carta virada e Truque não têm emblema
+    const cc = el.dataset.uid && S.todas.get(el.dataset.uid);
+    if (cc && el.dataset.virada !== '1') bordaLuzHist(er);
+    if (cc && cc.tipo === 'parente' && !cc.moita && el.dataset.virada !== '1') emblemaHist(er, !!cc.defesa);
     // v128: no Master Duel, ao deitar a carta acende um contorno de luz branca que se apaga em ~0,3 s (sem onda)
     const fc = el.querySelector('.face');
     if (fc) fc.animate([{ boxShadow: '0 0 0 1px rgba(255,255,255,.95), 0 0 18px 6px rgba(255,255,255,.75)' }, { boxShadow: '0 0 0 1px rgba(255,255,255,.4), 0 0 10px 3px rgba(255,255,255,.25)', offset: .45 }, { boxShadow: '0 2px 6px rgba(0,0,0,.45)' }], { duration: 380, easing: 'ease-out' });

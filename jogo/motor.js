@@ -497,8 +497,11 @@
     await pouso(c); // brilho, "Chegou com tudo!" e efeito de entrada saem no mesmo instante do "tum", não depois da animação inteira
     if (especial && P.id !== EU) await destaque(c, P, `Chamado por ${quem ? quem.nome : P.nome}`, 'fez uma Invocação Especial');
     if (especial) await chamadoFx(quem, c);
-    else if (!moita) seloFx(c); // acende ao pousar, junto com o efeito de entrada (sem esperar o brilho acabar)
+    else if (!moita && !S.historia) seloFx(c); // acende ao pousar, junto com o efeito de entrada (sem esperar o brilho acabar)
     if (!moita && (c.especial || atk(c) >= 3000)) await entradaEpica(c);
+    // v149, Modo História: como no Master Duel, primeiro o emblema da posição aparece na carta e só depois vem o efeito
+    // (Personagem sem efeito ao entrar não acende: no MD só aparece o emblema)
+    if (!moita && !especial && S.historia && habs(c).some(h => h.quando === 'entrar')) { await espera(520); seloFx(c); }
     if (!moita) await usarHab(c, 'entrar');
     await animando;
     if (!moita && noCampo(c)) {

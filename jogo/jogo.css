@@ -2724,3 +2724,11 @@ html.pc .painel.menu-painel.cf-hist { display: block; width: min(600px, 92vw); m
 .mesa.pc.hist .slot .carta.alvo::after { width: 26px !important; height: 17px !important; top: -30px !important; }
 .mesa.pc.hist .op-campo .slot .carta.alvo::after { top: auto !important; bottom: -30px !important; }
 .mesa.pc.hist .slot .carta.alvo:hover .pos, .mesa.pc.hist .slot .carta.alvo.hov .pos, .mesa.pc.hist .slot .carta.mirado .pos { translate: 0 -10px !important; }
+
+/* v149 · Modo História: luz branca que sobe pelas bordas da carta ao pousar (como no Master Duel) */
+.borda-luz-hist { background: linear-gradient(90deg, rgba(255,255,255,.95) 0, rgba(255,255,255,.35) 7px, transparent 14px, transparent calc(100% - 14px), rgba(255,255,255,.35) calc(100% - 7px), rgba(255,255,255,.95) 100%);
+  -webkit-mask: linear-gradient(to top, #000 55%, transparent); mask: linear-gradient(to top, #000 55%, transparent); border-radius: 6px; filter: blur(1px) drop-shadow(0 0 6px #fff); }
+.emblema-hist svg { width: 100%; height: 100%; display: block; }
+/* v149 · Modo História: sem o contorno da casa que girava para deitar (aparecia translúcido antes da carta chegar);
+   a casa do campo já é quadrada e cabe a carta deitada */
+.mesa.pc.hist .slot > .casa { display: none; }

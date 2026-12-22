@@ -253,3 +253,4 @@ Não mexer, a não ser que o Carlos libere.
   - Mundos Fantasia, Música e Espaço.
 - Coletânea: site simples, histórias por texto ou áudio, perguntas por pessoa.
 - Ideias antigas ainda abertas fora do Modo História: mais 20 cartas por mundo; fotos de perfil.
+- [x] Pouso com destaque, como no Master Duel (21/12, depois da v148): sobe acima da casa, segura e cai; luz nas bordas e emblema da posição. Feito na v149.
