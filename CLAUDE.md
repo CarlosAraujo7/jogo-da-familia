@@ -182,6 +182,9 @@ Feito na v149 (21/12/2026, só no Modo História 1x1 do computador), pelo pouso 
 - Ao tocar, uma luz branca sobe pelas bordas (`bordaLuzHist`) e o emblema da posição aparece grande por cima por ~0,7 s (`emblemaHist`: espadas cruzadas em ataque, escudo em defesa; carta virada e Truque não têm).
 - O efeito "ao entrar" só começa depois do emblema; Personagem sem efeito ao entrar não acende mais.
 - Sem o contorno da casa que girava antes da carta em defesa chegar (`.casa` escondida no Modo História); a carta que ainda voa fica escondida se a mesa se redesenhar (`voando`).
+Feito na v150 (21/12/2026, só no Modo História 1x1 do computador), com a receita dos efeitos tirada do próprio Master Duel instalado (UnityPy lendo `masterduel_Data/data.unity3d`: `fxp_somldg_Hand_001`, `fxp_somldg_Special_S1/S2_001`, `fxp_OverFrame_Landing`, `fxp_hit*_S2_001`; só tempos, tamanhos e curvas, redesenhados no canvas, nenhuma textura do jogo no repositório):
+- Pouso (`pousoMD`): todo Personagem em pé solta uma parede de luz quente pelas bordas (0 → 1 em 15% → 0 em 1 s) e um clarão na carta; o emblema entra 0,11 s depois. Peso 2: anel no chão, sombra em volta, coroa dourada de 0,3 s, moldura de pontas, faíscas e poeira de 1,8 s. Peso 3: tudo 1,5x, contorno da moldura em arco-íris (aos 0,6 s) e brilhos flutuando.
+- Golpe (`golpeMD`, junto da esfera): anel de choque de 0,2 s, estrela de luz que encolhe em 0,4 s, luz no meio por 2 s, anel largo de 1 s e três estouros menores em volta.
 **Cenas da história (20/12/2026):** cenas animadas da própria história (não de cenário), na abertura de cada capítulo e maiores no meio do duelo. **Nelas aparecem só o Carlos e a Virna**: nunca Pedro, Milena nem outra pessoa. Prompts em `acervo/PROMPTS-CENAS.txt`.
 Pendente (lista completa em `docs/PEDIDOS-CARLOS.md`):
 - A especificação pedia giro no meio do voo para a carta baixada; ficou sem giro, porque ele pediu isso direto.

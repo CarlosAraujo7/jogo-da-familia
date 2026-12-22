@@ -99,7 +99,7 @@
   let cfg = carregarCfg();
   Motor.ligar(tela, cfg);
   let S = null;
-  if (location.hostname === "localhost") { window.__duelo = () => S; window.__render = () => render(); window.__som = () => som; window.__carta = (id, dono) => novaCarta(id, dono); window.__destruir = c => destruir(c); window.__dano = (id, n) => dano(S.jogadores[id], n); window.__fx = () => ({ faixa, letreiro, mirar, revelarCompra, AZUL, VERMELHO }); } // só para testes locais
+  if (location.hostname === "localhost") { window.__duelo = () => S; window.__render = () => render(); window.__som = () => som; window.__carta = (id, dono) => novaCarta(id, dono); window.__destruir = c => destruir(c); window.__dano = (id, n) => dano(S.jogadores[id], n); window.__fx = () => ({ faixa, letreiro, mirar, revelarCompra, AZUL, VERMELHO, pousoMD, golpeMD, esferaGolpe }); } // só para testes locais
 
   function carregarCfg() {
     try {
@@ -3017,6 +3017,103 @@
     d.animate([{ opacity: 0, transform: 'scaleY(.2)' }, { opacity: 1, transform: 'scaleY(1)', offset: .4 }, { opacity: 0, transform: 'scaleY(1.05)' }], { duration: 300, easing: 'ease-out', fill: 'forwards' })
       .finished.then(() => d.remove(), () => d.remove());
   }
+  /* v150 · pouso com a receita do próprio Master Duel (tirada dos efeitos do jogo instalado: fxp_somldg_Hand_001,
+     fxp_somldg_Special_S1/S2_001, fxp_OverFrame_Landing; só os tempos, tamanhos e curvas, desenhados aqui no canvas).
+     Todo Personagem em pé: parede de luz quente subindo das bordas da carta (alfa 0 → 1 em 15% → 0 em 1 s) e um clarão
+     na carta. Forte (peso 2): anel no chão (41% → 82% em 14% do tempo → 100%, 1 s), sombra em volta, coroa de luz dourada
+     de 0,3 s, moldura de pontas (64% → 100%, 0,6 s), faíscas e poeira que se abre por 1,8 s. Muito forte (peso 3): tudo
+     1,5x maior, o contorno da moldura em cores de arco-íris (entra aos 0,6 s, 57% → 100%) e brilhos que ficam flutuando. */
+  function pousoMD(er, peso) {
+    partCanvas();
+    const t0 = performance.now(), cxm = er.left + er.width / 2, cym = er.top + er.height / 2, w = er.width, h = er.height, U = Math.max(w, h);
+    const V = Math.sqrt(R()), K = peso >= 3 ? 1.5 : 1, forte = peso >= 2, QUENTE = '#ffd27a';
+    const ease3 = (u, a, b, c) => u < .14 ? a + (b - a) * (u / .14) : b + (c - b) * ((u - .14) / .86); // curvas do MD: sobe rápido até 14%, depois devagar
+    const fade = (u, ate) => u < ate ? 1 : Math.max(0, 1 - (u - ate) / (1 - ate));
+    const rr = (cx, x, y, ww, hh, r) => { cx.beginPath(); cx.roundRect(x - ww / 2, y - hh / 2, ww, hh, r); };
+    const fais = forte ? Array.from({ length: 10 }, (_, i) => ({ a: Math.random() * Math.PI * 2, v: U * K * (i < 5 ? 2.3 + Math.random() * .3 : .8 + Math.random() * .8), vida: 300 + Math.random() * 700, t: U * (.025 + Math.random() * .03) })) : [];
+    const po = Array.from({ length: forte ? 16 : 9 }, () => ({ a: Math.random() * Math.PI * 2, d: .8 + Math.random() * .4, r: .18 + Math.random() * .14 }));
+    const flut = peso >= 3 ? Array.from({ length: 6 }, () => ({ x: (Math.random() - .5) * U * 1.6, y: (Math.random() - .3) * U, v: U * (.25 + Math.random() * .3), vida: 1000 + Math.random() * 2000, f: Math.random() * 6 })) : [];
+    const pontas = forte ? Array.from({ length: 150 }, () => ({ q: Math.random(), L: Math.pow(Math.random(), 1.8), a: .35 + Math.random() * .65, b: .006 + Math.random() * .014 })).sort((p, q) => p.q - q.q) : [];
+    const D = (peso >= 3 ? 3000 : forte ? 1900 : 1000) * V;
+    PART.itens.push({ passo(cx, dt, agora) {
+      const t = agora - t0; if (t > D) return false;
+      cx.save();
+      // sombra em volta da casa (BK do MD): escurece o chão em volta, sem escurecer a carta
+      if (forte && t < 1000 * V) {
+        const u = t / (1000 * V), raio = U * .8 * K * (u < .44 ? .4 + .32 * u / .44 : .72 - .09 * (u - .44) / .56), a = .38 * fade(u, .2);
+        cx.globalCompositeOperation = 'source-over';
+        cx.save(); cx.beginPath(); cx.rect(0, 0, innerWidth, innerHeight); cx.roundRect(er.left, er.top, w, h, 4); cx.clip('evenodd');
+        const g = cx.createRadialGradient(cxm, cym, U * .3, cxm, cym, raio * 1.6);
+        g.addColorStop(0, `rgba(0,0,0,${a})`); g.addColorStop(1, 'rgba(0,0,0,0)');
+        cx.fillStyle = g; cx.beginPath(); cx.ellipse(cxm, cym, raio * 1.6, raio * 1.45, 0, 0, Math.PI * 2); cx.fill(); cx.restore();
+      }
+      // poeira (FOG): baforadas que se abrem em volta da casa por 1,8 s
+      { const dur = (forte ? 1800 : 1100) * V, u = t / dur;
+        if (u < 1) { cx.globalCompositeOperation = 'source-over';
+          cx.save(); cx.beginPath(); cx.rect(0, 0, innerWidth, innerHeight); cx.roundRect(er.left + w * .1, er.top + h * .1, w * .8, h * .8, 4); cx.clip('evenodd');
+          const abre = ease3(u, .16, .48, 1), a = (forte ? .34 : .22) * fade(u, .2);
+          for (const P of po) {
+            const d = U * (.5 + .75 * abre * K) * P.d, px = cxm + Math.cos(P.a) * d, py = cym + Math.sin(P.a) * d * .9, r = U * P.r * K * (.6 + abre * .8);
+            const g = cx.createRadialGradient(px, py, 0, px, py, r);
+            g.addColorStop(0, `rgba(214,198,170,${a})`); g.addColorStop(1, 'rgba(214,198,170,0)');
+            cx.fillStyle = g; cx.beginPath(); cx.arc(px, py, r, 0, Math.PI * 2); cx.fill();
+          }
+          cx.restore(); } }
+      cx.globalCompositeOperation = 'lighter';
+      // parede de luz das bordas (fxl_card_edge): quente, sobe mais pelo alto da carta, como uma chama parada
+      { const dur = 1000 * V, u = t / dur;
+        if (u < 1) {
+          const a = (u < .15 ? u / .15 : 1 - (u - .15) / .85) * (forte ? 1 : .85), sobe = h * (.35 + .35 * Math.min(1, u / .3)) * K, lado = w * .16 * K;
+          const faixa = (x0, y0, x1, y1, gx0, gy0, gx1, gy1) => { const g = cx.createLinearGradient(gx0, gy0, gx1, gy1); g.addColorStop(0, `rgba(255,246,222,${.95 * a})`); g.addColorStop(.35, rgba(QUENTE, .55 * a)); g.addColorStop(1, rgba(QUENTE, 0)); cx.fillStyle = g; cx.fillRect(x0, y0, x1 - x0, y1 - y0); };
+          faixa(er.left - lado * .2, er.top - sobe, er.right + lado * .2, er.top, 0, er.top, 0, er.top - sobe);           // alto
+          faixa(er.left - lado, er.top - sobe * .5, er.left, er.bottom, er.left, 0, er.left - lado, 0);                   // esquerda
+          faixa(er.right, er.top - sobe * .5, er.right + lado, er.bottom, er.right, 0, er.right + lado, 0);               // direita
+          faixa(er.left, er.bottom, er.right, er.bottom + h * .06, 0, er.bottom, 0, er.bottom + h * .06);                  // baixo
+          cx.lineWidth = 2; cx.strokeStyle = `rgba(255,250,235,${.9 * a})`; rr(cx, cxm, cym, w, h, 4); cx.stroke();
+        } }
+      // clarão na carta (cardFlash00)
+      if (t < 240 * V) { const a = .5 * (1 - t / (240 * V)); cx.fillStyle = `rgba(255,255,255,${a})`; rr(cx, cxm, cym, w, h, 4); cx.fill(); }
+      if (forte) {
+        // anel no chão (RING): abre rápido e some
+        { const u = t / (1000 * V); if (u < 1) { const raio = U * 1.15 * K * ease3(u, .41, .82, 1), a = fade(u, .2);
+          cx.lineWidth = Math.max(2, U * .09 * K * (1 - u * .7)); cx.strokeStyle = `rgba(255,244,214,${.75 * a})`;
+          cx.beginPath(); cx.ellipse(cxm, cym, raio, raio * .9, 0, 0, Math.PI * 2); cx.stroke();
+          cx.lineWidth = Math.max(1, U * .03 * K); cx.strokeStyle = rgba(QUENTE, .5 * a); cx.beginPath(); cx.ellipse(cxm, cym, raio * .9, raio * .81, 0, 0, Math.PI * 2); cx.stroke(); } }
+        // coroa de luz dourada (impact_01..04): 0,3 s, cresce 33% → 74% → 100% e só some no fim
+        { const u = t / (300 * V); if (u < 1) { const s = ease3(u, .33, .74, 1) * 1.45 * K, a = fade(u, .8);
+          cx.shadowColor = 'rgba(255,212,0,.9)'; cx.shadowBlur = U * .25;
+          cx.lineWidth = U * .05; cx.strokeStyle = `rgba(255,226,120,${.85 * a})`; rr(cx, cxm, cym, w * s, h * s, 8); cx.stroke();
+          cx.shadowBlur = 0; } }
+        // moldura de pontas (card_impact, fxt_imp_006): pontas finas e irregulares, mais densas, em volta da carta, 64% → 100%, 0,6 s
+        { const u = t / (600 * V); if (u < 1) { const s = (.64 + .36 * u) * 1.32 * K, a = .8 * fade(u, .52), W2 = w * s / 2, H2 = h * s / 2, per = 4 * (W2 + H2);
+          cx.shadowColor = 'rgba(255,255,255,.8)'; cx.shadowBlur = U * .05;
+          for (const P of pontas) { const q = P.q * per; let x, y, nx, ny;
+            if (q < W2 * 2) { x = cxm - W2 + q; y = cym - H2; nx = 0; ny = -1; } else if (q < W2 * 2 + H2 * 2) { x = cxm + W2; y = cym - H2 + (q - W2 * 2); nx = 1; ny = 0; }
+            else if (q < W2 * 4 + H2 * 2) { x = cxm + W2 - (q - W2 * 2 - H2 * 2); y = cym + H2; nx = 0; ny = 1; } else { x = cxm - W2; y = cym + H2 - (q - W2 * 4 - H2 * 2); nx = -1; ny = 0; }
+            const len = U * (.03 + .2 * P.L) * K, b = U * P.b, x0 = x - nx * len * .25, y0 = y - ny * len * .25;
+            const g = cx.createLinearGradient(x0, y0, x + nx * len, y + ny * len); g.addColorStop(0, `rgba(255,255,255,${a * P.a})`); g.addColorStop(1, 'rgba(255,255,255,0)');
+            cx.fillStyle = g; cx.beginPath(); cx.moveTo(x0 - ny * b, y0 + nx * b); cx.lineTo(x + nx * len, y + ny * len); cx.lineTo(x0 + ny * b, y0 - nx * b); cx.closePath(); cx.fill(); }
+          cx.shadowBlur = 0;
+          cx.lineWidth = U * .025; cx.strokeStyle = `rgba(255,255,255,${.45 * a})`; rr(cx, cxm, cym, W2 * 2, H2 * 2, 3); cx.stroke(); } }
+        // faíscas (Particle_01/02): pontos claros que saem para fora e somem depois da metade da vida
+        for (const F of fais) { const u = t / (F.vida * V); if (u >= 1) continue; const d = U * .45 + F.v * (F.vida / 1000) * (1 - Math.pow(1 - u, 2)) * .6;
+          brilho(cx, cxm + Math.cos(F.a) * d, cym + Math.sin(F.a) * d * .9, F.t * 2.4, QUENTE, .95 * fade(u, .53)); }
+      }
+      if (peso >= 3) {
+        // contorno da moldura em arco-íris (OverFrame): entra aos 0,6 s e cresce de 57% a 100% em 0,8 s
+        { const u = (t - 600 * V) / (800 * V); if (u > 0 && u < 1) { const s = ease3(u, .57, .81, 1) * 1.75, a = u < .1 ? u / .1 : 1 - (u - .1) / .9;
+          const g = cx.createLinearGradient(cxm, cym - h * s / 2, cxm, cym + h * s / 2);
+          ['#ffb3d9', '#fff3a8', '#a8f0ff', '#c6b8ff', '#ffb3d9'].forEach((c, i) => g.addColorStop(i / 4, rgba(c, .9 * a)));
+          cx.lineWidth = Math.max(2, U * .035); cx.strokeStyle = g; rr(cx, cxm, cym, w * s, h * s, 6); cx.stroke();
+          cx.lineWidth = 1.5; cx.strokeStyle = `rgba(255,255,255,${.8 * a})`; rr(cx, cxm, cym, w * s * .93, h * s * .93, 5); cx.stroke(); } }
+        // brilhos que ficam flutuando (afterglow)
+        for (const P of flut) { const u = (t - 100) / (P.vida * V); if (u <= 0 || u >= 1) continue;
+          brilho(cx, cxm + P.x + Math.sin(P.f + u * 6) * U * .05, cym + P.y - P.v * u * P.vida / 1000, U * .05, QUENTE, .8 * fade(u, .2)); }
+      }
+      cx.restore();
+    } });
+    partRodar();
+  }
   function impactoHist(el, casa, peso) {
     const [x, y] = meio(casa), er = (el.querySelector('.pos') || el).getBoundingClientRect(), w = Math.max(er.width, er.height);
     // v123 (especificação): encaixe sutil, que dá peso sem quicar: 100% → 97% → 102% → 100% em 190 ms.
@@ -3032,14 +3129,13 @@
       rc.style.backgroundImage = `url(ui/racha-3-${Math.floor(Math.random() * 3)}.webp)`;
       casa.append(rc);
       rc.animate([{ opacity: 0, transform: 'scale(.55)' }, { opacity: 1, transform: 'scale(1)', offset: .05 }, { opacity: 1, transform: 'scale(1)', offset: .7 }, { opacity: 0, transform: 'scale(1)' }], { duration: 2600, easing: 'ease-out', fill: 'forwards' }).finished.then(() => rc.remove(), () => rc.remove());
-      faiscas(x, y + w * .3, '#c9a77a', 26, .55);
-      ondaCanvas(x, y + w * .25, '#d8c29c', w * 1.3, 620, 14);
     }
     // v149: como no MD, ao tocar a casa uma luz branca sobe pelas bordas da carta e o emblema da posição aparece grande
     // por cima (espadas cruzadas em ataque, escudo em defesa) por ~0,7 s; carta virada e Truque não têm emblema
     const cc = el.dataset.uid && S.todas.get(el.dataset.uid);
-    if (cc && el.dataset.virada !== '1') bordaLuzHist(er);
-    if (cc && cc.tipo === 'parente' && !cc.moita && el.dataset.virada !== '1') emblemaHist(er, !!cc.defesa);
+    // v150: a luz das bordas agora segue a receita do MD (pousoMD); o emblema entra ~0,11 s depois do toque, como no vídeo
+    if (cc && el.dataset.virada !== '1') { if (cc.tipo === 'parente' && !cc.moita) pousoMD(er, peso); else bordaLuzHist(er); }
+    if (cc && cc.tipo === 'parente' && !cc.moita && el.dataset.virada !== '1') setTimeout(() => emblemaHist(er, !!cc.defesa), 110 * Math.sqrt(R()));
     // v128: no Master Duel, ao deitar a carta acende um contorno de luz branca que se apaga em ~0,3 s (sem onda)
     const fc = el.querySelector('.face');
     if (fc) fc.animate([{ boxShadow: '0 0 0 1px rgba(255,255,255,.95), 0 0 18px 6px rgba(255,255,255,.75)' }, { boxShadow: '0 0 0 1px rgba(255,255,255,.4), 0 0 10px 3px rgba(255,255,255,.25)', offset: .45 }, { boxShadow: '0 2px 6px rgba(0,0,0,.45)' }], { duration: 380, easing: 'ease-out' });
@@ -3157,6 +3253,7 @@
     const wAlvo = direto ? rr.width * 1.4 : (alvoEl.getBoundingClientRect().width || 80);
     // v146: como no Master Duel, uma esfera de energia da cor de quem ataca explode em cima do alvo (maior quanto mais forte)
     esferaGolpe(x, y, wAlvo, corLado, atk(a), letal);
+    golpeMD(x, y, wAlvo, corLado, atk(a), letal);
     fogoImpacto(x, y, wAlvo, forca);
     if (atk(a) >= 2500) chamasHist(x, y, wAlvo, atk(a) >= 4000 || letal);
     if (direto) { const rc = alvoFx.getBoundingClientRect(); cupulaHist(rc.left + rc.width / 2, rc.top + rc.height / 2, Math.min(170, Math.max(rc.height * 1.6, 110)), corLado, letal); }
@@ -3204,6 +3301,38 @@
         cx.lineWidth = Math.max(1.5, w * .09 * (1 - u)); cx.strokeStyle = rgba(QUENTE, a);
         cx.beginPath(); cx.ellipse(x, y, R, R * .38, 0, 0, Math.PI * 2); cx.stroke();
       });
+    } });
+    partRodar();
+  }
+  /* v150 · camadas do golpe tiradas do fxp_hit*_S2_001 do Master Duel: anel de choque que abre em 0,2 s, estrela
+     de luz que encolhe em 0,4 s, luz no meio que fica 2 s, anel largo que entra, segura e sai em 1 s, e três estouros
+     menores em volta (0, 0,2 e 0,4 s), cada um com seu anelzinho. Sem riscos de luz. */
+  function golpeMD(x, y, w, cor, forcaAtk, letal) {
+    partCanvas();
+    const t0 = performance.now(), k = Math.min(2.2, .85 + forcaAtk / 2600) * (letal ? 1.3 : 1), V = Math.sqrt(R()), U = w * k;
+    const sub = [0, 200, 400].map(at => ({ at: at * V, a: Math.random() * Math.PI * 2, d: U * (.35 + Math.random() * .4) }));
+    PART.itens.push({ passo(cx, dt, agora) {
+      const t = agora - t0; if (t > 2000 * V) return false;
+      cx.save(); cx.globalCompositeOperation = 'lighter';
+      // luz do meio: acende até 19% e apaga devagar em 2 s, encolhendo para 48%
+      { const u = t / (2000 * V), a = u < .19 ? u / .19 : 1 - (u - .19) / .81; brilho(cx, x, y, U * .75 * (1 - .52 * u), cor, .5 * a); }
+      // anel de choque (IMP_Ring): 0 → 100% em 0,2 s, some depois de 55%
+      { const u = t / (200 * V); if (u < 1) { const r = U * 1.6 * u, a = u < .55 ? 1 : 1 - (u - .55) / .45;
+        cx.lineWidth = Math.max(2, U * .12 * (1 - u)); cx.strokeStyle = `rgba(255,255,255,${.85 * a})`; cx.beginPath(); cx.ellipse(x, y, r, r * .85, 0, 0, Math.PI * 2); cx.stroke(); } }
+      // estrela de luz (TOP_Star): começa grande e encolhe a zero em 0,4 s
+      { const u = t / (400 * V); if (u < 1) { const r = U * .6 * (1 - u), a = u < .69 ? 1 : 1 - (u - .69) / .31;
+        const g = cx.createRadialGradient(x, y, 0, x, y, r); g.addColorStop(0, `rgba(255,255,255,${a})`); g.addColorStop(.3, `rgba(255,250,230,${.6 * a})`); g.addColorStop(1, 'rgba(255,255,255,0)');
+        cx.fillStyle = g; cx.beginPath(); cx.arc(x, y, r, 0, Math.PI * 2); cx.fill(); } }
+      // anel largo (TOP_Ring): entra até 14%, segura até 50% e some em 1 s, crescendo de 75% a 84%
+      { const u = t / (1000 * V); if (u < 1) { const r = U * .9 * (.75 + .09 * u), a = u < .14 ? u / .14 : u < .5 ? 1 : 1 - (u - .5) / .5;
+        cx.lineWidth = Math.max(2, U * .07); cx.strokeStyle = rgba(cor, .6 * a); cx.beginPath(); cx.ellipse(x, y, r, r * .85, 0, 0, Math.PI * 2); cx.stroke();
+        cx.lineWidth = 1.5; cx.strokeStyle = `rgba(255,255,255,${.5 * a})`; cx.beginPath(); cx.ellipse(x, y, r * 1.04, r * .88, 0, 0, Math.PI * 2); cx.stroke(); } }
+      // estouros menores em volta (Spark + Sub_Impact_ring)
+      for (const S2 of sub) { const u = (t - S2.at) / (300 * V); if (u <= 0 || u >= 1) continue;
+        const px = x + Math.cos(S2.a) * S2.d, py = y + Math.sin(S2.a) * S2.d * .85, r = U * .3 * (.56 + .44 * u), a = u < .31 ? 1 : 1 - (u - .31) / .69;
+        brilho(cx, px, py, r * .8, cor, .7 * a);
+        cx.lineWidth = 2; cx.strokeStyle = `rgba(255,255,255,${.7 * a})`; cx.beginPath(); cx.arc(px, py, r, 0, Math.PI * 2); cx.stroke(); }
+      cx.restore();
     } });
     partRodar();
   }

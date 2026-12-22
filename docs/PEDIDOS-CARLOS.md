@@ -254,3 +254,4 @@ Não mexer, a não ser que o Carlos libere.
 - Coletânea: site simples, histórias por texto ou áudio, perguntas por pessoa.
 - Ideias antigas ainda abertas fora do Modo História: mais 20 cartas por mundo; fotos de perfil.
 - [x] Pouso com destaque, como no Master Duel (21/12, depois da v148): sobe acima da casa, segura e cai; luz nas bordas e emblema da posição. Feito na v149.
+- [x] Efeitos maiores e pouso com impacto como no Master Duel, pesquisando no próprio jogo (21/12): receita do pouso e do golpe tirada dos arquivos do MD. Feito na v150. Tag Force e Duel Links não estão instalados; a busca na internet não trouxe dados técnicos deles.
