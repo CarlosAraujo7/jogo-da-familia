@@ -164,8 +164,23 @@ def campos():
         img = Image.open(arq).convert('RGB')
         img.thumbnail((1600, 1600), Image.LANCZOS)
         img.save(alvo, quality=93, optimize=True, progressive=True, subsampling=0)
+    # v153: vídeos das cenas (acervo/videos/cena-<capítulo>-<c|v>.mp4, do Gemini, 720p), pequenos na página do capítulo.
+    # Os ruins ficam em acervo/videos/descartados/. Sem som e recomprimidos com o ffmpeg para ficarem leves no site.
+    import shutil, subprocess
+    VID = RAIZ / 'acervo' / 'videos'
+    ff = shutil.which('ffmpeg')
+    for arq in sorted(VID.glob('cena-*.mp4')) if VID.exists() else []:
+        alvo = CENAS / arq.name
+        if alvo.exists() and alvo.stat().st_mtime >= arq.stat().st_mtime:
+            continue
+        if not ff:
+            print('Sem ffmpeg: o vídeo', arq.name, 'não foi copiado')
+            continue
+        subprocess.run([ff, '-y', '-loglevel', 'error', '-i', str(arq), '-an', '-c:v', 'libx264', '-crf', '24', '-preset', 'slow',
+                        '-pix_fmt', 'yuv420p', '-movflags', '+faststart', str(alvo)], check=True)
     (CENAS / 'lista.js').write_text('/* Gerado por ferramentas/artes_jogo.py: cenas da história em jogo/cenas/. */\n'
         'window.CENAS = ' + json.dumps(sorted(f.stem for f in CENAS.glob('cena-*.jpg'))) + ';\n'
+        'window.CENAS_VIDEO = ' + json.dumps(sorted(f.stem for f in CENAS.glob('cena-*.mp4'))) + ';\n'
         'window.CENAS_V = ' + json.dumps(versao(CENAS)) + ';\n', encoding='utf-8')
     # miniaturas para escolher o tabuleiro no menu (leves, para não baixar os cenários inteiros)
     (CAMPOS / 'mini').mkdir(exist_ok=True)

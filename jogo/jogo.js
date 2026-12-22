@@ -2998,16 +2998,19 @@
     el.animate([{ opacity: 0 }, { opacity: 0 }], { duration: voo });
   }
   // a carta encosta na casa: tremor de 3 px por 120 ms, uma onda azulada na casa e a força (ATQ/DEF) acende embaixo
-  const SVG_ESPADAS = '<svg viewBox="0 0 100 100"><g fill="#fff"><g transform="rotate(-42 50 50)"><path d="M47.5 6 L52.5 6 L53.5 62 L46.5 62 Z"/><rect x="36" y="62" width="28" height="5" rx="2"/><rect x="47" y="67" width="6" height="15" rx="1.5"/><circle cx="50" cy="86" r="4.5"/></g><g transform="rotate(42 50 50)"><path d="M47.5 6 L52.5 6 L53.5 62 L46.5 62 Z"/><rect x="36" y="62" width="28" height="5" rx="2"/><rect x="47" y="67" width="6" height="15" rx="1.5"/><circle cx="50" cy="86" r="4.5"/></g></g></svg>';
-  const SVG_ESCUDO = '<svg viewBox="0 0 100 100"><path fill="#fff" d="M50 8 L84 20 Q84 64 50 92 Q16 64 16 20 Z"/><path fill="none" stroke="rgba(160,200,255,.9)" stroke-width="4" d="M50 20 L73 28 Q72 60 50 80 Q28 60 27 28 Z"/></svg>';
+  // v153: espadas largas como as do MD (lâminas cheias em X, guarda e cabo embaixo), dentro da carta
+  const SVG_ESPADAS = '<svg viewBox="0 0 100 140" preserveAspectRatio="none"><g fill="#fff" stroke="rgba(110,110,110,.6)" stroke-width="1.4" stroke-linejoin="round"><path d="M6 4 L30 6 L76 96 L62 104 Z"/><path d="M94 4 L70 6 L24 96 L38 104 Z"/><path d="M54 96 L84 84 L90 94 L60 106 Z"/><path d="M46 96 L16 84 L10 94 L40 106 Z"/><path d="M70 104 L80 122 L72 127 L62 109 Z"/><path d="M30 104 L20 122 L28 127 L38 109 Z"/></g></svg>';
+  const SVG_ESCUDO = '<svg viewBox="0 0 100 140" preserveAspectRatio="none"><path fill="#fff" stroke="rgba(120,120,120,.55)" stroke-width="1.2" d="M50 18 L86 32 Q86 92 50 124 Q14 92 14 32 Z"/><path fill="none" stroke="rgba(150,170,200,.8)" stroke-width="4" d="M50 32 L74 41 Q73 84 50 106 Q27 84 26 41 Z"/></svg>';
+  /* v153 (vídeo do MD, 25,6 s): o emblema fica do tamanho exato da carta, por cima da arte embranquecida, e some de uma
+     vez depois de ~0,75 s. Antes ele saía 15% maior que a carta, com brilho azul, e parecia solto da carta. */
   function emblemaHist(r, defesa) {
-    const lado = Math.max(r.width, r.height) * 1.15, d = document.createElement('div');
+    const d = document.createElement('div');
     d.className = 'emblema-hist';
-    d.style.cssText = `position:fixed;left:${r.left + r.width / 2 - lado / 2}px;top:${r.top + r.height / 2 - lado / 2}px;width:${lado}px;height:${lado}px;z-index:310;pointer-events:none;filter:drop-shadow(0 0 6px rgba(255,255,255,.9)) drop-shadow(0 0 14px rgba(140,200,255,.7))`;
-    d.innerHTML = defesa ? SVG_ESCUDO : SVG_ESPADAS;
+    d.style.cssText = `position:fixed;left:${r.left}px;top:${r.top}px;width:${r.width}px;height:${r.height}px;z-index:310;pointer-events:none;border-radius:4px;overflow:hidden`;
+    d.innerHTML = `<i style="position:absolute;inset:0;background:rgba(255,255,255,.62)"></i><i style="position:absolute;inset:${defesa ? '8% 10%' : '6% 8%'};display:block;filter:drop-shadow(0 0 3px rgba(255,255,255,.9))">${defesa ? SVG_ESCUDO : SVG_ESPADAS}</i>`;
+    if (r.width > r.height) d.querySelector('i:last-child').style.inset = '10% 24%'; // em defesa a carta está deitada
     camada.append(d);
-    d.animate([{ opacity: 0, transform: 'scale(.6)' }, { opacity: 1, transform: 'scale(1.1)', offset: .14 }, { opacity: 1, transform: 'scale(1)', offset: .26 },
-      { opacity: .95, transform: 'scale(1)', offset: .8 }, { opacity: 0, transform: 'scale(.97)' }], { duration: Math.round(720 * Math.sqrt(R())), easing: 'ease-out', fill: 'forwards' })
+    d.animate([{ opacity: 0 }, { opacity: 1, offset: .08 }, { opacity: 1, offset: .9 }, { opacity: 0 }], { duration: Math.round(800 * Math.sqrt(R())), easing: 'linear', fill: 'forwards' })
       .finished.then(() => d.remove(), () => d.remove());
   }
   function bordaLuzHist(r) {
@@ -3024,10 +3027,10 @@
      na carta. Forte (peso 2): anel no chão (41% → 82% em 14% do tempo → 100%, 1 s), sombra em volta, coroa de luz dourada
      de 0,3 s, moldura de pontas (64% → 100%, 0,6 s), faíscas e poeira que se abre por 1,8 s. Muito forte (peso 3): tudo
      1,5x maior, o contorno da moldura em cores de arco-íris (entra aos 0,6 s, 57% → 100%) e brilhos que ficam flutuando. */
-  function pousoMD(er, peso) {
+  function pousoMD(er, peso, frio = false) {
     partCanvas();
     const t0 = performance.now(), cxm = er.left + er.width / 2, cym = er.top + er.height / 2, w = er.width, h = er.height, U = Math.max(w, h);
-    const V = Math.sqrt(R()), K = peso >= 3 ? 1.5 : 1, forte = peso >= 2, QUENTE = '#ffd27a';
+    const V = Math.sqrt(R()), K = peso >= 3 ? 1.5 : 1, forte = peso >= 2, QUENTE = '#ffd27a', COR = frio ? '#cfe6ff' : QUENTE;
     const ease3 = (u, a, b, c) => u < .14 ? a + (b - a) * (u / .14) : b + (c - b) * ((u - .14) / .86); // curvas do MD: sobe rápido até 14%, depois devagar
     const fade = (u, ate) => u < ate ? 1 : Math.max(0, 1 - (u - ate) / (1 - ate));
     const rr = (cx, x, y, ww, hh, r) => { cx.beginPath(); cx.roundRect(x - ww / 2, y - hh / 2, ww, hh, r); };
@@ -3061,16 +3064,15 @@
           }
           cx.restore(); } }
       cx.globalCompositeOperation = 'lighter';
-      // parede de luz das bordas (fxl_card_edge): quente, sobe mais pelo alto da carta, como uma chama parada
-      { const dur = 1000 * V, u = t / dur;
+      // luz das bordas (fxl_card_edge). v153: colada no contorno da carta, sem as faixas retas que subiam acima dela
+      // (no campo inclinado elas pareciam dois pilares dourados na casa de cima)
+      { const dur = 900 * V, u = t / dur;
         if (u < 1) {
-          const a = (u < .15 ? u / .15 : 1 - (u - .15) / .85) * (forte ? 1 : .85), sobe = h * (.35 + .35 * Math.min(1, u / .3)) * K, lado = w * .16 * K;
-          const faixa = (x0, y0, x1, y1, gx0, gy0, gx1, gy1) => { const g = cx.createLinearGradient(gx0, gy0, gx1, gy1); g.addColorStop(0, `rgba(255,246,222,${.95 * a})`); g.addColorStop(.35, rgba(QUENTE, .55 * a)); g.addColorStop(1, rgba(QUENTE, 0)); cx.fillStyle = g; cx.fillRect(x0, y0, x1 - x0, y1 - y0); };
-          faixa(er.left - lado * .2, er.top - sobe, er.right + lado * .2, er.top, 0, er.top, 0, er.top - sobe);           // alto
-          faixa(er.left - lado, er.top - sobe * .5, er.left, er.bottom, er.left, 0, er.left - lado, 0);                   // esquerda
-          faixa(er.right, er.top - sobe * .5, er.right + lado, er.bottom, er.right, 0, er.right + lado, 0);               // direita
-          faixa(er.left, er.bottom, er.right, er.bottom + h * .06, 0, er.bottom, 0, er.bottom + h * .06);                  // baixo
-          cx.lineWidth = 2; cx.strokeStyle = `rgba(255,250,235,${.9 * a})`; rr(cx, cxm, cym, w, h, 4); cx.stroke();
+          const a = (u < .15 ? u / .15 : 1 - (u - .15) / .85) * (forte ? 1 : .85);
+          cx.shadowColor = rgba(COR, .95 * a); cx.shadowBlur = U * .16 * K;
+          cx.lineWidth = Math.max(2, U * .035); cx.strokeStyle = rgba(COR, .75 * a); rr(cx, cxm, cym, w + 2, h + 2, 4); cx.stroke();
+          cx.shadowBlur = U * .06; cx.lineWidth = 2; cx.strokeStyle = `rgba(255,250,235,${.95 * a})`; rr(cx, cxm, cym, w, h, 4); cx.stroke();
+          cx.shadowBlur = 0;
         } }
       // clarão na carta (cardFlash00)
       if (t < 240 * V) { const a = .5 * (1 - t / (240 * V)); cx.fillStyle = `rgba(255,255,255,${a})`; rr(cx, cxm, cym, w, h, 4); cx.fill(); }
@@ -3081,12 +3083,12 @@
           cx.beginPath(); cx.ellipse(cxm, cym, raio, raio * .9, 0, 0, Math.PI * 2); cx.stroke();
           cx.lineWidth = Math.max(1, U * .03 * K); cx.strokeStyle = rgba(QUENTE, .5 * a); cx.beginPath(); cx.ellipse(cxm, cym, raio * .9, raio * .81, 0, 0, Math.PI * 2); cx.stroke(); } }
         // coroa de luz dourada (impact_01..04): 0,3 s, cresce 33% → 74% → 100% e só some no fim
-        { const u = t / (300 * V); if (u < 1) { const s = ease3(u, .33, .74, 1) * 1.45 * K, a = fade(u, .8);
+        { const u = t / (300 * V); if (u < 1) { const s = 1 + ease3(u, .33, .74, 1) * .1 * K, a = fade(u, .5);
           cx.shadowColor = 'rgba(255,212,0,.9)'; cx.shadowBlur = U * .25;
           cx.lineWidth = U * .05; cx.strokeStyle = `rgba(255,226,120,${.85 * a})`; rr(cx, cxm, cym, w * s, h * s, 8); cx.stroke();
           cx.shadowBlur = 0; } }
         // moldura de pontas (card_impact, fxt_imp_006): pontas finas e irregulares, mais densas, em volta da carta, 64% → 100%, 0,6 s
-        { const u = t / (600 * V); if (u < 1) { const s = (.64 + .36 * u) * 1.32 * K, a = .8 * fade(u, .52), W2 = w * s / 2, H2 = h * s / 2, per = 4 * (W2 + H2);
+        { const u = t / (600 * V); if (u < 1) { const s = (.9 + .14 * u) * (peso >= 3 ? 1.12 : 1.04), a = .8 * fade(u, .52), W2 = w * s / 2, H2 = h * s / 2, per = 4 * (W2 + H2);
           cx.shadowColor = 'rgba(255,255,255,.8)'; cx.shadowBlur = U * .05;
           for (const P of pontas) { const q = P.q * per; let x, y, nx, ny;
             if (q < W2 * 2) { x = cxm - W2 + q; y = cym - H2; nx = 0; ny = -1; } else if (q < W2 * 2 + H2 * 2) { x = cxm + W2; y = cym - H2 + (q - W2 * 2); nx = 1; ny = 0; }
@@ -3136,6 +3138,7 @@
     const cc = el.dataset.uid && S.todas.get(el.dataset.uid);
     // v150: a luz das bordas agora segue a receita do MD (pousoMD); o emblema entra ~0,11 s depois do toque, como no vídeo
     if (cc && el.dataset.virada !== '1') { if (cc.tipo === 'parente' && !cc.moita) pousoMD(er, peso); else bordaLuzHist(er); }
+    else if (cc) pousoMD(er, 1, true); // v153: carta virada também tem destaque ao deitar (luz fria nas bordas e poeira), sem emblema
     if (cc && cc.tipo === 'parente' && !cc.moita && el.dataset.virada !== '1') setTimeout(() => emblemaHist(er, !!cc.defesa), 110 * Math.sqrt(R()));
     // v128: no Master Duel, ao deitar a carta acende um contorno de luz branca que se apaga em ~0,3 s (sem onda)
     const fc = el.querySelector('.face');
