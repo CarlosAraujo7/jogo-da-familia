@@ -47,7 +47,7 @@ Nomes: só Carlos, Virna, Pedro e Milena aparecem com o nome real; os outros usa
 
 ### Tela e abertura
 - [x] **Tela cheia sempre (20/12):** ao abrir o link do jogo, já fica em tela cheia e não sai mais. Isso substitui o pedido de 19/12 de não abrir em tela cheia. O navegador não deixa entrar em tela cheia sem um clique, então ela entra no primeiro clique e volta sozinha se sair.
-- [ ] Tela inicial própria do Modo História, com outra interface. O duelo continua parecido.
+- [x] Tela inicial própria do Modo História, com outra interface. O duelo continua parecido. v151: no computador, a capa virou a tela inicial de um jogo: o cenário do capítulo atual em tela cheia, o Carlos e a Virna de corpo inteiro se encarando (cada um na cor do seu lado), o menu à esquerda (Continuar, Nova campanha, Mapa da campanha, mesa de sempre), a barra de progresso dos 4 capítulos e poeira subindo devagar. O **Mapa da campanha** mostra os capítulos por etapa, os caminhos do bem (azul) e do mal (vermelho), o caminho já feito (dourado), onde você está e os 6 finais. No celular continua a capa de antes.
 
 ### Carta indo para o campo
 - [x] **Mostrar o caminho da carta (20/12):** ela não pode ir quase instantaneamente para cima da casa, parar e só então pousar. O trajeto da mão até a casa tem que ser visto, reto e longo como no Master Duel, e depois vem o pouso agressivo.
@@ -70,16 +70,16 @@ Nomes: só Carlos, Virna, Pedro e Milena aparecem com o nome real; os outros usa
 - [x] **Defesa não descentraliza nada (20/12):** quando uma carta fica em defesa, o campo e os outros componentes não se mexem. O espaço entre as casas já tem que caber a carta deitada.
 - [x] **O campo vai se degradando** conforme o dono perde vida, o meu e o do adversário (20/12). Rachaduras e escurecimento aos poucos, sem pontilhado.
 - [x] Os dois campos com praticamente o mesmo tamanho. A perspectiva era de 25° (20/12/2026); em 21/12 o Carlos achou que dava tontura e caiu para 8°.
-- [ ] Bolinhas de invocação com uma arte melhor, como uma cruz igual à do logo das cartas (19/12).
-- [ ] Cemitério menor, mais redondo, na segunda fileira, perto de cada jogador (19/12).
-- [ ] Baralho longe da mão (19/12).
-- [ ] Carta posicionada não perde o logo nem dá bug no hover (19/12).
+- [x] Bolinhas de invocação com uma arte melhor, como uma cruz igual à do logo das cartas (19/12). Feito na v111 (estrelas de quatro pontas, as do verso das cartas, no lugar das bolinhas de nível); conferido em 22/12.
+- [x] Cemitério menor, mais redondo, na segunda fileira, perto de cada jogador (19/12). Feito na v111 (redondo, ao lado da fileira de trás); conferido em 22/12.
+- [x] Baralho longe da mão (19/12). Feito na v111 e ajustado na v137 (fora da placa, no canto); conferido em 22/12.
+- [x] Carta posicionada não perde o logo nem dá bug no hover (19/12). Conferido na v148 (verso das cartas baixadas dos dois lados).
 
 ### Baralho extra, Sincro e Fusão
 - [x] **Baralho extra no canto esquerdo (20/12):** as Sincros e as Fusões ficam ali, visíveis.
 - [x] **Só invoca o que ainda está no baralho extra.** Uma Sincro ou Fusão no Cemitério não pode ser invocada de novo.
 - [x] **Animação da Sincro melhor (20/12):** mais elaborada e no padrão Master Duel.
-- [ ] Fusão em furacão: a carta nova sai do centro do redemoinho (19/12). Conferir se está no Modo História.
+- [x] Fusão em furacão: a carta nova sai do centro do redemoinho (19/12). Conferido em 22/12: as Fusões acontecem no Modo História (57 Pedro e Milena de Gala, 8 Virna e as Gatas e 3 Grandes Amores em 90 duelos de teste) e usam o mesmo furacão do computador (`furacaoPc`), com a carta nascendo do centro.
 - [x] Sacrifício (Invocação-Tributo): ainda não existe nas regras. Conferido em 20/12: já existe (nível 5 e 6 pede 1, nível 7 ou mais pede 2; a carta forte entra na casa da sacrificada). v131: depois das brasas, um pilar de luz dourada desce na casa, com anel no chão, sem piscar. Os materiais ficam marcados, se dissolvem em luz, um pilar desce e o impacto é mais forte (especificação de 20/12 e pedido de 18/12). A carta forte entra na casa da que foi sacrificada.
 
 ### Ataque
