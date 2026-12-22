@@ -375,7 +375,8 @@
   const urlArte = (f, grande = true) => ARTES.get(f) || `artes/${grande ? '' : 'mini/'}${f}.jpg?v=${window.ARTES_V || VERSAO}`;
   // foto pode ser uma lista: vale a primeira arte que existir (ex.: a arte própria da carta, depois a da foto)
   const fotosDe = c => [].concat(c.foto || []).map(f => String(f).toLowerCase());
-  const arteDe = c => fotosDe(c).find(temArte) || null;
+  // v151: a cópia marcada pelo motor (Modo História) usa a segunda versão da arte, quando ela já existe
+  const arteDe = c => (c.arteB && c.fotoB && temArte(String(c.fotoB).toLowerCase()) ? String(c.fotoB).toLowerCase() : null) || fotosDe(c).find(temArte) || null;
   let importando = '';
   const bancoArtes = () => new Promise((res, rej) => {
     const q = indexedDB.open('duelo-artes', 1);

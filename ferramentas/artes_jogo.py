@@ -33,7 +33,7 @@ def chave(stem):
 def usadas():
     js = ''.join((RAIZ / 'jogo' / f).read_text(encoding='utf-8') for f in ('cartas.js', 'cartas-historia.js') if (RAIZ / 'jogo' / f).exists())
     nomes = set()
-    for campo in re.findall(r"foto: (\[[^\]]*\]|'[^']*')", js):
+    for campo in re.findall(r"foto(?:B)?: (\[[^\]]*\]|'[^']*')", js):
         nomes.update(chave(n) for n in re.findall(r"'([^']+)'", campo))
     return nomes
 
