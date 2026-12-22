@@ -99,7 +99,7 @@
   let cfg = carregarCfg();
   Motor.ligar(tela, cfg);
   let S = null;
-  if (location.hostname === "localhost") { window.__duelo = () => S; window.__render = () => render(); window.__som = () => som; window.__carta = (id, dono) => novaCarta(id, dono); window.__destruir = c => destruir(c); window.__dano = (id, n) => dano(S.jogadores[id], n); window.__fx = () => ({ faixa, letreiro, mirar, revelarCompra, AZUL, VERMELHO, pousoMD, golpeMD, esferaGolpe }); } // só para testes locais
+  if (location.hostname === "localhost") { window.__duelo = () => S; window.__render = () => render(); window.__som = () => som; window.__carta = (id, dono) => novaCarta(id, dono); window.__destruir = c => destruir(c); window.__dano = (id, n) => dano(S.jogadores[id], n); window.__fx = () => ({ faixa, letreiro, mirar, revelarCompra, AZUL, VERMELHO, pousoMD, golpeMD, esferaGolpe, sincroFx, elDe }); } // só para testes locais
 
   function carregarCfg() {
     try {
@@ -1583,6 +1583,10 @@
     SONS.faseMD = gravado((c, t, k, meu) => amostra(c, t, (meu ? 'fase_' : 'faseDeles_') + k, .75), null);
     SONS.vezMD = gravado((c, t, meu) => amostra(c, t, meu ? 'vez' : 'vezDeles', .75), null);
     SONS.md = gravado((c, t, nome, vol = .8) => amostra(c, t, nome, vol), null);
+    // v157: início do duelo (SE_DUEL_START no MD); sem os sons do MD, um estrondo e o choque juntos
+    SONS.inicio = gravado((c, t) => SONS_MD ? amostra(c, t, 'inicio', .9) : (amostra(c, t, 'estrondo', .8), amostra(c, t, 'choque', .9)), () => SINT.choque(true));
+    // a Sincro com o som de Sincro do MD (antes tocava o de invocação normal duas vezes)
+    SONS.sincro = gravado((c, t) => SONS_MD ? amostra(c, t, 'sincro', .9) : false, () => SINT.chamado());
     G('dado', (c, t, f = 1) => { if (!BUF.dado) return false; if (f >= 1) amostra(c, t, 'dado', .85); });
     G('rolar', () => { if (!BUF.dado) return false; });
     return SONS;
@@ -1674,8 +1678,17 @@
             { duration: dur * 1.3, easing: 'cubic-bezier(.3,.7,.3,1)' });
         }
         if (!pousa && a.virada !== virada) {
-          const dv = hist() ? 150 : dur * 1.2;
-          inn.animate([{ transform: `rotateY(${a.virada === '1' ? 180 : 0}deg)` }, { transform: `rotateY(${virada === '1' ? 180 : 0}deg)` }], { duration: dv, easing: 'ease-in-out' });
+          const dv = hist() ? 560 : dur * 1.2;
+          const de = a.virada === '1' ? 180 : 0, para = virada === '1' ? 180 : 0;
+          // v157: no Modo História a carta baixada (Indireta ativada, Personagem revelado) se ergue um pouco, vira de lado
+          // devagar e assenta (antes virava em 150 ms, de uma vez)
+          if (hist()) inn.animate([
+            { transform: `rotateY(${de}deg)`, scale: 1, filter: 'none' },
+            { transform: `rotateY(${de}deg)`, scale: 1.08, filter: 'brightness(1.1)', offset: .22, easing: 'cubic-bezier(.45,0,.55,1)' },
+            { transform: `rotateY(${(de + para) / 2}deg)`, scale: 1.12, filter: 'brightness(1.5)', offset: .55, easing: 'cubic-bezier(.3,.7,.4,1)' },
+            { transform: `rotateY(${para}deg)`, scale: 1.04, filter: 'brightness(1.15)', offset: .82 },
+            { transform: `rotateY(${para}deg)`, scale: 1, filter: 'none' }], { duration: dv });
+          else inn.animate([{ transform: `rotateY(${de}deg)` }, { transform: `rotateY(${para}deg)` }], { duration: dv, easing: 'ease-in-out' });
           maior = Math.max(maior, dv);
         }
         if (mexeu) maior = Math.max(maior, dur);
@@ -1945,7 +1958,8 @@
       d.remove();
       return;
     }
-    if (!mudo) som.choque(true);
+    // v157: o DUELO! do começo tem o som de início do próprio duelo (o choque de golpe quase não se ouvia por cima da música)
+    if (!mudo) { if (hist() && /^duel/i.test(txt) && som.inicio) som.inicio(); else som.choque(true); }
     const rap = /rapido/.test(tipo), LD = rap ? 300 : 460, LA = rap ? 25 : 45; // v146: 'rapido' = a faixa do ataque direto, que precisa sumir antes do golpe
     letras.forEach((l, i) => {
       const dx = (Math.random() - .5) * 260, dy = (Math.random() - .5) * 180, rot = (Math.random() - .5) * 50, s = 2 + Math.random() * 1.4;
@@ -2079,6 +2093,9 @@
   // do meio, um pouco inclinada; ao lado, um quadro com quem ativou, o tipo, o nome e o texto do efeito.
   // Clicar na carta abre a carta inteira; clicar em outro lugar segue o jogo.
   async function destaqueHist(c, quem, extra, acao) {
+    // v157: a Sincro já nasce grande no meio da tela (sincroHist); mostrar a carta grande de novo depois do pouso
+    // deixava a invocação fora do tempo (o efeito ao entrar só vinha ~2 s depois)
+    if (acao === 'fez uma Sincro') return;
     await livre();
     const el = elDe(c), r = el && el.getBoundingClientRect();
     const cor = corDe(c), eu = quem.id === EU;
@@ -2510,54 +2527,52 @@
     escuro.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 350, fill: 'forwards' });
     let clone = null;
     try {
-      som.chamado();
-      // 1) as duas cartas sobem e se desfazem em luz verde
+      // v157: tudo numa escala de tempo só (antes o canvas corria em ms/0,87 e a carta em ms, e as estrelas desciam para
+      // a casa antes de a Sincro aparecer). Ordem: os materiais se desfazem e as estrelas sobem para o alto dos anéis; a
+      // Sincro nasce no meio da tela; vai para o alto dos anéis; desce por eles junto com as estrelas e bate na casa.
+      const k = Math.sqrt(R()), Tm = ms => ms * k;
+      const REV = Tm(850), REV_FIM = Tm(2150), ALTO = Tm(2750), BATE = Tm(3300), D = Tm(3750);
+      if (som.sincro) som.sincro(); else som.chamado();
       els.forEach(el => { el.style.zIndex = 60; });
-      // v140: os anéis já começam enquanto as duas cartas se desfazem (antes havia uma pausa vazia entre as duas coisas)
-      const desfaz = Promise.all(els.map(el => acabou(el.animate([
+      els.forEach(el => el.animate([
         { transform: 'none', filter: 'none', opacity: 1 },
         { transform: 'translateY(-34px) scale(1.08)', filter: 'brightness(1.25) drop-shadow(0 0 14px #5dff9a)', opacity: 1, offset: .45 },
-        { transform: 'translateY(-60px) scale(.7)', filter: 'brightness(1.6) blur(3px)', opacity: 0 }], { duration: 661, easing: 'cubic-bezier(.4,0,.3,1)', fill: 'forwards' }))));
-      await new Promise(r => setTimeout(r, 260));
-      // 2) a Sincro sai do baralho extra do dono e espera no alto, grande, enquanto os anéis e as estrelas se formam
-      const dono = mats[0].dono, pilha = mesa.querySelector(dono === EU ? '.meu-grade .pilha-extra' : '.op-campo .pilha-extra');
-      const rp = pilha && pilha.getBoundingClientRect();
+        { transform: 'translateY(-60px) scale(.7)', filter: 'brightness(1.6) blur(3px)', opacity: 0 }], { duration: Tm(661), easing: 'cubic-bezier(.4,0,.3,1)', fill: 'forwards' }));
+      const dono = mats[0].dono;
+      const alto = `translate(0px,${topo - cy0 - 20}px) scale(1.45)${dono === EU ? '' : ' rotate(180deg)'}`;
+      const t0 = performance.now();
       if (F) {
         clone = document.createElement('div');
         clone.className = 'sincro-carta';
         clone.innerHTML = htmlCarta(F, { solta: true });
         clone.style.cssText = `left:${cxA - w / 2}px;top:${cy0 - h / 2}px;width:${w}px;height:${h}px;--w:${w}px`;
         document.body.append(clone);
-        const de = rp && rp.width ? `translate(${rp.left + rp.width / 2 - cxA}px,${rp.top + rp.height / 2 - cy0}px) scale(${rp.width / w})${dono === EU ? '' : ' rotate(180deg)'}` : 'translateY(200px) scale(.3)';
-        const alto = `translate(0px,${topo - cy0 - 20}px) scale(1.45)${dono === EU ? '' : ' rotate(180deg)'}`;
-        // v128: a Sincro só aparece depois que os anéis e as estrelas terminam: nasce da luz no alto, fica e desce
         clone.style.opacity = '0';
-        /* v130, como a invocação do baralho extra no vídeo do Master Duel (156,6 a 161,9 s): a carta nasce de uma explosão
-           de luz grande no meio da tela, com dois anéis girando em volta, segura, encolhe até o alto da casa e desce pelos anéis */
-        const escC = Math.max(1.6, VH() * .42 / h), centro = `translate(${VW() / 2 - cxA}px,${VH() * .46 - cy0}px) scale(${escC})${dono === EU ? '' : ' rotate(0deg)'}`; // v137: a do adversário aparece de pé para você (como no MD) e só vira para ele ao ir para a casa
+        /* como a invocação do baralho extra no vídeo do Master Duel: a carta nasce de uma explosão de luz grande no meio
+           da tela, com dois anéis girando em volta, segura, encolhe até o alto da casa e desce pelos anéis.
+           A do adversário aparece de pé para você e só vira para ele ao ir para a casa. */
+        const escC = Math.max(1.6, VH() * .42 / h), centro = s => `translate(${VW() / 2 - cxA}px,${VH() * .46 - cy0}px) scale(${s})`;
         setTimeout(() => {
-          som.chamado && som.chamado();
           clone.animate([
-            { transform: centro.replace(`scale(${escC})`, `scale(${escC * .5})`), opacity: 0, filter: 'brightness(4) blur(8px)' },
-            { transform: centro, opacity: 1, filter: 'brightness(1.6) drop-shadow(0 0 30px #e8fff0)', offset: .2 },
-            { transform: centro, opacity: 1, filter: 'brightness(1) drop-shadow(0 0 22px #5dff9a)', offset: .7 },
-            { transform: alto, opacity: 1, filter: 'brightness(1.1) drop-shadow(0 0 22px #5dff9a)' }], { duration: 1650 * .87, easing: 'cubic-bezier(.3,.6,.3,1)', fill: 'forwards' });
-        }, 1750 * .87);
+            { transform: centro(escC * .5), opacity: 0, filter: 'brightness(4) blur(8px)' },
+            { transform: centro(escC), opacity: 1, filter: 'brightness(1.6) drop-shadow(0 0 30px #e8fff0)', offset: .12 },
+            { transform: centro(escC), opacity: 1, filter: 'brightness(1) drop-shadow(0 0 22px #5dff9a)', offset: (REV_FIM - REV) / (ALTO - REV), easing: 'cubic-bezier(.4,0,.25,1)' },
+            { transform: alto, opacity: 1, filter: 'brightness(1.1) drop-shadow(0 0 22px #5dff9a)' }], { duration: ALTO - REV, easing: 'linear', fill: 'forwards' });
+        }, REV - (performance.now() - t0));
       }
-      const t0 = performance.now(), D = 4500;
       const sent = topo < cy0 ? 1 : -1, aneis = Array.from({ length: nA }, (_, i) => ({ y: topo + sent * 50 + i * sent * Math.min(78, (Math.abs(cy0 - topo) - 90) / nA) }));
-      const ests = Array.from({ length: nB }, (_, i) => ({ x0: pts[1 % pts.length][0] + (i - (nB - 1) / 2) * 30, y0: pts[1 % pts.length][1] - 50, atraso: i * 90 }));
-      const rx = w * 1.45, ry = w * .36;
+      const ests = Array.from({ length: nB }, (_, i) => ({ x0: pts[1 % pts.length][0] + (i - (nB - 1) / 2) * 30, y0: pts[1 % pts.length][1] - 50, dx: (i - (nB - 1) / 2) * 16, atraso: i * Tm(90) }));
+      const rx = w * 1.45, ry = w * .36, yTopo = topo - sent * 10, yCasa = cy0 - sent * 30;
       let tocou = false, desceu = false;
       await new Promise(res => {
-        setTimeout(res, D * .87 + 300);
+        setTimeout(res, D + 300);
         PART.itens.push({ passo(cx, dt, agora) {
-          const t = (agora - t0) / .87; if (t > D) { res(); return false; }
-          // anéis: entram de baixo para cima, ficam; quando a carta desce, fecham em cima dela
+          const t = agora - t0; if (t > D) { res(); return false; }
+          // anéis: entram de baixo para cima enquanto os materiais se desfazem, ficam; quando a carta desce, fecham em cima dela
           aneis.forEach((A, i) => {
-            const k = Math.min(1, Math.max(0, (t - i * 110) / 420)), e = 1 - Math.pow(1 - k, 3);
-            const fecha = t > 3500 ? Math.min(1, (t - 3500) / 600) : 0, sai = t > D - 300 ? (D - t) / 300 : 1;
-            if (k <= 0) return;
+            const kk = Math.min(1, Math.max(0, (t - Tm(200) - i * Tm(100)) / Tm(420))), e = 1 - Math.pow(1 - kk, 3);
+            const fecha = t > ALTO ? Math.min(1, (t - ALTO) / (BATE - ALTO + Tm(100))) : 0, sai = t > D - Tm(300) ? (D - t) / Tm(300) : 1;
+            if (kk <= 0) return;
             const y = cy0 + (A.y - cy0) * e * (1 - fecha), esc = (.4 + .6 * e) * (1 - fecha * .35);
             cx.lineWidth = 8; cx.strokeStyle = rgba(VERDE, .85 * sai); cx.shadowColor = VERDE; cx.shadowBlur = 22;
             cx.beginPath(); cx.ellipse(cxA, y, rx * esc, ry * esc, 0, 0, Math.PI * 2); cx.stroke();
@@ -2565,40 +2580,40 @@
             cx.beginPath(); cx.ellipse(cxA, y, rx * esc, ry * esc, 0, 0, Math.PI * 2); cx.stroke();
             cx.shadowBlur = 0;
           });
-          // estrelas: sobem até o alto, entram em fila pelo meio dos anéis e descem até a casa
+          // estrelas: sobem dos materiais até o alto dos anéis, esperam lá enquanto a Sincro aparece e descem junto com ela
           ests.forEach(E => {
-            const u = t - 260 - E.atraso; if (u < 0) return;
+            const u = t - Tm(380) - E.atraso; if (u < 0) return;
             let x, y, a = 1;
-            if (u < 520) { const e = 1 - Math.pow(1 - u / 520, 3); x = E.x0 + (cxA - E.x0) * e; y = E.y0 + (topo - sent * 10 - E.y0) * e; }
-            else if (u < 1250) { const e = (u - 520) / 730, ee = e * e; x = cxA; y = topo - sent * 10 + (cy0 - sent * 30 - topo + sent * 10) * ee; }
-            else { x = cxA; y = cy0 - sent * 30; a = Math.max(0, 1 - (u - 1250) / 300); }
+            if (u < Tm(520)) { const e = 1 - Math.pow(1 - u / Tm(520), 3); x = E.x0 + (cxA + E.dx - E.x0) * e; y = E.y0 + (yTopo - E.y0) * e; }
+            else if (t < ALTO) { x = cxA + E.dx; y = yTopo + Math.sin((t - E.atraso) / Tm(260)) * 3; }
+            else if (t < BATE) { const q = (t - ALTO) / (BATE - ALTO); x = cxA + E.dx * (1 - q); y = yTopo + (yCasa - yTopo) * q * q; }
+            else { x = cxA; y = yCasa; a = Math.max(0, 1 - (t - BATE) / Tm(250)); }
             estrela(cx, x, y, 18, OURO, a);
             brilho(cx, x, y, 44, VERDE, .5 * a);
           });
-          // v130: na revelação no meio da tela, a explosão de luz e dois anéis inclinados girando em volta da carta
-          if (t > 1750 && t < 3150) {
-            const u = (t - 1750) / 1400, sai = u > .8 ? (1 - u) / .2 : 1, X = VW() / 2, Y = VH() * .46;
+          // na revelação no meio da tela, a explosão de luz e dois anéis inclinados girando em volta da carta
+          if (t > REV && t < REV_FIM + Tm(250)) {
+            const u = (t - REV) / (REV_FIM + Tm(250) - REV), sai = u > .8 ? (1 - u) / .2 : 1, X = VW() / 2, Y = VH() * .46;
             if (u < .25) brilho(cx, X, Y, 120 + 520 * u, '#e8fff0', (.25 - u) * 3);
             [[0, 1], [1.1, -1]].forEach(([fase, dir]) => {
               const ang = fase + dir * u * 5.2;
-              // órbita inteira e inclinada que gira devagar em volta da carta (nada de risco solto)
-              const R = VH() * .3, inc = fase ? .5 : -.5;
+              const RR = VH() * .3, inc = fase ? .5 : -.5;
               cx.save(); cx.translate(X, Y); cx.rotate(inc + Math.sin(ang * .5) * .12);
               cx.lineWidth = 3; cx.strokeStyle = `rgba(220,255,235,${.6 * sai})`; cx.shadowColor = '#bfffd8'; cx.shadowBlur = 16;
-              cx.beginPath(); cx.ellipse(0, 0, R * 1.25, R * .28, 0, 0, Math.PI * 2); cx.stroke();
-              const px = Math.cos(ang * 2) * R * 1.25, py = Math.sin(ang * 2) * R * .28;
+              cx.beginPath(); cx.ellipse(0, 0, RR * 1.25, RR * .28, 0, 0, Math.PI * 2); cx.stroke();
+              const px = Math.cos(ang * 2) * RR * 1.25, py = Math.sin(ang * 2) * RR * .28;
               brilho(cx, px, py, 26, '#bfffd8', .8 * sai);
               cx.restore(); cx.shadowBlur = 0;
             });
           }
-          // núcleo na casa, crescendo enquanto as estrelas chegam
-          if (t > 1500 && t < 4200) { const k = Math.min(1, (t - 1500) / 500), sai = t > 3900 ? (4200 - t) / 300 : 1; brilho(cx, cxA, cy0, 40 + 70 * k, VERDE, .6 * sai); }
-          // 3) a Sincro desce pelos anéis até a casa e bate
-          if (t > 3500 && !desceu) {
+          // núcleo na casa, crescendo enquanto as estrelas esperam
+          if (t > Tm(900) && t < BATE + Tm(300)) { const kk = Math.min(1, (t - Tm(900)) / Tm(500)), sai = t > BATE ? (BATE + Tm(300) - t) / Tm(300) : 1; brilho(cx, cxA, cy0, 40 + 70 * kk, VERDE, .6 * sai); }
+          // a Sincro desce pelos anéis até a casa e bate
+          if (t > ALTO && !desceu) {
             desceu = true;
-            if (clone) clone.animate([{ transform: `translate(0px,${topo - cy0 - 20}px) scale(1.45)${dono === EU ? '' : ' rotate(180deg)'}`, filter: 'brightness(1.1) drop-shadow(0 0 22px #5dff9a)' }, { transform: dono === EU ? 'none' : 'rotate(180deg)', filter: 'drop-shadow(0 10px 14px rgba(0,0,0,.5))' }], { duration: 560, easing: 'cubic-bezier(.6,0,.9,.4)', fill: 'forwards' });
+            if (clone) clone.animate([{ transform: alto, filter: 'brightness(1.1) drop-shadow(0 0 22px #5dff9a)' }, { transform: dono === EU ? 'none' : 'rotate(180deg)', filter: 'drop-shadow(0 10px 14px rgba(0,0,0,.5))' }], { duration: BATE - ALTO, easing: 'cubic-bezier(.6,0,.9,.4)', fill: 'forwards' });
           }
-          if (t > 3500 + 560 / .87 && !tocou) {
+          if (t > BATE && !tocou) {
             tocou = true;
             som.baque && som.baque(3); som.estrondo && som.estrondo();
             ondaCanvas(cxA, cy0, VERDE, w * 2, 820, 14); ondaCanvas(cxA, cy0, '#e8fff0', w * 1.3, 640, 5); faiscas(cxA, cy0, VERDE, 40, 1);
@@ -2842,7 +2857,8 @@
     /* v130, medido quadro a quadro no vídeo do Master Duel (30 q/s):
        TURN CHANGE entra em 270 ms revelando o texto da esquerda para a direita, segura 470 ms e sai em 130 ms;
        cada fase entra em 130 ms, segura 670 ms e sai em 100 ms; entre uma faixa e a próxima, ~200 ms de mesa limpa. */
-    const [ent, seg, sai] = vez ? [270, 470, 130] : [130, 670, 100];
+    // v157: o Carlos achou as faixas lentas: ~35% mais rápidas (a troca de vez segura 340 ms; cada fase, 420 ms)
+    const [ent, seg, sai] = vez ? [220, 340, 110] : [110, 420, 90];
     /* v137: o Carlos achou a faixa "seca". Agora ela abre do meio para fora (altura), o texto chega deslizando e
        desacelera, segue andando devagar enquanto a faixa está parada (como no MD) e sai pelo outro lado enquanto a faixa fecha. */
     const tx = d.querySelector('b'), tot = ent + seg + sai + 160;
@@ -2853,7 +2869,7 @@
     await new Promise(r => setTimeout(r, seg));
     await acabou(d.animate([{ clipPath: 'inset(0 0 0 0)', opacity: 1 }, { clipPath: 'inset(50% 0 50% 0)', opacity: .4 }], { duration: sai + 100, easing: 'cubic-bezier(.6,0,.8,.5)', fill: 'forwards' }));
     d.remove();
-    await new Promise(r => setTimeout(r, 200));
+    await new Promise(r => setTimeout(r, 120));
     return true;
   }
   /* v141: o Carlos viu a carta pousar "pela bunda" (a cópia voava reta na tela e só no fim achatava para a
@@ -3007,15 +3023,23 @@
   // carregadas na primeira carta que voa no Modo História (o celular nunca baixa)
   const EMBLEMAS = {}, emblemas = () => { if (!EMBLEMAS.espadas) for (const k of ['espadas', 'escudo']) { const im = new Image(); im.src = `ui/emblema-${k}.webp?v=1`; EMBLEMAS[k] = im; } };
   function emblemaHist(r, defesa) {
+    /* v157: o Carlos achou as espadas sólidas demais. Agora o emblema é luz: translúcido (somado à carta, sem tampar a
+       arte), um pouco borrado, cresce devagar e se desfaz no ar (fica maior e mais borrado enquanto some). */
     const d = document.createElement('div');
     d.className = 'emblema-hist';
-    d.style.cssText = `position:fixed;left:${r.left}px;top:${r.top}px;width:${r.width}px;height:${r.height}px;z-index:310;pointer-events:none;border-radius:4px;overflow:hidden`;
-    // v153: as espadas (e o escudo) são artes desenhadas no Gemini (jogo/ui/emblema-*.webp); o desenho em SVG fica só se a arte não carregar
+    d.style.cssText = `position:fixed;left:${r.left}px;top:${r.top}px;width:${r.width}px;height:${r.height}px;z-index:310;pointer-events:none`;
     const arte = EMBLEMAS[defesa ? 'escudo' : 'espadas'];
-    d.innerHTML = `<i style="position:absolute;inset:0;background:rgba(255,255,255,.55)"></i><i style="position:absolute;inset:${defesa ? '8% 10%' : '6% 8%'};display:block;filter:drop-shadow(0 0 4px rgba(255,255,255,.85)) drop-shadow(0 1px 2px rgba(0,0,0,.35))">${arte && arte.complete && arte.naturalWidth ? `<img src="${arte.src}" style="width:100%;height:100%;object-fit:contain;display:block" alt="">` : (defesa ? SVG_ESCUDO : SVG_ESPADAS)}</i>`;
-    if (r.width > r.height) d.querySelector('i:last-child').style.inset = '8% 22%'; // em defesa a carta está deitada
+    d.innerHTML = `<i style="position:absolute;inset:0;border-radius:4px;background:radial-gradient(ellipse at 50% 50%,rgba(255,255,255,.5),rgba(255,255,255,.12) 70%,rgba(255,255,255,0))"></i><i class="em-luz" style="position:absolute;inset:${defesa ? '8% 10%' : '6% 8%'};display:block;mix-blend-mode:screen">${arte && arte.complete && arte.naturalWidth ? `<img src="${arte.src}" style="width:100%;height:100%;object-fit:contain;display:block" alt="">` : (defesa ? SVG_ESCUDO : SVG_ESPADAS)}</i>`;
+    const luz = d.querySelector('.em-luz');
+    if (r.width > r.height) luz.style.inset = '8% 22%'; // em defesa a carta está deitada
     camada.append(d);
-    d.animate([{ opacity: 0 }, { opacity: 1, offset: .08 }, { opacity: 1, offset: .9 }, { opacity: 0 }], { duration: Math.round(800 * Math.sqrt(R())), easing: 'linear', fill: 'forwards' })
+    const dur = Math.round(1000 * Math.sqrt(R()));
+    d.firstChild.animate([{ opacity: 0 }, { opacity: 1, offset: .12 }, { opacity: 0, offset: .6 }, { opacity: 0 }], { duration: dur, easing: 'ease-out', fill: 'forwards' });
+    luz.animate([
+      { opacity: 0, transform: 'scale(.9)', filter: 'blur(3px) brightness(1.4) drop-shadow(0 0 6px rgba(255,255,255,.9))' },
+      { opacity: .78, transform: 'scale(1)', filter: 'blur(.6px) brightness(1.25) drop-shadow(0 0 8px rgba(255,255,255,.8))', offset: .16 },
+      { opacity: .7, transform: 'scale(1.04)', filter: 'blur(.8px) brightness(1.25) drop-shadow(0 0 10px rgba(255,255,255,.7))', offset: .45 },
+      { opacity: 0, transform: 'scale(1.2)', filter: 'blur(7px) brightness(1.5) drop-shadow(0 0 16px rgba(255,255,255,0))' }], { duration: dur, easing: 'cubic-bezier(.3,.6,.4,1)', fill: 'forwards' })
       .finished.then(() => d.remove(), () => d.remove());
   }
   function bordaLuzHist(r) {

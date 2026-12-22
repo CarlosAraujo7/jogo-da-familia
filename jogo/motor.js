@@ -1525,9 +1525,12 @@
       await dano(P, 300);
       if (P.fora) return;
     }
-    S.faseHist = null; await faixaFase('compra', P);
+    S.faseHist = null;
     let n = S.turno === 1 ? 0 : cfg.compra;
     if (cfg.maoVazia && P.mao.length === 0) n = 5;
+    // v157: a faixa da Fase de Compra só entra quando há compra (no 1º turno ninguém compra), e a da Fase de Apoio só
+    // quando algo acontece nela (efeito de Personagem a cada turno ou um Lugar no campo); antes passavam todas sempre
+    if (n) await faixaFase('compra', P); else S.faseHist = 'compra';
     const k = coroa(), menor = Math.min(...vivos().map(x => x.paciencia));
     if (n && cfg.vitimismo && k && k !== P && P.paciencia === menor && P.paciencia * 2 <= k.paciencia) {
       n++;
@@ -1536,7 +1539,8 @@
     }
     if (n) { log(`${P.nome} comprou ${n} carta${n > 1 ? 's' : ''}.`); await comprar(P, n, (P.id === EU || S.historia) && n <= 2 && (!AUTO || ASSISTIR)); }
     if (P.fora) return;
-    await faixaFase('apoio', P);
+    if (P.monstros.some(m => m && !m.moita && habs(m).some(h => h.quando === 'turno')) || P.fundo.some(L => L && !L.moita && L.sub === 'lugar' && L.lugar)) await faixaFase('apoio', P);
+    else S.faseHist = 'apoio';
     for (const m of [...P.monstros]) if (m && !m.moita) await usarHab(m, 'turno');
     if (P.fora) return;
     await usarLugares(P);

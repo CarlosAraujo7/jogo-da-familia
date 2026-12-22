@@ -195,6 +195,7 @@ Feito na v154 (22/12/2026, só no Modo História):
 - Emblema do pouso com arte desenhada no Gemini (`jogo/ui/emblema-espadas.webp` e `emblema-escudo.webp`, recortadas do verde pelo `artes_jogo.py`), no lugar do desenho em SVG, que ficou só de reserva.
 - Pouso do Personagem forte mais leve: 90 pontas na moldura em vez de 150, sem degradê nem sombra borrada em cada uma.
 Feito na v155 e v156 (22/12/2026, só no Modo História): mais vídeos das cenas na página do capítulo (masmorra-v, covil c e v, estrada c e v, dragao-c; 11 no total). Faltam dragao-v, torre, torreSombria e coroacao (c e v).
+Feito na v157 (22/12/2026, só no Modo História): som de início no DUELO! (`som.inicio`, SE_DUEL_START); emblema do pouso como luz translúcida que cresce e se desfaz; carta baixada que vira devagar ao ser ativada ou revelada (~0,56 s, erguendo um pouco); Sincro numa escala de tempo só (estrelas esperam no alto dos anéis e descem com a carta), sem o destaque repetido depois do pouso e com o som de Sincro do MD; faixas de Compra e Apoio só quando a fase tem algo, e todas ~35% mais rápidas.
 **Cenas da história (20/12/2026):** cenas animadas da própria história (não de cenário), na abertura de cada capítulo e maiores no meio do duelo. **Nelas aparecem só o Carlos e a Virna**: nunca Pedro, Milena nem outra pessoa. Prompts em `acervo/PROMPTS-CENAS.txt`.
 Pendente (lista completa em `docs/PEDIDOS-CARLOS.md`):
 - A especificação pedia giro no meio do voo para a carta baixada; ficou sem giro, porque ele pediu isso direto.

@@ -258,3 +258,8 @@ Não mexer, a não ser que o Carlos libere.
 - [x] Pouso das cartas (22/12): a carta virada não tinha destaque nenhum, e o Personagem para cima mostrava as espadas soltas e linhas douradas fora da carta. Na v153 as faixas retas que subiam acima da carta saíram (luz colada na borda), o emblema ficou do tamanho da carta, por cima da arte embranquecida, com espadas largas como no vídeo do MD, e a carta virada acende com luz fria e poeira ao deitar.
 - [x] Espadas da invocação artificiais (22/12): trocadas por uma arte desenhada no Gemini (espadas e escudo), na v154.
 - [x] Pouso do Personagem forte travando (22/12): efeito mais leve na v154 (menos pontas, sem sombra borrada).
+- [x] Som no DUELO! do começo (22/12): toca o som de início de duelo do Master Duel (SE_DUEL_START; no site, estrondo e choque). Feito na v157.
+- [x] Espadas da invocação muito sólidas (22/12): o emblema virou luz translúcida, que cresce e se desfaz borrando ao sumir. Feito na v157.
+- [x] Ativação da armadilha abrupta (22/12): a carta baixada se ergue, vira de lado em ~0,56 s e assenta (antes virava em 150 ms). Feito na v157.
+- [x] Sincro fora do tempo (22/12): tudo numa escala de tempo só; as estrelas sobem e esperam no alto dos anéis e descem junto com a carta; a carta grande que reaparecia depois do pouso ("fez uma Sincro") saiu; som de Sincro do MD. Feito na v157.
+- [x] Faixas de fase (22/12): sem a Fase de Compra quando não há compra (1º turno) e sem a Fase de Apoio quando nada acontece nela; ~35% mais rápidas. Feito na v157.
