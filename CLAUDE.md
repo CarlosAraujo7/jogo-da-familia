@@ -194,6 +194,7 @@ Feito na v154 (22/12/2026, só no Modo História):
 - Vídeos das cenas da taverna (as duas versões), da ponte da Virna e da masmorra do Carlos (5 no total, com o da ponte do Carlos). O Gemini bloqueia novos vídeos depois de uns 4 seguidos e libera horas depois; faltam masmorra-v e os capítulos 3 e 4 (textos de animação em `acervo/PROMPTS-CENAS.txt`, "VÍDEOS DAS CENAS"; `acervo/pegavideo.sh <nome>` leva o vídeo da Downloads e faz uma prancha).
 - Emblema do pouso com arte desenhada no Gemini (`jogo/ui/emblema-espadas.webp` e `emblema-escudo.webp`, recortadas do verde pelo `artes_jogo.py`), no lugar do desenho em SVG, que ficou só de reserva.
 - Pouso do Personagem forte mais leve: 90 pontas na moldura em vez de 150, sem degradê nem sombra borrada em cada uma.
+Feito na v155 e v156 (22/12/2026, só no Modo História): mais vídeos das cenas na página do capítulo (masmorra-v, covil c e v, estrada c e v, dragao-c; 11 no total). Faltam dragao-v, torre, torreSombria e coroacao (c e v).
 **Cenas da história (20/12/2026):** cenas animadas da própria história (não de cenário), na abertura de cada capítulo e maiores no meio do duelo. **Nelas aparecem só o Carlos e a Virna**: nunca Pedro, Milena nem outra pessoa. Prompts em `acervo/PROMPTS-CENAS.txt`.
 Pendente (lista completa em `docs/PEDIDOS-CARLOS.md`):
 - A especificação pedia giro no meio do voo para a carta baixada; ficou sem giro, porque ele pediu isso direto.
