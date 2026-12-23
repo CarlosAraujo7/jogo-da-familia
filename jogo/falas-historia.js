@@ -1,0 +1,72 @@
+/* v161 · Falas do Carlos e da Virna no duelo do Modo História (só texto, sem código).
+   FALAS_HIST[mundo][quem][lado][situação] = lista de frases curtas (cabem num balão de duas linhas).
+   Situações: vez, chefe, sincro, indireta, direto, dor, critico, cura, anulado, perdeChefe, susto, vitoria, derrota.
+   A frase de abertura de cada capítulo fica no próprio capítulo (historia/campanha.js, campo falas). */
+window.FALAS_HIST = {
+  fantasia: {
+    Carlos: {
+      bem: { // o Mago Erudito: educado, leu sobre tudo
+        vez: ['Minha vez. Com licença.', 'Deixa eu consultar o grimório.', 'Página 47: como virar um duelo.', 'Calma, eu li sobre isso.'],
+        chefe: ['Agora sim: o Guardião da Senha!', 'Abre espaço que eu cheguei.', 'Essa eu guardei para a hora certa.'],
+        sincro: ['Dois viram um. Está no livro!', 'Sincronia perfeita. Anota aí.', 'Um mais um dá isso aqui.'],
+        indireta: ['Estava só esperando você fazer isso.', 'Li essa jogada ontem à noite.', 'Nota de rodapé: armadilha.'],
+        direto: ['Ninguém na frente? Obrigado!', 'Direto ao assunto!', 'Com todo o respeito... lá vai!'],
+        dor: ['Ai! Isso não estava no livro!', 'Meus óculos!', 'Essa doeu até no prefácio!', 'Ui! Pegou em cheio!'],
+        critico: ['Ainda tenho uma página.', 'Já virei prova com menos tempo.', 'Ninguém fecha este livro antes da hora.'],
+        cura: ['Um chazinho e estou novo.', 'Respira. Conta até dez.', 'Paciência renovada!'],
+        anulado: ['Ei! Eu estava usando isso!', 'Nem deixou eu terminar a frase!'],
+        perdeChefe: ['Meu Guardião! Quem vai guardar agora?', 'Isso foi golpe baixo.'],
+        susto: ['Eita! De onde saiu isso?', 'Isso está nas regras?', 'Vou precisar de um livro maior.'],
+        vitoria: ['Capítulo encerrado!', 'Estudar compensa!', 'Toma essa, e com bibliografia!'],
+        derrota: ['Revanche. Assim que eu achar meus óculos.'],
+      },
+      mal: { // o Arquimago Proibido: teatral, se acha o autor do livro
+        vez: ['Minha vez. Tremam com moderação.', 'Abram alas para o conhecimento proibido.', 'Eu já sei como isso termina.', 'Este livro tem corrente por um motivo.'],
+        chefe: ['Contemplem... eu!', 'O Arquimago chegou. Podem aplaudir.', 'Proibiram? Por isso mesmo.'],
+        sincro: ['A união faz a minha força.', 'Fundi os dois. De nada.'],
+        indireta: ['Caiu direitinho.', 'Estava nas letras miúdas.', 'Eu avisei. Baixinho, mas avisei.'],
+        direto: ['Ninguém para te defender? Que pena.', 'Direto no seu sossego!', 'Essa é de graça!'],
+        dor: ['Meu capítulo preferido!', 'Isso vai para a conta!', 'Cuidado com a capa!', 'Ai! Quem autorizou isso?'],
+        critico: ['Agora eu abro a página que ninguém abre.', 'Vilão nenhum cai no terceiro ato.', 'Você ainda não leu o final.'],
+        cura: ['O mal também descansa.', 'Rejuvenesci uns cinco minutos.'],
+        anulado: ['Como ousa anular um clássico?', 'Isso é censura!'],
+        perdeChefe: ['Impossível! Eu li o final!', 'Esse era o meu melhor lado.'],
+        susto: ['Quem deixou isso entrar?', 'Isso não estava na profecia.', 'Hã? Espera aí.'],
+        vitoria: ['Hahaha! Previsível.', 'Mais um capítulo da minha biografia.', 'Eu seria humilde, mas não é o caso.'],
+        derrota: ['Isso fica entre nós.'],
+      },
+    },
+    Virna: {
+      bem: { // a Clériga do Coração: carinhosa e firme
+        vez: ['Minha vez. Respira todo mundo.', 'Com carinho e com força.', 'Deixa comigo.', 'Vamos resolver conversando. Com cartas.'],
+        chefe: ['Que haja luz!', 'Agora a conversa é outra.', 'Cheguei para botar ordem.'],
+        sincro: ['Juntos é melhor!', 'Viu? Quando quer, coopera.'],
+        indireta: ['Eu te conheço, meu bem.', 'Coração grande, manga cheia de surpresa.', 'Achou que eu não ia perceber?'],
+        direto: ['É para o seu bem!', 'Depois eu faço o curativo.', 'Dói menos se não mexer!'],
+        dor: ['Ai! Meu coração!', 'Isso não se faz!', 'Vou contar para a sua tia!', 'Ui! Essa eu senti.'],
+        critico: ['Enquanto tiver coração, tem jogo.', 'Eu já acalmei gente pior que você.', 'Quem cuida também sabe brigar.'],
+        cura: ['Pronto, passou.', 'Um abraço resolve quase tudo.', 'Respirei. Voltei.'],
+        anulado: ['Ei, eu ainda estava falando!', 'Que falta de educação!'],
+        perdeChefe: ['Ai, minha luz!', 'Quem apagou?'],
+        susto: ['Misericórdia!', 'Quem convidou isso aí?', 'Gente, que tamanho é esse?'],
+        vitoria: ['Com amor se vence. E com ATQ.', 'Viu? Era só cooperar.', 'Agora pede desculpa.'],
+        derrota: ['Tudo bem. Amanhã eu ganho.'],
+      },
+      mal: { // a Feiticeira da Coroa Partida: manda, e a gata concorda
+        vez: ['Minha vez. Silêncio na corte.', 'Ajoelha que eu vou jogar.', 'A gata também está te julgando.', 'Atenção: decreto novo.'],
+        chefe: ['A coroa chegou. A outra metade também.', 'Reverência, por favor.', 'Quem manda aqui? Exato.'],
+        sincro: ['Dois súditos, um exército.', 'Juntos e obedientes. Perfeito.'],
+        indireta: ['Decreto real: não.', 'Ah, você pisou nessa? Que fofo.', 'Eu deixei aí de propósito.'],
+        direto: ['Direto no orgulho!', 'Sem guarda, sem perdão.', 'Traz a conta para mim!'],
+        dor: ['Minha coroa!', 'Guardas! Cadê os guardas?', 'Você vai lavar louça por um ano!', 'Ai! Isso é traição!'],
+        critico: ['Coroa torta ainda é coroa.', 'Eu não cedo o trono nem o controle da TV.', 'Rainha não pede trégua.'],
+        cura: ['Retocada. Onde a gente parou?', 'Nada como um banho de sais.'],
+        anulado: ['Quem vetou a rainha?', 'Esse veto está vetado!'],
+        perdeChefe: ['Meu trono! Literalmente!', 'Alguém cola essa coroa, rápido.'],
+        susto: ['Que atrevimento é esse?', 'Isso não foi convidado.', 'Amora, você viu aquilo?'],
+        vitoria: ['Mais um para a coleção.', 'Pode beijar o anel.', 'Reinar cansa, mas compensa.'],
+        derrota: ['Revanche. É uma ordem.'],
+      },
+    },
+  },
+};

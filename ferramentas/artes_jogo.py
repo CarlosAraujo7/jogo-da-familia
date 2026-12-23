@@ -40,11 +40,12 @@ def usadas():
     return nomes
 
 
-def versao(pasta):
+def versao(*pastas):
     """Muda só quando alguma imagem da pasta muda: o celular não baixa tudo de novo a cada versão do jogo."""
     h = hashlib.sha1()
-    for f in sorted(pasta.glob('*.jpg')):
-        h.update(f.name.encode() + f.read_bytes())
+    for pasta in pastas:
+        for f in sorted(pasta.glob('*.jpg')):
+            h.update(f.name.encode() + f.read_bytes())
     return h.hexdigest()[:8]
 
 
@@ -215,11 +216,63 @@ def campos():
     (CAMPOS / 'lista.js').write_text(
         '/* Gerado por ferramentas/artes_jogo.py: cenários do tabuleiro em jogo/campos/. */\n'
         'window.CAMPOS_SITE = ' + json.dumps(feitos) + ';\n'
-        'window.CAMPOS_V = ' + json.dumps(versao(CAMPOS)) + ';\n'
+        'window.CAMPOS_V = ' + json.dumps(versao(CAMPOS, PC)) + ';\n'
         'window.CAMPOS_PC = ' + json.dumps(sorted(f.stem for f in PC.glob('*.jpg'))) + ';\n'
         'window.REACOES = ' + json.dumps(sorted(f.stem for f in RE.glob('*.jpg'))) + ';\n'
-        'window.CORPOS = ' + json.dumps(sorted(f.stem for f in RE.glob('corpo-*.webp'))) + ';\n', encoding='utf-8')
+        'window.CORPOS = ' + json.dumps(sorted(f.stem for f in RE.glob('corpo-*.webp'))) + ';\n'
+        'window.ROSTOS = ' + json.dumps(sorted(f.stem[6:] for f in RE.glob('rosto-*.webp'))) + ';\n', encoding='utf-8')
     print(f'{len(feitos)} cenários em {CAMPOS}:', ', '.join(feitos))
+
+
+# v161: rostos em traje para o painel do Modo História (o retrato muda de expressão no duelo). Saem das poses de corpo
+# inteiro (jogo/reacoes/corpo-*.webp) e, para a expressão calma do lado do bem, das artes das cartas dos chefes.
+# Cada linha: arquivo de saída -> (origem, x do rosto, y do rosto, lado do quadrado)
+ROSTOS = {
+    'carlos-bem-calma': ('carta-historia-carlos-guardiao', 432, 268, 400),
+    'carlos-bem-ataque': ('corpo-carlos-bem-ataque', 318, 178, 245),
+    'carlos-bem-dor': ('corpo-carlos-bem-dor', 225, 122, 270),
+    'carlos-bem-susto': ('corpo-carlos-bem-susto', 368, 200, 250),
+    'carlos-bem-vitoria': ('corpo-carlos-bem-vitoria', 250, 180, 232),
+    'carlos-mal-calma': ('corpo-carlos-mal-ataque', 382, 104, 245),
+    'carlos-mal-ataque': ('corpo-carlos-mal-ataque', 382, 104, 245),
+    'carlos-mal-dor': ('corpo-carlos-mal-dor', 256, 168, 245),
+    'carlos-mal-susto': ('corpo-carlos-mal-susto', 362, 172, 245),
+    'carlos-mal-vitoria': ('corpo-carlos-mal-vitoria', 300, 272, 215),
+    'virna-bem-calma': ('carta-historia-virna-santuario', 468, 258, 390),
+    'virna-bem-ataque': ('corpo-virna-bem-ataque', 335, 108, 260),
+    'virna-bem-dor': ('corpo-virna-bem-dor', 245, 112, 272),
+    'virna-bem-susto': ('corpo-virna-bem-susto', 350, 142, 272),
+    'virna-bem-vitoria': ('corpo-virna-bem-vitoria', 308, 178, 268),
+    'virna-mal-calma': ('corpo-virna-mal-ataque', 362, 118, 268),
+    'virna-mal-ataque': ('corpo-virna-mal-ataque', 362, 118, 268),
+    'virna-mal-dor': ('corpo-virna-mal-dor', 268, 118, 275),
+    'virna-mal-susto': ('corpo-virna-mal-susto', 335, 126, 272),
+    'virna-mal-vitoria': ('corpo-virna-mal-vitoria', 285, 150, 272),
+}
+
+
+def rostos():
+    import numpy as np
+    RE = RAIZ / 'jogo' / 'reacoes'
+    L = 184
+    for nome, (origem, x, y, lado) in ROSTOS.items():
+        f = RE / (origem + '.webp')
+        if not f.exists():
+            f = next((a for a in arquivos() if a.stem == origem), None)
+        if not f:
+            print('Rosto sem origem:', nome, origem)
+            continue
+        img = Image.open(f).convert('RGBA')
+        m = lado // 2
+        # fundo do retrato: azul-noite no bem, vinho escuro no mal, mais claro atrás da cabeça
+        c1, c2 = ((74, 104, 156), (18, 26, 46)) if '-bem-' in nome else ((122, 48, 84), (26, 14, 30))
+        yy, xx = np.mgrid[0:L, 0:L]
+        t = np.clip(np.hypot(xx - L / 2, yy - L * .42) / (L * .72), 0, 1)[..., None]
+        fundo = Image.fromarray((np.array(c1) * (1 - t) + np.array(c2) * t).astype(np.uint8), 'RGB')
+        corte = img.crop((x - m, y - m, x + m, y + m)).resize((L, L), Image.LANCZOS)
+        fundo.paste(corte, (0, 0), corte)
+        fundo.save(RE / f'rosto-{nome}.webp', 'WEBP', quality=88, method=6)
+    print(len(list(RE.glob('rosto-*.webp'))), 'rostos em', RE)
 
 
 # v160: objetos dos golpes especiais do Modo História (jogo/golpes-historia.js). As folhas golpes-*.png têm quatro objetos
@@ -310,7 +363,11 @@ def golpes():
 
 
 if __name__ == '__main__':
+    if '--rostos' in sys.argv:
+        rostos()
+        sys.exit()
     if '--golpes' not in sys.argv:
         main()
+        rostos()
         campos()
     golpes()

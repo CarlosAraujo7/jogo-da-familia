@@ -192,9 +192,9 @@
   <main id="app"></main>
   <script src="../jogo/cartas.js?v=152"></script>
   <script src="../jogo/cartas-historia.js?v=152"></script>
-  <script src="../jogo/artes/lista.js?v=152"></script>
+  <script src="../jogo/artes/lista.js?v=161"></script>
   <script src="../jogo/cenas/lista.js?v=159"></script>
-  <script src="campanha.js?v=152"></script>
+  <script src="campanha.js?v=161"></script>
   <script src="casca.js?v=2"></script>
   <script src="telacheia.js?v=2"></script>
   <script>
@@ -383,6 +383,9 @@
         baralhos: { [E.bem]: baralho('bem').todas, [outro(E.bem)]: baralho('mal').todas },
         paciencia: d.paciencia || {}, mao, campo: d.campoInicial || {}, regras: C.regras,
         abertura: (K.abertura || []).map(txt), // v128: a história contada em legendas na cena de abertura do duelo
+        // v161: a apresentação cara a cara antes dos dados (o papel de cada um e o que cada um diz)
+        papeis: { [E.bem]: C.papeis.bem[E.bem], [outro(E.bem)]: C.papeis.mal[outro(E.bem)] }, falas: { bem: K.falas ? txt(K.falas.bem) : '', mal: K.falas ? txt(K.falas.mal) : '' },
+        retratos: { [E.bem]: C.retratos.bem[E.bem], [outro(E.bem)]: C.retratos.mal[outro(E.bem)] },
       };
       sessionStorage.setItem('duelo-historia-duelo', JSON.stringify(H));
       sessionStorage.removeItem('duelo-historia-resultado');

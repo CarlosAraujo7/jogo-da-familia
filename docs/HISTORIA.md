@@ -65,11 +65,12 @@ Os prompts para o Gemini estão em `acervo/PROMPTS-HISTORIA.txt` (fora do Git): 
 - `historia/campanha.js`: a campanha em dados (textos, caminhos, regras de cada duelo, baralhos, chefes, finais).
 - `jogo/cartas-historia.js`: as cartas novas.
 - `ferramentas/historia_teste.js`: o teste de equilíbrio no terminal.
+- `jogo/efeitos-historia.js` (Sincro e desenho), `jogo/golpes-historia.js` (ataque de cada Personagem), `jogo/magias-historia.js` (cena de cada ativação), `jogo/imersao-historia.js` (retratos, falas, cara a cara, cenário vivo, clímax) e `jogo/falas-historia.js` (as falas dos duelistas).
 
 ## Próximos passos
 
 1. **O Carlos revisa** a história, os caminhos, os finais e as cartas novas (lembrar: saúde, vícios e brigas são contexto, não piada).
 2. **Gerar as artes** no Gemini (fichas do mal primeiro) e os cenários dos capítulos.
 3. **Duelo de verdade entre os dois:** online (a sala que já existe, com as regras e os baralhos da história) ou no mesmo aparelho.
-4. **Efeitos de história na mesa:** fala dos personagens no começo e no fim do duelo, entrada especial dos chefes.
+4. ~~**Efeitos de história na mesa:** fala dos personagens no começo e no fim do duelo, entrada especial dos chefes.~~ Feito na v161.
 5. **Mais campanhas:** Espaço e Música já têm cartas prontas.

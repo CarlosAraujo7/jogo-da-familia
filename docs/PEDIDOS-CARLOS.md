@@ -265,6 +265,6 @@ Não mexer, a não ser que o Carlos libere.
 - [x] Faixas de fase (22/12): sem a Fase de Compra quando não há compra (1º turno) e sem a Fase de Apoio quando nada acontece nela; ~35% mais rápidas. Feito na v157.
 - [x] Efeitos de ataques especiais (23/12): cada Personagem e Sincro ataca do jeito dele, com elemento, objeto e nome de golpe; chefes com faixa. Feito na v160.
 - [x] Animação de Sincro ruim e atrasada (23/12): refeita, do clique ao pouso em ~3,4 s (antes ~4,5 s). Feito na v160; falta o Carlos aprovar.
-- [ ] "E afins" (23/12): usar as mesmas técnicas na ativação das cartas (Rugido, Vassourada, Muralha, Cela...) e uma entrada especial para os chefes.
-- [ ] Ajustes de interface para mais imersão (23/12).
+- [x] "E afins" (23/12): cada carta ativada e cada efeito de Personagem com a sua cena (Rugido, Vassourada, Muralha, Cela...) e entrada especial dos 4 chefes. Feito na v161.
+- [x] Ajustes de interface para mais imersão (23/12): retratos em traje que reagem, falas em balão, os dois cara a cara antes dos dados, cenário vivo, tensão na Paciência baixa (tela e música), campo com a cor do lugar e janelas do duelo com a moldura da mesa. Feito na v161; falta o Carlos aprovar.
 - [ ] Próxima história (23/12): campanha 2, no espaço (Nave Família), e jogabilidade nova (eventos no capítulo, habilidade do duelista, objetivos com estrelas).

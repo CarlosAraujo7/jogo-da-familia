@@ -1,0 +1,273 @@
+/* v161 · Imersão da mesa do Modo História (só no computador, 1x1).
+   - Cenário vivo: fogo, brasas, névoa, poeira, folhas e pétalas por cima do cenário do capítulo e por baixo do campo.
+     É um canvas em meia resolução, a 30 quadros por segundo; cede a vez aos efeitos e se simplifica se a máquina não aguenta.
+   - Retratos em traje no painel de cada um, que mudam de expressão com o que acontece.
+   - Falas curtas num balão junto do retrato, por mundo, pessoa, lado e situação (falas-historia.js).
+   - Cara a cara: os dois se apresentam antes dos dados.
+   - Clímax: com a Paciência no fim, as bordas da mesa escurecem (sem piscar) e a música aperta. */
+window.ImersaoHistoria = function (T) {
+  const TAU = Math.PI * 2, rnd = Math.random, entre = (a, b) => a + rnd() * (b - a), lim = (v, a, b) => Math.max(a, Math.min(b, v));
+  const lista = (n, f) => Array.from({ length: n }, (_, i) => f(i));
+  const ligado = k => T.hist() && T.cfg()[k] !== false;
+  const som = (n, ...a) => { try { const s = T.som(); if (s && s[n]) s[n](...a); } catch (e) { } };
+  const tempo = v => v * Math.sqrt(T.R() / 1.3); // 1 na velocidade normal do Modo História
+
+  /* ================= cenário vivo ================= */
+  /* Cada cenário (nome do arquivo em campos/pc): posições em % da imagem 16:9.
+     fogo: [x, y da base, largura, altura, tipo] · brasas: [x, y, quantas] · po: [cor, quantos, força]
+     nevoa: [cor, quantas, y de, y até, força] · luz: feixes largos e fracos [x, y, largura, altura, inclinação, cor, força]
+     cai: [peça, quantas, tamanho] · nuvens: sombras de nuvem que passam pelo chão */
+  const LUGARES = {
+    'historia-taverna': { fogo: [[32.8, 13.5, 5.2, 12, 'lareira'], [17.7, 82, 1.5, 4.6, 'vela'], [91.9, 44.4, 1.4, 4.4, 'vela'], [72, 18, 1.05, 3.6, 'vela'], [91.6, 3.8, .8, 2.6, 'vela'], [10.8, 4.4, .8, 2.6, 'vela']], brasas: [[32.8, 11, 11]], po: ['255,216,156', 20, .3] },
+    'historia-ponte': { fogo: [[32.1, 70, 1.9, 5, 'tocha'], [67.7, 70, 1.9, 5, 'tocha']], brasas: [[32.1, 67, 3], [67.7, 67, 3]], nevoa: ['214,204,226', 7, 34, 66, .13], po: ['255,220,190', 10, .22] },
+    'historia-masmorra': { fogo: [[83.7, 29, 2.3, 8, 'tocha'], [16.4, 28.4, 2.3, 8, 'tocha'], [31.6, 36.8, 1.5, 5.4, 'tocha'], [68.2, 36.8, 1.5, 5.4, 'tocha'], [39.6, 40.6, 1, 3.4, 'tocha'], [60.2, 40.6, 1, 3.4, 'tocha']], brasas: [[83.7, 26, 4], [16.4, 25, 4]], nevoa: ['150,166,176', 5, 70, 98, .1], po: ['206,214,210', 12, .2] },
+    'historia-covil': { fogo: [[8, 40.4, 2.2, 8, 'tocha'], [92.2, 40.4, 2.2, 8, 'tocha'], [20.8, 17.4, 1.6, 6, 'tocha'], [78.9, 16.6, 1.5, 5.6, 'tocha'], [5.5, 58.6, .9, 3.2, 'vela'], [9.1, 66.2, .9, 3.2, 'vela'], [92.2, 62.6, .9, 3.2, 'vela'], [87.6, 69, .9, 3.2, 'vela'], [71.8, 84.4, .95, 3.4, 'vela'], [68.5, 88.6, .9, 3.2, 'vela'], [24.8, 18.6, .7, 2.6, 'vela'], [73.7, 18.6, .7, 2.6, 'vela']], brasas: [[8, 37, 5], [92.2, 37, 5], [20.8, 14, 3], [78.9, 14, 3]], po: ['255,196,120', 12, .24] },
+    'historia-estrada': { nuvens: 3, cai: ['folha', 8, 1.15], po: ['255,250,214', 18, .34], nevoa: ['236,242,248', 3, 18, 34, .1] },
+    'historia-torre': { fogo: [[14.7, 14.4, .9, 2.8, 'vela'], [85.2, 14.4, .9, 2.8, 'vela'], [16.8, 61.4, .9, 2.8, 'vela'], [83.2, 61.4, .9, 2.8, 'vela'], [54.7, 42.6, .6, 2, 'vela'], [45.3, 42.6, .6, 2, 'vela'], [31.6, 79, 1.5, 5, 'azul']], luz: [[45, 4, 13, 92, .16, '255,196,120', .13], [60, 4, 13, 88, .34, '255,196,120', .11]], po: ['255,214,150', 24, .36] },
+    'historia-torre-sombria': { fogo: [[30.6, 39.4, 1.5, 4.8, 'azul'], [69.3, 39.4, 1.5, 4.8, 'azul'], [21.3, 52.6, 1.3, 4.6, 'azul'], [78.7, 52.6, 1.3, 4.6, 'azul'], [42.5, 32, .9, 3.2, 'azul'], [57.4, 32, .9, 3.2, 'azul'], [34.2, 82.4, 1, 3, 'vela']], nevoa: ['132,164,190', 6, 58, 98, .11], po: ['150,220,240', 16, .3] },
+    'historia-trono': { fogo: [[9, 61.4, 1.6, 4, 'vela'], [90.8, 61.4, 1.6, 4, 'vela'], [5.7, 52, .8, 2.6, 'vela'], [94.1, 52, .8, 2.6, 'vela'], [22.6, 42.6, 1.1, 3, 'vela'], [77.4, 42.6, 1.1, 3, 'vela']], luz: [[22, 2, 12, 74, -.2, '196,206,255', .1], [38, 0, 11, 78, -.08, '255,226,180', .11], [62, 0, 11, 78, .08, '255,226,180', .11], [78, 2, 12, 74, .2, '255,196,206', .1]], cai: ['petala', 7, .9], po: ['255,236,200', 20, .34] },
+  };
+  const FOGO = {
+    lareira: { n: 11, halo: .3, raio: 3.4, luz: '255,150,56', miolo: '255,214,120', ponta: '255,120,34', vel: .62, forca: .42 },
+    tocha: { n: 6, halo: .26, raio: 5.6, luz: '255,160,70', miolo: '255,220,140', ponta: '255,126,40', vel: .8, forca: .46 },
+    vela: { n: 3, halo: .24, raio: 7, luz: '255,186,96', miolo: '255,236,176', ponta: '255,176,80', vel: .7, forca: .5 },
+    azul: { n: 5, halo: .28, raio: 6, luz: '84,206,255', miolo: '206,246,255', ponta: '70,180,255', vel: .7, forca: .5 },
+  };
+  const _bola = new Map(), _feixe = new Map();
+  function bola(cor) {
+    let c = _bola.get(cor); if (c) return c;
+    c = document.createElement('canvas'); c.width = c.height = 64; const x = c.getContext('2d'), g = x.createRadialGradient(32, 32, 0, 32, 32, 32);
+    g.addColorStop(0, `rgba(${cor},1)`); g.addColorStop(.3, `rgba(${cor},.52)`); g.addColorStop(.65, `rgba(${cor},.13)`); g.addColorStop(1, `rgba(${cor},0)`);
+    x.fillStyle = g; x.fillRect(0, 0, 64, 64); _bola.set(cor, c); return c;
+  }
+  // um feixe de luz de janela: macio dos lados e sumindo embaixo
+  function feixe(cor) {
+    let c = _feixe.get(cor); if (c) return c;
+    c = document.createElement('canvas'); c.width = 48; c.height = 128; const x = c.getContext('2d'), d = x.createImageData(48, 128), [r, g, b] = cor.split(',').map(Number);
+    for (let j = 0; j < 128; j++) for (let i = 0; i < 48; i++) { const k = (j * 48 + i) * 4, l = Math.sin(i / 47 * Math.PI) ** 1.6, v = Math.min(1, j / 12) * Math.pow(1 - j / 127, .8); d.data[k] = r; d.data[k + 1] = g; d.data[k + 2] = b; d.data[k + 3] = 255 * l * v; }
+    x.putImageData(d, 0, 0); _feixe.set(cor, c); return c;
+  }
+  const cv = document.createElement('canvas'); cv.className = 'cenario-vivo'; cv.setAttribute('aria-hidden', 'true');
+  const cx = cv.getContext('2d'), Q = .5; // meia resolução: o cenário já é levemente desfocado
+  T.campoEl.after(cv);
+  let L = null, nome = '', W = 0, H = 0, itens = null, raf = 0, ult = 0, nivel = 2, lento = 0, trocando = 0;
+  // da posição na imagem (em %) para o canvas, com o mesmo corte do background-size: cover e o scale(1.02) do cenário
+  function px(x, y) { const s = Math.max(W / 16, H / 9), iw = 16 * s, ih = 9 * s; return [W / 2 + (iw * (x / 100 - .5)) * 1.02, H / 2 + (ih * (y / 100 - .5)) * 1.02]; }
+  const larg = p => Math.max(W / 16, H / 9) * 16 * p / 100, alt = p => Math.max(W / 16, H / 9) * 9 * p / 100;
+  function medir() { W = Math.ceil(innerWidth * Q); H = Math.ceil(innerHeight * Q); if (cv.width !== W || cv.height !== H) { cv.width = W; cv.height = H; } }
+  function nascer() {
+    const m = nivel === 2 ? 1 : .5, E = H / 540;
+    itens = { po: [], brasas: [], nevoa: [], cai: [], nuvens: [] };
+    if (L.po) itens.po = lista(Math.round(L.po[1] * m), () => novoPo({}, true, E));
+    if (L.brasas) for (const [x, y, n] of L.brasas) itens.brasas.push(...lista(Math.ceil(n * m), () => novaBrasa({ ox: x, oy: y }, true, E)));
+    if (L.nevoa) itens.nevoa = lista(L.nevoa[1], i => ({ x: rnd() * W, y: alt(entre(L.nevoa[2], L.nevoa[3])), w: W * entre(.34, .62), h: H * entre(.1, .2), v: entre(3, 8) * E * (i % 2 ? 1 : -1), a: entre(.6, 1), f: rnd() * TAU }));
+    if (L.cai) itens.cai = lista(Math.round(L.cai[1] * m), i => novaPeca({ v: i % 4 }, true, E));
+    if (L.nuvens) itens.nuvens = lista(L.nuvens, i => ({ x: W * (i / L.nuvens + rnd() * .2) * 1.4, y: H * entre(.35, .9), w: W * entre(.4, .6), h: H * entre(.2, .32), v: entre(7, 11) * E }));
+  }
+  const novoPo = (p, inicio, E) => Object.assign(p, { x: rnd() * W, y: rnd() * H, vx: entre(-5, 5) * E, vy: entre(-4, 2.4) * E, r: entre(.8, 2.1) * E, vida: entre(6, 11), t: inicio ? rnd() * 8 : 0, f: rnd() * TAU });
+  const novaBrasa = (p, inicio, E) => { const [x, y] = px(p.ox, p.oy); return Object.assign(p, { x: x + entre(-1, 1) * larg(1.1), y, vx: entre(-4, 6) * E, vy: entre(-26, -12) * E, r: entre(.7, 1.6) * E, vida: entre(1.6, 3.6), t: inicio ? rnd() * 3 : 0, f: rnd() * TAU }); };
+  const novaPeca = (p, inicio, E) => Object.assign(p, { x: entre(-.1, 1) * W, y: inicio ? rnd() * H : -20 * E, vx: entre(5, 16) * E, vy: entre(10, 20) * E, g: rnd() * TAU, vg: entre(-1.1, 1.1), tam: entre(7, 12) * E * L.cai[2], f: rnd() * TAU });
+  function chama([x0, y0, w0, h0, tipo], t, s) {
+    const C = FOGO[tipo], [x, y] = px(x0, y0), w = larg(w0), h = alt(h0);
+    // a luz em volta respira devagar (varia uns 10%): é fogo, não lâmpada piscando
+    const v = 1 + .06 * Math.sin(t * 4.3 + s) + .05 * Math.sin(t * 7.1 + s * 2.3), r = w * C.raio;
+    cx.globalAlpha = C.halo * v; cx.drawImage(bola(C.luz), x - r, y - h * .45 - r, r * 2, r * 2);
+    for (let j = 0; j < C.n; j++) {
+      const f = (t * (C.vel + (j % 3) * .2) + j / C.n + s) % 1, k = 1 - f, lado = C.n > 1 ? (j / (C.n - 1) - .5) : 0;
+      const lx = x + lado * w * .8 * k + Math.sin(t * 2.7 + j * 2.2 + s) * w * .14 * f, ly = y - f * h * (.8 + .2 * Math.cos(lado * Math.PI)), ll = w * (.36 * k + .07), aa = h * (.24 * k + .06);
+      cx.globalAlpha = C.forca * Math.sin(Math.PI * Math.min(1, f * 1.1 + .1)) * (.65 + .35 * k);
+      cx.drawImage(bola(f < .42 ? C.miolo : C.ponta), lx - ll, ly - aa, ll * 2, aa * 2);
+    }
+  }
+  function desenha(t, dt) {
+    const E = H / 540;
+    cx.setTransform(1, 0, 0, 1, 0, 0); cx.globalCompositeOperation = 'source-over'; cx.clearRect(0, 0, W, H);
+    for (const n of itens.nuvens) { n.x += n.v * dt; if (n.x - n.w > W) n.x = -n.w; cx.globalAlpha = .17; cx.drawImage(bola('8,14,20'), n.x - n.w, n.y - n.h, n.w * 2, n.h * 2); }
+    for (const n of itens.nevoa) {
+      n.x += n.v * dt; if (n.x - n.w > W) n.x = -n.w; if (n.x + n.w < 0) n.x = W + n.w;
+      cx.globalAlpha = L.nevoa[4] * n.a * (.85 + .15 * Math.sin(t * .23 + n.f)); cx.drawImage(bola(L.nevoa[0]), n.x - n.w, n.y - n.h + Math.sin(t * .17 + n.f) * 5 * E, n.w * 2, n.h * 2);
+    }
+    cx.globalCompositeOperation = 'lighter';
+    for (const [x0, y0, w0, h0, inc, cor, a] of L.luz || []) { const [x, y] = px(x0, y0), w = larg(w0), h = alt(h0); cx.setTransform(1, 0, inc * 1.2, 1, x - w / 2 + Math.sin(t * .13 + x0) * 3 * E, y); cx.globalAlpha = a; cx.drawImage(feixe(cor), 0, 0, w, h); }
+    cx.setTransform(1, 0, 0, 1, 0, 0);
+    (L.fogo || []).forEach((f, i) => chama(f, t, i * 1.7));
+    for (const p of itens.brasas) {
+      p.t += dt; if (p.t > p.vida) novaBrasa(p, false, E);
+      const u = p.t / p.vida; p.x += (p.vx + Math.sin(t * 2.2 + p.f) * 7 * E) * dt; p.y += p.vy * dt * (1 - u * .4);
+      cx.globalAlpha = Math.sin(Math.PI * Math.min(1, u * 1.05 + .06)) * .85; const r = p.r * (1.7 - u * .8); cx.drawImage(bola(u < .5 ? '255,206,120' : '255,128,52'), p.x - r, p.y - r, r * 2, r * 2);
+    }
+    for (const p of itens.po) {
+      p.t += dt; if (p.t > p.vida) novoPo(p, false, E);
+      p.x += (p.vx + Math.sin(t * .5 + p.f) * 3 * E) * dt; p.y += p.vy * dt;
+      cx.globalAlpha = L.po[2] * Math.sin(Math.PI * p.t / p.vida); const r = p.r * 1.8; cx.drawImage(bola(L.po[0]), p.x - r, p.y - r, r * 2, r * 2);
+    }
+    cx.globalCompositeOperation = 'source-over';
+    if (T.GH) for (const p of itens.cai) {
+      p.x += (p.vx + Math.sin(t * .9 + p.f) * 12 * E) * dt; p.y += (p.vy + Math.cos(t * 1.3 + p.f) * 5 * E) * dt; p.g += p.vg * dt; if (p.y > H + 20 || p.x > W + 30) novaPeca(p, false, E);
+      T.GH.solta(cx, L.cai[0], p.v, p.x, p.y, p.tam, p.g, .8, Math.cos(t * 1.1 + p.f)); cx.setTransform(1, 0, 0, 1, 0, 0);
+    }
+    cx.globalAlpha = 1;
+  }
+  let soma = 0, quadros = 0, antes = 0;
+  function passo(agora) {
+    raf = requestAnimationFrame(passo);
+    if (antes) { soma += Math.min(200, agora - antes); quadros++; } antes = agora;
+    // máquina cheia: metade das partículas; se nem assim, o cenário fica parado
+    if (quadros >= 180) { const m = soma / quadros; soma = quadros = 0; lento = m > 27 ? lento + 1 : 0; if (lento >= 2 && nivel > 0) { nivel--; lento = 0; if (nivel) nascer(); else { cx.clearRect(0, 0, W, H); parar(); return; } } }
+    if (document.hidden || trocando) return;
+    const ocupado = T.PART.itens.length > 0; // os efeitos do duelo têm prioridade
+    if (agora - ult < (ocupado || nivel === 1 ? 62 : 32)) return;
+    const dt = Math.min(.1, (agora - ult) / 1000); ult = agora;
+    desenha(agora / 1000, dt);
+  }
+  const parar = () => { cancelAnimationFrame(raf); raf = 0; antes = 0; };
+  /* liga o cenário vivo do lugar atual (ou desliga, sem lugar conhecido ou com a opção desligada) */
+  function ambiente(id) {
+    const novo = ligado('cenarioVivo') && nivel > 0 && !matchMedia('(prefers-reduced-motion: reduce)').matches ? LUGARES[id] : null, chave = novo ? id : '';
+    if (chave === nome) { if (novo && !raf) raf = requestAnimationFrame(passo); return; }
+    nome = chave;
+    const entrar = () => { L = novo; if (!L) { parar(); cx.clearRect(0, 0, W, H); cv.style.opacity = 0; return; } medir(); nascer(); cv.style.opacity = 1; if (!raf) raf = requestAnimationFrame(passo); };
+    if (!L) return entrar();
+    cv.style.opacity = 0; clearTimeout(trocando); trocando = setTimeout(() => { trocando = 0; entrar(); }, 420);
+  }
+  addEventListener('resize', () => { if (L) { medir(); nascer(); } });
+
+  /* ================= retratos em traje ================= */
+  const semAcento = s => (s || '').split(/[ ,]/)[0].toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+  const ladoDe = P => P.lado === 'mal' ? 'mal' : 'bem';
+  const inicial = P => { const h = T.S().historia || {}; return ((h.regras && h.regras.paciencia) || 8000) + ((h.paciencia || {})[P.lado] || 0); };
+  const noFim = P => !!P && !P.fora && P.paciencia > 0 && P.paciencia <= inicial(P) * .25;
+  const estado = new Map();
+  function arteRosto(P, jeito) {
+    const h = T.S() && T.S().historia, a = `${semAcento(P.nome)}-${ladoDe(P)}-${jeito}`;
+    if (h && (h.mundo || 'fantasia') === 'fantasia' && window.ROSTOS && ROSTOS.includes(a)) return `reacoes/rosto-${a}.webp?v=${window.CAMPOS_V || 1}`;
+    // outro mundo, ainda sem poses em traje: o rosto da carta do papel, ou o rosto de reação de sempre
+    const r = `${semAcento(P.nome)}-${jeito}`;
+    if (window.REACOES && REACOES.includes(r)) return `reacoes/${r}.jpg?v=${window.CAMPOS_V || 1}`;
+    return h && h.retratos && h.retratos[P.nome] ? T.urlArte(h.retratos[P.nome]) : '';
+  }
+  const jeitoDe = P => { const e = estado.get(P.id); return e && performance.now() < e.ate ? e.jeito : noFim(P) ? 'susto' : 'calma'; };
+  function retrato(P) { if (!T.hist() || !P) return ''; const u = arteRosto(P, jeitoDe(P)); return u ? `<img class="rosto-hist" src="${u}" alt="">` : ''; }
+  function aplicar(P) {
+    const el = T.elJog(P), im = el && el.querySelector('.av img'); if (!im) return;
+    const u = arteRosto(P, jeitoDe(P)); if (u && im.getAttribute('src') !== u) im.src = u;
+  }
+  function reage(P, jeito, ms = 1900) {
+    if (!T.hist() || !P) return;
+    const e = estado.get(P.id), agora = performance.now(); if (e && agora < e.ate && e.jeito === 'dor' && jeito !== 'dor') return; // a dor tem prioridade
+    estado.set(P.id, { jeito, ate: agora + ms }); aplicar(P); setTimeout(() => aplicar(P), ms + 30);
+    if (jeito === 'dor') { const el = T.elJog(P), im = el && el.querySelector('.av'); if (im) im.animate([{ translate: '0 0' }, { translate: '-5px 2px' }, { translate: '4px -2px' }, { translate: '-2px 1px' }, { translate: '0 0' }], { duration: 320 }); }
+  }
+  let carregados = null;
+  function carregar() { const S = T.S(); if (!S || carregados === S) return; carregados = S; for (const P of S.jogadores) for (const j of ['calma', 'dor', 'susto', 'vitoria', 'ataque']) { const u = arteRosto(P, j); if (u) new Image().src = u; } }
+
+  /* ================= falas ================= */
+  // o balão fica do tamanho do texto já quebrado em linhas (sem sobra de um lado)
+  function justa(el) { const r = document.createRange(); r.selectNodeContents(el); const w = r.getBoundingClientRect().width / (el.getBoundingClientRect().width / el.offsetWidth || 1); if (w) { el.style.boxSizing = 'content-box'; el.style.width = Math.ceil(w + 1) + 'px'; } }
+  const voltas = new Map(); let ultima = -1e9;
+  function frase(P, sit) {
+    const h = T.S().historia || {}, F = window.FALAS_HIST || {}, M = F[h.mundo] || F.fantasia || {}, L = ((M[(P.nome || '').split(/[ ,]/)[0]] || {})[ladoDe(P)] || {})[sit];
+    if (!L || !L.length) return '';
+    // passa por todas antes de repetir
+    const k = P.id + sit; let v = voltas.get(k); if (!v || !v.length) { v = lista(L.length, i => i).sort(() => rnd() - .5); voltas.set(k, v); }
+    return L[v.pop()];
+  }
+  /* um balão junto do retrato. Não segura o jogo e não cobre o campo; uma fala a cada ~6 s, a não ser as importantes */
+  function fala(P, sit, { forte = false, chance = 1, espera = 0, texto = '', vezes = 6 } = {}) {
+    if (!P || !ligado('falasHist') || (chance < 1 && rnd() > chance)) return;
+    if (espera) { setTimeout(() => fala(P, sit, { forte, texto, vezes }), tempo(espera)); return; }
+    const agora = performance.now(); if (!forte && agora - ultima < 6000) return;
+    const S = T.S(); if (!S || S.fim) return;
+    const el = T.elJog(P), pn = el && (el.classList.contains('meu-info') ? el : el.querySelector('.op-cab')); if (!pn) return;
+    // já tem alguém falando grande (pose de corpo inteiro, cena ou entrada de chefe): a fala importante espera, a outra se perde
+    if (document.querySelector('.cena-hist,.cara-hist,.chefe-entra,.reacao-corpo.' + (P.id === T.eu() ? 'meu' : 'deles'))) { if (forte && vezes > 0) setTimeout(() => fala(P, sit, { forte, texto, vezes: vezes - 1 }), 700); return; }
+    const txt = texto || frase(P, sit); if (!txt) return;
+    ultima = agora;
+    const meu = P.id === T.eu(), r = pn.getBoundingClientRect(), d = document.createElement('div');
+    document.querySelectorAll('.fala-hist.' + (meu ? 'meu' : 'deles')).forEach(x => x.remove());
+    d.className = 'fala-hist ' + (meu ? 'meu' : 'deles'); d.textContent = txt;
+    if (meu) d.style.cssText = `left:${r.left + 6}px;bottom:${innerHeight - r.top + 14}px`; else d.style.cssText = `right:${innerWidth - r.right + 6}px;top:${r.bottom + 14}px`;
+    document.body.append(d); justa(d);
+    const D = lim(1500 + txt.length * 44, 2200, 4200), y = meu ? 8 : -8;
+    d.animate([{ opacity: 0, transform: `translateY(${y}px) scale(.94)` }, { opacity: 1, transform: 'none', offset: 170 / D, easing: 'linear' }, { opacity: 1, transform: 'none', offset: 1 - 230 / D }, { opacity: 0, transform: `translateY(${y * .5}px)` }], { duration: D, easing: 'cubic-bezier(.2,.8,.3,1)', fill: 'both' }).finished.then(() => d.remove(), () => d.remove());
+  }
+  // a frase grande das poses de corpo inteiro também sai daqui
+  const fraseGrande = (P, jeito) => T.hist() ? frase(P, { ataque: 'direto', confiante: 'vez' }[jeito] || jeito) : '';
+
+  /* ================= cara a cara ================= */
+  /* Antes dos dados: os dois entram em traje, cada um do seu lado da mesa, com o papel e uma fala do capítulo. Um clique pula. */
+  // por pose: a borda do balão a partir do meio da figura e a altura da base dele, em vh (acima do braço, do cetro ou da gata), e quem já está desenhado olhando para a direita
+  const BALAO = { 'carlos-bem': [9.2, 33], 'carlos-mal': [7, 22.6], 'virna-bem': [11.2, 21.4], 'virna-mal': [4.6, 20.6], carta: [27, 44] }, OLHA_DIREITA = new Set(['virna-bem']);
+  let apresentado = null;
+  async function apresentar() {
+    const S = T.S(), h = S && S.historia; if (!h || !ligado('apresentaHist') || apresentado === S) return; apresentado = S;
+    const eu = S.jogadores[T.eu()], ele = S.jogadores.find(P => P !== eu), arte = P => { const a = `corpo-${semAcento(P.nome)}-${ladoDe(P)}-ataque`; return (h.mundo || 'fantasia') === 'fantasia' && window.CORPOS && CORPOS.includes(a) ? `reacoes/${a}.webp?v=${window.CORPOS_V || 1}` : h.retratos && h.retratos[P.nome] ? T.urlArte(h.retratos[P.nome]) : ''; };
+    const A = arte(eu), B = arte(ele); if (!A || !B) return;
+    const pose = P => `${semAcento(P.nome)}-${ladoDe(P)}`, corpo = !/artes\//.test(A), papel = P => { const t = (h.papeis || {})[P.nome] || P.nome, k = t.indexOf(','); return [k < 0 ? t : t.slice(0, k), k < 0 ? '' : t.slice(k + 1).trim()]; };
+    const lado = (P, url, onde) => { const [n, p] = papel(P); return `<div class="cc-lado ${onde} ${ladoDe(P)}"><i class="cc-luz"></i><div class="cc-arte${corpo ? '' : ' carta-arte'}${corpo && (onde === 'esq') !== OLHA_DIREITA.has(pose(P)) ? ' espelha' : ''}"><img src="${url}" alt=""></div><div class="cc-nome"><b>${T.esc(n)}</b><span>${T.esc(p)}</span></div></div>`; };
+    const d = document.createElement('div'); d.className = 'cara-hist';
+    d.innerHTML = `${lado(eu, A, 'esq')}${lado(ele, B, 'dir')}<i class="cc-corte"></i><div class="cc-titulo"><small>${T.esc(h.capitulo || '')}</small><b>${T.esc(h.titulo || '')}</b></div>`;
+    await Promise.race([Promise.all([...d.querySelectorAll('img')].map(i => i.decode ? i.decode().catch(() => { }) : 0)), new Promise(r => setTimeout(r, 700))]);
+    document.body.append(d); som('golpeFaixa', 'luz');
+    let pular; const pulo = new Promise(r => pular = r), tecla = e => { if (e.key === 'Escape' || e.key === 'Enter' || e.key === ' ') pular(); };
+    addEventListener('keydown', tecla); d.addEventListener('click', () => pular());
+    const espera = ms => Promise.race([new Promise(r => setTimeout(r, tempo(ms))), pulo]);
+    let saiu = false; pulo.then(() => { saiu = true; });
+    d.animate([{ opacity: 0 }, { opacity: 1 }], { duration: tempo(240), fill: 'backwards' });
+    d.querySelectorAll('.cc-lado').forEach((x, i) => {
+      const s = i ? 1 : -1, q = (sel, kf, o) => x.querySelector(sel).animate(kf, { easing: 'cubic-bezier(.15,.8,.25,1)', fill: 'backwards', ...o, duration: tempo(o.duration), delay: tempo(o.delay || 0) });
+      q('.cc-arte', [{ transform: `translateX(${s * 46}%)`, opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 620, delay: 90 });
+      q('.cc-luz', [{ opacity: 0 }, { opacity: 1 }], { duration: 600 });
+      q('.cc-nome', [{ transform: `translateX(${s * 60}px)`, opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 420, delay: 380 });
+    });
+    d.querySelector('.cc-corte').animate([{ transform: 'scaleY(0)' }, { transform: 'none' }], { duration: tempo(460), delay: tempo(120), easing: 'cubic-bezier(.2,.8,.2,1)', fill: 'backwards' });
+    d.querySelector('.cc-titulo').animate([{ opacity: 0, transform: 'translate(-50%,-14px)' }, { opacity: 1, transform: 'translate(-50%,0)' }], { duration: tempo(420), delay: tempo(300), easing: 'ease-out', fill: 'backwards' });
+    await espera(900);
+    // quem provoca é o lado do mal; o lado do bem responde
+    const ordem = [eu, ele].sort((a, b) => (ladoDe(a) === 'mal' ? 0 : 1) - (ladoDe(b) === 'mal' ? 0 : 1));
+    for (const P of ordem) {
+      const txt = ((h.falas || {})[ladoDe(P)] || '') || frase(P, 'vez'); if (!txt || saiu) break;
+      const f = document.createElement('p'), [bx, by] = BALAO[corpo ? pose(P) : 'carta'] || BALAO.carta;
+      f.className = `cc-fala ${P === eu ? 'esq' : 'dir'}${txt.length > 52 ? ' longa' : ''}`; f.textContent = txt; f.style.cssText = `--x:${bx}vh;--y:${by}vh`; d.append(f); justa(f);
+      f.animate([{ opacity: 0, transform: 'translateY(10px) scale(.95)' }, { opacity: 1, transform: 'none' }], { duration: tempo(220), easing: 'cubic-bezier(.2,.8,.3,1)' });
+      await espera(lim(700 + txt.length * 42, 1500, 3400));
+    }
+    removeEventListener('keydown', tecla);
+    d.style.pointerEvents = 'none';
+    d.querySelectorAll('.cc-arte').forEach((x, i) => x.animate([{ transform: 'none' }, { transform: `translateX(${(i ? 1 : -1) * 30}%)` }], { duration: tempo(300), easing: 'ease-in', fill: 'forwards' }));
+    const sai = d.animate([{ opacity: 1 }, { opacity: 0 }], { duration: tempo(300), fill: 'forwards' });
+    await Promise.race([sai.finished.catch(() => { }), new Promise(r => setTimeout(r, 700))]); d.remove();
+  }
+
+  /* ================= clímax ================= */
+  const borda = document.createElement('div'); borda.className = 'climax-hist'; document.body.append(borda);
+  let quemFim = '';
+  function climax() {
+    const S = T.S(); let q = '';
+    if (T.hist() && S && !S.fim) { const eu = S.jogadores[T.eu()], ele = S.jogadores.find(P => P !== eu); q = noFim(eu) ? (noFim(ele) ? 'dois' : 'eu') : noFim(ele) ? 'ele' : ''; }
+    if (q === quemFim) return;
+    const antesQ = quemFim; quemFim = q; borda.className = 'climax-hist' + (q ? ' on ' + q : '');
+    try { const s = T.som(); if (s && s.musica && s.musica.climax) s.musica.climax(!!q); } catch (e) { }
+    if (q && !antesQ) { const S2 = T.S(), eu = S2.jogadores[T.eu()], P = q === 'ele' ? S2.jogadores.find(x => x !== eu) : eu; fala(P, 'critico', { forte: true, espera: 2600 }); }
+  }
+
+  /* ================= o que acontece no duelo ================= */
+  const outro = P => T.S().jogadores.find(X => X !== P);
+  const ev = {
+    chefe: P => { fala(P, 'chefe', { forte: true }); reage(P, 'ataque', 2200); reage(outro(P), 'susto', 2600); },
+    sincro: P => { fala(P, 'sincro', { forte: true }); reage(P, 'vitoria', 2200); reage(outro(P), 'susto', 2200); },
+    indireta: P => { fala(P, 'indireta', { chance: .8 }); reage(P, 'vitoria', 2000); reage(outro(P), 'susto', 2200); },
+    direto: P => { fala(P, 'direto', { chance: .8 }); reage(P, 'ataque', 1900); reage(outro(P), 'susto', 1200); },
+    ataque: P => reage(P, 'ataque', 1300),
+    anulado: P => { fala(P, 'anulado', { chance: .75 }); reage(P, 'susto', 2000); },
+    perdeChefe: P => { fala(P, 'perdeChefe', { forte: true, espera: 500 }); reage(P, 'dor', 2600); reage(outro(P), 'vitoria', 2400); },
+    vez: P => { const S = T.S(); if (S.turno >= 3) fala(P, noFim(P) ? 'critico' : 'vez', { chance: .34, espera: 700 }); },
+    // a Paciência mudou (antes = o valor de antes): o rosto acompanha
+    paciencia: (P, antesV) => {
+      const d = P.paciencia - antesV; if (!d) return;
+      if (d < 0) { reage(P, 'dor', d <= -1000 ? 2800 : 1700); if (d > -1000) fala(P, 'dor', { chance: .3, espera: 500 }); else reage(outro(P), 'vitoria', 2400); }
+      else if (d >= 600) { reage(P, 'vitoria', 1500); fala(P, 'cura', { chance: .5, espera: 500 }); }
+    },
+  };
+  return { ambiente, LUGARES, retrato, reage, fala, frase, fraseGrande, apresentar, climax, carregar, noFim, ev, get nivel() { return nivel; }, nivelMax() { nivel = 2; } };
+};

@@ -204,6 +204,12 @@ Feito na v160 (23/12/2026, só no Modo História 1x1 do computador):
 - A carta destruída some conforme o golpe (queima, corta, vira pétalas ou plumas, é varrida...).
 - Objetos dos golpes pintados no Gemini (`acervo/artes/geral/golpe-*` e `golpes-*`, prompts na PARTE 10 de `acervo/PROMPTS-HISTORIA.txt`); `python -I ferramentas/artes_jogo.py --golpes` recorta só eles para `jogo/golpes/`.
 - O letreiro ATAQUE DIRETO sai antes da batida.
+Feito na v161 (23/12/2026, só no Modo História 1x1 do computador):
+- Cada carta ativada e cada efeito de Personagem tem a sua cena (`jogo/magias-historia.js`: `MAGIA` por carta, `POR_FX` por efeito, `HAB` por Personagem), com objetos desenhados em `jogo/golpes/desenhos.js` (SVG; os pintados no Gemini entram depois pelo mesmo nome). Os chefes têm uma entrada própria (`chefeFx`).
+- Imersão (`jogo/imersao-historia.js`): retratos em traje que reagem (`jogo/reacoes/rosto-*`, cortados das poses pelo `artes_jogo.py --rostos`), falas curtas em balão (`jogo/falas-historia.js`), os dois cara a cara antes dos dados (fala de cada um em `falas` no capítulo), cenário vivo (fogo, névoa, poeira) e tensão quando alguém está com 25% da Paciência ou menos (bordas da tela e música `DECISAO`). Tudo desliga em Configurações.
+- Mesa: a placa do campo tem a cor do lugar (`data-lugar`, `--pl-*`) e cantoneiras de bronze (`--cantos`); os dois painéis têm o mesmo tamanho; cursor próprio; as janelas do duelo (configurações, registro, cemitério, baralho extra, resposta, descarte) usam a mesma moldura (`.sobre.hist-pc`).
+- Corrente mais curta, com o selo do elo se partindo quando ele resolve; a janela de descarte não cobre mais a mão; o painel não pula mais no tremor do golpe.
+- Cinco cenários largos estavam trocados desde a v116 (ponte, masmorra, estrada, torre e torre sombria) e foram corrigidos.
 **Cenas da história (20/12/2026):** cenas animadas da própria história (não de cenário), na abertura de cada capítulo e maiores no meio do duelo. **Nelas aparecem só o Carlos e a Virna**: nunca Pedro, Milena nem outra pessoa. Prompts em `acervo/PROMPTS-CENAS.txt`.
 Pendente (lista completa em `docs/PEDIDOS-CARLOS.md`):
 - A especificação pedia giro no meio do voo para a carta baixada; ficou sem giro, porque ele pediu isso direto.

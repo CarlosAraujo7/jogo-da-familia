@@ -86,20 +86,23 @@ window.GolpesHistoria = function (T) {
 
   /* ===== objetos pintados (jogo/golpes/<nome>.webp, lista em golpes/lista.js) ===== */
   const ART = {};
-  const tem = n => (window.GOLPES_ART || []).includes(n);
+  // v161: o que ainda não tem pintura usa o desenho em vetor de golpes/desenhos.js
+  const PRONTO = {}, pintada = n => (window.GOLPES_ART || []).includes(n), tem = n => pintada(n) || !!(window.GOLPES_SVG && n in window.GOLPES_SVG);
   function arte(n) {
     if (!tem(n)) return null;
     let i = ART[n];
-    if (!i) { i = ART[n] = new Image(); i.decoding = 'async'; i.src = `golpes/${n}.webp?v=${window.GOLPES_V || 1}`; }
-    return i.complete && i.naturalWidth ? i : null;
+    if (!i) { i = ART[n] = new Image(); i.decoding = 'async'; i.src = pintada(n) ? `golpes/${n}.webp?v=${window.GOLPES_V || 1}` : window.GOLPES_SVG[n];
+      // o desenho em vetor vira imagem pronta uma vez só (redesenhar o vetor a cada quadro travava a cena)
+      if (!pintada(n)) i.onload = () => { const v = document.createElement('canvas'); v.width = i.naturalWidth * 2; v.height = i.naturalHeight * 2; v.getContext('2d').drawImage(i, 0, 0, v.width, v.height); v.naturalWidth = v.width; v.naturalHeight = v.height; PRONTO[n] = v; }; }
+    return pintada(n) ? (i.complete && i.naturalWidth ? i : null) : PRONTO[n] || null;
   }
   // no começo do duelo: carrega e abre os objetos e pinta as pecinhas aos poucos, para o primeiro golpe não travar
   function aquecer() {
     const fila = [], ocioso = window.requestIdleCallback ? f => requestIdleCallback(f, { timeout: 900 }) : f => setTimeout(f, 60);
-    (window.GOLPES_ART || []).forEach(n => fila.push(() => { arte(n); return ART[n].decode().catch(() => { }); }));
+    [...(window.GOLPES_ART || []), ...Object.keys(window.GOLPES_SVG || {})].forEach(n => fila.push(() => { arte(n); return ART[n].decode().catch(() => { }); }));
     const c = document.createElement('canvas').getContext('2d');
     for (const E in PAL) fila.push(() => selo(c, 0, 0, 2, PAL[E].forte, .01), () => { for (let v = 0; v < 4; v++) nuvem(c, 0, 0, 2, PAL[E].po, .01, 0, v); });
-    for (const t of ['pedra', 'petala', 'cristal', 'folha', 'caco', 'pena', 'prata', 'papel', 'moeda', 'gota', 'baba', 'elo', 'nota']) fila.push(() => { for (let v = 0; v < 6; v++) peca(t, v); });
+    for (const t of ['pedra', 'petala', 'cristal', 'folha', 'caco', 'pena', 'prata', 'papel', 'moeda', 'gota', 'baba', 'elo', 'nota', 'coracao', 'bolha']) fila.push(() => { for (let v = 0; v < 6; v++) peca(t, v); });
     const anda = async () => { const f = fila.shift(); if (!f) return; await f(); ocioso(anda); };
     ocioso(anda);
   }
@@ -167,6 +170,8 @@ window.GolpesHistoria = function (T) {
       moeda() { const g = c.createLinearGradient(-20, -24, 20, 24); g.addColorStop(0, '#fff2b0'); g.addColorStop(.5, '#f2b93b'); g.addColorStop(1, '#9a640f'); c.fillStyle = g; c.beginPath(); c.arc(0, 0, 26, 0, TAU); c.fill(); c.lineWidth = 3; c.strokeStyle = '#5b3a0a'; c.stroke(); c.lineWidth = 2.5; c.strokeStyle = 'rgba(255,246,200,.85)'; c.beginPath(); c.arc(0, 0, 18, 0, TAU); c.stroke(); c.fillStyle = '#7b4f0e'; c.beginPath(); c.moveTo(0, -11); c.lineTo(7, 0); c.lineTo(0, 11); c.lineTo(-7, 0); c.fill(); },
       gota() { const g = c.createRadialGradient(-6, -8, 2, 0, 0, 26); g.addColorStop(0, '#fff6d6'); g.addColorStop(.5, '#f0b341'); g.addColorStop(1, 'rgba(190,110,20,.75)'); c.fillStyle = g; c.beginPath(); c.moveTo(26, 0); c.bezierCurveTo(8, -20, -24, -18, -24, 0); c.bezierCurveTo(-24, 18, 8, 20, 26, 0); c.fill(); },
       baba() { const g = c.createRadialGradient(-6, -8, 2, 0, 0, 26); g.addColorStop(0, '#ffffff'); g.addColorStop(.55, 'rgba(214,232,196,.95)'); g.addColorStop(1, 'rgba(140,172,120,.75)'); c.fillStyle = g; c.beginPath(); c.moveTo(26, 0); c.bezierCurveTo(8, -20, -24, -18, -24, 0); c.bezierCurveTo(-24, 18, 8, 20, 26, 0); c.fill(); },
+      coracao() { c.beginPath(); c.moveTo(0, 24); c.bezierCurveTo(-34, 2, -28, -24, -12, -23); c.bezierCurveTo(-5, -23, -1, -17, 0, -12); c.bezierCurveTo(1, -17, 5, -23, 12, -23); c.bezierCurveTo(28, -24, 34, 2, 0, 24); const g = c.createLinearGradient(0, -24, 0, 24); g.addColorStop(0, ['#ffd0de', '#ffb3c9', '#ffe1ea'][v % 3]); g.addColorStop(1, ['#e0457c', '#c9315f', '#f0709a'][v % 3]); c.fillStyle = g; c.fill(); c.lineWidth = 2.6; c.strokeStyle = '#6b1236'; c.stroke(); c.strokeStyle = 'rgba(255,255,255,.85)'; c.lineWidth = 3; c.lineCap = 'round'; c.beginPath(); c.arc(-11, -11, 6, 2.6, 4.6); c.stroke(); },
+      bolha() { const g = c.createRadialGradient(-7, -9, 2, 0, 0, 27); g.addColorStop(0, '#ffffff'); g.addColorStop(.6, v % 2 ? 'rgba(236,247,255,.95)' : 'rgba(214,236,250,.8)'); g.addColorStop(1, 'rgba(140,186,216,.75)'); c.fillStyle = g; c.beginPath(); c.arc(0, 0, 25, 0, TAU); c.fill(); c.lineWidth = 2; c.strokeStyle = 'rgba(90,140,176,.8)'; c.stroke(); c.fillStyle = '#fff'; c.beginPath(); c.arc(-9, -10, 5, 0, TAU); c.fill(); },
       elo() { c.lineWidth = 7; c.strokeStyle = '#20232b'; c.beginPath(); c.ellipse(0, 0, 21, 12, 0, 0, TAU); c.stroke(); c.lineWidth = 4; const g = c.createLinearGradient(0, -14, 0, 14); g.addColorStop(0, '#e6e9f0'); g.addColorStop(1, '#6a7080'); c.strokeStyle = g; c.beginPath(); c.ellipse(0, 0, 21, 12, 0, 0, TAU); c.stroke(); },
       nota() { const cor = ['#fff6dc', '#ffd58a', '#ffe9ef'][v % 3]; c.fillStyle = cor; c.strokeStyle = '#3a2412'; c.lineWidth = 2.5; const cab = (x, y) => { c.beginPath(); c.ellipse(x, y, 8.5, 6.5, -.4, 0, TAU); c.fill(); c.stroke(); };
         if (v % 2) { c.beginPath(); c.moveTo(-9, 14); c.lineTo(-9, -18); c.lineTo(17, -23); c.lineTo(17, 8); c.lineWidth = 5; c.strokeStyle = '#3a2412'; c.stroke(); c.lineWidth = 3; c.strokeStyle = cor; c.stroke(); c.strokeStyle = '#3a2412'; c.lineWidth = 2.5; cab(-15, 15); cab(11, 9); }
@@ -567,7 +572,14 @@ window.GolpesHistoria = function (T) {
   const JEITO = { lamina: 'corta', espadas: 'corta', gata: 'unhas', vassoura: 'varre', lhama: 'varre', martelo: 'desmorona', escudo: 'desmorona', dupla: 'desmorona', bafo: 'queima', grimorio: 'some', coroa: 'some', travesseiro: 'plumas', caneca: 'varre', cuspe: 'varre', cristais: 'cacos' };
   const JEITO_EL = { fogo: 'queima', luz: 'petalas', divino: 'petalas', terra: 'desmorona', arcano: 'cacos', vento: 'unhas', trevas: 'some' };
   let ultimo = null; // o último golpe: { uid, jeito, E, lado, quando }
-  function jeitoDe(c) { return ultimo && c && ultimo.uid === c.uid && performance.now() - ultimo.quando < 2600 ? ultimo : null; }
+  // v161: as magias também dizem como cada carta some (várias de uma vez, no Rugido do Dragão)
+  const fins = new Map();
+  function marcarFim(uid, jeito, E = 'terra', lado = 1, op = {}) { fins.set(uid, { uid, jeito, E, lado, quando: performance.now(), ...op }); }
+  function jeitoDe(c) {
+    if (!c) return null;
+    const m = fins.get(c.uid); if (m) { fins.delete(c.uid); if (performance.now() - m.quando < 2600) return m; }
+    return ultimo && ultimo.uid === c.uid && performance.now() - ultimo.quando < 2600 ? ultimo : null;
+  }
   function desfazer(el, c, U) {
     const r = el.getBoundingClientRect(), w = el.offsetWidth, h = el.offsetHeight;
     if (!r.width || !w) return false;
@@ -577,6 +589,7 @@ window.GolpesHistoria = function (T) {
     const em = (dx, dy, giro = 0, k = 1) => `translate(${r.left + dx}px,${r.top + dy}px) scale(${sx * k},${sy * k}) rotate(${giro}deg)`;
     const esconde = () => { el.style.visibility = 'hidden'; };
     const J = U.jeito, lado = U.lado || 1;
+    if (J === 'nada') { esconde(); return true; } // a magia já fez a carta sumir na tela
     if (J === 'corta') {
       esconde(); const a = lado > 0 ? [16, 84] : [84, 16];
       const A = copia(`polygon(0 0,100% 0,100% ${a[1]}%,0 ${a[0]}%)`), B = copia(`polygon(0 ${a[0]}%,100% ${a[1]}%,100% 100%,0 100%)`), s = lado;
@@ -591,7 +604,7 @@ window.GolpesHistoria = function (T) {
       const B = lista(46, i => ({ u: i / 46, x: ac(-.52, .52), s: r.width * ac(.5, 1.4), t: r.width * ac(.07, .16), f: ac(0, 6) }));
       cena(D + ms(420), (cx, t) => { const u = t / D, y = r.top + r.height * (1.12 - 1.24 * u); soma(cx); if (u < 1) for (let i = 0; i <= 12; i++) luz(cx, r.left + r.width * i / 12, y + Math.sin(i * 2.3 + t / 60) * r.height * .03, r.width * .17, i % 2 ? '#ffb23a' : '#ff6a1c', .75); for (const b of B) { const q = (t - b.u * D) / ms(430); if (q <= 0 || q >= 1) continue; luz(cx, X + b.x * r.width + Math.sin(b.f + q * 7) * r.width * .07, r.top + r.height * (1.12 - 1.24 * b.u) - b.s * q, b.t * (1 - q * .6), q < .4 ? '#ffd27a' : '#ff6a1c', 1 - q); } });
     } else if (J === 'petalas' || J === 'plumas') {
-      esconde(); const g = copia(), D = ms(760), tp = J === 'plumas' || U.E === 'divino' ? 'pena' : 'petala';
+      esconde(); const g = copia(), D = ms(760), tp = U.peca || (J === 'plumas' || U.E === 'divino' ? 'pena' : 'petala');
       anda(g, [{ opacity: 1, filter: 'none', transform: base }, { opacity: .85, filter: 'brightness(1.5) saturate(.5)', transform: em(0, -r.height * .03), offset: .35 }, { opacity: 0, filter: 'brightness(2) saturate(.2)', transform: em(0, -r.height * .1) }], { duration: D * .75, easing: 'ease-in' });
       const B = lista(34, i => ({ x: ac(-.5, .5) * r.width, y: ac(-.5, .5) * r.height, at: ac(0, .35), s: r.height * ac(.5, 1.3), d: ac(-.6, .6) * r.width, t: r.width * ac(.16, .27), v: i % 4, f: ac(0, 6) }));
       cena(D + ms(560), (cx, t, u) => { tinta(cx); for (const b of B) { const q = lim((u - b.at) / (1 - b.at)); if (q <= 0) continue; solta(cx, tp, b.v, X + b.x + b.d * q + Math.sin(b.f + q * 6) * r.width * .12, Y + b.y - b.s * eo(q), b.t, b.f + q * 4, Math.min(1, q * 7) * (1 - ei(q)), Math.cos(b.f + q * 9)); } });
@@ -628,5 +641,5 @@ window.GolpesHistoria = function (T) {
     if (ultimo) ultimo.quando = performance.now();
     await tec.solta(K);
   }
-  return { golpear, golpeDe, desfazer, jeitoDe, aquecer, explosao, labaredas, cena, nuvem, solta, selo, raio, anel, marca, meiaLua, objeto, arte, tem, rosto, PAL, GOLPES, TEC };
+  return { TAU, lim, mix, eo, ei, eio, ac, lista, ms, espera, soma, tinta, luz, clarear, marcarFim, golpear, golpeDe, desfazer, jeitoDe, aquecer, explosao, labaredas, cena, nuvem, solta, selo, raio, anel, marca, meiaLua, objeto, arte, tem, rosto, PAL, GOLPES, TEC };
 };

@@ -3,6 +3,7 @@
    Cada capítulo é um duelo; quem vence decide para onde a história vai. O resto da família
    aparecem como figurantes (cartas, falas e ajudantes), nunca como duelistas.
 
+   falas (v161) = o que cada lado diz na apresentação cara a cara, antes dos dados (o mal provoca, o bem responde).
    Marcas no texto: {heroi} e {vilao} = o nome; {Heroi} e {Vilao} = o título do papel ("Carlos, o Mago Erudito").
    Cartas: os ids de jogo/cartas.js (mundo Fantasia) e de jogo/cartas-historia.js (as novas do 1x1). */
 window.CAMPANHAS = {
@@ -65,6 +66,7 @@ window.CAMPANHAS = {
           'De repente, as luzes apagam. Quando voltam, o pergaminho sumiu e {Vilao} está na porta, com ele na mão. "Agora quem decide quem tem internet sou eu."',
           '{Heroi} derruba a caneca e se levanta. Não dá tempo de chamar a guarda: o duelo é ali mesmo, entre as mesas.',
         ],
+        falas: { bem: 'Devolve isso. Tem gente no meio de uma série!', mal: 'Quem tem a senha tem o reino. Boa noite, taverna.' },
         duelo: { tema: { bem: { estilo: 'Casa cheia: cura e Paciência sobrando.', poe: ['fantPizza', 'histAbraco', 'fantMarmita'], tira: ['fantEspada', 'fantEscudo', 'fantReforcos'] },
           mal: { estilo: 'A conta da casa: dano direto, turno a turno.', poe: ['histVenancioCobrador', 'fantBibia', 'histToque'], tira: ['fantBanho', 'fantD20', 'fantEmboscada'] } }, reforco: { bem: ['fantRosely'], mal: ['fantBauFalso'] }, regra: 'A Taverna começa no campo dos dois: cada um ganha 250 de Paciência por turno.', campoInicial: { bem: ['fantTaverna'], mal: ['fantTaverna'] } },
         bem: { texto: '{Heroi} arranca um pedaço do pergaminho na briga: são as primeiras letras da senha e um mapa rabiscado da Ponte da Esfinge. {vilao} foge pela janela, mas agora tem alguém no rastro.', vai: 'ponte', ganha: { bem: ['fantPergaminho'] } },
@@ -77,6 +79,7 @@ window.CAMPANHAS = {
           'Ninguém atravessa sem responder. "E o namoro? E a faculdade? E quando vem o neto?" {vilao} já está do outro lado, e {heroi} ainda está respondendo.',
           'A Esfinge cansa das respostas e decide: quem vencer o duelo na ponte passa primeiro.',
         ],
+        falas: { bem: 'Só falta a do namoro. Já te alcanço!', mal: 'Fica aí respondendo pergunta. Eu já estou passando.' },
         duelo: { tema: { bem: { estilo: 'Responder com calma: defesa e Personagens que voltam para a mão.', poe: ['fantGataMae', 'histMuralha', 'histPortal'], tira: ['fantPizza', 'fantEspada', 'fantPlacido'] },
           mal: { estilo: 'Pergunta atrás de pergunta: trava as invocações.', poe: ['fantEsfinge', 'histPedagio', 'histMulta', 'histGuardaCoroa'], tira: ['fantBanho'] } }, reforco: { bem: ['fantGataMae', 'fantReforcos'], mal: ['fantBibia', 'fantEsfinge'] }, regra: 'A Pergunta da Esfinge começa na mão dos dois.', maoInicial: { bem: ['fantEsfinge'], mal: ['fantEsfinge'] } },
         bem: { texto: '{Heroi} responde a última pergunta com tanta segurança que a Esfinge sai da frente. Do outro lado, a trilha de migalhas de {vilao} leva direto ao covil do Tio Zenê.', vai: 'covil', ganha: { bem: ['fantGataMae'] } },
@@ -89,6 +92,7 @@ window.CAMPANHAS = {
           'A fechadura é velha e cede no terceiro chute. Para sair, só falta passar por quem está lá embaixo.',
           'Lá embaixo está {Vilao}, tentando ler a senha na luz de uma vela.',
         ],
+        falas: { bem: 'Terceiro chute. A porta já sabia que ia perder.', mal: 'Saiu da cela? Tudo bem, ela também tranca por fora.' },
         duelo: { tema: { bem: { estilo: 'Fuga da cela: traz de volta quem caiu.', poe: ['histOracao', 'fantMarmita', 'histMutirao'], tira: ['fantEspada', 'fantPizza', 'fantEscudo'] },
           mal: { estilo: 'Carcereiros: tranca o ataque e a Batalha.', poe: ['histCela', 'histToque', 'histLabia'], tira: ['fantD20', 'fantBolaFogo', 'fantBanho'] } }, reforco: { bem: ['fantMilenaLhama', 'histMilenaBatedora'], mal: ['histCela', 'fantMasmorra'] }, regra: 'O lado do mal começa com 500 de Paciência a mais (está em casa). A Masmorra começa no campo do mal.', paciencia: { mal: 500 }, campoInicial: { mal: ['fantMasmorra'] } },
         bem: { texto: '{Heroi} escapa pela janelinha da cela. {vilao} percebe tarde, pega o que dá e sai correndo pela estrada do sul.', vai: 'estrada', ganha: { bem: ['fantMilenaLhama'] } },
@@ -100,6 +104,7 @@ window.CAMPANHAS = {
           'O Tio Zenê, o Dragão do Aluguel, dorme em cima de uma pilha de boletos. {vilao} chegou antes e está tentando acordar o dragão para fazer um acordo.',
           '{Heroi} chega correndo, com a Gata Mãe no colo. Se o dragão acordar do lado errado, o reino inteiro vai pagar juros.',
         ],
+        falas: { bem: 'Quem vem com a Gata Mãe no colo não tem medo de dragão.', mal: 'Fala baixo. Se ele acordar, quem paga é você.' },
         duelo: { tema: { bem: { estilo: 'Acordar o dragão do lado certo: busca e chama aliados.', poe: ['fantSenhaWifi', 'fantSino', 'histMutirao'], tira: ['fantPocao', 'fantEscudo'] },
           mal: { estilo: 'Juros: enfraquece e cobra caro.', poe: ['fantContaDragao', 'histVenancioCobrador', 'histPedagio', 'histCela', 'fantBolaFogo', 'histGuardaCoroa'], tira: ['fantD20'] } }, reforco: { bem: ['fantSenhaWifi', 'fantMarmita'], mal: ['fantSenhaWifi', 'fantContaDragao'] }, regra: 'O Dragão (Tio Zenê) está no baralho dos dois: quem tirar primeiro, leva.', extra: { bem: ['fantZeneDragao'], mal: ['fantZeneDragao'] } },
         bem: { texto: 'O dragão acorda, vê {heroi} e lembra quem trouxe pão da taverna no Natal. Sai voando atrás de {vilao}, que foge para a Torre do Sábio com o pergaminho.', vai: 'torre', ganha: { bem: ['fantZeneDragao'] } },
@@ -111,6 +116,7 @@ window.CAMPANHAS = {
           'A estrada do sul está tomada pela Carruagem Estressada e por uma manada de lhamas de guerra. No meio da confusão, {heroi} e {vilao} se encontram de novo.',
           'A carruagem não para, as lhamas não param, e a torre fica do outro lado da confusão. Quem segurar as lhamas ganha a carona.',
         ],
+        falas: { bem: 'E a lhama não tem paciência. Vamos ver quem para primeiro.', mal: 'Sai da frente, que essa carruagem não tem freio!' },
         duelo: { tema: { bem: { estilo: 'A manada: muitos Personagens no campo de uma vez.', poe: ['fantLhama', 'histMilenaArqueira', 'histAbraco', 'histMutirao'], tira: ['fantEspada', 'fantPergaminho', 'fantEscudo', 'fantPocao'] },
           mal: { estilo: 'Atropelo: derruba quem vem para cima.', poe: ['fantCarruagem', 'histDesafio', 'histGuardaCoroa', 'histCela', 'fantHeitor', 'fantBolaFogo'], tira: ['fantD20'] } }, reforco: { bem: ['fantMilenaDomadora', 'fantLhama'], mal: ['fantCarruagem', 'histGuardaCoroa'] }, regra: 'Lhamas de Guerra no baralho dos dois e a Carruagem Estressada na mão de quem perdeu o último duelo.', extra: { bem: ['fantLhama'], mal: ['fantLhama'] }, maoInicial: { quemPerde: ['fantCarruagem'] } },
         bem: { texto: '{Heroi} monta na lhama mais brava da manada e chega à Torre do Sábio antes do pôr do sol. {vilao} chega logo atrás, coberto de poeira e muito irritado.', vai: 'torre', ganha: { bem: ['fantMilenaDomadora'] } },
@@ -122,6 +128,7 @@ window.CAMPANHAS = {
           'Com o aluguel em dia, o Tio Zenê voa sobre Russas cobrando de todo mundo. {Vilao} vai montado nas costas dele.',
           '{Heroi} sobe sozinho a Colina da Guilda para enfrentar os dois. O Good End, Grão-Mestre da Guilda, empresta a última espada que sobrou.',
         ],
+        falas: { bem: 'Um só: esse contrato vence hoje.', mal: 'Aluguel em dia, dragão na garagem. Algum problema?' },
         duelo: { tema: { bem: { estilo: 'Contra o gigante: segura o golpe e vira o jogo.', poe: ['histEspelho', 'histHoraJanta', 'histTrocaPlantao'], tira: ['fantPizza', 'fantPlacido', 'fantPaulo'] },
           mal: { estilo: 'Montado no dragão: força bruta.', poe: ['histRitual', 'histRugido', 'fantHeitor'], tira: ['fantLucymar', 'fantRejane', 'fantCarlotinho'] } }, reforco: { bem: ['fantGoodEnd', 'histBencao'], mal: ['fantContaDragao', 'fantHeitor'] }, regra: 'O mal começa com o Dragão e o Ritual da Senha na mão (dá para chamar o Dragão sem sacrifício). O bem começa com a Espada Longa de Família e a Vassourada da Tia Rosely.', maoInicial: { mal: ['fantZeneDragao', 'histRitual'], bem: ['fantEspada', 'histVassourada'] } },
         bem: { texto: 'A espada acerta o boleto, e não o dragão: o contrato rasga e o Tio Zenê fica livre. {vilao} cai das costas dele e corre para a torre, a pé.', vai: 'torreSombria', ganha: { bem: ['fantGoodEnd'] } },
@@ -133,6 +140,7 @@ window.CAMPANHAS = {
           'No alto da torre, o Paulo Solares, o Sábio, guarda o roteador antigo do reino. {Vilao} precisa dele para trocar a senha para sempre.',
           '{Heroi} chega com o reino inteiro atrás: a Tia Rosely com a panela e metade da taverna de pijama. É o último duelo.',
         ],
+        falas: { bem: 'Trouxe metade da taverna de pijama. Ninguém dorme sem Wi-Fi.', mal: 'Mais uma letra e ninguém neste reino abre um vídeo sem me pedir.' },
         duelo: { tema: { bem: { estilo: 'O reino inteiro: aliados e Sincro.', poe: ['fantSino', 'histBencao', 'histMutirao'], tira: ['fantEspada', 'fantPergaminho', 'fantPocao'] },
           mal: { estilo: 'O último truque: rouba e anula.', poe: ['histFeitico', 'histEmprestimo', 'histMulta'], tira: ['fantD20', 'fantBolaFogo', 'fantBanho'] } }, reforco: { bem: ['fantGoodEnd', 'histOracao', 'fantGrandeAmor'], mal: ['histCela', 'histFeitico'] }, regra: 'O bem começa com 1000 de Paciência a mais (o reino está do lado dele).', paciencia: { bem: 1000 } },
         bem: { fim: 'reconectado' },
@@ -144,6 +152,7 @@ window.CAMPANHAS = {
           'A torre está cercada pelos homens do Heitor, o Cavaleiro Negro. Lá dentro, {Vilao} já digitou metade da senha nova.',
           '{Heroi} entra sozinho, com o que sobrou da viagem. Não tem plano. Tem um baralho e muita raiva.',
         ],
+        falas: { bem: 'Eu e o meu baralho. Já é gente demais.', mal: 'Veio só você? Que pena. Eu tinha separado cadeira para todo mundo.' },
         duelo: { tema: { bem: { estilo: 'Sozinho: protege e resiste.', poe: ['histFamilia', 'histMuralha', 'histOracao'], tira: ['fantPizza', 'fantPlacido', 'fantPaulo'] },
           mal: { estilo: 'Os homens do Heitor: quanto mais gente, mais forte.', poe: ['fantHeitor', 'histGuardaCoroa', 'fantEmboscada'], tira: ['fantRejane', 'fantLucymar', 'fantD20'] } }, reforco: { bem: ['histOracao', 'histMuralha'], mal: ['fantHeitor', 'histRugido'] }, regra: 'Duelo normal: os dois começam iguais.' },
         bem: { fim: 'suado' },
@@ -155,6 +164,7 @@ window.CAMPANHAS = {
           'O reino inteiro está ajoelhado sem sinal. {Vilao} está a uma palavra de virar Soberano de Russas, com a coroa já na cabeça.',
           '{Heroi} aparece no salão do trono com uma última carta guardada. "Antes de você trocar essa senha, a gente ainda tem um duelo."',
         ],
+        falas: { bem: 'Antes da foto, um duelo. Depois você vê se ainda tem coroa.', mal: 'Ajoelha, que a foto da coroação é agora.' },
         duelo: { tema: { bem: { estilo: 'A última chance: volta do Cemitério.', poe: ['histOracao', 'fantMarmita', 'histEspelho'], tira: ['fantPizza', 'fantEspada', 'fantPlacido'] },
           mal: { estilo: 'O trono: controla e rouba.', poe: ['histBrecho', 'histLabia', 'histFeitico'], tira: ['fantD20', 'fantBanho', 'fantBolaFogo'] } }, reforco: { bem: ['histOracao', 'histVassourada', 'fantGrandeAmor'], mal: ['histRugido', 'fantZeneDragao'] }, regra: 'O Dragão já começa no campo do mal. O bem começa com o Portal de Volta para Casa e a Muralha da Guilda na mão. É a última chance do bem.', campoInicial: { mal: ['fantZeneDragao'] }, maoInicial: { bem: ['histPortal', 'histMuralha'] } },
         bem: { fim: 'redencao' },

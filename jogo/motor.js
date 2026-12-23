@@ -38,6 +38,11 @@
   const golpe = (...a) => tela.golpe ? tela.golpe(...a) : undefined;
   const letreiro = (...a) => tela.letreiro ? tela.letreiro(...a) : undefined;
   const livre = (...a) => tela.livre ? tela.livre(...a) : undefined;
+  // v161: as cenas das ativações do Modo História (magias-historia.js). Só desenham: o efeito continua sendo do motor.
+  const magiaFx = (...a) => tela.magiaFx ? tela.magiaFx(...a) : undefined;
+  const habFx = (...a) => tela.habFx ? tela.habFx(...a) : undefined;
+  const d20Fx = (...a) => tela.d20Fx ? tela.d20Fx(...a) : undefined;
+  const chefeFx = (...a) => tela.chefeFx ? tela.chefeFx(...a) : undefined;
   const mostrarErro = (...a) => tela.mostrarErro ? tela.mostrarErro(...a) : undefined;
   const nEspNovo = (...a) => tela.nEspNovo ? tela.nEspNovo(...a) : undefined;
   const numero = (...a) => tela.numero ? tela.numero(...a) : undefined;
@@ -295,6 +300,7 @@
   async function dano(P, n) {
     if (n <= 0 || P.fora) return;
     const antes = P.paciencia;
+    if (tela.segurarPac) tela.segurarPac(P, antes);
     P.paciencia -= n;
     if (!S.maiorDano || n > S.maiorDano.n) S.maiorDano = { n, id: P.id, nome: P.nome };
     est(P, 'sofrido', n);
@@ -315,6 +321,7 @@
   }
   async function curar(P, n) {
     const antes = P.paciencia;
+    if (tela.segurarPac) tela.segurarPac(P, antes);
     P.paciencia += n;
     log(`${P.nome} recuperou ${n} de Paciência.`);
     const el = elJog(P);
@@ -378,7 +385,8 @@
       const el = elDe(c);
       if (!el) return null;
       tremer(el, true);
-      estilhacar(el, c);
+      const jaFoi = estilhacar(el, c) === 'nada'; // v161 (Modo História): a cena da magia já levou a carta
+      if (jaFoi) return null;
       som.quebra();
       // a carta clareia e some de baixo para cima, desfocando (o pó sai dela)
       return acabou(el.animate([{ filter: 'none', transform: 'none', opacity: 1, clipPath: 'inset(0 0 0 0)' },
@@ -486,6 +494,7 @@
     if (kTrib >= 0 && P.monstros[kTrib] === null) k = kTrib;
     if (k < 0) return;
     if (S.semTrib === S.turno && (c.nivel || 0) >= 5) { S.semTrib = -1; log(`${c.nome} entrou sem sacrifício.`); }
+    if (S.historia && !moita) await chefeFx(c, P);
     tirar(c);
     Object.assign(c, { moita, defesa: moita, turnoEntrou: S.turno, mudou: false, atacou: false });
     P.monstros[k] = c;
@@ -760,13 +769,13 @@
       if (!r) break;
       elos.push(r);
       // corrente (como no Yu-Gi-Oh): cada resposta ganha o seu número e fica presa à anterior
-      if (tela.correnteElo) await tela.correnteElo(elos.map(x => x.carta), elos.length);
-      await anunciar(r, elos.length);
+      if (tela.correnteElo && !S.historia) await tela.correnteElo(elos.map(x => x.carta), elos.length);
+      await anunciar(r, elos.length, elos.map(x => x.carta));
     }
     for (let k = elos.length - 1; k >= 0; k--) {
       const e = elos[k];
       // resolve de trás para frente: o último elo brilha, resolve e se parte
-      if (elos.length > 1 && tela.correnteResolve) await tela.correnteResolve(e.carta, k + 1);
+      if (elos.length > 1 && tela.correnteResolve) await tela.correnteResolve(e.carta, k + 1, e.anulado);
       if (e.anulado) {
         log(`${e.carta.nome} foi anulada.`);
         flutuar(elDe(e.carta), 'Anulada!', 'info');
@@ -783,11 +792,11 @@
     if (elos.length > 1 && tela.correnteFim) tela.correnteFim();
   }
 
-  async function anunciar(e, n) {
+  async function anunciar(e, n, cadeia) {
     const c = e.carta;
     if (habRapido(c) && local(c) === 'monstros') c.usouEfeito = S.turno;
-    if (local(c) === 'fundo' && c.moita) { c.moita = false; som.virar(); if (c.tipo === 'indireta') som.armadilha(); await render(); }
-    if (c.tipo !== 'indireta' && c.tipo !== 'parente') som.magia();
+    if (local(c) === 'fundo' && c.moita) { c.moita = false; som.virar(); if (c.tipo === 'indireta' && !(S.historia && n > 1)) som.armadilha(); await render(); }
+    if (c.tipo !== 'indireta' && c.tipo !== 'parente' && !(S.historia && n > 1)) som.magia();
     log(`${e.jogador.nome} ativou ${c.nome}${e.alvo ? ' em ' + nomeAlvo(e.alvo) : ''}.`); est(e.jogador, 'ativou');
     if (e.acabouDeChegar) { tela.mostrarLog && tela.mostrarLog(); }
     else await render();
@@ -796,7 +805,9 @@
     // a carta só acendia na casa e o ataque sumia sem explicação
     const rap = habRapido(c), mostra = !(e.jogador.id === EU && n === 1) || !!rap;
     if (rap) flutuar(elDe(c), 'Efeito!', 'info');
-    if (S.historia && mostra) await destaque(c, e.jogador, (rap ? 'Efeito rápido' : '') + (n > 1 ? `${rap ? ' · ' : ''}Bate-boca · resposta ${n - 1}` : (e.alvo ? (rap ? ' · ' : '') + 'Alvo: ' + nomeAlvo(e.alvo) : '')));
+    // v161: da 2ª resposta em diante a carta aparece uma vez só (antes vinha o elo e depois a mesma carta grande outra vez, ~5 s por elo)
+    if (S.historia && n > 1 && tela.correnteElo) await tela.correnteElo(cadeia, n, e, `${rap ? 'Efeito rápido · ' : ''}Elo ${n}${e.alvo ? ' · Alvo: ' + nomeAlvo(e.alvo) : ''}`);
+    else if (S.historia && mostra) await destaque(c, e.jogador, (rap ? 'Efeito rápido' : '') + (n > 1 ? `${rap ? ' · ' : ''}Bate-boca · resposta ${n - 1}` : (e.alvo ? (rap ? ' · ' : '') + 'Alvo: ' + nomeAlvo(e.alvo) : '')));
     if (c.tipo !== 'parente') await seloFx(c);
     if (S.historia || !mostra) return;
     // Lugar e Equipamento do adversário também vêm para o meio: na casa dele a carta é minúscula e só se via
@@ -819,8 +830,8 @@
     d20: async e => {
       const r = 1 + Math.floor(sorte() * 20), n = r === 20 ? 3 : r >= 10 ? 2 : 1;
       log(`${e.jogador.nome} rolou o d20: ${r}${r === 20 ? '. Crítico!' : r === 1 ? '. Falha crítica, mas compra 1 mesmo assim.' : '.'}`);
-      flutuar(elJog(e.jogador), `🎲 ${r}`, r >= 10 ? 'cura' : 'info');
-      await render(); await espera(500);
+      if (S.historia) await d20Fx(r, e.jogador);
+      else { flutuar(elJog(e.jogador), `🎲 ${r}`, r >= 10 ? 'cura' : 'info'); await render(); await espera(500); }
       await comprar(e.jogador, n);
     },
     destruir: async e => { if (noCampo(e.alvo)) await destruir(e.alvo); },
@@ -1189,6 +1200,7 @@
       }
       log(`Efeito de ${c.nome}: ${h.texto || ''}`.replace(/: $/, '.'));
       flutuar(elDe(c) || elJog(P), 'Efeito!', 'info');
+      if (S.historia) await habFx(c, h, P, alvo, evento);
       await FX[h.fx]({ carta: fonte, jogador: P, alvo, evento });
       for (const p of [].concat(h.mais || [])) if (!P.fora && FX[p.fx]) await FX[p.fx]({ carta: { ...fonte, ...p }, jogador: P, alvo });
       await render();
@@ -1210,15 +1222,14 @@
     if (habRapido(c)) {
       const f = fonteRapida(c), P = e.jogador;
       if (!noCampo(c) || c.moita) { log(`${c.nome} saiu do campo: o efeito não aconteceu.`); await render(); return; }
-      if (e.alvo) await raioFx(c, elAlvo(e));
       log(`Efeito rápido de ${c.nome}: ${f.texto || ''}`.replace(/: $/, '.'));
-      flutuar(elDe(c), 'Efeito!', 'info');
+      if (!(await habFx(c, f, P, e.alvo, e.evento)) && e.alvo) await raioFx(c, elAlvo(e));
       if (FX[f.fx]) await FX[f.fx]({ ...e, carta: f });
       for (const p of [].concat(f.mais || [])) if (!P.fora && FX[p.fx]) await FX[p.fx]({ ...e, carta: { ...f, ...p } });
       await render();
       return;
     }
-    if (c.tipo !== 'parente' && c.sub !== 'lugar') await raioFx(c, elAlvo(e));
+    if (!(S.historia && await magiaFx(e)) && c.tipo !== 'parente' && c.sub !== 'lugar') await raioFx(c, elAlvo(e));
     await FX[c.fx](e);
     for (const p of [].concat(c.mais || [])) if (!e.jogador.fora && FX[p.fx]) await FX[p.fx]({ ...e, carta: { ...c, ...p } });
     const P = e.jogador;
@@ -1429,7 +1440,7 @@
       if (c.fx === 'abraco') usar = !semAtaque() && P.monstros.filter(m => m && !m.moita && !m.defesa).length >= 2 && sorte() < .8;
       if (c.fx === 'blindar' || c.fx === 'trocarAD') usar = false; // ficam baixadas, para responder
       if (c.fx === 'chamarIguais') usar = P.monstros.includes(null) && P.monstros.some(m => m && !m.moita && !m.sincro && P.baralho.some(x => x.tipo === 'parente' && (x.nivel || 4) === (m.nivel || 4) && (x.nivel || 4) <= 4));
-      if (c.fx === 'semBatalha') usar = adversarios(P).some(x => x.monstros.filter(m => m && !m.moita).reduce((t, m) => t + atk(m), 0) >= 2000) && sorte() < .8;
+      if (c.fx === 'semBatalha') usar = adversarios(P).some(x => x.semBatalha !== S.turno + 1 && x.monstros.filter(m => m && !m.moita).reduce((t, m) => t + atk(m), 0) >= 2000) && sorte() < .8;
       if (c.fx === 'roubarCemiterio') usar = P.monstros.includes(null) && adversarios(P).some(x => x.cemiterio.some(m => m.tipo === 'parente' && !m.fusao && !m.sincro && m.atk >= 1400));
       if (c.fx === 'emprestar') usar = !semAtaque() && P.monstros.includes(null) && alvosPossiveis(P, 'parenteAdv').some(m => atk(m) >= 1500);
       if (c.fx === 'desafio') { const f = Math.max(0, ...P.monstros.filter(m => m && !m.moita).map(atk)); usar = alvosPossiveis(P, 'parenteAdv').some(m => atk(m) < f && atk(m) >= 1200); }
