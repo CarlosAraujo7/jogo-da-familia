@@ -196,7 +196,8 @@ Feito na v154 (22/12/2026, só no Modo História):
 - Pouso do Personagem forte mais leve: 90 pontas na moldura em vez de 150, sem degradê nem sombra borrada em cada uma.
 Feito na v155 e v156 (22/12/2026, só no Modo História): mais vídeos das cenas na página do capítulo (masmorra-v, covil c e v, estrada c e v, dragao-c; 11 no total). Faltam dragao-v, torre, torreSombria e coroacao (c e v).
 Feito na v157 (22/12/2026, só no Modo História): som de início no DUELO! (`som.inicio`, SE_DUEL_START); emblema do pouso como luz translúcida que cresce e se desfaz; carta baixada que vira devagar ao ser ativada ou revelada (~0,56 s, erguendo um pouco); Sincro numa escala de tempo só (estrelas esperam no alto dos anéis e descem com a carta), sem o destaque repetido depois do pouso e com o som de Sincro do MD; faixas de Compra e Apoio só quando a fase tem algo, e todas ~35% mais rápidas.
-Feito na v158 (23/12/2026, só no Modo História): vídeos do dragão da Virna, da torre (c e v) e da torre sombria do Carlos na página do capítulo (15 no total). Faltam torreSombria-v e coroacao (c e v).
+Feito na v158 (23/12/2026, só no Modo História): vídeos do dragão da Virna, da torre (c e v) e da torre sombria do Carlos na página do capítulo (15 no total).
+Feito na v159 (23/12/2026, só no Modo História): vídeos da torre sombria da Virna e da coroação (c e v). Com eles, os 9 capítulos têm vídeo nas duas versões (18 no total).
 **Cenas da história (20/12/2026):** cenas animadas da própria história (não de cenário), na abertura de cada capítulo e maiores no meio do duelo. **Nelas aparecem só o Carlos e a Virna**: nunca Pedro, Milena nem outra pessoa. Prompts em `acervo/PROMPTS-CENAS.txt`.
 Pendente (lista completa em `docs/PEDIDOS-CARLOS.md`):
 - A especificação pedia giro no meio do voo para a carta baixada; ficou sem giro, porque ele pediu isso direto.
@@ -204,5 +205,4 @@ Pendente (lista completa em `docs/PEDIDOS-CARLOS.md`):
 - Efeitos de ataque maiores (chamas, feixe de luz, laser, impulso), sem os riscos de luz que ele não gosta.
 - Do chat de descrição, ainda falta: fases com faixa para cada uma (Compra, Apoio, Principal 1, Batalha, Principal 2, Final), histórico do duelo mais completo e estatísticas no fim.
 - Regras mais perto do Yu-Gi-Oh: velocidade de magia, equipamento destruído junto com o alvo, uma vez por turno, sacrifícios; ajustar os efeitos das cartas a isso.
-- Cenas da história animadas (botão "Animar" do Gemini).
 - Ouvir e ajustar as 6 músicas que se revezam (v115).
