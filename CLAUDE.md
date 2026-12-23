@@ -198,6 +198,12 @@ Feito na v155 e v156 (22/12/2026, só no Modo História): mais vídeos das cenas
 Feito na v157 (22/12/2026, só no Modo História): som de início no DUELO! (`som.inicio`, SE_DUEL_START); emblema do pouso como luz translúcida que cresce e se desfaz; carta baixada que vira devagar ao ser ativada ou revelada (~0,56 s, erguendo um pouco); Sincro numa escala de tempo só (estrelas esperam no alto dos anéis e descem com a carta), sem o destaque repetido depois do pouso e com o som de Sincro do MD; faixas de Compra e Apoio só quando a fase tem algo, e todas ~35% mais rápidas.
 Feito na v158 (23/12/2026, só no Modo História): vídeos do dragão da Virna, da torre (c e v) e da torre sombria do Carlos na página do capítulo (15 no total).
 Feito na v159 (23/12/2026, só no Modo História): vídeos da torre sombria da Virna e da coroação (c e v). Com eles, os 9 capítulos têm vídeo nas duas versões (18 no total).
+Feito na v160 (23/12/2026, só no Modo História 1x1 do computador):
+- Sincro refeita (`jogo/efeitos-historia.js`): do clique ao pouso caiu de ~4,5 s para ~3,4 s, com anéis, estrelas e carta numa escala de tempo só; o efeito "ao entrar" só começa depois do pouso.
+- Ataque próprio de cada Personagem e Sincro (`jogo/golpes-historia.js`, tabela `GOLPES`: técnica, elemento e nome): martelo, espada, flechas, vassoura, alaúde, caneca, travesseiro, lhamas, gatas, boletos, grimório, coroa, bafo, feixe de luz etc. Personagem sem golpe próprio usa a técnica `corpo` com o elemento do atributo. Os chefes ganham uma faixa com o rosto e o nome do golpe no 1º ataque (e em todo golpe final); dá para desligar em Configurações.
+- A carta destruída some conforme o golpe (queima, corta, vira pétalas ou plumas, é varrida...).
+- Objetos dos golpes pintados no Gemini (`acervo/artes/geral/golpe-*` e `golpes-*`, prompts na PARTE 10 de `acervo/PROMPTS-HISTORIA.txt`); `python -I ferramentas/artes_jogo.py --golpes` recorta só eles para `jogo/golpes/`.
+- O letreiro ATAQUE DIRETO sai antes da batida.
 **Cenas da história (20/12/2026):** cenas animadas da própria história (não de cenário), na abertura de cada capítulo e maiores no meio do duelo. **Nelas aparecem só o Carlos e a Virna**: nunca Pedro, Milena nem outra pessoa. Prompts em `acervo/PROMPTS-CENAS.txt`.
 Pendente (lista completa em `docs/PEDIDOS-CARLOS.md`):
 - A especificação pedia giro no meio do voo para a carta baixada; ficou sem giro, porque ele pediu isso direto.

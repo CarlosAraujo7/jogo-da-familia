@@ -99,7 +99,7 @@
   let cfg = carregarCfg();
   Motor.ligar(tela, cfg);
   let S = null;
-  if (location.hostname === "localhost") { window.__duelo = () => S; window.__render = () => render(); window.__som = () => som; window.__carta = (id, dono) => novaCarta(id, dono); window.__destruir = c => destruir(c); window.__dano = (id, n) => dano(S.jogadores[id], n); window.__fx = () => ({ faixa, letreiro, mirar, revelarCompra, AZUL, VERMELHO, pousoMD, golpeMD, esferaGolpe, sincroFx, elDe }); } // só para testes locais
+  if (location.hostname === "localhost") { window.__duelo = () => S; window.__render = () => render(); window.__som = () => som; window.__cfg = () => cfg; window.__carta = (id, dono) => novaCarta(id, dono); window.__destruir = c => destruir(c); window.__dano = (id, n) => dano(S.jogadores[id], n); window.__fx = () => ({ faixa, letreiro, mirar, revelarCompra, AZUL, VERMELHO, pousoMD, sincroFx, elDe, elJog, animarAtaque, FXH, GH, vemDe, R }); } // só para testes locais
 
   function carregarCfg() {
     try {
@@ -1397,9 +1397,10 @@
       marcar: ['SE_DUEL_SELECT'], vez: ['SE_NEXT_TURN_PLAYER'], vezDeles: ['SE_NEXT_TURN_RIVAL'], clique: ['SE_DUEL_DECIDE'], fechar: ['SE_CARDEXPAND_CLOSE'],
       abrir: ['SE_CARDEXPAND_DISPLAY'], investida: ['SE_DISP_ATTACK'], direto: ['SE_DIRECT_ATTACK_PLAYER'], diretoDeles: ['SE_DIRECT_ATTACK_RIVAL'],
       posicao: ['SE_DISP_DEFENS'], dado: ['SE_DICE_ROLL'], dadoFim: ['SE_DICE_DECIDE'], menu: ['SE_MENU_SELECT_01'], ler: ['SE_CARDVIEW_01'],
-      elo: ['SE_DUELCHAIN_STACK01'], resolve: ['SE_DUELCHAIN_RESOLVE01'], contar: ['SE_LP_COUNT'], sincro: ['SE_SMN_SYNCHRO_02'], fusao: ['SE_SMN_FUSION_02'],
+      elo: ['SE_DUELCHAIN_STACK01'], resolve: ['SE_DUELCHAIN_RESOLVE01'], contar: ['SE_LP_COUNT'], sincroMat: ['SE_SUMMON_SYNC_MATERIAL'], sincroAneis: ['SE_SMN_SYNCHRO_01_04'], sincroNasce: ['SE_SMN_SYNCHRO_05'], pousoSincro: ['SE_LAND_SYNCHRO_MIDDLE'], pousoSincroForte: ['SE_LAND_SYNCHRO_HIGH'], fusao: ['SE_SMN_FUSION_02'],
       fase_compra: ['SE_PHASE_DRAW'], fase_apoio: ['SE_PHASE_STANDBY'], fase_principal1: ['SE_PHASE_MAIN1'], fase_batalha: ['SE_PHASE_BATTLE'], fase_principal2: ['SE_PHASE_MAIN2'], fase_fim: ['SE_PHASE_END'],
       faseDeles_compra: ['SE_PHASE_OPP_DRAW'], faseDeles_apoio: ['SE_PHASE_OPP_STANDBY'], faseDeles_principal1: ['SE_PHASE_OPP_MAIN1'], faseDeles_batalha: ['SE_PHASE_OPP_BATTLE'], faseDeles_principal2: ['SE_PHASE_OPP_MAIN2'], faseDeles_fim: ['SE_PHASE_OPP_END'],
+      ...Object.fromEntries(Object.entries({ fogo: 'FIRE', luz: 'LIGHT', terra: 'EARTH', arcano: 'WATER', vento: 'WIND', trevas: 'DARK', divino: 'DIVINE' }).flatMap(([e, E]) => [[`atk_${e}_1`, [`SE_ATTACK_A_${E}_DEFAULT_01`]], [`atk_${e}_2`, [`SE_ATTACK_A_${E}_DEFAULT_02`]], [`atkF_${e}_1`, [`SE_ATTACK_A_${E}_SPECIAL_01`]], [`atkF_${e}_2`, [`SE_ATTACK_A_${E}_SPECIAL_02`]], [`faixa_${e}`, [`SE_MONSTER_CUTIN_${E}`]]])),
       vitoria: ['SE_DUEL_WIN'], derrota: ['SE_DUEL_LOSE'], inicio: ['SE_DUEL_START'],
     };
     let SONS_MD = false;
@@ -1445,21 +1446,22 @@
     // v136: volume de cada ação (em dB, já nivelado): interface baixinha, mesa no meio, golpes acima. Nada passa de -3 dB no pico.
     const NIVEL = { menu: -37, clique: -36, marcar: -36, abrir: -36, fechar: -38, ler: -36, compra: -34, voo: -35, chacoalho: -34,
       baixada: -31, pouso: -29, pousoForte: -26, virar: -31, posicao: -31, cemiterio: -32, sacrificio: -30, cura: -31, contar: -34,
-      magia: -29, armadilha: -29, chamado: -29, elo: -30, resolve: -30, carga: -30, sincro: -26, fusao: -26,
+      magia: -29, armadilha: -29, chamado: -29, elo: -30, resolve: -30, carga: -30, sincroMat: -31, sincroAneis: -28, sincroNasce: -25, pousoSincro: -27, pousoSincroForte: -25, fusao: -26,
       investida: -27, choque: -25, acerto: -26, golpe: -26, hit: -27, quebra: -26, cacos: -28, estrondo: -23, direto: -25, diretoDeles: -25,
       batalha: -30, vez: -30, vezDeles: -30, dado: -30, dadoFim: -31, vitoria: -24, derrota: -24, inicio: -28 };
-    function amostra(c, t, nome, vol = .8, ritmo = 1) {
+    function amostra(c, t, nome, vol = .8, ritmo = 1, desde = 0) { // desde: começa no meio do som (s), entrando macio
       const L = BUF[nome]; if (!L || !L.length) return false;
       const s = c.createBufferSource(), g = c.createGain();
       if (SONS_MD) {
         const buf = L.find(Boolean); if (!buf) return false;
-        const m = MEDIDA.get(buf) || { rms: -20, pk: -3 }, alvo = NIVEL[nome] ?? (/^fase/.test(nome) ? -31 : -30);
+        const m = MEDIDA.get(buf) || { rms: -20, pk: -3 }, alvo = NIVEL[nome] ?? (/^atkF.*2$/.test(nome) ? -23 : /^atk.*2$/.test(nome) ? -25 : /^fase/.test(nome) ? -31 : -30);
         s.buffer = buf; s.playbackRate.value = 1;
         g.gain.value = Math.min(Math.pow(10, (alvo - m.rms) / 20), Math.pow(10, (-3 - m.pk) / 20));
       } else {
         s.buffer = L[outro('a-' + nome, L.length)]; s.playbackRate.value = ritmo * (.96 + Math.random() * .08); g.gain.value = vol;
       }
-      s.connect(g).connect(SONS_MD ? saidaLimpa(c) : saida(c)); s.start(t);
+      if (desde > 0) { const v = g.gain.value; g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(v, t + .05); }
+      s.connect(g).connect(SONS_MD ? saidaLimpa(c) : saida(c)); s.start(t, desde);
       return true;
     }
     // no Modo História, troca o som sintetizado pelo gravado (fn decide o que tocar; se não tocou nada, vai o sintetizado)
@@ -1585,8 +1587,16 @@
     SONS.md = gravado((c, t, nome, vol = .8) => amostra(c, t, nome, vol), null);
     // v157: início do duelo (SE_DUEL_START no MD); sem os sons do MD, um estrondo e o choque juntos
     SONS.inicio = gravado((c, t) => SONS_MD ? amostra(c, t, 'inicio', .9) : (amostra(c, t, 'estrondo', .8), amostra(c, t, 'choque', .9)), () => SINT.choque(true));
-    // a Sincro com o som de Sincro do MD (antes tocava o de invocação normal duas vezes)
-    SONS.sincro = gravado((c, t) => SONS_MD ? amostra(c, t, 'sincro', .9) : false, () => SINT.chamado());
+    // v160: a Sincro com os sons dela no tempo certo. O som dos anéis tem o auge 1,6 s depois do começo: ele entra já
+    // adiantado para o auge cair quando o primeiro anel sai; o do estouro tem o auge em 0,4 s e toca um pouco antes
+    SONS.sincroAneis = gravado((c, t, auge = 1.18) => SONS_MD ? (amostra(c, t, 'sincroMat'), amostra(c, t, 'sincroAneis', .8, 1, Math.max(0, 1.6 - auge))) : (amostra(c, t, 'magia', .6), amostra(c, t + Math.max(0, auge - .5), 'carga', .5)), () => SINT.chamado());
+    SONS.sincroNasce = gravado((c, t) => SONS_MD ? amostra(c, t, 'sincroNasce') : amostra(c, t + .3, 'estrondo', .7), () => SINT.magia());
+    // v160: golpes por elemento: a carga (sobe até a batida) e a batida; o golpe forte usa a versão pesada; a faixa, o som dela
+    SONS.golpeCarga = gravado((c, t, e, forte) => SONS_MD ? amostra(c, t, `atk${forte ? 'F' : ''}_${e}_1`) : amostra(c, t, 'carga', forte ? .5 : .35), () => SINT.carga(.2));
+    SONS.golpeSolta = gravado((c, t, nome) => SONS_MD ? true : amostra(c, t, nome, .6), nome => SINT[nome] && SINT[nome]()); // no MD a carga já emenda na batida
+    SONS.golpeBate = gravado((c, t, e, forte) => SONS_MD ? amostra(c, t, `atk${forte ? 'F' : ''}_${e}_2`) : amostra(c, t, forte ? 'estrondo' : 'choque', forte ? .9 : .85), (e, forte) => SINT.choque(forte));
+    SONS.golpeFaixa = gravado((c, t, e) => SONS_MD ? amostra(c, t, 'faixa_' + e) : amostra(c, t, 'investida', .7), () => SINT.investida());
+    SONS.pousoSincro = gravado((c, t, forte) => SONS_MD ? amostra(c, t, forte ? 'pousoSincroForte' : 'pousoSincro') : amostra(c, t, 'pouso', 1), () => SINT.baque(3));
     G('dado', (c, t, f = 1) => { if (!BUF.dado) return false; if (f >= 1) amostra(c, t, 'dado', .85); });
     G('rolar', () => { if (!BUF.dado) return false; });
     return SONS;
@@ -1710,6 +1720,14 @@
         if (vd) {
           // veio do meio da tela (a compra revelada): voa de lá direto para a mão
           vemDe.delete(el.dataset.uid);
+          // v160: a Sincro vai do meio da tela para a casa num voo só, com o mesmo pouso das outras cartas
+          if (hist() && el.closest('.slot')) {
+            const voo = Math.round(720 * Math.sqrt(R() / 1.3));
+            voarHist(el, vd, voo, null, { sobre: true, vira: el.dataset.dono !== String(EU) });
+            pousar(el, voo);
+            maior = Math.max(maior, voo + 350);
+            return;
+          }
           const dx = vd.left - r.left, dy = vd.top - r.top, sx = vd.width / r.width, sy = vd.height / r.height;
           el.animate([{ transform: `translate(${dx}px,${dy}px) scale(${sx},${sy})`, transformOrigin: '0 0', zIndex: 60 }, { transform: 'none', transformOrigin: '0 0', zIndex: 60 }], { duration: dur, easing: 'cubic-bezier(.4,0,.2,1)' });
           maior = Math.max(maior, dur);
@@ -1813,7 +1831,8 @@
       if (chegou) chegou();
       if (!el.isConnected) return;
       const peso = pesoDe(el), casa = el.closest('.slot') || el;
-      som.baque(peso);
+      const cSinc = hist() && el.dataset.uid && S.todas.get(el.dataset.uid);
+      if (cSinc && cSinc.sincro && som.pousoSincro) som.pousoSincro(peso >= 3); else som.baque(peso);
       if (hist()) { impactoHist(el, casa, peso); return; }
       const inn = el.querySelector('.in'), base = inn ? getComputedStyle(inn).transform : 'none', b = base === 'none' ? '' : base + ' ';
       if (inn) inn.animate([{ transform: b + 'scale(1.06,.9)' }, { transform: b + 'scale(.98,1.03)', offset: .5 }, { transform: base }], { duration: 200, easing: 'ease-out' });
@@ -1960,7 +1979,7 @@
     }
     // v157: o DUELO! do começo tem o som de início do próprio duelo (o choque de golpe quase não se ouvia por cima da música)
     if (!mudo) { if (hist() && /^duel/i.test(txt) && som.inicio) som.inicio(); else som.choque(true); }
-    const rap = /rapido/.test(tipo), LD = rap ? 300 : 460, LA = rap ? 25 : 45; // v146: 'rapido' = a faixa do ataque direto, que precisa sumir antes do golpe
+    const rap = /rapido/.test(tipo), LD = rap ? 200 : 460, LA = rap ? 12 : 45; // v146: 'rapido' = a faixa do ataque direto, que precisa sumir antes do golpe
     letras.forEach((l, i) => {
       const dx = (Math.random() - .5) * 260, dy = (Math.random() - .5) * 180, rot = (Math.random() - .5) * 50, s = 2 + Math.random() * 1.4;
       l.animate([
@@ -1972,9 +1991,9 @@
     luz.animate([{ opacity: 0, transform: 'scaleX(.1)' }, { opacity: 0, transform: 'scaleX(.1)', offset: .55 }, { opacity: 1, transform: 'scaleX(1.05)', offset: .7 }, { opacity: .8, transform: 'scaleX(1)' }], { duration: junta + 200 * k, fill: 'both' });
     await espera(junta / R());
     b.animate([{ transform: 'scale(1.08)', filter: 'brightness(2)' }, { transform: 'scale(1)', filter: 'brightness(1)' }], { duration: 260 * k, easing: 'ease-out' });
-    await espera(rap ? 150 : hist() && /corr/.test(tipo) ? 300 : 760);
+    await espera(rap ? 120 : hist() && /corr/.test(tipo) ? 300 : 760);
     luz.animate([{ opacity: .8 }, { opacity: 0 }], { duration: 320 * k, fill: 'forwards' });
-    await acabou(b.animate([{ transform: 'scale(1)', opacity: 1, letterSpacing: '0em', filter: 'blur(0)' }, { transform: 'scale(1.25)', opacity: 0, letterSpacing: '.12em', filter: 'blur(6px)' }], { duration: 340 * k, easing: 'ease-in', fill: 'forwards' }));
+    await acabou(b.animate([{ transform: 'scale(1)', opacity: 1, letterSpacing: '0em', filter: 'blur(0)' }, { transform: 'scale(1.25)', opacity: 0, letterSpacing: '.12em', filter: 'blur(6px)' }], { duration: (rap ? 180 : 340) * k, easing: 'ease-in', fill: 'forwards' }));
     d.remove();
   }
 
@@ -2218,6 +2237,7 @@
   // palavra de impacto (estilo gibi): "Pancada!", "Chamado!"…
   function golpe(el, txt, tipo = 'dano') {
     if (!el) return;
+    if (hist() && txt === 'Sincro!') return; // v160: o nome da Sincro já aparece grande quando ela nasce
     const [x, y] = meio(el);
     const d = document.createElement('div');
     d.className = 'golpe ' + tipo; d.textContent = txt;
@@ -2500,141 +2520,22 @@
   const ELO_IC = '<svg class="elo-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M10 14a4 4 0 0 0 5.66 0l3-3a4 4 0 0 0-5.66-5.66l-1.2 1.2M14 10a4 4 0 0 0-5.66 0l-3 3a4 4 0 0 0 5.66 5.66l1.2-1.2" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg>';
   let centroFusao = null; // onde foi o puf do último Casamento (a fusão nasce dali)
   const semVoo = new Set(); // cartas que sumiram no "puf": não voam para o Cemitério no próximo desenho
-  /* Sincro: os dois materiais se levantam, anéis verdes descem em volta deles e eles se fundem num ponto de luz
-     no lugar do primeiro (sem piscar). A Sincro cai ali logo depois. */
-  // Modo História: a Sincro no estilo do Master Duel. As duas cartas sobem e se desfazem nas estrelas delas;
-  // a primeira vira anéis verdes empilhados, as estrelas da outra entram em fila pelos anéis, juntam no meio
-  // e a energia desce para a casa onde a Sincro vai entrar (sem clarão e sem raios)
-  function estrela(cx, x, y, r, cor, a) {
-    cx.save(); cx.translate(x, y); cx.beginPath();
-    for (let i = 0; i < 10; i++) { const ang = -Math.PI / 2 + i * Math.PI / 5, rr = i % 2 ? r * .45 : r; cx.lineTo(Math.cos(ang) * rr, Math.sin(ang) * rr); }
-    cx.closePath(); cx.fillStyle = `rgba(255,240,190,${a})`; cx.shadowColor = rgba(cor, a); cx.shadowBlur = r * 1.6; cx.fill(); cx.restore();
-  }
+  // Sincro no Modo História (v160): a sequência em tela cheia fica em efeitos-historia.js; daqui saem as cartas e a volta à mesa
+  const FXH = window.EfeitosHistoria ? window.EfeitosHistoria({ PART, partCanvas, partRodar, rgba, R, VW, VH, htmlCarta, som: () => som }) : null;
   async function sincroHist(mats, els, F) {
-    partCanvas(); partRodar();
-    const VERDE = '#5dff9a', OURO = '#ffd77a';
-    const pts = els.map(meio), r0 = els[0].getBoundingClientRect(), w = r0.width, h = r0.height;
-    // os anéis ficam em cima da casa onde a Sincro vai entrar (a do primeiro material)
-    const cxA = pts[0][0], cy0 = pts[0][1];
-    const nA = Math.max(1, mats[0].nivel || 4), nB = Math.max(1, (mats[1] && mats[1].nivel) || nA);
-    // v131: a Sincro do adversário (lá em cima) sobe em direção ao meio da mesa, e não para fora da tela
-    // v140: os anéis ficam mais baixos (antes passavam do alto da tela e a carta subia demais antes de descer)
-    const topo = mats[0].dono === EU ? cy0 - Math.min(VH() * .27, 230) : cy0 + Math.min(VH() * .25, 210);
-    // a mesa escurece (como na Fusão), e sempre volta no fim, aconteça o que acontecer
-    const escuro = document.createElement('div');
-    escuro.className = 'sincro-escuro';
-    document.body.append(escuro);
-    escuro.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 350, fill: 'forwards' });
-    let clone = null;
-    try {
-      // v157: tudo numa escala de tempo só (antes o canvas corria em ms/0,87 e a carta em ms, e as estrelas desciam para
-      // a casa antes de a Sincro aparecer). Ordem: os materiais se desfazem e as estrelas sobem para o alto dos anéis; a
-      // Sincro nasce no meio da tela; vai para o alto dos anéis; desce por eles junto com as estrelas e bate na casa.
-      const k = Math.sqrt(R()), Tm = ms => ms * k;
-      const REV = Tm(850), REV_FIM = Tm(2150), ALTO = Tm(2750), BATE = Tm(3300), D = Tm(3750);
-      if (som.sincro) som.sincro(); else som.chamado();
-      els.forEach(el => { el.style.zIndex = 60; });
-      els.forEach(el => el.animate([
-        { transform: 'none', filter: 'none', opacity: 1 },
-        { transform: 'translateY(-34px) scale(1.08)', filter: 'brightness(1.25) drop-shadow(0 0 14px #5dff9a)', opacity: 1, offset: .45 },
-        { transform: 'translateY(-60px) scale(.7)', filter: 'brightness(1.6) blur(3px)', opacity: 0 }], { duration: Tm(661), easing: 'cubic-bezier(.4,0,.3,1)', fill: 'forwards' }));
-      const dono = mats[0].dono;
-      const alto = `translate(0px,${topo - cy0 - 20}px) scale(1.45)${dono === EU ? '' : ' rotate(180deg)'}`;
-      const t0 = performance.now();
-      if (F) {
-        clone = document.createElement('div');
-        clone.className = 'sincro-carta';
-        clone.innerHTML = htmlCarta(F, { solta: true });
-        clone.style.cssText = `left:${cxA - w / 2}px;top:${cy0 - h / 2}px;width:${w}px;height:${h}px;--w:${w}px`;
-        document.body.append(clone);
-        clone.style.opacity = '0';
-        /* como a invocação do baralho extra no vídeo do Master Duel: a carta nasce de uma explosão de luz grande no meio
-           da tela, com dois anéis girando em volta, segura, encolhe até o alto da casa e desce pelos anéis.
-           A do adversário aparece de pé para você e só vira para ele ao ir para a casa. */
-        const escC = Math.max(1.6, VH() * .42 / h), centro = s => `translate(${VW() / 2 - cxA}px,${VH() * .46 - cy0}px) scale(${s})`;
-        setTimeout(() => {
-          clone.animate([
-            { transform: centro(escC * .5), opacity: 0, filter: 'brightness(4) blur(8px)' },
-            { transform: centro(escC), opacity: 1, filter: 'brightness(1.6) drop-shadow(0 0 30px #e8fff0)', offset: .12 },
-            { transform: centro(escC), opacity: 1, filter: 'brightness(1) drop-shadow(0 0 22px #5dff9a)', offset: (REV_FIM - REV) / (ALTO - REV), easing: 'cubic-bezier(.4,0,.25,1)' },
-            { transform: alto, opacity: 1, filter: 'brightness(1.1) drop-shadow(0 0 22px #5dff9a)' }], { duration: ALTO - REV, easing: 'linear', fill: 'forwards' });
-        }, REV - (performance.now() - t0));
-      }
-      const sent = topo < cy0 ? 1 : -1, aneis = Array.from({ length: nA }, (_, i) => ({ y: topo + sent * 50 + i * sent * Math.min(78, (Math.abs(cy0 - topo) - 90) / nA) }));
-      const ests = Array.from({ length: nB }, (_, i) => ({ x0: pts[1 % pts.length][0] + (i - (nB - 1) / 2) * 30, y0: pts[1 % pts.length][1] - 50, dx: (i - (nB - 1) / 2) * 16, atraso: i * Tm(90) }));
-      const rx = w * 1.45, ry = w * .36, yTopo = topo - sent * 10, yCasa = cy0 - sent * 30;
-      let tocou = false, desceu = false;
-      await new Promise(res => {
-        setTimeout(res, D + 300);
-        PART.itens.push({ passo(cx, dt, agora) {
-          const t = agora - t0; if (t > D) { res(); return false; }
-          // anéis: entram de baixo para cima enquanto os materiais se desfazem, ficam; quando a carta desce, fecham em cima dela
-          aneis.forEach((A, i) => {
-            const kk = Math.min(1, Math.max(0, (t - Tm(200) - i * Tm(100)) / Tm(420))), e = 1 - Math.pow(1 - kk, 3);
-            const fecha = t > ALTO ? Math.min(1, (t - ALTO) / (BATE - ALTO + Tm(100))) : 0, sai = t > D - Tm(300) ? (D - t) / Tm(300) : 1;
-            if (kk <= 0) return;
-            const y = cy0 + (A.y - cy0) * e * (1 - fecha), esc = (.4 + .6 * e) * (1 - fecha * .35);
-            cx.lineWidth = 8; cx.strokeStyle = rgba(VERDE, .85 * sai); cx.shadowColor = VERDE; cx.shadowBlur = 22;
-            cx.beginPath(); cx.ellipse(cxA, y, rx * esc, ry * esc, 0, 0, Math.PI * 2); cx.stroke();
-            cx.lineWidth = 2.5; cx.strokeStyle = `rgba(230,255,240,${.9 * sai})`;
-            cx.beginPath(); cx.ellipse(cxA, y, rx * esc, ry * esc, 0, 0, Math.PI * 2); cx.stroke();
-            cx.shadowBlur = 0;
-          });
-          // estrelas: sobem dos materiais até o alto dos anéis, esperam lá enquanto a Sincro aparece e descem junto com ela
-          ests.forEach(E => {
-            const u = t - Tm(380) - E.atraso; if (u < 0) return;
-            let x, y, a = 1;
-            if (u < Tm(520)) { const e = 1 - Math.pow(1 - u / Tm(520), 3); x = E.x0 + (cxA + E.dx - E.x0) * e; y = E.y0 + (yTopo - E.y0) * e; }
-            else if (t < ALTO) { x = cxA + E.dx; y = yTopo + Math.sin((t - E.atraso) / Tm(260)) * 3; }
-            else if (t < BATE) { const q = (t - ALTO) / (BATE - ALTO); x = cxA + E.dx * (1 - q); y = yTopo + (yCasa - yTopo) * q * q; }
-            else { x = cxA; y = yCasa; a = Math.max(0, 1 - (t - BATE) / Tm(250)); }
-            estrela(cx, x, y, 18, OURO, a);
-            brilho(cx, x, y, 44, VERDE, .5 * a);
-          });
-          // na revelação no meio da tela, a explosão de luz e dois anéis inclinados girando em volta da carta
-          if (t > REV && t < REV_FIM + Tm(250)) {
-            const u = (t - REV) / (REV_FIM + Tm(250) - REV), sai = u > .8 ? (1 - u) / .2 : 1, X = VW() / 2, Y = VH() * .46;
-            if (u < .25) brilho(cx, X, Y, 120 + 520 * u, '#e8fff0', (.25 - u) * 3);
-            [[0, 1], [1.1, -1]].forEach(([fase, dir]) => {
-              const ang = fase + dir * u * 5.2;
-              const RR = VH() * .3, inc = fase ? .5 : -.5;
-              cx.save(); cx.translate(X, Y); cx.rotate(inc + Math.sin(ang * .5) * .12);
-              cx.lineWidth = 3; cx.strokeStyle = `rgba(220,255,235,${.6 * sai})`; cx.shadowColor = '#bfffd8'; cx.shadowBlur = 16;
-              cx.beginPath(); cx.ellipse(0, 0, RR * 1.25, RR * .28, 0, 0, Math.PI * 2); cx.stroke();
-              const px = Math.cos(ang * 2) * RR * 1.25, py = Math.sin(ang * 2) * RR * .28;
-              brilho(cx, px, py, 26, '#bfffd8', .8 * sai);
-              cx.restore(); cx.shadowBlur = 0;
-            });
-          }
-          // núcleo na casa, crescendo enquanto as estrelas esperam
-          if (t > Tm(900) && t < BATE + Tm(300)) { const kk = Math.min(1, (t - Tm(900)) / Tm(500)), sai = t > BATE ? (BATE + Tm(300) - t) / Tm(300) : 1; brilho(cx, cxA, cy0, 40 + 70 * kk, VERDE, .6 * sai); }
-          // a Sincro desce pelos anéis até a casa e bate
-          if (t > ALTO && !desceu) {
-            desceu = true;
-            if (clone) clone.animate([{ transform: alto, filter: 'brightness(1.1) drop-shadow(0 0 22px #5dff9a)' }, { transform: dono === EU ? 'none' : 'rotate(180deg)', filter: 'drop-shadow(0 10px 14px rgba(0,0,0,.5))' }], { duration: BATE - ALTO, easing: 'cubic-bezier(.6,0,.9,.4)', fill: 'forwards' });
-          }
-          if (t > BATE && !tocou) {
-            tocou = true;
-            som.baque && som.baque(3); som.estrondo && som.estrondo();
-            ondaCanvas(cxA, cy0, VERDE, w * 2, 820, 14); ondaCanvas(cxA, cy0, '#e8fff0', w * 1.3, 640, 5); faiscas(cxA, cy0, VERDE, 40, 1);
-            mesa.animate([{ translate: '0 0' }, { translate: '0 7px' }, { translate: '-4px -3px' }, { translate: '3px 1px' }, { translate: '0 0' }], { duration: 300, easing: 'ease-out' });
-          }
-        } });
-        partRodar();
-      });
-    } finally {
-      els.forEach(el => { el.style.zIndex = ''; });
-      // a carta de verdade entra no mesmo lugar do clone (sem voar de novo do baralho)
-      if (F) vemDe.set(F.uid, new DOMRect(cxA - w / 2, cy0 - h / 2, w, h));
-      escuro.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 400, fill: 'forwards' }).finished.then(() => escuro.remove(), () => escuro.remove());
-      setTimeout(() => escuro.remove(), 900);
-      if (clone) setTimeout(() => clone.remove(), 160);
+    const dono = mats[0].dono;
+    let r = null;
+    try { r = await FXH.sincro(mats, els, F, dono === EU, (J(dono) || {}).lado === 'mal'); }
+    finally {
+      // a carta de verdade sai do meio da tela, onde a Sincro apareceu; os materiais já se desfizeram: não voam para o Cemitério
+      if (F && r && r.width) vemDe.set(F.uid, r);
+      for (const m of mats) semVoo.add(m.uid);
     }
   }
   async function sincroFx(mats, F) {
     const els = mats.map(elDe).filter(Boolean);
     if (!els.length) return;
-    if (hist()) return sincroHist(mats, els, F);
+    if (hist() && FXH) return sincroHist(mats, els, F);
     const k = Math.sqrt(R());
     som.chamado();
     const [cx, cy] = meio(els[0]), w = els[0].getBoundingClientRect().width;
@@ -2878,7 +2779,7 @@
      sai da mão de pé, vai deitando no caminho até ficar paralela à mesa, um pouco acima da casa, e desce reta,
      encostando inteira de uma vez, do tamanho exato da carta na casa. */
   const voando = new Map();
-  function voarHist(el, r0, voo, rp) {
+  function voarHist(el, r0, voo, rp, op = {}) { // op.sobre: por cima de tudo, saindo do tamanho exato de r0; op.vira: sai de pé e vira para o dono no caminho
     emblemas();
     if (el.dataset.uid) voando.set(el.dataset.uid, performance.now() + voo);
     const w = el.offsetWidth, h = el.offsetHeight, plano = el.closest('.op-campo, .meu-grade');
@@ -2908,7 +2809,7 @@
     if (!ini) return voarHistTela(el, r0, voo, rp);
     const [Xh, Yh] = ini;
     // tamanho de saída: o da carta na mão (a sua, levantada; a do adversário, a miniatura, com pelo menos 45%)
-    const ws = daMao ? r0.width : meu ? r0.width * 1.2 : Math.max(.45 * w, r0.width);
+    const ws = daMao || op.sobre ? r0.width : meu ? r0.width * 1.2 : Math.max(.45 * w, r0.width);
     const pw = proj(Xh + w / 2, Yh)[0] - proj(Xh - w / 2, Yh)[0];
     const s0 = pw > 1 ? ws / pw : 1;
     const incl = parseFloat(cs.getPropertyValue('--incl-hist')) || 8;
@@ -2920,17 +2821,18 @@
     g.classList.remove('hov', 'sel', 'ativavel', 'aro-azul', 'aro-azul-fraco', 'pode', 'alvo');
     g.classList.add('voo-hist');
     if (!meu) g.classList.add('voo-op');
-    g.style.cssText = `position:absolute;left:${L0}px;top:${T0}px;margin:0;--w:${w}px;width:${w}px;height:${h}px;transform-origin:50% 50%`;
+    const KL = op.sobre ? Math.max(1, Math.min(4, Math.round(r0.width / w))) : 1; // cópia grande: desenhada maior e reduzida, para não sair borrada
+    g.style.cssText = `position:absolute;left:${L0 - w * (KL - 1) / 2}px;top:${T0 - h * (KL - 1) / 2}px;margin:0;--w:${w * KL}px;width:${w * KL}px;height:${h * KL}px;transform-origin:50% 50%`;
     // a sombra fica no chão do campo, embaixo da casa, e se define enquanto a carta desce
     const sb = document.createElement('div');
     sb.className = 'sombra-voo plano';
     sb.style.cssText = `position:absolute;left:${L0}px;top:${T0}px;width:${w}px;height:${h}px`;
     caixa.append(sb, g);
-    camada.append(caixa);
+    if (op.sobre) { caixa.style.zIndex = 340; document.body.append(caixa); } else camada.append(caixa);
     // v142: como no Master Duel (medido quadro a quadro no vídeo do Carlos, 190 s): sobe rápido da mão até um pouco
     // acima da casa, mais perto da câmera (~13% maior) e com a sombra já na casa (43%); fica no alto descendo bem
     // devagar (até 84%) e só então cai rápido e encaixa (a queda do MD dura uns 70 ms)
-    const T = (x, y, z, rx, k) => `translate3d(${x.toFixed(1)}px,${y.toFixed(1)}px,${z.toFixed(1)}px) rotateX(${rx.toFixed(2)}deg) scale(${k.toFixed(3)})`;
+    const T = (x, y, z, rx, k) => `translate3d(${x.toFixed(1)}px,${y.toFixed(1)}px,${z.toFixed(1)}px) rotateX(${rx.toFixed(2)}deg) scale(${(k / KL).toFixed(4)})`;
     /* v145: o Carlos viu que a carta não ia direto para o lugar certo. Nos quadros, a cópia terminava maior e mais baixa
        que a carta de verdade, e pulava para o lugar na troca. Agora o destino é MEDIDO: a cópia é posta no fim do voo,
        comparada com a carta real na tela, e corrigida (posição e tamanho) antes de voar. */
@@ -2945,7 +2847,7 @@
       g.style.transform = T(dX, dY, 0, 0, k1);
     }
     g.style.transform = '';
-    sb.style.transform = ''; sb.style.left = (L0 + dX) + 'px'; sb.style.top = (T0 + dY) + 'px'; sb.style.width = w * k1 + 'px'; sb.style.height = h * k1 + 'px';
+    sb.style.transform = 'translateZ(-3px)'; sb.style.left = (L0 + dX) + 'px'; sb.style.top = (T0 + dY) + 'px'; sb.style.width = w * k1 + 'px'; sb.style.height = h * k1 + 'px';
     sb.style.marginLeft = (w - w * k1) / 2 + 'px'; sb.style.marginTop = (h - h * k1) / 2 + 'px';
     /* v149, medido de novo quadro a quadro no vídeo do MD (24,95 a 26,3 s), porque o Carlos achou o pouso sem destaque:
        1) 0–42%: a carta vai da mão até ACIMA da casa, erguida para a câmera (bem mais alta e ~12% maior), com a sombra
@@ -2954,19 +2856,23 @@
     const P0x = Xh - Xs, P0y = Yh - Ys, sobeY = -h * .4, sobeZ = 110;
     const eo = t => 1 - Math.pow(1 - t, 3), ei = t => t * t;
     const kf = [];
+    const tA = op.sobre ? .6 : .42, tB = op.sobre ? .7 : .66, sai = op.sobre ? u => u < .5 ? 2 * u * u : 1 - Math.pow(-2 * u + 2, 2) / 2 : eo;
     for (let i = 0; i <= 24; i++) {
       const t = i / 24;
       let x, y, L, k, rx;
-      if (t <= .42) { const u = eo(t / .42); x = P0x + (dX - P0x) * u; y = P0y + (dY - P0y) * u; L = u; k = s0 + (k1 - s0) * u; rx = -incl * (1 - u); }
-      else if (t <= .66) { const u = (t - .42) / .24; x = dX; y = dY; L = 1 - .08 * u; k = k1; rx = 0; }
-      else { const u = ei((t - .66) / .34); x = dX; y = dY; L = .92 * (1 - u); k = k1; rx = 0; }
-      kf.push({ transform: T(x, y + sobeY * L, sobeZ * L, rx, k * (1 + .12 * L)), offset: t });
+      if (t <= tA) { const u = sai(t / tA); x = P0x + (dX - P0x) * u; y = P0y + (dY - P0y) * u; L = u; k = s0 + (k1 - s0) * u; rx = -incl * (1 - u); }
+      else if (t <= tB) { const u = (t - tA) / (tB - tA); x = dX; y = dY; L = 1 - .08 * u; k = k1; rx = 0; }
+      else { const u = ei((t - tB) / (1 - tB)); x = dX; y = dY; L = .92 * (1 - u); k = k1; rx = 0; }
+      kf.push({ transform: T(x, y + sobeY * L, sobeZ * L, rx, k * (1 + .12 * L)) + (op.vira ? ` rotateZ(${(180 * (1 - sai(Math.min(1, t / tA)))).toFixed(1)}deg)` : ''), offset: t });
     }
     const vg = g.animate(kf, { duration: voo, fill: 'forwards', easing: 'linear' });
-    sb.animate([{ opacity: 0, filter: 'blur(14px)' }, { opacity: .42, filter: 'blur(10px)', offset: .42 }, { opacity: .48, filter: 'blur(9px)', offset: .66 },
+    sb.animate([{ opacity: 0, filter: 'blur(14px)' }, { opacity: .42, filter: 'blur(10px)', offset: tA }, { opacity: .48, filter: 'blur(9px)', offset: tB },
       { opacity: .8, filter: 'blur(2px)', offset: .98 }, { opacity: 0, filter: 'blur(2px)' }], { duration: voo, fill: 'forwards' });
     vg.finished.then(() => caixa.remove(), () => caixa.remove());
     el.animate([{ opacity: 0 }, { opacity: 0 }], { duration: voo });
+    // a força (ATQ/DEF) só aparece quando a carta encosta na casa (antes ficava lá esperando a carta chegar)
+    const fo = el.parentElement && el.parentElement.querySelector('.forca-md');
+    if (fo) fo.animate([{ opacity: 0 }, { opacity: 0 }], { duration: voo });
   }
   // o voo antigo, reto na tela (fica para quando não dá para medir o campo)
   function voarHistTela(el, r0, voo, rp) {
@@ -3098,10 +3004,9 @@
       { const dur = 900 * V, u = t / dur;
         if (u < 1) {
           const a = (u < .15 ? u / .15 : 1 - (u - .15) / .85) * (forte ? 1 : .85);
-          cx.shadowColor = rgba(COR, .95 * a); cx.shadowBlur = U * .16 * K;
-          cx.lineWidth = Math.max(2, U * .035); cx.strokeStyle = rgba(COR, .75 * a); rr(cx, cxm, cym, w + 2, h + 2, 4); cx.stroke();
-          cx.shadowBlur = U * .06; cx.lineWidth = 2; cx.strokeStyle = `rgba(255,250,235,${.95 * a})`; rr(cx, cxm, cym, w, h, 4); cx.stroke();
-          cx.shadowBlur = 0;
+          rr(cx, cxm, cym, w + 2, h + 2, 4);
+          for (const [lg, al] of [[.3 * K, .09], [.19 * K, .14], [.1 * K, .26], [.035, .8]]) { cx.lineWidth = Math.max(2, U * lg); cx.strokeStyle = rgba(COR, al * a); cx.stroke(); }
+          cx.lineWidth = 2; cx.strokeStyle = `rgba(255,250,235,${.95 * a})`; rr(cx, cxm, cym, w, h, 4); cx.stroke();
         } }
       // clarão na carta (cardFlash00)
       if (t < 240 * V) { const a = .5 * (1 - t / (240 * V)); cx.fillStyle = `rgba(255,255,255,${a})`; rr(cx, cxm, cym, w, h, 4); cx.fill(); }
@@ -3113,9 +3018,9 @@
           cx.lineWidth = Math.max(1, U * .03 * K); cx.strokeStyle = rgba(QUENTE, .5 * a); cx.beginPath(); cx.ellipse(cxm, cym, raio * .9, raio * .81, 0, 0, Math.PI * 2); cx.stroke(); } }
         // coroa de luz dourada (impact_01..04): 0,3 s, cresce 33% → 74% → 100% e só some no fim
         { const u = t / (300 * V); if (u < 1) { const s = 1 + ease3(u, .33, .74, 1) * .1 * K, a = fade(u, .5);
-          cx.shadowColor = 'rgba(255,212,0,.9)'; cx.shadowBlur = U * .25;
-          cx.lineWidth = U * .05; cx.strokeStyle = `rgba(255,226,120,${.85 * a})`; rr(cx, cxm, cym, w * s, h * s, 8); cx.stroke();
-          cx.shadowBlur = 0; } }
+          rr(cx, cxm, cym, w * s, h * s, 8);
+          for (const [lg, al] of [[.42, .1], [.26, .17], [.13, .3]]) { cx.lineWidth = U * lg; cx.strokeStyle = `rgba(255,206,60,${al * a})`; cx.stroke(); }
+          cx.lineWidth = U * .05; cx.strokeStyle = `rgba(255,226,120,${.85 * a})`; cx.stroke(); } }
         // moldura de pontas (card_impact, fxt_imp_006): pontas finas e irregulares, mais densas, em volta da carta, 64% → 100%, 0,6 s
         { const u = t / (600 * V); if (u < 1) { const s = (.9 + .14 * u) * (peso >= 3 ? 1.12 : 1.04), a = .8 * fade(u, .52), W2 = w * s / 2, H2 = h * s / 2, per = 4 * (W2 + H2);
           // v153: sem sombra borrada e sem um degradê por ponta (pesava e travava no Personagem forte); a ponta afina até sumir
@@ -3219,104 +3124,110 @@
     // v123: a carta sobe um pouco e fica com o contorno dourado firme (sem pulinho nem aura pulsando),
     // com a energia dourada subindo dela
     el.style.zIndex = 40;
-    el.animate([{ filter: 'none' }, { filter: 'drop-shadow(0 0 0 #ffd77a) drop-shadow(0 0 9px #ffd77a)', offset: .25 }, { filter: 'drop-shadow(0 0 0 #ffd77a) drop-shadow(0 0 9px #ffd77a)', offset: .75 }, { filter: 'none' }], { duration: 900, easing: 'ease-in-out' }) // v144: firme na casa, sem subir.finished.then(() => { el.style.zIndex = ''; }, () => { el.style.zIndex = ''; });
+    el.animate([{ filter: 'none' }, { filter: 'drop-shadow(0 0 0 #ffd77a) drop-shadow(0 0 9px #ffd77a)', offset: .25 }, { filter: 'drop-shadow(0 0 0 #ffd77a) drop-shadow(0 0 9px #ffd77a)', offset: .75 }, { filter: 'none' }], { duration: 900, easing: 'ease-in-out' }) // v144: firme na casa, sem subir
+      .finished.then(() => { el.style.zIndex = ''; }, () => { el.style.zIndex = ''; });
     energiaHist(el, '#ffd77a', 1000);
     if (im) {
       const g = fx('holo-hist', [{ opacity: 0, transform: `translate(${r.left}px,${r.top - r.height * .15}px) scale(.9)` }, { opacity: .7, transform: `translate(${r.left}px,${r.top - r.height * .35}px) scale(1.05)`, offset: .4 }, { opacity: 0, transform: `translate(${r.left}px,${r.top - r.height * .55}px) scale(1.1)` }], { duration: 500, easing: 'ease-out' }, `width:${r.width}px;height:${r.width * .8}px;background-image:url("${im.src}")`);
       g.setAttribute('aria-hidden', 'true');
     }
   }
-  // golpe: recua 15 px inclinando para trás (150 ms), investe com rastro (120 ms), bate com faíscas e clarão branco e volta (200 ms)
+  /* v160 · o golpe do Modo História: cada Personagem ataca com o elemento e a técnica dele (golpes-historia.js). Aqui ficam
+     a cópia da carta que voa por cima da mesa, o que acontece na batida (tranco, tremor, trinca, número) e a volta para casa. */
+  const GH = FXH && window.GolpesHistoria ? window.GolpesHistoria({ PART, partCanvas, partRodar, rgba, R, VW, VH, luz: FXH.luz, camada: () => camada, eu: () => EU, faixa: faixaGolpe, nome: nomeGolpe }) : null;
+  const faixasVistas = new WeakMap(); // por duelo: quem já entrou com a faixa do golpe (depois, só o nome pequeno)
+  // a faixa atravessa a tela com a arte de quem ataca e o nome do golpe, enquanto a carta junta energia
+  function faixaGolpe(K) {
+    const c = K.a, f = arteDe(c), meu = c.dono === EU, P = GH.PAL[K.G.e], d = document.createElement('div');
+    d.className = 'golpe-faixa' + (meu ? '' : ' deles'); d.style.cssText = `--gf:${P.forte};--gf-claro:${P.claro};--gf-fundo:${P.fundo}`;
+    const url = f ? urlArte(f) : '';
+    d.innerHTML = `<i class="gf-fundo" style="background-image:url('${url}')"></i><i class="gf-cor"></i>${f ? `<img class="gf-arte" src="${url}" alt="" style="object-position:50% ${GH.rosto(c)}%">` : ''}<div class="gf-txt"><small>${K.direto ? 'Ataque direto · ' : ''}${esc(c.nome)}</small><b>${esc(K.G.n || 'Golpe final')}</b></div>`;
+    document.body.append(d);
+    const D = K.duraFaixa, s = meu ? 1 : -1, e1 = 170 / D, e2 = 1 - 170 / D;
+    d.animate([{ clipPath: 'inset(50% 0 50% 0)' }, { clipPath: 'inset(0 0 0 0)', offset: e1, easing: 'linear' }, { clipPath: 'inset(0 0 0 0)', offset: e2, easing: 'ease-in' }, { clipPath: 'inset(50% 0 50% 0)' }], { duration: D, easing: 'cubic-bezier(.2,.8,.3,1)', fill: 'both' }).finished.then(() => d.remove(), () => d.remove());
+    const im = d.querySelector('.gf-arte'), tx = d.querySelector('.gf-txt');
+    if (im) im.animate([{ transform: `translateX(${-s * 22}%)`, opacity: 0 }, { transform: 'translateX(0)', opacity: 1, offset: e1 * 1.5, easing: 'linear' }, { transform: `translateX(${s * 3}%)`, opacity: 1 }], { duration: D, easing: 'cubic-bezier(.15,.8,.3,1)', fill: 'both' });
+    tx.animate([{ transform: `translateX(${s * 26}%)`, opacity: 0 }, { transform: 'translateX(0)', opacity: 1, offset: e1 * 1.9, easing: 'linear' }, { transform: `translateX(${-s * 2}%)`, opacity: 1 }], { duration: D, easing: 'cubic-bezier(.15,.8,.3,1)', fill: 'both' });
+    som.golpeFaixa(K.G.e);
+  }
+  // golpe comum: só o nome, pequeno, junto da carta que ataca
+  function nomeGolpe(K, dur) {
+    const d = document.createElement('div'), P = GH.PAL[K.G.e];
+    d.className = 'golpe-nome'; d.textContent = K.G.n; d.style.cssText = `--gf:${P.claro};left:${Math.max(120, Math.min(innerWidth - 120, K.alto[0]))}px;top:${Math.max(24, Math.min(innerHeight - 34, K.alto[1] + K.alto[3] * .5 + 16))}px`;
+    document.body.append(d);
+    d.animate([{ opacity: 0, clipPath: 'inset(0 50% 0 50%)' }, { opacity: 1, clipPath: 'inset(0 0 0 0)', offset: .14 }, { opacity: 1, clipPath: 'inset(0 0 0 0)', offset: .82 }, { opacity: 0, clipPath: 'inset(0 0 0 0)' }], { duration: dur, easing: 'ease-out', fill: 'both' }).finished.then(() => d.remove(), () => d.remove());
+  }
   async function ataqueHist(el, alvoEl, a, dx, dy, forca) {
-    // ataque direto: o alvo é a área do jogador. Não se mexe nela (ela tem a Paciência presa na tela: mexer
-    // nela tirava a barra de vida do lugar); a carta voa até o meio do campo dele e o golpe cai no retrato
-    const direto = !alvoEl.classList.contains('carta');
-    let alvoFx = alvoEl;
+    // ataque direto: o alvo é o campo do jogador e o tranco vai no retrato (mexer na área inteira tirava a Paciência do lugar)
+    const direto = !alvoEl.classList.contains('carta'), [x1, y1] = meio(el);
+    let alvoFx = alvoEl, ra = (alvoEl.querySelector('.pos') || alvoEl).getBoundingClientRect(), donoAlvo = S.jogadores.find(P => P.id !== a.dono).id;
     if (direto) {
       const eu = alvoEl.classList.contains('meu-info');
-      const cab = eu ? alvoEl : alvoEl.querySelector('.op-cab') || alvoEl;
-      const campo = (eu ? mesa.querySelector('.meu-grade .l-monstros') : alvoEl.querySelector('.op-campo .l-m')) || alvoEl;
-      const [x1, y1] = meio(el), [x2, y2] = meio(campo);
-      dx = x2 - x1; dy = y2 - y1; alvoFx = cab;
+      donoAlvo = eu ? EU : alvoEl.dataset.jog != null ? +alvoEl.dataset.jog : donoAlvo;
+      alvoFx = eu ? alvoEl : alvoEl.querySelector('.op-cab') || alvoEl;
+      const [x2, y2] = meio((eu ? mesa.querySelector('.meu-grade .l-monstros') : alvoEl.querySelector('.op-campo .l-m')) || alvoEl);
+      dx = x2 - x1; dy = y2 - y1;
     }
-    const d = Math.hypot(dx, dy) || 1, ux = dx / d, uy = dy / d;
-    const cor = atk(a) >= 2500 ? '#ffb347' : '#6fe8ff';
-    /* v136: o golpe anima uma cópia por cima de tudo (na #camada, como o voo da mão). Dentro do campo inclinado a
-       carta passava por baixo da placa do adversário. A cópia começa exatamente como a carta aparece na tela. */
-    const orig = el, rr = orig.getBoundingClientRect(), ww = orig.offsetWidth || rr.width, hh = orig.offsetHeight || rr.height;
-    const sx0 = rr.width / ww, sy0 = rr.height / hh;
+    const d = Math.hypot(dx, dy) || 1, ux = dx / d, uy = dy / d, X = x1 + dx, Y = y1 + dy;
+    /* o golpe anima uma cópia por cima de tudo (na #camada, como o voo da mão): dentro do campo inclinado, a carta
+       passava por baixo da placa do adversário. A cópia começa exatamente como a carta aparece na tela. */
+    const orig = el, rr = orig.getBoundingClientRect(), ww = orig.offsetWidth || rr.width, hh = orig.offsetHeight || rr.height, sx0 = rr.width / ww, sy0 = rr.height / hh, k0 = Math.max(sx0, sy0);
     el = orig.cloneNode(true);
     el.removeAttribute('data-uid');
     el.classList.remove('hov', 'sel', 'ativavel', 'aro-azul', 'aro-azul-fraco', 'pode', 'alvo', 'mira');
     el.classList.add('voo-hist');
     if (orig.dataset.dono !== String(EU)) el.classList.add('voo-op');
-    el.style.cssText = `position:fixed;left:${rr.left + rr.width / 2 - ww / 2}px;top:${rr.top + rr.height / 2 - hh / 2}px;margin:0;--w:${ww}px;width:${ww}px;height:${hh}px;z-index:300;pointer-events:none;transform:scale(${sx0},${sy0})`;
+    const NIT = 1.6;
+    el.style.cssText = `position:fixed;left:${rr.left + rr.width / 2 - ww * NIT / 2}px;top:${rr.top + rr.height / 2 - hh * NIT / 2}px;margin:0;--w:${ww * NIT}px;width:${ww * NIT}px;height:${hh * NIT}px;z-index:300;pointer-events:none;transform:scale(${sx0 / NIT},${sy0 / NIT})`;
     camada.append(el);
     orig.style.visibility = 'hidden';
-    const B = `scale(${sx0},${sy0})`;
     try {
-    /* v130, medido no vídeo do Master Duel (34,8 a 35,4 s): a carta sobe na direção da câmera (fica maior, com a sombra
-       ficando para trás na mesa) em ~400 ms, segura um instante e mergulha no alvo em ~120 ms. Sem recuar nem tremer. */
-    /* v137: golpe final (o que zera a Paciência): mais devagar, como se pegasse impulso. A carta sobe bem mais, segura,
-       mergulha e o impacto fica em câmera lenta. Ataque direto forte (ATQ 2000 ou mais) pesa mais: tremor maior e mais longo. */
-    const alvoJ = direto ? (alvoEl.classList.contains('meu-info') ? J(EU) : J(alvoEl.dataset.jog != null ? +alvoEl.dataset.jog : S.jogadores.find(P => P.id !== a.dono).id)) : J(S.jogadores.find(P => P.id !== a.dono).id);
-    const alvoC0 = !direto && alvoEl.dataset && alvoEl.dataset.uid && S.todas.get(alvoEl.dataset.uid);
-    const danoPrev = direto ? atk(a) : (alvoC0 && alvoC0.tipo === 'parente' && !alvoC0.defesa ? Math.max(0, atk(a) - atk(alvoC0)) : 0);
-    const letal = !!alvoJ && danoPrev > 0 && danoPrev >= alvoJ.paciencia, pesado = letal || (direto && atk(a) >= 2000);
-    if (letal) ataqueHist.letal = true;
-    // v146: como no Master Duel (DIRECT ATTACK enquanto a carta sobe), a faixa ATAQUE DIRETO entra junto, sem atrasar o golpe
-    if (direto) letreiro('ATAQUE DIRETO', 'junta rapido', '#ffffff', true).catch(() => {});
-    const corLado = (J(a.dono) || {}).lado === 'mal' ? '#b45cff' : '#5fb7ff';
-    const sobe = 1.32 + forca * .08 + (letal ? .35 : 0);
-    const prep = `translate(${-ux * (letal ? 24 : 10)}px,${-uy * (letal ? 24 : 10) - (letal ? 70 : 26)}px) scale(${sobe * Math.max(sx0, sy0)})`;
-    const bate = `translate(${dx * (direto ? 1 : .9)}px,${dy * (direto ? 1 : .9)}px) scale(${1.06 * sx0},${1.06 * sy0})`;
-    const a1 = el.animate([{ transform: B, filter: 'none' }, { transform: prep, filter: `drop-shadow(0 34px 22px rgba(0,0,0,.55)) brightness(1.08)` }],
-      { duration: letal ? 1150 : 400, easing: letal ? 'cubic-bezier(.3,0,.2,1)' : 'cubic-bezier(.2,.7,.3,1)', fill: 'forwards' });
-    await acabou(a1);
-    await new Promise(r => setTimeout(r, letal ? 480 : direto ? 340 : 90)); // v146: no ataque direto, a faixa sai antes do golpe
-    const a2 = el.animate([{ transform: prep, filter: `drop-shadow(0 34px 22px rgba(0,0,0,.55)) brightness(1.08)` }, { transform: bate, filter: `drop-shadow(0 6px 6px rgba(0,0,0,.5))` }], { duration: letal ? 170 : 120, easing: 'cubic-bezier(.7,0,1,.6)', fill: 'forwards' });
-    rastroHist(el, cor);
-    som.investida();
-    await acabou(a2);
-    som.choque(forca >= 1);
-    const [x, y] = meio(alvoEl);
-    // v131: como no Master Duel (35,3 a 35,9 s), a batida é uma nuvem de fogo laranja e amarela que sobe e se desfaz
-    // em cima do alvo (sem riscos de luz)
-    // no ataque direto o alvo é a área inteira do jogador: o tamanho do golpe vem da carta que ataca
-    const wAlvo = direto ? rr.width * 1.4 : (alvoEl.getBoundingClientRect().width || 80);
-    // v146: como no Master Duel, uma esfera de energia da cor de quem ataca explode em cima do alvo (maior quanto mais forte)
-    esferaGolpe(x, y, wAlvo, corLado, atk(a), letal);
-    golpeMD(x, y, wAlvo, corLado, atk(a), letal);
-    fogoImpacto(x, y, wAlvo, forca);
-    if (atk(a) >= 2500) chamasHist(x, y, wAlvo, atk(a) >= 4000 || letal);
-    if (direto) { const rc = alvoFx.getBoundingClientRect(); cupulaHist(rc.left + rc.width / 2, rc.top + rc.height / 2, Math.min(170, Math.max(rc.height * 1.6, 110)), corLado, letal); }
-    // v133: golpe forte (ATQ 2500 ou mais) solta uma onda de impulso no chão; muito forte (4000 ou mais), um feixe de luz
-    // desce no alvo antes da onda. Tudo suave, sem piscar e sem riscos de luz.
-    if (atk(a) >= 2500) impulsoHist(x, y, (alvoEl.getBoundingClientRect().width || 80), atk(a) >= 4000);
-    if (direto) golpeDiretoHist(alvoEl, alvoFx, x, y, ux, uy, forca);
-    else alvoEl.animate([{ transform: 'none' }, { transform: `translate(${ux * 22}px,${uy * 22}px) rotate(${ux * 6}deg)`, offset: .3 }, { transform: 'none' }], { duration: 487, easing: 'cubic-bezier(.2,.8,.3,1)' });
-    // tremor do tamanho da diferença de força (o atacante contra o alvo ou contra o ataque direto)
-    const alvoC = alvoEl.dataset && alvoEl.dataset.uid && S.todas.get(alvoEl.dataset.uid);
-    const dif = Math.abs(atk(a) - (alvoC && alvoC.tipo === 'parente' ? (alvoC.defesa ? def(alvoC) : atk(alvoC)) : 0));
-    const am = (direto ? Math.min(22, 12 + dif / 400) : Math.min(14, 4 + dif / 300)) * (letal ? 1.6 : pesado ? 1.3 : 1);
-    if (pesado) mesa.animate([{ translate: '0 0' }, { translate: `${-ux * am}px ${-uy * am}px` }, { translate: `${ux * am * .8}px ${uy * am * .7}px`, offset: .22 }, { translate: `${-ux * am * .55}px ${-uy * am * .5 + am * .3}px`, offset: .42 },
-      { translate: `${ux * am * .3}px ${uy * am * .3}px`, offset: .62 }, { translate: `${-ux * am * .12}px ${-uy * am * .12}px`, offset: .82 }, { translate: '0 0' }], { duration: letal ? 900 : 620, easing: 'ease-out' });
-    else mesa.animate([{ translate: '0 0' }, { translate: `${-ux * am}px ${-uy * am}px` }, { translate: `${ux * am * .6}px ${uy * am * .6}px` }, { translate: `${-ux * am * .3}px ${-uy * am * .3}px` }, { translate: '0 0' }], { duration: 278 });
-    if (pesado && direto) { const rc = alvoFx.getBoundingClientRect(); rachaTela(rc.left + rc.width / 2, rc.top + rc.height / 2, letal); }
-    if (forca >= 1) await estrondo(alvoEl, forca, atk(a));
-    numeroImpacto(a, alvoC, direto ? alvoFx : alvoEl, direto, direto ? (alvoEl.classList.contains('meu-info') ? EU : (alvoEl.dataset.jog != null ? +alvoEl.dataset.jog : S.jogadores.find(P => P.id !== a.dono).id)) : null);
-    // segura no impacto (o cálculo), depois volta devagar para a casa (no golpe final, segura bem mais)
-    await new Promise(r => setTimeout(r, letal ? 900 : 261));
-    const a3 = el.animate([{ transform: bate, filter: `drop-shadow(0 0 12px ${cor})` }, { transform: B, filter: 'none' }], { duration: 331, easing: 'cubic-bezier(.2,.8,.2,1)', fill: 'forwards' });
-    a1.cancel(); a2.cancel();
-    await acabou(a3);
+      // golpe final (o que zera a Paciência): mais devagar, como se pegasse impulso, e o impacto segura mais
+      const alvoJ = J(donoAlvo), alvoC = !direto && alvoEl.dataset && alvoEl.dataset.uid && S.todas.get(alvoEl.dataset.uid);
+      const danoPrev = direto ? atk(a) : (alvoC && alvoC.tipo === 'parente' && !alvoC.defesa ? Math.max(0, atk(a) - atk(alvoC)) : 0);
+      const letal = !!alvoJ && danoPrev > 0 && danoPrev >= alvoJ.paciencia, pesado = letal || (direto && atk(a) >= 2000);
+      if (letal) ataqueHist.letal = true;
+      const G = GH.golpeDe(a), nivel = letal ? 2 : atk(a) >= 2400 || G.chefe ? 1 : 0;
+      if (!faixasVistas.has(S)) faixasVistas.set(S, new Set());
+      const vistas = faixasVistas.get(S), faixaOn = cfg.faixaGolpes !== false && !!G.n && (letal || (G.chefe && !vistas.has(a.uid)));
+      if (faixaOn) vistas.add(a.uid);
+      // como no Master Duel (DIRECT ATTACK enquanto a carta sobe): entra junto, sem atrasar o golpe; com a faixa, vai escrito nela
+      if (direto && !faixaOn) letreiro('ATAQUE DIRETO', 'junta rapido', '#ffffff', true).catch(() => {});
+      // as três poses da carta: em casa, erguida (inclinada para trás, tomando impulso) e no alvo (de ponta)
+      const incl = uy < 0 ? 1 : -1, sobe = (1.3 + forca * .06 + (letal ? .3 : 0)) * k0, alto = [-ux * 10, -uy * 10 - (letal ? 60 : 26)];
+      const POSE = { casa: [0, 0, 0, sx0, sy0], alto: [alto[0], alto[1], -13 * incl, sobe, sobe], alvo: [dx * .92, dy * .92, 19 * incl, 1.08 * k0, 1.08 * k0] };
+      const SOMBRA = { casa: 'drop-shadow(0 2px 3px rgba(0,0,0,.4))', alto: 'drop-shadow(0 34px 22px rgba(0,0,0,.5))', alvo: 'drop-shadow(0 6px 6px rgba(0,0,0,.5))' };
+      const quadro = q => { const p = POSE[q.t], r = { transform: `translate(${p[0] + (q.x || 0)}px,${p[1] + (q.y || 0)}px) perspective(${Math.round(ww * 9)}px) rotateX(${p[2]}deg) scale(${p[3] / NIT},${p[4] / NIT})`, filter: SOMBRA[q.t] }; if (q.offset != null) r.offset = q.offset; return r; };
+      const move = (kf, op) => acabou(el.animate(kf.map(quadro), op));
+      const w = rr.width, aw = direto ? w * 1.35 : Math.max(30, Math.min(ra.width, ra.height)), ah = direto ? aw * 1.3 : ra.height;
+      const cor = GH.PAL[G.e].claro;
+      const bate = (mult = 1) => {
+        som.golpeBate(G.e, nivel > 0);
+        if (atk(a) >= 2500) impulsoHist(X, Y, aw, atk(a) >= 4000, cor);
+        if (direto) { const rc = alvoFx.getBoundingClientRect(); cupulaHist(rc.left + rc.width / 2, rc.top + rc.height / 2, Math.min(170, Math.max(rc.height * 1.6, 110)), GH.PAL[G.e].forte, letal); golpeDiretoHist(alvoEl, alvoFx, ux, uy, forca); if (pesado) rachaTela(rc.left + rc.width / 2, rc.top + rc.height / 2, letal); }
+        else alvoEl.animate([{ transform: 'none' }, { transform: `translate(${ux * 22 * mult}px,${uy * 22 * mult}px) rotate(${ux * 6}deg)`, offset: .3 }, { transform: 'none' }], { duration: 487, easing: 'cubic-bezier(.2,.8,.3,1)' });
+        // tremor do tamanho da diferença de força (o atacante contra o alvo ou contra o ataque direto)
+        const dif = Math.abs(atk(a) - (alvoC && alvoC.tipo === 'parente' ? (alvoC.defesa ? def(alvoC) : atk(alvoC)) : 0));
+        const am = (direto ? Math.min(22, 12 + dif / 400) : Math.min(14, 4 + dif / 300)) * (letal ? 1.6 : pesado ? 1.3 : 1) * mult;
+        mesa.animate([{ translate: '0 0' }, { translate: `${-ux * am}px ${-uy * am}px`, offset: .1 }, { translate: `${ux * am * .8}px ${uy * am * .7}px`, offset: .25 }, { translate: `${-ux * am * .5}px ${-uy * am * .5 + am * .25}px`, offset: .45 },
+          { translate: `${ux * am * .28}px ${uy * am * .28}px`, offset: .65 }, { translate: `${-ux * am * .1}px ${-uy * am * .1}px`, offset: .83 }, { translate: '0 0' }], { duration: letal ? 900 : pesado ? 620 : 380, easing: 'ease-out' });
+        numeroImpacto(a, alvoC, direto ? alvoFx : alvoEl, direto, direto ? donoAlvo : null, direto ? [X, Y] : null);
+      };
+      // o martelo racha o chão da casa do alvo (a mesma rachadura do pouso pesado)
+      const racha = () => { const casa = !direto && alvoEl.closest('.slot'); if (!casa) return; const rc = document.createElement('i'); rc.className = 'racha-pouso'; rc.style.backgroundImage = `url(ui/racha-3-${Math.floor(Math.random() * 3)}.webp)`; casa.append(rc); rc.animate([{ opacity: 0, transform: 'scale(.55)' }, { opacity: 1, transform: 'scale(1)', offset: .05 }, { opacity: 1, transform: 'scale(1)', offset: .7 }, { opacity: 0, transform: 'scale(1)' }], { duration: 2600, easing: 'ease-out', fill: 'forwards' }).finished.then(() => rc.remove(), () => rc.remove()); };
+      const K = { a, el, G, nivel, direto, letal, meu: a.dono === EU, x: x1, y: y1, w, h: rr.height, ax: X, ay: Y, aw, ah, ux, uy, d, alto: [x1 + alto[0], y1 + alto[1], ww * sobe, hh * sobe], alvoUid: alvoC ? alvoC.uid : null, faixa: faixaOn, move, bate, racha,
+        som: (n, forte) => n === 'carga1' ? som.golpeCarga(G.e, forte) : som.golpeSolta(n) };
+      await GH.golpear(K);
+      // no golpe final a carta fica um tempo no impacto; nos outros ela já volta enquanto o estouro se desfaz
+      if (letal) await new Promise(r => setTimeout(r, 700));
+      await acabou(el.animate([quadro({ t: 'casa' })], { duration: 330, easing: 'cubic-bezier(.3,.1,.2,1)', fill: 'forwards' }));
     } finally { el.remove(); orig.style.visibility = ''; }
   }
   /* v130: o dano aparece grande e dourado no ponto do golpe, em cima de quem leva (no Master Duel o "200" nasce no
      impacto, fica ~0,8 s e só depois vai para a Paciência). Em defesa sem dano, nada aparece. */
-  function impulsoHist(x, y, w, feixe) {
+  function impulsoHist(x, y, w, feixe, cor = '#ffc26b') {
     partCanvas();
-    const t0 = performance.now(), D = feixe ? 1300 : 1000, QUENTE = '#ffc26b';
+    const t0 = performance.now(), D = feixe ? 1300 : 1000, QUENTE = cor;
     PART.itens.push({ passo(cx, dt, agora) {
       const t = agora - t0; if (t > D) return false;
       if (feixe && t < 520) {
@@ -3337,86 +3248,6 @@
     } });
     partRodar();
   }
-  /* v150 · camadas do golpe tiradas do fxp_hit*_S2_001 do Master Duel: anel de choque que abre em 0,2 s, estrela
-     de luz que encolhe em 0,4 s, luz no meio que fica 2 s, anel largo que entra, segura e sai em 1 s, e três estouros
-     menores em volta (0, 0,2 e 0,4 s), cada um com seu anelzinho. Sem riscos de luz. */
-  function golpeMD(x, y, w, cor, forcaAtk, letal) {
-    partCanvas();
-    const t0 = performance.now(), k = Math.min(2.2, .85 + forcaAtk / 2600) * (letal ? 1.3 : 1), V = Math.sqrt(R()), U = w * k;
-    const sub = [0, 200, 400].map(at => ({ at: at * V, a: Math.random() * Math.PI * 2, d: U * (.35 + Math.random() * .4) }));
-    PART.itens.push({ passo(cx, dt, agora) {
-      const t = agora - t0; if (t > 2000 * V) return false;
-      cx.save(); cx.globalCompositeOperation = 'lighter';
-      // luz do meio: acende até 19% e apaga devagar em 2 s, encolhendo para 48%
-      { const u = t / (2000 * V), a = u < .19 ? u / .19 : 1 - (u - .19) / .81; brilho(cx, x, y, U * .75 * (1 - .52 * u), cor, .5 * a); }
-      // anel de choque (IMP_Ring): 0 → 100% em 0,2 s, some depois de 55%
-      { const u = t / (200 * V); if (u < 1) { const r = U * 1.6 * u, a = u < .55 ? 1 : 1 - (u - .55) / .45;
-        cx.lineWidth = Math.max(2, U * .12 * (1 - u)); cx.strokeStyle = `rgba(255,255,255,${.85 * a})`; cx.beginPath(); cx.ellipse(x, y, r, r * .85, 0, 0, Math.PI * 2); cx.stroke(); } }
-      // estrela de luz (TOP_Star): começa grande e encolhe a zero em 0,4 s
-      { const u = t / (400 * V); if (u < 1) { const r = U * .6 * (1 - u), a = u < .69 ? 1 : 1 - (u - .69) / .31;
-        const g = cx.createRadialGradient(x, y, 0, x, y, r); g.addColorStop(0, `rgba(255,255,255,${a})`); g.addColorStop(.3, `rgba(255,250,230,${.6 * a})`); g.addColorStop(1, 'rgba(255,255,255,0)');
-        cx.fillStyle = g; cx.beginPath(); cx.arc(x, y, r, 0, Math.PI * 2); cx.fill(); } }
-      // anel largo (TOP_Ring): entra até 14%, segura até 50% e some em 1 s, crescendo de 75% a 84%
-      { const u = t / (1000 * V); if (u < 1) { const r = U * .9 * (.75 + .09 * u), a = u < .14 ? u / .14 : u < .5 ? 1 : 1 - (u - .5) / .5;
-        cx.lineWidth = Math.max(2, U * .07); cx.strokeStyle = rgba(cor, .6 * a); cx.beginPath(); cx.ellipse(x, y, r, r * .85, 0, 0, Math.PI * 2); cx.stroke();
-        cx.lineWidth = 1.5; cx.strokeStyle = `rgba(255,255,255,${.5 * a})`; cx.beginPath(); cx.ellipse(x, y, r * 1.04, r * .88, 0, 0, Math.PI * 2); cx.stroke(); } }
-      // estouros menores em volta (Spark + Sub_Impact_ring)
-      for (const S2 of sub) { const u = (t - S2.at) / (300 * V); if (u <= 0 || u >= 1) continue;
-        const px = x + Math.cos(S2.a) * S2.d, py = y + Math.sin(S2.a) * S2.d * .85, r = U * .3 * (.56 + .44 * u), a = u < .31 ? 1 : 1 - (u - .31) / .69;
-        brilho(cx, px, py, r * .8, cor, .7 * a);
-        cx.lineWidth = 2; cx.strokeStyle = `rgba(255,255,255,${.7 * a})`; cx.beginPath(); cx.arc(px, py, r, 0, Math.PI * 2); cx.stroke(); }
-      cx.restore();
-    } });
-    partRodar();
-  }
-  /* v146 · golpe como no Master Duel (vídeo do Carlos): uma esfera de energia na cor de quem ataca (azul no bem, roxo
-     no mal) cresce em cima do alvo com o miolo claro, segura um instante e se desfaz, soltando lascas de energia
-     (triângulos, não riscos de luz). O tamanho cresce com o ATQ. */
-  function esferaGolpe(x, y, w, cor, forcaAtk, letal) {
-    partCanvas();
-    const t0 = performance.now(), k = Math.min(2.4, .9 + forcaAtk / 2200) * (letal ? 1.35 : 1), D = 620 + k * 160, R = w * .9 * k;
-    const lascas = Array.from({ length: 10 + Math.round(k * 5) }, () => ({ a: Math.random() * Math.PI * 2, v: R * (1 + Math.random() * 1.2), t: w * (.08 + Math.random() * .08), g: Math.random() * 6, atr: 80 + Math.random() * 120 }));
-    PART.itens.push({ passo(cx, dt, agora) {
-      const t = agora - t0; if (t > D) return false;
-      const u = t / D, cresce = 1 - Math.pow(1 - Math.min(1, t / 240), 3), sai = u < .55 ? 1 : 1 - (u - .55) / .45;
-      const r = R * (.35 + .65 * cresce) * (1 + u * .12);
-      cx.save(); cx.globalCompositeOperation = 'lighter';
-      const g = cx.createRadialGradient(x, y, 0, x, y, r);
-      g.addColorStop(0, `rgba(255,255,255,${.9 * sai})`); g.addColorStop(.18, rgba(cor, .85 * sai)); g.addColorStop(.7, rgba(cor, .35 * sai)); g.addColorStop(1, rgba(cor, 0));
-      cx.fillStyle = g; cx.beginPath(); cx.arc(x, y, r, 0, Math.PI * 2); cx.fill();
-      // borda da esfera
-      cx.lineWidth = Math.max(1.5, w * .05 * sai); cx.strokeStyle = rgba(cor, .55 * sai);
-      cx.beginPath(); cx.arc(x, y, r * .92, 0, Math.PI * 2); cx.stroke();
-      for (const L of lascas) {
-        const q = (t - L.atr) / (D - L.atr); if (q <= 0 || q >= 1) continue;
-        const e = 1 - Math.pow(1 - q, 2), d = r * .5 + L.v * e, px = x + Math.cos(L.a) * d, py = y + Math.sin(L.a) * d * .8, al = (1 - q) * .9;
-        cx.save(); cx.translate(px, py); cx.rotate(L.a + L.g * q);
-        cx.fillStyle = `rgba(255,255,255,${al})`; cx.beginPath(); cx.moveTo(L.t * 1.6, 0); cx.lineTo(-L.t * .7, L.t * .6); cx.lineTo(-L.t * .7, -L.t * .6); cx.closePath(); cx.fill();
-        cx.restore();
-      }
-      cx.restore();
-    } });
-    partRodar();
-  }
-  // chamas subindo do alvo no golpe forte (ATQ 2500 ou mais): línguas de fogo largas e macias, sem riscos
-  function chamasHist(x, y, w, grande) {
-    partCanvas();
-    const t0 = performance.now(), D = grande ? 1500 : 1100, n = grande ? 34 : 22;
-    const L = Array.from({ length: n }, () => ({ dx: (Math.random() - .5) * w * 1.3, atr: Math.random() * D * .45, v: w * (1.1 + Math.random() * (grande ? 1.6 : 1)), r: w * (.14 + Math.random() * .12), osc: Math.random() * 6 }));
-    PART.itens.push({ passo(cx, dt, agora) {
-      const t = agora - t0; if (t > D) return false;
-      cx.save(); cx.globalCompositeOperation = 'lighter';
-      for (const F of L) {
-        const q = (t - F.atr) / (D * .55); if (q <= 0 || q >= 1) continue;
-        const px = x + F.dx * (1 - q * .4) + Math.sin(F.osc + q * 5) * w * .06, py = y + w * .2 - F.v * q, r = F.r * (1 - q * .55), a = q < .2 ? q / .2 : 1 - (q - .2) / .8;
-        const g = cx.createRadialGradient(px, py, 0, px, py, r);
-        g.addColorStop(0, `rgba(255,240,190,${.7 * a})`); g.addColorStop(.45, `rgba(255,150,40,${.5 * a})`); g.addColorStop(1, 'rgba(190,50,10,0)');
-        cx.fillStyle = g; cx.beginPath(); cx.ellipse(px, py, r * .8, r * 1.3, 0, 0, Math.PI * 2); cx.fill();
-      }
-      cx.restore();
-    } });
-    partRodar();
-  }
   // ataque direto: uma cúpula de luz em volta de quem apanhou (no MD, uma bolha clara que estoura em volta do número)
   function cupulaHist(x, y, w, cor, letal) {
     partCanvas();
@@ -3432,30 +3263,8 @@
     } });
     partRodar();
   }
-  function fogoImpacto(x, y, w, forca) {
-    partCanvas();
-    const t0 = performance.now(), D = 900 + forca * 150, n = 14 + forca * 5;
-    const bolas = Array.from({ length: n }, (_, i) => {
-      const ang = (i / n) * Math.PI * 2 + Math.random() * .6, dist = w * (.3 + Math.random() * .55);
-      return { dx: Math.cos(ang) * dist, dy: Math.sin(ang) * dist * .6, r: w * (.16 + Math.random() * .14), sobe: w * (.25 + Math.random() * .5), atraso: Math.random() * 90 };
-    });
-    PART.itens.push({ passo(cx, dt, agora) {
-      const t = agora - t0; if (t > D) return false;
-      // miolo claro só nos primeiros instantes
-      if (t < 220) brilho(cx, x, y, w * (.4 + t / 220 * .7), '#ffd36a', .5 * (1 - t / 220));
-      bolas.forEach(B => {
-        const u = Math.max(0, (t - B.atraso) / (D - B.atraso)); if (u <= 0) return;
-        const e = 1 - Math.pow(1 - Math.min(1, u * 2.2), 3), a = u < .25 ? 1 : Math.max(0, 1 - (u - .25) / .75);
-        const bx = x + B.dx * (.4 + e), by = y + B.dy * (.4 + e) - B.sobe * u, r = B.r * (.5 + e * .8);
-        const g = cx.createRadialGradient(bx, by, 0, bx, by, r);
-        g.addColorStop(0, `rgba(255,230,160,${.55 * a})`); g.addColorStop(.5, `rgba(255,160,40,${.42 * a})`); g.addColorStop(1, 'rgba(200,80,10,0)');
-        cx.fillStyle = g; cx.beginPath(); cx.arc(bx, by, r, 0, Math.PI * 2); cx.fill();
-      });
-    } });
-    partRodar();
-  }
   let ultimoImpacto = -1e9;
-  function numeroImpacto(a, alvoC, ondeEl, direto, alvoDono) {
+  function numeroImpacto(a, alvoC, ondeEl, direto, alvoDono, ponto) {
     const A = atk(a);
     let n = 0, onde = ondeEl, quem = direto ? alvoDono : null;
     if (direto) n = A;
@@ -3466,9 +3275,9 @@
     }
     if (!n || !onde) return;
     ultimoImpacto = performance.now();
-    const [x, y] = meio(onde), d = document.createElement('div');
+    const [x, y] = ponto || meio(onde), d = document.createElement('div');
     d.className = 'num-impacto'; d.textContent = n; d.style.left = x + 'px'; d.style.top = y + 'px';
-    camada.append(d);
+    document.body.append(d); // v160: fora da #camada, para o número aparecer por cima do estouro
     /* v130, como no vídeo do Master Duel (35,4 a 37,4 s): o número nasce grande em cima de quem levou o golpe,
        segura, voa em ~150 ms até o painel de Paciência de quem perdeu e fica ali, menor, enquanto a vida desce */
     const pac = quem != null && mesa.querySelector(`[data-pac="${quem}"]`), rp = pac && pac.getBoundingClientRect();
@@ -3479,7 +3288,7 @@
       { transform: 'translate(-50%,-50%) scale(1)', opacity: 1, offset: .42 },
       { transform: `translate(calc(-50% + ${fim[0]}px),calc(-50% + ${fim[1]}px)) scale(.55)`, opacity: 1, offset: .52, easing: 'linear' },
       { transform: `translate(calc(-50% + ${fim[0]}px),calc(-50% + ${fim[1]}px)) scale(.55)`, opacity: 1, offset: .9 },
-      { transform: `translate(calc(-50% + ${fim[0]}px),calc(-50% + ${fim[1] - 10}px)) scale(.5)`, opacity: 0 }], { duration: 1500, easing: 'cubic-bezier(.2,.8,.3,1)', fill: 'forwards' }));
+      { transform: `translate(calc(-50% + ${fim[0]}px),calc(-50% + ${fim[1] - 10}px)) scale(.5)`, opacity: 0 }], { duration: 1500, delay: 170 * Math.sqrt(R() / 1.3), easing: 'cubic-bezier(.2,.8,.3,1)', fill: 'both' }));
   }
   // ataque direto: onda de choque no meio do campo do jogador, o retrato dele leva o tranco (sem sair do lugar)
   // e a metade da mesa dele fica vermelha por um instante
@@ -3501,10 +3310,7 @@
     sv.animate([{ opacity: 0, clipPath: `circle(0px at ${x}px ${y}px)` }, { opacity: 1, clipPath: `circle(${R * 1.3}px at ${x}px ${y}px)`, offset: .12 }, { opacity: 1, offset: .6 }, { opacity: 0 }],
       { duration: forte ? 2200 : 1500, easing: 'ease-out', fill: 'forwards' }).finished.then(() => sv.remove(), () => sv.remove());
   }
-  function golpeDiretoHist(area, cab, x, y, ux, uy, forca) {
-    const T = s => `translate(${x}px,${y}px) translate(-50%,-50%) scale(${s})`;
-    fx('onda-direta', [{ transform: T(.3), opacity: 1 }, { transform: T(3.2), opacity: 0 }], { duration: 609, easing: 'cubic-bezier(.1,.7,.3,1)' });
-    fx('onda-direta fina', [{ transform: T(.2), opacity: .9 }, { transform: T(2.2), opacity: 0 }], { duration: 452, delay: 52, easing: 'cubic-bezier(.1,.7,.3,1)', fill: 'backwards' });
+  function golpeDiretoHist(area, cab, ux, uy, forca) {
     if (cab) {
       cab.animate([{ translate: '0 0', scale: '1' }, { translate: `${ux * 14}px ${uy * 14}px`, scale: '1.08', offset: .2 }, { translate: `${-ux * 8}px ${-uy * 6}px`, offset: .45 }, { translate: `${ux * 4}px ${uy * 3}px`, offset: .7 }, { translate: '0 0', scale: '1' }], { duration: 539, easing: 'ease-out', composite: 'add' });
       const rc = cab.getBoundingClientRect();
@@ -3516,17 +3322,13 @@
     document.body.append(v);
     v.animate([{ opacity: 0 }, { opacity: .9 - (2 - forca) * .1, offset: .12 }, { opacity: 0 }], { duration: 957, easing: 'ease-out' }).finished.then(() => v.remove(), () => v.remove());
   }
-  function rastroHist(el, cor) {
-    for (let k = 0; k < 4; k++) setTimeout(() => {
-      const r = el.getBoundingClientRect();
-      if (!r.width) return;
-      fx('rastro-hist', [{ transform: `translate(${r.left}px,${r.top}px)`, opacity: .55 }, { transform: `translate(${r.left}px,${r.top}px) scale(.94)`, opacity: 0 }], { duration: 220 }, `width:${r.width}px;height:${r.height}px;--cor:${cor}`);
-    }, k * 28);
-  }
   // carta destruída: racha com linhas de luz laranja, se parte em cacos que somem e uma luz voa em arco até o Cemitério
+  // (v160: se foi um golpe, ela some do jeito dele: cortada, queimada, arranhada, em pétalas... golpes-historia.js)
   function estilhacarHist(el, c) {
     const r = el.getBoundingClientRect(), w = el.offsetWidth, h = el.offsetHeight;
     if (!r.width || !w) return;
+    const jeito = GH && GH.jeitoDe(c);
+    if (jeito && GH.desfazer(el, c, jeito)) { almaHist(r, c, 480); return; }
     const cx = .4 + Math.random() * .2, cy = .4 + Math.random() * .2;
     // rachaduras
     const borda = [[0, 0], [.35, 0], [.7, 0], [1, 0], [1, .35], [1, .7], [1, 1], [.65, 1], [.3, 1], [0, 1], [0, .65], [0, .3]].map(([a, b]) => [Math.min(1, Math.max(0, a + (Math.random() - .5) * .12)), Math.min(1, Math.max(0, b + (Math.random() - .5) * .12))]);
@@ -3552,14 +3354,17 @@
         { duration: 418 + Math.random() * 160, easing: 'cubic-bezier(.2,.6,.4,1)', fill: 'forwards' }).finished.then(() => g.remove(), () => g.remove());
       }
     }, 230);
-    // a alma: uma luz que sobe e cai em arco até o Cemitério do dono
+    almaHist(r, c, 420);
+  }
+  // a alma: uma luz que sobe e cai em arco até o Cemitério do dono
+  function almaHist(r, c, atraso) {
     setTimeout(() => {
       const gy = mesa.querySelector(`[data-acao="cemiterio"][data-jog="${c ? c.dono : -1}"]`);
       const [x0, y0] = [r.left + r.width / 2, r.top + r.height / 2], [x1, y1] = gy ? meio(gy) : [x0, y0 + 60];
       const kf = [];
       for (let i = 0; i <= 10; i++) { const t = i / 10, u = 1 - t, mx = (x0 + x1) / 2, my = Math.min(y0, y1) - 80; kf.push({ transform: `translate(${u * u * x0 + 2 * u * t * mx + t * t * x1}px,${u * u * y0 + 2 * u * t * my + t * t * y1}px) translate(-50%,-50%) scale(${1 - t * .5})`, opacity: t > .9 ? 0 : 1 }); }
       fx('alma-hist', kf, { duration: 539, easing: 'cubic-bezier(.4,0,.6,1)' });
-    }, 420);
+    }, atraso);
   }
   // número do dano: vermelho com contorno escuro, no meio do lado de quem levou; salta, sobe 40 px e some em 1 s
   function numeroHist(el, txt) {
@@ -3663,6 +3468,7 @@
   async function entradaEpica(c) {
     const el = elDe(c);
     if (!el) return;
+    if (hist()) { const o = S.jogadores.find(P => P.id !== c.dono && !P.fora); if (o) reacao(o, 'susto'); return; }
     impacto(el, true);
     flutuar(el, c.especial ? '★ Carta especial!' : 'Chegou com tudo!', 'cura');
     if (S && S.jogadores) { const o = S.jogadores.find(P => P.id !== c.dono && !P.fora); if (o) reacao(o, 'susto'); }
@@ -3772,6 +3578,7 @@
     const dx = x2 - x1, dy = y2 - y1, giro = Math.max(-12, Math.min(12, dx / 18));
     // Personagem muito forte: preparação mais longa, brilho e um estrondo na tela inteira
     const forca = atk(a) >= 4000 ? 2 : atk(a) >= 3000 ? 1 : 0;
+    if (hist() && GH) { await mirar(el, alvoEl); return ataqueHist(el, alvoEl, a, dx, dy, forca); }
     if (forca) {
       el.classList.add('carregando');
       flutuar(el, forca === 2 ? 'ATAQUE DEVASTADOR!' : 'Ataque pesado!', 'dano');
@@ -3781,7 +3588,6 @@
       el.classList.remove('carregando');
     }
     await mirar(el, alvoEl);
-    if (hist()) return ataqueHist(el, alvoEl, a, dx, dy, forca);
     const prep = `translate(${-dx * .1}px,${-dy * .1}px) scale(${1.15 + forca * .15}) rotate(${-giro}deg)`;
     const bate = `translate(${dx * .84}px,${dy * .84}px) scale(1.06) rotate(${giro}deg)`;
     el.style.zIndex = 60;
@@ -4350,6 +4156,7 @@
   }
   const corpoDe = (P, jeito) => { const quem = (P.nome || '').split(/[ ,]/)[0].toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, ''); const a = `corpo-${quem}-${P.lado === 'mal' ? 'mal' : 'bem'}-${jeito}`; return window.CORPOS && CORPOS.includes(a) ? a : null; };
   async function cenaAbertura() {
+    if (hist() && GH && !GH.quente) { GH.quente = true; GH.aquecer(); }
     if (!hist() || cenasVistas.has('abertura')) return;
     cenasVistas.add('abertura');
     const H = S.historia, heroi = S.jogadores.find(P => P.lado === 'bem');
@@ -4797,6 +4604,7 @@
       <section class="cf-sec"><h4>Duelo</h4>
         <div class="cf-linha"><span>Velocidade das animações</span>${seg('animHist', [['calmo', 'Calma'], ['normal', 'Normal'], ['rapido', 'Rápida']], cfg.animHist || 'normal')}</div>
         ${chave('cenas', 'Cenas da história no meio do duelo', cfg.cenasHist !== false, 'Na metade da Paciência e por um fio')}
+        ${chave('faixagolpes', 'Faixa dos golpes especiais', cfg.faixaGolpes !== false, 'Chefes, Sincros e golpe final')}
         ${chave('abertura', 'Abertura narrada do capítulo', cfg.aberturaHist !== false, 'Antes dos dados')}
       </section>
       <section class="cf-sec"><h4>Som</h4>
@@ -4866,6 +4674,7 @@
       if (c === 'tela') { cfg.tela = cfg.tela === 'deitado' ? 'pe' : 'deitado'; salvarCfg(); verMenu(); girarTela(); return; }
       if (c === 'cfg') { cfg[b.dataset.k] = b.dataset.v; salvarCfg(); verMenu(); return; }
       if (c === 'cenas') { cfg.cenasHist = cfg.cenasHist === false; salvarCfg(); verMenu(); return; }
+      if (c === 'faixagolpes') { cfg.faixaGolpes = cfg.faixaGolpes === false; salvarCfg(); verMenu(); return; }
       if (c === 'abertura') { cfg.aberturaHist = cfg.aberturaHist === false; salvarCfg(); verMenu(); return; }
       if (c === 'registro') { verLog(); return; }
       if (c === 'som') { cfg.som = cfg.som === false; salvarCfg(); verMenu(); if (cfg.som) som.abrir(); }

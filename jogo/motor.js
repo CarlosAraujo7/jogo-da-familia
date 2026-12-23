@@ -573,8 +573,8 @@
     if (el) golpe(el, 'Sincro!', 'chamado');
     if (P.id !== EU) await destaque(F, P, mats.map(nomeCurto).join(' + '), 'fez uma Sincro');
     await entradaEpica(F);
+    await animando; // v160: o efeito ao entrar começa depois do pouso (e não por cima dele)
     await usarHab(F, 'entrar');
-    await animando;
     if (noCampo(F)) {
       const r = await perguntar({ tipo: 'invocacao', de: P, carta: F });
       if (r) await corrente(r);

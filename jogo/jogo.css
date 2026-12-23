@@ -2312,9 +2312,6 @@ body:has(.mesa.hist) .ver-arte img { max-height: calc(100vh - 48px); width: auto
 .mesa.pc.hist .linha { gap: calc(var(--sw) * .4 + 12px) !important; }
 .mesa.pc.hist .slot.def { width: var(--sw); }
 /* v121 · ataque direto: onda de choque, tranco no retrato e a metade da mesa de quem apanhou fica vermelha */
-.fx.onda-direta { position: fixed; left: 0; top: 0; width: 260px; height: 190px; border-radius: 50%; pointer-events: none; z-index: 320;
-  background: radial-gradient(closest-side, rgba(255, 120, 80, 0) 55%, rgba(255, 110, 70, .55) 75%, rgba(255, 200, 150, .0) 100%); }
-.fx.onda-direta.fina { background: radial-gradient(closest-side, rgba(255, 255, 255, 0) 70%, rgba(255, 235, 210, .7) 86%, rgba(255, 255, 255, 0) 100%); }
 .fx.golpe-retrato { position: fixed; pointer-events: none; z-index: 330; border-radius: 10px; box-shadow: 0 0 0 3px #ff5a4a, 0 0 28px 6px rgba(255, 70, 50, .7); }
 .vinheta-dano { position: fixed; left: 0; right: 0; height: 55%; pointer-events: none; z-index: 310; }
 .vinheta-dano.em-cima { top: 0; background: linear-gradient(180deg, rgba(200, 20, 20, .55), rgba(200, 20, 20, 0)); }
@@ -2394,7 +2391,13 @@ body:has(.mesa.hist) .ver-arte img { max-height: calc(100vh - 48px); width: auto
 .mesa.pc.hist.tem-sel .meu-grade .slot:empty { animation: none !important; box-shadow: inset 0 0 0 2px rgba(110, 200, 255, .5), 0 0 12px rgba(110, 200, 255, .25); }
 .mesa.pc.hist .medalhao.clica .med-in { animation: none !important; box-shadow: 0 0 0 2px #ffe08a, 0 0 0 4px rgba(0, 0, 0, .5), 0 0 18px 4px rgba(255, 210, 110, .3); }
 /* v124 · Modo História: Sincro que sai do baralho extra e desce pelos anéis, com a mesa escurecida */
-.sincro-escuro { position: fixed; inset: 0; z-index: 330; pointer-events: none; background: radial-gradient(ellipse at 50% 55%, rgba(0, 10, 6, .35), rgba(0, 0, 0, .72)); opacity: 0; }
+.sincro-escuro { position: fixed; inset: 0; z-index: 330; pointer-events: none; background: radial-gradient(ellipse at 50% 45%, rgba(10, 62, 42, .95), rgba(3, 24, 18, .97) 46%, rgba(0, 6, 6, .985) 100%); opacity: 0; }
+.sincro-escuro.mal { background: radial-gradient(ellipse at 50% 45%, rgba(38, 24, 74, .95), rgba(14, 10, 34, .97) 46%, rgba(3, 2, 10, .985) 100%); }
+.sincro-nome { position: fixed; left: 50%; top: 77.5vh; z-index: 339; pointer-events: none; text-align: center; color: #fff; white-space: nowrap; text-shadow: 0 2px 10px rgba(0, 0, 0, .8); }
+.sincro-nome i { display: block; font: normal clamp(16px, 2.7vh, 28px)/1 sans-serif; letter-spacing: .12em; color: #ffd257; }
+.sincro-nome b { display: block; margin: .12em 0 .1em; font: 400 clamp(30px, 6vh, 62px)/1.05 var(--impacto); letter-spacing: .01em; }
+.sincro-nome span { font: 700 clamp(11px, 1.7vh, 16px)/1 var(--texto, sans-serif); letter-spacing: .5em; margin-right: -.5em; text-transform: uppercase; color: #a9f5c8; }
+.sincro-nome.mal span { color: #cdb6ff; }
 .sincro-carta { position: fixed; z-index: 338; pointer-events: none; }
 .sincro-carta > .carta { width: 100%; height: 100%; }
 /* v124 · Modo História: seleção de alvo sem círculos, sem cantos e sem quadrado.
@@ -2513,7 +2516,7 @@ body:has(.mesa.hist) .corrente-selo i::before { border-style: solid !important; 
 body:has(.mesa.hist) .reacao-corpo.deles { top: 15vh; height: 60vh; }
 .pcm-tc.pcm-instalar { background: rgba(201, 163, 90, .22); color: #ffe7b0; margin-bottom: 8px; }
 /* v131: número do dano no ponto do golpe, como o do Master Duel (medido de perto: vermelho com contorno branco grosso) */
-.num-impacto { position: fixed; z-index: 330; pointer-events: none; font: 400 72px/1 "Anton", Impact, sans-serif; color: #e3121c; letter-spacing: .02em;
+.num-impacto { position: fixed; z-index: 336; pointer-events: none; font: 400 72px/1 "Anton", Impact, sans-serif; color: #e3121c; letter-spacing: .02em;
   -webkit-text-stroke: 6px #fff; paint-order: stroke fill; text-shadow: 0 3px 0 #5a0006, 0 0 16px rgba(0, 0, 0, .55); }
 
 /* v130: fim do duelo do Modo História como no Master Duel: por cima da mesa (sem tela preta), letras que se juntam,
@@ -2732,3 +2735,19 @@ html.pc .painel.menu-painel.cf-hist { display: block; width: min(600px, 92vw); m
 /* v149 · Modo História: sem o contorno da casa que girava para deitar (aparecia translúcido antes da carta chegar);
    a casa do campo já é quadrada e cabe a carta deitada */
 .mesa.pc.hist .slot > .casa { display: none; }
+
+/* v160 · Modo História: o nome do golpe. A faixa atravessa a tela com a arte de quem ataca (chefes, Sincros e golpe
+   final); nos outros golpes, só o nome pequeno junto da carta. */
+.golpe-faixa { position: fixed; left: -3vw; right: -3vw; top: 50%; height: 34vh; margin-top: -23vh; z-index: 337; pointer-events: none; overflow: hidden; rotate: -3.5deg; border-block: 3px solid var(--gf-claro); box-shadow: 0 0 0 7px rgba(8, 8, 14, .82), 0 26px 60px rgba(0, 0, 0, .6); background: var(--gf-fundo); }
+.golpe-faixa.deles { rotate: 3.5deg; margin-top: -19vh; }
+.golpe-faixa i { position: absolute; inset: 0; }
+.golpe-faixa .gf-fundo { inset: -12%; background: center 26% / cover no-repeat; filter: blur(16px) brightness(.5) saturate(1.15); }
+.golpe-faixa .gf-cor { background: linear-gradient(100deg, transparent 20%, color-mix(in srgb, var(--gf-fundo) 88%, #000) 62%); }
+.golpe-faixa.deles .gf-cor { background: linear-gradient(260deg, transparent 20%, color-mix(in srgb, var(--gf-fundo) 88%, #000) 62%); }
+.golpe-faixa .gf-arte { position: absolute; left: 0; top: 0; width: 56%; height: 100%; object-fit: cover; -webkit-mask-image: linear-gradient(90deg, #000 68%, transparent); mask-image: linear-gradient(90deg, #000 68%, transparent); }
+.golpe-faixa.deles .gf-arte { left: auto; right: 0; -webkit-mask-image: linear-gradient(270deg, #000 68%, transparent); mask-image: linear-gradient(270deg, #000 68%, transparent); }
+.golpe-faixa .gf-txt { position: absolute; left: 47%; right: 5%; top: 50%; translate: 0 -50%; display: flex; flex-direction: column; gap: .5vh; color: #fff; }
+.golpe-faixa.deles .gf-txt { left: 6%; right: 49%; text-align: right; }
+.golpe-faixa .gf-txt small { font: 600 clamp(14px, 1.35vw, 24px)/1.2 var(--texto, 'Alegreya Sans', sans-serif); letter-spacing: .02em; color: var(--gf-claro); text-shadow: 0 2px 6px rgba(0, 0, 0, .7); }
+.golpe-faixa .gf-txt b { font: 400 clamp(38px, 5vw, 96px)/.98 var(--impacto); font-style: italic; text-transform: uppercase; letter-spacing: .01em; text-wrap: balance; text-shadow: 0 4px 0 rgba(0, 0, 0, .5), 0 0 26px rgba(0, 0, 0, .5); }
+.golpe-nome { position: fixed; translate: -50% 0; z-index: 336; pointer-events: none !important; padding: 3px 16px 4px; white-space: nowrap; font: 400 clamp(17px, 1.5vw, 27px)/1.15 var(--impacto); font-style: italic; letter-spacing: .02em; color: #fff; background: linear-gradient(90deg, transparent, rgba(10, 10, 18, .86) 16%, rgba(10, 10, 18, .86) 84%, transparent); border-bottom: 2px solid var(--gf); text-shadow: 0 2px 0 rgba(0, 0, 0, .6); }

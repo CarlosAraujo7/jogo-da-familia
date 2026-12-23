@@ -9,6 +9,7 @@ largo-<código>.png vão para jogo/campos/pc/ com até 1920 px. O código é o d
 Rode de novo sempre que fizer artes novas ou mudar as cartas, e aumente o ?v=N em jogo/index.html.
 
 Uso:  python -I ferramentas/artes_jogo.py [pasta-das-artes]
+      python -I ferramentas/artes_jogo.py --golpes   (só os objetos dos golpes, rápido)
 """
 import hashlib
 import json
@@ -19,7 +20,8 @@ from pathlib import Path
 from PIL import Image
 
 RAIZ = Path(__file__).resolve().parent.parent
-ORIGEM = Path(sys.argv[1]) if len(sys.argv) > 1 else RAIZ / 'acervo' / 'artes'
+PASTAS = [a for a in sys.argv[1:] if not a.startswith('--')]
+ORIGEM = Path(PASTAS[0]) if PASTAS else RAIZ / 'acervo' / 'artes'
 DESTINO = RAIZ / 'jogo' / 'artes'
 NOME = re.compile(r'^(\d{1,3}(-[a-z0-9-]+)?|(?:carta|lugar)-[a-z0-9-]+)\.(jpe?g|png|webp)$', re.I)
 
@@ -220,6 +222,95 @@ def campos():
     print(f'{len(feitos)} cenários em {CAMPOS}:', ', '.join(feitos))
 
 
+# v160: objetos dos golpes especiais do Modo História (jogo/golpes-historia.js). As folhas golpes-*.png têm quatro objetos
+# numa grade 2x2 (fundo verde), e golpe-<nome>.png tem um só; cada objeto vira jogo/golpes/<nome>.webp sem o fundo.
+FOLHAS = {
+    'golpes-armas': ['martelo', 'espada', 'flecha', 'escudo'],
+    'golpes-taverna': ['vassoura', 'alaude', 'caneca', 'travesseiro'],
+    'golpes-magia': ['grimorio', 'coroa', 'livro', 'cristal'],
+    'golpes-cobranca': ['boleto', 'saco', 'moeda', 'corrente'],
+}
+GIRA_COR = {'cristal': -85}  # o cristal é gerado azul (verde sumiria no fundo) e vira verde aqui
+
+
+def sem_fundo(img):
+    """Tira o fundo verde sem furar os verdes do desenho: só sai o que tem a cor do fundo e a borda encostada nele."""
+    import numpy as np
+    from PIL import ImageFilter
+    a = np.asarray(img.convert('RGB')).astype(np.float32)
+    h, w = a.shape[:2]
+    q = max(8, min(h, w) // 40)
+    cantos = np.concatenate([a[:q, :q].reshape(-1, 3), a[:q, -q:].reshape(-1, 3), a[-q:, :q].reshape(-1, 3), a[-q:, -q:].reshape(-1, 3)])
+    fundo = np.median(cantos, axis=0)
+    dist = np.sqrt(((a - fundo) ** 2).sum(-1))
+    e_fundo = Image.fromarray(((dist < 58) * 255).astype(np.uint8))
+    # tira pontos soltos do que se achou ser fundo e abre uma faixa de 5 px, onde a borda é suavizada
+    e_fundo = e_fundo.filter(ImageFilter.MedianFilter(5))
+    perto = np.asarray(e_fundo.filter(ImageFilter.MaxFilter(11))) > 0
+    r, g, b = a[..., 0], a[..., 1], a[..., 2]
+    verde = g - np.maximum(r, b)
+    alfa = np.where(perto, np.clip(1 - (verde - 14) / 46, 0, 1), 1)
+    alfa = np.where(np.asarray(e_fundo) > 0, 0, alfa)
+    g2 = np.where(perto, np.minimum(g, np.maximum(r, b) + 4), g)  # o verde que vaza na borda
+    return Image.fromarray(np.dstack([r, g2, b, alfa * 255]).astype(np.uint8), 'RGBA')
+
+
+def golpes():
+    import numpy as np
+    DEST = RAIZ / 'jogo' / 'golpes'
+    DEST.mkdir(exist_ok=True)
+
+    def grava(img, nome, arq):
+        caixa = img.getchannel('A').point(lambda v: 255 if v > 60 else 0).getbbox()
+        if not caixa:
+            return
+        img = img.crop(caixa)
+        if nome in GIRA_COR:
+            al = img.getchannel('A')
+            hsv = np.asarray(img.convert('RGB').convert('HSV')).copy()
+            hsv[..., 0] = (hsv[..., 0].astype(int) + round(GIRA_COR[nome] * 255 / 360)) % 256
+            img = Image.fromarray(hsv, 'HSV').convert('RGB').convert('RGBA')
+            img.putalpha(al)
+        img.thumbnail((680, 680), Image.LANCZOS)
+        img.save(DEST / (nome + '.webp'), 'WEBP', quality=88, method=6)
+        print('golpe', nome, img.size)
+
+    def vazio(soma):
+        """A linha mais vazia perto do meio, para separar os objetos."""
+        n = len(soma)
+        a, b = int(n * .34), int(n * .66)
+        faixa = np.convolve(soma, np.ones(9) / 9, 'same')[a:b]
+        bons = np.flatnonzero(faixa <= faixa.min() + 1e-6)
+        return a + int(bons[len(bons) // 2])
+
+    for arq in arquivos():
+        if arq.stem in FOLHAS:
+            nomes = FOLHAS[arq.stem]
+            if all((DEST / (n + '.webp')).exists() and (DEST / (n + '.webp')).stat().st_mtime >= arq.stat().st_mtime for n in nomes):
+                continue
+            img = sem_fundo(Image.open(arq))
+            al = np.asarray(img.getchannel('A')).astype(np.float32) / 255
+            y = vazio(al.sum(1))
+            x1, x2 = vazio(al[:y].sum(0)), vazio(al[y:].sum(0))
+            for n, c in zip(nomes, [(0, 0, x1, y), (x1, 0, img.width, y), (0, y, x2, img.height), (x2, y, img.width, img.height)]):
+                grava(img.crop(c), n, arq)
+        elif re.match(r'golpe-[a-z]+$', arq.stem):
+            n = arq.stem[6:]
+            if (DEST / (n + '.webp')).exists() and (DEST / (n + '.webp')).stat().st_mtime >= arq.stat().st_mtime:
+                continue
+            grava(sem_fundo(Image.open(arq)), n, arq)
+    prontos = sorted(f.stem for f in DEST.glob('*.webp'))
+    h = hashlib.sha1()
+    for n in prontos:
+        h.update(n.encode() + (DEST / (n + '.webp')).read_bytes())
+    (DEST / 'lista.js').write_text('/* Gerado por ferramentas/artes_jogo.py: objetos dos golpes que existem em jogo/golpes/. */\n'
+        'window.GOLPES_ART = ' + json.dumps(prontos) + ';\n'
+        'window.GOLPES_V = ' + json.dumps(h.hexdigest()[:8]) + ';\n', encoding='utf-8')
+    print(f'{len(prontos)} objetos de golpe:', ', '.join(prontos) or 'nenhum')
+
+
 if __name__ == '__main__':
-    main()
-    campos()
+    if '--golpes' not in sys.argv:
+        main()
+        campos()
+    golpes()
