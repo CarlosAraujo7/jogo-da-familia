@@ -83,7 +83,7 @@ window.GolpesHistoria = function (T) {
     histVenancioCobrador: 23, sincBemDupla: 28, sincBemCoral: 21, sincBemTaverna: 29, sincBemSoneca: 36, sincMalExercito: 44, sincMalConselho: 26, sincMalFofoca: 35, sincMalMadrugada: 33 };
   // onde a arte precisa ficar numa janela que mostra só uma parte (v) da altura dela, com o rosto no meio
   const rosto = (c, v = .24) => Math.round(lim(((ROSTO[c.id] || 25) / 100 - v / 2) / (1 - v)) * 100);
-  const golpeDe = c => { const g = GOLPES[c.id]; return g ? { ...g } : { t: 'corpo', e: DO_ATTR[c.attr] || 'terra', n: '' }; };
+  const golpeDe = c => { const g = GOLPES[c.golpeDe || c.id]; return g ? { ...g } : { t: 'corpo', e: DO_ATTR[c.attr] || 'terra', n: '' }; };
 
   /* ===== objetos pintados (jogo/golpes/<nome>.webp, lista em golpes/lista.js) ===== */
   const ART = {};

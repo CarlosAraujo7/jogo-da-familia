@@ -197,7 +197,9 @@ window.ImersaoHistoria = function (T) {
     const meu = P.id === T.eu(), r = pn.getBoundingClientRect(), d = document.createElement('div');
     document.querySelectorAll('.fala-hist.' + (meu ? 'meu' : 'deles')).forEach(x => x.remove());
     d.className = 'fala-hist ' + (meu ? 'meu' : 'deles'); d.textContent = txt;
-    if (meu) d.style.cssText = `left:${r.left + 6}px;bottom:${innerHeight - r.top + 14}px`; else d.style.cssText = `right:${innerWidth - r.right + 6}px;top:${r.bottom + 14}px`;
+    // o botão da habilidade fica colado no painel: o balão sai depois dele, para não tampar
+    const hb = document.querySelector('.mesa .cap-hab.' + (meu ? 'meu' : 'deles')), h = hb && hb.getBoundingClientRect(), tem = h && h.height, topo = tem ? Math.min(r.top, h.top) : r.top, base = tem ? Math.max(r.bottom, h.bottom) : r.bottom;
+    if (meu) d.style.cssText = `left:${r.left + 6}px;bottom:${innerHeight - topo + 14}px`; else d.style.cssText = `right:${innerWidth - r.right + 6}px;top:${base + 14}px`;
     document.body.append(d); justa(d);
     const D = lim(1100 + txt.length * 42, 1900, 3600), y = meu ? 8 : -8;
     d.animate([{ opacity: 0, transform: `translateY(${y}px) scale(.94)`, easing: 'cubic-bezier(.2,.8,.3,1)' }, { opacity: 1, transform: 'none', offset: 190 / D }, { opacity: 1, transform: 'none', offset: 1 - 200 / D }, { opacity: 0, transform: `translateY(${y * .5}px)` }], { duration: D, fill: 'both' }).finished.then(() => d.remove(), () => d.remove());

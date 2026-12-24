@@ -30,8 +30,8 @@ Object.assign(window.CARTAS, {
     efeito: 'Junte 2 de Combustível e compre 1 carta.', sabor: 'Duas pilhas palito. A galáxia inteira atrás delas.' },
   naveVinteTres: { mundo: 'espaco', historia: true, nome: 'Vinte e Três Graus!', tipo: 'truque', sub: 'rapida', gatilho: 'ataque', arte: '🌡️', foto: ['carta-espaco-vinte-tres', 'carta-espaco-briga-ar'], fx: 'termo', para: 0, pega: true, mais: { fx: 'curar', n: 500 },
     efeito: 'O termostato volta para 23 graus, o controle vem para a sua mão e você recupera 500 de Paciência. Dá para usar quando te atacarem.', sabor: 'O número que ninguém ama e todo mundo aguenta.' },
-  naveManutencao: { mundo: 'espaco', historia: true, nome: 'Manutenção Programada', tipo: 'indireta', sub: 'normal', arte: '🛠️', foto: ['carta-espaco-manutencao', 'carta-espaco-paulo'], gatilho: 'ataque', fx: 'anularAtaque', mais: { fx: 'combustivel', n: 2 },
-    efeito: 'Quando um adversário atacar você: anule o ataque e junte 2 de Combustível.', sabor: 'O aviso estava no mural desde a decolagem.' },
+  naveManutencao: { mundo: 'espaco', historia: true, nome: 'Manutenção Programada', tipo: 'indireta', sub: 'normal', arte: '🛠️', foto: ['carta-espaco-manutencao', 'carta-espaco-paulo'], gatilho: 'ataque', fx: 'prender', mais: { fx: 'combustivel', n: 1 },
+    efeito: 'Quando o adversário atacar: o ataque para, e quem atacou fica em manutenção (preso) até o fim do próximo turno dele. Junte 1 de Combustível.', sabor: 'O aviso estava no mural desde a decolagem.' },
   navePostos: { mundo: 'espaco', historia: true, nome: 'Tripulação, aos Seus Postos!', tipo: 'truque', sub: 'normal', arte: '📣', foto: ['carta-espaco-postos', 'lugar-espaco-ponte'], fx: 'chamarIguais',
     efeito: 'Invocação Especial: traga do baralho 1 Personagem (até 4 estrelas) com as mesmas estrelas de um Personagem seu para cima. Bom para fazer Sincro.', sabor: 'Metade correu para o posto errado, mas correu.' },
   naveReentrada: { mundo: 'espaco', historia: true, nome: 'A Reentrada na Atmosfera', tipo: 'truque', sub: 'normal', arte: '☄️', foto: ['carta-espaco-reentrada', 'carta-espaco-tia-rejane'], fx: 'reviver', nivelMax: 8,
@@ -56,6 +56,66 @@ Object.assign(window.CARTAS, {
   naveConta: { mundo: 'espaco', historia: true, nome: 'A Conta de Luz da Nave', tipo: 'truque', sub: 'normal', arte: '🧾', foto: ['carta-espaco-conta', 'carta-espaco-tio-zene'], fx: 'cobranca', n: 200,
     efeito: 'O adversário perde 200 de Paciência para cada carta na mão dele.', sabor: 'O ar ligou sozinho o mês inteiro. A conta veio em nome de quem estava mais perto.' },
 });
+
+/* v166 · mais 22 cartas da nave, com efeitos variados (o que cada fx faz está no regras-historia.js) */
+Object.assign(window.CARTAS, {
+  naveCarlosHolograma: { mundo: 'espaco', historia: true, nome: 'Carlos, o Holograma', tipo: 'parente', nivel: 4, atk: 1000, def: 1000, attr: 'estudo', papel: 'A Tripulação', arte: '👤', foto: 'carta-espaco-carlos-holograma',
+    hab: { quando: 'entrar', fx: 'copiarForca', alvo: 'parenteAdv', texto: 'Ao entrar: escolha 1 Personagem do adversário. Ele fica com o mesmo ATQ e a mesma DEF, enquanto estiver no campo.' }, sabor: 'Deixou o holograma na reunião e foi dormir.' },
+  naveVirnaNavegadora: { mundo: 'espaco', historia: true, nome: 'Virna, a Navegadora das Estrelas', tipo: 'parente', nivel: 3, atk: 1200, def: 1500, attr: 'amor', papel: 'A Tripulação', arte: '🌌', foto: 'carta-espaco-virna-navegadora',
+    hab: { quando: 'entrar', fx: 'espiarTopo', n: 3, texto: 'Ao entrar: traçou a rota. Veja as 3 cartas do topo do seu baralho, fique com 1 e ponha as outras no fundo.' }, sabor: 'O mapa tem anos-luz. Ela dobrou em quatro e guardou no bolso.' },
+  navePedroEscotilha: { mundo: 'espaco', historia: true, nome: 'Pedro, o Segura-Escotilha', tipo: 'parente', nivel: 4, atk: 900, def: 2100, attr: 'resenha', papel: 'A Tripulação', arte: '🚪', foto: 'carta-espaco-pedro-escotilha',
+    hab: { quando: 'sempre', fx: 'provoca', texto: 'Enquanto ele estiver para cima, o adversário só pode atacar o Pedro.' }, sabor: 'A tranca quebrou. Ele virou a tranca.' },
+  naveMilenaRe: { mundo: 'espaco', historia: true, nome: 'Milena, de Ré no Hiperespaço', tipo: 'parente', nivel: 4, atk: 1700, def: 1000, attr: 'bicho', papel: 'A Tripulação', arte: '🚀', foto: 'carta-espaco-milena-re',
+    hab: { quando: 'venceu', fx: 'atropelar', texto: 'Quando ela vence uma batalha: não deu para frear. O adversário perde a metade do ATQ de quem caiu.' }, sabor: 'O retrovisor ficou em outra galáxia.' },
+  // ---------- Truques ----------
+  navePiloto: { mundo: 'espaco', historia: true, nome: 'Piloto Automático', tipo: 'truque', sub: 'normal', arte: '🕹️', foto: 'carta-espaco-piloto-automatico', fx: 'bis', alvo: 'parenteMeu',
+    efeito: '1 Personagem seu pode atacar duas vezes neste turno.', sabor: 'O primeiro ataque foi ele. O segundo foi o computador.' },
+  naveSucata: { mundo: 'espaco', historia: true, nome: 'Sucata Reaproveitada', tipo: 'truque', sub: 'normal', arte: '♻️', foto: 'carta-espaco-sucata', fx: 'bazar', k: 3, n: 2,
+    efeito: 'Devolva 3 Personagens do seu Cemitério para o baralho e compre 2 cartas.', sabor: 'Era uma geladeira. Agora é um propulsor. Ainda gela.' },
+  naveRadio: { mundo: 'espaco', historia: true, nome: 'Rádio Grampeado', tipo: 'truque', sub: 'normal', arte: '📡', foto: 'carta-espaco-radio-grampeado', fx: 'espiarMao',
+    efeito: 'Veja a mão do adversário e mande 1 carta dela para o fundo do baralho dele.', sabor: '"Alguém está ouvindo?" Estavam todos.' },
+  naveDrones: { mundo: 'espaco', historia: true, nome: 'Drones de Reparo', tipo: 'truque', sub: 'normal', arte: '🤖', foto: 'carta-espaco-drones', fx: 'fichas', qualFicha: 'drone', n: 2,
+    efeito: 'Entram no seu campo 2 fichas Drone (1 estrela, ATQ 400, DEF 1000), em defesa. Servem de sacrifício.', sabor: 'Consertam tudo, menos o ar-condicionado.' },
+  naveFolga: { mundo: 'espaco', historia: true, nome: 'Folga em Marte', tipo: 'truque', sub: 'normal', arte: '🪐', foto: 'carta-espaco-folga-marte', fx: 'ferias', alvo: 'parenteAdv',
+    efeito: '1 Personagem do adversário sai do campo, perde o próximo turno do dono e volta no turno seguinte dele.', sabor: 'Sem sinal, sem sombra e sem reclamação.' },
+  navePanela: { mundo: 'espaco', historia: true, nome: 'Panela de Pressão da Cantina', tipo: 'truque', sub: 'normal', arte: '🍲', foto: 'carta-espaco-panela', fx: 'bomba', alvo: 'parenteAdv', n: 500,
+    efeito: 'Escolha 1 Personagem do adversário: no fim do próximo turno dele, a panela estoura. Ele vai para o Cemitério e o dono perde 500 de Paciência.', sabor: 'O feijão estava quase no ponto. A válvula, também.' },
+  naveMaquina: { mundo: 'espaco', historia: true, nome: 'A Máquina de Lanches', tipo: 'truque', sub: 'normal', arte: '🥤', foto: 'carta-espaco-maquina-lanches', fx: 'cardapio',
+    ops: [{ id: 'barra', nome: 'Barrinha de Energia', texto: 'O seu Personagem mais forte ganha 800 de ATQ até o fim do turno.', fx: 'buff', n: 800, alvo: 'forte' }, { id: 'cha', nome: 'Chá de Camomila', texto: 'Recupere 1000 de Paciência.', fx: 'curar', n: 1000 }, { id: 'surpresa', nome: 'Botão sem Nome', texto: 'Compre 1 carta.', fx: 'comprar', n: 1 }],
+    efeito: 'Escolha 1: o seu Personagem mais forte ganha 800 de ATQ neste turno; ou recupere 1000 de Paciência; ou compre 1 carta.', sabor: 'Engoliu a moeda. Devolveu um biscoito de 2041.' },
+  // ---------- Indiretas ----------
+  naveOxigenio: { mundo: 'espaco', historia: true, nome: 'Oxigênio Contado', tipo: 'indireta', sub: 'continua', gatilho: 'ataque', arte: '🫧', foto: 'carta-espaco-oxigenio', fx: 'catraca', taxa: 300, prazo: 3,
+    efeito: 'Quando o adversário atacar: fica no campo por 3 turnos dele. Cada ataque custa 300 de Paciência para quem ataca.', sabor: 'Respire com moderação.' },
+  naveLimite: { mundo: 'espaco', historia: true, nome: 'Limite de Carga', tipo: 'indireta', sub: 'continua', gatilho: 'ataque', arte: '⚖️', foto: 'carta-espaco-limite-carga', fx: 'teto', altura: 5, prazo: 2,
+    efeito: 'Quando um Personagem de 5 estrelas ou mais atacar: a rampa apita e ele para. Fica no campo por 2 turnos do adversário: ninguém de 5 estrelas ou mais dele ataca.', sabor: 'A placa diz quatro estrelas. A placa manda.' },
+  naveCapsula: { mundo: 'espaco', historia: true, nome: 'Cápsula de Fuga', tipo: 'indireta', sub: 'normal', gatilho: 'destruido', arte: '🛟', foto: 'carta-espaco-capsula', fx: 'voltaJa',
+    efeito: 'Quando um Personagem seu for para o Cemitério: ele volta para o campo e fica até o fim do seu próximo turno.', sabor: 'Cabe um. Foram três e a gata.' },
+  naveClone: { mundo: 'espaco', historia: true, nome: 'O Clone do Laboratório', tipo: 'indireta', sub: 'normal', gatilho: 'invocacao', minAtk: 1000, arte: '🧬', foto: 'carta-espaco-clone', fx: 'copiaPirata',
+    efeito: 'Quando o adversário invocar um Personagem de ATQ 1000 ou mais: entra no seu campo uma ficha igual a ele, com o mesmo ATQ e a mesma DEF.', sabor: 'O original reclama do ar. O clone também.' },
+  naveAirbag: { mundo: 'espaco', historia: true, nome: 'O Airbag da Nave', tipo: 'indireta', sub: 'normal', gatilho: 'ataque', arte: '🎈', foto: 'carta-espaco-airbag', fx: 'semDano', mais: { fx: 'comprar', n: 1 },
+    efeito: 'Quando o adversário atacar: neste turno você não perde Paciência em batalha. Compre 1 carta.', sabor: 'Abriu com o espirro da Tia Rejane. Mas abriu.' },
+  naveCaixaPreta: { mundo: 'espaco', historia: true, nome: 'A Caixa-Preta', tipo: 'indireta', sub: 'normal', gatilho: 'destruido', soBatalha: true, arte: '📼', foto: 'carta-espaco-caixa-preta', fx: 'comprar', n: 2,
+    efeito: 'Quando um Personagem seu cair em batalha: compre 2 cartas.', sabor: 'Tem 40 horas de gravação. 39 são sobre o ar.' },
+  naveEco: { mundo: 'espaco', historia: true, nome: 'O Eco no Corredor B', tipo: 'indireta', sub: 'normal', gatilho: 'ativacao', arte: '🔊', foto: 'carta-espaco-eco', fx: 'eco',
+    efeito: 'Quando o adversário ativar um Truque: o mesmo efeito acontece para você também.', sabor: 'Corredor B. ...dor B. ...or B.' },
+  naveRota: { mundo: 'espaco', historia: true, nome: 'Rota Recalculada', tipo: 'indireta', sub: 'normal', gatilho: 'ataque', arte: '🧭', foto: 'carta-espaco-rota', fx: 'desviarAtaque',
+    efeito: 'Quando o adversário atacar: o golpe vai para outro Personagem do próprio adversário. Se ele só tiver esse, o ataque para.', sabor: '"Faça o retorno na próxima lua."' },
+  navePorta: { mundo: 'espaco', historia: true, nome: 'A Porta Automática', tipo: 'indireta', sub: 'normal', gatilho: 'ataque', soDireto: true, arte: '🚪', foto: 'carta-espaco-porta', fx: 'entraNaFrente', nivelMax: 4,
+    efeito: 'Quando o adversário atacar direto: a porta abre e 1 Personagem de até 4 estrelas entra da sua mão, em defesa, e recebe o golpe.', sabor: 'Ele só ia pegar um copo de água.' },
+  naveHoraExtra: { mundo: 'espaco', historia: true, nome: 'Hora Extra sem Aviso', tipo: 'indireta', sub: 'normal', gatilho: 'fimTurno', arte: '🕚', foto: 'carta-espaco-hora-extra', fx: 'cansar',
+    efeito: 'No fim do turno do adversário: quem atacou vai para a defesa e fica preso até o fim do próximo turno dele.', sabor: 'O ponto não bate. Quem bate é o cansaço.' },
+  naveReembolso: { mundo: 'espaco', historia: true, nome: 'O Reembolso Galáctico', tipo: 'indireta', sub: 'normal', gatilho: 'dano', arte: '💳', foto: 'carta-espaco-reembolso', fx: 'troco', n: 1500,
+    efeito: 'Quando você perder Paciência: o adversário perde a mesma quantia (até 1500).', sabor: 'Protocolo 4.815.162. Guarde este número.' },
+});
+window.FICHAS = Object.assign(window.FICHAS || {}, {
+  drone: { mundo: 'espaco', nome: 'Drone de Reparo', nivel: 1, atk: 400, def: 1000, attr: 'estudo', arte: '🤖', foto: 'carta-espaco-drone', sabor: 'Bip. Bip. Consertado. Bip.' },
+});
+// v166 · na campanha, estas duas deixam de só anular o ataque (as outras mesas não mudam)
+(() => {
+  const M = (id, o) => { if (window.CARTAS[id]) window.CARTAS[id].naHistoria = o; };
+  M('espEscudo', { fx: 'viraCura', mais: null, efeito: 'Virado no campo, quando te atacarem: o escudo absorve. O dano desta batalha vira Paciência para você.' });
+  M('espBrigaAr', { fx: 'anularAtaque', mais: { fx: 'termo', d: 1, meu: true }, efeito: 'Quando o adversário atacar você: todo mundo parou para discutir. O ataque para, e o termostato muda 1 nível para o seu gosto.' });
+})();
 
 /* Sincros da campanha 2 (dois Personagens seus com as mesmas estrelas; ver cartas-historia.js) */
 Object.assign(window.SINCROS, {

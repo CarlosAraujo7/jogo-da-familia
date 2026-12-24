@@ -14,6 +14,8 @@
   /* ---------- guardar e ler ---------- */
   const ler = (k, padrao) => { try { return JSON.parse(localStorage.getItem(k) || 'null') || padrao; } catch (e) { return padrao; } };
   const salvar = () => localStorage.setItem(C.chave, JSON.stringify(E));
+  // v166: o sorteio do baralho. A página mostra o baralho deste sorteio, o duelo usa o mesmo, e cada "Duelar" já deixa pronto o próximo
+  const novoSorteio = () => Math.random().toString(36).slice(2, 10);
   const andamento = K => { const e = ler(K.chave, null); if (e) { e.ganhos = e.ganhos || { bem: [], mal: [] }; e.trilha = e.trilha || []; e.eu = e.eu || e.bem; if (e.cap && !K.capitulos[e.cap]) e.cap = K.inicio; } return e; };
   function galeriaDe(K) {
     const g = Object.assign({ est: {}, obj: {}, cenas: [], finais: [] }, ler(K.chave + '-galeria', {})), e = andamento(K);
@@ -24,13 +26,13 @@
   const marca = (L, x) => { if (!L.includes(x)) L.push(x); };
   const salvarG = () => localStorage.setItem(C.chave + '-galeria', JSON.stringify(G));
   function usar(id) {
-    C = TODAS.find(K => K.id === id) || TODAS[0]; E = andamento(C); G = galeriaDe(C); salvarG();
+    C = TODAS.find(K => K.id === id) || TODAS[0]; E = andamento(C); if (E && !E.semente) { E.semente = novoSorteio(); salvar(); } G = galeriaDe(C); salvarG();
     document.documentElement.dataset.mundo = C.mundo; localStorage.setItem(QUAL, C.id);
   }
 
   /* ---------- ajudantes ---------- */
   const ARTE = f => `../jogo/artes/${f}.jpg`;
-  const fotoDe = id => { const c = CARTAS[id]; return (c && [].concat(c.foto || []).find(f => SITE.has(f))) || null; };
+  const fotoDe = id => { const c = CARTAS[id]; return (c && [].concat(c.fotoH || [], c.foto || []).find(f => SITE.has(f))) || null; };
   // a arte de uma carta (ou o emoji, enquanto a arte não chega)
   const imgCarta = (id, cls = '') => { const f = fotoDe(id); return f ? `<img class="${cls}" src="${ARTE(f)}" alt="">` : `<div class="${cls} emoji">${(CARTAS[id] || {}).arte || '❔'}</div>`; };
   const retrato = (lado, nome, K = C) => { const id = (K.chefes[lado] || {})[nome]; return fotoDe(id) ? ARTE(fotoDe(id)) : ARTE(K.retratos[lado][nome]); };
@@ -79,14 +81,32 @@
   }
 
   /* ---------- o baralho de um lado neste capítulo ---------- */
-  const baralho = (lado, cap = E.cap) => C.montar(lado, quemDe(lado), cap, E.ganhos[lado] || []); // v143: o mesmo para a página e o teste
+  const baralho = (lado, cap = E.cap) => C.montar(lado, quemDe(lado), cap, E.ganhos[lado] || [], E.semente); // v143: o mesmo para a página e o teste
   function listaBaralho(lado) {
     const { base, novas } = baralho(lado), cont = new Map(), nova = new Set(novas);
     for (const id of [...base, ...novas]) if (CARTAS[id]) cont.set(id, (cont.get(id) || 0) + 1);
     const grupo = f => [...cont].filter(([id]) => f(CARTAS[id])).sort((a, b) => (CARTAS[b[0]].nivel || 0) - (CARTAS[a[0]].nivel || 0));
-    const li = ([id, n]) => `<li class="${nova.has(id) ? 'nova' : ''}">${n > 1 ? n + '× ' : ''}${esc(CARTAS[id].nome)}${nova.has(id) ? ' ✦' : ''}</li>`;
+    const li = ([id, n]) => `<li class="${nova.has(id) ? 'nova' : ''}" data-carta="${id}" tabindex="0">${n > 1 ? n + '× ' : ''}${esc(CARTAS[id].nome)}${nova.has(id) ? '\u00a0✦' : ''}</li>`;
     const soma = [...cont.values()].reduce((a, b) => a + b, 0);
     return `<div><h4 style="color:${lado === 'bem' ? '#9cc8ff' : '#ff9a9f'}">${nomeLado(lado)} · ${esc(quemDe(lado))} · ${soma} cartas</h4><ul>${grupo(c => c.tipo === 'parente').map(li).join('')}</ul><ul style="margin-top:6px;opacity:.85">${grupo(c => c.tipo !== 'parente').map(li).join('')}</ul></div>`;
+  }
+
+  // v166: a carta por inteiro ao lado da lista (o mesmo texto que ela tem na mesa da história)
+  const SUBTIPO = { normal: 'Normal', rapida: 'Rápido', lugar: 'Lugar', resposta: 'de Resposta', equip: 'de Equipamento', continua: 'Contínuo' };
+  function vitrine(id) {
+    const c = { ...CARTAS[id], ...(CARTAS[id].naHistoria || {}) }, gente = c.tipo === 'parente', n = c.nivelHist || c.nivel || 4;
+    const tipo = gente ? `Personagem · ${n} ${n > 1 ? 'estrelas' : 'estrela'}` : `${c.tipo === 'indireta' ? 'Indireta' : 'Truque'} ${SUBTIPO[c.sub] || 'Normal'}`.replace('Indireta Contínuo', 'Indireta Contínua');
+    const H = gente ? [].concat(c.hab || [], c.habHist || []) : [], chama = [].concat(c.chama || [], ...H.filter(h => h.fx === 'casal').map(h => h.nomes || []))[0];
+    const T = gente ? H.map(h => h.texto).filter(Boolean) : [c.efeito];
+    if (chama) T.unshift(`Invocação Especial: com ${chama} no seu campo, ${n >= 5 ? 'entra da mão sem sacrifício e' : 'pode entrar da mão'} sem gastar a invocação do turno.`);
+    return `<div class="vt vt-${c.tipo}">${imgCarta(id, 'vt-arte')}<div class="vt-tx"><b>${esc(c.nome)}</b><small>${tipo}${gente ? ` · ATQ ${c.atk} · DEF ${c.def}` : ''}</small>${T.map(t => `<p>${esc(t)}</p>`).join('') || '<p>Sem efeito.</p>'}${c.sabor ? `<i>${esc(c.sabor)}</i>` : ''}</div></div>`;
+  }
+  function verBaralhos(K) {
+    const d = janela('baralhos', `<div class="q"><div class="topo"><div><div class="sub">Capítulo ${K.n} · ${txt(K.titulo)}</div><h2>Os baralhos deste duelo</h2></div><button class="bt fino" data-x>Fechar</button></div><p class="nota-nova"><b>✦</b> cartas próprias deste capítulo. Metade de cada baralho é sorteada: no próximo duelo vêm outras.</p><div class="com-vitrine"><div class="cartas">${listaBaralho('bem')}${listaBaralho('mal')}</div><aside class="vitrine" aria-live="polite"></aside></div></div>`);
+    const V = d.querySelector('.vitrine'); let agora = '';
+    const mostra = li => { if (!li || li.dataset.carta === agora) return; agora = li.dataset.carta; d.querySelectorAll('li.ve').forEach(x => x.classList.remove('ve')); li.classList.add('ve'); V.innerHTML = vitrine(agora); };
+    d.addEventListener('mouseover', e => mostra(e.target.closest('[data-carta]'))); d.addEventListener('focusin', e => mostra(e.target.closest('[data-carta]')));
+    mostra(d.querySelector('li.nova') || d.querySelector('[data-carta]'));
   }
 
   /* ================= escolher a campanha ================= */
@@ -251,7 +271,7 @@
     on('comecar', () => comecar(bem, eu));
     on('capa', capa);
   }
-  function comecar(bem, eu) { E = { bem, eu, cap: C.inicio, trilha: [], ganhos: { bem: [], mal: [] } }; salvar(); capitulo(); }
+  function comecar(bem, eu) { E = { bem, eu, cap: C.inicio, trilha: [], ganhos: { bem: [], mal: [] }, semente: novoSorteio() }; salvar(); capitulo(); }
 
   /* ================= capítulo ================= */
   const trilha = () => `<div class="trilha">${E.trilha.map(t => `<i class="${t.venceu}">${C.capitulos[t.cap].n}. ${txt(C.capitulos[t.cap].titulo)}</i><em>›</em>`).join('')}${E.cap ? `<i class="agora">${C.capitulos[E.cap].n}. ${txt(C.capitulos[E.cap].titulo)}</i>` : ''}</div>`;
@@ -279,15 +299,15 @@
       </div></div>`;
     on('teste', () => { const d = janela('marcar', `<div class="q"><div class="topo"><div><div class="sub">Para testar a história</div><h2>Quem venceu este duelo?</h2></div><button class="bt fino" data-x>Fechar</button></div><div class="acoes"><button class="bt" data-v="bem">${esc(bem)} (o Bem)</button><button class="bt" data-v="mal">${esc(mal)} (o Mal)</button></div></div>`); d.querySelectorAll('[data-v]').forEach(b => b.onclick = () => { d.remove(); venceu(b.dataset.v); }); });
     on('duelar', duelar); on('capa', capa);
-    on('baralhos', () => janela('baralhos', `<div class="q"><div class="topo"><div><div class="sub">Capítulo ${K.n} · ${txt(K.titulo)}</div><h2>Os baralhos deste duelo</h2></div><button class="bt fino" data-x>Fechar</button></div><p class="nota-nova">✦ cartas novas deste capítulo</p><div class="cartas">${listaBaralho('bem')}${listaBaralho('mal')}</div></div>`));
+    on('baralhos', () => verBaralhos(K));
     scrollTo({ top: 0, behavior: 'smooth' });
   }
   // monta o duelo do capítulo (montarDuelo, o mesmo do teste do terminal) e abre a mesa; no fim o jogo volta para cá com o resultado
   function duelar() {
     const K = C.capitulos[E.cap], quando = Date.now(), ult = E.trilha[E.trilha.length - 1], mal = outro(E.bem);
     const perdeu = ult ? (ult.venceu === 'bem' ? 'mal' : 'bem') : 'bem';
-    E.duelo = quando; salvar();
-    const H = { ...montarDuelo(C, { cap: E.cap, bem: E.bem, eu: E.eu, ganhos: E.ganhos, perdeu }), quando, campanha: C.id,
+    const doDuelo = E.semente; E.duelo = quando; E.semente = novoSorteio(); salvar();
+    const H = { ...montarDuelo(C, { cap: E.cap, bem: E.bem, eu: E.eu, ganhos: E.ganhos, perdeu, semente: doDuelo }), quando, campanha: C.id,
       titulo: txt(K.titulo),
       abertura: (K.abertura || []).map(txt), // v128: a história contada em legendas na cena de abertura do duelo
       // v161: a apresentação cara a cara antes dos dados (o papel de cada um e o que cada um diz)

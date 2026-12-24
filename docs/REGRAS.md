@@ -143,7 +143,7 @@ Cada turno tem 4 momentos, nesta ordem:
 
 - Na mesa, o botão se chama **Invocação Especial** e fica dourado, como o Ativar. Quando outro jogador faz uma, ela é anunciada com destaque.
 
-- Um Personagem cujo texto **cita alguém** (ex.: "Com a Virna no seu campo…") pode entrar **da mão, sem sacrifício**, se essa pessoa estiver **para cima no seu campo**: ela "chama" o outro.
+- Um Personagem cujo texto **cita alguém** (ex.: "Com a Virna no seu campo…") pode entrar **da mão sem gastar a invocação do turno**, se essa pessoa estiver **para cima no seu campo**: ela "chama" o outro. Quem tem 5 estrelas ou mais entra também **sem sacrifício** (quem tem até 4 nunca precisa de sacrifício, e por isso o texto da carta dele não fala nisso).
 - O Chamado **não gasta a Invocação Normal** (dá para chamar e ainda invocar), mas gasta 1 jogada. É **1 Chamado por turno**.
 - Algumas cartas também fazem Invocação Especial: **Grande Amor, Vem Aqui!** chama uma carta do Carlos ou da Virna da mão ou do baralho; os Lugares que trazem gente do baralho também contam.
 

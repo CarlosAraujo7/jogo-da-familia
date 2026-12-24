@@ -5,3 +5,6 @@ __pycache__/
 
 # sons do Master Duel tirados do jogo instalado: só no computador do Carlos, nunca no repositório público
 jogo/sons-md/
+
+# tabela apelido -> nome de verdade: so no computador do Carlos, nunca no repositorio publico
+jogo/nomes-reais.js

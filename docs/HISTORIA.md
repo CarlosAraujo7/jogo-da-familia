@@ -125,11 +125,20 @@ Dois estilos, para dar estratégia no 1x1:
 - **Bem (A Guilda):** chama aliados do baralho, cura, protege, devolve e traz gente de volta do Cemitério.
 - **Mal (A Coroa Partida):** destrói, enfraquece, rouba Personagens e cobra caro (o Rugido do Dragão limpa o campo, mas custa 1000).
 
-O baralho de um duelo = a base do lado + as cartas do protagonista (pelo nome) + o **chefe** do protagonista (do capítulo 3 em diante) + o **reforço** do capítulo + tudo o que esse lado **ganhou** nos capítulos anteriores. Assim os dois crescem juntos ao longo da história. Na tela do capítulo, "Ver os baralhos" mostra tudo (✦ = novas do capítulo).
+O baralho de um duelo = a base do lado + as cartas do protagonista (pelo nome) + o **chefe** do protagonista (do capítulo 3 em diante) + o **reforço** do capítulo + tudo o que esse lado **ganhou** nos capítulos anteriores. Assim os dois crescem juntos ao longo da história. Na tela do capítulo, "Ver os baralhos" mostra tudo (✦ = novas do capítulo), e passar o mouse num nome mostra a carta inteira ao lado.
+
+**Metade do baralho é sorteada (v166).** Cada lado tem um núcleo fixo e três listas grandes (`sorteio`: `pessoas`, `truques` e `indiretas`), de onde saem cartas diferentes a cada duelo. O sorteio usa a semente da campanha (`E.semente`), então a página mostra o mesmo baralho que vai para a mesa; "Duelar de novo" sorteia outro. Em cada baralho entram de 9 a 17 cartas diferentes das do duelo anterior.
+
+**Cartas da v166** (90 no total: 68 no reino e 22 na nave), com efeitos em `jogo/regras-historia.js`:
+- **Indiretas:** eram 23, e 8 delas só paravam o ataque ou destruíam quem atacou. Agora são 55, com 37 efeitos diferentes: mudar o alvo do golpe, copiar a compra do adversário, devolver o dano, trocar cura por dano, cair junto, esquecer o efeito, sortear no dado, cobrar pedágio por ataque, criar fichas, trocar cartas da mão e outros.
+- **Truques:** moeda, dado, barril que passa de colo em colo e estoura, escolher 1 de 3 cartas, escolher 1 de 2 efeitos, fichas (lhaminhas, guardinhas, drones), cópia, queda de braço e capas que mudam o ataque.
+- **Personagens:** 11 pessoas que faltavam, mais versões novas de quem já estava no jogo.
+- **Medalhinhas:** a carta do campo mostra o que está valendo nela (presa, sem efeito, pavio aceso, turnos que faltam). O texto completo aparece no painel da esquerda.
+- **Robô:** baixa 1 ou 2 cartas por turno, no máximo 2 ou 3 viradas ao mesmo tempo, e responde só quando vale a pena. Antes enchia a fileira.
 
 **Cartas novas** (`jogo/cartas-historia.js`, 17): os 4 chefes (Carlos Guardião da Senha e Virna Luz do Santuário no bem; Carlos Arquimago Proibido e Virna Feiticeira da Coroa Partida no mal), Pedro Sentinela, Milena Batedora, Guarda da Coroa, o Pergaminho da Senha (Lugar: compra 1 por turno), Oração da Clériga (traz do Cemitério para o campo), Vassourada da Tia Rosely (destrói a fila de trás), Bênção da Guilda, Muralha da Guilda, Portal de Volta para Casa, Ritual da Senha, Rugido do Dragão, Feitiço da Coroa e Cela da Masmorra. Dois efeitos novos no motor: `reviver` e `destruirFundoAdv`.
 
-**Equilíbrio:** `node ferramentas/historia_teste.js 300 Carlos espaco` (ou `Virna`, ou `fantasia`, e no fim o nome de um capítulo) roda 300 duelos robô contra robô em cada capítulo e mostra quantas vezes cada lado venceu; leva poucos segundos. Com menos de 200 duelos o resultado varia demais para decidir alguma coisa. Em 24/12/2026, com 600 duelos por capítulo, o bem vence de 42% a 64% nas duas campanhas, com qualquer um dos dois do lado do bem.
+**Equilíbrio:** `node ferramentas/historia_teste.js 300 Carlos espaco` (ou `Virna`, ou `fantasia`, e no fim o nome de um capítulo) roda 300 duelos robô contra robô em cada capítulo e mostra quantas vezes cada lado venceu; leva poucos segundos. Com menos de 200 duelos o resultado varia demais para decidir alguma coisa. Em 24/12/2026 (v166), com 1000 duelos por capítulo, o bem vence de 45% a 64% nas duas campanhas, com qualquer um dos dois do lado do bem.
 
 ## Artes
 

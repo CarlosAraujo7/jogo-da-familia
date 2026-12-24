@@ -1,34 +1,39 @@
 # Para continuar (passagem de bastão)
 
-## Estado em 24/12/2026 (v165)
+## Estado em 24/12/2026 (v166)
 
 Leia antes: `CLAUDE.md` (leis e histórico de cada versão), `docs/PEDIDOS-CARLOS.md` (tudo o que ele pediu) e `docs/HISTORIA.md` (as campanhas).
 
 - **Foco:** só o Modo História (Carlos x Virna, 1x1, no computador), na branch `modo-historia`. As outras mesas não mudam.
 - **Para testar:** `Jogar.bat` ou `python -m http.server 8767` na pasta do repositório, e `http://localhost:8767/jogo/`. Duelo entre robôs na tela: abra um capítulo e troque o endereço para `jogo/?historia&robo&assistir&semente=N`.
-- **Regras no terminal:** `node ferramentas/duelo_teste.js 3 2 1` tem que dar o digital `98917442`, e `node ferramentas/duelo_teste.js 2 4 1` o `cf547e06` (as mesas de sempre não podem mudar). `node ferramentas/historia_teste.js 300 Carlos espaco` (ou `Virna`, ou `fantasia`) roda as campanhas; o bem deve vencer perto de 40% a 60% (use 200 duelos ou mais: com poucos, varia demais).
+- **Regras no terminal:** `node ferramentas/duelo_teste.js 3 2 1` tem que dar o digital `98917442`, e `node ferramentas/duelo_teste.js 2 4 1` o `cf547e06` (as mesas de sempre não podem mudar). `node ferramentas/historia_teste.js 300 Carlos espaco` (ou `Virna`, ou `fantasia`) roda as campanhas; o bem deve vencer de 42% a 64% (use 700 duelos ou mais por capítulo para equilibrar: com poucos, varia demais).
 - **Funções de teste em localhost:** `__duelo()` (estado), `__render()`, `__carta(id, dono)`, `__dano(id, n)`, `__destruir`, `__cfg()`, `__som()`, `__tela`, `__CH`.
 - **Ao mudar arquivos:** aumente o `?v=` em `jogo/index.html` **e** em `historia/index.html` (as páginas da história carregam as cartas, as campanhas e os desenhos).
 - **Animações:** no `element.animate`, a curva das opções vale para a animação inteira. Se há um trecho parado no meio, ponha o `easing` em cada quadro (senão a figura começa a sumir antes da hora).
 - **Efeitos no canvas:** um efeito pode criar outro de dentro do próprio passo (v165). `fundo: true` no item põe ele embaixo dos demais.
 - **Mundo novo:** além da campanha e das cartas, crie o bloco `body[data-mundo-h="<mundo>"]` no fim do `jogo.css` (letra, metal, cantoneiras e medalhão).
-- **Antes de enviar:** nenhum nome real de fora dos quatro (a tabela é `acervo/APELIDOS.md`), nada de `acervo/` nem de `jogo/sons-md/`.
+- **Nomes de verdade (v166):** o Carlos pediu de volta. No repositório continuam os apelidos; quem troca é o `jogo/nomes.js`, na hora de carregar, com a lista de `jogo/nomes-reais.js`, que fica só no computador dele (fora do Git). Pessoa nova: acrescente nos dois lugares (`acervo/APELIDOS.md` e `jogo/nomes-reais.js`).
+- **Antes de enviar:** nenhum nome real de fora dos quatro, nada de `acervo/`, de `jogo/sons-md/` nem o `jogo/nomes-reais.js`.
+- **Carta nova na história:** 1) a carta em `cartas-historia.js` (ou `-espaco.js`); 2) o efeito, se for novo, em `regras-historia.js` (o que faz, quando não pode, e o que o robô sabe); 3) a cena em `cenas-novas.js`; 4) a arte em `artes_reino.py`; 5) o nome dela no `sorteio` do lado certo na campanha.
 
 ### Quem faz o quê na mesa da história
 | Arquivo | O que tem |
 | --- | --- |
 | `jogo/motor.js` | regras, acontecimentos, habilidades, termostato, robô |
+| `jogo/regras-historia.js` | os efeitos das cartas da v166 (moeda, dado, barril, fichas, contínuas...) e o que o robô faz com eles |
+| `jogo/nomes.js` | troca os apelidos pelos nomes de verdade, só no computador do Carlos |
 | `jogo/jogo.js` | mesa, voo das cartas, corrente, cenas grandes, menus |
 | `jogo/efeitos-historia.js` | Sincro e ajudantes de desenho |
 | `jogo/golpes-historia.js` | ataque de cada Personagem (técnica, elemento, objeto, nome) |
 | `jogo/magias-historia.js` | cena de cada ativação e de cada efeito |
 | `jogo/espaco-historia.js` | golpes e cenas da campanha do espaço |
+| `jogo/cenas-novas.js` | cena de cada carta da v166, golpes das pessoas novas, moeda, dado, barril, pedágio |
 | `jogo/imersao-historia.js`, `jogo/falas-historia.js` | rostos que reagem, falas, cara a cara, cenário vivo, clímax |
 | `jogo/capitulo-historia.js` | acontecimento, habilidade, termostato, estrelas na tela |
 | `historia/campanha.js`, `historia/campanha-espaco.js` | textos, caminhos, baralhos e regras de cada capítulo |
 
 ### O que falta
-1. **Artes definitivas do espaço** (PARTE 11 de `acervo/PROMPTS-HISTORIA.txt`): precisa do Claude no Chrome conectado. As de hoje são recortes (`ferramentas/artes_espaco.py`).
+1. **Artes definitivas** do espaço (PARTE 11 de `acervo/PROMPTS-HISTORIA.txt`) e das cartas da v166 (PARTE 12): precisa do Claude no Chrome conectado. As de hoje são montagens (`ferramentas/artes_espaco.py` e `ferramentas/artes_reino.py`, com as peças de `ferramentas/montagem.py`).
 2. **O Carlos aprovar** a história do espaço, os nomes dos golpes e as falas, que foram inventados.
 3. **Terceira campanha** (Música): proposta em `docs/HISTORIA.md`, esperando o Carlos aprovar. As 36 cartas e artes desse mundo já existem em `jogo/cartas.js`.
 4. Os itens abertos (`- [ ]`) de `docs/PEDIDOS-CARLOS.md`.

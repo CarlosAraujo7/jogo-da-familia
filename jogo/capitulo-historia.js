@@ -117,12 +117,15 @@ window.CapituloHistoria = function (T) {
     const P = eu(), D = P.duelista; if (M.podeDuelista(P)) return;
     T.acao(async () => { const alvo = D.alvo ? await T.escolherAlvo(P, { ...D, uid: 'duelista' }) : undefined; if (alvo === T.CANCELA) return; T.comando({ a: 'duelista', alvo }); });
   }
+  // v166: o número do dano que ainda estava no ar sai antes da janela abrir (senão ficava escrito por cima das cartas)
+  const tiraNumeros = () => document.querySelectorAll('.num-hist').forEach(d => d.animate([{ opacity: getComputedStyle(d).opacity }, { opacity: 0 }], { duration: 130, fill: 'forwards' }));
   // as cartas que a habilidade mostrou: um clique escolhe. Se outra janela tomar o lugar, esta volta depois dela
-  function escolherCarta(L, carta) {
+  function escolherCarta(L, carta, titulo = 'Escolha 1 carta para a sua mão') {
     return new Promise(res => {
       let d = null, fim = false;
       const abre = () => {
-        T.abrirCamada(`<div class="fundo-escuro"><div class="painel cap-escolha"><small>${esc(carta.nome)}</small><h3>Escolha 1 carta para a sua mão</h3><div class="ce-lista">${L.map((c, i) => `<button data-i="${i}" aria-label="Escolher ${esc(c.nome)}">${T.htmlCarta(c, { solta: true, cls: 'z-escolha' })}</button>`).join('')}</div></div></div>`, false);
+        tiraNumeros();
+        T.abrirCamada(`<div class="fundo-escuro"><div class="painel cap-escolha"><small>${esc(carta.nome)}</small><h3>${esc(titulo)}</h3><div class="ce-lista${L.length > 4 ? ' muitas' : ''}" style="--n:${L.length}">${L.map((c, i) => `<button data-i="${i}" aria-label="Escolher ${esc(c.nome)}">${T.htmlCarta(c, { solta: true, cls: 'z-escolha' })}</button>`).join('')}</div></div></div>`, false);
         d = T.camada().lastElementChild;
         d.querySelectorAll('[data-i]').forEach((b, i) => { b.animate([{ opacity: 0, transform: 'translateY(46px)' }, { opacity: 1, transform: 'none' }], { duration: 300, delay: 90 * i, easing: 'cubic-bezier(.2,.8,.3,1)', fill: 'backwards' }); b.onclick = () => pega(i, b); });
       };
@@ -131,6 +134,21 @@ window.CapituloHistoria = function (T) {
         d.querySelectorAll('[data-i]').forEach(x => { if (x !== b) x.animate([{ opacity: 1 }, { opacity: 0, transform: 'translateY(18px)' }], { duration: 200, fill: 'forwards', easing: 'ease-in' }); });
         await b.animate([{ transform: 'none' }, { transform: 'translateY(-14px)' }], { duration: 220, fill: 'forwards', easing: 'ease-out' }).finished.catch(() => { });
         T.fecharCamada(); res(L[i]);
+      };
+      const vigia = setInterval(() => { if (!fim && d && !d.isConnected && !document.querySelector('.sobre')) abre(); }, 350);
+      abre(); mg('abre');
+    });
+  }
+  // v166: escolher o que o efeito faz (o Cardápio da Taverna, a Máquina de Lanches, o Cheque Sem Fundo)
+  const ICONE_OP = { prato: 'caneca', caldo: 'panela', viagem: 'marmita', barra: 'pilha', cha: 'pocao', surpresa: 'interroga', paga: 'boleto', perde: 'interroga' };
+  function escolherOpcao(ops, carta) {
+    return new Promise(res => {
+      let d = null, fim = false;
+      const abre = () => {
+        tiraNumeros();
+        T.abrirCamada(`<div class="fundo-escuro"><div class="painel cap-escolha cap-opcoes"><small>${esc(carta.nome)}</small><h3>Escolha 1</h3><div class="co-meio"><div class="co-carta">${T.htmlCarta(carta.fonte || carta, { solta: true, cls: 'z-escolha' })}</div><div class="co-lista">${ops.map((o, i) => `<button data-i="${i}"><span class="ce-ic">${img(ICONE_OP[o.id] || 'pergaminho')}</span><span><b>${esc(o.nome)}</b><em>${esc(o.texto)}</em></span></button>`).join('')}</div></div></div></div>`, false);
+        d = T.camada().lastElementChild;
+        d.querySelectorAll('[data-i]').forEach((b, i) => { b.animate([{ opacity: 0, transform: 'translateX(34px)' }, { opacity: 1, transform: 'none' }], { duration: 280, delay: 80 * i, easing: 'cubic-bezier(.2,.8,.3,1)', fill: 'backwards' }); b.onclick = () => { if (fim) return; fim = true; clearInterval(vigia); som('marcar'); T.fecharCamada(); res(ops[i]); }; });
       };
       const vigia = setInterval(() => { if (!fim && d && !d.isConnected && !document.querySelector('.sobre')) abre(); }, 350);
       abre(); mg('abre');
@@ -375,5 +393,5 @@ window.CapituloHistoria = function (T) {
   // fora do duelo (voltou ao menu ou recomeçou): tira o que ficou preso na tela
   const limpar = () => { for (const k in TELA) { TELA[k].remove(); delete TELA[k]; } };
 
-  return { html, depois, clique, desviar, verCapitulo, verHab, escolherCarta, eventoFx, duelistaFx, duelistaPronto, termoFx, controleFx, limpar, EV, HB, icone: D => img(icone(D.id)) };
+  return { html, depois, clique, desviar, verCapitulo, verHab, escolherCarta, escolherOpcao, eventoFx, duelistaFx, duelistaPronto, termoFx, controleFx, limpar, EV, HB, icone: D => img(icone(D.id)) };
 };

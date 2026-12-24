@@ -2856,10 +2856,11 @@ body:has(.mesa.pc.hist) .reacao-corpo.deles { top: 122px; }
 .mesa.pc.hist > .meu.davez .meu-info { box-shadow: inset 0 0 0 2px #7db4ff, 0 0 18px rgba(90, 150, 255, .42), 0 8px 22px rgba(0, 0, 0, .5); }
 .dados .dd-j .av .rosto-hist { width: 100%; height: 100%; object-fit: cover; }
 /* falas curtas junto do retrato */
-.fala-hist { position: fixed; z-index: 120; pointer-events: none; max-width: min(300px, 21vw); padding: 10px 15px 11px; border-radius: 13px; background: #fffaf0; color: #2a1d17; font: 700 17px/1.24 var(--texto, system-ui), sans-serif; box-shadow: 0 8px 20px rgba(0, 0, 0, .45); }
+.fala-hist { position: fixed; z-index: 120; pointer-events: none; max-width: min(300px, 18vw); padding: 10px 15px 11px; border-radius: 13px; background: #fffaf0; color: #2a1d17; font: 700 17px/1.24 var(--texto, system-ui), sans-serif; box-shadow: 0 8px 20px rgba(0, 0, 0, .45); }
 .fala-hist::after { content: ""; position: absolute; border: 9px solid transparent; }
 .fala-hist.meu::after { left: 24px; bottom: -16px; border-top-color: #fffaf0; }
 .fala-hist.deles::after { right: 26px; top: -16px; border-bottom-color: #fffaf0; }
+.fala-hist.deles { max-width: min(300px, 16.4vw); } /* não encosta no baralho extra dele */
 /* cara a cara, antes dos dados */
 .cara-hist { position: fixed; inset: 0; z-index: 430; overflow: hidden; cursor: pointer; background: rgba(6, 5, 10, .5); color: #f6ecd6; }
 .cara-hist .cc-lado { position: absolute; top: 0; bottom: 0; width: 53%; overflow: hidden; }
@@ -3143,7 +3144,9 @@ html.pc .sobre.hist-pc .painel.cj-hab { width: min(520px, 92vw); text-align: cen
 .sobre.hist-pc .cj-hab h3 { margin: 4px 0 8px; } .cj-hab em { display: block; margin: 10px 0 16px; font: 600 15px/1.3 var(--cond); font-style: normal; color: #cbb88f; } .sobre.hist-pc .cj-hab .bt { justify-content: center; font-size: 18px; }
 html.pc .sobre.hist-pc .painel.cap-escolha { width: auto; max-width: 96vw; text-align: center; } .cap-escolha > small { font: 600 16px/1.2 var(--cond); color: #dcc79b; }
 .cap-escolha .ce-lista { --w: min(250px, 25vw, 41vh); display: flex; gap: 22px; justify-content: center; padding: 6px 4px 8px; }
-.cap-escolha .ce-lista button { border: 0; padding: 0; background: none; cursor: pointer; border-radius: 12px; transition: transform .18s ease-out, filter .18s ease-out; }
+.cap-escolha .ce-lista.muitas { --w: min(230px, 38vh, calc((92vw - 14px * var(--n)) / var(--n))); gap: 12px; }
+.cap-escolha .ce-lista.muitas button:is(:hover, :focus-visible) { transform: translateY(-14px) scale(1.12); z-index: 3; }
+.cap-escolha .ce-lista button { position: relative; border: 0; padding: 0; background: none; cursor: pointer; border-radius: 12px; transition: transform .18s ease-out, filter .18s ease-out; }
 .cap-escolha .ce-lista button:is(:hover, :focus-visible) { transform: translateY(-8px); filter: brightness(1.08) drop-shadow(0 0 14px rgba(255, 207, 94, .7)); outline: none; }
 @media (max-height: 720px) {
   .mesa.pc.hist .cap-hab.meu { bottom: 94px; } .mesa.pc.hist .cap-hab.deles { top: 94px; }
@@ -3177,3 +3180,21 @@ body[data-mundo-h="espaco"] .mesa.pc.hist :is(.ce-tx, .ch-tx) small { color: #b9
 body[data-mundo-h="espaco"] .mesa.pc.hist .cap-ev.perto .ce-tx small, body[data-mundo-h="espaco"] .mesa.pc.hist .cap-hab.pronta .ch-tx small { color: #ffd9a3; }
 .mesa.pc.hist .med-op b { font-family: var(--f-tit, Cinzel, serif); }
 body[data-mundo-h="espaco"] .mesa.pc.hist .hist-turno { background: linear-gradient(180deg, rgba(28, 39, 48, .95), rgba(13, 19, 25, .92)); border-color: #7f98a6; color: #e6eef2; }
+
+/* ===== v166 · Modo História: o que está valendo em cada carta do campo, e a janela de escolher o efeito ===== */
+.mesa.pc.hist .slot .marcas-h { position: absolute; left: 0; right: 0; top: -3%; z-index: 9; display: flex; justify-content: center; gap: 3px; pointer-events: none; }
+.mesa.pc.hist .slot .marcas-h i { position: relative; display: grid; place-items: center; width: clamp(21px, 3.3vh, 32px); height: clamp(21px, 3.3vh, 32px); border-radius: 50%; background: #2a1c10; border: 1.5px solid #d9b26a; color: #ffe6b0; box-shadow: 0 2px 5px rgba(0, 0, 0, .6); }
+.mesa.pc.hist .slot .marcas-h i.mau { background: #3a1016; border-color: #e0806a; color: #ffd0c0; }
+.mesa.pc.hist .slot .marcas-h .ic { width: 66%; height: 66%; stroke-width: 2.4; }
+.mesa.pc.hist .slot .marcas-h b { position: absolute; right: -5px; bottom: -4px; min-width: 15px; padding: 0 3px; border-radius: 8px; background: #d9b26a; color: #22150a; font: 800 12px/15px var(--cond); text-align: center; }
+.fm-marcas { display: grid; gap: 5px; margin: 6px 0 2px; }
+.fm-marcas span { display: flex; align-items: flex-start; gap: 7px; padding: 6px 9px; border-radius: 6px; background: rgba(217, 178, 106, .14); border-left: 3px solid #d9b26a; font: 600 14px/1.25 var(--texto, var(--cond)); color: #f4e4c4; }
+.fm-marcas span.mau { background: rgba(224, 110, 84, .16); border-left-color: #e0806a; }
+.fm-marcas .ic { flex: none; width: 17px; height: 17px; margin-top: 1px; }
+.cap-opcoes .co-meio { display: flex; align-items: center; gap: 26px; padding: 8px 6px; text-align: left; }
+.cap-opcoes .co-carta { --w: min(210px, 34vh); flex: none; pointer-events: none; }
+.cap-opcoes .co-lista { display: grid; gap: 12px; width: min(430px, 44vw); }
+.cap-opcoes .co-lista button { display: flex; text-align: left; align-items: center; gap: 14px; padding: 12px 16px; border-radius: 9px; border: 1px solid rgba(217, 178, 106, .45); background: linear-gradient(#3a2a1a, #2a1c10); color: #f6e7c8; cursor: pointer; transition: transform .16s ease-out, border-color .16s, background .16s; }
+.cap-opcoes .co-lista button:is(:hover, :focus-visible) { transform: translateX(6px); border-color: #ffd98a; background: linear-gradient(#4d3822, #362414); outline: none; }
+.cap-opcoes .co-lista .ce-ic { flex: none; width: 52px; height: 52px; display: grid; place-items: center; } .cap-opcoes .co-lista .ce-ic img { max-width: 100%; max-height: 100%; }
+.cap-opcoes .co-lista b { display: block; font: 700 19px/1.15 var(--f-tit, var(--cond)); color: #ffe2a0; } .cap-opcoes .co-lista em { display: block; margin-top: 3px; font: 500 15.5px/1.25 var(--texto, var(--cond)); font-style: normal; color: #e9dabb; }

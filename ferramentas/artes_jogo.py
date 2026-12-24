@@ -10,6 +10,7 @@ Rode de novo sempre que fizer artes novas ou mudar as cartas, e aumente o ?v=N e
 
 Uso:  python -I ferramentas/artes_jogo.py [pasta-das-artes]
       python -I ferramentas/artes_jogo.py --golpes   (só os objetos dos golpes, rápido)
+      python -I ferramentas/artes_jogo.py --so=cabeca   (só as cartas com "cabeca" no nome do arquivo, rápido; o resto fica como está)
 """
 import hashlib
 import json
@@ -21,6 +22,7 @@ from PIL import Image
 
 RAIZ = Path(__file__).resolve().parent.parent
 PASTAS = [a for a in sys.argv[1:] if not a.startswith('--')]
+SO = next((a[5:] for a in sys.argv[1:] if a.startswith('--so=')), '')
 ORIGEM = Path(PASTAS[0]) if PASTAS else RAIZ / 'acervo' / 'artes'
 DESTINO = RAIZ / 'jogo' / 'artes'
 NOME = re.compile(r'^(\d{1,3}(-[a-z0-9-]+)?|(?:carta|lugar)-[a-z0-9-]+)\.(jpe?g|png|webp)$', re.I)
@@ -35,7 +37,7 @@ def chave(stem):
 def usadas():
     js = ''.join((RAIZ / 'jogo' / f).read_text(encoding='utf-8') for f in ('cartas.js', 'cartas-historia.js', 'cartas-historia-espaco.js') if (RAIZ / 'jogo' / f).exists())
     nomes = set()
-    for campo in re.findall(r"foto(?:B)?: (\[[^\]]*\]|'[^']*')", js):
+    for campo in re.findall(r"foto(?:B|H)?: (\[[^\]]*\]|'[^']*')", js):
         nomes.update(chave(n) for n in re.findall(r"'([^']+)'", campo))
     return nomes
 
@@ -65,6 +67,8 @@ def main():
     for arq in arquivos():
         if not arq.is_file() or not NOME.match(arq.name) or chave(arq.stem) not in querem:
             continue
+        if SO and SO not in arq.stem:
+            continue
         img = Image.open(arq).convert('RGB')
         if img.width > LARGURA:
             img = img.resize((LARGURA, round(img.height * LARGURA / img.width)), Image.LANCZOS)
@@ -73,6 +77,9 @@ def main():
         img.resize((MINI, round(img.height * MINI / img.width)), Image.LANCZOS).save(
             DESTINO / 'mini' / (chave(arq.stem) + '.jpg'), quality=82, optimize=True)
         feitas.append(chave(arq.stem))
+    if SO:
+        print('copiadas:', ', '.join(feitas) or 'nenhuma')
+        feitas = [f.stem for f in DESTINO.glob('*.jpg')]
     for velho in [*DESTINO.glob('*.jpg'), *DESTINO.glob('mini/*.jpg')]:
         if velho.stem not in feitas:
             velho.unlink()
@@ -359,7 +366,8 @@ def golpes():
             n = arq.stem[6:]
             if (DEST / (n + '.webp')).exists() and (DEST / (n + '.webp')).stat().st_mtime >= arq.stat().st_mtime:
                 continue
-            grava(sem_fundo(Image.open(arq)), n, arq)
+            img = Image.open(arq)
+            grava(img if img.mode == 'RGBA' and img.getpixel((0, 0))[3] == 0 else sem_fundo(img), n, arq)  # v166: a que já vem recortada fica como está
     prontos = sorted(f.stem for f in DEST.glob('*.webp'))
     h = hashlib.sha1()
     for n in prontos:
@@ -373,6 +381,9 @@ def golpes():
 if __name__ == '__main__':
     if '--rostos' in sys.argv:
         rostos()
+        sys.exit()
+    if SO:
+        main()
         sys.exit()
     if '--golpes' not in sys.argv:
         main()

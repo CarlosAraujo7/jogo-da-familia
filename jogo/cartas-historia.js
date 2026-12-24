@@ -39,8 +39,8 @@ Object.assign(window.CARTAS, {
     efeito: 'Mande para o Cemitério até 2 cartas da fila de trás do adversário (primeiro as viradas).', sabor: 'Varreu a taverna inteira. As armadilhas foram junto.' },
   histBencao: { mundo: 'fantasia', historia: true, nome: 'Bênção da Guilda', tipo: 'truque', sub: 'rapida', arte: '🌟', foto: 'carta-historia-bencao', fx: 'buffTodos', n: 500,
     efeito: 'Todos os seus Personagens ganham 500 de ATQ até o fim do turno.', sabor: 'O Grão-Mestre ergueu a caneca. O grupo inteiro sentiu.' },
-  histMuralha: { mundo: 'fantasia', historia: true, nome: 'A Muralha da Guilda', tipo: 'indireta', sub: 'normal', arte: '🏰', foto: 'carta-historia-muralha', gatilho: 'ataque', fx: 'anularAtaque', mais: { fx: 'curar', n: 800 },
-    efeito: 'Quando um adversário atacar você: anule o ataque e recupere 800 de Paciência.', sabor: 'Feita de pedra, teimosia e das cadeiras da taverna.' },
+  histMuralha: { mundo: 'fantasia', historia: true, nome: 'A Muralha da Guilda', tipo: 'indireta', sub: 'normal', arte: '🏰', foto: 'carta-historia-muralha', gatilho: 'ataque', fx: 'viraCura',
+    efeito: 'Quando o adversário atacar: o golpe bate na muralha, e o dano desta batalha vira Paciência para você.', sabor: 'Feita de pedra, teimosia e das cadeiras da taverna.' },
   histPortal: { mundo: 'fantasia', historia: true, nome: 'O Portal de Volta para Casa', tipo: 'truque', sub: 'normal', arte: '🌀', foto: 'carta-historia-portal', fx: 'devolver', alvo: 'parenteAdv',
     efeito: 'Mande 1 Personagem do adversário de volta para a mão dele.', sabor: '"Vai pra casa, que amanhã tem aula."' },
   // ---------- truques e indiretas do mal ----------
@@ -50,8 +50,8 @@ Object.assign(window.CARTAS, {
     efeito: 'Mande para o Cemitério todos os Personagens do adversário. Você perde 1000 de Paciência (o dragão cobra).', sabor: 'Um rugido só. O boleto veio junto.' },
   histFeitico: { mundo: 'fantasia', historia: true, nome: 'Feitiço da Coroa', tipo: 'truque', sub: 'normal', arte: '🔮', foto: 'carta-historia-feitico', fx: 'controlar', alvo: 'parenteAdv4',
     efeito: 'Traga para o seu campo 1 Personagem de nível 4 ou menos do adversário (ele passa a lutar por você).', sabor: 'Ele piscou, e já estava do outro lado da mesa.' },
-  histCela: { mundo: 'fantasia', historia: true, nome: 'A Cela da Masmorra', tipo: 'indireta', sub: 'normal', arte: '⛓️', foto: 'carta-historia-cela', gatilho: 'ataque', fx: 'destruirAtacante',
-    efeito: 'Quando um adversário atacar você: o chão abre. Mande o Personagem que atacou para o Cemitério.', sabor: 'O Pedro era o guarda. Dormiu, e a cela ficou com fome.' },
+  histCela: { mundo: 'fantasia', historia: true, nome: 'A Cela da Masmorra', tipo: 'indireta', sub: 'normal', arte: '⛓️', foto: 'carta-historia-cela', gatilho: 'ataque', fx: 'prender',
+    efeito: 'Quando o adversário atacar: a grade cai e o ataque para. Quem atacou fica preso até o fim do próximo turno dele (não ataca, não muda de posição, não usa efeito).', sabor: 'O Pedro era o guarda. Dormiu em cima da chave.' },
   // ---------- v142: cartas novas, com jogadas mais variadas (pedido do Carlos, 21/12/2026) ----------
   // lado do bem (A Guilda): protege, segura a batalha, chama gente e prepara Sincros
   histEspelho: { mundo: 'fantasia', historia: true, nome: 'O Espelho da Torre', tipo: 'indireta', sub: 'normal', arte: '🪞', foto: 'carta-historia-espelho', gatilho: 'ataque', fx: 'refletir',
@@ -90,6 +90,174 @@ Object.assign(window.CARTAS, {
     hab: { quando: 'turno', fx: 'cobranca', n: 150, texto: 'No começo de cada turno seu: cobra a taxa da mão cheia. O adversário perde 150 de Paciência por carta na mão.' },
     sabor: 'Cobra até o ar que você respira. Com juros de lua cheia.' },
 });
+
+/* v166 · mais 67 cartas do reino (pedido do Carlos, 24/12/2026: "bem mais" cartas, com efeitos variados mesmo, e as pessoas novas).
+   Cada uma faz uma coisa diferente: ver o topo do baralho, bomba, férias, ficha, isca, cópia, eco, troca de dono, contínua com prazo...
+   O que cada fx faz está no regras-historia.js. "foto" ainda pode ser uma montagem (ver acervo/CLAUDE.md). */
+Object.assign(window.CARTAS, {
+  // ---------- pessoas novas da Guilda, da Coroa e do reino ----------
+  histJosineide: { mundo: 'fantasia', historia: true, nome: 'Josineide, a Maga do Grande Cristal', tipo: 'parente', nivel: 4, atk: 1500, def: 1700, attr: 'estudo', papel: 'A Guilda', arte: '🔮', foto: 'carta-historia-josineide',
+    hab: { quando: 'entrar', fx: 'espiarTopo', n: 3, texto: 'Ao entrar: olhou no cristal. Veja as 3 cartas do topo do seu baralho, fique com 1 e ponha as outras no fundo.' }, sabor: 'O cristal mostra o futuro. Ela só queria saber o fim da novela.' },
+  histSeuPlacido: { mundo: 'fantasia', historia: true, nome: 'Seu Plácido, o Cavaleiro de Aço', tipo: 'parente', nivel: 5, atk: 2200, def: 1900, attr: 'familia', papel: 'O Reino', arte: '🛡️', foto: 'carta-historia-seu-placido',
+    hab: { quando: 'sempre', fx: 'perfura', texto: 'Fúria de Aço: quando ele ataca alguém em defesa, a diferença entre o ATQ dele e a DEF também tira Paciência.' }, sabor: 'O filho toca alaúde. Ele toca espada.' },
+  histJordelia: { mundo: 'fantasia', historia: true, nome: 'Jordélia, a Arqueira da Mata', tipo: 'parente', nivel: 3, atk: 1400, def: 1000, attr: 'resenha', papel: 'A Guilda', arte: '🏹', foto: 'carta-historia-jordelia',
+    hab: { quando: 'sempre', fx: 'atacaDireto', texto: 'Chuva de Flechas: pode atacar direto mesmo com gente na frente (nesse caso, tira metade do ATQ dela).' }, sabor: 'Acertou a maçã. E o chapéu. E a placa da taverna.' },
+  histNilo: { mundo: 'fantasia', historia: true, nome: 'Nilo, o Curandeiro das Poções', tipo: 'parente', nivel: 3, atk: 1000, def: 1700, attr: 'amor', papel: 'A Guilda', arte: '⚗️', foto: 'carta-historia-nilo',
+    hab: { quando: 'entrar', fx: 'recuperarTruque', texto: 'Ao entrar: achou o frasco certo. Traga 1 Truque do seu Cemitério de volta para a mão.' }, sabor: 'A azul cura. A verde também. A marrom é café.' },
+  histCamelia: { mundo: 'fantasia', historia: true, nome: 'Camélia, a Paladina Dourada', tipo: 'parente', nivel: 6, atk: 2200, def: 2300, attr: 'amor', papel: 'O Reino', arte: '❄️', foto: 'carta-historia-camelia',
+    hab: [{ quando: 'entrar', fx: 'congelar', alvo: 'parenteAdv', texto: 'Ao entrar: Nevasca! 1 Personagem do adversário vira para baixo, em defesa.' },
+      { quando: 'sempre', fx: 'escudoTurno', texto: 'Armadura dourada: na primeira vez, em cada turno, que ela iria para o Cemitério, ela não vai.' }], sabor: 'Brilha tanto que o dragão pediu óculos escuros.' },
+  histDuda: { mundo: 'fantasia', historia: true, nome: 'Duda, a Vidente das Estrelas', tipo: 'parente', nivel: 2, atk: 1100, def: 900, attr: 'resenha', papel: 'A Guilda', arte: '🔮', foto: 'carta-historia-duda',
+    hab: { quando: 'causou', fx: 'comprar', n: 1, texto: 'Quando ela tira Paciência em batalha: as estrelas já tinham avisado. Compre 1 carta.' }, sabor: 'As estrelas disseram que ia chover. Choveu dentro da taverna.' },
+  histChiquinho: { mundo: 'fantasia', historia: true, nome: 'Chiquinho, o Andarilho', tipo: 'parente', nivel: 4, atk: 1400, def: 1100, attr: 'resenha', papel: 'O Reino', arte: '🕶️', foto: 'carta-historia-chiquinho',
+    hab: { quando: 'sempre', fx: 'duasVezes', texto: 'Rajada de Golpes: pode atacar duas vezes em cada turno.' }, sabor: 'Chegou sem avisar, contou três histórias e já estava na porta.' },
+  histKarolyanne: { mundo: 'fantasia', historia: true, nome: 'Karolyanne, a Feiticeira dos Meteoros', tipo: 'parente', nivel: 6, atk: 2300, def: 1600, attr: 'estudo', papel: 'A Coroa Partida', arte: '☄️', foto: 'carta-historia-karolyanne',
+    hab: { quando: 'ativar', fx: 'descartaDestroi', alvo: 'parenteAdv', texto: '1 vez por turno: descarte 1 carta da mão e mande 1 Personagem do adversário para o Cemitério.' }, sabor: 'O meteoro cai onde ela olha. Melhor não olhar de volta.' },
+  histAnamary: { mundo: 'fantasia', historia: true, nome: 'Tia Anamary, a Nobre das Moedas', tipo: 'parente', nivel: 5, atk: 2000, def: 1900, attr: 'familia', papel: 'O Reino', arte: '🪙', foto: 'carta-historia-anamary',
+    hab: { quando: 'sempre', fx: 'semResposta', texto: 'Revoada Dourada: quando ela ataca, o adversário não pode responder.' }, sabor: 'Jogou as moedas para o alto. Ninguém mais prestou atenção em nada.' },
+  histCarlito: { mundo: 'fantasia', historia: true, nome: 'Carlito, o Ferreiro da Forja', tipo: 'parente', nivel: 5, atk: 2000, def: 1800, attr: 'familia', papel: 'O Reino', arte: '⚒️', foto: 'carta-historia-carlito',
+    hab: { quando: 'venceu', fx: 'temperar', n: 400, texto: 'Golpe da Forja: quando vence uma batalha, ganha 400 de ATQ enquanto estiver no campo.' }, sabor: 'Bateu no ferro enquanto estava quente. E depois também.' },
+  histPlacidoBardo: { mundo: 'fantasia', historia: true, nome: 'Plácido, o Bardo do Acorde Final', tipo: 'parente', nivel: 5, atk: 1900, def: 1600, attr: 'resenha', papel: 'A Guilda', arte: '🎼', foto: 'carta-historia-placido-bardo',
+    hab: { quando: 'entrar', fx: 'bis', alvo: 'parenteMeu', texto: 'Ao entrar: Acorde Final. 1 Personagem seu pode atacar duas vezes neste turno.' }, sabor: 'A corda arrebentou no refrão. Ele chamou de estilo.' },
+  // ---------- os quatro e a família, com papéis novos ----------
+  histVirnaCupido: { mundo: 'fantasia', historia: true, nome: 'Virna, a Cupido da Guilda', tipo: 'parente', nivel: 3, atk: 1200, def: 1400, attr: 'amor', papel: 'A Guilda', arte: '💘', foto: 'carta-historia-virna-cupido',
+    hab: { quando: 'entrar', fx: 'cupido', alvo: 'parenteAdv', texto: 'Ao entrar: flechou 1 Personagem do adversário. Os dois ficam amarrados: se um for para o Cemitério, o outro vai junto.' }, sabor: 'Já juntou metade do reino. A outra metade está na fila.' },
+  histPedroIsca: { mundo: 'fantasia', historia: true, nome: 'Pedro, o Escudo da Taverna', tipo: 'parente', nivel: 4, atk: 900, def: 2100, attr: 'familia', papel: 'A Guilda', arte: '🧱', foto: 'carta-historia-pedro-escudo',
+    hab: { quando: 'sempre', fx: 'provoca', texto: 'Enquanto ele estiver para cima, o adversário só pode atacar o Pedro.' }, sabor: 'Alguém gritou "segura!". Ele segurou.' },
+  histMilenaCarroceira: { mundo: 'fantasia', historia: true, nome: 'Milena, Carroceira sem Freio', tipo: 'parente', nivel: 4, atk: 1700, def: 1000, attr: 'bicho', papel: 'A Guilda', arte: '🛞', foto: 'carta-historia-milena-carroceira',
+    hab: { quando: 'venceu', fx: 'atropelar', texto: 'Quando ela vence uma batalha: não deu para frear. O adversário perde a metade do ATQ de quem caiu.' }, sabor: '"A lhama sabe o caminho." A lhama não sabia.' },
+  histCarlosDisfarce: { mundo: 'fantasia', historia: true, nome: 'Carlos, o Mestre dos Disfarces', tipo: 'parente', nivel: 4, atk: 1000, def: 1000, attr: 'estudo', papel: 'A Guilda', arte: '🥸', foto: 'carta-historia-carlos-disfarce',
+    hab: { quando: 'entrar', fx: 'copiarForca', alvo: 'parenteAdv', texto: 'Ao entrar: escolha 1 Personagem do adversário. Ele fica com o mesmo ATQ e a mesma DEF, enquanto estiver no campo.' }, sabor: 'O bigode é falso. A confiança, não.' },
+  histCarlotinhoBolso: { mundo: 'fantasia', historia: true, nome: 'Carlotinho de Bolso', tipo: 'parente', nivel: 1, atk: 300, def: 300, attr: 'bicho', papel: 'A Guilda', arte: '🧸', foto: 'carta-historia-carlotinho-bolso',
+    hab: { quando: 'mao', gatilho: 'ataque', soDireto: true, fx: 'semDano', texto: 'Da mão: quando o adversário atacar direto, descarte esta carta. Neste turno você não perde Paciência em batalha.' }, sabor: 'Cabe no bolso. Segura um dragão.' },
+  histAmoraVidas: { mundo: 'fantasia', historia: true, nome: 'Amora, Sete Vidas', tipo: 'parente', nivel: 1, atk: 300, def: 900, attr: 'bicho', papel: 'A Guilda', arte: '🐈', foto: 'carta-historia-amora-vidas',
+    hab: { quando: 'renascer', fx: 'voltar', texto: 'Sete vidas: se você começar a vez sem nenhum Personagem no campo, ela volta do Cemitério, em defesa.' }, sabor: 'Caiu de pé. De novo.' },
+  histBibiaInquisidora: { mundo: 'fantasia', historia: true, nome: 'Tia Bibia, a Grande Inquisidora', tipo: 'parente', nivel: 4, atk: 1500, def: 1500, attr: 'familia', papel: 'O Reino', arte: '❓', foto: 'carta-historia-bibia-inquisidora',
+    hab: { quando: 'entrar', fx: 'espiarMao', texto: 'Ao entrar: fez as perguntas de sempre. Veja a mão do adversário e mande 1 carta dela para o fundo do baralho dele.' }, sabor: '"E os estudos? E o namoro? E essa carta aí?"' },
+  histZeneCofre: { mundo: 'fantasia', historia: true, nome: 'Tio Zenê, o Guardião do Cofre', tipo: 'parente', nivel: 5, atk: 1700, def: 2200, attr: 'familia', papel: 'O Reino', arte: '🔐', foto: 'carta-historia-zene-cofre',
+    hab: { quando: 'rapido', gatilho: 'dano', fx: 'cofrinho', texto: 'Efeito rápido (1 vez por turno): quando você perder Paciência, recupere a metade do que perdeu e compre 1 carta.' }, sabor: 'Nenhuma moeda sai daqui sem recibo.' },
+  histHeitorFiscal: { mundo: 'fantasia', historia: true, nome: 'Heitor, o Fiscal do Portão', tipo: 'parente', nivel: 4, atk: 1700, def: 1500, attr: 'familia', papel: 'O Reino', arte: '📋', foto: 'carta-historia-heitor-fiscal',
+    hab: { quando: 'rapido', gatilho: 'invocacao', soEspecial: true, fx: 'meiaForca', texto: 'Efeito rápido (1 vez por turno): quando o adversário fizer uma Invocação Especial ou Sincro, quem entrou fica com metade do ATQ e da DEF.' }, sabor: 'Sem o nome na lista, entra pela metade.' },
+  histLucymarDormir: { mundo: 'fantasia', historia: true, nome: 'Dona Lucymar e a Hora de Dormir', tipo: 'parente', nivel: 4, atk: 1200, def: 2000, attr: 'familia', papel: 'O Reino', arte: '🕯️', foto: 'carta-historia-lucymar-dormir',
+    hab: { quando: 'ativar', fx: 'prender', alvo: 'parenteAdv', texto: '1 vez por turno: mandou 1 Personagem do adversário para a cama. Ele fica preso até o fim do próximo turno dele (não ataca, não muda de posição, não usa efeito).' }, sabor: 'Já passou das dez. No reino inteiro.' },
+
+  // ---------- Truques ----------
+  histMapa: { mundo: 'fantasia', historia: true, nome: 'O Mapa Rabiscado', tipo: 'truque', sub: 'normal', arte: '🗺️', foto: 'carta-historia-mapa', fx: 'espiarTopo', n: 5,
+    efeito: 'Veja as 5 cartas do topo do seu baralho, fique com 1 e ponha as outras no fundo.', sabor: 'O X marca o lugar. O resto é mancha de molho.' },
+  histCardapio: { mundo: 'fantasia', historia: true, nome: 'O Cardápio da Taverna', tipo: 'truque', sub: 'normal', arte: '📜', foto: 'carta-historia-cardapio', fx: 'cardapio',
+    ops: [{ id: 'prato', nome: 'Prato do Guerreiro', texto: 'O seu Personagem mais forte ganha 800 de ATQ até o fim do turno.', fx: 'buff', n: 800, alvo: 'forte' }, { id: 'caldo', nome: 'Caldo da Tia', texto: 'Recupere 1000 de Paciência.', fx: 'curar', n: 1000 }, { id: 'viagem', nome: 'Quentinha para Viagem', texto: 'Compre 1 carta.', fx: 'comprar', n: 1 }],
+    efeito: 'Escolha 1: o seu Personagem mais forte ganha 800 de ATQ neste turno; ou recupere 1000 de Paciência; ou compre 1 carta.', sabor: 'O garçom recomenda tudo. O garçom é primo do cozinheiro.' },
+  histNinhada: { mundo: 'fantasia', historia: true, nome: 'Ninhada de Lhamas', tipo: 'truque', sub: 'normal', arte: '🦙', foto: 'carta-historia-ninhada', fx: 'fichas', qualFicha: 'lhaminha', n: 2,
+    efeito: 'Entram no seu campo 2 fichas Lhaminha (1 estrela, ATQ 500, DEF 700), em defesa. Servem de sacrifício.', sabor: 'Vieram duas. Já tem disputa pelo nome.' },
+  histBarril: { mundo: 'fantasia', historia: true, nome: 'O Barril que Não Era de Suco', tipo: 'truque', sub: 'normal', arte: '🛢️', foto: 'carta-historia-barril', fx: 'bomba', alvo: 'parenteAdv', n: 500,
+    efeito: 'Escolha 1 Personagem do adversário: no fim do próximo turno dele, o barril estoura. Ele vai para o Cemitério e o dono perde 500 de Paciência.', sabor: 'Tic, tac. O garçom jurou que era a tampa.' },
+  histTudoNada: { mundo: 'fantasia', historia: true, nome: 'Tudo ou Nada', tipo: 'truque', sub: 'normal', arte: '🎲', foto: 'carta-historia-tudo-nada', fx: 'tudoNada', alvo: 'parenteMeu',
+    efeito: 'O ATQ de 1 Personagem seu dobra até o fim do turno. Depois, ele vai para o Cemitério.', sabor: '"Confia." Foi a última coisa que ele disse.' },
+  histMaisUma: { mundo: 'fantasia', historia: true, nome: 'Mais Uma! Mais Uma!', tipo: 'truque', sub: 'normal', arte: '👏', foto: 'carta-historia-mais-uma', fx: 'bis', alvo: 'parenteMeu',
+    efeito: '1 Personagem seu pode atacar duas vezes neste turno.', sabor: 'A plateia pediu bis. O adversário, não.' },
+  histFaxina: { mundo: 'fantasia', historia: true, nome: 'Faxina de Sexta-Feira', tipo: 'truque', sub: 'normal', arte: '🧹', foto: 'carta-historia-faxina', fx: 'faxina',
+    efeito: 'Todas as cartas de trás, dos dois lados, voltam para a mão de quem jogou.', sabor: 'Embaixo do tapete tinha quatro armadilhas e um pé de meia.' },
+  histBazar: { mundo: 'fantasia', historia: true, nome: 'O Bazar da Guilda', tipo: 'truque', sub: 'normal', arte: '🏪', foto: 'carta-historia-bazar', fx: 'bazar', k: 3, n: 2,
+    efeito: 'Devolva 3 Personagens do seu Cemitério para o baralho e compre 2 cartas.', sabor: 'Usado, lavado e quase sem mordida.' },
+  histEncomenda: { mundo: 'fantasia', historia: true, nome: 'A Encomenda Chegou!', tipo: 'truque', sub: 'normal', arte: '📦', foto: 'carta-historia-encomenda', fx: 'encomenda', custo: 800, n: 5,
+    efeito: 'Pague 800 de Paciência: veja 5 cartas do seu baralho, escolha 1 para a mão e embaralhe.', sabor: 'O pombo cobra na entrega. E não dá troco.' },
+  histSilencio: { mundo: 'fantasia', historia: true, nome: 'Silêncio na Biblioteca!', tipo: 'truque', sub: 'rapida', gatilho: 'ativacao', arte: '🤫', foto: 'carta-historia-silencio', fx: 'calar',
+    efeito: 'Rápido: o adversário não pode usar Truques no próximo turno dele (ou no resto deste, se for a vez dele).', sabor: 'Psiu. PSIU!' },
+  histCaraCoroa: { mundo: 'fantasia', historia: true, nome: 'Cara ou Coroa', tipo: 'truque', sub: 'normal', arte: '🪙', foto: 'carta-historia-cara-coroa', fx: 'caraCoroa', n: 500,
+    efeito: 'Jogue a moeda. Cara: o Personagem mais forte do adversário vai para o Cemitério. Coroa: você perde 500 de Paciência.', sabor: 'A moeda é do Tio Zenê. Ele quer de volta.' },
+  histDivide: { mundo: 'fantasia', historia: true, nome: 'Divide a Conta!', tipo: 'truque', sub: 'normal', arte: '🧾', foto: 'carta-historia-divide-conta', fx: 'dividir', n: 1500,
+    efeito: 'Só se você tiver menos Paciência: o adversário perde a metade da diferença (até 1500) e você recupera o mesmo tanto.', sabor: 'Quem pediu a entrada que pague a entrada.' },
+  histTrazMais: { mundo: 'fantasia', historia: true, nome: 'Traz Mais Um!', tipo: 'truque', sub: 'normal', arte: '🪑', foto: 'carta-historia-traz-mais', fx: 'maisUm',
+    efeito: 'Neste turno você pode invocar mais 1 Personagem da mão.', sabor: 'Onde sentam cinco, sentam seis.' },
+  histFerias: { mundo: 'fantasia', historia: true, nome: 'Uma Semana na Praia', tipo: 'truque', sub: 'normal', arte: '🏖️', foto: 'carta-historia-ferias', fx: 'ferias', alvo: 'parenteAdv',
+    efeito: '1 Personagem do adversário sai do campo, perde o próximo turno do dono e volta no turno seguinte dele.', sabor: 'Voltou vermelho, sem a chave e com um colar de concha.' },
+  histImitacao: { mundo: 'fantasia', historia: true, nome: 'Imitação Barata', tipo: 'truque', sub: 'normal', arte: '🎭', foto: 'carta-historia-imitacao', fx: 'imitar', alvo: 'parenteMeu',
+    efeito: 'O ATQ de 1 Personagem seu fica igual ao do Personagem mais forte do adversário até o fim do turno.', sabor: 'De longe, é idêntico.' },
+  histQuedaBraco: { mundo: 'fantasia', historia: true, nome: 'Queda de Braço', tipo: 'truque', sub: 'normal', arte: '💪', foto: 'carta-historia-queda-braco', fx: 'quedaBraco', alvo: 'parenteAdv', n: 600,
+    efeito: '1 Personagem do adversário perde 600 de ATQ, e o seu mais forte ganha 600, até o fim do turno.', sabor: 'A mesa também perdeu.' },
+  histMartelo: { mundo: 'fantasia', historia: true, nome: 'O Martelo do Carlito', tipo: 'truque', sub: 'equip', arte: '🔨', foto: 'carta-historia-martelo-carlito', fx: 'equipar', alvo: 'parenteMeu', equip: { atk: 300, perfura: true },
+    efeito: 'Equipe a um Personagem seu: ele ganha 300 de ATQ e atravessa a defesa (contra quem está em defesa, a diferença também tira Paciência).', sabor: 'Se o primeiro golpe não resolver, era para ser o segundo.' },
+  histUniao: { mundo: 'fantasia', historia: true, nome: 'A União dos Pequenos', tipo: 'truque', sub: 'continua', arte: '🧥', foto: 'carta-historia-uniao-pequenos', fx: 'ficar', aura: { atk: 600, def: 400, ate: 3 },
+    efeito: 'Fica no campo. Os seus Personagens de até 3 estrelas ganham 600 de ATQ e 400 de DEF.', sabor: 'Um em cima do outro, embaixo de um sobretudo só.' },
+  histFechadura: { mundo: 'fantasia', historia: true, nome: 'Espiar pela Fechadura', tipo: 'truque', sub: 'normal', arte: '🗝️', foto: 'carta-historia-fechadura', fx: 'espiarMao',
+    efeito: 'Veja a mão do adversário e mande 1 carta dela para o fundo do baralho dele.', sabor: '"Eu só ia bater na porta."' },
+  histAmigoSecreto: { mundo: 'fantasia', historia: true, nome: 'Amigo Secreto da Guilda', tipo: 'truque', sub: 'normal', arte: '🎁', foto: 'carta-historia-amigo-secreto', fx: 'amigoSecreto',
+    efeito: 'Cada um escolhe 1 carta da própria mão e dá para o outro. Depois, os dois compram 1 carta.', sabor: 'Valor máximo: dez moedas. Ganhou uma meia. Uma.' },
+  histGrupo: { mundo: 'fantasia', historia: true, nome: 'O Grupo da Família', tipo: 'truque', sub: 'normal', arte: '💬', foto: 'carta-historia-grupo', fx: 'grupo',
+    efeito: 'Compre 1 carta. Com dois dos quatro (Carlos, Virna, Pedro ou Milena) para cima no seu campo, compre 2.', sabor: '312 mensagens não lidas. 300 são bom dia.' },
+  histCapa: { mundo: 'fantasia', historia: true, nome: 'A Capa do Herói (Alugada)', tipo: 'truque', sub: 'equip', arte: '🧣', foto: 'carta-historia-capa', fx: 'equipar', alvo: 'parenteMeu', equip: { atk: 200, def: 300, protege: true },
+    efeito: 'Equipe a um Personagem seu: ele ganha 200 de ATQ e 300 de DEF. Se ele fosse para o Cemitério, a capa vai no lugar.', sabor: 'Devolver até segunda, lavada.' },
+  histGrita: { mundo: 'fantasia', historia: true, nome: 'Grita que Ele Vem!', tipo: 'truque', sub: 'rapida', gatilho: 'ataque', arte: '📣', foto: 'carta-historia-grita', fx: 'provocar', alvo: 'parenteMeu', n: 800,
+    efeito: 'Rápido (dá para usar quando te atacarem): 1 Personagem seu ganha 800 de DEF e chama a briga para si. No turno do adversário, ele só pode atacar esse.', sabor: 'Funciona com dragão, ladrão e cobrador.' },
+  histTelhado: { mundo: 'fantasia', historia: true, nome: 'O Atalho pelo Telhado', tipo: 'truque', sub: 'normal', arte: '🏚️', foto: 'carta-historia-telhado', fx: 'diretoAgora', alvo: 'parenteMeu',
+    efeito: '1 Personagem seu pode atacar direto neste turno, mesmo com gente na frente (tira metade do ATQ dele).', sabor: 'Três telhas quebradas e um gato ofendido.' },
+  histEsqueceu: { mundo: 'fantasia', historia: true, nome: 'Esqueceu o que Ia Dizer', tipo: 'truque', sub: 'normal', arte: '💭', foto: 'carta-historia-esqueceu', fx: 'esquecer', alvo: 'parenteAdv', n: 400,
+    efeito: '1 Personagem do adversário perde os efeitos enquanto estiver no campo e 400 de ATQ neste turno.', sabor: '"Era importante. Era... era sobre o quê?"' },
+  histGuardas: { mundo: 'fantasia', historia: true, nome: 'Chamem a Guarda!', tipo: 'truque', sub: 'normal', arte: '💂', foto: 'carta-historia-guardas', fx: 'fichas', qualFicha: 'guardinha', n: 2,
+    efeito: 'Entram no seu campo 2 fichas Guarda Sonolento (2 estrelas, ATQ 700, DEF 900), em defesa. Servem de sacrifício.', sabor: 'Dos doze, dois estavam acordados. Mais ou menos.' },
+
+  // ---------- Indiretas ----------
+  histErrou: { mundo: 'fantasia', historia: true, nome: 'Errou de Alvo', tipo: 'indireta', sub: 'normal', gatilho: 'ataque', arte: '🎯', foto: 'carta-historia-errou', fx: 'desviarAtaque',
+    efeito: 'Quando o adversário atacar: o golpe vai para outro Personagem do próprio adversário. Se ele só tiver esse, o ataque para.', sabor: '"Eu falei esquerda." "A minha ou a sua?"' },
+  histTambemQuero: { mundo: 'fantasia', historia: true, nome: 'Também Quero!', tipo: 'indireta', sub: 'normal', gatilho: 'compra', arte: '🙋', foto: 'carta-historia-tambem-quero', fx: 'tambemCompro',
+    efeito: 'Quando o adversário comprar cartas por um efeito: compre a mesma quantidade (até 3).', sabor: 'Se tem para um, tem para todos. Regra da casa.' },
+  histXarope: { mundo: 'fantasia', historia: true, nome: 'Trocaram o Xarope', tipo: 'indireta', sub: 'normal', gatilho: 'cura', arte: '🧪', foto: 'carta-historia-xarope', fx: 'xarope',
+    efeito: 'Quando o adversário recuperar Paciência: a cura vira dano. Ele perde essa quantia em vez de ganhar.', sabor: 'O rótulo dizia "melhoras". A letra miúda dizia outra coisa.' },
+  histMexeu: { mundo: 'fantasia', historia: true, nome: 'Mexeu com Um, Mexeu com Todos', tipo: 'indireta', sub: 'normal', gatilho: 'destruido', arte: '👨‍👩‍👧‍👦', foto: 'carta-historia-mexeu', fx: 'invocarDoBaralho', nivelMax: 4,
+    efeito: 'Quando um Personagem seu for para o Cemitério: traga do baralho para o campo 1 Personagem de até 4 estrelas.', sabor: 'Virou a esquina com a família inteira.' },
+  histCaiJunto: { mundo: 'fantasia', historia: true, nome: 'Se Eu Caio, Você Cai', tipo: 'indireta', sub: 'normal', gatilho: 'destruido', arte: '🪂', foto: 'carta-historia-cai-junto', fx: 'destruir', alvo: 'parenteAdv',
+    efeito: 'Quando um Personagem seu for para o Cemitério: leve junto 1 Personagem do adversário.', sabor: 'Segurou no casaco do outro na hora H.' },
+  histTroco: { mundo: 'fantasia', historia: true, nome: 'O Troco na Mesma Moeda', tipo: 'indireta', sub: 'normal', gatilho: 'dano', arte: '💰', foto: 'carta-historia-troco', fx: 'troco', n: 1500,
+    efeito: 'Quando você perder Paciência: o adversário perde a mesma quantia (até 1500).', sabor: 'Contado, conferido e devolvido.' },
+  histCofrinho: { mundo: 'fantasia', historia: true, nome: 'Quebraram o Cofrinho', tipo: 'indireta', sub: 'normal', gatilho: 'dano', arte: '🐷', foto: 'carta-historia-cofrinho', fx: 'cofrinho',
+    efeito: 'Quando você perder Paciência: recupere a metade do que perdeu e compre 1 carta.', sabor: 'Três moedas, um botão e um bilhete: "devo dez".' },
+  histDeixa: { mundo: 'fantasia', historia: true, nome: 'Deixa que Eu Levo!', tipo: 'indireta', sub: 'normal', gatilho: 'ataque', soDireto: true, arte: '🦸', foto: 'carta-historia-deixa', fx: 'entraNaFrente', nivelMax: 4,
+    efeito: 'Quando o adversário atacar direto: 1 Personagem de até 4 estrelas pula da sua mão para o campo, em defesa, e recebe o golpe.', sabor: 'Disse que era só um arranhão. Eram sete.' },
+  histCansaco: { mundo: 'fantasia', historia: true, nome: 'Bateu o Cansaço', tipo: 'indireta', sub: 'normal', gatilho: 'fimTurno', arte: '🥱', foto: 'carta-historia-cansaco', fx: 'cansar',
+    efeito: 'No fim do turno do adversário: quem atacou vai para a defesa e fica preso até o fim do próximo turno dele.', sabor: 'A armadura pesa mais depois do almoço.' },
+  histCatraca: { mundo: 'fantasia', historia: true, nome: 'A Catraca da Ponte', tipo: 'indireta', sub: 'continua', gatilho: 'ataque', arte: '🚧', foto: 'carta-historia-catraca', fx: 'catraca', taxa: 300, prazo: 3,
+    efeito: 'Quando o adversário atacar: fica no campo por 3 turnos dele. Cada ataque custa 300 de Paciência para quem ataca.', sabor: 'Passa devagar. Ela aperta.' },
+  histCabeca: { mundo: 'fantasia', historia: true, nome: 'Cuidado com a Cabeça!', tipo: 'indireta', sub: 'continua', gatilho: 'ataque', arte: '🪵', foto: 'carta-historia-cabeca', fx: 'teto', altura: 5, prazo: 2,
+    efeito: 'Quando um Personagem de 5 estrelas ou mais atacar: ele bate a cabeça e para. Fica no campo por 2 turnos do adversário: ninguém de 5 estrelas ou mais dele ataca.', sabor: 'A porta foi feita para gente de até quatro estrelas.' },
+  histCincoMinutos: { mundo: 'fantasia', historia: true, nome: 'Só Mais Cinco Minutinhos', tipo: 'indireta', sub: 'normal', gatilho: 'destruido', arte: '⏰', foto: 'carta-historia-cinco-minutos', fx: 'voltaJa',
+    efeito: 'Quando um Personagem seu for para o Cemitério: ele volta para o campo e fica até o fim do seu próximo turno.', sabor: 'Cinco minutos, no relógio do Pedro.' },
+  histDado: { mundo: 'fantasia', historia: true, nome: 'O Dado do Mestre', tipo: 'indireta', sub: 'normal', gatilho: 'ataque', arte: '🎲', foto: 'carta-historia-dado', fx: 'dadoMestre',
+    efeito: 'Quando o adversário atacar, role 1 dado. 1: nada. 2 ou 3: o atacante perde metade do ATQ. 4 ou 5: o ataque para. 6: para, e metade do golpe volta nele.', sabor: '"Rola de novo." "Não."' },
+  histEco: { mundo: 'fantasia', historia: true, nome: 'O Eco da Torre', tipo: 'indireta', sub: 'normal', gatilho: 'ativacao', arte: '🔔', foto: 'carta-historia-eco', fx: 'eco',
+    efeito: 'Quando o adversário ativar um Truque: o mesmo efeito acontece para você também.', sabor: 'Tem alguém aí? ...tem alguém aí?' },
+  histPirata: { mundo: 'fantasia', historia: true, nome: 'Cópia Pirata', tipo: 'indireta', sub: 'normal', gatilho: 'invocacao', minAtk: 1000, arte: '📼', foto: 'carta-historia-pirata', fx: 'copiaPirata',
+    efeito: 'Quando o adversário invocar um Personagem de ATQ 1000 ou mais: entra no seu campo uma ficha igual a ele, com o mesmo ATQ e a mesma DEF.', sabor: 'Gravada por cima de outra. No meio aparece um casamento.' },
+  histPressa: { mundo: 'fantasia', historia: true, nome: 'Com Pressa Sai Malfeito', tipo: 'indireta', sub: 'normal', gatilho: 'invocacao', soEspecial: true, arte: '⏳', foto: 'carta-historia-pressa', fx: 'meiaForca',
+    efeito: 'Quando o adversário fizer uma Invocação Especial ou Sincro: quem entrou fica com metade do ATQ e da DEF.', sabor: 'Veio sem uma bota. Ninguém quis avisar.' },
+  histCavaleiroNegro: { mundo: 'fantasia', historia: true, nome: 'A Emboscada do Cavaleiro Negro', tipo: 'indireta', sub: 'normal', gatilho: 'fimTurno', arte: '🌑', foto: 'carta-historia-cavaleiro-negro', fx: 'contraAtaque',
+    efeito: 'No fim do turno do adversário: o seu Personagem mais forte sai da sombra e ataca.', sabor: 'Estava atrás da cortina desde terça.' },
+  histVelas: { mundo: 'fantasia', historia: true, nome: 'Apagaram as Velas', tipo: 'indireta', sub: 'normal', gatilho: 'fimTurno', arte: '🕯️', foto: 'carta-historia-velas', fx: 'apagaTudo',
+    efeito: 'No fim do turno do adversário: todos os Personagens do campo, dos dois lados, viram para baixo, em defesa.', sabor: 'Alguém cantou parabéns e soprou.' },
+  histFigurinha: { mundo: 'fantasia', historia: true, nome: 'Troca de Figurinhas', tipo: 'indireta', sub: 'normal', gatilho: 'invocacao', minAtk: 1500, arte: '🔁', foto: 'carta-historia-figurinha', fx: 'trocarDono',
+    efeito: 'Quando o adversário invocar um Personagem de ATQ 1500 ou mais: troque o seu Personagem mais fraco por ele.', sabor: 'Deu uma repetida e levou a brilhante.' },
+  histCheque: { mundo: 'fantasia', historia: true, nome: 'Cheque Sem Fundo', tipo: 'indireta', sub: 'normal', gatilho: 'ativacao', arte: '🖋️', foto: 'carta-historia-cheque', fx: 'cheque', n: 1000,
+    efeito: 'Quando o adversário ativar um Truque: ele escolhe. Ou paga 1000 de Paciência, ou o Truque é anulado.', sabor: 'O banco do reino pediu para ligar amanhã.' },
+  histHeranca: { mundo: 'fantasia', historia: true, nome: 'A Herança do Baú', tipo: 'indireta', sub: 'normal', gatilho: 'destruido', soBatalha: true, arte: '🗃️', foto: 'carta-historia-heranca', fx: 'comprar', n: 2,
+    efeito: 'Quando um Personagem seu cair em batalha: compre 2 cartas.', sabor: 'Deixou um baú, uma dívida e a receita do molho.' },
+});
+
+/* v166 · fichas: Personagens que entram por efeito. Não vão para o baralho, não servem para a Sincro e somem ao sair do campo. */
+window.FICHAS = Object.assign(window.FICHAS || {}, {
+  lhaminha: { mundo: 'fantasia', nome: 'Lhaminha', nivel: 1, atk: 500, def: 700, attr: 'bicho', arte: '🦙', foto: 'carta-historia-lhaminha', sabor: 'Cabe no colo. Cospe igual às grandes.' },
+  guardinha: { mundo: 'fantasia', nome: 'Guarda Sonolento', nivel: 2, atk: 700, def: 900, attr: 'familia', arte: '💂', foto: 'carta-historia-guardinha', sabor: 'De pé, de elmo e de olhos fechados.' },
+  bau: { mundo: 'fantasia', nome: 'O Baú que Morde', nivel: 3, atk: 1000, def: 1800, attr: 'resenha', arte: '🧰', foto: 'carta-historia-bau-morde', sabor: 'Tinha dente demais para ser baú.' },
+  copia: { mundo: 'fantasia', nome: 'Cópia Pirata', nivel: 4, atk: 0, def: 0, attr: 'resenha', arte: '📼', sabor: 'A imagem treme um pouco. O soco, não.' },
+});
+
+/* v166 · na história, estas cartas antigas fazem outra coisa (as outras mesas continuam como sempre). Antes, quase toda resposta a um
+   ataque era "anule o ataque" ou "destrua quem atacou"; agora cada uma tem a sua. */
+(() => {
+  const M = (id, o) => { if (window.CARTAS[id]) window.CARTAS[id].naHistoria = o; };
+  M('fantEscudo', { fx: 'semDano', mais: { fx: 'comprar', n: 1 }, efeito: 'Quando o adversário atacar você: o escudo segura. Neste turno você não perde Paciência em batalha. Compre 1 carta.' });
+  M('fantBauFalso', { fx: 'bauVira', mais: null, efeito: 'Quando o adversário atacar: o baú abre a boca, entra no campo como Personagem (ATQ 1000, DEF 1800) e recebe o golpe.' });
+  M('fantCarruagem', { fx: 'devolverAtacante', mais: { fx: 'revidar', n: 300 }, efeito: 'Quando o adversário atacar: a carruagem não freou. Quem atacou volta para a mão do dono, que perde 300 de Paciência.' });
+  M('fantReforcos', { fx: 'reforcoFrente', mais: null, nivelMax: 4, attr: null, efeito: 'Quando o adversário atacar: 1 Personagem de até 4 estrelas vem do seu baralho, em defesa, e recebe o golpe.' });
+})();
 
 /* Sincro (Modo História): ficam no baralho extra de cada lado. Dois Personagens seus para cima com as MESMAS
    estrelas vão para o Cemitério e entra a Sincro dessas estrelas (v137, pedido do Carlos: a Sincro NÃO soma as
@@ -144,6 +312,7 @@ window.SINCROS = {
   // v147 · efeitos rápidos de Personagem (respondem na vez do adversário, 1 vez por turno, com a carta para cima)
   H('fantVirnaCleriga', { quando: 'rapido', gatilho: 'ataque', fx: 'enfraquecerAtacante', n: 600, texto: 'Efeito rápido (1 vez por turno, na vez do adversário): quando ele atacar, a Clériga ergue a mão e o atacante perde 600 de ATQ.' });
   H('fantMilenaDomadora', { quando: 'rapido', gatilho: 'invocacao', fx: 'adormecer', minAtk: 1500, texto: 'Efeito rápido (1 vez por turno, na vez do adversário): quando ele invocar um Personagem de ATQ 1500 ou mais, ela assobia e o invocado pega no sono (vira para baixo, em defesa).' });
+  if (window.CARTAS.fantPlacido) Object.assign(window.CARTAS.fantPlacido, { fotoH: 'carta-historia-placido' }); // o visual novo dele, só no Modo História
   H('fantPlacido', { quando: 'rapido', gatilho: 'ataque', fx: 'anularAtaque', texto: 'Efeito rápido (1 vez por turno, na vez do adversário): quando ele atacar, para o ataque no meio do caminho.' });
   H('fantGoodEnd', { quando: 'rapido', gatilho: 'livre', fx: 'buff', alvo: 'parenteMeu', n: 500, texto: 'Efeito rápido (1 vez por turno, na vez do adversário): em resposta a qualquer jogada dele, 1 Personagem seu ganha 500 de ATQ até o fim do turno.' });
   H('fantRosely', { quando: 'virar', fx: 'comprar', n: 1, texto: 'Ao ser virada: achou uma carta embaixo do balcão. Compre 1 carta.' });

@@ -16,7 +16,7 @@
     mundo: 'familia', mundoRobos: 'familia',
   };
   const RITMO = { calmo: 1.5, normal: 1, rapido: 0.55 };
-  const SUB = { normal: 'Normal', rapida: 'Rápido', lugar: 'Lugar', resposta: 'Resposta', equip: 'de Equipamento' };
+  const SUB = { normal: 'Normal', rapida: 'Rápido', lugar: 'Lugar', resposta: 'Resposta', equip: 'de Equipamento', continua: 'Contínuo' };
   const NORMAL = 'rotate(0deg) translateY(0px) scale(1)';
   // defesa: a carta deita do mesmo tamanho que tem em pé (a casa dela alarga e a fileira abre espaço)
   const DEFESA = 'rotate(90deg) translateY(0px) scale(1)';
@@ -57,6 +57,15 @@
     equipar: '<path d="M14.5 3.5 20.5 9.5 11 19l-6-6 9.5-9.5Z"/><path d="M4 20l3-3M14 6l4 4"/>',
     telacheia: '<path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/>',
     baixar: '<path d="M12 3v12M7 10l5 5 5-5M5 21h14"/>',
+    // v166: o que está valendo numa carta do campo (Modo História)
+    cadeado: '<rect x="4.5" y="10.5" width="15" height="10.5" rx="2"/><path d="M8 10.5V7a4 4 0 0 1 8 0v3.5M12 14.5v2.5"/>',
+    bomba: '<circle cx="9.6" cy="14.6" r="6.6" fill="currentColor"/><path d="M13.6 10.4l2.2-2.2" stroke-width="4"/><path d="M16.2 7.6c.8-2.4 2.6-2.9 4-2"/><path d="M21.4 1.8v1.7M22.9 8.2l-.9-1.3M17.6 2.6l1 1.1" stroke-width="1.8"/>',
+    ampulheta: '<path d="M6 3h12M6 21h12M7.5 3c0 5 4.5 6 4.5 9s-4.5 4-4.5 9M16.5 3c0 5-4.5 6-4.5 9s4.5 4 4.5 9"/>',
+    alvo: '<circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="3.6"/><path d="M12 1.5v4M12 18.5v4M1.5 12h4M18.5 12h4"/>',
+    metade: '<circle cx="12" cy="12" r="8.5"/><path d="M12 3.5v17M12 7h5.5M12 11h8M12 15h7M12 18.5h3.5"/>',
+    vazio: '<path d="M8.6 9a3.5 3.5 0 1 1 5.3 3c-1.3.8-1.9 1.4-1.9 2.9M12 18.6v.1"/>',
+    dobro: '<path d="M5 12l6-6 0 12zM13 12l6-6 0 12z" transform="matrix(-1 0 0 1 24 0)"/>',
+    pulo: '<path d="M3 17c2-9 13-11 17-3M20 8v6h-6"/>',
     faixas: '<rect x="3" y="4" width="18" height="4" rx="1"/><rect x="3" y="10" width="18" height="4" rx="1"/><rect x="3" y="16" width="18" height="4" rx="1"/>',
     colunas: '<rect x="3" y="4" width="5" height="16" rx="1"/><rect x="9.5" y="4" width="5" height="16" rx="1"/><rect x="16" y="4" width="5" height="16" rx="1"/>',
     escudo: '<path d="M12 3 4 6v6c0 5 3.5 8 8 9 4.5-1 8-4 8-9V6Z"/><path d="m9 12 2 2 4-4"/>',
@@ -376,7 +385,7 @@
   // foto pode ser uma lista: vale a primeira arte que existir (ex.: a arte própria da carta, depois a da foto)
   const fotosDe = c => [].concat(c.foto || []).map(f => String(f).toLowerCase());
   // v151: a cópia marcada pelo motor (Modo História) usa a segunda versão da arte, quando ela já existe
-  const arteDe = c => (c.arteB && c.fotoB && temArte(String(c.fotoB).toLowerCase()) ? String(c.fotoB).toLowerCase() : null) || fotosDe(c).find(temArte) || null;
+  const arteDe = c => (c.arteB && c.fotoB && temArte(String(c.fotoB).toLowerCase()) ? String(c.fotoB).toLowerCase() : null) || (c.fotoH && S && S.historia && temArte(c.fotoH) ? c.fotoH : null) || fotosDe(c).find(temArte) || null;
   let importando = '';
   const bancoArtes = () => new Promise((res, rej) => {
     const q = indexedDB.open('duelo-artes', 1);
@@ -491,13 +500,14 @@
   function tipoClasse(c) { return c.fusao ? 'fusao' : c.sincro ? 'sincro' : c.sub === 'lugar' ? 'lugar' : c.sub === 'equip' ? 'equip' : c.tipo; }
 
   function tipoDe(c) {
-    return c.fusao ? `Fusão · ${ATRIBUTOS[c.attr] || ''} · ${c.papel}` : c.sincro ? `Sincro · ${ATRIBUTOS[c.attr] || ''} · 2 de ${c.nivel} estrela${c.nivel > 1 ? 's' : ''}` : c.tipo === 'parente' ? `${c.especial ? '★ ' : ''}Personagem${c.especial ? ' Especial' : habs(c).length ? ' de Efeito' : ''} · ${ATRIBUTOS[c.attr] || ''} · ${c.papel}` : c.sub === 'lugar' ? `Lugar · ${ATRIBUTOS[c.alvoAttr] || 'todos'}` : c.sub === 'equip' ? 'Truque de Equipamento' : `${c.tipo === 'truque' ? 'Truque' : 'Indireta'} ${SUB[c.sub]}`;
+    return c.ficha ? `Ficha · ${ATRIBUTOS[c.attr] || ''}` : c.fusao ? `Fusão · ${ATRIBUTOS[c.attr] || ''} · ${c.papel}` : c.sincro ? `Sincro · ${ATRIBUTOS[c.attr] || ''} · 2 de ${c.nivel} estrela${c.nivel > 1 ? 's' : ''}` : c.tipo === 'parente' ? `${c.especial ? '★ ' : ''}Personagem${c.especial ? ' Especial' : habs(c).length ? ' de Efeito' : ''} · ${ATRIBUTOS[c.attr] || ''} · ${c.papel}` : c.sub === 'lugar' ? `Lugar · ${ATRIBUTOS[c.alvoAttr] || 'todos'}` : c.sub === 'equip' ? 'Truque de Equipamento' : `${c.tipo === 'truque' ? 'Truque' : 'Indireta'} ${c.sub === 'continua' && c.tipo === 'indireta' ? 'Contínua' : SUB[c.sub]}`;
   }
   function textoDe(c) {
     const chama = chamaNomes(c);
-    const regraChamado = chama.length ? `<b class="c-chamado">Invocação Especial: com ${esc(chama[0])} no seu campo, entra da mão sem sacrifício.</b> ` : '';
+    // v166: quem tem até 4 estrelas já entra sem sacrifício; para ele, o que a Invocação Especial poupa é a invocação do turno
+    const regraChamado = chama.length ? `<b class="c-chamado">Invocação Especial: com ${esc(chama[0])} no seu campo, ${(c.nivel || 0) >= 5 ? 'entra da mão sem sacrifício e' : 'pode entrar da mão'} sem gastar a invocação do turno.</b> ` : '';
     const regraFusao = c.fusao ? `<b class="c-chamado">Casamento: ${c.materiais.map(L => esc(L[0])).join(' + ')}. Não ataca no turno em que entra.</b> ` : '';
-    const texto = regraFusao + regraChamado + (c.efeito ? esc(c.efeito) : habs(c).length ? habs(c).map(h => esc(h.texto)).join(' ') : '<b>Personagem Normal.</b>') + (c.gatilho ? '' : '') + (c.sabor ? `<i>${esc(c.sabor)}</i>` : '');
+    const texto = regraFusao + regraChamado + (c.efeito ? esc(c.efeito) : habs(c).length ? habs(c).map(h => esc(h.texto)).join(' ') : c.ficha ? '<b>Ficha.</b> Serve de sacrifício e some quando sai do campo. Não entra em Sincro.' : c.esqueceu ? '<b>Sem efeito.</b>' : '<b>Personagem Normal.</b>') + (c.gatilho ? '' : '') + (c.sabor ? `<i>${esc(c.sabor)}</i>` : '');
     return texto;
   }
   /* computador: a ficha da carta no painel da esquerda, organizada como a do Master Duel:
@@ -510,9 +520,27 @@
       <div class="fm-topo"><b>${esc(c.nome)}</b>${c.attr && ICONES[c.attr] ? `<em class="c-attr at-${c.attr}">${ic(c.attr)}</em>` : ''}</div>
       <div class="fm-meio"><div class="fm-mini">${htmlCarta(c, { cls: 'fm-carta', solta: true })}</div>${st}</div>
       <div class="fm-tipo">[${esc(tipoDe(c)).replace(/ · /g, '/')}]${hist() && !p ? `<span class="fm-vel" title="Velocidade de magia: só responde a uma carta de velocidade igual ou menor">Velocidade ${c.tipo === 'indireta' ? (c.gatilho === 'ativacao' ? 3 : 2) : c.sub === 'rapida' ? 2 : 1}</span>` : ''}</div>
-      <div class="fm-texto">${textoDe(c)}</div>
+      ${marcasDe(c).length ? `<div class="fm-marcas">${marcasDe(c).map(m => `<span class="${m.mau ? 'mau' : ''}">${ic(m.i)}${esc(m.x)}</span>`).join('')}</div>` : ''}<div class="fm-texto">${textoDe(c)}</div>
     </div>`;
   }
+  /* v166 · o que está valendo agora numa carta do campo (presa, com pavio aceso, com hora para sair...): medalhinhas na casa
+     dela e, no painel da esquerda, a explicação de cada uma */
+  function marcasDe(c) {
+    if (!S || !S.historia || !c || c.moita || !(noCampo(c) || J(c.dono).fundo.includes(c))) return [];
+    const L = [], t = S.turno, dono = J(c.dono), dele = c.dono === EU ? 'seu próximo turno' : `próximo turno de ${dono.nome}`, mostra = (i, x, mau, n) => L.push({ i, x, mau, n });
+    if (c.tipo !== 'parente') { if (c.resta) mostra('ampulheta', `Sai do campo daqui a ${c.resta} turno${c.resta > 1 ? 's' : ''} do adversário.`, false, c.resta); return L; }
+    if (c.preso >= t) mostra('cadeado', `Presa até o fim do ${c.preso > t + 1 || (c.preso > t && S.vez === c.dono) ? dele : 'turno'}: não ataca, não muda de posição e não usa efeito.`, true);
+    if (c.bomba) mostra('bomba', `${S.historia.mundo === 'espaco' ? 'Panela no colo' : 'Pavio aceso'}: vai para o Cemitério no fim ${c.bomba.em <= t ? 'deste turno' : `do ${dele}`}, e ${c.dono === EU ? 'você perde' : dono.nome + ' perde'} ${c.bomba.n}.`, true);
+    if (c.quebraFim >= t) mostra('ampulheta', `Vai para o Cemitério no fim ${c.quebraFim > t ? 'do próximo turno' : 'deste turno'}.`, true);
+    if (c.isca === t || habs(c).some(h => h.quando === 'sempre' && h.fx === 'provoca')) mostra('alvo', 'Chama a briga: o adversário só pode atacar esta carta.', false);
+    if (c.meia) mostra('metade', 'Entrou com metade do ATQ e da DEF.', true);
+    if (c.esqueceu) mostra('vazio', 'Esqueceu: fica sem efeito enquanto estiver no campo.', true);
+    if (c.vinculo && S.todas.get(c.vinculo) && noCampo(S.todas.get(c.vinculo))) mostra('amor', `Amarrada a ${S.todas.get(c.vinculo).nome}: se uma cair, a outra cai junto.`, true);
+    if (c.duasTurno === t && !(c.atacou && c.duas)) mostra('dobro', 'Pode atacar duas vezes neste turno.', false);
+    if (c.diretoAte === t) mostra('pulo', 'Pode atacar direto neste turno, com metade do ATQ.', false);
+    return L;
+  }
+  const marcasHist = c => { const L = marcasDe(c); return L.length ? `<span class="marcas-h">${L.slice(0, 3).map(m => `<i class="${m.mau ? 'mau' : ''}" title="${esc(m.x)}">${ic(m.i)}${m.n ? `<b>${m.n}</b>` : ''}</i>`).join('')}</span>` : ''; };
   /* v162 · o texto inteiro dentro da carta (computador): mede uma vez, fora da tela, quanto a letra do nome, do tipo e do efeito
      precisa encolher para caber no espaço dela, e guarda. A carta é toda em cqw, então a medida vale em qualquer tamanho.
      No celular nada muda: lá o texto da carta aberta rola com o dedo. */
@@ -599,6 +627,7 @@
       // carta virada não mostra força: ninguém sabe o que tem ali até ela virar
       if (!c.moita) marca += `<em class="balao ${meu ? 'meu' : 'deles'} ${c.defesa ? 'def' : 'atq'}"><small>${c.defesa ? 'DEF' : 'ATQ'}</small>${c.defesa ? def(c) : atk(c)}</em>`;
     }
+    if (hist()) marca += marcasHist(c);
     // a casa deita junto com o Personagem em defesa (e levanta quando ele volta ao ataque ou sai)
     const emDef = c.tipo === 'parente' && c.defesa;
     if (emDef) defAgora.add(c.uid);
@@ -1661,6 +1690,9 @@
     SONS.torcida = toca((c, t) => { for (let i = 0; i < 9; i++) sopro(c, t + i * .1 + Math.random() * .05, .45 + Math.random() * .25, 480 + Math.random() * 420, 820 + Math.random() * 760, .085, 2.4); for (const f of [330, 392, 494, 587]) tom(c, t + .1 + Math.random() * .06, .85, f * .97, f * 1.05, .012, 'sawtooth'); });
     SONS.bip = toca((c, t) => { tom(c, t, .075, 2050, 2050, .035, 'triangle'); tom(c, t + .12, .1, 2050, 2050, .035, 'triangle'); });
     SONS.carimbo = toca((c, t) => { estalo(c, t, .1, 'lowpass', 190, .8); estalo(c, t, .035, 'bandpass', 800, .35); estalo(c, t + .012, .02, 'highpass', 2600, .1); });
+    // v166: coisa pequena que cai na mesa (saquinho, carta, lhaminha pulando) e um ronco baixo (barril rolando, gente correndo, pedra cedendo)
+    SONS.quedinha = toca((c, t, v = 1) => { estalo(c, t, .07, 'lowpass', 230, .2 * v); estalo(c, t, .02, 'bandpass', 1150, .08 * v); estalo(c, t + .055, .03, 'bandpass', 640, .04 * v); });
+    SONS.ronco = toca((c, t, v = .5) => { estalo(c, t, .75, 'lowpass', 120, .7 * v); for (let i = 0; i < 9; i++) estalo(c, t + .04 + i * .07 + Math.random() * .03, .09, 'lowpass', 170 + Math.random() * 120, (.36 - i * .026) * v); });
     SONS.mordida = toca((c, t) => { estalo(c, t, .12, 'lowpass', 260, .7); for (let i = 0; i < 6; i++) estalo(c, t + .015 + i * .024 + Math.random() * .012, .03, 'bandpass', 900 + Math.random() * 1700, .3 - i * .035); estalo(c, t + .02, .05, 'bandpass', 420, .4); });
     G('dado', (c, t, f = 1) => { if (!BUF.dado) return false; if (f >= 1) amostra(c, t, 'dado', .85); });
     G('rolar', () => { if (!BUF.dado) return false; });
@@ -3238,11 +3270,14 @@
   const CH = MH && window.CapituloHistoria ? window.CapituloHistoria({ GH, MH, M: Motor, PART, rgba, R, VW, VH, mesa, esc, S: () => S, eu: () => EU, cfg: () => cfg, som: () => som, el: elDe, elJog, hist, livre, camada: () => camada, abrirCamada, fecharCamada, acao, comando, escolherAlvo, CANCELA, htmlCarta,
     auto: () => AUTO && !/[?&]assistir\b/.test(location.search), retrato: P => IM && IM.retrato(P),
     corpo: (P, jeito) => { const m = (S.historia && S.historia.mundo) || 'fantasia', a = `corpo-${m === 'fantasia' ? '' : m + '-'}${P.nome.toLowerCase()}-${P.lado === 'mal' ? 'mal' : 'bem'}-${jeito}`; return (window.CORPOS || []).includes(a) ? `reacoes/${a}.webp?v=${window.CORPOS_V || 1}` : ''; } }) : null;
-  if (location.hostname === 'localhost') window.__CH = CH; // só para testes locais
+  if (location.hostname === 'localhost') { window.__CH = CH; window.__IM = IM; } // só para testes locais
   // v164 · a campanha do espaço: golpes, cenas e lugares dela entram nas mesmas tabelas
   if (MH && window.EspacoHistoria) window.EspacoHistoria({ GH, MH, IM, rgba, VW, VH, S: () => S, mesa, el: elDe, voando, som: () => som });
+  // v166 · as cartas novas: a cena de cada uma, o golpe de cada pessoa nova e o que a mesa mostra no meio da jogada (moeda, dado, bomba, taxa...)
+  if (MH && window.CenasNovas) { const N = window.CenasNovas({ GH, MH, rgba, VW, VH, S: () => S, eu: () => EU, mesa, el: elDe, voando, som: () => som, html: htmlCarta }); for (const k in N) tela[k] = async (...a) => hist() ? N[k](...a) : undefined; }
   if (CH) for (const k of ['eventoFx', 'duelistaFx', 'duelistaPronto', 'termoFx', 'controleFx']) tela[k] = CH[k];
-  if (CH) tela.escolherCarta = (L, c) => hist() ? CH.escolherCarta(L, c) : L[0];
+  if (CH) tela.escolherCarta = (L, c, titulo) => hist() ? CH.escolherCarta(L, c, titulo) : L[0];
+  if (CH) tela.escolherOpcao = (ops, c) => hist() ? CH.escolherOpcao(ops, c) : ops[0];
   async function magiaFx(e) { if (!hist() || !MH) return false; await livre(); if (IM && e.carta.tipo === 'indireta') IM.ev.indireta(e.jogador); return MH.magia(e); }
   async function habFx(c, h, P, alvo, ev) { return hist() && MH ? MH.hab(c, h, P, alvo, ev) : false; }
   async function d20Fx(r, P) { if (hist() && MH) await MH.d20(r, P); }
@@ -3324,7 +3359,8 @@
     try {
       // golpe final (o que zera a Paciência): mais devagar, como se pegasse impulso, e o impacto segura mais
       const alvoJ = J(donoAlvo), alvoC = !direto && alvoEl.dataset && alvoEl.dataset.uid && S.todas.get(alvoEl.dataset.uid);
-      const danoPrev = direto ? atk(a) : (alvoC && alvoC.tipo === 'parente' && !alvoC.defesa ? Math.max(0, atk(a) - atk(alvoC)) : 0);
+      // v166: quem perde Paciência e quanto já vem pronto do motor (atravessar a defesa, ataque direto pela metade, turno sem dano)
+      const danoPrev = S.golpe ? (S.golpe.quem === donoAlvo ? S.golpe.n : 0) : direto ? atk(a) : (alvoC && alvoC.tipo === 'parente' && !alvoC.defesa ? Math.max(0, atk(a) - atk(alvoC)) : 0);
       const letal = !!alvoJ && danoPrev > 0 && danoPrev >= alvoJ.paciencia, pesado = letal || (direto && atk(a) >= 2000);
       // v165: o golpe já conta o que vai acontecer (a defesa segura, o mais forte revida, ou os dois caem)
       const fAlvo = alvoC && alvoC.tipo === 'parente' ? (alvoC.defesa ? def(alvoC) : atk(alvoC)) : null, res = fAlvo == null ? '' : alvoC.defesa ? (atk(a) <= fAlvo ? 'segura' : '') : atk(a) === fAlvo ? 'empate' : atk(a) < fAlvo ? 'revida' : '', segura = res === 'segura';
@@ -3417,7 +3453,8 @@
   function numeroImpacto(a, alvoC, ondeEl, direto, alvoDono, ponto, atraso = 0) {
     const A = atk(a);
     let n = 0, onde = ondeEl, quem = direto ? alvoDono : null;
-    if (direto) n = A;
+    if (S.golpe) { n = S.golpe.n; quem = S.golpe.quem; if (!direto && quem === a.dono) onde = elDe(a) || ondeEl; }
+    else if (direto) n = A;
     else if (alvoC && alvoC.tipo === 'parente') {
       const D = alvoC.defesa ? def(alvoC) : atk(alvoC);
       if (!alvoC.defesa && A > D) { n = A - D; quem = alvoC.dono; }
@@ -3521,6 +3558,7 @@
   }
   // a alma: uma luz que sobe e cai em arco até o Cemitério do dono
   function almaHist(r, c, atraso) {
+    if (c && c.ficha) return; // v166: ficha não vai para o Cemitério, ela some
     setTimeout(() => {
       const gy = mesa.querySelector(`[data-acao="cemiterio"][data-jog="${c ? c.dono : -1}"]`);
       const [x0, y0] = [r.left + r.width / 2, r.top + r.height / 2], [x1, y1] = gy ? meio(gy) : [x0, y0 + 60];
@@ -3896,7 +3934,7 @@
   }
   function humanoAtacar(c, pronto) {
     acao(async () => {
-      const P = eu(), a = alvosDeAtaque(P);
+      const P = eu(), a = alvosDeAtaque(P, c);
       let v = pronto;
       if (v && v.escolher) v = await escolher(`Atacar qual Personagem de ${v.nome}?`, { uids: v.escolher });
       else if (v) { /* veio do arrastar */ }
@@ -3919,7 +3957,7 @@
       if (c.tipo === 'parente') {
         const m = podeInvocar(P, c);
         const t = nTrib(c);
-        if (chamaNomes(c).length) L.push({ ico: 'estrela', tit: 'Invocação Especial', sub: `${quemChama(P, c) ? quemChama(P, c).nome.split(/[ ,]/)[0] + ' chama' : 'Chamado'} · sem sacrifício`, fn: () => humanoChamar(c), off: podeChamar(P, c), cls: 'forte especial' });
+        if (chamaNomes(c).length) L.push({ ico: 'estrela', tit: 'Invocação Especial', sub: `${quemChama(P, c) ? quemChama(P, c).nome.split(/[ ,]/)[0] + ' chama' : 'Chamado'} · ${(c.nivel || 0) >= 5 ? 'sem sacrifício' : 'não gasta a invocação do turno'}`, fn: () => humanoChamar(c), off: podeChamar(P, c), cls: 'forte especial' });
         L.push({ ico: t ? 'sacrificio' : 'invocar', tit: 'Invocar', sub: t ? `${t} sacrifício${t > 1 ? 's' : ''}` : 'Em ataque', fn: () => humanoInvocar(c, false), off: m, cls: 'forte' });
         L.push({ ico: 'baixar', tit: 'Baixar', sub: 'Virado, em defesa', fn: () => humanoInvocar(c, true), off: m });
       } else if (c.tipo === 'truque') {
@@ -3952,7 +3990,7 @@
   function perguntarHumano(P, ev, cand) {
     return new Promise(res => {
       const ms = cfg.tempo * 1000;
-      const r = { texto: descEvento(ev), cand, ms, t0: Date.now(), origem: ev.atacante || ev.carta || (ev.elo && ev.elo.carta) || null };
+      const r = { texto: descEvento(ev), cand, ms, t0: Date.now(), origem: ev.atacante || ev.carta || (ev.elo && ev.elo.carta) || (ev.cartas && ev.cartas[0]) || null };
       let timer = null;
       const liga = resto => { clearTimeout(timer); if (ms) timer = setTimeout(() => fim(null), resto); };
       function fim(v) { clearTimeout(timer); S.ui.resposta = null; render(); res(v); }
@@ -5075,7 +5113,7 @@
         if (!podeBaixar(P) || !podeAtivarDaMao(P, c)) vagas('l-fundo', escolha);
       }
     } else {
-      const al = alvosDeAtaque(P);
+      const al = alvosDeAtaque(P, c);
       al.uids.forEach(u => { const el = mesa.querySelector(`.carta[data-uid="${u}"]`); if (el) Z.push({ el, fn: () => humanoAtacar(c, { uid: u }) }); });
       for (const x of adversarios(P)) {
         if (al.jogs.has(x.id)) { add(`.op[data-jog="${x.id}"]`, () => humanoAtacar(c, { jog: x.id })); continue; }
