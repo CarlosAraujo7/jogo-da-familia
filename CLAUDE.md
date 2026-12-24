@@ -210,6 +210,19 @@ Feito na v161 (23/12/2026, só no Modo História 1x1 do computador):
 - Mesa: a placa do campo tem a cor do lugar (`data-lugar`, `--pl-*`) e cantoneiras de bronze (`--cantos`); os dois painéis têm o mesmo tamanho; cursor próprio; as janelas do duelo (configurações, registro, cemitério, baralho extra, resposta, descarte) usam a mesma moldura (`.sobre.hist-pc`).
 - Corrente mais curta, com o selo do elo se partindo quando ele resolve; a janela de descarte não cobre mais a mão; o painel não pula mais no tremor do golpe.
 - Cinco cenários largos estavam trocados desde a v116 (ponte, masmorra, estrada, torre e torre sombria) e foram corrigidos.
+Feito na v162 (24/12/2026, só no computador), pelo pedido do Carlos ("tem erros, como as fotos de perfil, os textos aparecem cortados"):
+- Texto das cartas: nome, tipo e efeito se ajustam sozinhos ao espaço da carta (307 cartas medidas, nenhuma corta) e o painel da esquerda mostra o texto inteiro.
+- Fotos de perfil: rosto em traje também no registro, na espera, no fim do duelo e na página do capítulo; quem perde continua com o rosto (antes virava uma caveira).
+- Páginas da história (capa, lados, capítulo, mapa, galeria, resultado e final) cabem na tela sem cortar; janelas do duelo com botão de fechar, Esc e rolagem por dentro da moldura; pelo menos metade de cada carta da mão aparece em janela baixa.
+- Regras novas no `motor.js` (só na história): acontecimento do capítulo, habilidade de duelista, estrelas e ar-condicionado (`S.evento`, `P.duelista`, `S.est`, `S.termo`).
+Feito na v163 (24/12/2026, só no Modo História 1x1 do computador): a jogabilidade nova na tela, em `jogo/capitulo-historia.js`:
+- **Acontecimento do capítulo** (`duelo.evento`: rodada, esfinge, ronda, todosPerdem, solavanco, boleto, roteador, escuro, torcida e os 9 do espaço): selo à esquerda da linha do meio com a contagem dos turnos, faixa com o texto quando acontece (a primeira vez dá tempo de ler; clique ou tecla pula) e uma cena própria para cada um (tabela `EV`).
+- **Habilidade de duelista** (`habilidades` na campanha): botão junto do painel de cada um, que carrega quando se perde 2000 de Paciência e vale 1 vez por duelo; corte com o corpo inteiro, o nome e a fala, e uma cena para cada uma (tabela `HB`). O robô também usa.
+- **Estrelas do capítulo**: vencer e mais 2 objetivos (`OBJETIVOS` em `campanha.js`); a janela do selo mostra o andamento, e a página do resultado e o mapa guardam as estrelas.
+- Casas marcadas (meteoros), "Desviar" no menu da carta, contador de combustível, turno no escuro e gelo ou calor nas bordas da tela já funcionam e entram com a campanha do espaço.
+- Os desenhos dos acontecimentos e das habilidades ficam em `jogo/golpes/desenhos.js` (`ICONE_CAP` liga cada um ao seu) e aparecem também nas páginas da história, no lugar dos emojis.
+- Fim do duelo sem as sobras da mesa antiga (faixa "saiu do jogo" e gritos de gibi); narração do capítulo na fonte da história.
+- A campanha 2, no espaço ("O Controle do Ar-Condicionado", `historia/campanha-espaco.js`), já roda no terminal, mas fica escondida (`emObras`) até as artes e a mesa dela estarem prontas; para ver, `localStorage['duelo-dev'] = '1'`. **Não mostre ao Carlos nada pela metade: o link de teste dele abre esta pasta.**
 **Cenas da história (20/12/2026):** cenas animadas da própria história (não de cenário), na abertura de cada capítulo e maiores no meio do duelo. **Nelas aparecem só o Carlos e a Virna**: nunca Pedro, Milena nem outra pessoa. Prompts em `acervo/PROMPTS-CENAS.txt`.
 Pendente (lista completa em `docs/PEDIDOS-CARLOS.md`):
 - A especificação pedia giro no meio do voo para a carta baixada; ficou sem giro, porque ele pediu isso direto.

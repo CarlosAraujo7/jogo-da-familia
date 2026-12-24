@@ -75,7 +75,7 @@ window.MagiasHistoria = function (T) {
   // um véu macio de cor por cima de um pedaço da mesa (noite, calor, rosa)
   function veu(r, cor, D, f = .6, x) {
     if (!r) return espera(0);
-    return cena(D, (cx, t, u) => { const a = f * Math.min(1, u * 6, (1 - u) * 3); tinta(cx); cx.save(); cx.translate(r.x, r.y); cx.scale(1, r.H / r.W * 1.3); const R0 = r.W * .62, g = cx.createRadialGradient(0, 0, 0, 0, 0, R0); g.addColorStop(0, rgba(cor, a)); g.addColorStop(.72, rgba(cor, a * .82)); g.addColorStop(1, rgba(cor, 0)); cx.fillStyle = g; cx.beginPath(); cx.arc(0, 0, R0, 0, TAU); cx.fill(); cx.restore(); if (x) x(cx, t, u, a / f); });
+    return cena(D, (cx, t, u) => { const a = f * Math.min(1, u * 6, (1 - u) * 3); tinta(cx); cx.save(); cx.translate(r.x, r.y); cx.scale(1, r.H / r.W * 1.3); const R0 = r.W * .74, g = cx.createRadialGradient(0, 0, 0, 0, 0, R0); for (const [p, k] of [[0, 1], [.45, .92], [.62, .72], [.76, .42], [.88, .16], [1, 0]]) g.addColorStop(p, rgba(cor, a * k)); cx.fillStyle = g; cx.beginPath(); cx.arc(0, 0, R0, 0, TAU); cx.fill(); cx.restore(); if (x) x(cx, t, u, a / f); });
   }
   // o rio de luz que liga dois lugares (baralho, Cemitério, Paciência): largo e macio, com as peças da carta boiando nele
   function rio(A, B, P, { D = 380, peca, w = 60, larg = .5, arco = .2, n = 12, vira = 1, some: sm = 280 } = {}) {
@@ -594,5 +594,5 @@ window.MagiasHistoria = function (T) {
     await espera(V); som('dadoFim', 1); if (r === 20) { explosao(c.x, c.y, U * 1.2, 'divino', 1, { peca: 'moeda' }); treme(6); } else if (r === 1) vapor(c.x, c.y, U * 1.4, '#3a332c', ms(800), { a: .6 }); await espera(ms(430));
   }
 
-  return { magia, hab, forca, d20, CENA, HAB, MAGIA, POR_FX, monta, rio, facho, vapor, poeira, gotas, treme, veu, letra, mostra, caixa, campo, fila, painel, vaga };
+  return { magia, hab, forca, d20, CENA, HAB, MAGIA, POR_FX, monta, rio, facho, vapor, poeira, gotas, treme, veu, letra, mostra, caixa, campo, fila, painel, vaga, mao, baralho, gel, tranco, sombra, redemoinho };
 };

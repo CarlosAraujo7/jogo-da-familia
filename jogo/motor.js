@@ -404,10 +404,11 @@
     else if (area) { golpe(area, 'Saiu!', 'forte'); area.animate([{ filter: 'none' }, { filter: 'grayscale(1) brightness(.7)' }], { duration: 700, fill: 'forwards' }); }
     await Promise.all(els.map((el, i) => espera(i * 70).then(() => acabou(el.animate([{ filter: 'none', opacity: 1 }, { filter: 'grayscale(1) brightness(.55)', opacity: 1, offset: .4 }, { filter: 'grayscale(1) brightness(.3) blur(2px)', transform: 'translateY(10px) scale(.9)', opacity: 0 }], { duration: 560, easing: 'ease-in', fill: 'forwards' })))));
     for (const c of [...P.monstros, ...P.fundo, ...P.mao]) if (c) paraCemiterio(c);
-    log(`${P.nome} perdeu a paciência e saiu do jogo!`);
+    log(S.historia ? `${P.nome} ficou sem Paciência.` : `${P.nome} perdeu a paciência e saiu do jogo!`);
     await render();
     const assiste = P.id === EU && cfg.palpiteiro && vivos().length >= 2;
-    await faixa(P.id === EU ? 'Você perdeu a paciência!' : `${P.nome} perdeu a paciência!`, assiste ? 'Agora você é Palpiteiro: a cada rodada, tira 200 de alguém' : cfg.palpiteiro && vivos().length >= 2 ? 'Saiu do jogo e virou Palpiteiro' : 'Saiu do jogo');
+    // no Modo História o fim já conta tudo: o campo se quebra, a cena dos dois e VITÓRIA ou DERROTA
+    if (!(S.historia && tela.quebraFinal)) await faixa(P.id === EU ? 'Você perdeu a paciência!' : `${P.nome} perdeu a paciência!`, assiste ? 'Agora você é Palpiteiro: a cada rodada, tira 200 de alguém' : cfg.palpiteiro && vivos().length >= 2 ? 'Saiu do jogo e virou Palpiteiro' : 'Saiu do jogo');
     if (vivos().length <= 1) throw new FimDeJogo();
     // contra os robôs, quem sai escolhe: assistir os outros até o fim ou ver o placar agora
     // (no duelo online, quem sai sempre continua assistindo, para o celular não perder o passo dos outros)
@@ -1205,7 +1206,8 @@
     descartarAdv: async e => { for (const x of adversarios(e.jogador)) await FX.descartar({ ...e, alvo: x }); },
     // habilidades de duelista (v162)
     pesquisar: async e => {
-      const P = e.jogador, L = embaralhar(P.baralho.filter(c => c.tipo === 'truque')).slice(0, N(e, 3)); if (!L.length) { log('Não tinha mais Truque no baralho.'); return; }
+      // L: até 3 Truques diferentes (sem repetir a mesma carta)
+      const P = e.jogador, T = embaralhar(P.baralho.filter(c => c.tipo === 'truque')), L = T.filter((c, i) => T.findIndex(x => x.id === c.id) === i).slice(0, N(e, 3)); if (!L.length) { log('Não tinha mais Truque no baralho.'); return; }
       // o robô pega o que ajuda mais na hora: quem tira gente do campo, se o adversário tem alguém forte; senão, o primeiro
       const robo = () => L.find(c => ['destruir', 'devolver', 'controlar', 'emprestar'].includes(c.fx) && alvosPossiveis(P, 'parenteAdv').some(m => atk(m) >= 1500)) || L[0];
       const c = (humano(P) ? await decidir(P, 'carta', tela.escolherCarta ? () => tela.escolherCarta(L, e.carta) : null, robo) : robo()) || L[0];
@@ -1224,7 +1226,7 @@
     // 1 Personagem do adversário congela: vira para baixo, em defesa
     congelar: async e => {
       const c = e.alvo; if (!noCampo(c)) return;
-      Object.assign(c, { moita: true, defesa: true }); som.virar(); log(`${c.nome} congelou e virou para baixo.`); await render();
+      Object.assign(c, { moita: true, defesa: true }); som.virar(); log(`${c.nome} ${e.carta && e.carta.id === 'ordem' ? 'se ajoelhou' : 'congelou'} e virou para baixo.`); await render();
     },
     // Venâncio, Cobrador da Coroa: o adversário perde 150 por carta na mão
     cobranca: async e => { for (const x of adversarios(e.jogador)) if (x.mao.length) await dano(x, N(e, 150) * x.mao.length); },

@@ -267,4 +267,6 @@ Não mexer, a não ser que o Carlos libere.
 - [x] Animação de Sincro ruim e atrasada (23/12): refeita, do clique ao pouso em ~3,4 s (antes ~4,5 s). Feito na v160; falta o Carlos aprovar.
 - [x] "E afins" (23/12): cada carta ativada e cada efeito de Personagem com a sua cena (Rugido, Vassourada, Muralha, Cela...) e entrada especial dos 4 chefes. Feito na v161.
 - [x] Ajustes de interface para mais imersão (23/12): retratos em traje que reagem, falas em balão, os dois cara a cara antes dos dados, cenário vivo, tensão na Paciência baixa (tela e música), campo com a cor do lugar e janelas do duelo com a moldura da mesa. Feito na v161; falta o Carlos aprovar.
-- [ ] Próxima história (23/12): campanha 2, no espaço (Nave Família), e jogabilidade nova (eventos no capítulo, habilidade do duelista, objetivos com estrelas).
+- [x] Revisão dos erros (23/12): fotos de perfil e textos cortados. Feito na v162 (cartas, páginas da história e janelas do duelo).
+- [x] Jogabilidade nova (23/12): acontecimento em cada capítulo, habilidade de duelista e estrelas. Regras na v162, tela na v163; falta o Carlos aprovar os nomes e as falas, que foram inventados.
+- [ ] Próxima história (23/12): campanha 2, no espaço (Nave Família). História, regras e baralhos prontos e escondidos; faltam os cenários, as poses e a mesa do espaço.

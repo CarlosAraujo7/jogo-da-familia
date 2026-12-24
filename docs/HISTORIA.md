@@ -43,6 +43,31 @@ Quem vence leva vantagem: a história piora para quem perde (por exemplo, o vil�
 - **Cada capítulo** muda o duelo: Paciência a mais para um lado, cartas que já começam no campo ou na mão, cartas a mais no baralho e o cenário da mesa (`cenario`).
 - **O motor** só muda quando o duelo vem da história (`globalThis.HISTORIA_DUELO`): `prepararCapitulo()` em `jogo/motor.js` aplica o capítulo; a faixa com o nome do capítulo aparece antes do "Duelo!".
 
+## O que muda em cada capítulo (v162 e v163)
+
+Todo capítulo tem um **acontecimento**, que se repete sozinho a cada poucos turnos, e três **estrelas** (vencer e mais dois objetivos). Cada duelista tem uma **habilidade**, que carrega quando ele perde 2000 de Paciência e vale 1 vez por duelo.
+
+| Capítulo | Acontecimento |
+| --- | --- |
+| A Noite da Taverna | Rodada da Casa: cada um compra 1 carta |
+| A Ponte da Esfinge | A Esfinge Quer Saber: quem tem mais Paciência perde 300 e o outro compra 1 carta |
+| A Masmorra da Senha | A Ronda do Heitor: todo Personagem virado aparece, em defesa |
+| O Covil do Dragão do Aluguel | O Dragão Ronca: cada um perde 300 de Paciência |
+| A Estrada das Lhamas | Buraco na Estrada: cada um troca 1 carta da mão por outra do baralho |
+| O Dragão Contratado | O Boleto Venceu: cada um perde 100 de Paciência por carta na mão |
+| A Torre do Sábio | O Roteador Reiniciou: cada um pega 1 Truque do baralho |
+| A Torre Sombria | As Velas se Apagam: ninguém responde naquele turno |
+| A Coroação | A Praça Torce: quem está atrás recupera 600 de Paciência |
+
+| Duelista | Habilidade |
+| --- | --- |
+| Carlos do bem | Deixa Eu Pesquisar: vê 3 Truques do baralho e fica com 1 |
+| Virna do bem | Abraço que Cura: recupera Paciência por Personagem |
+| Carlos do mal | Página Arrancada: o adversário descarta 1 carta |
+| Virna do mal | Ordem da Coroa: 1 Personagem do adversário se ajoelha (vira para baixo) |
+
+Os dados ficam em `historia/campanha.js` (`duelo.evento`, `duelo.objetivos` e `habilidades`), as regras em `jogo/motor.js` e a tela em `jogo/capitulo-historia.js`.
+
 ## Baralhos
 
 Dois estilos, para dar estratégia no 1x1:
@@ -73,4 +98,4 @@ Os prompts para o Gemini estão em `acervo/PROMPTS-HISTORIA.txt` (fora do Git): 
 2. **Gerar as artes** no Gemini (fichas do mal primeiro) e os cenários dos capítulos.
 3. **Duelo de verdade entre os dois:** online (a sala que já existe, com as regras e os baralhos da história) ou no mesmo aparelho.
 4. ~~**Efeitos de história na mesa:** fala dos personagens no começo e no fim do duelo, entrada especial dos chefes.~~ Feito na v161.
-5. **Mais campanhas:** Espaço e Música já têm cartas prontas.
+5. **Mais campanhas:** a do Espaço ("O Controle do Ar-Condicionado", `historia/campanha-espaco.js` e `jogo/cartas-historia-espaco.js`) tem história, regras e baralhos prontos e está escondida (`emObras`) até as artes e a mesa ficarem prontas. A de Música vem depois.

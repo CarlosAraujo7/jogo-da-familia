@@ -813,8 +813,9 @@
     if (ui.escolha) {
       // aviso de escolha: a carta que pediu (toque nela para reler), o que fazer e o Cancelar
       const ec = ui.escolha.carta && (ui.escolha.carta.fonte || ui.escolha.carta), ea = ec && arteDe(ec);
-      const como = ui.escolha.jogs.size ? 'Toque no nome dele na mesa' : 'Toque na carta que brilha';
-      h += `<div class="dica escolha">${ec ? `<span class="dica-carta" data-reler="${ec.uid}">${ea ? `<img src="${urlArte(ea, false)}" alt="">` : ''}</span>` : ''}<span class="dica-tx"><b>${esc(ui.escolha.titulo)}</b><small>${ec ? esc(ec.nome) + ' · ' : ''}${como}</small></span>${ui.escolha.cancelavel !== false ? '<button data-acao="cancelar">Cancelar</button>' : ''}</div>`;
+      const H = hist(), v = H ? 'Clique' : 'Toque', como = ui.escolha.jogs.size ? `${v} no ${H ? 'painel dele' : 'nome dele na mesa'}` : `${v} na carta que brilha`;
+      const tit = H ? ui.escolha.titulo.replace(/ de um adversário/, ' do adversário') : ui.escolha.titulo, des = H && ec && !ea && CH ? CH.icone(ec) : ''; // v163: a habilidade de duelista não é carta, mostra o desenho dela
+      h += `<div class="dica escolha">${ec ? `<span class="dica-carta" data-reler="${ec.uid}">${ea ? `<img src="${urlArte(ea, false)}" alt="">` : des}</span>` : ''}<span class="dica-tx"><b>${esc(tit)}</b><small>${ec ? esc(ec.nome) + ' · ' : ''}${como}</small></span>${ui.escolha.cancelavel !== false ? '<button data-acao="cancelar">Cancelar</button>' : ''}</div>`;
     }
     if (ui.resposta && !ui.escolha) {
       const r = ui.resposta, rest = r.ms ? Math.max(0, r.ms - (Date.now() - r.t0)) : 0;
@@ -1104,7 +1105,7 @@
       <section class="meu${S.vez === EU && !S.fim ? ' davez' : ''}">${htmlMeu()}</section>
       <section class="mao">${htmlMao()}</section>
       ${pc() ? `<section class="leitor${leitorUid ? ' aberto' : ''}"><div class="leitor-c"></div></section>` : ''}
-      ${hist() ? `<div class="hist-turno ${S.vez === EU ? 'meu' : 'deles'}"><small>Turno</small><b>${S.volta}</b><span>${S.vez === EU ? 'Sua vez' : esc(J(S.vez).nome.split(/[ ,]/)[0])}</span></div>` : ''}
+      ${hist() ? `<div class="hist-turno ${S.vez === EU ? 'meu' : 'deles'}"><small>Turno</small><b>${S.volta}</b><span>${S.vez === EU ? 'Sua vez' : esc(J(S.vez).nome.split(/[ ,]/)[0])}</span></div>${CH ? CH.html() : ''}` : ''}
       ${htmlFolhas()}`;
     mesa.querySelectorAll(':scope > .folha, :scope > .dica').forEach(e => { if (tinha.has(e.className)) e.classList.add('ja'); });
     mesa.classList.toggle('balao-ja', tinhaBalao);
@@ -1115,7 +1116,7 @@
     elos();
     lerCarta(leitorUid);
     if (pc()) posFlut();
-    if (hist()) { linhaHist(); rachasHist(); }
+    if (hist()) { linhaHist(); rachasHist(); if (CH) CH.depois(); }
     // o aviso de escolha fica na faixa do meio (Atacar / Passar a vez): em cima ele cobria a barra do adversário
     const dq = mesa.querySelector('.dica.escolha'), ce = mesa.querySelector('.centro');
     if (dq && ce && !mesa.classList.contains('deitado')) { const r = ce.getBoundingClientRect(), m = mesa.getBoundingClientRect(); dq.style.top = (r.top + r.height / 2 - (getComputedStyle(mesa).transform !== 'none' ? m.top : 0)) + 'px'; dq.classList.add('no-meio'); }
@@ -1656,6 +1657,9 @@
     SONS.sino = toca((c, t, f = 392, v = 1) => { v *= .56; [[.5, .034, 2.4], [1, .05, 1.9], [1.19, .034, 1.3], [1.5, .022, .9], [2, .034, 1], [2.74, .016, .5], [3.76, .011, .3]].forEach(([k, a, d]) => tom(c, t, d, f * k, f * k * .999, a * v)); estalo(c, t, .03, 'bandpass', f * 6, .1 * v); });
     SONS.ferro = toca((c, t, v = 1) => { v *= .72; [[430, .06, .5], [631, .05, .42], [902, .045, .34], [1187, .035, .26], [1720, .025, .2], [2467, .016, .14]].forEach(([f, a, d]) => tom(c, t, d, f, f * .994, a * v, 'triangle')); estalo(c, t, .05, 'bandpass', 2300, .3 * v); estalo(c, t, .16, 'lowpass', 240, .5 * v); });
     SONS.agua = toca((c, t) => { sopro(c, t, .5, 420, 1500, .2, .7); sopro(c, t + .05, .8, 2600, 700, .1, .6); for (let i = 0; i < 12; i++) { const f = 380 + Math.random() * 900; tom(c, t + .1 + Math.random() * .7, .06 + Math.random() * .05, f, f * 1.8, .03); } });
+    // v163: a praça torcendo (vozes misturadas) e o bip do controle do ar-condicionado
+    SONS.torcida = toca((c, t) => { for (let i = 0; i < 9; i++) sopro(c, t + i * .1 + Math.random() * .05, .45 + Math.random() * .25, 480 + Math.random() * 420, 820 + Math.random() * 760, .085, 2.4); for (const f of [330, 392, 494, 587]) tom(c, t + .1 + Math.random() * .06, .85, f * .97, f * 1.05, .012, 'sawtooth'); });
+    SONS.bip = toca((c, t) => { tom(c, t, .075, 2050, 2050, .035, 'triangle'); tom(c, t + .12, .1, 2050, 2050, .035, 'triangle'); });
     SONS.carimbo = toca((c, t) => { estalo(c, t, .1, 'lowpass', 190, .8); estalo(c, t, .035, 'bandpass', 800, .35); estalo(c, t + .012, .02, 'highpass', 2600, .1); });
     SONS.mordida = toca((c, t) => { estalo(c, t, .12, 'lowpass', 260, .7); for (let i = 0; i < 6; i++) estalo(c, t + .015 + i * .024 + Math.random() * .012, .03, 'bandpass', 900 + Math.random() * 1700, .3 - i * .035); estalo(c, t + .02, .05, 'bandpass', 420, .4); });
     G('dado', (c, t, f = 1) => { if (!BUF.dado) return false; if (f >= 1) amostra(c, t, 'dado', .85); });
@@ -1971,7 +1975,7 @@
     d.className = 'flut ' + tipo; d.textContent = texto;
     d.style.left = (r.left + r.width / 2) + 'px'; d.style.top = (r.top + r.height / 2) + 'px';
     // v161: o texto sobre alguém fica junto do painel dele, sem cobrir o nome (em cima do seu, embaixo do adversário)
-    if (hist() && !el.classList.contains('carta')) { const pn = el.querySelector('[data-pac]') ? el : null; if (pn) d.style.top = (el.classList.contains('meu-info') ? r.top - 18 : r.bottom + 20) + 'px'; }
+    if (hist() && !el.classList.contains('carta')) { const pn = el.querySelector('[data-pac]') ? el : null; if (pn) d.style.left = (el.classList.contains('meu-info') ? r.right + 52 : (el.querySelector('.op-cab') || el).getBoundingClientRect().left - 52) + 'px'; } // v163: ao lado do painel (em cima dele agora fica a habilidade)
     camada.append(d);
     // ganhou ou perdeu ATQ: a carta acende (dourada) ou apaga (vermelha) por um instante
     if (MH && hist() && /ATQ/.test(texto) && el.classList.contains('carta')) MH.forca(el, tipo !== 'dano'); // v161: setas pintadas subindo ou descendo na carta
@@ -2263,7 +2267,8 @@
     if (hist() && tipo === 'dano' && performance.now() - ultimoImpacto < 3000) return;
     if (hist() && tipo === 'dano') return numeroHist(el, txt);
     // na sua barra, o número fica logo acima dela: o contador da Paciência continua visível rodando
-    const [x, y0] = meio(el), y = el.classList.contains('meu-info') ? el.getBoundingClientRect().top - 26 : y0;
+    let [x, y0] = meio(el), y = el.classList.contains('meu-info') ? el.getBoundingClientRect().top - 26 : y0;
+    if (hist() && !el.classList.contains('carta')) { const pn = el.querySelector('.op-cab') || el, r = pn.getBoundingClientRect(); x = el.classList.contains('meu-info') ? r.right + 56 : r.left - 56; y = r.top + r.height * .62; } // v163: ao lado do painel
     const d = document.createElement('div');
     d.className = `num ${tipo}${grande ? ' grande' : ''}`; d.textContent = txt;
     d.style.left = x + 'px'; d.style.top = y + 'px';
@@ -2304,6 +2309,7 @@
   function golpe(el, txt, tipo = 'dano') {
     if (!el) return;
     if (hist() && txt === 'Sincro!') return; // v160: o nome da Sincro já aparece grande quando ela nasce
+    if (hist() && /^(Toma|Pancada|Chinelada|Voadora)!$/.test(txt)) return; // v163: o golpe próprio, a pose e a fala já fazem isso
     let [x, y] = meio(el);
     // v161: o grito ("Toma!", "Chinelada!") sai junto do painel de quem apanhou, e não em cima do número do dano
     const pn = hist() && !el.classList.contains('carta') && (tipo === 'dano' || tipo === 'forte') && el.querySelector('[data-pac]');
@@ -3218,6 +3224,13 @@
     voando: { add: (uid, dura = 1600) => voando.set(String(uid), performance.now() + dura), delete: uid => { voando.delete(String(uid)); const e = elDe({ uid }); if (e) e.getAnimations().forEach(a => { const k = a.effect.getKeyframes(); if (k.length && k.every(q => q.opacity === '0')) a.cancel(); }); } } }) : null;
   // v161 · imersão: cenário vivo, retratos em traje, falas, apresentação cara a cara e clímax
   IM = GH && window.ImersaoHistoria ? window.ImersaoHistoria({ GH, PART, R, hist, esc, elJog, campoEl, cfg: () => cfg, S: () => S, eu: () => EU, som: () => som, urlArte: f => urlArte(f, true) }) : null;
+  /* v163 · o capítulo na mesa (capitulo-historia.js): o acontecimento do lugar, a habilidade de duelista e o termostato */
+  const CH = MH && window.CapituloHistoria ? window.CapituloHistoria({ GH, MH, M: Motor, PART, rgba, R, VW, VH, mesa, esc, S: () => S, eu: () => EU, cfg: () => cfg, som: () => som, el: elDe, elJog, hist, livre, camada: () => camada, abrirCamada, fecharCamada, acao, comando, escolherAlvo, CANCELA, htmlCarta,
+    auto: () => AUTO && !/[?&]assistir\b/.test(location.search), retrato: P => IM && IM.retrato(P),
+    corpo: (P, jeito) => { const m = (S.historia && S.historia.mundo) || 'fantasia', a = `corpo-${m === 'fantasia' ? '' : m + '-'}${P.nome.toLowerCase()}-${P.lado === 'mal' ? 'mal' : 'bem'}-${jeito}`; return (window.CORPOS || []).includes(a) ? `reacoes/${a}.webp?v=${window.CORPOS_V || 1}` : ''; } }) : null;
+  if (location.hostname === 'localhost') window.__CH = CH; // só para testes locais
+  if (CH) for (const k of ['eventoFx', 'duelistaFx', 'duelistaPronto', 'termoFx', 'controleFx']) tela[k] = CH[k];
+  if (CH) tela.escolherCarta = (L, c) => hist() ? CH.escolherCarta(L, c) : L[0];
   async function magiaFx(e) { if (!hist() || !MH) return false; await livre(); if (IM && e.carta.tipo === 'indireta') IM.ev.indireta(e.jogador); return MH.magia(e); }
   async function habFx(c, h, P, alvo, ev) { return hist() && MH ? MH.hab(c, h, P, alvo, ev) : false; }
   async function d20Fx(r, P) { if (hist() && MH) await MH.d20(r, P); }
@@ -3888,6 +3901,7 @@
         const outro = materiaisSincro(P, F, c).find(m => m !== c);
         L.push({ ico: 'raio', tit: 'Sincro', sub: `com ${nomeCurto(outro)} → ${F.nome}`, fn: () => acao(() => comando({ a: 'sincro', c: F, mats: materiaisSincro(P, F, c) })), off: podeSincro(P, F), cls: 'forte especial' });
       }
+      if (principal && CH && hist()) { const d = CH.desviar(c); if (d) L.push(d); } // na mira dos meteoros
       if (principal && habAtivar(c)) L.push({ rot: ic('raio') + ' Usar efeito', fn: () => acao(() => comando({ a: 'efeito', c })), off: podeUsarEfeito(c), cls: 'forte especial' });
       if (principal) L.push({ rot: ic(c.moita ? 'olho' : c.defesa ? 'espada' : 'escudo') + `<small>${c.moita ? 'Virar para cima' : c.defesa ? 'Pôr em ataque' : 'Pôr em defesa'}</small>`, cls: 'bt-turno', fn: () => acao(() => comando({ a: 'posicao', c })), off: podeMudar(c) });
     } else if (lc === 'fundo' && c.moita) {
@@ -4439,7 +4453,8 @@
     const v = vivos(), V = v.length === 1 ? v[0] : null;
     const venci = V && V.id === EU;
     cenaFim(V);
-    if (S.historia && V) sessionStorage.setItem('duelo-historia-resultado', JSON.stringify({ cap: S.historia.cap, venceu: V.nome, lado: V.lado, quando: S.historia.quando }));
+    if (S.historia && V) sessionStorage.setItem('duelo-historia-resultado', JSON.stringify({ cap: S.historia.cap, venceu: V.nome, lado: V.lado, quando: S.historia.quando, campanha: S.historia.campanha,
+      r: { paciencia: eu().paciencia, rodadas: S.volta, est: { ...((S.est || {})[EU] || {}) }, golpe: eu().maiorGolpe || 0, termo: S.termo ? S.termo.n : null, controle: !!S.termo && S.termo.dono === EU } })); // v163: o resumo conta as estrelas do capítulo
     (venci ? som.vitoria : som.derrota)();
     const saidas = S.saidas || [];
     const ordem = [...(V ? [V] : [...v].sort((a, b) => b.paciencia - a.paciencia)), ...saidas.slice().reverse().map(s => J(s.id))].filter((x, i, a) => x && a.indexOf(x) === i);
@@ -4714,7 +4729,7 @@
     const carta = m => { const c = nomes.find(c => m.includes(c.nome)); return c && visivelPraMim(c) ? c : null; };
     const linha = m => {
       const c = carta(m), a = c && arteDe(c);
-      const tipo = /perdeu \d+ de Paciência|saiu do jogo/.test(m) ? ' dano' : /recuperou/.test(m) ? ' cura' : /atacou/.test(m) ? ' ataque' : /ativou|Sincro|invocou|chamou/.test(m) ? ' jogada' : '';
+      const tipo = /perdeu \d+ de Paciência|saiu do jogo|ficou sem Paciência/.test(m) ? ' dano' : /recuperou/.test(m) ? ' cura' : /atacou/.test(m) ? ' ataque' : /ativou|Sincro|invocou|chamou/.test(m) ? ' jogada' : '';
       return `<li class="lh-i${tipo}">${a ? `<span class="lh-mini" data-ver="${c.uid}"><img src="${urlArte(a, false)}" alt=""></span>` : '<span class="lh-mini vazio"></span>'}<p>${esc(m)}</p></li>`;
     };
     const cab = g => {
@@ -4895,6 +4910,7 @@
       if (a === 'menu') return verMenu();
       if (a === 'medalhao') { if (S.vez === EU && S.fase === 'principal') { medalhaoAberto = !medalhaoAberto; (hist() ? som.menu : som.abrir)(); render(); } return; }
       if (a === 'log') return verLog();
+      if (CH && hist() && CH.clique(a, ac)) return;
       if (a === 'tema') { trocarTema(); return; }
       if (a === 'expandir') return verCampo(J(+ac.dataset.jog));
       if (a === 'extra') return verExtra(J(+ac.dataset.jog));

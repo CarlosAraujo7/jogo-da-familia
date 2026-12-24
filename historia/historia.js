@@ -237,7 +237,7 @@
   function escolha(bem = 'Carlos', eu = 'Carlos') {
     const mal = outro(bem);
     fundoDe(cenarioUrl(C.capa));
-    const hab = (lado, nome) => { const h = C.habilidades && C.habilidades[lado][nome]; return h ? `<small class="l-hab"><b>${h.ico} ${esc(h.nome)}</b>${esc(h.texto)}</small>` : ''; };
+    const hab = (lado, nome) => { const h = C.habilidades && C.habilidades[lado][nome]; return h ? `<small class="l-hab"><b>${desenhoDe(h.id, h.ico)} ${esc(h.nome)}</b>${esc(h.texto)}</small>` : ''; };
     const painel = (lado, nome) => `<div class="lado ${lado}"><img src="${retrato(lado, nome)}" alt=""><div class="l-tx"><div class="tit">${nomeLado(lado)} · <span class="robo">${nome === eu ? 'você' : 'robô'}</span></div><b>${esc(C.papeis[lado][nome])}</b><small>${esc(C.lema[lado])}</small>${hab(lado, nome)}</div></div>`;
     app.innerHTML = `<div class="sub">${esc(C.titulo)}</div><h1 class="tit-lados">Quem fica de que lado?</h1>
       <div class="cx entra escolha"><div class="lados">${painel('bem', bem)}<div class="troca"><button class="bt" data-ir="trocar" title="Trocar os lados" aria-label="Trocar os lados">${ico('trocar')}</button></div>${painel('mal', mal)}</div>
@@ -256,15 +256,18 @@
   // a linha das estrelas: vencer e os objetivos do capítulo
   const linhasObj = (cap, feitos) => [['vencer', 'Vença o duelo'], ...(C.capitulos[cap].duelo.objetivos || []).map(o => [o, OBJETIVOS[o].texto])]
     .map(([k, t]) => `<li class="${feitos.includes(k) ? 'on' : ''}"><span class="est ${feitos.includes(k) ? 'on' : ''}">★</span> ${esc(t)}</li>`).join('');
+  // v163: o desenho de cada acontecimento e habilidade (o mesmo da mesa, em jogo/golpes), no lugar dos emojis
+  const desenho = (nome, reserva = '') => { const u = (window.GOLPES_ART || []).includes(nome) ? `../jogo/golpes/${nome}.webp?v=${window.GOLPES_V || 1}` : (window.GOLPES_SVG || {})[nome]; return u ? `<img class="des" src="${u}" alt="">` : reserva; };
+  const desenhoDe = (x, reserva) => desenho((window.ICONE_CAP || {})[x], reserva);
   function fatos(K) {
     const d = K.duelo, V = d.evento, f = (ico, tit, corpo, extra = '') => `<div class="fato"><h4><i>${ico}</i>${esc(tit)}${extra ? `<small>${esc(extra)}</small>` : ''}</h4>${corpo}</div>`;
-    return `<div class="fatos">${f('📜', 'Neste duelo', esc(d.regra))}${V ? f(V.ico, V.nome, esc(V.texto), `a cada ${V.cada} turnos`) : ''}${C.regraNova && d.termostato ? f('🌡️', C.regraNova.titulo, esc(C.regraNova.texto)) : ''}${f('★', 'Estrelas do capítulo', `<ul>${linhasObj(E.cap, G.obj[E.cap] || [])}</ul>`)}</div>`;
+    return `<div class="fatos">${f(desenho('pergaminho', '📜'), 'Neste duelo', esc(d.regra))}${V ? f(desenhoDe(V.fx, V.ico), V.nome, esc(V.texto), `a cada ${V.cada} turnos`) : ''}${C.regraNova && d.termostato ? f(desenhoDe('termo', '🌡️'), C.regraNova.titulo, esc(C.regraNova.texto)) : ''}${f('★', 'Estrelas do capítulo', `<ul>${linhasObj(E.cap, G.obj[E.cap] || [])}</ul>`)}</div>`;
   }
   function capitulo() {
     const K = C.capitulos[E.cap], bem = E.bem, mal = outro(bem);
     fundoDe(temCenario(K.cenario) ? cenarioUrl(K.cenario) : ARTE(K.arte));
     marca(G.cenas, `${E.cap}-${versao()}`); salvarG();
-    const duelista = (lado, nome) => { const h = C.habilidades && C.habilidades[lado][nome], b = baralho(lado); return `<div class="duelista ${lado}">${rosto(lado, nome)}<span><b>${esc(C.papeis[lado][nome])}</b><small>${nomeLado(lado)} · ${nome === E.eu ? 'você' : 'robô'}</small>${b.estilo ? `<i class="estilo">${esc(b.estilo)}</i>` : ''}${h ? `<span class="hab" title="Uma vez por duelo. Carrega quando você perde 2000 de Paciência.">${h.ico} <b>${esc(h.nome)}:</b> ${esc(h.texto)}</span>` : ''}</span></div>`; };
+    const duelista = (lado, nome) => { const h = C.habilidades && C.habilidades[lado][nome], b = baralho(lado); return `<div class="duelista ${lado}">${rosto(lado, nome)}<span><b>${esc(C.papeis[lado][nome])}</b><small>${nomeLado(lado)} · ${nome === E.eu ? 'você' : 'robô'}</small>${b.estilo ? `<i class="estilo">${esc(b.estilo)}</i>` : ''}${h ? `<span class="hab" title="Uma vez por duelo. Carrega quando você perde 2000 de Paciência.">${desenhoDe(h.id, h.ico)} <b>${esc(h.nome)}:</b> ${esc(h.texto)}</span>` : ''}</span></div>`; };
     const cena = cenaHtml(E.cap, bem);
     app.innerHTML = `${trilha()}<div class="cx cap entra${cena ? ' com-cena' : ''}"><div class="lado-cena">${cena || `<img class="arte" src="${ARTE(K.arte)}" alt="">`}${fatos(K)}</div>
       <div><div class="sub">Capítulo ${K.n}${K.final ? ' · o último duelo' : ''}</div><h2>${txt(K.titulo)}</h2>
@@ -288,7 +291,7 @@
       // v161: a apresentação cara a cara antes dos dados (o papel de cada um e o que cada um diz)
       papeis: { [E.bem]: C.papeis.bem[E.bem], [mal]: C.papeis.mal[mal] }, falas: { bem: K.falas ? txt(K.falas.bem) : '', mal: K.falas ? txt(K.falas.mal) : '' },
       retratos: { [E.bem]: C.retratos.bem[E.bem], [mal]: C.retratos.mal[mal] },
-      objetivos: ['Vença o duelo', ...(K.duelo.objetivos || []).map(o => OBJETIVOS[o].texto)] };
+      objetivos: ['Vença o duelo', ...(K.duelo.objetivos || []).map(o => OBJETIVOS[o].texto)], objetivosId: K.duelo.objetivos || [] };
     sessionStorage.setItem('duelo-historia-duelo', JSON.stringify(H));
     sessionStorage.removeItem('duelo-historia-resultado');
     document.body.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 350, fill: 'forwards' }).onfinish = () => { (window.irPara ? irPara('../jogo/?historia') : (location.href = '../jogo/?historia')); };

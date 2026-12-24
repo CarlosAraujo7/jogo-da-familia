@@ -2506,7 +2506,7 @@ body:has(.mesa.hist) .corrente-selo i::before { border-style: solid !important; 
 .cena-hist .ch-texto { bottom: auto !important; top: 10.5vh; }
 .cena-hist .ch-texto b { font-size: clamp(26px, 3vw, 52px) !important; }
 .cena-hist .ch-legenda { position: absolute; left: 50%; bottom: 10.5vh; translate: -50% 0; z-index: 4; width: min(1100px, 80vw); text-align: center; color: #f6ecd4;
-  font: 500 clamp(16px, 1.45vw, 24px)/1.4 Georgia, "Times New Roman", serif; text-shadow: 0 2px 8px rgba(0, 0, 0, .95); }
+  font: 500 clamp(18px, 1.68vw, 29px)/1.36 var(--serifa); text-wrap: balance; text-shadow: 0 2px 8px rgba(0, 0, 0, .95); }
 .cena-hist .ch-quadro { width: min(1344px, 82vw, calc(54vh * 16 / 9)) !important; margin-top: 7vh !important; }
 .cena-hist .ch-texto { top: 9.6vh !important; }
 .cena-hist .ch-legenda { bottom: 9.8vh; }
@@ -3002,3 +3002,138 @@ html.pc .z-zoom .c-texto { max-height: 47cqw; overflow: hidden; }
 .pcm-palco .seg.grande button small { font-size: 12.5px; line-height: 1.2; }
 .pcm-fotos .foto-p b { font-size: 17px; } .pcm-fotos .foto-p small { font-size: 13px; padding: 5px 14px; border-radius: 999px; color: #e9dfcf; box-shadow: inset 0 0 0 1px rgba(233, 223, 207, .35); }
 .pcm-fotos .foto-p:hover small, .pcm-fotos .foto-p:focus-visible small { background: rgba(201, 163, 90, .25); }
+
+/* ============================================================================
+   v163: o capítulo na mesa (capitulo-historia.js): acontecimento do lugar, habilidade de duelista e termostato
+   ============================================================================ */
+.mesa.pc.hist :is(.cap-ev, .cap-hab) { position: fixed; z-index: 9; display: flex; align-items: center; gap: 10px; border: 0; margin: 0; padding: 0; background: none; color: #f6e7c8; cursor: pointer; text-align: left; font-family: var(--cond); }
+.mesa.pc.hist :is(.cap-ev, .cap-hab):focus-visible, .cap-termo button:focus-visible { outline: 2px solid #ffd77a; outline-offset: 3px; border-radius: 12px; }
+.mesa.pc.hist .cap-ev { left: 16px; top: var(--linha-y, 50%); translate: 0 -50%; max-width: calc(var(--campo-esq, 340px) - 30px); padding: 6px 18px 6px 6px; border-radius: 34px 10px 10px 34px; background: linear-gradient(90deg, rgba(30, 20, 12, .94), rgba(22, 15, 10, .78)); box-shadow: inset 0 0 0 1px rgba(227, 201, 141, .5), 0 6px 18px rgba(0, 0, 0, .45); transition: filter .16s ease-out; }
+.mesa.pc.hist .cap-ev:hover { filter: brightness(1.16); }
+.mesa.pc.hist .cap-ev.perto { box-shadow: inset 0 0 0 2px #f0b645, 0 6px 18px rgba(0, 0, 0, .45); }
+.ce-ic { flex: none; width: 52px; height: 52px; border-radius: 50%; display: grid; place-items: center; background: radial-gradient(circle at 50% 36%, #4a3622, #1d130b 72%); box-shadow: inset 0 0 0 2px rgba(227, 201, 141, .55), inset 0 0 0 5px rgba(0, 0, 0, .35); }
+.ce-ic img { max-width: 34px; max-height: 38px; width: auto; height: auto; object-fit: contain; display: block; }
+.mesa.pc.hist .ce-tx { min-width: 0; display: block; }
+.mesa.pc.hist .ce-tx b { display: block; font: 700 14.5px/1.16 Cinzel, serif; letter-spacing: .01em; text-wrap: balance; text-shadow: 0 1px 3px #000; }
+.mesa.pc.hist .ce-tx small { display: flex; align-items: center; gap: 9px; margin-top: 4px; font: 600 13.5px/1.1 var(--cond); color: #dcc79b; white-space: nowrap; }
+.mesa.pc.hist .cap-ev.perto .ce-tx small { color: #ffd987; }
+.mesa.pc.hist .ce-tx em { display: inline-flex; gap: 4px; }
+.mesa.pc.hist .ce-tx em i { width: 13px; height: 5px; border-radius: 3px; background: rgba(255, 240, 210, .2); }
+.mesa.pc.hist .ce-tx em i.foi { background: #e9b04a; }
+
+.mesa.pc.hist .cap-hab { flex-direction: row !important; align-items: center !important; width: max-content; }
+.mesa.pc.hist .cap-hab.meu { left: 16px; bottom: 104px; }
+.mesa.pc.hist .cap-hab.deles { right: 18px; top: 106px; flex-direction: row-reverse !important; text-align: right; }
+.ch-anel { --cor-hab: #7db4ff; flex: none; width: 58px; height: 58px; border-radius: 50%; display: grid; place-items: center; background: conic-gradient(var(--cor-hab) var(--q, 0%), rgba(20, 16, 12, .92) 0); box-shadow: 0 0 0 1px rgba(0, 0, 0, .6), 0 5px 14px rgba(0, 0, 0, .5); }
+.cap-hab.deles .ch-anel, .cj-hab.deles .ch-anel { --cor-hab: #ff7d92; }
+.ch-ic { width: 46px; height: 46px; border-radius: 50%; display: grid; place-items: center; background: radial-gradient(circle at 50% 36%, #40404f, #16151d 72%); }
+.ch-ic img { max-width: 30px; max-height: 32px; width: auto; height: auto; object-fit: contain; display: block; filter: grayscale(.45) brightness(.95); transition: filter .3s ease-out; }
+.cap-hab.pronta .ch-anel, .cj-hab .ch-anel[style*="100"] { background: linear-gradient(180deg, #ffe39a, #c98a2c); box-shadow: 0 0 0 1px #3b2408, 0 0 16px rgba(255, 199, 92, .55), 0 5px 14px rgba(0, 0, 0, .5); }
+.cap-hab.pronta .ch-ic img, .cj-hab .ch-ic img { filter: none; }
+.cap-hab.usada { opacity: .62; }
+.mesa.pc.hist .ch-tx { padding: 5px 12px; border-radius: 8px; background: rgba(16, 12, 10, .72); min-width: 0; transition: background .16s ease-out; }
+.mesa.pc.hist .cap-hab:hover .ch-tx { background: rgba(48, 36, 24, .92); }
+.mesa.pc.hist .ch-tx b { display: block; font: 700 14px/1.16 Cinzel, serif; text-shadow: 0 1px 3px #000; white-space: nowrap; }
+.mesa.pc.hist .ch-tx small { display: block; margin-top: 2px; font: 600 13px/1.15 var(--cond); color: #cfc0a0; white-space: nowrap; }
+.mesa.pc.hist .cap-hab.pode .ch-tx { box-shadow: inset 0 0 0 1.5px #f0b645; }
+.mesa.pc.hist .cap-hab.pronta .ch-tx small { color: #ffd987; }
+.mesa.pc.hist .cap-hab.pode:hover .ch-anel { filter: brightness(1.12); }
+
+/* a casa que o meteoro vai acertar: a sombra da pedra já está lá */
+.mesa.pc.hist .slot.na-mira { box-shadow: inset 0 0 0 2px rgba(255, 138, 60, .75), inset 0 0 26px rgba(255, 96, 30, .28) !important; }
+.mesa.pc.hist .slot.na-mira.ja { box-shadow: inset 0 0 0 3px #ff8a3c, inset 0 0 34px rgba(255, 96, 30, .5) !important; }
+.mesa.pc.hist .slot .mira-met { position: absolute; right: 3px; top: 3px; width: 26px; height: 26px; z-index: 6; pointer-events: none; filter: drop-shadow(0 2px 3px rgba(0, 0, 0, .7)); }
+.mesa.pc.hist .slot .mira-met img { width: 100%; height: 100%; object-fit: contain; display: block; }
+
+/* combustível no painel de cada um */
+.mesa.pc.hist .cap-comb { position: absolute; right: 26px; top: 9px; display: inline-flex; align-items: center; gap: 4px; }
+.mesa.pc.hist .op-cab .cap-comb { right: auto; left: 26px; }
+.mesa.pc.hist .cap-comb img { height: 24px; width: auto; display: block; }
+.mesa.pc.hist .cap-comb b { font: 400 19px/1 var(--impacto); color: #9dffc4; text-shadow: 0 2px 3px #000; }
+
+/* o termostato, na linha entre os campos */
+.mesa.pc.hist .cap-termo { position: fixed; z-index: 9; left: calc((var(--campo-esq, 400px) + var(--campo-dir, 1100px)) / 2); top: var(--linha-y, 50%); translate: -50% -50%; display: flex; align-items: center; gap: 8px; height: clamp(46px, 6.6vh, 62px); padding: 0 8px; border-radius: 14px; background: linear-gradient(180deg, #eef3f8, #c3ccd7); box-shadow: inset 0 2px 0 #fff, inset 0 -3px 0 rgba(60, 74, 94, .4), 0 0 0 2px #2b3442, 0 8px 22px rgba(0, 0, 0, .5); }
+.cap-termo button { width: 38px; height: 38px; border: 0; border-radius: 10px; padding: 4px; cursor: pointer; background: linear-gradient(180deg, #fff, #d5dde7); box-shadow: 0 2px 0 #7f8b9c, 0 0 0 1px #5b6778; transition: transform .1s ease-out, filter .16s ease-out; }
+.cap-termo button img { width: 100%; height: 100%; object-fit: contain; display: block; }
+.cap-termo button:hover:not(:disabled) { filter: brightness(1.06); }
+.cap-termo button:active:not(:disabled) { transform: translateY(2px); }
+.cap-termo button:disabled { cursor: default; opacity: .45; }
+.ct-mostra { display: grid; grid-template-columns: auto auto; align-items: center; column-gap: 10px; padding: 3px 12px; height: calc(100% - 14px); border-radius: 8px; background: #1b2a22; color: #b9f7c4; box-shadow: inset 0 0 0 2px #0d1511, inset 0 6px 12px rgba(0, 0, 0, .5); }
+.ct-mostra b { grid-row: 1 / 3; font: 400 clamp(26px, 4vh, 36px)/1 var(--impacto); }
+.ct-mostra sup { font-size: .55em; vertical-align: top; position: relative; top: .15em; }
+.ct-nivel { display: flex; gap: 3px; align-self: end; }
+.ct-nivel i { width: 18px; height: 6px; border-radius: 3px; background: rgba(185, 247, 196, .18); }
+.ct-nivel i.on { background: #b9f7c4; }
+.cap-termo[data-n="1"] .ct-mostra { color: #ffd08a; background: #33220f; } .cap-termo[data-n="2"] .ct-mostra { color: #ff9b6a; background: #3a160c; }
+.cap-termo[data-n="-1"] .ct-mostra { color: #a9e0ff; background: #12293a; } .cap-termo[data-n="-2"] .ct-mostra { color: #dff3ff; background: #0c2442; }
+.cap-termo:is([data-n="1"], [data-n="2"]) .ct-nivel i.on { background: #ffa24a; } .cap-termo:is([data-n="-1"], [data-n="-2"]) .ct-nivel i.on { background: #8fd2ff; }
+.ct-mostra small { font: 600 12.5px/1.1 var(--cond); white-space: nowrap; align-self: start; opacity: .92; }
+.ct-dono { display: flex; align-items: center; gap: 7px; padding-right: 6px; }
+.ct-dono img { width: 40px; height: 40px; border-radius: 9px; object-fit: cover; display: block; box-shadow: 0 0 0 2px #5b6778; }
+.cap-termo.meu .ct-dono img { box-shadow: 0 0 0 2px #2f7de0; } .cap-termo.deles .ct-dono img { box-shadow: 0 0 0 2px #d63e57; }
+.cap-termo:not(.meu, .deles) .ct-dono img { object-fit: contain; box-shadow: none; }
+.ct-dono small { font: 700 12.5px/1.1 var(--cond); color: #2b3442; max-width: 62px; }
+/* o ar chega pelas bordas: geada no frio, brasa no calor */
+.clima-borda { position: fixed; inset: 0; z-index: 8; pointer-events: none; }
+.clima-borda::before, .clima-borda::after { content: ""; position: absolute; inset: 0; opacity: 0; transition: opacity 1.4s ease-out; }
+.clima-borda::before { background: var(--geada, none) center / 100% 100% no-repeat, radial-gradient(ellipse at center, transparent 56%, rgba(178, 222, 255, .34) 100%); }
+.clima-borda::after { background: radial-gradient(ellipse at 50% 108%, rgba(255, 120, 40, .5), transparent 58%), radial-gradient(ellipse at center, transparent 58%, rgba(255, 92, 24, .4) 100%); }
+.clima-borda[data-n="-1"]::before { opacity: .55; } .clima-borda[data-n="-2"]::before { opacity: 1; }
+.clima-borda[data-n="1"]::after { opacity: .5; } .clima-borda[data-n="2"]::after { opacity: 1; }
+/* as velas apagadas: o turno inteiro à meia-luz */
+.cap-escuro { position: fixed; inset: 0; z-index: 8; pointer-events: none; opacity: 0; transition: opacity .6s ease-out; background: radial-gradient(ellipse at 50% 52%, rgba(6, 7, 18, .3) 30%, rgba(4, 4, 12, .82) 100%); }
+.cap-escuro.on { opacity: 1; }
+
+/* a faixa que anuncia o acontecimento */
+.cap-faixa { position: fixed; left: 0; right: 0; top: 50%; translate: 0 -54%; height: clamp(150px, 24vh, 270px); z-index: 337; cursor: pointer; }
+.cap-faixa > i { position: absolute; inset: 0; background: linear-gradient(90deg, rgba(16, 10, 6, .3), rgba(28, 18, 11, .97) 22%, rgba(28, 18, 11, .97) 78%, rgba(16, 10, 6, .3)); border-block: 2px solid #d9ac57; box-shadow: 0 0 0 5px rgba(8, 5, 3, .55), 0 22px 60px rgba(0, 0, 0, .6); }
+.cap-faixa .cf-obj { position: absolute; left: 25%; top: 50%; width: 21vh; height: 27vh; translate: -50% -52%; display: grid; place-items: center; }
+.cap-faixa .cf-obj img { max-width: 100%; max-height: 100%; filter: drop-shadow(0 10px 14px rgba(0, 0, 0, .6)); }
+.cap-faixa .cf-tx { position: absolute; left: 34%; right: 14%; top: 50%; translate: 0 -50%; color: #fff; }
+.cap-faixa small { display: block; font: 600 clamp(14px, 2vh, 21px)/1.2 var(--cond); color: #e8c680; }
+.cap-faixa b { display: block; font: 700 clamp(27px, 4.7vh, 52px)/1.08 Cinzel, serif; color: #ffe9bd; text-shadow: 0 3px 8px #000; text-wrap: balance; }
+.cap-faixa p { margin: .7vh 0 0; font: 500 clamp(18px, 2.7vh, 29px)/1.28 var(--cond); color: #f1e7d4; text-wrap: pretty; max-width: 46em; }
+
+/* o corte da habilidade: a pessoa inteira na frente da faixa */
+.cap-corte { --cc: #2d62ad; --cc2: #0f2446; --cl: #a9cfff; position: fixed; left: 0; right: 0; bottom: 14vh; height: 46vh; z-index: 337; cursor: pointer; }
+.cap-corte.mal { --cc: #8a2350; --cc2: #2a0b20; --cl: #ffb3c8; }
+.cap-corte > i { position: absolute; inset: 0; background: linear-gradient(96deg, var(--cc) 0%, color-mix(in srgb, var(--cc) 60%, var(--cc2)) 40%, var(--cc2) 100%); border-block: 3px solid var(--cl); box-shadow: 0 0 0 7px rgba(6, 6, 12, .7), 0 26px 70px rgba(0, 0, 0, .65); }
+.cap-corte.deles > i { background: linear-gradient(264deg, var(--cc) 0%, color-mix(in srgb, var(--cc) 60%, var(--cc2)) 40%, var(--cc2) 100%); }
+.cc-corpo { position: absolute; left: 6%; bottom: 0; height: 80vh; width: auto; max-width: 44vw; object-fit: contain; object-position: 50% 100%; clip-path: inset(-20% -20% 0 -20%); filter: drop-shadow(0 12px 18px rgba(0, 0, 0, .55)); }
+.cap-corte.deles .cc-corpo { left: auto; right: 6%; }
+.cc-tx { position: absolute; left: 47%; right: 5%; top: 50%; translate: 0 -50%; color: #fff; }
+.cap-corte.deles .cc-tx { left: 5%; right: 47%; text-align: right; }
+.cc-tx small { display: block; font: 600 clamp(15px, 2.2vh, 23px)/1.2 var(--cond); color: var(--cl); }
+.cc-tx b { display: block; margin: .4vh 0 1.4vh; font: 700 clamp(34px, 7.2vh, 78px)/1.02 Cinzel, serif; text-wrap: balance; text-shadow: 0 4px 14px rgba(0, 0, 0, .6); }
+.cc-tx em { display: block; font: italic 500 clamp(20px, 3.5vh, 38px)/1.25 'Crimson Pro', Georgia, serif; color: #fff4df; text-wrap: balance; }
+
+/* janelas: o capítulo, a habilidade e a carta para escolher */
+html.pc .sobre.hist-pc .painel.cap-jan { width: min(820px, 92vw); }
+.cap-jan section { background: rgba(0, 0, 0, .24); border-radius: 8px; box-shadow: inset 0 0 0 1px rgba(227, 201, 141, .16); padding: 14px 18px; margin-bottom: 12px; text-align: left; }
+.cap-jan h4 { margin: 0 0 4px; font: 700 17px/1.2 Cinzel, serif; color: #f0d9a4; letter-spacing: .01em; text-transform: none; }
+.cap-jan p { margin: 0; font: 500 18px/1.35 var(--cond); color: #efe6d2; }
+.cap-jan small { font: 600 14px/1.3 var(--cond); color: #cbb88f; }
+.cj-ev { display: flex; gap: 16px; align-items: center; } .cj-ev small { display: block; margin-top: 5px; }
+.cap-jan .ce-ic { width: 64px; height: 64px; } .cap-jan .ce-ic img { max-width: 42px; max-height: 46px; }
+.cj-est ul { list-style: none; margin: 0; padding: 0; } .cj-est li { display: flex; align-items: center; gap: 10px; padding: 5px 0; font: 500 18px/1.3 var(--cond); color: #efe6d2; }
+.cj-est li i { font-style: normal; color: rgba(227, 201, 141, .5); font-size: 19px; } .cj-est li.feito i { color: #ffcf5e; } .cj-est li small { margin-left: auto; } .cj-est li.feito small { color: #ffd987; }
+.cap-jan .cj-habs { background: none; box-shadow: none; padding: 0; margin: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.cj-habs > div { display: flex; flex-direction: row !important; align-items: flex-start !important; gap: 14px; padding: 14px 16px; border-radius: 8px; background: rgba(38, 66, 112, .28); box-shadow: inset 0 0 0 1px rgba(125, 180, 255, .34); } .cj-habs > .deles { background: rgba(112, 34, 58, .28); box-shadow: inset 0 0 0 1px rgba(255, 125, 146, .34); }
+html.pc .sobre.hist-pc .painel.cj-hab { width: min(520px, 92vw); text-align: center; } .cj-hab .ch-anel { width: 104px; height: 104px; margin: 0 auto 12px; } .cj-hab .ch-ic { width: 84px; height: 84px; } .cj-hab .ch-ic img { max-width: 56px; max-height: 58px; }
+.sobre.hist-pc .cj-hab h3 { margin: 4px 0 8px; } .cj-hab em { display: block; margin: 10px 0 16px; font: 600 15px/1.3 var(--cond); font-style: normal; color: #cbb88f; } .sobre.hist-pc .cj-hab .bt { justify-content: center; font-size: 18px; }
+html.pc .sobre.hist-pc .painel.cap-escolha { width: auto; max-width: 96vw; text-align: center; } .cap-escolha > small { font: 600 16px/1.2 var(--cond); color: #dcc79b; }
+.cap-escolha .ce-lista { --w: min(250px, 25vw, 41vh); display: flex; gap: 22px; justify-content: center; padding: 6px 4px 8px; }
+.cap-escolha .ce-lista button { border: 0; padding: 0; background: none; cursor: pointer; border-radius: 12px; transition: transform .18s ease-out, filter .18s ease-out; }
+.cap-escolha .ce-lista button:is(:hover, :focus-visible) { transform: translateY(-8px); filter: brightness(1.08) drop-shadow(0 0 14px rgba(255, 207, 94, .7)); outline: none; }
+@media (max-height: 720px) {
+  .mesa.pc.hist .cap-hab.meu { bottom: 94px; } .mesa.pc.hist .cap-hab.deles { top: 94px; }
+  .ce-ic { width: 44px; height: 44px; } .ce-ic img { max-width: 28px; max-height: 32px; }
+  .ch-anel { width: 50px; height: 50px; } .ch-ic { width: 40px; height: 40px; } .ch-ic img { max-width: 26px; max-height: 28px; }
+  .cap-jan section { padding: 10px 16px; margin-bottom: 8px; } .cap-jan :is(p, .cj-est li) { font-size: 16px; } .cj-est li { padding: 3px 0; }
+}
+.mesa.pc.hist .dica.escolha { max-width: min(620px, 60vw); padding: 10px 16px 10px 12px; }
+.mesa.pc.hist .dica.escolha .dica-tx b { font-size: 19px; }
+.mesa.pc.hist .dica.escolha .dica-tx small { font: 600 15px/1.2 var(--cond); opacity: .82; }
+.mesa.pc.hist .dica.escolha button { font: 700 15px/1 var(--cond); padding: 9px 16px; margin-left: 10px; }
+.mesa.pc.hist .dica.escolha .dica-carta:has(> img[src^="data:"]), .mesa.pc.hist .dica.escolha .dica-carta:has(> img[src*="golpes/"]) { width: 46px; background: none; box-shadow: none; overflow: visible; }
+.mesa.pc.hist .dica.escolha .dica-carta > img[src^="data:"], .mesa.pc.hist .dica.escolha .dica-carta > img[src*="golpes/"] { object-fit: contain; }

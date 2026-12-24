@@ -81,7 +81,7 @@ window.CAMPANHAS.espaco = {
         'As duas naves emparelham no meio das pedras. O rádio chia: é {vilao}, reclamando que o controle não liga. "Então abre aqui, no rádio mesmo", responde {heroi}. E os dois duelam desviando.',
       ],
       falas: { bem: 'Encosta esse módulo! Você nem tem pilha!', mal: 'Pilha se compra. Nave arranhada, não!' },
-      duelo: { evento: { fx: 'meteoros', nome: 'Chuva de Meteoros', ico: '☄️', cada: 3, texto: 'As pedras caem nas casas marcadas: quem estiver nelas vai para o Cemitério. Uma vez por turno, dá para desviar 1 Personagem para uma casa vazia.' }, objetivos: ['desvio', 'rapido'], termostato: { n: 0 },
+      duelo: { evento: { fx: 'meteoros', nome: 'Meteoros à Vista', ico: '☄️', cada: 3, texto: 'As pedras caem nas casas marcadas: quem estiver nelas vai para o Cemitério. Uma vez por turno, dá para desviar 1 Personagem para uma casa vazia.' }, objetivos: ['desvio', 'rapido'], termostato: { n: 0 },
         tema: { bem: { estilo: 'Pé na tábua: Combustível e ataque.', poe: ['espMilenaSalto', 'espPonte', 'navePilhas'], tira: ['espLucymar', 'espRosely', 'naveReentrada'] },
           mal: { estilo: 'Se esconde atrás das pedras e contra-ataca.', poe: ['espMeteoros', 'espDescompressao', 'espMeteoros'], tira: ['naveNoMaximo', 'espLucymar', 'naveGravidade'] } },
         reforco: { bem: ['espMilenaPiloto', 'espEscudo'], mal: [] }, combustivel: { bem: 1, mal: 1 }, regra: 'O controle está sem pilha: começa sem dono, em 23 graus. Quem causar dano em batalha primeiro fica com ele. Os dois começam com 1 de Combustível.' },
