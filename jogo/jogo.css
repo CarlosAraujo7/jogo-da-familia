@@ -2443,6 +2443,10 @@ body:has(.mesa.hist) .ver-arte img { max-height: calc(100vh - 48px); width: auto
 .cena-hist .ch-corpo { position: absolute; bottom: 0; height: 100%; aspect-ratio: 9 / 16; object-fit: contain; object-position: bottom; filter: drop-shadow(0 20px 30px rgba(0, 0, 0, .6)); }
 .cena-hist .ch-corpo.esq { left: 6%; }
 .cena-hist .ch-corpo.dir { right: 6%; scale: -1 1; }
+/* v164: o quadro grande (3:4), enquanto a campanha não tem as poses de corpo inteiro */
+.cena-hist .ch-corpo.busto { bottom: 3%; height: 82%; aspect-ratio: 3 / 4; border-radius: 16px; overflow: hidden; border: 3px solid #d9b56a; box-shadow: 0 0 0 1px rgba(0, 0, 0, .7), inset 0 0 0 1px rgba(255, 255, 255, .1), 0 26px 60px rgba(0, 0, 0, .7); filter: none; }
+.cena-hist .ch-corpo.busto img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.cena-hist .ch-corpo.busto.esq { left: 9%; rotate: -2deg; } .cena-hist .ch-corpo.busto.dir { right: 9%; rotate: 2deg; }
 .cena-hist .ch-texto { position: absolute; left: 0; right: 0; bottom: 11vh; z-index: 4; text-align: center; color: #f6ecd4; text-shadow: 0 3px 12px rgba(0, 0, 0, .9), 0 0 2px #000; }
 .cena-hist .ch-texto b { display: block; font: 900 clamp(34px, 4.2vw, 72px)/1.05 "Cinzel", Georgia, serif; letter-spacing: .03em; }
 .cena-hist .ch-texto span { display: block; margin-top: 6px; font: 700 clamp(16px, 1.5vw, 24px)/1.2 var(--texto, system-ui), sans-serif; letter-spacing: .08em; text-transform: uppercase; color: #e8c06a; }
@@ -2748,7 +2752,7 @@ html.pc .painel.menu-painel.cf-hist { display: block; width: min(600px, 92vw); m
 .golpe-faixa.deles .gf-arte { left: auto; right: 0; -webkit-mask-image: linear-gradient(270deg, #000 68%, transparent); mask-image: linear-gradient(270deg, #000 68%, transparent); }
 .golpe-faixa .gf-txt { position: absolute; left: 47%; right: 5%; top: 50%; translate: 0 -50%; display: flex; flex-direction: column; gap: .5vh; color: #fff; }
 .golpe-faixa.deles .gf-txt { left: 6%; right: 49%; text-align: right; }
-.golpe-faixa .gf-txt small { font: 600 clamp(14px, 1.35vw, 24px)/1.2 var(--texto, 'Alegreya Sans', sans-serif); letter-spacing: .02em; color: var(--gf-claro); text-shadow: 0 2px 6px rgba(0, 0, 0, .7); }
+.golpe-faixa .gf-txt small { font: 600 clamp(16px, 1.55vw, 27px)/1.2 var(--cond); letter-spacing: .02em; color: var(--gf-claro); text-shadow: 0 2px 6px rgba(0, 0, 0, .7); }
 .golpe-faixa .gf-txt b { font: 400 clamp(38px, 5vw, 96px)/.98 var(--impacto); font-style: italic; text-transform: uppercase; letter-spacing: .01em; text-wrap: balance; text-shadow: 0 4px 0 rgba(0, 0, 0, .5), 0 0 26px rgba(0, 0, 0, .5); }
 .golpe-nome { position: fixed; translate: -50% 0; z-index: 336; pointer-events: none !important; padding: 3px 16px 4px; white-space: nowrap; font: 400 clamp(17px, 1.5vw, 27px)/1.15 var(--impacto); font-style: italic; letter-spacing: .02em; color: #fff; background: linear-gradient(90deg, transparent, rgba(10, 10, 18, .86) 16%, rgba(10, 10, 18, .86) 84%, transparent); border-bottom: 2px solid var(--gf); text-shadow: 0 2px 0 rgba(0, 0, 0, .6); }
 
@@ -2772,8 +2776,8 @@ html.pc .painel.menu-painel.cf-hist { display: block; width: min(600px, 92vw); m
 .chefe-entra.deles .ce-arte { left: auto; right: -3%; clip-path: polygon(0 0, 100% 0, 100% 100%, 18% 100%); }
 .chefe-entra .ce-arte img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 16%; display: block; }
 .chefe-entra .ce-txt { position: absolute; left: 58%; right: 4.5%; top: 50%; translate: 0 -50%; color: #fff; }
-.chefe-entra.deles .ce-txt { left: 4.5%; right: 58%; text-align: right; }
-.chefe-entra .ce-txt small { display: block; font: 600 clamp(15px, 1.5vw, 26px)/1.2 var(--texto, 'Alegreya Sans', sans-serif); color: var(--gf-claro); margin-bottom: .8vh; }
+.chefe-entra.deles .ce-txt { left: 4.5%; right: 61%; text-align: right; }
+.chefe-entra .ce-txt small { display: block; font: 600 clamp(17px, 1.75vw, 30px)/1.2 var(--cond); letter-spacing: .02em; color: var(--gf-claro); margin-bottom: .8vh; }
 .chefe-entra .ce-txt b { display: block; font: 400 clamp(64px, 9.4vw, 190px)/.92 var(--impacto); font-style: italic; text-transform: uppercase; text-shadow: 0 6px 0 rgba(0, 0, 0, .45); }
 .chefe-entra .ce-txt em { display: block; margin-top: .6vh; font: 400 clamp(26px, 3vw, 58px)/1.02 var(--impacto); color: var(--gf-claro); text-wrap: balance; text-shadow: 0 3px 0 rgba(0, 0, 0, .45); }
 .chefe-entra .ce-txt p { margin: 2.6vh 0 0; padding-top: 2vh; border-top: 2px solid var(--gf); font: italic 500 clamp(17px, 1.5vw, 28px)/1.35 'Crimson Pro', Georgia, serif; color: #f3ead8; text-wrap: pretty; }
@@ -2798,6 +2802,15 @@ html:has(.mesa.hist:not([hidden])) .campo-img { will-change: transform; }
 :is(.mesa.pc.hist, .sobre.hist-pc)[data-lugar="historia-torre"] { --pl-a: #3a4468; --pl-b: #262d47; --pl-c: #161a2b; --pl-fio: 255, 238, 210; }
 :is(.mesa.pc.hist, .sobre.hist-pc)[data-lugar="historia-torre-sombria"] { --pl-a: #2d4652; --pl-b: #1d303a; --pl-c: #111d24; --pl-fio: 206, 240, 252; }
 :is(.mesa.pc.hist, .sobre.hist-pc)[data-lugar="historia-trono"] { --pl-a: #4c2f41; --pl-b: #321f2c; --pl-c: #1d1219; --pl-fio: 255, 230, 214; }
+:is(.mesa.pc.hist, .sobre.hist-pc)[data-lugar="espaco-ponte"] { --pl-a: #33465a; --pl-b: #212f3f; --pl-c: #131c27; --pl-fio: 214, 234, 250; }
+:is(.mesa.pc.hist, .sobre.hist-pc)[data-lugar="espaco-meteoros"] { --pl-a: #46424c; --pl-b: #2d2a33; --pl-c: #1a181e; --pl-fio: 250, 226, 206; }
+:is(.mesa.pc.hist, .sobre.hist-pc)[data-lugar="espaco-camara"] { --pl-a: #35505c; --pl-b: #21343d; --pl-c: #131f25; --pl-fio: 214, 244, 250; }
+:is(.mesa.pc.hist, .sobre.hist-pc)[data-lugar="espaco-cantina"] { --pl-a: #51433b; --pl-b: #352b26; --pl-c: #1f1916; --pl-fio: 255, 232, 206; }
+:is(.mesa.pc.hist, .sobre.hist-pc)[data-lugar="espaco-maquinas"] { --pl-a: #4a4036; --pl-b: #302923; --pl-c: #1c1814; --pl-fio: 255, 226, 190; }
+:is(.mesa.pc.hist, .sobre.hist-pc)[data-lugar="espaco-nebulosa"] { --pl-a: #4a3664; --pl-b: #2f2242; --pl-c: #1b1327; --pl-fio: 246, 220, 255; }
+:is(.mesa.pc.hist, .sobre.hist-pc)[data-lugar="espaco-comando"] { --pl-a: #502f37; --pl-b: #341d23; --pl-c: #1e1114; --pl-fio: 255, 216, 210; }
+:is(.mesa.pc.hist, .sobre.hist-pc)[data-lugar="espaco-buraco"] { --pl-a: #3e3447; --pl-b: #27202e; --pl-c: #16121b; --pl-fio: 255, 222, 190; }
+:is(.mesa.pc.hist, .sobre.hist-pc)[data-lugar="espaco-posse"] { --pl-a: #4d2e3d; --pl-b: #321d28; --pl-c: #1d1118; --pl-fio: 255, 232, 200; }
 .mesa.pc.hist .meu-grade::before, .mesa.pc.hist .op-campo::before { border-radius: 9px;
   background: var(--cantos),
     radial-gradient(120% 90% at 50% 40%, var(--pl-a) 0%, var(--pl-b) 55%, var(--pl-c) 100%);
@@ -2963,6 +2976,9 @@ html.pc .z-zoom .c-texto { max-height: 47cqw; overflow: hidden; }
 .cena-hist .ch-legenda { bottom: auto; top: 80vh; font-size: clamp(16px, min(1.45vw, 2.7vh), 24px); }
 .cena-hist .ch-texto { top: 8vh !important; }
 .cena-hist .ch-aviso { bottom: 2vh; }
+/* v164: a cena montada (cenário e os dois), enquanto a pintada não existe */
+.cena-hist .montada > img:not(:first-child) { position: absolute; bottom: -9%; width: auto; height: 100%; object-fit: contain; filter: drop-shadow(0 10px 12px rgba(0, 0, 0, .55)); }
+.cena-hist .montada > .h { left: 13%; transform: scaleX(-1); } .cena-hist .montada > .v { right: 13%; }
 /* a caixa dos dados com a mesma moldura das janelas do duelo */
 .dados.dd-hist .dd-caixa { width: 460px; padding: 26px 34px 28px; border: 7px solid transparent; border-radius: 9px; color: #efe6d2;
   background: var(--cantos), linear-gradient(180deg, rgba(12, 9, 6, .42), rgba(12, 9, 6, .6)), radial-gradient(120% 90% at 50% 30%, var(--pl-a) 0%, var(--pl-b) 55%, var(--pl-c) 100%); background-origin: border-box;
@@ -3033,7 +3049,7 @@ html.pc .z-zoom .c-texto { max-height: 47cqw; overflow: hidden; }
 .cap-hab.usada { opacity: .62; }
 .mesa.pc.hist .ch-tx { padding: 5px 12px; border-radius: 8px; background: rgba(16, 12, 10, .72); min-width: 0; transition: background .16s ease-out; }
 .mesa.pc.hist .cap-hab:hover .ch-tx { background: rgba(48, 36, 24, .92); }
-.mesa.pc.hist .ch-tx b { display: block; font: 700 14px/1.16 Cinzel, serif; text-shadow: 0 1px 3px #000; white-space: nowrap; }
+.mesa.pc.hist .ch-tx b { display: block; max-width: max(148px, 11.5vw); text-wrap: balance; font: 700 14px/1.16 Cinzel, serif; text-shadow: 0 1px 3px #000; }
 .mesa.pc.hist .ch-tx small { display: block; margin-top: 2px; font: 600 13px/1.15 var(--cond); color: #cfc0a0; white-space: nowrap; }
 .mesa.pc.hist .cap-hab.pode .ch-tx { box-shadow: inset 0 0 0 1.5px #f0b645; }
 .mesa.pc.hist .cap-hab.pronta .ch-tx small { color: #ffd987; }
@@ -3070,14 +3086,14 @@ html.pc .z-zoom .c-texto { max-height: 47cqw; overflow: hidden; }
 .ct-mostra small { font: 600 12.5px/1.1 var(--cond); white-space: nowrap; align-self: start; opacity: .92; }
 .ct-dono { display: flex; align-items: center; gap: 7px; padding-right: 6px; }
 .ct-dono img { width: 40px; height: 40px; border-radius: 9px; object-fit: cover; display: block; box-shadow: 0 0 0 2px #5b6778; }
-.cap-termo.meu .ct-dono img { box-shadow: 0 0 0 2px #2f7de0; } .cap-termo.deles .ct-dono img { box-shadow: 0 0 0 2px #d63e57; }
-.cap-termo:not(.meu, .deles) .ct-dono img { object-fit: contain; box-shadow: none; }
+.cap-termo.comigo .ct-dono img { box-shadow: 0 0 0 2px #2f7de0; } .cap-termo.com-ele .ct-dono img { box-shadow: 0 0 0 2px #d63e57; }
+.cap-termo:not(.comigo, .com-ele) .ct-dono img { object-fit: contain; box-shadow: none; }
 .ct-dono small { font: 700 12.5px/1.1 var(--cond); color: #2b3442; max-width: 62px; }
 /* o ar chega pelas bordas: geada no frio, brasa no calor */
 .clima-borda { position: fixed; inset: 0; z-index: 8; pointer-events: none; }
 .clima-borda::before, .clima-borda::after { content: ""; position: absolute; inset: 0; opacity: 0; transition: opacity 1.4s ease-out; }
 .clima-borda::before { background: var(--geada, none) center / 100% 100% no-repeat, radial-gradient(ellipse at center, transparent 56%, rgba(178, 222, 255, .34) 100%); }
-.clima-borda::after { background: radial-gradient(ellipse at 50% 108%, rgba(255, 120, 40, .5), transparent 58%), radial-gradient(ellipse at center, transparent 58%, rgba(255, 92, 24, .4) 100%); }
+.clima-borda::after { background: radial-gradient(52% 78% at 0% 104%, rgba(255, 112, 36, .46), transparent 100%), radial-gradient(52% 78% at 100% 104%, rgba(255, 112, 36, .46), transparent 100%), radial-gradient(ellipse at center, transparent 62%, rgba(255, 92, 24, .34) 100%); }
 .clima-borda[data-n="-1"]::before { opacity: .55; } .clima-borda[data-n="-2"]::before { opacity: 1; }
 .clima-borda[data-n="1"]::after { opacity: .5; } .clima-borda[data-n="2"]::after { opacity: 1; }
 /* as velas apagadas: o turno inteiro à meia-luz */

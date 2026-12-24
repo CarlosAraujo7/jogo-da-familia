@@ -121,6 +121,7 @@ window.GOLPES_SVG = (() => {
     sobremesa: 'pudim', meteoros: 'meteoro', porta: 'escotilha', gravidade: 'cadeira', reator: 'tubo', colo: 'pata', computador: 'tela', puxao: 'buraco', hino: 'trombeta', termo: 'controle',
     pesquisar: 'lupa', abraco: 'coracao', pagina: 'grimorio', ordem: 'coroa', hipotese: 'frasco', bordo: 'megafone', calor: 'chama', nevasca: 'floco' };
 
+  window.GOLPES_KIT = { D, S, G, p, som, luz, ci, el, T }; // para desenhos de outra campanha (desenhos-espaco.js)
   const feito = {};
   return new Proxy(D, { get: (_, n) => D[n] ? feito[n] || (feito[n] = 'data:image/svg+xml;utf8,' + encodeURIComponent(D[n]())) : undefined, has: (_, n) => n in D, ownKeys: () => Object.keys(D), getOwnPropertyDescriptor: () => ({ enumerable: true, configurable: true }) });
 })();

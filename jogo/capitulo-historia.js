@@ -37,7 +37,7 @@ window.CapituloHistoria = function (T) {
     const K = S().termo; if (!K) return '';
     const D = K.dono == null ? null : S().jogadores[K.dono], minha = D && !deles(D), livre = !S().ui.ocupado;
     const bt = d => { const porque = M.podeTermo(eu(), d), ok = !porque && livre; return `<button data-acao="termo" data-d="${d}"${ok ? '' : ' disabled'} aria-label="${d > 0 ? 'Esquentar' : 'Esfriar'} 1 nível${porque ? ': ' + esc(porque) : ''}" title="${esc(porque || (d > 0 ? 'Esquentar 1 nível' : 'Esfriar 1 nível'))}">${img(d > 0 ? 'chama' : 'floco')}</button>`; };
-    return `<div class="cap-termo ${minha ? 'meu' : D ? 'deles' : ''}" data-n="${K.n}">${bt(-1)}<div class="ct-mostra"><b>${M.graus()}<sup>°</sup></b><span class="ct-nivel">${[-2, -1, 0, 1, 2].map(i => `<i${i === K.n ? ' class="on"' : ''}></i>`).join('')}</span><small>${contaTermo(K.n)}</small></div>${bt(1)}<span class="ct-dono">${D ? T.retrato(D) || '' : img('controle')}<small>${D ? 'com o controle' : 'ninguém pegou'}</small></span></div>`;
+    return `<div class="cap-termo ${minha ? 'comigo' : D ? 'com-ele' : ''}" data-n="${K.n}">${bt(-1)}<div class="ct-mostra"><b>${M.graus()}<sup>°</sup></b><span class="ct-nivel">${[-2, -1, 0, 1, 2].map(i => `<i${i === K.n ? ' class="on"' : ''}></i>`).join('')}</span><small>${contaTermo(K.n)}</small></div>${bt(1)}<span class="ct-dono">${D ? T.retrato(D) || '' : img('controle')}<small>${D ? 'com o controle' : 'ninguém pegou'}</small></span></div>`;
   }
   function html() {
     const s = S(); if (!s.historia) return '';
@@ -54,21 +54,41 @@ window.CapituloHistoria = function (T) {
       if (P.combustivel || s.historia.combustivel) { const pac = mesa.querySelector(`[data-pac="${P.id}"]`), pn = pac && pac.closest('.meu-info, .op-cab'); if (pn && !pn.querySelector('.cap-comb')) pn.insertAdjacentHTML('beforeend', `<span class="cap-comb" title="Combustível: ${P.combustivel || 0}">${img('tubo')}<b>${P.combustivel || 0}</b></span>`); }
     }
     fixo('cap-escuro').classList.toggle('on', s.escuro === s.turno && !s.fim);
-    if (s.termo) { const b = fixo('clima-borda'); if (b.dataset.n !== String(s.termo.n)) { b.dataset.n = s.termo.n; if (s.termo.n < 0) gelo(b, -s.termo.n); } }
+    if (s.termo) { const b = fixo('clima-borda'); if (b.dataset.n !== String(s.termo.n)) { b.dataset.n = s.termo.n; gelo(b); } }
   }
 
-  /* ===== o gelo que cresce pelas bordas: ramos de geada desenhados uma vez só ===== */
-  let geada = null;
-  function gelo(b) {
-    if (geada) { b.style.setProperty('--geada', geada); return; }
+  /* ===== o gelo que cresce pelas bordas: geada de janela, desenhada uma vez só, com a mesa parada ===== */
+  let geada = null, fazendo = false;
+  const gelo = b => { if (geada) b.style.setProperty('--geada', geada); else if (!fazendo) { fazendo = true; (window.requestIdleCallback || (f => setTimeout(f, 300)))(() => desenhaGelo(u => { geada = u; document.querySelectorAll('.clima-borda').forEach(gelo); }), { timeout: 1500 }); } };
+  function desenhaGelo(pronto) {
     const W = 960, H = 540, c = document.createElement('canvas'); c.width = W; c.height = H; const cx = c.getContext('2d'); cx.lineCap = 'round';
     let sem = 71; const al = (a, z) => a + ((sem = sem * 48271 % 2147483647) / 2147483647) * (z - a);
-    // um ramo: segue reto com pequenas curvas e solta raminhos a 60 graus, como geada na janela
-    const ramo = (x, y, a, l, n) => { if (n < 0 || l < 3) return; const P = Math.max(4, Math.round(l / 7)); let px = x, py = y; for (let i = 0; i < P; i++) { a += al(-.09, .09); const nx = px + Math.cos(a) * l / P, ny = py + Math.sin(a) * l / P; cx.globalAlpha = (.12 + .2 * n) * (1 - i / P * .7); cx.lineWidth = (.5 + n * .8) * (1 - i / P * .6); cx.beginPath(); cx.moveTo(px, py); cx.lineTo(nx, ny); cx.stroke(); px = nx; py = ny; if (n && i > 0) for (const s of [-1, 1]) if (al(0, 1) < .82) ramo(px, py, a + s * al(.85, 1.15), l * (.34 - i / P * .16) * al(.6, 1.2), n - 1); } };
-    cx.strokeStyle = '#eaf7ff';
-    for (let i = 0; i < 58; i++) { const p = al(0, 2 * (W + H)); let x, y, a; if (p < W) { x = p; y = -2; a = Math.PI / 2; } else if (p < W + H) { x = W + 2; y = p - W; a = Math.PI; } else if (p < 2 * W + H) { x = p - W - H; y = H + 2; a = -Math.PI / 2; } else { x = -2; y = p - 2 * W - H; a = 0; }
-      const canto = Math.min(Math.hypot(x, y), Math.hypot(W - x, y), Math.hypot(x, H - y), Math.hypot(W - x, H - y)); ramo(x, y, a + al(-.6, .6), al(34, 62) + 90 * Math.max(0, 1 - canto / 240), 2); }
-    geada = `url(${c.toDataURL('image/png')})`; b.style.setProperty('--geada', geada);
+    // 1. a camada branca colada na borda: desigual, e mais grossa nos cantos
+    const w = 240, h = 135, n = document.createElement('canvas'); n.width = w; n.height = h; const nx = n.getContext('2d'), D = nx.createImageData(w, h), G = 19, gr = Array.from({ length: G * G }, () => al(0, 1)), s = t => t * t * (3 - 2 * t);
+    const ru = (x, y) => { const X = x * (G - 1), Y = y * (G - 1), i = Math.min(G - 2, X | 0), j = Math.min(G - 2, Y | 0), u = s(X - i), v = s(Y - j), k = j * G + i; return (gr[k] + (gr[k + 1] - gr[k]) * u) * (1 - v) + (gr[k + G] + (gr[k + G + 1] - gr[k + G]) * u) * v; };
+    for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+      const d = Math.min(x, y, w - 1 - x, h - 1 - y), canto = Math.min(Math.hypot(x, y), Math.hypot(w - x, y), Math.hypot(x, h - y), Math.hypot(w - x, h - y)), g = 2 + 9 * ru(x / w, y / h) + 15 * Math.max(0, 1 - canto / 52), a = Math.max(0, 1 - d / g), o = (y * w + x) * 4;
+      D.data[o] = 224; D.data[o + 1] = 242; D.data[o + 2] = 255; D.data[o + 3] = 176 * a * a;
+    }
+    nx.putImageData(D, 0, 0); cx.imageSmoothingQuality = 'high'; cx.drawImage(n, 0, 0, W, H);
+    // 2. as plumas: um talo curvo com muitas barbas juntas a uns 55 graus, menores perto da ponta
+    cx.strokeStyle = '#f1faff';
+    const risco = (x, y, X, Y, a, l) => { cx.globalAlpha = a; cx.lineWidth = l; cx.beginPath(); cx.moveTo(x, y); cx.lineTo(X, Y); cx.stroke(); };
+    const pluma = (x, y, a, l, curva) => {
+      const N = Math.max(8, Math.round(l / 2.7)), P = [];
+      for (let i = 0; i <= N; i++) { P.push([x, y, a]); x += Math.cos(a) * l / N; y += Math.sin(a) * l / N; a += curva / N + al(-.03, .03); }
+      for (let i = 1; i < N; i++) { const t = i / N, [px, py, an] = P[i], base = l * .36 * Math.pow(1 - t, .75) * Math.min(1, .35 + t * 4);
+        for (const z of [-1, 1]) { const L = base * al(.7, 1.12), b = an + z * al(.88, 1.04), ex = px + Math.cos(b) * L, ey = py + Math.sin(b) * L;
+          risco(px, py, ex, ey, .46 - .22 * t, .95 - .4 * t);
+          if (L > 10) for (const f of [.35, .6, .82]) for (const q of [-1, 1]) { const m = L * .22 * (1 - f * .7), g = b + q * .95, bx = px + (ex - px) * f, by = py + (ey - py) * f; risco(bx, by, bx + Math.cos(g) * m, by + Math.sin(g) * m, .26, .55); } } }
+      cx.globalAlpha = .62; cx.lineWidth = 1.2; cx.beginPath(); P.forEach(([X, Y], i) => i ? cx.lineTo(X, Y) : cx.moveTo(X, Y)); cx.stroke();
+    };
+    for (let p = al(0, 20); p < 2 * (W + H); p += al(20, 44)) {
+      let x, y, a; if (p < W) { x = p; y = -3; a = Math.PI / 2; } else if (p < W + H) { x = W + 3; y = p - W; a = Math.PI; } else if (p < 2 * W + H) { x = p - W - H; y = H + 3; a = -Math.PI / 2; } else { x = -3; y = p - 2 * W - H; a = 0; }
+      const canto = Math.min(Math.hypot(x, y), Math.hypot(W - x, y), Math.hypot(x, H - y), Math.hypot(W - x, H - y));
+      pluma(x, y, a + al(-.62, .62), al(20, 46) + 74 * Math.pow(Math.max(0, 1 - canto / 230), 1.4), al(-.8, .8));
+    }
+    c.toBlob(b => b && pronto(`url(${URL.createObjectURL(b)})`), 'image/png');
   }
 
   /* ===== janelas ===== */
@@ -312,8 +332,8 @@ window.CapituloHistoria = function (T) {
     d.innerHTML = `<i></i>${corpo ? `<img class="cc-corpo" src="${corpo}" alt=""${olha === s ? ' style="scale: -1 1"' : ''}>` : ''}<div class="cc-tx"><small>Habilidade de duelista</small><b>${esc(D.nome)}</b><em>${esc(D.fala)}</em></div>`; document.body.append(d); som('golpeFaixa', P.lado === 'mal' ? 'trevas' : 'luz');
     const curva = 'cubic-bezier(.15,.8,.25,1)', f = d.querySelector('i'), c = d.querySelector('.cc-corpo'), x = d.querySelector('.cc-tx');
     f.animate([{ clipPath: meu ? 'inset(0 100% 0 0)' : 'inset(0 0 0 100%)' }, { clipPath: 'inset(0 0 0 0)' }], { duration: 300, easing: curva, fill: 'both' });
-    if (c) c.animate([{ opacity: 0, transform: `translateX(${s * 60}%)` }, { opacity: 1, transform: 'none', offset: .24, easing: 'linear' }, { opacity: 1, transform: `translateX(${-s * 2.4}%)` }], { duration: 2300, easing: curva, fill: 'both' });
-    x.animate([{ opacity: 0, transform: `translateX(${-s * 24}%)` }, { opacity: 1, transform: 'none', offset: .26, easing: 'linear' }, { opacity: 1, transform: `translateX(${s * 1.6}%)` }], { duration: 2300, easing: curva, fill: 'both' });
+    if (c) c.animate([{ opacity: 0, transform: `translateX(${s * 60}%)`, easing: curva }, { opacity: 1, transform: 'none', offset: .18 }, { opacity: 1, transform: `translateX(${-s * 1.8}%)` }], { duration: 2300, fill: 'both' });
+    x.animate([{ opacity: 0, transform: `translateX(${-s * 24}%)`, easing: curva }, { opacity: 1, transform: 'none', offset: .2 }, { opacity: 1, transform: `translateX(${s * 1.2}%)` }], { duration: 2300, fill: 'both' });
     await segura(d, 2000);
     await d.animate([{ opacity: 1, transform: 'none' }, { opacity: 0, transform: `translateX(${-s * 8}%)` }], { duration: 220, easing: 'ease-in', fill: 'forwards' }).finished.catch(() => { }); d.remove();
   }

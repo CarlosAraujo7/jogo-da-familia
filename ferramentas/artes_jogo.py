@@ -33,7 +33,7 @@ def chave(stem):
 
 
 def usadas():
-    js = ''.join((RAIZ / 'jogo' / f).read_text(encoding='utf-8') for f in ('cartas.js', 'cartas-historia.js') if (RAIZ / 'jogo' / f).exists())
+    js = ''.join((RAIZ / 'jogo' / f).read_text(encoding='utf-8') for f in ('cartas.js', 'cartas-historia.js', 'cartas-historia-espaco.js') if (RAIZ / 'jogo' / f).exists())
     nomes = set()
     for campo in re.findall(r"foto(?:B)?: (\[[^\]]*\]|'[^']*')", js):
         nomes.update(chave(n) for n in re.findall(r"'([^']+)'", campo))
@@ -136,7 +136,7 @@ def campos():
     # v126: Carlos e Virna de corpo inteiro (corpo-<quem>-<bem|mal>-<jeito>), gerados em fundo verde: tira o verde
     import numpy as np
     for arq in arquivos():
-        m = re.match(r'(corpo-[a-z]+-(?:bem|mal)-[a-z]+)\.(png|jpe?g)$', arq.name)
+        m = re.match(r'(corpo-(?:espaco-)?[a-z]+-(?:bem|mal)-[a-z]+)\.(png|jpe?g)$', arq.name)
         if not arq.is_file() or not m:
             continue
         alvo = RE / (m.group(1) + '.webp')
@@ -220,7 +220,8 @@ def campos():
         'window.CAMPOS_PC = ' + json.dumps(sorted(f.stem for f in PC.glob('*.jpg'))) + ';\n'
         'window.REACOES = ' + json.dumps(sorted(f.stem for f in RE.glob('*.jpg'))) + ';\n'
         'window.CORPOS = ' + json.dumps(sorted(f.stem for f in RE.glob('corpo-*.webp'))) + ';\n'
-        'window.ROSTOS = ' + json.dumps(sorted(f.stem[6:] for f in RE.glob('rosto-*.webp'))) + ';\n', encoding='utf-8')
+        'window.ROSTOS = ' + json.dumps(sorted(f.stem[6:] for f in RE.glob('rosto-*.webp'))) + ';\n'
+        'window.BUSTOS = ' + json.dumps(sorted(f.stem for f in RE.glob('busto-*.webp'))) + ';\n', encoding='utf-8')
     print(f'{len(feitos)} cenários em {CAMPOS}:', ', '.join(feitos))
 
 
@@ -282,6 +283,13 @@ FOLHAS = {
     'golpes-taverna': ['vassoura', 'alaude', 'caneca', 'travesseiro'],
     'golpes-magia': ['grimorio', 'coroa', 'livro', 'cristal'],
     'golpes-cobranca': ['boleto', 'saco', 'moeda', 'corrente'],
+    # campanha do espaço (PARTE 11 dos prompts)
+    'golpes-ar': ['controle', 'leque', 'casaco', 'pilha'],
+    'golpes-oficina': ['chave', 'halter', 'caixa', 'antena'],
+    'golpes-naves': ['navinha', 'caca', 'nave', 'foguete'],
+    'golpes-cantina': ['pudim', 'prato', 'xicara', 'frasco'],
+    'golpes-casco': ['meteoro', 'escotilha', 'bota', 'capacete'],
+    'golpes-painel': ['tela', 'botao', 'fivela', 'capsula'],
 }
 GIRA_COR = {'cristal': -85}  # o cristal é gerado azul (verde sumiria no fundo) e vira verde aqui
 

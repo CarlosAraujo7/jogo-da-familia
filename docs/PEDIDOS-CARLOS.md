@@ -122,7 +122,7 @@ Nomes: só Carlos, Virna, Pedro e Milena aparecem com o nome real; os outros usa
 - [x] Animações 15% mais rápidas (v123).
 - [x] Pouso das cartas pela especificação do segundo chat (curva única, duração pela distância, encaixe sutil) (v123).
 - [x] Efeitos de ativação sem pulsar, mais elaborados (v123). Conferir com o Carlos se ficou como ele quer.
-- [ ] Seguir a ordem da lista: faixas das fases, sacrifícios, regras YGO, fim de duelo, histórico, menu de resposta, botões, cemitério, baralhos e artes.
+- [x] Seguir a ordem da lista: faixas das fases, sacrifícios, regras YGO, fim de duelo, histórico, menu de resposta, botões, cemitério, baralhos e artes. Faixas (v127 e v157), sacrifícios (v131), regras (v135 e v147), fim de duelo (v130 e v136), histórico (v131), menu de resposta e janelas (v161 e v162), botões (v135 e v143), cemitério (v136), baralhos por capítulo (v143) e artes da primeira campanha (v120 a v159).
 
 ### Pedidos de 20/12, terceira leva
 - [x] A carta puxada do baralho bugava a frente (v124).
@@ -131,10 +131,10 @@ Nomes: só Carlos, Virna, Pedro e Milena aparecem com o nome real; os outros usa
 - [x] A tela escurecia na corrente e não voltava (v124).
 - [x] Seleções com círculos: trocar por efeitos melhores (v124). Conferir com o Carlos.
 - [x] O inimigo parecia comprar duas cartas: nas regras compra 1; era a animação (v124).
-- [ ] Gerar artes e animações no Gemini em várias abas, antes de esgotar o limite: cenas da própria história (não de cenário), na abertura de cada capítulo e maiores no meio do duelo, **só com o Carlos e a Virna** (nunca Pedro nem Milena). v130: cenas dos 9 capítulos nas duas versões e 12 poses de corpo inteiro prontas; faltam as animações ("Animar") e as poses de susto. v131: poses de susto prontas e cenas dos 6 finais da campanha nas duas versões (Carlos herói e Virna heroína).
+- [ ] Gerar artes e animações no Gemini em várias abas, antes de esgotar o limite: cenas da própria história (não de cenário), na abertura de cada capítulo e maiores no meio do duelo, **só com o Carlos e a Virna** (nunca Pedro nem Milena). v130: cenas dos 9 capítulos nas duas versões e 12 poses de corpo inteiro prontas; faltam as animações ("Animar") e as poses de susto. v131: poses de susto prontas e cenas dos 6 finais da campanha nas duas versões (Carlos herói e Virna heroína). v159: os 9 capítulos com vídeo nas duas versões. Falta a campanha 2 (24/12): os pedidos estão prontos na PARTE 11 de `acervo/PROMPTS-HISTORIA.txt`, mas a extensão do Claude no Chrome está desconectada e só o Carlos pode entrar de novo.
 - [x] Histórias e imagens no decorrer dos duelos, antes e depois também (não só na abertura do capítulo). v126: cena grande de cinema antes dos dados, na metade da Paciência, "por um fio" e no fim; a abertura do capítulo mostra a cena. Falta gerar as cenas dos outros capítulos e as poses que faltam.
 - [x] Trocar o bloquinho quadrado de reação (quando toma dano) pelo Carlos e pela Virna de corpo inteiro, com interações melhores (dor, vitória, susto, ataque). v126: feito no código (corpo grande pelo lado, movimento próprio de cada reação); prontas só as poses de dor do Carlos (bem e mal) e da Virna (bem). v130: prontas ataque, dor e vitória dos quatro lados. v131: susto pronto também (16 poses).
-- [ ] Seguir fielmente as pendências de efeitos deste documento.
+- [ ] Seguir fielmente as pendências de efeitos deste documento. v160: golpe próprio de cada Personagem. v161: cena de cada ativação e efeito. v164: o mesmo para as cartas do espaço. Falta o Carlos dizer o que ainda não ficou bom.
 - [x] Ao trocar do menu para a história, a tela cheia não pode sair (v125: a página de cima vira uma casca e as próximas abrem num quadro por cima, sem trocar de página).
 - [x] Efeitos sonoros adequados (v125: medidos no vídeo do Master Duel, onde cada som dura 1,5 a 2,5 s com grave forte e eco; os nossos eram estalos de 0,05 a 0,3 s. Refeitos em camadas: estalo + grave + sopro + brilho + eco). Conferir com o Carlos.
 
@@ -269,4 +269,5 @@ Não mexer, a não ser que o Carlos libere.
 - [x] Ajustes de interface para mais imersão (23/12): retratos em traje que reagem, falas em balão, os dois cara a cara antes dos dados, cenário vivo, tensão na Paciência baixa (tela e música), campo com a cor do lugar e janelas do duelo com a moldura da mesa. Feito na v161; falta o Carlos aprovar.
 - [x] Revisão dos erros (23/12): fotos de perfil e textos cortados. Feito na v162 (cartas, páginas da história e janelas do duelo).
 - [x] Jogabilidade nova (23/12): acontecimento em cada capítulo, habilidade de duelista e estrelas. Regras na v162, tela na v163; falta o Carlos aprovar os nomes e as falas, que foram inventados.
-- [ ] Próxima história (23/12): campanha 2, no espaço (Nave Família). História, regras e baralhos prontos e escondidos; faltam os cenários, as poses e a mesa do espaço.
+- [x] Próxima história (23/12): campanha 2, "O Controle do Ar-Condicionado" (Nave Família), com 9 capítulos, 6 finais, o termostato, 33 golpes, cena de cada carta e falas próprias. No ar na v164 (24/12), com **artes provisórias**. Falta o Carlos aprovar a história, os nomes e as falas, que foram inventados.
+- [ ] Artes definitivas da campanha 2 (24/12): 2 fichas dos vilões, 2 chefes, 4 Sincros, 18 cartas, 9 cenários, 30 cenas, 16 poses e os objetos dos golpes. Depende de reconectar o Claude no Chrome.

@@ -23,6 +23,7 @@ window.GolpesHistoria = function (T) {
     vento: { miolo: '#f7ffe9', claro: '#cbee9c', forte: '#74b84c', fundo: '#2b5a2a', po: '#a6b395' },
     trevas: { miolo: '#f6e4ff', claro: '#c78dff', forte: '#8038da', fundo: '#2e0d55', po: '#241a30' },
     divino: { miolo: '#ffffff', claro: '#fff0bd', forte: '#ffc54a', fundo: '#8a5f14', po: '#e3d2ad' },
+    gelo: { miolo: '#ffffff', claro: '#c4eeff', forte: '#58bdf0', fundo: '#1b5a8a', po: '#c3dfec' }, // v164: o ar no mínimo (campanha do espaço)
   };
   const DO_ATTR = { resenha: 'fogo', amor: 'luz', familia: 'terra', estudo: 'arcano', bicho: 'vento' };
 
@@ -97,12 +98,14 @@ window.GolpesHistoria = function (T) {
     return pintada(n) ? (i.complete && i.naturalWidth ? i : null) : PRONTO[n] || null;
   }
   // no começo do duelo: carrega e abre os objetos e pinta as pecinhas aos poucos, para o primeiro golpe não travar
-  function aquecer() {
+  function aquecer(mundo = 'fantasia') {
+    if (mundo !== MUNDO) { MUNDO = mundo; SEL.clear(); }
+    const doEspaco = new Set((window.GOLPES_KIT && window.GOLPES_KIT.espaco) || []);
     const fila = [], ocioso = window.requestIdleCallback ? f => requestIdleCallback(f, { timeout: 900 }) : f => setTimeout(f, 60);
-    [...(window.GOLPES_ART || []), ...Object.keys(window.GOLPES_SVG || {})].forEach(n => fila.push(() => { arte(n); return ART[n].decode().catch(() => { }); }));
+    [...(window.GOLPES_ART || []), ...Object.keys(window.GOLPES_SVG || {})].filter(n => mundo === 'espaco' || !doEspaco.has(n)).forEach(n => fila.push(() => { arte(n); return ART[n].decode().catch(() => { }); }));
     const c = document.createElement('canvas').getContext('2d');
     for (const E in PAL) fila.push(() => selo(c, 0, 0, 2, PAL[E].forte, .01), () => { for (let v = 0; v < 4; v++) nuvem(c, 0, 0, 2, PAL[E].po, .01, 0, v); });
-    for (const t of ['pedra', 'petala', 'cristal', 'folha', 'caco', 'pena', 'prata', 'papel', 'moeda', 'gota', 'baba', 'elo', 'nota', 'coracao', 'bolha']) fila.push(() => { for (let v = 0; v < 6; v++) peca(t, v); });
+    for (const t of ['pedra', 'petala', 'cristal', 'folha', 'caco', 'pena', 'prata', 'papel', 'moeda', 'gota', 'baba', 'elo', 'nota', 'coracao', 'bolha', ...(mundo === 'espaco' ? ['neve', 'parafuso', 'rocha', 'cafe'] : [])]) fila.push(() => { for (let v = 0; v < 6; v++) peca(t, v); });
     const anda = async () => { const f = fila.shift(); if (!f) return; await f(); ocioso(anda); };
     ocioso(anda);
   }
@@ -176,6 +179,11 @@ window.GolpesHistoria = function (T) {
       nota() { const cor = ['#fff6dc', '#ffd58a', '#ffe9ef'][v % 3]; c.fillStyle = cor; c.strokeStyle = '#3a2412'; c.lineWidth = 2.5; const cab = (x, y) => { c.beginPath(); c.ellipse(x, y, 8.5, 6.5, -.4, 0, TAU); c.fill(); c.stroke(); };
         if (v % 2) { c.beginPath(); c.moveTo(-9, 14); c.lineTo(-9, -18); c.lineTo(17, -23); c.lineTo(17, 8); c.lineWidth = 5; c.strokeStyle = '#3a2412'; c.stroke(); c.lineWidth = 3; c.strokeStyle = cor; c.stroke(); c.strokeStyle = '#3a2412'; c.lineWidth = 2.5; cab(-15, 15); cab(11, 9); }
         else { c.beginPath(); c.moveTo(6, 14); c.lineTo(6, -22); c.quadraticCurveTo(20, -14, 16, 0); c.lineWidth = 6; c.stroke(); c.lineWidth = 3.4; c.strokeStyle = cor; c.stroke(); c.strokeStyle = '#3a2412'; c.lineWidth = 2.5; cab(-1, 16); } },
+      // v164: do espaço
+      neve() { c.lineCap = 'round'; for (const [cor, l] of [['#2f6f9e', 7], ['#ffffff', 3.6]]) { c.strokeStyle = cor; c.lineWidth = l; for (let i = 0; i < 6; i++) { c.save(); c.rotate(i * TAU / 6 + v * .2); c.beginPath(); c.moveTo(0, 0); c.lineTo(0, -25); c.moveTo(0, -15); c.lineTo(-7, -22); c.moveTo(0, -15); c.lineTo(7, -22); c.stroke(); c.restore(); } } },
+      parafuso() { const g = c.createLinearGradient(0, -14, 0, 14); g.addColorStop(0, '#f0f4fa'); g.addColorStop(.5, '#a9b2c0'); g.addColorStop(1, '#555d6c'); c.fillStyle = g; c.strokeStyle = '#1f232c'; c.lineWidth = 2.4; poli([[-6, -7], [22, -7], [29, 0], [22, 7], [-6, 7]]); c.fill(); c.stroke(); poli([[-24, -14], [-8, -14], [-5, -8], [-5, 8], [-8, 14], [-24, 14], [-28, 8], [-28, -8]]); c.fill(); c.stroke(); c.lineWidth = 2; for (let x = 1; x < 22; x += 5.5) { c.beginPath(); c.moveTo(x, -7); c.lineTo(x + 3, 7); c.stroke(); } },
+      rocha() { const n = 7, P = lista(n, i => { const a = i / n * TAU + al() * .5, r = 19 + al() * 9; return [Math.cos(a) * r, Math.sin(a) * r * .88]; }), base = ['#6d6660', '#827a72', '#59534f'][v % 3]; poli(P); c.fillStyle = base; c.fill(); c.save(); c.clip(); c.fillStyle = clarear(base, .28); c.beginPath(); c.arc(-9, -12, 20, 0, TAU); c.fill(); c.fillStyle = 'rgba(20,14,12,.35)'; for (const [x, y, r] of [[7, 5, 6], [-9, 9, 4], [5, -11, 3.5]]) { c.beginPath(); c.arc(x, y, r, 0, TAU); c.fill(); } c.restore(); poli(P); c.lineWidth = 2.5; c.strokeStyle = '#1d1816'; c.stroke(); },
+      cafe() { const g = c.createRadialGradient(-6, -8, 2, 0, 0, 26); g.addColorStop(0, '#d9a066'); g.addColorStop(.5, '#7a4a22'); g.addColorStop(1, 'rgba(58,30,12,.9)'); c.fillStyle = g; c.beginPath(); c.moveTo(26, 0); c.bezierCurveTo(8, -20, -24, -18, -24, 0); c.bezierCurveTo(-24, 18, 8, 20, 26, 0); c.fill(); },
     };
     D[tipo](); PEC.set(k, s); return s;
   }
@@ -184,7 +192,14 @@ window.GolpesHistoria = function (T) {
     cx.save(); cx.globalAlpha = Math.min(1, a); cx.translate(x, y); cx.rotate(giro); cx.scale(Math.abs(vira) < .12 ? .12 : vira, 1); cx.drawImage(peca(tipo, v), -tam / 2, -tam / 2, tam, tam); cx.restore();
   }
   // selo mágico: anéis, estrela de sete pontas e sinais inventados (pintado uma vez por cor)
-  const SEL = new Map();
+  const SEL = new Map(); let MUNDO = 'fantasia';
+  function orbitas(c, arco) {
+    arco(240, 4.5); arco(196, 1.6);
+    for (let i = 0; i < 72; i++) { const g = i / 72 * TAU, q = i % 6 ? 230 : 216; c.lineWidth = i % 6 ? 2 : 4; c.beginPath(); c.moveTo(Math.cos(g) * 240, Math.sin(g) * 240); c.lineTo(Math.cos(g) * q, Math.sin(g) * q); c.stroke(); }
+    c.lineWidth = 9; for (let i = 0; i < 3; i++) { c.beginPath(); c.arc(0, 0, 196, i * TAU / 3 + .2, i * TAU / 3 + 1.25); c.stroke(); }
+    c.fillStyle = '#fff'; for (let i = 0; i < 3; i++) { c.save(); c.rotate(i * Math.PI / 3 + .3); c.lineWidth = 3; c.beginPath(); c.ellipse(0, 0, 172, 62, 0, 0, TAU); c.stroke(); c.beginPath(); c.arc(Math.cos(i * 2 + .6) * 172, Math.sin(i * 2 + .6) * 62, 12 - i * 2, 0, TAU); c.fill(); c.restore(); }
+    arco(34, 3.5); c.beginPath(); c.arc(0, 0, 13, 0, TAU); c.fill();
+  }
   function selo(cx, x, y, r, cor, a, giro = 0, achata = 1) {
     if (!(a > .004) || !(r > 1)) return;
     let s = SEL.get(cor);
@@ -192,6 +207,7 @@ window.GolpesHistoria = function (T) {
       const N = 512, f = document.createElement('canvas'); f.width = f.height = N;
       const c = f.getContext('2d'), al = sorteio(97); c.translate(N / 2, N / 2); c.strokeStyle = '#fff'; c.lineCap = 'round'; c.lineJoin = 'round';
       const arco = (q, l) => { c.lineWidth = l; c.beginPath(); c.arc(0, 0, q, 0, TAU); c.stroke(); };
+      if (MUNDO === 'espaco') orbitas(c, arco); else {
       arco(240, 5); arco(228, 2); arco(180, 3.5); arco(88, 2.5); arco(76, 1.5);
       c.lineWidth = 3; c.beginPath(); for (let i = 0; i <= 7; i++) { const an = -Math.PI / 2 + i * 3 * TAU / 7; c.lineTo(Math.cos(an) * 180, Math.sin(an) * 180); } c.stroke();
       for (let i = 0; i < 14; i++) { // os sinais entre os anéis
@@ -204,6 +220,7 @@ window.GolpesHistoria = function (T) {
         c.stroke(); c.restore();
       }
       for (let i = 0; i < 7; i++) { const an = -Math.PI / 2 + i * TAU / 7; c.beginPath(); c.arc(Math.cos(an) * 134, Math.sin(an) * 134, 13, 0, TAU); c.lineWidth = 2.4; c.stroke(); }
+      }
       s = document.createElement('canvas'); s.width = s.height = N;
       const d = s.getContext('2d'); d.filter = 'blur(7px)'; d.drawImage(f, 0, 0); d.drawImage(f, 0, 0); d.filter = 'none'; d.globalCompositeOperation = 'source-in'; d.fillStyle = cor; d.fillRect(0, 0, N, N);
       d.globalCompositeOperation = 'source-over'; c.setTransform(1, 0, 0, 1, 0, 0); c.globalCompositeOperation = 'source-in'; c.fillStyle = clarear(cor, .72); c.fillRect(0, 0, N, N); d.drawImage(f, 0, 0);
@@ -251,10 +268,10 @@ window.GolpesHistoria = function (T) {
   }
 
   /* ===== o estouro do golpe, com a cara do elemento ===== */
-  const PECAS = { fogo: null, luz: 'petala', terra: 'pedra', arcano: 'cristal', vento: 'folha', trevas: 'caco', divino: 'pena' };
+  const PECAS = { fogo: null, luz: 'petala', terra: 'pedra', arcano: 'cristal', vento: 'folha', trevas: 'caco', divino: 'pena', gelo: 'cristal' };
   function explosao(x, y, w, E, nivel = 0, op = {}) {
     const P = PAL[E], k = [1, 1.4, 1.95][nivel] * (op.k || 1), U = w * k, D = ms([820, 1080, 1450][nivel]);
-    const n = Math.round([22, 36, 54][nivel] * (op.n || 1)), sobe = { fogo: .9, luz: .5, terra: .2, arcano: .25, vento: .25, trevas: .35, divino: .6 }[E];
+    const n = Math.round([22, 36, 54][nivel] * (op.n || 1)), sobe = { fogo: .9, luz: .5, terra: .2, arcano: .25, vento: .25, trevas: .35, divino: .6, gelo: .3 }[E];
     const L = lista(n, i => { const a = i / n * TAU + ac(-.3, .3), v = U * ac(.45, 1.25); return { vx: Math.cos(a) * v, vy: Math.sin(a) * v * .75, s: U * sobe * ac(.3, 1.1), r: U * ac(.17, .36), at: ac(0, .1), d: ac(.5, .95) }; });
     const F = lista(Math.round(n * .45), i => { const a = ac(0, TAU), v = U * ac(.5, 1.15); return { x: Math.cos(a) * v, y: Math.sin(a) * v * .7, s: U * ac(.2, .75), r: U * ac(.3, .55), v: i & 3, g: ac(-1, 1), at: ac(.02, .18) }; });
     const tipo = op.peca === undefined ? PECAS[E] : op.peca, leve = /petala|folha|pena|papel/.test(tipo || '');
@@ -342,7 +359,7 @@ window.GolpesHistoria = function (T) {
     } },
     /* martelo: desce de cima, perto da câmera, e esmaga (o chão racha) */
     martelo: { voo: 270, arte: 'martelo', async solta(K) {
-      const im = arte('martelo'), D = ms(270), L = K.aw * 3.2, bs = Math.atan2(K.uy, K.ux), lado = K.meu ? 1 : -1, A = [];
+      const im = arte(K.G.o) || arte('martelo'), D = ms(270), L = K.aw * 3.2, bs = Math.atan2(K.uy, K.ux), lado = K.meu ? 1 : -1, A = [];
       K.move([{ t: 'alto' }, { t: 'alto', x: -K.ux * K.w * .2, y: -K.uy * K.w * .2, offset: .5 }, { t: 'alto', x: K.ux * K.w * .5, y: K.uy * K.w * .5 }], { duration: D, easing: 'ease-in', fill: 'forwards' });
       const pos = u => { const e = ei(u), g = bs + lado * (-1.5 * (1 - e)), k = mix(1.75, 1, e), l = L * k; return { g, l, x: K.ax - Math.cos(g) * l * .36, y: K.ay - Math.sin(g) * l * .36 - K.aw * 1.1 * (1 - e) }; };
       cena(D + ms(420), (cx, t) => {
@@ -471,15 +488,15 @@ window.GolpesHistoria = function (T) {
       await espera(ms(210)); K.varre = s; K.bate(); explosao(K.ax, K.ay, w, K.E, K.nivel, { n: .6 }); await espera(ms(140));
     } },
     /* música: o alaúde toca e as ondas de som carregam as notas até o alvo */
-    musica: { voo: 330, antes(K, D) { const im = arte('alaude'); if (im) cena(D + ms(560), (cx, t) => { const u = lim(t / ms(200)), s = t > D + ms(380) ? 1 - (t - D - ms(380)) / ms(180) : 1; objeto(cx, im, K.alto[0] + K.w * 1.15, K.alto[1] + K.h * .1, K.w * 1.5, -.35 + Math.sin(t / 55) * .06, u * s); }); },
+    musica: { voo: 330, antes(K, D) { const im = arte(K.G.o || 'alaude'); if (im) cena(D + ms(560), (cx, t) => { const u = lim(t / ms(200)), s = t > D + ms(380) ? 1 - (t - D - ms(380)) / ms(180) : 1; objeto(cx, im, K.alto[0] + K.w * 1.15, K.alto[1] + K.h * .1, K.w * 1.5, -.35 + Math.sin(t / 55) * .06, u * s); }); },
       async solta(K) {
         const V = ms(330), n = 4 + K.nivel, w = K.aw, NT = lista(9 + K.nivel * 5, i => ({ at: ac(0, ms(260)), c: ac(-1.2, 1.2) * w, t: w * ac(.34, .52), v: i % 6, f: ac(0, 6) })), bs = Math.atan2(K.uy, K.ux);
         coice(K);
         cena(V + ms(520), (cx, t) => {
           soma(cx); for (let i = 0; i < n; i++) { const u = (t - i * ms(85)) / V; if (u <= 0 || u >= 1.25) continue; const p = ponto(K, Math.min(1.1, u)), a = Math.sin(Math.PI * lim(u / 1.25)), r = w * (.7 + u * 1.1); meiaLua(cx, p[0] - K.ux * r, p[1] - K.uy * r, r, bs - .85, bs + .85, w * .2, K.P, .85 * a); }
-          tinta(cx); for (const k of NT) { const u = (t - k.at) / (V * 1.15); if (u <= 0 || u >= 1) continue; const p = ponto(K, u, k.c); solta(cx, 'nota', k.v, p[0], p[1] + Math.sin(k.f + u * 9) * w * .12, k.t, Math.sin(k.f + u * 7) * .35, Math.min(1, u * 6, (1 - u) * 5)); }
+          tinta(cx); for (const k of NT) { const u = (t - k.at) / (V * 1.15); if (u <= 0 || u >= 1) continue; const p = ponto(K, u, k.c); solta(cx, K.G.p || 'nota', k.v, p[0], p[1] + Math.sin(k.f + u * 9) * w * .12, k.t, Math.sin(k.f + u * 7) * .35, Math.min(1, u * 6, (1 - u) * 5)); }
         });
-        await espera(V); K.bate(); explosao(K.ax, K.ay, w, K.E, K.nivel, { peca: 'nota', np: .7 }); if (K.E === 'fogo' && K.nivel) labaredas(K.ax, K.ay, w, K.nivel); await espera(ms(130));
+        await espera(V); K.bate(); explosao(K.ax, K.ay, w, K.E, K.nivel, { peca: K.G.p || 'nota', np: .7 }); if (K.E === 'fogo' && K.nivel) labaredas(K.ax, K.ay, w, K.nivel); await espera(ms(130));
       } },
     /* perguntas (ou fofoca): os balões voam e estouram um atrás do outro */
     perguntas: { voo: 380, async solta(K) {
@@ -531,9 +548,9 @@ window.GolpesHistoria = function (T) {
       K.bate(); explosao(K.ax, K.ay, w, 'vento', K.nivel, { peca: 'baba', np: 1.6, n: .5 }); await espera(ms(130));
     } },
     /* escudo: a carta vai atrás do escudo e empurra o alvo */
-    escudo: { voo: 160, arte: 'escudo', antes(K, D) { const im = arte('escudo'); cena(D, (cx, t, u) => { objeto(cx, im, K.alto[0] + K.ux * K.w * .7, K.alto[1] + K.uy * K.w * .7, K.w * 1.35 * (.5 + .5 * eo(u * 1.8)), (1 - eo(u * 1.8)) * 1.6, lim(u * 4)); }); },
+    escudo: { voo: 160, arte: 'escudo', antes(K, D) { const im = arte(K.G.o) || arte('escudo'); cena(D, (cx, t, u) => { objeto(cx, im, K.alto[0] + K.ux * K.w * .7, K.alto[1] + K.uy * K.w * .7, K.w * 1.35 * (.5 + .5 * eo(u * 1.8)), (1 - eo(u * 1.8)) * 1.6, lim(u * 4)); }); },
       async solta(K) {
-        const im = arte('escudo'), D = ms(160), P = K.P; K.som('investida');
+        const im = arte(K.G.o) || arte('escudo'), D = ms(160), P = K.P; K.som('investida');
         cena(D + ms(280), (cx, t) => { const u = ei(t / D), p = ponto(K, lim(u) * .93), a = t > D ? 1 - (t - D) / ms(280) : 1; soma(cx); luz(cx, p[0], p[1], K.w * 1.3, P.claro, .5 * a); objeto(cx, im, p[0] + K.ux * K.w * .55 * (1 - lim(u)), p[1] + K.uy * K.w * .55 * (1 - lim(u)), K.w * (1.35 + .35 * lim(u)), 0, a); });
         await K.move([{ t: 'alto' }, { t: 'alvo', x: -K.ux * K.w * .35, y: -K.uy * K.w * .35 }], { duration: D, easing: 'cubic-bezier(.7,0,1,.6)', fill: 'forwards' });
         K.bate(1.1); explosao(K.ax, K.ay, K.aw, K.E, K.nivel); cena(ms(420), (cx, t, u) => { soma(cx); anel(cx, K.ax, K.ay, K.aw * (.8 + 1.1 * eo(u)), K.aw * .14 * (1 - u), P.miolo, 1 - u, 1); });
@@ -570,7 +587,7 @@ window.GolpesHistoria = function (T) {
      corta: partida ao meio; unhas: em tiras; queima: vira brasa de baixo para cima; petalas e plumas: se desfaz em pétalas ou penas;
      desmorona: cai em blocos; some: é engolida; varre: sai rolando com a poeira. Sem golpe: os cacos de sempre. */
   const JEITO = { lamina: 'corta', espadas: 'corta', gata: 'unhas', vassoura: 'varre', lhama: 'varre', martelo: 'desmorona', escudo: 'desmorona', dupla: 'desmorona', bafo: 'queima', grimorio: 'some', coroa: 'some', travesseiro: 'plumas', caneca: 'varre', cuspe: 'varre', cristais: 'cacos' };
-  const JEITO_EL = { fogo: 'queima', luz: 'petalas', divino: 'petalas', terra: 'desmorona', arcano: 'cacos', vento: 'unhas', trevas: 'some' };
+  const JEITO_EL = { fogo: 'queima', luz: 'petalas', divino: 'petalas', terra: 'desmorona', arcano: 'cacos', vento: 'unhas', trevas: 'some', gelo: 'congela' };
   let ultimo = null; // o último golpe: { uid, jeito, E, lado, quando }
   // v161: as magias também dizem como cada carta some (várias de uma vez, no Rugido do Dragão)
   const fins = new Map();
@@ -620,13 +637,20 @@ window.GolpesHistoria = function (T) {
     } else if (J === 'desmorona') {
       esconde(); const cl = 3, ln = 4; for (let i = 0; i < cl; i++) for (let j = 0; j < ln; j++) { const jx = v => v <= 0 || v >= cl ? 0 : ac(-5, 5), x0 = i / cl * 100, x1 = (i + 1) / cl * 100, y0 = j / ln * 100, y1 = (j + 1) / ln * 100, g = copia(`polygon(${x0 + jx(i)}% ${y0}%,${x1 + jx(i + 1)}% ${y0}%,${x1}% ${y1}%,${x0}% ${y1}%)`), dx = (i - 1) * r.width * ac(.12, .3), gi = ac(-26, 26); g.style.transformOrigin = '0 0'; anda(g, [{ transform: base }, { transform: em((i - 1) * r.width * .04, r.height * .01), offset: .2 }, { transform: em(dx, r.height * (.18 + (3 - j) * .05), gi * .5), opacity: 1, offset: .62 }, { transform: em(dx * 1.3, r.height * (.42 + (3 - j) * .06), gi), opacity: 0 }], { duration: ms(600 + (ln - j) * 45), delay: (ln - 1 - j) * ms(38), easing: 'cubic-bezier(.5,0,.8,.6)' }); }
       const B = lista(14, i => ({ x: ac(-.7, .7), r: r.width * ac(.35, .65), v: i & 3, at: ac(0, .3) })); cena(ms(1000), (cx, t, u) => { tinta(cx); for (const b of B) { const q = (u - b.at) / .65; if (q <= 0 || q >= 1) continue; nuvem(cx, X + b.x * r.width * (1 + q * .6), Y + r.height * .45 - q * r.height * .25, b.r * (.6 + q * .8), P.po, .6 * (1 - q), b.v, b.v); } });
+    } else if (J === 'congela') { // v164: vira gelo, trinca e se parte em lascas
+      esconde(); const D = ms(860), g0 = 'none', g1 = 'brightness(1.3) saturate(.35) sepia(.4) hue-rotate(165deg)', m = [ac(40, 60), ac(42, 58)], pt = [[0, 0], [ac(38, 62), 0], [100, 0], [100, ac(35, 60)], [100, 100], [ac(38, 62), 100], [0, 100], [0, ac(35, 60)]];
+      pt.forEach((a, i) => { const b = pt[(i + 1) % pt.length], dx = ((a[0] + b[0] + m[0]) / 3 - 50) / 50 * r.width, dy = ((a[1] + b[1] + m[1]) / 3 - 50) / 50 * r.height, gi = ac(-38, 38); anda(copia(`polygon(${m[0]}% ${m[1]}%,${a[0]}% ${a[1]}%,${b[0]}% ${b[1]}%)`), [{ transform: base, filter: g0 }, { transform: base, filter: g1, offset: .2 }, { transform: em(dx * .03, dy * .02), filter: g1, offset: .36, easing: 'cubic-bezier(.2,.6,.5,1)' }, { transform: em(dx * .55, dy * .34 + r.height * .05, gi * .5), filter: g1, opacity: 1, offset: .7, easing: 'ease-in' }, { transform: em(dx * .72, dy * .4 + r.height * .34, gi), filter: g1, opacity: 0 }], { duration: D, easing: 'linear' }); });
+      const B = lista(26, i => ({ a: ac(0, TAU), d: r.width * ac(.5, 1.5), t: r.width * ac(.12, .24), v: i % 4, g: ac(0, 6) })), Q = D * .36;
+      cena(D + ms(200), (cx, t) => { const u = lim(t / Q); soma(cx); luz(cx, X, Y, r.width * 1.1, P.forte, .45 * Math.min(1, u * 2) * (1 - lim((t - Q) / ms(500)))); if (t < Q) return; const q = (t - Q) / (D + ms(200) - Q); tinta(cx); for (const b of B) solta(cx, i_(b), b.v, X + Math.cos(b.a) * b.d * eo(q), Y + Math.sin(b.a) * b.d * .7 * eo(q) + r.height * .3 * q * q, b.t, b.g + q * 5, 1 - ei(q)); });
+      setTimeout(() => { const s = T.som(); if (s && s.mg) s.mg('barra', .13); }, Q);
     } else return false;
     return true;
   }
+  const i_ = b => b.v % 2 ? 'cristal' : 'neve';
 
   /* ===== o golpe inteiro =====
      K vem do ataqueHist do jogo.js com a cópia da carta, as medidas e o que fazer na batida. */
-  const SOM1 = { fogo: [570, 870], luz: [570, 850], terra: [710, 870], arcano: [570, 870], vento: [620, 900], trevas: [500, 910], divino: [710, 840] };
+  const SOM1 = { fogo: [570, 870], luz: [570, 850], terra: [710, 870], arcano: [570, 870], vento: [620, 900], trevas: [500, 910], divino: [710, 840], gelo: [570, 870] };
   async function golpear(K) {
     const G = K.G; K.E = G.e; K.P = PAL[G.e];
     let tec = TEC[G.t] || TEC.corpo; if (tec.arte && !tem(tec.arte)) { tec = TEC.corpo; }
@@ -641,5 +665,5 @@ window.GolpesHistoria = function (T) {
     if (ultimo) ultimo.quando = performance.now();
     await tec.solta(K);
   }
-  return { TAU, lim, mix, eo, ei, eio, ac, lista, ms, espera, soma, tinta, luz, clarear, marcarFim, golpear, golpeDe, desfazer, jeitoDe, aquecer, explosao, labaredas, cena, nuvem, solta, selo, raio, anel, marca, meiaLua, objeto, arte, tem, rosto, PAL, GOLPES, TEC };
+  return { TAU, lim, mix, eo, ei, eio, ac, lista, ms, espera, soma, tinta, luz, clarear, marcarFim, golpear, golpeDe, desfazer, jeitoDe, aquecer, explosao, labaredas, cena, nuvem, solta, selo, raio, anel, marca, meiaLua, objeto, arte, tem, rosto, PAL, GOLPES, TEC, ROSTO, JEITO, ponto, coice, arremesso };
 };

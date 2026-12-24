@@ -1,13 +1,45 @@
-# Para continuar (passagem de bastão, 18/12/2026)
+# Para continuar (passagem de bastão)
 
-Leia antes: `CLAUDE.md`, `docs/REGRAS.md`, `docs/COMBOS-E-FUSOES.md`, `docs/DECKS-TEMATICOS.md`.
-Mesa no ar: versão `?v=101` em `jogo/index.html`. Para testar localmente, sirva a pasta do repositório (ex.: `python -m http.server 8767`) e abra `http://localhost:8767/jogo/`. Em localhost, `window.__duelo()` devolve o estado `S`, `window.__render()` redesenha a mesa (útil para montar uma situação de teste), `window.__carta(id, dono)` cria uma carta (ponha em `P.mao` ou `P.monstros`), `window.__dano(id, n)` tira Paciência de alguém, `window.__fx()` dá as animações soltas (faixa, letreiro, mirar, revelarCompra) e `window.__som().musica.estado()` diz se a música de fundo está tocando. Para testar um mundo que ainda não aparece, rode `window.mundoPronto = () => true` antes de clicar em Começar duelo.
+## Estado em 24/12/2026 (v164)
+
+Leia antes: `CLAUDE.md` (leis e histórico de cada versão), `docs/PEDIDOS-CARLOS.md` (tudo o que ele pediu) e `docs/HISTORIA.md` (as campanhas).
+
+- **Foco:** só o Modo História (Carlos x Virna, 1x1, no computador), na branch `modo-historia`. As outras mesas não mudam.
+- **Para testar:** `Jogar.bat` ou `python -m http.server 8767` na pasta do repositório, e `http://localhost:8767/jogo/`. Duelo entre robôs na tela: abra um capítulo e troque o endereço para `jogo/?historia&robo&assistir&semente=N`.
+- **Regras no terminal:** `node ferramentas/duelo_teste.js 3 2 1` tem que dar o digital `98917442`, e `node ferramentas/duelo_teste.js 2 4 1` o `cf547e06` (as mesas de sempre não podem mudar). `node ferramentas/historia_teste.js 300 Carlos espaco` (ou `Virna`, ou `fantasia`) roda as campanhas; o bem deve vencer perto de 40% a 60% (use 200 duelos ou mais: com poucos, varia demais).
+- **Funções de teste em localhost:** `__duelo()` (estado), `__render()`, `__carta(id, dono)`, `__dano(id, n)`, `__destruir`, `__cfg()`, `__som()`, `__tela`, `__CH`.
+- **Ao mudar arquivos:** aumente o `?v=` em `jogo/index.html` **e** em `historia/index.html` (as páginas da história carregam as cartas, as campanhas e os desenhos).
+- **Animações:** no `element.animate`, a curva das opções vale para a animação inteira. Se há um trecho parado no meio, ponha o `easing` em cada quadro (senão a figura começa a sumir antes da hora).
+- **Antes de enviar:** nenhum nome real de fora dos quatro (a tabela é `acervo/APELIDOS.md`), nada de `acervo/` nem de `jogo/sons-md/`.
+
+### Quem faz o quê na mesa da história
+| Arquivo | O que tem |
+| --- | --- |
+| `jogo/motor.js` | regras, acontecimentos, habilidades, termostato, robô |
+| `jogo/jogo.js` | mesa, voo das cartas, corrente, cenas grandes, menus |
+| `jogo/efeitos-historia.js` | Sincro e ajudantes de desenho |
+| `jogo/golpes-historia.js` | ataque de cada Personagem (técnica, elemento, objeto, nome) |
+| `jogo/magias-historia.js` | cena de cada ativação e de cada efeito |
+| `jogo/espaco-historia.js` | golpes e cenas da campanha do espaço |
+| `jogo/imersao-historia.js`, `jogo/falas-historia.js` | rostos que reagem, falas, cara a cara, cenário vivo, clímax |
+| `jogo/capitulo-historia.js` | acontecimento, habilidade, termostato, estrelas na tela |
+| `historia/campanha.js`, `historia/campanha-espaco.js` | textos, caminhos, baralhos e regras de cada capítulo |
+
+### O que falta
+1. **Artes definitivas do espaço** (PARTE 11 de `acervo/PROMPTS-HISTORIA.txt`): precisa do Claude no Chrome conectado. As de hoje são recortes (`ferramentas/artes_espaco.py`).
+2. **O Carlos aprovar** a história do espaço, os nomes dos golpes e as falas, que foram inventados.
+3. **Terceira campanha** (Música): proposta em `docs/HISTORIA.md`, esperando o Carlos aprovar. As 36 cartas e artes desse mundo já existem em `jogo/cartas.js`.
+4. Os itens abertos (`- [ ]`) de `docs/PEDIDOS-CARLOS.md`.
 
 ## Prompt para o próximo agente
 
-> Continue o Duelo em Família (pasta `jogo/`, JavaScript puro). Responda em português.
-> Leia `CLAUDE.md` e `docs/CONTINUAR.md`. A cada mudança no jogo, aumente o `?v=N` em `jogo/index.html`, rode `node --check jogo/jogo.js` e teste no navegador em pé (375x812) e deitado, com 1 e com 3 adversários. Depois faça commit e push na main.
-> O duelo online, as fusões e os decks Fantasia e Música já existem. As cartas do mundo Espaço (Nave Família) já estão em `cartas.js`, mas faltam artes: o passo a passo e a fila estão em `acervo/CLAUDE.md` (seção "Mundo Espaço"). Próximo passo: terminar as artes do Espaço, refazer as 3 Milenas da Fantasia com a pele branca, testar a v76 deitado e com 4 jogadores, e depois o equilíbrio com 3 e 4 jogadores (item 7).
+> Continue o Modo História do Duelo em Família (JavaScript puro, sem build). Responda em português.
+> Leia `CLAUDE.md`, `docs/PEDIDOS-CARLOS.md` e `docs/CONTINUAR.md`. Siga as duas leis: só o Modo História 1x1 no computador muda, e nada se supõe sem pesquisar antes.
+> A cada mudança: `node --check`, testes de regras, conferir na tela em 1280x720 e 1536x864, aumentar o `?v=` nos dois `index.html`, atualizar os documentos, commit e push em `modo-historia`.
+
+---
+
+As seções abaixo são de versões antigas (até a v118) e valem como memória do gosto do Carlos e do que já foi tentado.
 
 ## Gosto do Carlos para a mesa (já combinado)
 

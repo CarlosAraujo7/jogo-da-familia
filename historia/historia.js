@@ -14,7 +14,7 @@
   /* ---------- guardar e ler ---------- */
   const ler = (k, padrao) => { try { return JSON.parse(localStorage.getItem(k) || 'null') || padrao; } catch (e) { return padrao; } };
   const salvar = () => localStorage.setItem(C.chave, JSON.stringify(E));
-  const andamento = K => { const e = ler(K.chave, null); if (e) { e.ganhos = e.ganhos || { bem: [], mal: [] }; e.trilha = e.trilha || []; e.eu = e.eu || e.bem; } return e; };
+  const andamento = K => { const e = ler(K.chave, null); if (e) { e.ganhos = e.ganhos || { bem: [], mal: [] }; e.trilha = e.trilha || []; e.eu = e.eu || e.bem; if (e.cap && !K.capitulos[e.cap]) e.cap = K.inicio; } return e; };
   function galeriaDe(K) {
     const g = Object.assign({ est: {}, obj: {}, cenas: [], finais: [] }, ler(K.chave + '-galeria', {})), e = andamento(K);
     // quem já jogava antes da galeria existir não perde o que viu
@@ -44,9 +44,11 @@
   const esc = s => String(s).replace(/[&<>"]/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[ch]));
   const nomeLado = l => l === 'bem' ? 'O Bem' : 'O Mal';
   /* as marcas dos textos: {C:texto|V:texto} muda conforme quem está do lado do mal; {heroi} {vilao} = o nome; {Heroi} {Vilao} = o título */
-  function txt(s) {
+  const txt = s => marcas(esc(s)); // para escrever na página
+  // sem escapar: para o que a mesa escreve como texto puro (as falas do cara a cara)
+  function marcas(s) {
     const bem = E ? E.bem : 'Carlos', mal = outro(bem);
-    return esc(s).replace(/\{C:([^|{}]*)\|V:([^{}]*)\}/g, (_, c, v) => (mal === 'Carlos' ? c : v))
+    return String(s).replace(/\{C:([^|{}]*)\|V:([^{}]*)\}/g, (_, c, v) => (mal === 'Carlos' ? c : v))
       .replace(/\{heroi\}/g, bem).replace(/\{vilao\}/g, mal).replace(/\{Heroi\}/g, C.papeis.bem[bem]).replace(/\{Vilao\}/g, C.papeis.mal[mal]);
   }
   const ladoDe = nome => nome === E.bem ? 'bem' : 'mal';
@@ -195,8 +197,8 @@
       <div class="leg"><span style="--c:var(--bem)">Se o Bem vencer</span><span style="--c:var(--mal)">Se o Mal vencer</span><span style="--c:var(--ouro2)">Caminho que você fez</span></div></div>`);
     // as linhas entre os capítulos
     requestAnimationFrame(() => {
-      const cols = d.querySelector('.cols'), svg = d.querySelector('svg'), b0 = cols.getBoundingClientRect();
-      const pt = (k, esq) => { const r = d.querySelector(`[data-no="${k}"]`).getBoundingClientRect(); return [(esq ? r.left : r.right) - b0.left, r.top - b0.top + r.height / 2]; };
+      const cols = d.querySelector('.cols'), svg = d.querySelector('svg'), b0 = cols.getBoundingClientRect(), z = b0.width / cols.offsetWidth || 1; // z: a janela cresce em tela grande
+      const pt = (k, esq) => { const r = d.querySelector(`[data-no="${k}"]`).getBoundingClientRect(); return [((esq ? r.left : r.right) - b0.left) / z, (r.top - b0.top + r.height / 2) / z]; };
       const ouro = getComputedStyle(document.documentElement).getPropertyValue('--ouro2').trim();
       let h = '';
       for (const [k, K] of caps) for (const lado of ['bem', 'mal']) {
@@ -261,7 +263,7 @@
   const desenhoDe = (x, reserva) => desenho((window.ICONE_CAP || {})[x], reserva);
   function fatos(K) {
     const d = K.duelo, V = d.evento, f = (ico, tit, corpo, extra = '') => `<div class="fato"><h4><i>${ico}</i>${esc(tit)}${extra ? `<small>${esc(extra)}</small>` : ''}</h4>${corpo}</div>`;
-    return `<div class="fatos">${f(desenho('pergaminho', '📜'), 'Neste duelo', esc(d.regra))}${V ? f(desenhoDe(V.fx, V.ico), V.nome, esc(V.texto), `a cada ${V.cada} turnos`) : ''}${C.regraNova && d.termostato ? f(desenhoDe('termo', '🌡️'), C.regraNova.titulo, esc(C.regraNova.texto)) : ''}${f('★', 'Estrelas do capítulo', `<ul>${linhasObj(E.cap, G.obj[E.cap] || [])}</ul>`)}</div>`;
+    return `<div class="fatos">${f(desenho('pergaminho', '📜'), 'Neste duelo', esc(d.regra))}${V ? f(desenhoDe(V.fx, V.ico), V.nome, esc(V.texto), `a cada ${V.cada} turnos`) : ''}${C.regraNova && d.termostato ? f(desenhoDe('termo', '🌡️'), C.regraNova.titulo, esc(K.n > 1 && C.regraNova.curto || C.regraNova.texto)) : ''}${f('★', 'Estrelas do capítulo', `<ul>${linhasObj(E.cap, G.obj[E.cap] || [])}</ul>`)}</div>`;
   }
   function capitulo() {
     const K = C.capitulos[E.cap], bem = E.bem, mal = outro(bem);
@@ -289,7 +291,7 @@
       titulo: txt(K.titulo),
       abertura: (K.abertura || []).map(txt), // v128: a história contada em legendas na cena de abertura do duelo
       // v161: a apresentação cara a cara antes dos dados (o papel de cada um e o que cada um diz)
-      papeis: { [E.bem]: C.papeis.bem[E.bem], [mal]: C.papeis.mal[mal] }, falas: { bem: K.falas ? txt(K.falas.bem) : '', mal: K.falas ? txt(K.falas.mal) : '' },
+      papeis: { [E.bem]: C.papeis.bem[E.bem], [mal]: C.papeis.mal[mal] }, falas: { bem: K.falas ? marcas(K.falas.bem) : '', mal: K.falas ? marcas(K.falas.mal) : '' },
       retratos: { [E.bem]: C.retratos.bem[E.bem], [mal]: C.retratos.mal[mal] },
       objetivos: ['Vença o duelo', ...(K.duelo.objetivos || []).map(o => OBJETIVOS[o].texto)], objetivosId: K.duelo.objetivos || [] };
     sessionStorage.setItem('duelo-historia-duelo', JSON.stringify(H));

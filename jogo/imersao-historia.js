@@ -26,6 +26,16 @@ window.ImersaoHistoria = function (T) {
     'historia-torre': { fogo: [[14.7, 14.4, .9, 2.8, 'vela'], [85.2, 14.4, .9, 2.8, 'vela'], [16.8, 61.4, .9, 2.8, 'vela'], [83.2, 61.4, .9, 2.8, 'vela'], [54.7, 42.6, .6, 2, 'vela'], [45.3, 42.6, .6, 2, 'vela'], [31.6, 79, 1.5, 5, 'azul']], luz: [[45, 4, 13, 92, .16, '255,196,120', .13], [60, 4, 13, 88, .34, '255,196,120', .11]], po: ['255,214,150', 24, .36] },
     'historia-torre-sombria': { fogo: [[30.6, 39.4, 1.5, 4.8, 'azul'], [69.3, 39.4, 1.5, 4.8, 'azul'], [21.3, 52.6, 1.3, 4.6, 'azul'], [78.7, 52.6, 1.3, 4.6, 'azul'], [42.5, 32, .9, 3.2, 'azul'], [57.4, 32, .9, 3.2, 'azul'], [34.2, 82.4, 1, 3, 'vela']], nevoa: ['132,164,190', 6, 58, 98, .11], po: ['150,220,240', 16, .3] },
     'historia-trono': { fogo: [[9, 61.4, 1.6, 4, 'vela'], [90.8, 61.4, 1.6, 4, 'vela'], [5.7, 52, .8, 2.6, 'vela'], [94.1, 52, .8, 2.6, 'vela'], [22.6, 42.6, 1.1, 3, 'vela'], [77.4, 42.6, 1.1, 3, 'vela']], luz: [[22, 2, 12, 74, -.2, '196,206,255', .1], [38, 0, 11, 78, -.08, '255,226,180', .11], [62, 0, 11, 78, .08, '255,226,180', .11], [78, 2, 12, 74, .2, '255,196,206', .1]], cai: ['petala', 7, .9], po: ['255,236,200', 20, .34] },
+    // v164: a Nave Família e os lugares por onde ela passa
+    'espaco-ponte': { po: ['196,218,250', 16, .26], luz: [[30, 0, 10, 60, -.12, '170,205,255', .07], [70, 0, 10, 60, .12, '170,205,255', .07]] },
+    'espaco-meteoros': { brasas: [[14.5, 24, 4], [32, 21, 4], [12, 42, 3], [29.7, 64, 4]], cai: ['rocha', 6, .8], po: ['232,214,196', 18, .3] },
+    'espaco-camara': { nevoa: ['206,226,240', 5, 68, 98, .12], po: ['206,230,245', 12, .24] },
+    'espaco-cantina': { luz: [[30.3, 20, 9, 66, -.06, '255,214,160', .1], [69.9, 20, 9, 66, .06, '255,214,160', .1]], po: ['255,226,180', 16, .28] },
+    'espaco-maquinas': { brasas: [[26.7, 10, 6], [22, 46, 6], [23, 85, 5]], nevoa: ['190,176,160', 4, 72, 98, .1], po: ['255,206,150', 12, .26] },
+    'espaco-nebulosa': { nevoa: ['222,160,226', 7, 16, 84, .13], po: ['255,214,246', 26, .4] },
+    'espaco-comando': { nevoa: ['206,84,74', 4, 60, 98, .09], luz: [[15, 26, 12, 60, .04, '255,120,96', .08], [85, 26, 12, 60, -.04, '255,120,96', .08]], po: ['255,190,170', 12, .24] },
+    'espaco-buraco': { nevoa: ['255,176,96', 6, 38, 58, .12], cai: ['rocha', 6, .8], po: ['255,214,160', 24, .38] },
+    'espaco-posse': { luz: [[6, 8, 10, 70, -.05, '255,226,180', .11], [18, 14, 10, 70, -.02, '255,226,180', .1], [82, 14, 10, 70, .02, '255,226,180', .1]], cai: ['petala', 6, .85], po: ['255,236,200', 20, .34] },
   };
   const FOGO = {
     lareira: { n: 11, halo: .3, raio: 3.4, luz: '255,150,56', miolo: '255,214,120', ponta: '255,120,34', vel: .62, forca: .42 },
@@ -189,8 +199,8 @@ window.ImersaoHistoria = function (T) {
     d.className = 'fala-hist ' + (meu ? 'meu' : 'deles'); d.textContent = txt;
     if (meu) d.style.cssText = `left:${r.left + 6}px;bottom:${innerHeight - r.top + 14}px`; else d.style.cssText = `right:${innerWidth - r.right + 6}px;top:${r.bottom + 14}px`;
     document.body.append(d); justa(d);
-    const D = lim(1500 + txt.length * 44, 2200, 4200), y = meu ? 8 : -8;
-    d.animate([{ opacity: 0, transform: `translateY(${y}px) scale(.94)` }, { opacity: 1, transform: 'none', offset: 170 / D, easing: 'linear' }, { opacity: 1, transform: 'none', offset: 1 - 230 / D }, { opacity: 0, transform: `translateY(${y * .5}px)` }], { duration: D, easing: 'cubic-bezier(.2,.8,.3,1)', fill: 'both' }).finished.then(() => d.remove(), () => d.remove());
+    const D = lim(1100 + txt.length * 42, 1900, 3600), y = meu ? 8 : -8;
+    d.animate([{ opacity: 0, transform: `translateY(${y}px) scale(.94)`, easing: 'cubic-bezier(.2,.8,.3,1)' }, { opacity: 1, transform: 'none', offset: 190 / D }, { opacity: 1, transform: 'none', offset: 1 - 200 / D }, { opacity: 0, transform: `translateY(${y * .5}px)` }], { duration: D, fill: 'both' }).finished.then(() => d.remove(), () => d.remove());
   }
   // a frase grande das poses de corpo inteiro também sai daqui
   const fraseGrande = (P, jeito) => T.hist() ? frase(P, { ataque: 'direto', confiante: 'vez' }[jeito] || jeito) : '';
@@ -198,13 +208,13 @@ window.ImersaoHistoria = function (T) {
   /* ================= cara a cara ================= */
   /* Antes dos dados: os dois entram em traje, cada um do seu lado da mesa, com o papel e uma fala do capítulo. Um clique pula. */
   // por pose: a borda do balão a partir do meio da figura e a altura da base dele, em vh (acima do braço, do cetro ou da gata), e quem já está desenhado olhando para a direita
-  const BALAO = { 'carlos-bem': [9.2, 33], 'carlos-mal': [7, 22.6], 'virna-bem': [11.2, 21.4], 'virna-mal': [4.6, 20.6], carta: [27, 44] }, OLHA_DIREITA = new Set(['virna-bem']);
+  const BALAO = { 'carlos-bem': [9.2, 33], 'carlos-mal': [7, 22.6], 'virna-bem': [11.2, 21.4], 'virna-mal': [4.6, 20.6], 'espaco-carlos-bem': [9.8, 25], 'espaco-carlos-mal': [9.8, 25], 'espaco-virna-bem': [11.6, 22.8], 'espaco-virna-mal': [11.6, 22.8], carta: [27, 44] }, OLHA_DIREITA = new Set(['virna-bem']);
   let apresentado = null;
   async function apresentar() {
     const S = T.S(), h = S && S.historia; if (!h || !ligado('apresentaHist') || apresentado === S) return; apresentado = S;
-    const eu = S.jogadores[T.eu()], ele = S.jogadores.find(P => P !== eu), arte = P => { const a = `corpo-${semAcento(P.nome)}-${ladoDe(P)}-ataque`; return (h.mundo || 'fantasia') === 'fantasia' && window.CORPOS && CORPOS.includes(a) ? `reacoes/${a}.webp?v=${window.CORPOS_V || 1}` : h.retratos && h.retratos[P.nome] ? T.urlArte(h.retratos[P.nome]) : ''; };
+    const eu = S.jogadores[T.eu()], ele = S.jogadores.find(P => P !== eu), m = mundoDe(), pose = P => `${m === 'fantasia' ? '' : m + '-'}${semAcento(P.nome)}-${ladoDe(P)}`, arte = P => { const a = `corpo-${pose(P)}-ataque`; return window.CORPOS && CORPOS.includes(a) ? `reacoes/${a}.webp?v=${window.CORPOS_V || 1}` : h.retratos && h.retratos[P.nome] ? T.urlArte(h.retratos[P.nome]) : ''; };
     const A = arte(eu), B = arte(ele); if (!A || !B) return;
-    const pose = P => `${semAcento(P.nome)}-${ladoDe(P)}`, corpo = !/artes\//.test(A), papel = P => { const t = (h.papeis || {})[P.nome] || P.nome, k = t.indexOf(','); return [k < 0 ? t : t.slice(0, k), k < 0 ? '' : t.slice(k + 1).trim()]; };
+    const corpo = !/artes\//.test(A), papel = P => { const t = (h.papeis || {})[P.nome] || P.nome, k = t.indexOf(','); return [k < 0 ? t : t.slice(0, k), k < 0 ? '' : t.slice(k + 1).trim()]; };
     const lado = (P, url, onde) => { const [n, p] = papel(P); return `<div class="cc-lado ${onde} ${ladoDe(P)}"><i class="cc-luz"></i><div class="cc-arte${corpo ? '' : ' carta-arte'}${corpo && (onde === 'esq') !== OLHA_DIREITA.has(pose(P)) ? ' espelha' : ''}"><img src="${url}" alt=""></div><div class="cc-nome"><b>${T.esc(n)}</b><span>${T.esc(p)}</span></div></div>`; };
     const d = document.createElement('div'); d.className = 'cara-hist';
     d.innerHTML = `${lado(eu, A, 'esq')}${lado(ele, B, 'dir')}<i class="cc-corte"></i><div class="cc-titulo"><small>${T.esc(h.capitulo || '')}</small><b>${T.esc(h.titulo || '')}</b></div>`;
@@ -270,5 +280,5 @@ window.ImersaoHistoria = function (T) {
       else if (d >= 600) { reage(P, 'vitoria', 1500); fala(P, 'cura', { chance: .5, espera: 500 }); }
     },
   };
-  return { ambiente, LUGARES, retrato, reage, fala, justa, frase, fraseGrande, apresentar, climax, carregar, noFim, ev, get nivel() { return nivel; }, nivelMax() { nivel = 2; } };
+  return { ambiente, LUGARES, arteRosto, retrato, reage, fala, justa, frase, fraseGrande, apresentar, climax, carregar, noFim, ev, get nivel() { return nivel; }, nivelMax() { nivel = 2; } };
 };

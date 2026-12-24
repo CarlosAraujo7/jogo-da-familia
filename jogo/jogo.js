@@ -235,7 +235,7 @@
     const nav = [
       ['duelo', 'play', 'Duelar', 'contra robôs, neste computador'],
       ['online', 'familia', 'Duelo online', 'cada um no seu aparelho'],
-      ['historia', 'livro', 'Modo História', 'Carlos x Virna na fantasia'],
+      ['historia', 'livro', 'Modo História', 'Carlos x Virna: fantasia e espaço'],
       ['cartas', 'olho', 'Cartas', 'ver todas as cartas'],
       ['regras', 'lista', 'Regras', 'Paciência, jogadas, mão…'],
       ['som', 'som', 'Som e ritmo', cfg.som === false ? 'sem som' : 'sons e músicas'],
@@ -1148,7 +1148,7 @@
     nova.animate([{ opacity: 0, transform: 'scale(1.08)' }, { opacity: 1, transform: 'none' }], { duration: 900, easing: 'ease-out' })
       .finished.then(() => { while (campoEl.children.length > 1) campoEl.firstElementChild.remove(); }, () => {});
   }
-  const CENARIO_LUGAR = { fantTaverna: 'historia-taverna', fantMasmorra: 'historia-masmorra' };
+  const CENARIO_LUGAR = { fantTaverna: 'historia-taverna', fantMasmorra: 'historia-masmorra', espPonte: 'espaco-ponte', espEstacao: 'espaco-cantina' };
   function atualizarCampo() {
     if (!S || mesa.hidden) { trocarCampo(campoPadrao(), null); if (IM) IM.ambiente(''); return; }
     // v161, Modo História: o Lugar da história também troca o cenário (a Taverna leva o duelo para a taverna)
@@ -1445,7 +1445,7 @@
       elo: ['SE_DUELCHAIN_STACK01'], resolve: ['SE_DUELCHAIN_RESOLVE01'], contar: ['SE_LP_COUNT'], sincroMat: ['SE_SUMMON_SYNC_MATERIAL'], sincroAneis: ['SE_SMN_SYNCHRO_01_04'], sincroNasce: ['SE_SMN_SYNCHRO_05'], pousoSincro: ['SE_LAND_SYNCHRO_MIDDLE'], pousoSincroForte: ['SE_LAND_SYNCHRO_HIGH'], fusao: ['SE_SMN_FUSION_02'],
       fase_compra: ['SE_PHASE_DRAW'], fase_apoio: ['SE_PHASE_STANDBY'], fase_principal1: ['SE_PHASE_MAIN1'], fase_batalha: ['SE_PHASE_BATTLE'], fase_principal2: ['SE_PHASE_MAIN2'], fase_fim: ['SE_PHASE_END'],
       faseDeles_compra: ['SE_PHASE_OPP_DRAW'], faseDeles_apoio: ['SE_PHASE_OPP_STANDBY'], faseDeles_principal1: ['SE_PHASE_OPP_MAIN1'], faseDeles_batalha: ['SE_PHASE_OPP_BATTLE'], faseDeles_principal2: ['SE_PHASE_OPP_MAIN2'], faseDeles_fim: ['SE_PHASE_OPP_END'],
-      ...Object.fromEntries(Object.entries({ fogo: 'FIRE', luz: 'LIGHT', terra: 'EARTH', arcano: 'WATER', vento: 'WIND', trevas: 'DARK', divino: 'DIVINE' }).flatMap(([e, E]) => [[`atk_${e}_1`, [`SE_ATTACK_A_${E}_DEFAULT_01`]], [`atk_${e}_2`, [`SE_ATTACK_A_${E}_DEFAULT_02`]], [`atkF_${e}_1`, [`SE_ATTACK_A_${E}_SPECIAL_01`]], [`atkF_${e}_2`, [`SE_ATTACK_A_${E}_SPECIAL_02`]], [`faixa_${e}`, [`SE_MONSTER_CUTIN_${E}`]]])),
+      ...Object.fromEntries(Object.entries({ fogo: 'FIRE', luz: 'LIGHT', terra: 'EARTH', arcano: 'WATER', vento: 'WIND', trevas: 'DARK', divino: 'DIVINE', gelo: 'WATER' }).flatMap(([e, E]) => [[`atk_${e}_1`, [`SE_ATTACK_A_${E}_DEFAULT_01`]], [`atk_${e}_2`, [`SE_ATTACK_A_${E}_DEFAULT_02`]], [`atkF_${e}_1`, [`SE_ATTACK_A_${E}_SPECIAL_01`]], [`atkF_${e}_2`, [`SE_ATTACK_A_${E}_SPECIAL_02`]], [`faixa_${e}`, [`SE_MONSTER_CUTIN_${E}`]]])),
       vitoria: ['SE_DUEL_WIN'], derrota: ['SE_DUEL_LOSE'], inicio: ['SE_DUEL_START'],
       // v161: as magias (magias-historia.js): ATQ que sobe e desce, vento, buraco, lâminas, volta do Cemitério, anulação...
       mg_forca: ['SE_BUFF_ATTACK'], mg_fraco: ['SE_DEBUFF_ATTACK'], mg_troca: ['SE_BUFF_CHANGE'], mg_buraco: ['SE_EV_BLACKHOLE'], mg_vento: ['SE_EV_CYCLONE'], mg_facas: ['SE_EV_THOUSANDKNIVES'], mg_espadas: ['SE_EV_GOFUKEN'], mg_volta: ['SE_EV_MONSTER_REBORN'],
@@ -3217,7 +3217,7 @@
   }
   /* v160 · o golpe do Modo História: cada Personagem ataca com o elemento e a técnica dele (golpes-historia.js). Aqui ficam
      a cópia da carta que voa por cima da mesa, o que acontece na batida (tranco, tremor, trinca, número) e a volta para casa. */
-  const GH = FXH && window.GolpesHistoria ? window.GolpesHistoria({ PART, partCanvas, partRodar, rgba, R, VW, VH, luz: FXH.luz, camada: () => camada, eu: () => EU, faixa: faixaGolpe, nome: nomeGolpe }) : null;
+  const GH = FXH && window.GolpesHistoria ? window.GolpesHistoria({ PART, partCanvas, partRodar, rgba, R, VW, VH, luz: FXH.luz, camada: () => camada, eu: () => EU, som: () => som, faixa: faixaGolpe, nome: nomeGolpe }) : null;
   /* v161 · as cenas das ativações (magias-historia.js): cada Truque, Indireta e efeito de Personagem com a cena dele */
   const MH = GH && window.MagiasHistoria ? window.MagiasHistoria({ GH, PART, partCanvas, partRodar, rgba, R, VW, VH, camada: () => camada, eu: () => EU, S: () => S, el: elDe, mesa, som: () => som, arteDe: c => { const f = arteDe(c); return f ? urlArte(f) : ''; },
     // a carta de verdade fica escondida enquanto a cópia dela age na cena (mesmo se a mesa se redesenhar no meio) e reaparece na hora em que a cópia sai
@@ -3229,6 +3229,8 @@
     auto: () => AUTO && !/[?&]assistir\b/.test(location.search), retrato: P => IM && IM.retrato(P),
     corpo: (P, jeito) => { const m = (S.historia && S.historia.mundo) || 'fantasia', a = `corpo-${m === 'fantasia' ? '' : m + '-'}${P.nome.toLowerCase()}-${P.lado === 'mal' ? 'mal' : 'bem'}-${jeito}`; return (window.CORPOS || []).includes(a) ? `reacoes/${a}.webp?v=${window.CORPOS_V || 1}` : ''; } }) : null;
   if (location.hostname === 'localhost') window.__CH = CH; // só para testes locais
+  // v164 · a campanha do espaço: golpes, cenas e lugares dela entram nas mesmas tabelas
+  if (MH && window.EspacoHistoria) window.EspacoHistoria({ GH, MH, IM, rgba, VW, VH, S: () => S, mesa, el: elDe, voando, som: () => som });
   if (CH) for (const k of ['eventoFx', 'duelistaFx', 'duelistaPronto', 'termoFx', 'controleFx']) tela[k] = CH[k];
   if (CH) tela.escolherCarta = (L, c) => hist() ? CH.escolherCarta(L, c) : L[0];
   async function magiaFx(e) { if (!hist() || !MH) return false; await livre(); if (IM && e.carta.tipo === 'indireta') IM.ev.indireta(e.jogador); return MH.magia(e); }
@@ -3237,23 +3239,25 @@
   /* A entrada dos chefes: na primeira vez que Carlos ou Virna de nível 7 entram no duelo, a arte toma a tela com o nome e a
      frase dela, e só depois a carta desce na mesa. Um clique pula. */
   const chefesVistos = new WeakMap();
+  // título grande e complemento menor: "Carlos, o Almirante" → Carlos / o Almirante; "Pedro e o Reator no Braço" → Pedro / e o Reator no Braço; "A Frota dos Gatos" → A Frota / dos Gatos
+  const partirNome = n => { if (n.includes(',')) return [n.split(',')[0], n.split(',').slice(1).join(',').trim()]; const m = n.match(/^((?:[AO]s? )?\S+) ((?:e|n[ao]s?|d[aeo]s?) .+)$/); return m ? [m[1], m[2]] : [n, '']; };
   async function chefeFx(c, P) {
     if (!hist() || !GH || cfg.faixaGolpes === false || !GH.golpeDe(c).chefe) return;
     if (!chefesVistos.has(S)) chefesVistos.set(S, new Set());
     const V = chefesVistos.get(S), f = arteDe(c); if (V.has(c.id) || !f) return; V.add(c.id);
     await livre();
-    const E = GH.golpeDe(c).e, X = GH.PAL[E], meu = P.id === EU, d = document.createElement('div'), url = urlArte(f), sabor = String(c.sabor || '').replace(/^"|"$/g, '');
+    const E = GH.golpeDe(c).e, X = GH.PAL[E], meu = P.id === EU, d = document.createElement('div'), url = urlArte(f), sabor = String(c.sabor || '').replace(/^"|"$/g, ''), [forte, resto] = partirNome(c.nome);
     d.className = 'chefe-entra' + (meu ? '' : ' deles'); d.style.cssText = `--gf:${X.forte};--gf-claro:${X.claro};--gf-fundo:${X.fundo}`;
-    d.innerHTML = `<i class="ce-fundo" style="background-image:url('${url}')"></i><i class="ce-cor"></i><div class="ce-arte"><img src="${url}" alt=""></div><i class="ce-corte"></i><div class="ce-txt"><small>${esc(c.papel || '')}</small><b>${esc(c.nome.split(',')[0])}</b><em>${esc(c.nome.split(',').slice(1).join(',').trim())}</em>${sabor ? `<p>${esc(sabor)}</p>` : ''}</div>`;
+    d.innerHTML = `<i class="ce-fundo" style="background-image:url('${url}')"></i><i class="ce-cor"></i><div class="ce-arte"><img src="${url}" alt=""></div><i class="ce-corte"></i><div class="ce-txt"><small>${esc(c.papel || '')}</small><b>${esc(forte)}</b>${resto ? `<em>${esc(resto)}</em>` : ''}${sabor ? `<p>${esc(sabor)}</p>` : ''}</div>`;
     document.body.append(d); som.golpeFaixa(E);
     const s = meu ? 1 : -1, D = Math.round(1900 * Math.sqrt(R() / 1.3)), a = d.querySelector('.ce-arte'), im = a.querySelector('img'), tx = [...d.querySelectorAll('.ce-txt > *')];
     if (im.decode) await Promise.race([im.decode().catch(() => { }), new Promise(r => setTimeout(r, 250))]);
     d.animate([{ opacity: 0 }, { opacity: 1, offset: .09 }, { opacity: 1, offset: .88 }, { opacity: 0 }], { duration: D, fill: 'both' });
-    [a, d.querySelector('.ce-corte')].forEach(x => x.animate([{ transform: `translateX(${-s * 34}%)`, opacity: 0 }, { transform: 'none', opacity: 1, offset: .2, easing: 'linear' }, { transform: `translateX(${s * 2.5}%)`, opacity: 1 }], { duration: D, easing: 'cubic-bezier(.15,.8,.25,1)', fill: 'both' }));
+    [a, d.querySelector('.ce-corte')].forEach(x => x.animate([{ transform: `translateX(${-s * 34}%)`, opacity: 0, easing: 'cubic-bezier(.15,.8,.25,1)' }, { transform: 'none', opacity: 1, offset: .17 }, { transform: `translateX(${s * 1.6}%)`, opacity: 1 }], { duration: D, fill: 'both' }));
     d.querySelector('.ce-fundo').animate([{ transform: `scale(1.5) translateX(${s * 5}%)` }, { transform: `scale(1.62) translateX(${-s * 3}%)` }], { duration: D, easing: 'linear', fill: 'both' });
     im.animate([{ transform: 'scale(1.16)' }, { transform: 'scale(1.04)' }], { duration: D, easing: 'cubic-bezier(.2,.7,.4,1)', fill: 'both' });
     tx.forEach((t, i) => t.animate([{ transform: `translateX(${s * 60}px)`, opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 360, delay: 190 + i * 90, easing: 'cubic-bezier(.15,.8,.3,1)', fill: 'backwards' }));
-    const peca = { arcano: 'papel', divino: 'pena', luz: 'petala', trevas: 'caco', fogo: 'pedra', vento: 'folha', terra: 'folha' }[E], B = GH.lista(26, i => ({ x: Math.random(), at: Math.random() * .5, v: i % 4, t: 16 + Math.random() * 26, f: Math.random() * 6, z: .5 + Math.random() }));
+    const peca = { arcano: 'papel', divino: 'pena', luz: 'petala', trevas: 'caco', fogo: 'pedra', vento: 'folha', terra: 'folha', gelo: 'neve' }[E], B = GH.lista(26, i => ({ x: Math.random(), at: Math.random() * .5, v: i % 4, t: 16 + Math.random() * 26, f: Math.random() * 6, z: .5 + Math.random() }));
     const W = VW(), H = VH(), cv = (partCanvas(), PART.cv); cv.style.zIndex = 338; setTimeout(() => { cv.style.zIndex = 335; }, D); // as peças do elemento passam na frente da arte
     GH.cena(D, (cx, t, u) => { GH.tinta(cx); for (const b of B) { const q = (u - b.at) / .6; if (q <= 0 || q >= 1) continue; GH.solta(cx, peca, b.v, (b.x + s * q * .16 * b.z) * W, H * (1.05 - q * 1.1 * b.z), b.t, b.f + q * 4, Math.min(1, q * 5, (1 - q) * 4) * .9, Math.cos(b.f + q * 7)); } });
     await Promise.race([new Promise(r => setTimeout(r, D * .9)), new Promise(r => d.addEventListener('click', r, { once: true }))]);
@@ -3269,10 +3273,10 @@
     d.innerHTML = `<i class="gf-fundo" style="background-image:url('${url}')"></i><i class="gf-cor"></i>${f ? `<img class="gf-arte" src="${url}" alt="" style="object-position:50% ${GH.rosto(c)}%">` : ''}<div class="gf-txt"><small>${K.direto ? 'Ataque direto · ' : ''}${esc(c.nome)}</small><b>${esc(K.G.n || 'Golpe final')}</b></div>`;
     document.body.append(d);
     const D = K.duraFaixa, s = meu ? 1 : -1, e1 = 170 / D, e2 = 1 - 170 / D;
-    d.animate([{ clipPath: 'inset(50% 0 50% 0)' }, { clipPath: 'inset(0 0 0 0)', offset: e1, easing: 'linear' }, { clipPath: 'inset(0 0 0 0)', offset: e2, easing: 'ease-in' }, { clipPath: 'inset(50% 0 50% 0)' }], { duration: D, easing: 'cubic-bezier(.2,.8,.3,1)', fill: 'both' }).finished.then(() => d.remove(), () => d.remove());
+    d.animate([{ clipPath: 'inset(50% 0 50% 0)', easing: 'cubic-bezier(.2,.8,.3,1)' }, { clipPath: 'inset(0 0 0 0)', offset: e1 }, { clipPath: 'inset(0 0 0 0)', offset: e2, easing: 'ease-in' }, { clipPath: 'inset(50% 0 50% 0)' }], { duration: D, fill: 'both' }).finished.then(() => d.remove(), () => d.remove());
     const im = d.querySelector('.gf-arte'), tx = d.querySelector('.gf-txt');
-    if (im) im.animate([{ transform: `translateX(${-s * 22}%)`, opacity: 0 }, { transform: 'translateX(0)', opacity: 1, offset: e1 * 1.5, easing: 'linear' }, { transform: `translateX(${s * 3}%)`, opacity: 1 }], { duration: D, easing: 'cubic-bezier(.15,.8,.3,1)', fill: 'both' });
-    tx.animate([{ transform: `translateX(${s * 26}%)`, opacity: 0 }, { transform: 'translateX(0)', opacity: 1, offset: e1 * 1.9, easing: 'linear' }, { transform: `translateX(${-s * 2}%)`, opacity: 1 }], { duration: D, easing: 'cubic-bezier(.15,.8,.3,1)', fill: 'both' });
+    if (im) im.animate([{ transform: `translateX(${-s * 22}%)`, opacity: 0, easing: 'cubic-bezier(.15,.8,.3,1)' }, { transform: 'translateX(0)', opacity: 1, offset: Math.min(.4, e1 * 1.5) }, { transform: `translateX(${s * 2}%)`, opacity: 1 }], { duration: D, fill: 'both' });
+    tx.animate([{ transform: `translateX(${s * 26}%)`, opacity: 0, easing: 'cubic-bezier(.15,.8,.3,1)' }, { transform: 'translateX(0)', opacity: 1, offset: Math.min(.45, e1 * 1.7) }, { transform: `translateX(${-s * 1.4}%)`, opacity: 1 }], { duration: D, fill: 'both' });
     som.golpeFaixa(K.G.e);
   }
   // golpe comum: só o nome, pequeno, junto da carta que ataca
@@ -3280,7 +3284,7 @@
     const d = document.createElement('div'), P = GH.PAL[K.G.e];
     d.className = 'golpe-nome'; d.textContent = K.G.n; d.style.cssText = `--gf:${P.claro};left:${Math.max(120, Math.min(innerWidth - 120, K.alto[0]))}px;top:${Math.max(24, Math.min(innerHeight - 34, K.alto[1] + K.alto[3] * .5 + 16))}px`;
     document.body.append(d);
-    d.animate([{ opacity: 0, clipPath: 'inset(0 50% 0 50%)' }, { opacity: 1, clipPath: 'inset(0 0 0 0)', offset: .14 }, { opacity: 1, clipPath: 'inset(0 0 0 0)', offset: .82 }, { opacity: 0, clipPath: 'inset(0 0 0 0)' }], { duration: dur, easing: 'ease-out', fill: 'both' }).finished.then(() => d.remove(), () => d.remove());
+    d.animate([{ opacity: 0, clipPath: 'inset(0 50% 0 50%)', easing: 'ease-out' }, { opacity: 1, clipPath: 'inset(0 0 0 0)', offset: .14 }, { opacity: 1, clipPath: 'inset(0 0 0 0)', offset: .84 }, { opacity: 0, clipPath: 'inset(0 0 0 0)' }], { duration: dur, fill: 'both' }).finished.then(() => d.remove(), () => d.remove());
   }
   async function ataqueHist(el, alvoEl, a, dx, dy, forca) {
     // ataque direto: o alvo é o campo do jogador e o tranco vai no retrato (mexer na área inteira tirava a Paciência do lugar)
@@ -3410,12 +3414,12 @@
     // v161: o painel é medido no meio do tremor da mesa; o número não pode parar fora da tela
     const fim = rp && rp.width ? [Math.min(rp.right + 34, innerWidth - 70) - x, Math.max(38, Math.min(innerHeight - 44, rp.top + rp.height / 2)) - y] : [0, -60];
     sumir(d, d.animate([
-      { transform: 'translate(-50%,-50%) scale(1.9)', opacity: 0 },
-      { transform: 'translate(-50%,-50%) scale(1)', opacity: 1, offset: .1 },
-      { transform: 'translate(-50%,-50%) scale(1)', opacity: 1, offset: .42 },
-      { transform: `translate(calc(-50% + ${fim[0]}px),calc(-50% + ${fim[1]}px)) scale(.55)`, opacity: 1, offset: .52, easing: 'linear' },
-      { transform: `translate(calc(-50% + ${fim[0]}px),calc(-50% + ${fim[1]}px)) scale(.55)`, opacity: 1, offset: .9 },
-      { transform: `translate(calc(-50% + ${fim[0]}px),calc(-50% + ${fim[1] - 10}px)) scale(.5)`, opacity: 0 }], { duration: 1500, delay: 170 * Math.sqrt(R() / 1.3), easing: 'cubic-bezier(.2,.8,.3,1)', fill: 'both' }));
+      { transform: 'translate(-50%,-50%) scale(1.9)', opacity: 0, easing: 'cubic-bezier(.2,.8,.3,1)' },
+      { transform: 'translate(-50%,-50%) scale(1)', opacity: 1, offset: .08 },
+      { transform: 'translate(-50%,-50%) scale(1)', opacity: 1, offset: .25, easing: 'cubic-bezier(.45,0,.3,1)' },
+      { transform: `translate(calc(-50% + ${fim[0]}px),calc(-50% + ${fim[1]}px)) scale(.55)`, opacity: 1, offset: .38 },
+      { transform: `translate(calc(-50% + ${fim[0]}px),calc(-50% + ${fim[1]}px)) scale(.55)`, opacity: 1, offset: .84, easing: 'ease-in' },
+      { transform: `translate(calc(-50% + ${fim[0]}px),calc(-50% + ${fim[1] - 10}px)) scale(.5)`, opacity: 0 }], { duration: 1350, delay: 170 * Math.sqrt(R() / 1.3), fill: 'both' }));
   }
   // ataque direto: onda de choque no meio do campo do jogador, o retrato dele leva o tranco (sem sair do lugar)
   // e a metade da mesa dele fica vermelha por um instante
@@ -3562,9 +3566,10 @@
     document.body.append(d); if (IM && IM.justa) IM.justa(d.querySelector('.rc-fala'));
     const fora = meu ? '-115%' : '115%', s = meu ? 1 : -1; // s: para o meio da tela
     const img = d.querySelector('.rc-corpo'), bal = d.querySelector('.rc-fala');
-    const entra = jeito === 'vitoria' ? [{ transform: 'translateY(110%)', opacity: 0 }, { transform: 'translateY(-4%)', opacity: 1, offset: .08 }, { transform: 'none', opacity: 1, offset: .12 }]
-      : [{ transform: `translateX(${fora})`, opacity: 0 }, { transform: `translateX(${s * 2}%)`, opacity: 1, offset: jeito === 'dor' ? .05 : .08 }, { transform: 'none', opacity: 1, offset: .12 }];
-    d.animate([...entra, { transform: 'none', opacity: 1, offset: .9 }, { transform: `translateX(${fora})`, opacity: 0 }], { duration: fica, easing: 'cubic-bezier(.2,.8,.3,1)' }).finished.then(() => d.remove(), () => d.remove());
+    // a curva vai em cada trecho: nas opções ela vale para a animação inteira, e a pose começava a sair antes da metade do tempo
+    const curva = 'cubic-bezier(.2,.8,.3,1)', entra = jeito === 'vitoria' ? [{ transform: 'translateY(110%)', opacity: 0, easing: curva }, { transform: 'translateY(-3%)', opacity: 1, offset: .1, easing: 'ease-out' }, { transform: 'none', opacity: 1, offset: .15 }]
+      : [{ transform: `translateX(${fora})`, opacity: 0, easing: curva }, { transform: `translateX(${s * 2}%)`, opacity: 1, offset: jeito === 'dor' ? .07 : .1, easing: 'ease-out' }, { transform: 'none', opacity: 1, offset: .15 }];
+    d.animate([...entra, { transform: 'none', opacity: 1, offset: 1 - 280 / fica, easing: 'cubic-bezier(.5,0,.9,.5)' }, { transform: `translateX(${fora})`, opacity: 0 }], { duration: fica }).finished.then(() => d.remove(), () => d.remove());
     const t0 = fica * .1;
     if (jeito === 'dor') img.animate([{ transform: 'none' }, { transform: `translateX(${-s * 7}%) rotate(${-s * 7}deg)`, offset: .25 }, { transform: `translateX(${-s * 4}%) rotate(${-s * 3}deg)`, offset: .45 }, { transform: `translateX(${-s * 6}%) rotate(${-s * 5}deg)`, offset: .6 }, { transform: 'none' }], { duration: 700, delay: t0, easing: 'ease-out' });
     if (jeito === 'vitoria') img.animate([{ transform: 'none' }, { transform: 'translateY(-7%)', offset: .3 }, { transform: 'none', offset: .55 }, { transform: 'translateY(-4%)', offset: .75 }, { transform: 'none' }], { duration: 900, delay: t0 + 120, easing: 'ease-in-out' });
@@ -3579,24 +3584,27 @@
     if (hist()) {
       const agora = performance.now();
       if (agora < reacaoAte && reacaoUlt !== 'dor' && jeito !== 'dor') return;
-      if (reacaoCorpo(P, jeito, quem, 4400)) { reacaoAte = agora + 4500; reacaoUlt = jeito; return; }
+      if (reacaoCorpo(P, jeito, quem, 3100)) { reacaoAte = agora + 3200; reacaoUlt = jeito; return; }
     }
     if (!window.REACOES || !FALAS[jeito] || jeito === 'ataque' || jeito === 'confiante') return;
     let arte = `${quem}-${jeito}`;
     if (!REACOES.includes(arte)) arte = jeito === 'susto' && REACOES.includes(`${quem}-dor`) ? `${quem}-dor` : '';
-    if (!arte) return;
+    // v164: na história, o rosto do quadro é o do papel de cada um naquele mundo (a capitã, e não a rainha da fantasia)
+    const src = hist() && IM && IM.arteRosto(P, jeito) || (arte ? `reacoes/${arte}.jpg?v=${window.CAMPOS_V || 1}` : '');
+    if (!src) return;
     const agora = performance.now();
     if (agora < reacaoAte && reacaoUlt !== 'dor' && jeito !== 'dor') return; // uma de cada vez; a dor fura a fila
-    const fica = hist() ? 4400 : 2500; // Modo História: o rosto e a fala ficam mais tempo, para dar para ver
+    const fica = hist() ? 3100 : 2500; // Modo História: o rosto e a fala ficam mais tempo, para dar para ver
     reacaoAte = agora + fica + 100; reacaoUlt = jeito;
     document.querySelectorAll('.reacao-pc').forEach(e => e.remove());
     const meu = P.id === EU, lista = FALAS[jeito], fala = IM && IM.fraseGrande(P, jeito) || lista[Math.floor(Math.random() * lista.length)];
     const d = document.createElement('div');
     d.className = `reacao-pc ${meu ? 'meu' : 'deles'} r-${jeito}`;
-    d.innerHTML = `<div class="rp-rosto"><img src="reacoes/${arte}.jpg?v=${window.CAMPOS_V || 1}" alt=""></div><div class="rp-fala"><b>${esc(P.nome.split(/[ ,]/)[0])}</b>${esc(fala)}</div>`;
+    d.innerHTML = `<div class="rp-rosto"><img src="${src}" alt=""></div><div class="rp-fala"><b>${esc(P.nome.split(/[ ,]/)[0])}</b>${esc(fala)}</div>`;
     document.body.append(d);
     const de = meu ? '-120%' : '120%';
-    d.animate([{ transform: `translateX(${de}) scale(.9)`, opacity: 0 }, { transform: 'translateX(0) scale(1.04)', opacity: 1, offset: hist() ? .07 : .12 }, { transform: 'none', opacity: 1, offset: hist() ? .12 : .2 }, { transform: 'none', opacity: 1, offset: hist() ? .92 : .85 }, { transform: `translateX(${de})`, opacity: 0 }], { duration: fica, easing: 'cubic-bezier(.2,.8,.3,1)' }).finished.then(() => d.remove(), () => d.remove());
+    d.animate(hist() ? [{ transform: `translateX(${de}) scale(.9)`, opacity: 0, easing: 'cubic-bezier(.2,.8,.3,1)' }, { transform: 'none', opacity: 1, offset: .12 }, { transform: 'none', opacity: 1, offset: 1 - 280 / fica, easing: 'cubic-bezier(.5,0,.9,.5)' }, { transform: `translateX(${de})`, opacity: 0 }]
+      : [{ transform: `translateX(${de}) scale(.9)`, opacity: 0 }, { transform: 'translateX(0) scale(1.04)', opacity: 1, offset: .12 }, { transform: 'none', opacity: 1, offset: .2 }, { transform: 'none', opacity: 1, offset: .85 }, { transform: `translateX(${de})`, opacity: 0 }], { duration: fica, easing: hist() ? 'linear' : 'cubic-bezier(.2,.8,.3,1)' }).finished.then(() => d.remove(), () => d.remove());
     if (jeito === 'dor') d.querySelector('.rp-rosto').animate([{ transform: 'translateX(0)' }, { transform: 'translateX(-6px) rotate(-3deg)' }, { transform: 'translateX(5px) rotate(2deg)' }, { transform: 'translateX(-3px)' }, { transform: 'none' }], { duration: 420, delay: 260 });
   }
 
@@ -4242,17 +4250,20 @@
   /* v126, Modo História: cenas grandes da história no meio do duelo (antes, durante e depois).
      cena: imagem 16:9 de jogo/cenas (CENAS, de cenas/lista.js) ou o corpo inteiro de quem está na cena. */
   const cenasVistas = new Set();
-  function cenaHist({ img, corpos = [], titulo = '', texto = '', ms = 4200, legendas = [] }) {
+  // segura: no fim, o fundo escuro fica até a tela seguinte cobrir a mesa (sem isso, ela aparecia clara por um instante)
+  function cenaHist({ img, monta = null, corpos = [], titulo = '', texto = '', ms = 4200, legendas = [], segura = false }) {
     if (!hist()) return Promise.resolve();
     document.querySelectorAll('.cena-hist').forEach(e => e.remove());
+    // a reação que ainda estava na tela sai (senão a mesma pessoa aparecia repetida, apagada, atrás da cena)
+    document.querySelectorAll('.reacao-corpo,.reacao-pc,.fala-hist').forEach(e => { const x = () => e.remove(); e.animate({ opacity: 0 }, { duration: 160, fill: 'forwards' }).finished.then(x, x); });
     const d = document.createElement('div');
-    d.className = 'cena-hist' + (img ? ' com-img' : '');
-    const src = img ? `cenas/${img}.jpg?v=${window.CENAS_V || 1}` : '';
-    d.innerHTML = `<i class="ch-faixa"></i><i class="ch-faixa baixo"></i>${img ? `<div class="ch-fundo" style="background-image:url('${src}')"></div><div class="ch-quadro"><img src="${src}" alt=""></div>` : ''}<div class="ch-corpos">${corpos.map(c => `<img class="ch-corpo ${c.lado}" src="reacoes/${c.arte}.webp?v=${window.CORPOS_V || 1}" alt="">`).join('')}</div><div class="ch-texto">${titulo ? `<b>${esc(titulo)}</b>` : ''}${texto ? `<span>${esc(texto)}</span>` : ''}</div>`;
+    d.className = 'cena-hist' + (img || monta ? ' com-img' : '');
+    const src = img ? `cenas/${img}.jpg?v=${window.CENAS_V || 1}` : monta ? urlCampo(monta.cenario) : '';
+    d.innerHTML = `<i class="ch-faixa"></i><i class="ch-faixa baixo"></i>${img ? `<div class="ch-fundo" style="background-image:url('${src}')"></div><div class="ch-quadro"><img src="${src}" alt=""></div>` : monta ? `<div class="ch-fundo" style="background-image:url('${src}')"></div><div class="ch-quadro montada"><img src="${src}" alt="">${monta.corpos.map((a, i) => a ? `<img class="${i ? 'v' : 'h'}" src="reacoes/${a}.webp?v=${window.CORPOS_V || 1}" alt="">` : '').join('')}</div>` : ''}<div class="ch-corpos">${corpos.map(c => c.busto ? `<div class="ch-corpo busto ${c.lado}"><img src="reacoes/${c.busto}.webp?v=${window.CAMPOS_V || 1}" alt=""></div>` : `<img class="ch-corpo ${c.lado}" src="reacoes/${c.arte}.webp?v=${window.CORPOS_V || 1}" alt="">`).join('')}</div><div class="ch-texto">${titulo ? `<b>${esc(titulo)}</b>` : ''}${texto ? `<span>${esc(texto)}</span>` : ''}</div>`;
     document.body.append(d);
     const R_ = R();
     const dur = ms * Math.min(R_, 1.2);
-    d.animate([{ opacity: 0 }, { opacity: 1, offset: .08 }, { opacity: 1, offset: .9 }, { opacity: 0 }], { duration: dur, fill: 'forwards' });
+    d.animate([{ opacity: 0 }, { opacity: 1, offset: .08 }, { opacity: 1, offset: .9 }, { opacity: segura ? 1 : 0 }], { duration: dur, fill: 'forwards' });
     d.querySelectorAll('.ch-faixa').forEach((f, i) => f.animate([{ transform: `scaleY(0)` }, { transform: 'none', offset: .1 }, { transform: 'none', offset: .9 }, { transform: 'scaleY(0)' }], { duration: dur, fill: 'forwards', easing: 'ease-in-out' }));
     // v128: sem zoom na imagem (ampliar a cena de 1344 px deixava borrado); ela entra parada e nítida
     const q = d.querySelector('.ch-quadro'); if (q) q.animate([{ opacity: 0, transform: 'translateY(14px)' }, { opacity: 1, transform: 'none' }], { duration: 600, easing: 'cubic-bezier(.2,.8,.3,1)', fill: 'backwards' });
@@ -4277,12 +4288,16 @@
       };
       setTimeout(proxFrase, 500);
     }
-    d.querySelectorAll('.ch-corpo').forEach((c, i) => c.animate([{ transform: `translateX(${c.classList.contains('dir') ? 40 : -40}%)`, opacity: 0 }, { transform: 'none', opacity: 1, offset: .14 }, { transform: 'none', opacity: 1, offset: .88 }, { opacity: 0 }], { duration: dur, delay: i * 140, easing: 'cubic-bezier(.2,.8,.3,1)', fill: 'both' }));
-    const tx = d.querySelector('.ch-texto'); tx.animate([{ opacity: 0, transform: 'translateY(18px)' }, { opacity: 1, transform: 'none', offset: .16 }, { opacity: 1, offset: .88 }, { opacity: 0 }], { duration: dur, fill: 'both' });
+    d.querySelectorAll('.ch-corpo').forEach((c, i) => c.animate([{ transform: `translateX(${c.classList.contains('dir') ? 40 : -40}%)`, opacity: 0, easing: 'cubic-bezier(.2,.8,.3,1)' }, { transform: 'none', opacity: 1, offset: .14 }, { transform: 'none', opacity: 1, offset: .92 }, { transform: 'none', opacity: segura ? 1 : 0 }], { duration: dur, delay: i * 140, fill: 'both' }));
+    const tx = d.querySelector('.ch-texto'); tx.animate([{ opacity: 0, transform: 'translateY(18px)' }, { opacity: 1, transform: 'none', offset: .16 }, { opacity: 1, transform: 'none', offset: .92 }, { opacity: segura ? 1 : 0, transform: 'none' }], { duration: dur, fill: 'both' });
     try { som.vez(); } catch (e) { }
     return new Promise(res => {
       let t = null;
-      const fim = () => { clearTimeout(t); removeEventListener('keydown', tecla); d.remove(); res(); };
+      const fim = () => {
+        clearTimeout(t); removeEventListener('keydown', tecla);
+        if (segura) { d.style.pointerEvents = 'none'; d.querySelectorAll('.ch-corpos, .ch-texto').forEach(x => x.animate({ opacity: 0 }, { duration: 140, fill: 'forwards' })); d.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 300, delay: 140, fill: 'both' }); setTimeout(() => d.remove(), 460); } else d.remove();
+        res();
+      };
       const tecla = e => { if (e.key === 'Escape') fim(); };
       addEventListener('keydown', tecla);
       t = setTimeout(fim, dur);
@@ -4296,18 +4311,27 @@
       }); // sem frases (ou na última): um clique fecha
     });
   }
-  const corpoDe = (P, jeito) => { const quem = (P.nome || '').split(/[ ,]/)[0].toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, ''); const a = `corpo-${quem}-${P.lado === 'mal' ? 'mal' : 'bem'}-${jeito}`; return window.CORPOS && CORPOS.includes(a) ? a : null; };
+  const quemE = P => (P.nome || '').split(/[ ,]/)[0].toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+  const corpoDe = (P, jeito) => { const quem = quemE(P); const m = (S.historia && S.historia.mundo) || 'fantasia', a = `corpo-${m === 'fantasia' ? '' : m + '-'}${quem}-${P.lado === 'mal' ? 'mal' : 'bem'}-${jeito}`; return window.CORPOS && CORPOS.includes(a) ? a : null; };
+  // quem aparece nas cenas do meio e do fim do duelo: a pose de corpo inteiro ou, enquanto ela não existe, o quadro grande com a mesma expressão
+  const naCena = (P, jeito) => {
+    const lado = P.id === EU ? 'esq' : 'dir', arte = corpoDe(P, jeito); if (arte) return { arte, lado };
+    const m = (S.historia && S.historia.mundo) || 'fantasia', busto = `busto-${m}-${quemE(P)}-${P.lado === 'mal' ? 'mal' : 'bem'}-${jeito}`;
+    return (window.BUSTOS || []).includes(busto) ? { busto, lado } : null;
+  };
   async function cenaAbertura() {
-    if (hist() && GH && !GH.quente) { GH.quente = true; GH.aquecer(); }
+    if (hist() && GH && !GH.quente) { GH.quente = true; GH.aquecer(S.historia.mundo || 'fantasia'); }
     if (!hist() || cenasVistas.has('abertura')) return;
     cenasVistas.add('abertura');
     const H = S.historia, heroi = S.jogadores.find(P => P.lado === 'bem');
     const id = `cena-${H.cap}-${heroi && /^carlos/i.test(heroi.nome) ? 'c' : 'v'}`;
-    if (!window.CENAS || !CENAS.includes(id)) return;
+    // v164: enquanto a cena pintada não existe, a abertura usa o cenário do capítulo com os dois de corpo inteiro
+    const img = window.CENAS && CENAS.includes(id) ? id : null, vilao = S.jogadores.find(P => P !== heroi), monta = !img && H.cenario && heroi && vilao && CAMPOS_PC.has(H.cenario) ? { cenario: H.cenario, corpos: [corpoDe(heroi, 'ataque'), corpoDe(vilao, 'ataque')] } : null;
+    if (!img && !monta) return;
     const leg = (H.abertura || []).filter(Boolean);
     // cada frase fica o tempo de ser lida (cerca de 14 letras por segundo, entre 3,5 e 7 s)
     const ms = Math.max(5200, leg.reduce((t, f) => t + Math.max(3500, Math.min(7000, f.length * 70)), 1200));
-    if (cfg.aberturaHist !== false) await cenaHist({ img: id, titulo: H.titulo || '', texto: H.capitulo || '', ms, legendas: leg });
+    if (cfg.aberturaHist !== false) await cenaHist({ img, monta, titulo: H.titulo || '', texto: H.capitulo || '', ms, legendas: leg });
   }
   // a Paciência passou da metade ou ficou por um fio: a cena do momento, com quem está sofrendo de corpo inteiro
   let cenaPendente = null;
@@ -4320,10 +4344,9 @@
       const chave = k + P.id;
       if (antes > m && P.paciencia <= m && P.paciencia > 0 && !cenasVistas.has(chave)) {
         cenasVistas.add(chave);
-        const a = corpoDe(P, 'dor'); if (!a) return;
-        const outro = S.jogadores.find(Q => Q !== P), b = outro && corpoDe(outro, 'vitoria');
-        const corpos = [{ arte: a, lado: P.id === EU ? 'esq' : 'dir' }]; if (b) corpos.push({ arte: b, lado: P.id === EU ? 'dir' : 'esq' });
-        const mostrar = () => { if (S.fim || P.paciencia <= 0 || cfg.cenasHist === false) return Promise.resolve(); return cenaHist({ corpos, titulo: tit, texto: `${P.nome.split(/[ ,]/)[0]} está com ${P.paciencia} de Paciência.`, ms: 3600 }); };
+        const a = naCena(P, 'dor'); if (!a) return;
+        const outro = S.jogadores.find(Q => Q !== P), corpos = [a, outro && naCena(outro, 'vitoria')].filter(Boolean);
+        const mostrar = () => { if (S.fim || P.paciencia <= 0 || cfg.cenasHist === false) return Promise.resolve(); return cenaHist({ corpos, titulo: tit, texto: `${P.nome.split(/[ ,]/)[0]} está com ${P.paciencia} de Paciência.`, ms: 2900 }); };
         if (S.faseHist === 'batalha') cenaPendente = mostrar; // v130: na batalha, a cena espera a batalha acabar
         else setTimeout(mostrar, 900);
         return;
@@ -4390,10 +4413,8 @@
   }
   async function cenaFimHist(V) {
     if (!V) return;
-    const P = S.jogadores.find(Q => Q !== V);
-    const a = corpoDe(V, 'vitoria'), b = P && corpoDe(P, 'dor');
-    const corpos = []; if (a) corpos.push({ arte: a, lado: V.id === EU ? 'esq' : 'dir' }); if (b) corpos.push({ arte: b, lado: V.id === EU ? 'dir' : 'esq' });
-    if (corpos.length) await cenaHist({ corpos, titulo: `${V.nome.split(/[ ,]/)[0]} venceu!`, texto: S.historia && S.historia.titulo || '', ms: 4200 });
+    const P = S.jogadores.find(Q => Q !== V), corpos = [naCena(V, 'vitoria'), P && naCena(P, 'dor')].filter(Boolean);
+    if (corpos.length) await cenaHist({ corpos, titulo: `${V.nome.split(/[ ,]/)[0]} venceu!`, texto: S.historia && S.historia.titulo || '', ms: 3300, segura: true });
   }
   function cenaFim(V) {
     if (!hist() || !V || S.historia) return;

@@ -14,6 +14,7 @@ Uso:  python -I ferramentas/artes_espaco.py [corpos] [cartas] [rostos] [cenarios
 """
 import hashlib
 import json
+import math
 import sys
 from pathlib import Path
 
@@ -24,6 +25,7 @@ from scipy import ndimage as nd
 
 RAIZ = Path(__file__).resolve().parent.parent
 ORIGEM = RAIZ / 'acervo' / 'artes' / 'espaco'
+DESENHOS = ORIGEM.parent.parent / 'desenhos'  # o que foi desenhado do zero (html com svg + png)
 RE = RAIZ / 'jogo' / 'reacoes'
 REFAZER = '--refazer' in sys.argv
 PARTES = [a for a in sys.argv[1:] if not a.startswith('-')]
@@ -243,6 +245,8 @@ def carta(nome, a):
     alvo = ORIGEM / (nome + '.png')
     im = a if isinstance(a, Image.Image) else Image.fromarray((np.clip(a, 0, 1) * 255 + .5).astype(np.uint8))
     im.save(alvo)
+    if LISTA.exists():  # outra parte do script pode ter gravado enquanto isso
+        FEITAS.update({**json.loads(LISTA.read_text(encoding='utf-8')), **{k: v for k, v in FEITAS.items() if k == nome}})
     FEITAS[nome] = sha(alvo)
     LISTA.write_text(json.dumps(FEITAS, indent=1, sort_keys=True), encoding='utf-8')
     print('provisória', alvo.name, im.width, 'x', im.height)
@@ -272,6 +276,33 @@ def corpos():
     salva_corpo(luz_de_borda(x, alfa, (.5, .82, 1), -4, -2, .8), alfa, 'corpo-espaco-virna-mal-ataque')
 
 
+def oculos(im, lentes, haste, cor=(171, 138, 92), k=4):
+    """Os óculos redondos da Virna, para a arte em que o Gemini esqueceu deles. lentes = [(x, y, rx, ry)], da mais perto para a mais longe."""
+    w, h = im.size
+    x0, y0 = int(min(l[0] - l[2] for l in lentes)) - 24, int(min(l[1] - l[3] for l in lentes)) - 24
+    x1, y1 = int(max([l[0] + l[2] for l in lentes] + [p[0] for p in haste])) + 24, int(max([l[1] + l[3] for l in lentes] + [p[1] for p in haste])) + 24
+    cam = Image.new('RGBA', ((x1 - x0) * k, (y1 - y0) * k), (0, 0, 0, 0)); d = ImageDraw.Draw(cam)
+    P = lambda x, y: ((x - x0) * k, (y - y0) * k)
+    roda = lambda l, f=1: [P(l[0] + l[2] * f * math.cos(t / 60 * 2 * math.pi), l[1] + l[3] * f * math.sin(t / 60 * 2 * math.pi)) for t in range(61)]
+    (a, b) = lentes
+    e, f = (b, a) if b[0] < a[0] else (a, b)  # e = a lente da esquerda
+    ponte = [P(e[0] + e[2] * .94 + (f[0] - f[2] * .94 - e[0] - e[2] * .94) * t / 12, e[1] - e[3] * .22 + (f[1] - f[3] * .22 - e[1] + e[3] * .22) * t / 12 - 4.5 * math.sin(t / 12 * math.pi)) for t in range(13)]
+    for l in lentes:
+        d.polygon(roda(l), fill=(235, 245, 255, 16))
+        d.line([P(l[0] - l[2] * .5, l[1] + l[3] * .2), P(l[0] - l[2] * .05, l[1] - l[3] * .55)], fill=(255, 255, 255, 46), width=round(3.4 * k))
+    for larg, tinta in ((4.6, (44, 31, 24, 255)), (2.2, cor + (255,)), (.8, tuple(min(255, c + 62) for c in cor) + (255,))):
+        for linha in [roda(l) for l in lentes] + [ponte, [P(*p) for p in haste]]:
+            d.line(linha, fill=tinta, width=round(larg * k), joint='curve')
+    cam = cam.resize((x1 - x0, y1 - y0), Image.LANCZOS)
+    out = im.convert('RGBA'); out.alpha_composite(cam, (x0, y0))
+    return out.convert('RGB')
+
+
+def capita():
+    """A Virna capitã da carta, com os óculos dela (só para os recortes provisórios: a carta continua a original)."""
+    return oculos(abre('carta-espaco-virna-capita').convert('RGB'), [(361, 341, 26, 25), (427.5, 345.5, 19.5, 24)], [(335, 337), (322, 339), (309, 343)])
+
+
 def chefes():
     if not pode('carta-espaco-carlos-fornalha') and not pode('carta-espaco-virna-zero'):
         return
@@ -282,7 +313,7 @@ def chefes():
     ImageDraw.Draw(m).polygon([(x * E, y * E) for x, y in ((352, 292), (394, 316), (446, 402), (545, 426), (602, 520), (650, 562), (650, 870), (-2, 870), (-2, 452), (60, 438), (92, 380), (128, 398), (190, 470), (214, 500), (262, 478), (330, 402), (343, 330))], fill=255)
     c = paleta_carlos(base, None, np.asarray(m.filter(ImageFilter.GaussianBlur(2))) / 255)
     carta('carta-espaco-carlos-fornalha', calor(grade(c, (1.14, .86, .66), 1.05)))
-    base = np.asarray(amplia(abre('carta-espaco-virna-capita').transpose(Image.FLIP_LEFT_RIGHT), (0, 132, 765, 1152))).astype(np.float32) / 255
+    base = np.asarray(amplia(capita().transpose(Image.FLIP_LEFT_RIGHT), (0, 132, 765, 1152))).astype(np.float32) / 255
     carta('carta-espaco-virna-zero', geada(grade(paleta_virna(base), (.8, .95, 1.12), .9)))
 
 
@@ -409,11 +440,14 @@ def cartas():
         'carta-espaco-cinto': lambda: corte('carta-espaco-milena-piloto', .26, .42, .56),
         'carta-espaco-passeio': lambda: corte('carta-espaco-descompressao', .02, .02, .72, espelha=True),
         'carta-espaco-conta': lambda: corte('carta-espaco-tio-zene', .3, .42, .56),
-        'carta-espaco-pilhas': lambda: corte('carta-espaco-venancio', .1, .46, .52),
+        'carta-espaco-pilhas': lambda: vinheta(grao(f1(Image.open(DESENHOS / 'carta-espaco-pilhas.png'))), .3),
         'carta-espaco-vinte-tres': lambda: visor('23', (.62, 1, .78)),
         'carta-espaco-sinal': sinal,
         'carta-espaco-manutencao': lambda: corte('carta-espaco-paulo', .2, .12, .62),
         'carta-espaco-choque': choque,
+        'carta-espaco-motim': lambda: quente(f1(corte('carta-espaco-pedro-reator', .015, .737, .262)), .6),
+        'carta-espaco-postos': lambda: corte('carta-espaco-pedro-reator', .73, .737, .262),
+        'carta-sincro-nave-tenentes': tenentes,
         'carta-sincro-nave-gemeos': gemeos,
         'carta-sincro-nave-gatos': gatos,
         'carta-sincro-nave-tripulacao': tripulacao,
@@ -465,6 +499,16 @@ def gemeos():
     return c * (1 - f) + np.array([1, .97, .9]) * f
 
 
+def tenentes():
+    """Os dois cadetes promovidos, cada um do seu lado da gravidade."""
+    a = f1(corte('carta-espaco-cadetes', .04, .15, .56))
+    b = f1(corte('carta-espaco-cadetes', .56, .115, .44, gira=True))
+    c = divide(a, b, .16, (1, .9, .62))
+    yy, xx = np.mgrid[0:1152, 0:864]
+    luz = np.exp(-(np.hypot((xx - 432) / 520, (yy - 40) / 420)) ** 2)
+    return 1 - (1 - grade(c, (1.06, 1, .92), 1.05)) * (1 - luz[..., None] * np.array((.5, .38, .16)) * .6)
+
+
 def gatos():
     """A frota: a Imperatriz no trono em cima e a Amora de capacete avançando embaixo."""
     a = f1(corte('carta-espaco-gata-mae', .06, .08, .88))
@@ -513,19 +557,359 @@ def rostos():
         'virna-mal-vitoria': ('carta-espaco-virna-comando', 452, 270, 372, 'f'), 'virna-mal-dor': ('carta-espaco-briga-ar', 650, 345, 262, 'f'), 'virna-mal-susto': ('carta-espaco-autodestruicao', 272, 332, 270, 'f'),
     }
     for nome, (arte, x, y, lado, luz) in R.items():
-        im = abre(arte)
+        im = capita() if arte == 'carta-espaco-virna-capita' else abre(arte)
         a = f1(im.crop((x - lado // 2, y - lado // 2, x + lado // 2, y + lado // 2)).resize((184, 184), Image.LANCZOS))
         if luz == 'q':
-            a = grade(paleta_carlos(a), (1.16, .88, .7), 1.03)
+            baixo = degrau(np.mgrid[0:184, 0:184][0] / 184, .7, .78)  # a troca do jaleco só do pescoço para baixo: olhos e dentes ficam claros
+            a = grade(paleta_carlos(a, None, baixo), (1.16, .88, .7), 1.03)
         if luz == 'f':
             a = grade(paleta_virna(a), (.8, .95, 1.12), .92)
         im8(a).filter(ImageFilter.UnsharpMask(1, 60, 2)).save(RE / f'rosto-espaco-{nome}.webp', 'WEBP', quality=88, method=6)
+        # quadro grande (3:4) para as cenas do meio e do fim do duelo, enquanto não existem as poses de corpo inteiro
+        if nome.endswith(('-dor', '-vitoria')):
+            W, H = 480, 640
+            l = min(im.width, round(lado * 1.42)); h = round(l * H / W)
+            x0 = max(0, min(im.width - l, x - l // 2)); y0 = max(0, min(im.height - h, y - round(h * .4)))
+            q = f1(im.crop((x0, y0, x0 + l, y0 + h)).resize((W, H), Image.LANCZOS))
+            cab = np.clip((np.mgrid[0:H, 0:W][0] * h / H + y0 - (y - lado * .5)) / lado, 0, 1)  # a mesma altura do retrato pequeno, para a troca de cor começar no pescoço
+            if luz == 'q':
+                q = grade(paleta_carlos(q, None, degrau(cab, .7, .78)), (1.16, .88, .7), 1.03)
+            if luz == 'f':
+                q = grade(paleta_virna(q), (.8, .95, 1.12), .92)
+            im8(q).save(RE / f'busto-espaco-{nome}.webp', 'WEBP', quality=86, method=6)
     print(len(R), 'rostos em', RE)
 
 
+# ---------- cenários largos (1920 x 1080) ----------
+LG, AG = 1920, 1080
+
+
+def trecho(nome, x0, y0, x1, y1, w, h, espelha=False, voltas=3):
+    """Um pedaço da arte (coordenadas na largura de 864), ampliado e com o contorno refeito."""
+    c = abre(nome).crop((x0, y0, x1, y1))
+    return f1(nitido(c.transpose(Image.FLIP_LEFT_RIGHT) if espelha else c, w, h, voltas))
+
+
+def grao(a, forca=.018, sem=2):
+    """A textura de papel das artes do Gemini: ruído fino e manchas largas."""
+    h, w = a.shape[:2]
+    g = np.random.default_rng(sem).normal(0, 1, (h // 2 + 1, w // 2 + 1)).astype(np.float32)
+    g = cv2.resize(g, (w, h), interpolation=cv2.INTER_CUBIC)
+    m = cv2.resize(ruido(h // 6, w // 6, 40, sem).astype(np.float32), (w, h), interpolation=cv2.INTER_CUBIC) - .5
+    return np.clip(a * (1 + (g * forca + m * .10)[..., None]), 0, 1)
+
+
+def vinheta(a, k=.42):
+    h, w = a.shape[:2]
+    yy, xx = np.mgrid[0:h, 0:w]
+    r = np.hypot((xx / w - .5) * 1.05, (yy / h - .5) * 1.1)
+    return a * (1 - k * degrau(r, .34, .78))[..., None]
+
+
+def parede(cor, w, h, sem=1):
+    """A parede de metal do meio da sala: chapas, emendas, rebites e uma luz de cima. Fica quase toda atrás do tabuleiro."""
+    base = np.array(cor, np.float32)
+    yy, xx = np.mgrid[0:h, 0:w]
+    luz = .62 + .5 * np.exp(-((yy / h - .2) / .34) ** 2) - .16 * np.abs(xx / w - .5)
+    a = base * luz[..., None] * (1 + .16 * (ruido(h, w, 220, sem) - .5))[..., None]
+    im = im8(a); d = ImageDraw.Draw(im)
+    tinta = tuple(int(c * 255 * .16) for c in base); claro = tuple(int(min(1, c * 1.28) * 255) for c in base)
+    for y in (int(h * .11), int(h * .40), int(h * .61), int(h * .88)):
+        d.line((0, y, w, y), fill=tinta, width=5); d.line((0, y + 5, w, y + 5), fill=claro, width=2)
+    for x in range(int(w * .125), w, int(w * .25)):
+        d.line((x, int(h * .11), x, int(h * .88)), fill=tinta, width=5); d.line((x + 5, int(h * .11), x + 5, int(h * .88)), fill=claro, width=2)
+        for y in range(int(h * .15), int(h * .88), 58):
+            d.ellipse((x - 17, y, x - 9, y + 8), fill=claro, outline=tinta)
+    return f1(im)
+
+
+def coluna(im, x, w, cor, luz):
+    """Uma viga em pé por cima da emenda, com contorno, rebites e uma lâmpada comprida."""
+    h = im.height; base = np.array(cor, np.float32)
+    t = np.linspace(0, 1, w)
+    perfil = .5 + .62 * np.exp(-((t - .32) / .2) ** 2) - .26 * degrau(t, .62, 1)
+    v = np.broadcast_to((base * perfil[:, None])[None], (h, w, 3)) * (1 + .12 * (ruido(h, w, 120, x) - .5))[..., None]
+    im.paste(im8(v), (x, 0)); d = ImageDraw.Draw(im); T = tuple(int(c * 255 * .13) for c in base)
+    for xx in (x, x + w - 5):
+        d.rectangle((xx, 0, xx + 5, h), fill=T)
+    for y in range(40, h, 96):
+        d.ellipse((x + 12, y, x + 23, y + 11), fill=tuple(int(min(1, c * 1.5) * 255) for c in base), outline=T, width=2)
+        d.ellipse((x + w - 24, y, x + w - 13, y + 11), fill=tuple(int(c * 200) for c in base), outline=T, width=2)
+    d.rounded_rectangle((x + w // 2 - 9, int(h * .44), x + w // 2 + 9, int(h * .56)), 9, fill=tuple(int(c * 255) for c in luz), outline=T, width=4)
+
+
+def sala(esq, dir_, cor, luz, we=580, wd=580, viga=62):
+    """Interior largo: a lateral esquerda e a direita vêm das artes; no meio, a parede de chapas; vigas escondem as emendas."""
+    e, d = esq(we, AG), dir_(wd, AG)
+    a = np.zeros((AG, LG, 3), np.float32)
+    a[:, we - 4:LG - wd + 4] = parede(cor, LG - we - wd + 8, AG)
+    a[:, :we] = e; a[:, LG - wd:] = d
+    im = im8(a)
+    coluna(im, we - viga // 2, viga, cor, luz); coluna(im, LG - wd - viga // 2, viga, cor, luz)
+    a = f1(im)
+    # sombra que as vigas jogam para os lados
+    xx = np.arange(LG)
+    for x in (we, LG - wd):
+        a *= (1 - .38 * np.exp(-((xx - x) / 74.) ** 2) * (np.abs(xx - x) > viga // 2))[None, :, None]
+    return a
+
+
+def estrelas(w, h, n, sem, cor=(.86, .92, 1), maior=2.4):
+    g = np.random.default_rng(sem); im = np.zeros((h, w), np.float32)
+    for _ in range(n):
+        x, y, r, f = g.random() * w, g.random() * h, .55 + (g.random() ** 5) * maior, .25 + g.random() * .75
+        x0, x1, y0, y1 = int(max(0, x - 8)), int(min(w, x + 9)), int(max(0, y - 8)), int(min(h, y + 9))
+        yy, xx = np.mgrid[y0:y1, x0:x1]; d = np.hypot(xx - x, yy - y)
+        im[y0:y1, x0:x1] = np.maximum(im[y0:y1, x0:x1], f * (np.exp(-(d / r) ** 2) + .22 * np.exp(-(d / (r * 3)) ** 2)))
+    return im[..., None] * np.array(cor, np.float32)
+
+
+def ceu(sem, tom=(.022, .03, .06), n=900):
+    base = np.ones((AG, LG, 3), np.float32) * np.array(tom, np.float32)
+    m = ruido(AG, LG, 620, sem) ** 2.2
+    base += (m * .5)[..., None] * np.array((.05, .07, .15), np.float32)
+    return 1 - (1 - base) * (1 - np.clip(estrelas(LG, AG, n, sem + 1), 0, 1))
+
+
+def tela_(a, b):
+    return 1 - (1 - a) * (1 - np.clip(b, 0, 1))
+
+
+def pedra(raio, sem, luz=(-.6, -.62), cor=(.42, .37, .33)):
+    """Um asteroide: bola amassada com crateras, luz de um lado, tinta no contorno."""
+    g = np.random.default_rng(sem); n = int(raio * 2.9); c = n / 2
+    yy, xx = np.mgrid[0:n, 0:n].astype(np.float32); ang = np.arctan2(yy - c, xx - c); r = np.hypot(xx - c, yy - c)
+    borda = np.ones_like(ang) * raio
+    for k in range(2, 9):
+        borda += raio * .16 / k ** .8 * g.uniform(.5, 1) * np.cos(k * ang + g.random() * 6.28)
+    dentro = r < borda
+    z = np.sqrt(np.clip(1 - (r / borda) ** 2, 0, 1)) + (ruido(n, n, raio * .9, sem) - .5) * .9
+    for _ in range(int(5 + raio / 14)):
+        a, q, R = g.random() * 6.28, g.random() ** .6 * .74, raio * g.uniform(.1, .3)
+        d = np.hypot(xx - c - np.cos(a) * q * raio, yy - c - np.sin(a) * q * raio) / R
+        z += -.34 * np.exp(-(d / .62) ** 4) + .12 * np.exp(-((d - 1) / .2) ** 2)
+    gy, gx = np.gradient(cv2.GaussianBlur(z.astype(np.float32), (0, 0), 1.3)); e = raio * .55
+    nx, ny, nz = -gx * e, -gy * e, np.ones_like(z); m = np.sqrt(nx * nx + ny * ny + 1)
+    l = np.array([luz[0], luz[1], .52]); l = l / np.linalg.norm(l)
+    s = np.clip((nx * l[0] + ny * l[1] + nz * l[2]) / m, 0, 1)
+    s = .1 + .95 * (np.round(s * 5) / 5 * .55 + s * .45)  # quase em degraus, como sombra de desenho
+    a = np.array(cor, np.float32) * s[..., None]
+    fio = np.clip(1 - (borda - r) / max(2.2, raio * .045), 0, 1) * dentro
+    a = a * (1 - fio[..., None] * .88)
+    alfa = np.clip(borda - r + .5, 0, 1)
+    return np.dstack([a, alfa]).astype(np.float32)
+
+
+def cola(tela, p, x, y):
+    """Põe uma peça RGBA (0 a 1) com o centro em x, y."""
+    h, w = p.shape[:2]; x0, y0 = int(x - w / 2), int(y - h / 2)
+    a0, b0 = max(0, x0), max(0, y0); a1, b1 = min(tela.shape[1], x0 + w), min(tela.shape[0], y0 + h)
+    if a1 <= a0 or b1 <= b0:
+        return
+    q = p[b0 - y0:b1 - y0, a0 - x0:a1 - x0]; f = q[..., 3:4]
+    tela[b0:b1, a0:a1] = tela[b0:b1, a0:a1] * (1 - f) + q[..., :3] * f
+
+
+def cauda(tela, x, y, ang, comp, larg, cor):
+    """A cauda larga e macia de um meteoro, atrás da pedra (sem risco fino)."""
+    yy, xx = np.mgrid[0:tela.shape[0], 0:tela.shape[1]].astype(np.float32)
+    u = (xx - x) * np.cos(ang) + (yy - y) * np.sin(ang); v = -(xx - x) * np.sin(ang) + (yy - y) * np.cos(ang)
+    t = np.clip(u / comp, 0, 1); l = larg * (1 - .72 * t)
+    f = np.exp(-(v / np.maximum(l, 1)) ** 2) * (1 - t) ** 1.7 * (u > -larg * .5) * (.72 + .5 * ruido(tela.shape[0], tela.shape[1], 90, int(x)))
+    tela[:] = tela_(tela, f[..., None] * np.array(cor, np.float32) * .8)
+    f2 = np.exp(-(v / np.maximum(l * .45, 1)) ** 2) * (1 - np.clip(u / (comp * .45), 0, 1)) ** 1.6 * (u > -larg * .3)
+    tela[:] = tela_(tela, f2[..., None] * np.array((1, .86, .6), np.float32) * .75)
+
+
+def macio(w, h, l=0, r=0, t=0, b=0):
+    """Máscara que some nas beiras (largura de cada uma em pixels)."""
+    x, y = np.arange(w), np.arange(h)
+    mx = (degrau(x, 0, l) if l else 1.) * (1 - degrau(x, w - r, w) if r else 1.) * np.ones(w)
+    my = (degrau(y, 0, t) if t else 1.) * (1 - degrau(y, h - b, h) if b else 1.) * np.ones(h)
+    return (my[:, None] * mx[None])[..., None].astype(np.float32)
+
+
+def fundo_ponte():
+    a = trecho('lugar-espaco-ponte', 0, 178, 864, 664, LG, AG)
+    return vinheta(grade(a, (1.06, 1.0, .93), 1.08), .34)
+
+
+def fundo_comando():
+    a = trecho('lugar-espaco-ponte', 0, 556, 864, 1042, LG, AG)
+    yy, xx = np.mgrid[0:AG, 0:LG]
+    a = grade(a, (.98, .84, .84), 1.1) * .84
+    # alerta: luz vermelha larga vindo dos dois lados
+    luz = np.exp(-(np.hypot((xx - 60) / 620, (yy - 120) / 560)) ** 2) + np.exp(-(np.hypot((xx - LG + 60) / 620, (yy - 120) / 560)) ** 2)
+    l = np.clip(luz, 0, 1)[..., None]
+    a = a * (1 + l * np.array((.75, -.42, -.46)))
+    return vinheta(tela_(a, l * np.array((.26, .02, .01))), .4)
+
+
+def fundo_camara():
+    a = sala(lambda w, h: trecho('carta-espaco-carlotinho', 0, 100, 216, 502, w, h), lambda w, h: trecho('carta-espaco-traje', 478, 120, 864, 839, w, h),
+             (.36, .43, .47), (1, .84, .5))
+    return vinheta(grade(a, (.93, 1.0, 1.06), 1.0), .36)
+
+
+def fundo_cantina():
+    a = sala(lambda w, h: trecho('carta-espaco-tia-rosely', 0, 40, 214, 438, w, h), lambda w, h: trecho('carta-espaco-tia-rosely', 650, 40, 864, 438, w, h),
+             (.46, .38, .27), (1, .88, .58))
+    return vinheta(grade(a, (1.08, 1.0, .9), 1.06), .36)
+
+
+def fundo_maquinas():
+    a = sala(lambda w, h: trecho('carta-espaco-pedro-maquinas', 0, 592, 206, 976, w, h), lambda w, h: trecho('carta-espaco-pedro-maquinas', 650, 500, 864, 898, w, h),
+             (.34, .33, .30), (1, .66, .28))
+    yy, xx = np.mgrid[0:AG, 0:LG]
+    f = np.exp(-(np.hypot((xx - 200) / 520, (yy - AG) / 420)) ** 2) + .8 * np.exp(-(np.hypot((xx - LG + 220) / 520, (yy - AG) / 420)) ** 2)
+    return vinheta(tela_(grade(a, (1.1, .99, .9), 1.05), f[..., None] * np.array((.7, .27, .06)) * .6), .36)
+
+
+def fundo_posse():
+    a = sala(lambda w, h: trecho('carta-espaco-good-end', 0, 34, 214, 432, w, h), lambda w, h: trecho('carta-espaco-good-end', 650, 34, 864, 432, w, h),
+             (.42, .34, .24), (1, .86, .5))
+    im = im8(a); d = ImageDraw.Draw(im, 'RGBA')
+    # estandartes de festa dos dois lados, por cima das vigas
+    for cx, s in ((560, 1), (LG - 560, -1)):
+        w2, y1 = 66, 640
+        pano = Image.new('RGBA', im.size, (0, 0, 0, 0)); p = ImageDraw.Draw(pano)
+        forma = [(cx - w2, -10), (cx + w2, -10), (cx + w2, y1 - 70), (cx, y1), (cx - w2, y1 - 70)]
+        p.polygon(forma, fill=(128, 26, 50, 255))
+        dobra = Image.new('RGBA', im.size, (0, 0, 0, 0)); q = ImageDraw.Draw(dobra)
+        for k in range(-3, 4):  # dobras do pano
+            q.polygon([(cx + k * 20 - 6, 0), (cx + k * 20 + 6, 0), (cx + k * 20 + 5, y1 - 60 - abs(k) * 18), (cx + k * 20 - 7, y1 - 60 - abs(k) * 18)], fill=(80, 12, 32, 110) if k % 2 else (170, 48, 74, 90))
+        pano = Image.alpha_composite(pano, dobra.filter(ImageFilter.GaussianBlur(3))); p = ImageDraw.Draw(pano)
+        p.line(forma[2:], fill=(236, 190, 92, 255), width=13); p.line([forma[1], forma[2]], fill=(236, 190, 92, 255), width=7); p.line([forma[4], forma[0]], fill=(236, 190, 92, 255), width=7)
+        p.line(forma + [forma[0]], fill=(30, 12, 14, 255), width=4)
+        m = Image.new('L', im.size, 0); ImageDraw.Draw(m).polygon(forma, fill=255)
+        # o emblema: um sol de Nova Russas
+        for i in range(12):
+            t = i * np.pi / 6
+            p.polygon([(cx + np.cos(t - .12) * 32, 330 + np.sin(t - .12) * 32), (cx + np.cos(t) * 54, 330 + np.sin(t) * 54), (cx + np.cos(t + .12) * 32, 330 + np.sin(t + .12) * 32)], fill=(240, 200, 104, 255))
+        p.ellipse((cx - 28, 302, cx + 28, 358), fill=(240, 200, 104, 255), outline=(30, 12, 14, 255), width=4)
+        pano.putalpha(Image.fromarray(np.minimum(np.asarray(pano.getchannel('A')), np.asarray(m.filter(ImageFilter.GaussianBlur(.8))))))
+        som = Image.new('RGBA', im.size, (0, 0, 0, 0)); som.paste((0, 0, 0, 150), (12 * s, 12), pano.getchannel('A'))
+        im = Image.alpha_composite(Image.alpha_composite(im.convert('RGBA'), som.filter(ImageFilter.GaussianBlur(12))), pano).convert('RGB')
+    a = f1(im)
+    yy, xx = np.mgrid[0:AG, 0:LG]
+    luz = np.exp(-(np.hypot((xx - LG / 2) / 900, (yy + 60) / 420)) ** 2)
+    return vinheta(tela_(grade(a, (1.05, .99, .93), 1.08), luz[..., None] * np.array((.55, .42, .2)) * .5), .34)
+
+
+def fundo_meteoros():
+    a = ceu(21, n=1000)
+    # a Nave Família levando pedrada, à esquerda: o preto da arte emenda no céu
+    n = trecho('carta-espaco-meteoros', 0, 60, 864, 1120, 880, 1080)
+    m = macio(880, 1080, r=210, t=60)
+    a[:, :880] = a[:, :880] * (1 - m) + n * m
+    # à direita, os meteoros da mesma arte e pedras grandes desenhadas aqui
+    n = trecho('carta-espaco-meteoros', 612, 712, 864, 1122, 540, 879)
+    m = macio(540, 879, l=150, r=2, t=190, b=60) * .95
+    a[200:1079, LG - 540:] = a[200:1079, LG - 540:] * (1 - m) + n * m
+    for x, y, r, s, ang in ((1690, 250, 92, 4, -.62), (1505, 95, 34, 9, -.62), (1868, 520, 60, 6, -.62), (700, 990, 40, 7, -.62), (1250, 60, 26, 12, -.62)):
+        if r > 30:
+            cauda(a, x, y, ang, r * 6.4, r * .95, (1, .45, .14))
+        cola(a, pedra(r, s), x, y)
+    return vinheta(a, .3)
+
+
+def fundo_nebulosa():
+    a = ceu(33, (.03, .02, .06), 1100); h, w = AG, LG
+    yy, xx = np.mgrid[0:h, 0:w].astype(np.float32)
+    n1 = ruido(h, w, 520, 41, 6); n2 = ruido(h, w, 380, 47, 6); n3 = ruido(h, w, 260, 53, 5)
+    faixa = np.exp(-(((yy - h * .52) + (xx - w * .5) * .16) / 430) ** 2)
+    roxo = np.clip((n1 - .36) * 2.6, 0, 1) ** 1.5 * faixa
+    rosa = np.clip((n2 - .44) * 3.0, 0, 1) ** 1.6 * faixa
+    azul = np.clip((n3 - .42) * 2.4, 0, 1) ** 1.4 * (1 - faixa * .55)
+    a = tela_(a, roxo[..., None] * np.array((.42, .16, .62)) * .95 + rosa[..., None] * np.array((.9, .3, .5)) * .62 + azul[..., None] * np.array((.08, .3, .52)) * .55)
+    # a cara da Gata Mãe na nuvem: orelhas, testa e bochechas de gás claro, máscara escura no meio e dois olhos azuis
+    for cx, cy, R, forca in ((262, 470, 250, 1.0),):
+        X, Y = (xx - cx) / R, (yy - cy) / R; X = X + (n2 - .5) * .3; Y = Y + (n1 - .5) * .3
+        def orelha(lado, k=1.0):  # triângulo macio: ponta para cima e para fora, a base some dentro da cabeça
+            px, py = lado * .74, -1.34 + (1 - k) * .34
+            u, v = X - px, Y - py
+            meia = np.maximum(v, 0) * .43 * k
+            return degrau(meia - np.abs(u + lado * v * .2), -.05, .09) * (1 - degrau(Y, -.5, .02)) * degrau(v, -.02, .12)
+        cabeca = 1 - degrau(np.hypot(X / 1.04, (Y - .1) / .86), .74, 1.06)
+        corpo = np.clip(cabeca + (1 - cabeca) * np.maximum(orelha(-1), orelha(1)), 0, 1)
+        corpo = cv2.GaussianBlur(corpo.astype(np.float32), (0, 0), 6)
+        gas = np.clip(.3 + 1.5 * (n3 - .28) + .5 * (n2 - .4), .12, 1.2)
+        a = tela_(a, corpo[..., None] * gas[..., None] * np.array((.98, .78, .84)) * .74 * forca)
+        # a máscara escura de siamês: o focinho e o miolo das orelhas
+        masc = 1 - degrau(np.hypot(X / .62, (Y - .22) / .66), .5, 1.1)
+        masc = np.maximum(masc, np.maximum(orelha(-1, .7), orelha(1, .7)))
+        a = a * (1 - (masc * corpo)[..., None] * np.array((.52, .66, .5)))
+        for s in (-1, 1):
+            ex, ey = (X - s * .34), (Y - .06)
+            olho = np.exp(-(np.hypot((ex + ey * s * .3) / .19, (ey) / .115) ** 6)); pup = np.exp(-(np.hypot(ex / .045, ey / .1) ** 4))
+            a = tela_(a, (olho * (1 - pup * .9))[..., None] * np.array((.3, .78, 1.0)) * .95); a = tela_(a, np.exp(-(np.hypot(ex / .42, ey / .32) ** 2))[..., None] * np.array((.1, .32, .5)) * .5)
+        nar = np.exp(-(np.hypot(X / .075, (Y - .42) / .05) ** 4)); a = tela_(a, nar[..., None] * np.array((.95, .5, .6)) * .6)
+    # estrelas grandes por cima e um planeta com anel à direita
+    a = tela_(a, estrelas(w, h, 46, 77, (1, .93, .86), 5.2))
+    cx, cy, R = 1668, 300, 128
+    d = np.hypot(xx - cx, yy - cy); disco = np.clip(R - d + .5, 0, 1)
+    faixas = .5 + .5 * np.sin((yy - cy) * .085 + (xx - cx) * .02 + n1 * 7)
+    luzp = np.clip(.16 + 1.0 * (1 - np.hypot((xx - cx + 46) / R, (yy - cy + 50) / R) * .74), .05, 1.1)
+    pl = (np.array((.95, .66, .5)) * faixas[..., None] + np.array((.66, .36, .5)) * (1 - faixas[..., None])) * luzp[..., None]
+    pl = pl * (1 - .85 * np.exp(-((R - d) / 3.) ** 2))[..., None]
+    ang = -.3; u = (xx - cx) * np.cos(ang) + (yy - cy) * np.sin(ang); v = (-(xx - cx) * np.sin(ang) + (yy - cy) * np.cos(ang)) / .24
+    r = np.hypot(u, v); anel = (np.clip((r - R * 1.32) / 4, 0, 1) * np.clip((R * 2.05 - r) / 5, 0, 1)) * (.62 + .38 * np.sin(r * .22)); frente = v > 0
+    a = a * (1 - (anel * ~frente)[..., None] * .8) + np.array((.93, .8, .7)) * (anel * ~frente)[..., None] * .72
+    a = a * (1 - disco[..., None]) + pl * disco[..., None]
+    a = a * (1 - (anel * frente)[..., None] * .86) + np.array((.96, .84, .74)) * (anel * frente)[..., None] * .8
+    return vinheta(a, .3)
+
+
+def fundo_buraco():
+    a = ceu(61, (.02, .016, .03), 1300); h, w = AG, LG
+    yy, xx = np.mgrid[0:h, 0:w].astype(np.float32); n1 = ruido(h, w, 420, 71, 6)
+    cx, cy, R, ang = w * .5, h * .47, 168, -.09
+    dx, dy = xx - cx, yy - cy; u = dx * np.cos(ang) + dy * np.sin(ang); v = -dx * np.sin(ang) + dy * np.cos(ang)
+    d = np.hypot(dx, dy)
+    # o disco visto quase de lado, cruzando a tela inteira, com faixas de gás que giram
+    rd = np.hypot(u, v / .15); giro = np.arctan2(v / .15, u)
+    fios = cv2.GaussianBlur(np.random.default_rng(5).random((1, 1600)).astype(np.float32), (0, 0), 1.6)[0]
+    linha = np.interp((rd * .8) % 1600, np.arange(1600), fios); linha = (linha - linha.min()) / (linha.max() - linha.min())
+    espiral = .5 + .5 * np.sin(giro * 3 + rd / 70 + n1 * 5)
+    f = np.clip((rd - R * 1.25) / 46, 0, 1) * np.exp(-np.maximum(rd - R * 1.5, 0) / 600) * (.4 + .5 * linha + .32 * espiral)
+    f *= 1 + .42 * -np.clip(u / 700, -1, 1)  # o lado que vem na nossa direção brilha mais
+    q = np.clip(rd / 1000, 0, 1)[..., None]
+    corf = np.array((1, .93, .78)) * (1 - q) ** 2 + np.array((1, .56, .2)) * 2 * q * (1 - q) + np.array((.62, .14, .12)) * q ** 2
+    atras = v < 0
+    # a luz de trás do disco dobra por cima e por baixo do buraco
+    arco = np.exp(-((d - R * 1.27) / 17) ** 2) * .95 + .42 * np.exp(-((d - R * 1.45) / 44) ** 2)
+    a = tela_(a, np.exp(-(d / 560) ** 2)[..., None] * np.array((.4, .17, .08)) * .6)
+    a = tela_(a, (f * atras)[..., None] * corf)
+    a = tela_(a, arco[..., None] * np.array((1, .74, .42)) * .85)
+    furo = np.clip((R * 1.1 - d) / 5, 0, 1); a = a * (1 - furo[..., None])
+    a = tela_(a, np.exp(-((d - R * 1.12) / 4.5) ** 2)[..., None] * np.array((1, .92, .75)) * .9)
+    a = a * (1 - (f * ~atras)[..., None] * .5); a = tela_(a, (f * ~atras)[..., None] * corf * 1.1)
+    # pedras e destroços sendo puxados, dos dois lados
+    for x, y, r, s in ((150, 190, 58, 14), (330, 860, 74, 15), (70, 640, 30, 17), (1770, 830, 82, 16), (1620, 150, 40, 18), (1868, 330, 52, 19), (470, 120, 20, 20), (1480, 965, 26, 23)):
+        lado = -1 if x > cx else 1
+        cola(a, pedra(r, s, (lado * .85, (cy - y) / 900), (.4, .33, .3)), x, y)
+    return vinheta(a, .26)
+
+
+def cenarios():
+    F = {'ponte': fundo_ponte, 'meteoros': fundo_meteoros, 'camara': fundo_camara, 'cantina': fundo_cantina, 'maquinas': fundo_maquinas,
+         'nebulosa': fundo_nebulosa, 'comando': fundo_comando, 'buraco': fundo_buraco, 'posse': fundo_posse}
+    so = [p.split(':')[1] for p in PARTES if p.startswith('cenarios:')]
+    for nome, faz in F.items():
+        if so and nome not in so:
+            continue
+        if not pode('largo-espaco-' + nome) and not pode('campo-espaco-' + nome):
+            print('já existe, não mexo:', nome)
+            continue
+        a = np.clip(grao(np.clip(faz(), 0, 1).astype(np.float32)), 0, 1)
+        carta('largo-espaco-' + nome, a)
+        # em pé (página do capítulo e celular): a lateral esquerda, que é a que tem mais coisa
+        carta('campo-espaco-' + nome, f1(im8(a).crop((0, 0, 810, 1080)).resize((900, 1200), Image.LANCZOS)))
+
+
 def main():
-    for nome, faz in (('corpos', corpos), ('cartas', cartas), ('rostos', rostos)):
-        if not PARTES or nome in PARTES:
+    for nome, faz in (('corpos', corpos), ('chefes', chefes), ('cartas', cartas), ('rostos', rostos), ('cenarios', cenarios)):
+        if not PARTES or any(p.split(':')[0] == nome for p in PARTES):  # cenarios:ponte faz só um
             faz()
 
 

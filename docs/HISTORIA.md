@@ -34,6 +34,57 @@ Finais: A Torre do Sábio   → bem: O Reino Reconectado · mal: A Virada na Úl
 
 Quem vence leva vantagem: a história piora para quem perde (por exemplo, o vilão que vence a taverna leva o Heitor e prende o herói na masmorra), e cada vitória põe uma carta nova no baralho do vencedor até o fim da campanha.
 
+## A segunda campanha: "O Controle do Ar-Condicionado" (espaço)
+
+A Nave Família está a três meses do planeta Nova Russas, e o computador de bordo só obedece a quem estiver com o controle do ar-condicionado. O lado do bem quer os 23 graus de volta. O lado do mal puxa a temperatura para o seu gosto: o Carlos esquenta tudo e a Virna congela tudo (os textos mudam conforme quem é).
+
+```
+1 O Jantar na Ponte
+├─ bem → 2 O Cinturão de Meteoros
+│        ├─ bem → 3 A Cantina da Estação Lunar ─┬─ bem → 4 A Ponte de Comando
+│        │                                       └─ mal → 4 À Beira do Buraco Negro
+│        └─ mal → 3 A Casa de Máquinas ─────────┬─ bem → 4 A Ponte de Comando
+│                                                └─ mal → 4 À Beira do Buraco Negro
+└─ mal → 2 A Câmara de Descompressão
+         ├─ bem → 3 A Casa de Máquinas
+         └─ mal → 3 A Nebulosa da Gata Mãe ─────┬─ bem → 4 À Beira do Buraco Negro
+                                                 └─ mal → 4 A Posse
+
+Finais: A Ponte de Comando       → bem: Vinte e Três Graus · mal: A Virada do Termostato
+        À Beira do Buraco Negro  → bem: O Controle no Buraco Negro · mal: A Nave Sauna (Carlos) ou A Nave Geladeira (Virna)
+        A Posse                  → bem: O Motim das Toalhas ou dos Cobertores · mal: Bem-vindos a Nova Russas
+```
+
+**O termostato** é a regra desta campanha: cada nível de calor dá 200 de ATQ e tira 200 de DEF de todo mundo, e o frio faz o contrário (de 9 a 37 graus). Quem está com o controle muda 1 nível por turno, fora da Batalha. Quem perde Paciência em batalha larga o controle, e o outro pega.
+
+| Capítulo | Acontecimento |
+| --- | --- |
+| O Jantar na Ponte | O Carlotinho Serve a Sobremesa: quem está sem o controle compra 1 carta |
+| O Cinturão de Meteoros | Meteoros à Vista: quem está nas casas marcadas vai para o Cemitério (dá para desviar 1 por turno) |
+| A Câmara de Descompressão | A Porta Abriu de Novo: o Personagem mais fraco de cada lado volta para a mão |
+| A Cantina da Estação Lunar | A Gravidade Voltou: ataque vira defesa, e defesa vira ataque |
+| A Casa de Máquinas | O Reator Bombeia: os dois juntam 1 de Combustível |
+| A Nebulosa da Gata Mãe | A Gata Mãe Procura Colo: quem tem Bicho para cima compra 1 carta; quem não tem perde 300 |
+| A Ponte de Comando | O Computador de Bordo Pergunta: o ar anda 1 nível para o gosto de quem está com o controle |
+| À Beira do Buraco Negro | O Buraco Negro Puxa: cada lado perde 1 carta da fila de trás |
+| A Posse | O Hino de Nova Russas: todos os Personagens vão para o ataque |
+
+| Duelista | Habilidade |
+| --- | --- |
+| Carlos do bem (Cientista de Bordo) | Hipótese Confirmada: junta 2 de Combustível e compra 1 carta |
+| Virna do bem (Capitã) | Todos a Postos!: os Personagens dela ganham 500 de ATQ no turno |
+| Carlos do mal (Almirante da Fornalha) | Onda de Calor: o adversário perde 400 por nível de calor |
+| Virna do mal (Imperatriz do Zero Absoluto) | Nevasca: no próximo turno, ninguém do adversário ataca |
+
+## Proposta para a terceira campanha: "Só Mais Uma" (música) — esperando o Carlos aprovar
+
+A banda da família vai fazer o último show da turnê, e só cabe mais uma música. O lado do bem quer tocar a música certa e ir para casa. O lado do mal tomou o microfone: o **Carlos** maestro quer uma suíte de quatro horas com nota de rodapé, e a **Virna** diva não deixa o show acabar, bis atrás de bis.
+
+- **Regra própria, a Plateia:** um medidor no meio da mesa. Cada Truque ativado e cada golpe que acerta puxa a plateia um passo para o seu lado. Quem começa o turno com ela toda do seu lado ganha um **bis**: escolhe 1 Truque do próprio Cemitério e põe na mão, e a plateia volta para o meio.
+- **Caminho (4 capítulos por campanha, 9 no total, 6 finais):** 1 Ensaio na Garagem → 2 A Passagem de Som ou A Van da Turnê → 3 O Camarim, O Bar da Tia Rosely ou A Gravadora do Good End → 4 O Palco Principal, Acabou a Luz ou A Reunião de Condomínio.
+- **Acontecimentos:** o vizinho bate na parede, o Paulo chega atrasado com o cabo, a plateia pede "Toca Raul!", acaba a luz, o síndico aparece de roupão.
+- **O que já existe:** 36 cartas do mundo Música com arte (`jogo/cartas.js`). Faltariam as fichas dos dois vilões, os cenários e umas 20 cartas novas.
+
 ## Como o duelo da história funciona (feito em 19/12/2026)
 
 - **Tela própria:** `historia/index.html` é a tela inicial do modo história (capa, escolha dos lados, capítulos, resultado e finais). Lá dentro, o duelo é a mesa de sempre (`jogo/`).
@@ -78,7 +129,7 @@ O baralho de um duelo = a base do lado + as cartas do protagonista (pelo nome) +
 
 **Cartas novas** (`jogo/cartas-historia.js`, 17): os 4 chefes (Carlos Guardião da Senha e Virna Luz do Santuário no bem; Carlos Arquimago Proibido e Virna Feiticeira da Coroa Partida no mal), Pedro Sentinela, Milena Batedora, Guarda da Coroa, o Pergaminho da Senha (Lugar: compra 1 por turno), Oração da Clériga (traz do Cemitério para o campo), Vassourada da Tia Rosely (destrói a fila de trás), Bênção da Guilda, Muralha da Guilda, Portal de Volta para Casa, Ritual da Senha, Rugido do Dragão, Feitiço da Coroa e Cela da Masmorra. Dois efeitos novos no motor: `reviver` e `destruirFundoAdv`.
 
-**Equilíbrio:** `node ferramentas/historia_teste.js 30 Carlos` (ou `Virna`) roda 30 duelos robô contra robô em cada capítulo e mostra quantas vezes cada lado venceu. Hoje o bem vence de 30% a 55% (os capítulos do caminho sombrio são de propósito mais difíceis para o bem).
+**Equilíbrio:** `node ferramentas/historia_teste.js 300 Carlos espaco` (ou `Virna`, ou `fantasia`, e no fim o nome de um capítulo) roda 300 duelos robô contra robô em cada capítulo e mostra quantas vezes cada lado venceu; leva poucos segundos. Com menos de 200 duelos o resultado varia demais para decidir alguma coisa. Em 24/12/2026, com 600 duelos por capítulo, o bem vence de 42% a 64% nas duas campanhas, com qualquer um dos dois do lado do bem.
 
 ## Artes
 
@@ -98,4 +149,4 @@ Os prompts para o Gemini estão em `acervo/PROMPTS-HISTORIA.txt` (fora do Git): 
 2. **Gerar as artes** no Gemini (fichas do mal primeiro) e os cenários dos capítulos.
 3. **Duelo de verdade entre os dois:** online (a sala que já existe, com as regras e os baralhos da história) ou no mesmo aparelho.
 4. ~~**Efeitos de história na mesa:** fala dos personagens no começo e no fim do duelo, entrada especial dos chefes.~~ Feito na v161.
-5. **Mais campanhas:** a do Espaço ("O Controle do Ar-Condicionado", `historia/campanha-espaco.js` e `jogo/cartas-historia-espaco.js`) tem história, regras e baralhos prontos e está escondida (`emObras`) até as artes e a mesa ficarem prontas. A de Música vem depois.
+5. **Mais campanhas:** a do Espaço entrou na v164, com artes provisórias (os pedidos definitivos estão na PARTE 11 de `acervo/PROMPTS-HISTORIA.txt`). A de Música vem depois.
