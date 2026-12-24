@@ -244,6 +244,7 @@ Feito na v166 (24/12/2026, só no Modo História 1x1 do computador), pelo pedido
 - **Pessoas novas** no reino (pelos apelidos): Josineide, Seu Plácido, Jordélia, Nilo, Camélia, Duda, Chiquinho, Karolyanne, Tia Anamary, Carlito e a arte nova do Plácido, com golpe próprio e rosto na faixa do golpe (`ROSTO`).
 - Cena própria de cada carta e golpe em `jogo/cenas-novas.js`; objetos em `jogo/golpes/desenhos-novos.js`.
 - **Medalhinhas** na carta do campo com o que vale nela (presa, sem efeito, pavio aceso, turnos que faltam) e o texto no painel da esquerda. "Ver os baralhos" mostra a carta inteira ao passar o mouse.
+- Balão de fala depois do botão da habilidade (tampava ele) e dois sons que as cenas pediam e não existiam: `quedinha` e `ronco`. Som novo numa cena precisa existir em `SONS` no jogo.js; se não existir, fica mudo sem avisar.
 - Texto da Invocação Especial corrigido (`chamaNomes`): só carta de 5 estrelas ou mais fala em sacrifício.
 - **Nomes de verdade**: o repositório continua com apelidos, e o `jogo/nomes.js` troca ao carregar, com a tabela de `jogo/nomes-reais.js` (fora do Git, só no computador do Carlos).
 - **As 95 artes novas são montagens** (`ferramentas/artes_reino.py` e `ferramentas/montagem.py`) com os personagens e objetos do jogo. Pedidos definitivos na PARTE 12 de `acervo/PROMPTS-HISTORIA.txt`. Copiar uma só: `python -I ferramentas/artes_jogo.py --so=<nome>`.

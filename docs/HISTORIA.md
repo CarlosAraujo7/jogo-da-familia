@@ -132,7 +132,7 @@ O baralho de um duelo = a base do lado + as cartas do protagonista (pelo nome) +
 **Cartas da v166** (90 no total: 68 no reino e 22 na nave), com efeitos em `jogo/regras-historia.js`:
 - **Indiretas:** eram 23, e 8 delas só paravam o ataque ou destruíam quem atacou. Agora são 55, com 37 efeitos diferentes: mudar o alvo do golpe, copiar a compra do adversário, devolver o dano, trocar cura por dano, cair junto, esquecer o efeito, sortear no dado, cobrar pedágio por ataque, criar fichas, trocar cartas da mão e outros.
 - **Truques:** moeda, dado, barril que passa de colo em colo e estoura, escolher 1 de 3 cartas, escolher 1 de 2 efeitos, fichas (lhaminhas, guardinhas, drones), cópia, queda de braço e capas que mudam o ataque.
-- **Personagens:** 11 pessoas que faltavam, mais versões novas de quem já estava no jogo.
+- **Personagens:** 10 pessoas que faltavam, mais versões novas de quem já estava no jogo.
 - **Medalhinhas:** a carta do campo mostra o que está valendo nela (presa, sem efeito, pavio aceso, turnos que faltam). O texto completo aparece no painel da esquerda.
 - **Robô:** baixa 1 ou 2 cartas por turno, no máximo 2 ou 3 viradas ao mesmo tempo, e responde só quando vale a pena. Antes enchia a fileira.
 
