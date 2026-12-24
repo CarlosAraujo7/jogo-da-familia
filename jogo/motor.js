@@ -740,8 +740,8 @@
     } else {
       const D = def(alvoC);
       if (A > D) await destruirBatalha(alvoC);
-      else if (A < D) { som.bloqueio(); flutuar(elDe(alvoC), 'Segurou!', 'info'); await dano(P, D - A); await largarControle(P, alvoJ); }
-      else { som.bloqueio(); flutuar(elDe(alvoC), 'Empate!', 'info'); log('Empate: ninguém se machucou.'); }
+      else if (A < D) { if (!S.historia) som.bloqueio(); flutuar(elDe(alvoC), 'Segurou!', 'info'); await dano(P, D - A); await largarControle(P, alvoJ); }
+      else { if (!S.historia) som.bloqueio(); flutuar(elDe(alvoC), 'Empate!', 'info'); log('Empate: ninguém se machucou.'); }
       // Modo História: efeito de quem foi atacado em defesa (depois do cálculo, mesmo que tenha sido destruído)
       if (S.historia && !S.fim) await usarHab(alvoC, 'defender', null, { atacante: a });
     }

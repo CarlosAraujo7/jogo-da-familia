@@ -1,6 +1,6 @@
 # Para continuar (passagem de bastão)
 
-## Estado em 24/12/2026 (v164)
+## Estado em 24/12/2026 (v165)
 
 Leia antes: `CLAUDE.md` (leis e histórico de cada versão), `docs/PEDIDOS-CARLOS.md` (tudo o que ele pediu) e `docs/HISTORIA.md` (as campanhas).
 
@@ -10,6 +10,8 @@ Leia antes: `CLAUDE.md` (leis e histórico de cada versão), `docs/PEDIDOS-CARLO
 - **Funções de teste em localhost:** `__duelo()` (estado), `__render()`, `__carta(id, dono)`, `__dano(id, n)`, `__destruir`, `__cfg()`, `__som()`, `__tela`, `__CH`.
 - **Ao mudar arquivos:** aumente o `?v=` em `jogo/index.html` **e** em `historia/index.html` (as páginas da história carregam as cartas, as campanhas e os desenhos).
 - **Animações:** no `element.animate`, a curva das opções vale para a animação inteira. Se há um trecho parado no meio, ponha o `easing` em cada quadro (senão a figura começa a sumir antes da hora).
+- **Efeitos no canvas:** um efeito pode criar outro de dentro do próprio passo (v165). `fundo: true` no item põe ele embaixo dos demais.
+- **Mundo novo:** além da campanha e das cartas, crie o bloco `body[data-mundo-h="<mundo>"]` no fim do `jogo.css` (letra, metal, cantoneiras e medalhão).
 - **Antes de enviar:** nenhum nome real de fora dos quatro (a tabela é `acervo/APELIDOS.md`), nada de `acervo/` nem de `jogo/sons-md/`.
 
 ### Quem faz o quê na mesa da história

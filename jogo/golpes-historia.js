@@ -103,6 +103,7 @@ window.GolpesHistoria = function (T) {
     const doEspaco = new Set((window.GOLPES_KIT && window.GOLPES_KIT.espaco) || []);
     const fila = [], ocioso = window.requestIdleCallback ? f => requestIdleCallback(f, { timeout: 900 }) : f => setTimeout(f, 60);
     [...(window.GOLPES_ART || []), ...Object.keys(window.GOLPES_SVG || {})].filter(n => mundo === 'espaco' || !doEspaco.has(n)).forEach(n => fila.push(() => { arte(n); return ART[n].decode().catch(() => { }); }));
+    if (mundo !== 'espaco') fila.unshift(() => { if (!ESCUDO.src) ESCUDO.src = 'ui/emblema-escudo.webp'; return ESCUDO.decode().catch(() => { }); });
     const c = document.createElement('canvas').getContext('2d');
     for (const E in PAL) fila.push(() => selo(c, 0, 0, 2, PAL[E].forte, .01), () => { for (let v = 0; v < 4; v++) nuvem(c, 0, 0, 2, PAL[E].po, .01, 0, v); });
     for (const t of ['pedra', 'petala', 'cristal', 'folha', 'caco', 'pena', 'prata', 'papel', 'moeda', 'gota', 'baba', 'elo', 'nota', 'coracao', 'bolha', ...(mundo === 'espaco' ? ['neve', 'parafuso', 'rocha', 'cafe'] : [])]) fila.push(() => { for (let v = 0; v < 6; v++) peca(t, v); });
@@ -268,8 +269,11 @@ window.GolpesHistoria = function (T) {
   }
 
   /* ===== o estouro do golpe, com a cara do elemento ===== */
+  let barrado = null; // v165: o golpe que está batendo numa defesa que segura (ver anteparo)
   const PECAS = { fogo: null, luz: 'petala', terra: 'pedra', arcano: 'cristal', vento: 'folha', trevas: 'caco', divino: 'pena', gelo: 'cristal' };
   function explosao(x, y, w, E, nivel = 0, op = {}) {
+    // v165: contra a defesa que segura, o estouro fica pequeno e do lado de fora do escudo
+    if (barrado && Math.hypot(x - barrado.ax, y - barrado.ay) < barrado.aw * 1.3) { const b = barrado; ergue(b); x -= b.ux * b.aw * .8; y -= b.uy * b.aw * .8; nivel = 0; op = { ...op, k: (op.k || 1) * .6, n: (op.n || 1) * .7, np: (op.np || 1) * .7, selo: 0 }; }
     const P = PAL[E], k = [1, 1.4, 1.95][nivel] * (op.k || 1), U = w * k, D = ms([820, 1080, 1450][nivel]);
     const n = Math.round([22, 36, 54][nivel] * (op.n || 1)), sobe = { fogo: .9, luz: .5, terra: .2, arcano: .25, vento: .25, trevas: .35, divino: .6, gelo: .3 }[E];
     const L = lista(n, i => { const a = i / n * TAU + ac(-.3, .3), v = U * ac(.45, 1.25); return { vx: Math.cos(a) * v, vy: Math.sin(a) * v * .75, s: U * sobe * ac(.3, 1.1), r: U * ac(.17, .36), at: ac(0, .1), d: ac(.5, .95) }; });
@@ -297,6 +301,7 @@ window.GolpesHistoria = function (T) {
   }
   // labaredas altas em cima do alvo (golpe forte de fogo)
   function labaredas(x, y, w, nivel) {
+    if (barrado) return Promise.resolve();
     const D = ms(nivel > 1 ? 1500 : 1100), n = 30 + nivel * 16;
     const L = lista(n, () => ({ x: ac(-.6, .6) * w * (1 + nivel * .2), at: ac(0, .5), s: w * ac(1.1, 2.3) * (1 + nivel * .15), r: w * ac(.2, .36), f: ac(0, 6) }));
     return cena(D, (cx, t, u) => { soma(cx); for (const l of L) { const q = (u - l.at) / .5; if (q <= 0 || q >= 1) continue; const cor = q < .2 ? '#ffe9a8' : q < .45 ? '#ffb23a' : q < .75 ? '#ff6a1c' : '#a32a08'; luz(cx, x + l.x * (1 - q * .5) + Math.sin(l.f + q * 6) * w * .09, y + w * .35 - l.s * q, l.r * (1 - q * .55), cor, .6 * (q < .15 ? q / .15 : 1 - (q - .15) / .85)); } });
@@ -648,6 +653,58 @@ window.GolpesHistoria = function (T) {
   }
   const i_ = b => b.v % 2 ? 'cristal' : 'neve';
 
+  /* ===== v165 · o resultado da batalha se lê na mesa =====
+     Defesa que segura: no instante da batida um anteparo se ergue na frente do alvo (na fantasia, o escudo do emblema de
+     defesa; no espaço, um campo de força de hexágonos que acende a partir de onde o golpe bateu) e as faíscas voltam para
+     quem atacou. Atacou um mais forte: a energia dele volta pelo mesmo caminho e alcança quem atacou, na casa. */
+  const ESCUDO = new Image(); ESCUDO.decoding = 'async';
+  function ergue(K) { if (!K._ant) { K._ant = true; anteparo(K); } }
+  function anteparo(K) {
+    const w = K.aw, P = PAL[K.E2] || PAL.terra, campo = MUNDO === 'espaco', fica = ms(430), D = ms(1020);
+    if (!campo && !ESCUDO.src) ESCUDO.src = 'ui/emblema-escudo.webp';
+    // na frente da carta, puxado para o lado de quem ataca; (px, py) é onde o golpe bate
+    const bx = K.ax - K.ux * w * .3, by = K.ay - K.uy * w * .3, px = K.ax - K.ux * w * .85, py = K.ay - K.uy * w * .85, volta = Math.atan2(-K.uy, -K.ux);
+    const R = w * 1.32, e = w * .23, H = [];
+    if (campo) for (let q = -6; q <= 6; q++) for (let r = -6; r <= 6; r++) { const x = e * 1.5 * q, y = e * Math.sqrt(3) * (r + q / 2), d = Math.hypot(x, y); if (d < R - e * .7) H.push([x, y, Math.hypot(x + K.ux * R * .62, y + K.uy * R * .62), d / R]); }
+    const fim = cena(D, (cx, t) => {
+      const entra = eo(t / ms(campo ? 160 : 110)), s = lim((t - fica) / (D - fica)), a = entra * Math.pow(1 - s, 1.5), q = lim(t / ms(420));
+      const cede = (1 - eo(t / ms(300))) * w * .12 + (t < ms(300) ? Math.sin(t / ms(300) * Math.PI * 4) * (1 - t / ms(300)) * w * .035 : 0), x = bx + K.ux * cede, y = by + K.uy * cede;
+      if (campo) {
+        soma(cx);
+        const g = cx.createRadialGradient(x, y, R * .35, x, y, R); g.addColorStop(0, rgba(P.forte, .05 * a)); g.addColorStop(.8, rgba(P.forte, .26 * a)); g.addColorStop(1, rgba(P.claro, .4 * a));
+        cx.fillStyle = g; cx.beginPath(); cx.ellipse(x, y, R, R * .94, 0, 0, TAU); cx.fill();
+        const frente = R * 2.5 * eo(t / ms(560));
+        for (const h of H) {
+          const l = (Math.exp(-Math.pow((h[2] - frente) / (R * .38), 2)) + .16 + .2 * h[3]) * a; if (l < .02) continue;
+          cx.beginPath(); for (let i = 0; i < 6; i++) { const an = i * TAU / 6; cx.lineTo(x + h[0] + Math.cos(an) * e * .93, y + (h[1] + Math.sin(an) * e * .93) * .94); } cx.closePath();
+          cx.fillStyle = rgba(P.forte, Math.min(.6, .34 * l)); cx.fill(); cx.lineWidth = Math.max(1, w * .016); cx.strokeStyle = rgba(P.claro, Math.min(.95, .8 * l)); cx.stroke();
+        }
+        cx.beginPath(); cx.ellipse(x, y, R, R * .94, 0, 0, TAU); for (const [l, al] of [[.16, .1], [.08, .2], [.028, .85]]) { cx.lineWidth = w * l; cx.strokeStyle = rgba(P.claro, al * a); cx.stroke(); }
+      } else {
+        const L = w * 1.62 * (.8 + .2 * entra + .12 * eo(s)), al = L * 512 / 410;
+        tinta(cx); cx.globalAlpha = .32 * a; cx.fillStyle = '#000'; cx.beginPath(); cx.ellipse(x, y + al * .5, L * .42, L * .1, 0, 0, TAU); cx.fill(); cx.globalAlpha = 1;
+        soma(cx); luz(cx, x, y, L * .95, P.forte, .34 * a);
+        const pronto = ESCUDO.complete && ESCUDO.naturalWidth; if (pronto) { objeto(cx, ESCUDO, x, y, L, 0, .97 * a); if (q < 1) { cx.save(); soma(cx); cx.globalAlpha = .3 * (1 - q) * entra; cx.drawImage(ESCUDO, x - L / 2, y - al / 2, L, al); cx.restore(); } }
+      }
+      soma(cx);
+      if (q < 1) { luz(cx, px, py, w * (.6 + .45 * q), P.claro, .6 * (1 - q)); luz(cx, px, py, w * .38 * (1 - q * .4), '#ffffff', 1 - q); anel(cx, px, py, w * (.22 + 1.05 * eo(q)), w * .08 * (1 - q) + 1, P.claro, 1 - q); }
+    });
+    { const it = PART.itens.pop(); it.fundo = true; PART.itens.unshift(it); } // embaixo do objeto do golpe, que bate nele
+    const F = lista(32, () => { const an = volta + ac(-1.1, 1.1), v = w * ac(.7, 2.4); return { x: Math.cos(an) * v, y: Math.sin(an) * v, g: w * ac(.4, 1.4), r: w * ac(.06, .13), d: ac(.45, 1), at: ac(0, .05) }; });
+    cena(ms(720), (cx, t, u) => { soma(cx); for (const f of F) { const q = (u - f.at) / f.d; if (q <= 0 || q >= 1) continue; const v = eo(q * .9); luz(cx, px + f.x * v, py + f.y * v + f.g * q * q, f.r * (1 - q * .5) * 1.9, q < .3 ? '#ffffff' : P.claro, 1 - q); } });
+    return fim;
+  }
+  // o alvo era mais forte: um arco largo do elemento dele volta até a casa de quem atacou
+  async function revide(K) {
+    const P = PAL[K.E2] || PAL.terra, V = ms(270), an = Math.atan2(K.y - K.ay, K.x - K.ax), w = K.aw, em = u => [mix(K.ax, K.x, u), mix(K.ay, K.y, u)];
+    cena(V + ms(130), (cx, t) => {
+      const u = lim(t / V), v = .35 * u + .65 * u * u, a = lim(u * 6) * (t > V ? 1 - (t - V) / ms(130) : 1); soma(cx);
+      for (let j = 11; j >= 0; j--) { const p = em(Math.max(0, v - j * .04)); luz(cx, p[0], p[1], w * .8 * (1 - j / 14), j < 4 ? P.claro : P.forte, .34 * a * (1 - j / 12)); }
+      const p = em(v); meiaLua(cx, p[0] - Math.cos(an) * w * .75, p[1] - Math.sin(an) * w * .75, w * 1.05, an - 1.05, an + 1.05, w * .62, P, .95 * a);
+    });
+    await espera(V); explosao(K.x, K.y, K.w, K.E2, 0, { k: .9 });
+  }
+
   /* ===== o golpe inteiro =====
      K vem do ataqueHist do jogo.js com a cópia da carta, as medidas e o que fazer na batida. */
   const SOM1 = { fogo: [570, 870], luz: [570, 850], terra: [710, 870], arcano: [570, 870], vento: [620, 900], trevas: [500, 910], divino: [710, 840], gelo: [570, 870] };
@@ -663,7 +720,8 @@ window.GolpesHistoria = function (T) {
     carga(K, D); if (tec.antes) tec.antes(K, D);
     await Promise.all([K.move([{ t: 'casa' }, { t: 'alto' }], { duration: Math.min(D, ms(K.nivel > 1 ? 620 : 300)), easing: 'cubic-bezier(.2,.7,.3,1)', fill: 'forwards' }), espera(D)]);
     if (ultimo) ultimo.quando = performance.now();
-    await tec.solta(K);
+    if (K.res === 'segura') { barrado = K; if (MUNDO !== 'espaco' && !ESCUDO.src) ESCUDO.src = 'ui/emblema-escudo.webp'; }
+    try { await tec.solta(K); } finally { if (barrado === K) barrado = null; }
   }
-  return { TAU, lim, mix, eo, ei, eio, ac, lista, ms, espera, soma, tinta, luz, clarear, marcarFim, golpear, golpeDe, desfazer, jeitoDe, aquecer, explosao, labaredas, cena, nuvem, solta, selo, raio, anel, marca, meiaLua, objeto, arte, tem, rosto, PAL, GOLPES, TEC, ROSTO, JEITO, ponto, coice, arremesso };
+  return { TAU, lim, mix, eo, ei, eio, ac, lista, ms, espera, soma, tinta, luz, clarear, marcarFim, jeitoEl: E => JEITO_EL[E], ergue, anteparo, revide, golpear, golpeDe, desfazer, jeitoDe, aquecer, explosao, labaredas, cena, nuvem, solta, selo, raio, anel, marca, meiaLua, objeto, arte, tem, rosto, PAL, GOLPES, TEC, ROSTO, JEITO, ponto, coice, arremesso };
 };

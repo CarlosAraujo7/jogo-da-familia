@@ -2587,15 +2587,15 @@ body:has(.mesa.hist) .reacao-corpo.deles { top: 15vh; height: 60vh; }
    Gemini: jogo/ui/medalhao.webp). Cor neutra como antes (sem azul, vermelho nem laranja) e nada pulsa. */
 .mesa.pc.hist .med-in, .mesa.pc.hist .med-in.meu, .mesa.pc.hist .med-in.deles, .mesa.pc.hist .med-in.batalha, .mesa.pc.hist .med-in.meu.batalha, .mesa.pc.hist .medalhao.clica .med-in {
   width: 120px; height: 120px; animation: none !important;
-  background: url(ui/medalhao.webp) center / 100% 100% no-repeat !important; box-shadow: 0 10px 22px rgba(0, 0, 0, .55) !important; }
+  background: var(--medalhao, url(ui/medalhao.webp)) center / 100% 100% no-repeat !important; box-shadow: 0 10px 22px rgba(0, 0, 0, .55) !important; }
 .mesa.pc.hist .medalhao.clica:hover .med-in { transform: scale(1.05); filter: brightness(1.12); box-shadow: 0 0 18px 4px rgba(255, 210, 110, .35), 0 10px 22px rgba(0, 0, 0, .55) !important; }
 .mesa.pc.hist .med-in b { text-shadow: 0 2px 3px rgba(0, 0, 0, .85); max-width: 80px; font-size: 18px; }
 .mesa.pc.hist .med-in small { text-shadow: 0 1px 2px rgba(0, 0, 0, .85); font-size: 11px; }
 .mesa.pc.hist .med-op, .mesa.pc.hist .med-op.bat, .mesa.pc.hist .med-op.fim { border: 3px solid transparent !important; border-radius: 16px;
-  background: linear-gradient(180deg, #2a1f16, #110c08) padding-box, linear-gradient(180deg, #e9c77a, #8a5f2a 45%, #c9a35a 70%, #5c3d1a) border-box !important;
+  background: linear-gradient(180deg, var(--couro, #2a1f16, #110c08)) padding-box, linear-gradient(180deg, var(--metal, #e9c77a, #8a5f2a 45%, #c9a35a 70%, #5c3d1a)) border-box !important;
   box-shadow: 0 8px 18px rgba(0, 0, 0, .55), inset 0 1px 0 rgba(255, 230, 170, .15) !important; }
 .mesa.pc.hist .med-op svg, .mesa.pc.hist .med-op.bat svg, .mesa.pc.hist .med-op.fim svg { width: 40px; height: 40px; padding: 11px;
-  background: url(ui/medalhao.webp) center / 100% 100% no-repeat !important; box-shadow: none !important; }
+  background: var(--medalhao, url(ui/medalhao.webp)) center / 100% 100% no-repeat !important; box-shadow: none !important; }
 .mesa.pc.hist .med-op:hover:not(:disabled) { box-shadow: 0 0 14px 2px rgba(255, 210, 110, .3), 0 10px 20px rgba(0, 0, 0, .55) !important; }
 
 /* v136 · Modo História (pedidos de 21/12):
@@ -2709,7 +2709,7 @@ html.pc .painel.menu-painel.cf-hist { display: block; width: min(600px, 92vw); m
 /* v143 · Modo História: botão de configurações e do registro do duelo com a mesma moldura de bronze do medalhão
    (arte do Gemini, jogo/ui/medalhao.webp), como os botões de Batalha e Fim do turno */
 .mesa.pc.hist .md-engr, .mesa.pc.hist .md-dock button { width: 58px; height: 58px; color: #f6e2b0; border: 0 !important;
-  background: url(ui/medalhao.webp) center / 100% 100% no-repeat !important; box-shadow: 0 8px 18px rgba(0, 0, 0, .55) !important; }
+  background: var(--medalhao, url(ui/medalhao.webp)) center / 100% 100% no-repeat !important; box-shadow: 0 8px 18px rgba(0, 0, 0, .55) !important; }
 .mesa.pc.hist .md-engr svg, .mesa.pc.hist .md-dock svg { width: 22px; height: 22px; filter: drop-shadow(0 1px 2px rgba(0, 0, 0, .9)); }
 .mesa.pc.hist .md-engr:hover, .mesa.pc.hist .md-dock button:hover { transform: scale(1.06); filter: brightness(1.12);
   box-shadow: 0 0 16px 3px rgba(255, 210, 110, .35), 0 8px 18px rgba(0, 0, 0, .55) !important; }
@@ -2755,6 +2755,10 @@ html.pc .painel.menu-painel.cf-hist { display: block; width: min(600px, 92vw); m
 .golpe-faixa .gf-txt small { font: 600 clamp(16px, 1.55vw, 27px)/1.2 var(--cond); letter-spacing: .02em; color: var(--gf-claro); text-shadow: 0 2px 6px rgba(0, 0, 0, .7); }
 .golpe-faixa .gf-txt b { font: 400 clamp(38px, 5vw, 96px)/.98 var(--impacto); font-style: italic; text-transform: uppercase; letter-spacing: .01em; text-wrap: balance; text-shadow: 0 4px 0 rgba(0, 0, 0, .5), 0 0 26px rgba(0, 0, 0, .5); }
 .golpe-nome { position: fixed; translate: -50% 0; z-index: 336; pointer-events: none !important; padding: 3px 16px 4px; white-space: nowrap; font: 400 clamp(17px, 1.5vw, 27px)/1.15 var(--impacto); font-style: italic; letter-spacing: .02em; color: #fff; background: linear-gradient(90deg, transparent, rgba(10, 10, 18, .86) 16%, rgba(10, 10, 18, .86) 84%, transparent); border-bottom: 2px solid var(--gf); text-shadow: 0 2px 0 rgba(0, 0, 0, .6); }
+.golpe-nome.aviso { translate: -50% 0; font-size: clamp(22px, 2.05vw, 38px); padding: 4px 22px 6px; z-index: 338; }
+/* v165: os avisos soltos do Modo História no tamanho e na letra do resto da mesa */
+body.hist-on .flut { font-family: var(--impacto) !important; font-style: italic; letter-spacing: .02em; font-size: clamp(20px, 1.6vw, 30px); -webkit-text-stroke: 4px #120d16; }
+body.hist-on .flut.info { font-size: clamp(18px, 1.45vw, 27px); color: #fbeecb; }
 
 /* v161 · Modo História: o número do elo na carta grande de quem respondeu */
 .dqh-elo { position: absolute; right: -26px; bottom: -34px; z-index: 5; display: flex; flex-direction: column; align-items: center; font: 400 112px/.9 var(--impacto); font-style: italic; color: #fff; -webkit-text-stroke: 9px #14323e; paint-order: stroke fill; }
@@ -2792,7 +2796,7 @@ html.pc .painel.menu-painel.cf-hist { display: block; width: min(600px, 92vw); m
 .cenario-vivo { position: fixed; inset: 0; width: 100%; height: 100%; z-index: -1; pointer-events: none; opacity: 0; transition: opacity .42s ease; }
 html:has(.mesa.hist:not([hidden])) .campo-img { will-change: transform; }
 /* a placa do campo com a cor de cada lugar e cantoneiras de bronze, da mesma família do medalhão */
-:root { --cantos: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='64' height='64' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='b' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%23e3c98d'/%3E%3Cstop offset='.45' stop-color='%239a7c48'/%3E%3Cstop offset='1' stop-color='%234d3a1e'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cg transform='rotate(0 32 32)'%3E%3Cpath d='M2 60 V13 Q2 2 13 2 H60 L51 11 H17 Q11 11 11 17 V51 Z' fill='%2317110a' opacity='.55' transform='translate(1.5 2)'/%3E%3Cpath d='M2 60 V13 Q2 2 13 2 H60 L51 11 H17 Q11 11 11 17 V51 Z' fill='url(%23b)' stroke='%23241a0d' stroke-width='1.6' stroke-linejoin='round'/%3E%3Cpath d='M5 50 V14 Q5 5 14 5 H50' fill='none' stroke='%23fbe9bd' stroke-width='1.1' opacity='.65'/%3E%3Cpath d='M14 14 L21 8 L28 14 L21 20 Z' transform='rotate(45 14 14) translate(-7 0)' fill='%232b3f9c' stroke='%23e3c98d' stroke-width='1.4'/%3E%3Ccircle cx='6.6' cy='42' r='1.5' fill='%233a2a14'/%3E%3Ccircle cx='42' cy='6.6' r='1.5' fill='%233a2a14'/%3E%3C/g%3E%3C/svg%3E") left top / 46px 46px no-repeat, url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='64' height='64' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='b' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%23e3c98d'/%3E%3Cstop offset='.45' stop-color='%239a7c48'/%3E%3Cstop offset='1' stop-color='%234d3a1e'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cg transform='rotate(90 32 32)'%3E%3Cpath d='M2 60 V13 Q2 2 13 2 H60 L51 11 H17 Q11 11 11 17 V51 Z' fill='%2317110a' opacity='.55' transform='translate(1.5 2)'/%3E%3Cpath d='M2 60 V13 Q2 2 13 2 H60 L51 11 H17 Q11 11 11 17 V51 Z' fill='url(%23b)' stroke='%23241a0d' stroke-width='1.6' stroke-linejoin='round'/%3E%3Cpath d='M5 50 V14 Q5 5 14 5 H50' fill='none' stroke='%23fbe9bd' stroke-width='1.1' opacity='.65'/%3E%3Cpath d='M14 14 L21 8 L28 14 L21 20 Z' transform='rotate(45 14 14) translate(-7 0)' fill='%232b3f9c' stroke='%23e3c98d' stroke-width='1.4'/%3E%3Ccircle cx='6.6' cy='42' r='1.5' fill='%233a2a14'/%3E%3Ccircle cx='42' cy='6.6' r='1.5' fill='%233a2a14'/%3E%3C/g%3E%3C/svg%3E") right top / 46px 46px no-repeat, url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='64' height='64' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='b' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%23e3c98d'/%3E%3Cstop offset='.45' stop-color='%239a7c48'/%3E%3Cstop offset='1' stop-color='%234d3a1e'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cg transform='rotate(180 32 32)'%3E%3Cpath d='M2 60 V13 Q2 2 13 2 H60 L51 11 H17 Q11 11 11 17 V51 Z' fill='%2317110a' opacity='.55' transform='translate(1.5 2)'/%3E%3Cpath d='M2 60 V13 Q2 2 13 2 H60 L51 11 H17 Q11 11 11 17 V51 Z' fill='url(%23b)' stroke='%23241a0d' stroke-width='1.6' stroke-linejoin='round'/%3E%3Cpath d='M5 50 V14 Q5 5 14 5 H50' fill='none' stroke='%23fbe9bd' stroke-width='1.1' opacity='.65'/%3E%3Cpath d='M14 14 L21 8 L28 14 L21 20 Z' transform='rotate(45 14 14) translate(-7 0)' fill='%232b3f9c' stroke='%23e3c98d' stroke-width='1.4'/%3E%3Ccircle cx='6.6' cy='42' r='1.5' fill='%233a2a14'/%3E%3Ccircle cx='42' cy='6.6' r='1.5' fill='%233a2a14'/%3E%3C/g%3E%3C/svg%3E") right bottom / 46px 46px no-repeat, url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='64' height='64' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='b' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%23e3c98d'/%3E%3Cstop offset='.45' stop-color='%239a7c48'/%3E%3Cstop offset='1' stop-color='%234d3a1e'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cg transform='rotate(270 32 32)'%3E%3Cpath d='M2 60 V13 Q2 2 13 2 H60 L51 11 H17 Q11 11 11 17 V51 Z' fill='%2317110a' opacity='.55' transform='translate(1.5 2)'/%3E%3Cpath d='M2 60 V13 Q2 2 13 2 H60 L51 11 H17 Q11 11 11 17 V51 Z' fill='url(%23b)' stroke='%23241a0d' stroke-width='1.6' stroke-linejoin='round'/%3E%3Cpath d='M5 50 V14 Q5 5 14 5 H50' fill='none' stroke='%23fbe9bd' stroke-width='1.1' opacity='.65'/%3E%3Cpath d='M14 14 L21 8 L28 14 L21 20 Z' transform='rotate(45 14 14) translate(-7 0)' fill='%232b3f9c' stroke='%23e3c98d' stroke-width='1.4'/%3E%3Ccircle cx='6.6' cy='42' r='1.5' fill='%233a2a14'/%3E%3Ccircle cx='42' cy='6.6' r='1.5' fill='%233a2a14'/%3E%3C/g%3E%3C/svg%3E") left bottom / 46px 46px no-repeat; }
+:root { --cantos: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='64' height='64' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='b' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%23e3c98d'/%3E%3Cstop offset='.45' stop-color='%239a7c48'/%3E%3Cstop offset='1' stop-color='%234d3a1e'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cg transform='rotate(0 32 32)'%3E%3Cpath d='M2 60 V13 Q2 2 13 2 H60 L51 11 H17 Q11 11 11 17 V51 Z' fill='%2317110a' opacity='.55' transform='translate(1.5 2)'/%3E%3Cpath d='M2 60 V13 Q2 2 13 2 H60 L51 11 H17 Q11 11 11 17 V51 Z' fill='url(%23b)' stroke='%23241a0d' stroke-width='1.6' stroke-linejoin='round'/%3E%3Cpath d='M5 50 V14 Q5 5 14 5 H50' fill='none' stroke='%23fbe9bd' stroke-width='1.1' opacity='.65'/%3E%3Ccircle cx='15.5' cy='15.5' r='6.4' fill='%235f4522' stroke='%23241a0d' stroke-width='1'/%3E%3Ccircle cx='15.5' cy='15.5' r='5' fill='none' stroke='%23e3c98d' stroke-width='1.3'/%3E%3Ccircle cx='15.5' cy='15.5' r='4' fill='%231f3590'/%3E%3Ccircle cx='14.2' cy='14' r='1.4' fill='%23a9bcff'/%3E%3Ccircle cx='6.6' cy='42' r='1.5' fill='%233a2a14'/%3E%3Ccircle cx='42' cy='6.6' r='1.5' fill='%233a2a14'/%3E%3C/g%3E%3C/svg%3E") left top / 46px 46px no-repeat, url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='64' height='64' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='b' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%23e3c98d'/%3E%3Cstop offset='.45' stop-color='%239a7c48'/%3E%3Cstop offset='1' stop-color='%234d3a1e'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cg transform='rotate(90 32 32)'%3E%3Cpath d='M2 60 V13 Q2 2 13 2 H60 L51 11 H17 Q11 11 11 17 V51 Z' fill='%2317110a' opacity='.55' transform='translate(1.5 2)'/%3E%3Cpath d='M2 60 V13 Q2 2 13 2 H60 L51 11 H17 Q11 11 11 17 V51 Z' fill='url(%23b)' stroke='%23241a0d' stroke-width='1.6' stroke-linejoin='round'/%3E%3Cpath d='M5 50 V14 Q5 5 14 5 H50' fill='none' stroke='%23fbe9bd' stroke-width='1.1' opacity='.65'/%3E%3Ccircle cx='15.5' cy='15.5' r='6.4' fill='%235f4522' stroke='%23241a0d' stroke-width='1'/%3E%3Ccircle cx='15.5' cy='15.5' r='5' fill='none' stroke='%23e3c98d' stroke-width='1.3'/%3E%3Ccircle cx='15.5' cy='15.5' r='4' fill='%231f3590'/%3E%3Ccircle cx='14.2' cy='14' r='1.4' fill='%23a9bcff'/%3E%3Ccircle cx='6.6' cy='42' r='1.5' fill='%233a2a14'/%3E%3Ccircle cx='42' cy='6.6' r='1.5' fill='%233a2a14'/%3E%3C/g%3E%3C/svg%3E") right top / 46px 46px no-repeat, url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='64' height='64' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='b' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%23e3c98d'/%3E%3Cstop offset='.45' stop-color='%239a7c48'/%3E%3Cstop offset='1' stop-color='%234d3a1e'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cg transform='rotate(180 32 32)'%3E%3Cpath d='M2 60 V13 Q2 2 13 2 H60 L51 11 H17 Q11 11 11 17 V51 Z' fill='%2317110a' opacity='.55' transform='translate(1.5 2)'/%3E%3Cpath d='M2 60 V13 Q2 2 13 2 H60 L51 11 H17 Q11 11 11 17 V51 Z' fill='url(%23b)' stroke='%23241a0d' stroke-width='1.6' stroke-linejoin='round'/%3E%3Cpath d='M5 50 V14 Q5 5 14 5 H50' fill='none' stroke='%23fbe9bd' stroke-width='1.1' opacity='.65'/%3E%3Ccircle cx='15.5' cy='15.5' r='6.4' fill='%235f4522' stroke='%23241a0d' stroke-width='1'/%3E%3Ccircle cx='15.5' cy='15.5' r='5' fill='none' stroke='%23e3c98d' stroke-width='1.3'/%3E%3Ccircle cx='15.5' cy='15.5' r='4' fill='%231f3590'/%3E%3Ccircle cx='14.2' cy='14' r='1.4' fill='%23a9bcff'/%3E%3Ccircle cx='6.6' cy='42' r='1.5' fill='%233a2a14'/%3E%3Ccircle cx='42' cy='6.6' r='1.5' fill='%233a2a14'/%3E%3C/g%3E%3C/svg%3E") right bottom / 46px 46px no-repeat, url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='64' height='64' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='b' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%23e3c98d'/%3E%3Cstop offset='.45' stop-color='%239a7c48'/%3E%3Cstop offset='1' stop-color='%234d3a1e'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cg transform='rotate(270 32 32)'%3E%3Cpath d='M2 60 V13 Q2 2 13 2 H60 L51 11 H17 Q11 11 11 17 V51 Z' fill='%2317110a' opacity='.55' transform='translate(1.5 2)'/%3E%3Cpath d='M2 60 V13 Q2 2 13 2 H60 L51 11 H17 Q11 11 11 17 V51 Z' fill='url(%23b)' stroke='%23241a0d' stroke-width='1.6' stroke-linejoin='round'/%3E%3Cpath d='M5 50 V14 Q5 5 14 5 H50' fill='none' stroke='%23fbe9bd' stroke-width='1.1' opacity='.65'/%3E%3Ccircle cx='15.5' cy='15.5' r='6.4' fill='%235f4522' stroke='%23241a0d' stroke-width='1'/%3E%3Ccircle cx='15.5' cy='15.5' r='5' fill='none' stroke='%23e3c98d' stroke-width='1.3'/%3E%3Ccircle cx='15.5' cy='15.5' r='4' fill='%231f3590'/%3E%3Ccircle cx='14.2' cy='14' r='1.4' fill='%23a9bcff'/%3E%3Ccircle cx='6.6' cy='42' r='1.5' fill='%233a2a14'/%3E%3Ccircle cx='42' cy='6.6' r='1.5' fill='%233a2a14'/%3E%3C/g%3E%3C/svg%3E") left bottom / 46px 46px no-repeat; }
 :is(.mesa.pc.hist, .sobre.hist-pc) { --pl-a: #3a4150; --pl-b: #262b36; --pl-c: #171a22; --pl-fio: 255, 255, 255; }
 :is(.mesa.pc.hist, .sobre.hist-pc)[data-lugar="historia-taverna"] { --pl-a: #2f4a3f; --pl-b: #1f332c; --pl-c: #13201b; --pl-fio: 226, 240, 214; }
 :is(.mesa.pc.hist, .sobre.hist-pc)[data-lugar="historia-ponte"] { --pl-a: #454663; --pl-b: #2c2d45; --pl-c: #1a1a2b; --pl-fio: 232, 224, 255; }
@@ -2828,7 +2832,7 @@ html:has(.mesa.hist:not([hidden])) .campo-img { will-change: transform; }
 .mesa.pc.hist .meu-info .av, .mesa.pc.hist .ops.n1 .op-cab .av { width: 76px; height: 76px; border-radius: 9px; box-shadow: 0 0 0 2px var(--cor), 0 0 0 4px rgba(0, 0, 0, .6), 0 6px 14px rgba(0, 0, 0, .5); font-size: 26px; }
 .mesa.pc.hist .meu-info .av { grid-row: 1 / 3; }
 .mesa.pc.hist .meu-info .av img, .mesa.pc.hist .ops.n1 .op-cab .av img { width: 100%; height: 100%; object-fit: cover; border-radius: 9px; display: block; }
-.mesa.pc.hist .meu-info > b, .mesa.pc.hist .ops.n1 .op-nome > b { font: 700 19px/1.1 Cinzel, serif; letter-spacing: .02em; text-shadow: 0 2px 4px rgba(0, 0, 0, .7); }
+.mesa.pc.hist .meu-info > b, .mesa.pc.hist .ops.n1 .op-nome > b { font: 700 19px/1.1 var(--f-tit, Cinzel, serif); letter-spacing: .02em; text-shadow: 0 2px 4px rgba(0, 0, 0, .7); }
 .mesa.pc.hist .meu-info > b { grid-column: 2; align-self: end; margin-bottom: 1px; }
 .mesa.pc.hist .meu-info > .pac { grid-column: 2; align-self: start; height: auto; gap: 9px; }
 .mesa.pc.hist .meu-info .pac span, .mesa.pc.hist .ops.n1 .pac span { order: 1; font: 400 33px/1 var(--impacto) !important; min-width: 0; text-align: left; }
@@ -2876,8 +2880,8 @@ body:has(.mesa.pc.hist) .reacao-corpo.deles { top: 122px; }
 .cara-hist .cc-arte.carta-arte img { object-fit: cover; object-position: 50% 20%; border-radius: 14px; box-shadow: 0 0 0 3px #b99a5c, 0 0 0 8px rgba(0, 0, 0, .5); }
 .cara-hist .cc-nome { position: absolute; bottom: 0; left: 0; right: 0; padding: 15vh 5vw 5.4vh; background: linear-gradient(180deg, rgba(var(--f2), 0), rgba(var(--f2), .93) 62%); }
 .cara-hist .cc-lado.dir .cc-nome { text-align: right; }
-.cara-hist .cc-nome b { display: block; font: 800 clamp(38px, 7.4vh, 84px)/1 Cinzel, serif; letter-spacing: .02em; text-shadow: 0 4px 14px rgba(0, 0, 0, .8); }
-.cara-hist .cc-nome span { display: block; margin-top: .9vh; font: 600 clamp(19px, 3.1vh, 34px)/1.1 Cinzel, serif; color: #e8c98a; text-shadow: 0 2px 8px rgba(0, 0, 0, .8); }
+.cara-hist .cc-nome b { display: block; font: 800 clamp(38px, 7.4vh, 84px)/1 var(--f-tit, Cinzel, serif); letter-spacing: .02em; text-shadow: 0 4px 14px rgba(0, 0, 0, .8); }
+.cara-hist .cc-nome span { display: block; margin-top: .9vh; font: 600 clamp(19px, 3.1vh, 34px)/1.1 var(--f-tit, Cinzel, serif); color: #e8c98a; text-shadow: 0 2px 8px rgba(0, 0, 0, .8); }
 .cara-hist .cc-fala { position: absolute; bottom: calc(100vh - var(--y)); width: max-content; max-width: 24vw; margin: 0; padding: 1.6vh 2.2vh 1.7vh; border-radius: 1.8vh; background: #fffaf0; color: #2a1d17; font: 700 clamp(16px, 2.6vh, 34px)/1.24 var(--texto, system-ui), sans-serif; text-wrap: balance; box-shadow: 0 10px 26px rgba(0, 0, 0, .5); }
 .cara-hist .cc-fala.longa { font-size: clamp(15px, 2.25vh, 30px); }
 .cara-hist .cc-fala.esq { left: calc(21.2vw + var(--x)); transform-origin: 0 100%; }
@@ -2886,10 +2890,10 @@ body:has(.mesa.pc.hist) .reacao-corpo.deles { top: 122px; }
 .cara-hist .cc-fala.esq::after { right: 100%; border-right: 2vh solid #fffaf0; }
 .cara-hist .cc-fala.dir::after { left: 100%; border-left: 2vh solid #fffaf0; }
 html:has(.cara-hist) .aviso-telacheia { opacity: 0 !important; }
-.cara-hist .cc-corte { position: absolute; inset: 0; transform-origin: 50% 0; background: linear-gradient(180deg, #f4dca2, #a07c40 45%, #e8c98a 75%, #7a5a2a); clip-path: polygon(calc(53% - 3px) 0, calc(53% + 3px) 0, calc(47% + 3px) 100%, calc(47% - 3px) 100%); }
-.cara-hist .cc-titulo { position: absolute; left: 50%; top: 0; transform: translate(-50%, 0); padding: 2.4vh 3.4vw 2.2vh; text-align: center; white-space: nowrap; border-radius: 0 0 16px 16px; background: linear-gradient(180deg, #17120d, #0c0907); box-shadow: 0 0 0 2px #b08a4a, 0 0 0 6px rgba(8, 6, 4, .75), 0 14px 34px rgba(0, 0, 0, .6); }
+.cara-hist .cc-corte { position: absolute; inset: 0; transform-origin: 50% 0; background: linear-gradient(180deg, var(--metal, #f4dca2, #a07c40 45%, #e8c98a 75%, #7a5a2a)); clip-path: polygon(calc(53% - 3px) 0, calc(53% + 3px) 0, calc(47% + 3px) 100%, calc(47% - 3px) 100%); }
+.cara-hist .cc-titulo { position: absolute; left: 50%; top: 0; transform: translate(-50%, 0); padding: 2.4vh 3.4vw 2.2vh; text-align: center; white-space: nowrap; border-radius: 0 0 16px 16px; background: linear-gradient(180deg, var(--couro, #17120d, #0c0907)); box-shadow: 0 0 0 2px var(--fio, #b08a4a), 0 0 0 6px rgba(8, 6, 4, .75), 0 14px 34px rgba(0, 0, 0, .6); }
 .cara-hist .cc-titulo small { display: block; font: 700 clamp(14px, 2vh, 21px)/1 var(--cond), sans-serif; letter-spacing: .3em; text-transform: uppercase; color: #e8c98a; margin-bottom: 1vh; }
-.cara-hist .cc-titulo b { font: 800 clamp(24px, 4.2vh, 46px)/1.1 Cinzel, serif; text-shadow: 0 3px 10px #000; }
+.cara-hist .cc-titulo b { font: 800 clamp(24px, 4.2vh, 46px)/1.1 var(--f-tit, Cinzel, serif); text-shadow: 0 3px 10px #000; }
 /* clímax: Paciência no fim. Só o cenário escurece nas bordas; as cartas continuam claras */
 .climax-hist { position: fixed; inset: 0; z-index: -1; pointer-events: none; opacity: 0; transition: opacity 1.4s ease; }
 .climax-hist.on { opacity: 1; }
@@ -2906,12 +2910,12 @@ html:has(.mesa.pc.hist:not([hidden])) :is(button, a, label, input, [data-acao], 
   background: var(--cantos), linear-gradient(180deg, rgba(12, 9, 6, .42), rgba(12, 9, 6, .6)), radial-gradient(120% 90% at 50% 30%, var(--pl-a) 0%, var(--pl-b) 55%, var(--pl-c) 100%) !important;
   box-shadow: 0 0 0 1px rgba(227, 201, 141, .3), 0 0 0 5px rgba(0, 0, 0, .42), 0 26px 70px rgba(0, 0, 0, .72) !important; }
 .sobre.hist-pc .painel { padding: 26px 32px; }
-.sobre.hist-pc .painel h3 { justify-content: center; text-align: center; font: 700 25px/1.15 Cinzel, serif; letter-spacing: .03em; color: #f3e0b2; text-shadow: 0 2px 6px rgba(0, 0, 0, .7); margin: 0 0 16px; }
+.sobre.hist-pc .painel h3 { justify-content: center; text-align: center; font: 700 25px/1.15 var(--f-tit, Cinzel, serif); letter-spacing: .03em; color: #f3e0b2; text-shadow: 0 2px 6px rgba(0, 0, 0, .7); margin: 0 0 16px; }
 .sobre.hist-pc .painel h3 .ic { width: 22px; height: 22px; color: #d9b878; }
 .sobre.hist-pc .painel .dica-pq { color: #cdbf9f; }
 :is(.sobre.hist-pc .painel, .sobre.hist-pc .fim-md, .mesa.pc.hist .folha:is(.resposta, .descarte, .solta)) .bt {
   min-height: 46px; border: 2px solid transparent; border-radius: 9px; color: #f1e4c6; animation: none !important; text-shadow: none;
-  background: linear-gradient(180deg, #2e231a, #16100b) padding-box, linear-gradient(180deg, #d9b878, #7c5629 45%, #b8914f 70%, #523718) border-box !important; box-shadow: 0 4px 10px rgba(0, 0, 0, .4) !important; }
+  background: linear-gradient(180deg, var(--couro, #2e231a, #16100b)) padding-box, linear-gradient(180deg, var(--metal, #d9b878, #7c5629 45%, #b8914f 70%, #523718)) border-box !important; box-shadow: 0 4px 10px rgba(0, 0, 0, .4) !important; }
 :is(.sobre.hist-pc .painel, .sobre.hist-pc .fim-md, .mesa.pc.hist .folha:is(.resposta, .descarte, .solta)) .bt.forte { color: #281906 !important;
   background: linear-gradient(180deg, #f7e2ad, #d0a457 70%, #b98a3f) padding-box, linear-gradient(180deg, #fff3cf, #8a5f2a) border-box !important; }
 :is(.sobre.hist-pc .painel, .sobre.hist-pc .fim-md, .mesa.pc.hist .folha:is(.resposta, .descarte, .solta)) .bt:hover:not(:disabled) { filter: brightness(1.13); }
@@ -2922,7 +2926,7 @@ html.pc .sobre.hist-pc .painel.cf-hist { width: min(1060px, 94vw); padding: 24px
 .sobre.hist-pc .cf-hist .cf-acoes.baixo { grid-template-columns: 1fr 1fr; margin: 4px 0 0; }
 .cf-hist .cf-cols { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; align-items: start; }
 .sobre.hist-pc .cf-hist .cf-sec { border-left: 0; background: rgba(0, 0, 0, .24); border-radius: 8px; box-shadow: inset 0 0 0 1px rgba(227, 201, 141, .16); padding: 6px 18px 8px; margin-bottom: 12px; }
-.sobre.hist-pc .cf-hist .cf-sec h4 { font: 700 15px/1.2 Cinzel, serif; letter-spacing: .06em; text-transform: none; color: #e3c98d; margin: 8px 0 4px; }
+.sobre.hist-pc .cf-hist .cf-sec h4 { font: 700 15px/1.2 var(--f-tit, Cinzel, serif); letter-spacing: .06em; text-transform: none; color: #e3c98d; margin: 8px 0 4px; }
 .sobre.hist-pc .cf-hist small { color: #b9ab8c; }
 .sobre.hist-pc .cf-hist :is(.cf-linha, .cf-chave, .cf-vol) { color: #efe6d2; border-bottom-color: rgba(227, 201, 141, .1); }
 .sobre.hist-pc .cf-hist .cf-seg { box-shadow: 0 0 0 1px rgba(227, 201, 141, .34); }
@@ -2937,7 +2941,7 @@ html.pc .sobre.hist-pc .painel.cf-hist { width: min(1060px, 94vw); padding: 24px
 .sobre.hist-pc .cf-hist .cf-link { color: #cdb27a; }
 .sobre.hist-pc .painel.log-hist { width: min(760px, 66vw); }
 .sobre.hist-pc .log-hist .lh-turno { background: rgba(0, 0, 0, .24); box-shadow: inset 0 0 0 1px rgba(227, 201, 141, .12); }
-.sobre.hist-pc .log-hist .lh-turno header b { font: 700 15px/1.2 Cinzel, serif; }
+.sobre.hist-pc .log-hist .lh-turno header b { font: 700 15px/1.2 var(--f-tit, Cinzel, serif); }
 .sobre.hist-pc .painel:has(.grade-cartas) { width: min(980px, 84vw); max-height: 86vh; }
 .sobre.hist-pc .grade-cartas { --w: clamp(112px, 9.4vw, 158px); grid-template-columns: repeat(auto-fit, var(--w)); justify-content: center; gap: 18px 16px; }
 .sobre.hist-pc .grade-cartas .carta { --w: clamp(112px, 9.4vw, 158px); transition: transform .14s ease, filter .14s ease; }
@@ -2947,7 +2951,7 @@ html.pc .sobre.hist-pc .painel.cf-hist { width: min(1060px, 94vw); padding: 24px
 .sobre.hist-pc .dica-pq { text-align: center; font-size: 13.5px; line-height: 1.45; max-width: 74ch; margin: 0 auto 16px; }
 .sobre.hist-pc .grade-cartas + .dica-pq { margin: 16px auto 0; }
 .mesa.pc.hist .folha.descarte { padding: 18px 26px 20px; width: min(520px, 60vw); text-align: center; bottom: 31vh; } /* acima da mão: embaixo ela cobria as cartas do meio, que são as de escolher */
-.mesa.pc.hist .folha.descarte h3 { justify-content: center; font: 700 20px/1.2 Cinzel, serif; color: #f3e0b2; }
+.mesa.pc.hist .folha.descarte h3 { justify-content: center; font: 700 20px/1.2 var(--f-tit, Cinzel, serif); color: #f3e0b2; }
 .mesa.pc.hist .folha.descarte p { color: #cdbf9f; }
 .mesa.pc.hist .folha.resposta { padding: 8px 10px 14px; }
 
@@ -2983,13 +2987,13 @@ html.pc .z-zoom .c-texto { max-height: 47cqw; overflow: hidden; }
 .dados.dd-hist .dd-caixa { width: 460px; padding: 26px 34px 28px; border: 7px solid transparent; border-radius: 9px; color: #efe6d2;
   background: var(--cantos), linear-gradient(180deg, rgba(12, 9, 6, .42), rgba(12, 9, 6, .6)), radial-gradient(120% 90% at 50% 30%, var(--pl-a) 0%, var(--pl-b) 55%, var(--pl-c) 100%); background-origin: border-box;
   box-shadow: 0 0 0 1px rgba(227, 201, 141, .3), 0 0 0 5px rgba(0, 0, 0, .42), 0 26px 70px rgba(0, 0, 0, .72); }
-.dados.dd-hist h2 { font: 700 27px/1.1 Cinzel, serif; letter-spacing: .03em; text-transform: none; color: #f3e0b2; text-shadow: 0 2px 6px rgba(0, 0, 0, .7); }
-.dados.dd-hist p { font-size: 15px; line-height: 1.4; color: #cdbf9f; margin: 8px 0 16px; } .dados.dd-hist p b { font: 700 21px/1.2 Cinzel, serif; letter-spacing: .02em; text-transform: none; color: #ffe6ad; }
+.dados.dd-hist h2 { font: 700 27px/1.1 var(--f-tit, Cinzel, serif); letter-spacing: .03em; text-transform: none; color: #f3e0b2; text-shadow: 0 2px 6px rgba(0, 0, 0, .7); }
+.dados.dd-hist p { font-size: 15px; line-height: 1.4; color: #cdbf9f; margin: 8px 0 16px; } .dados.dd-hist p b { font: 700 21px/1.2 var(--f-tit, Cinzel, serif); letter-spacing: .02em; text-transform: none; color: #ffe6ad; }
 .dados.dd-hist .dd-lista { gap: 10px; margin-bottom: 20px; }
 .dados.dd-hist .dd-j { padding: 8px 14px 8px 10px; border-radius: 9px; background: rgba(0, 0, 0, .3); box-shadow: inset 0 0 0 1px rgba(227, 201, 141, .16); }
 .dados.dd-hist .dd-j.ganhou { background: color-mix(in srgb, var(--cor) 26%, rgba(0, 0, 0, .3)); box-shadow: inset 0 0 0 2px #e3c98d; }
-.dados.dd-hist .dd-j .av { width: 52px; height: 52px; border-radius: 8px; overflow: hidden; } .dados.dd-hist .dd-j b { font: 700 19px/1.1 Cinzel, serif; }
-.dados.dd-hist .btn-grande { min-height: 52px; border: 2px solid transparent; border-radius: 9px; font: 700 19px/1 Cinzel, serif; letter-spacing: .02em; text-transform: none; color: #281906; box-shadow: 0 6px 16px rgba(0, 0, 0, .5);
+.dados.dd-hist .dd-j .av { width: 52px; height: 52px; border-radius: 8px; overflow: hidden; } .dados.dd-hist .dd-j b { font: 700 19px/1.1 var(--f-tit, Cinzel, serif); }
+.dados.dd-hist .btn-grande { min-height: 52px; border: 2px solid transparent; border-radius: 9px; font: 700 19px/1 var(--f-tit, Cinzel, serif); letter-spacing: .02em; text-transform: none; color: #281906; box-shadow: 0 6px 16px rgba(0, 0, 0, .5);
   background: linear-gradient(180deg, #f0d08c, #c2934a) padding-box, linear-gradient(180deg, #fff0c4, #8a6630) border-box; }
 /* janela baixa (fora da tela cheia): o vão entre os campos cede altura para as cartas da mão aparecerem */
 .mesa.pc.hist .op-campo { margin-bottom: clamp(12px, calc(12.36vh - 72.8px), 34px); }
@@ -3009,7 +3013,7 @@ html.pc .z-zoom .c-texto { max-height: 47cqw; overflow: hidden; }
 .hist-pc .fim-md .fm-faixa p { margin-bottom: 1.8vh; font: 600 clamp(15px, 2.2vh, 22px)/1.2 var(--cond); }
 .hist-pc .fim-md .fm-jogs { gap: 4vw; } .hist-pc .fim-md .fm-j { gap: 20px; min-width: 300px; }
 .hist-pc .fim-md .fm-j .av { width: 12.5vh; height: 12.5vh; border-width: 2px; border-radius: 12px; box-shadow: 0 0 0 4px rgba(0, 0, 0, .45), 0 10px 24px rgba(0, 0, 0, .5); }
-.hist-pc .fim-md .fm-j b { font: 700 clamp(22px, 4vh, 42px)/1 Cinzel, serif; }
+.hist-pc .fim-md .fm-j b { font: 700 clamp(22px, 4vh, 42px)/1 var(--f-tit, Cinzel, serif); }
 .hist-pc .fim-md .fm-j:not(.venceu) { opacity: 1; } .hist-pc .fim-md .fm-j:not(.venceu) .av img { filter: grayscale(.7) brightness(.8); } .hist-pc .fim-md .fm-j:not(.venceu) b { opacity: .65; }
 .hist-pc .fim-md .fm-coroa { top: -3.4vh; left: 4.2vh; width: 4.2vh; height: 4.2vh; } .hist-pc .fim-md .fm-j:last-child .fm-coroa { right: 4.2vh; }
 .hist-pc .fim-md .fm-rodape { font-size: clamp(14px, 2vh, 19px); color: #cdbf9f; }
@@ -3024,13 +3028,13 @@ html.pc .z-zoom .c-texto { max-height: 47cqw; overflow: hidden; }
    ============================================================================ */
 .mesa.pc.hist :is(.cap-ev, .cap-hab) { position: fixed; z-index: 9; display: flex; align-items: center; gap: 10px; border: 0; margin: 0; padding: 0; background: none; color: #f6e7c8; cursor: pointer; text-align: left; font-family: var(--cond); }
 .mesa.pc.hist :is(.cap-ev, .cap-hab):focus-visible, .cap-termo button:focus-visible { outline: 2px solid #ffd77a; outline-offset: 3px; border-radius: 12px; }
-.mesa.pc.hist .cap-ev { left: 16px; top: var(--linha-y, 50%); translate: 0 -50%; max-width: calc(var(--campo-esq, 340px) - 30px); padding: 6px 18px 6px 6px; border-radius: 34px 10px 10px 34px; background: linear-gradient(90deg, rgba(30, 20, 12, .94), rgba(22, 15, 10, .78)); box-shadow: inset 0 0 0 1px rgba(227, 201, 141, .5), 0 6px 18px rgba(0, 0, 0, .45); transition: filter .16s ease-out; }
+.mesa.pc.hist .cap-ev { left: 16px; top: var(--linha-y, 50%); translate: 0 -50%; max-width: calc(var(--campo-esq, 340px) - 30px); padding: 6px 18px 6px 6px; border-radius: 34px 10px 10px 34px; background: linear-gradient(90deg, var(--faixa, rgba(30, 20, 12, .94), rgba(22, 15, 10, .78))); box-shadow: inset 0 0 0 1px rgba(227, 201, 141, .5), 0 6px 18px rgba(0, 0, 0, .45); transition: filter .16s ease-out; }
 .mesa.pc.hist .cap-ev:hover { filter: brightness(1.16); }
 .mesa.pc.hist .cap-ev.perto { box-shadow: inset 0 0 0 2px #f0b645, 0 6px 18px rgba(0, 0, 0, .45); }
-.ce-ic { flex: none; width: 52px; height: 52px; border-radius: 50%; display: grid; place-items: center; background: radial-gradient(circle at 50% 36%, #4a3622, #1d130b 72%); box-shadow: inset 0 0 0 2px rgba(227, 201, 141, .55), inset 0 0 0 5px rgba(0, 0, 0, .35); }
+.ce-ic { flex: none; width: 52px; height: 52px; border-radius: 50%; display: grid; place-items: center; background: radial-gradient(circle at 50% 36%, var(--poco, #4a3622, #1d130b 72%)); box-shadow: inset 0 0 0 2px rgba(227, 201, 141, .55), inset 0 0 0 5px rgba(0, 0, 0, .35); }
 .ce-ic img { max-width: 34px; max-height: 38px; width: auto; height: auto; object-fit: contain; display: block; }
 .mesa.pc.hist .ce-tx { min-width: 0; display: block; }
-.mesa.pc.hist .ce-tx b { display: block; font: 700 14.5px/1.16 Cinzel, serif; letter-spacing: .01em; text-wrap: balance; text-shadow: 0 1px 3px #000; }
+.mesa.pc.hist .ce-tx b { display: block; font: 700 14.5px/1.16 var(--f-tit, Cinzel, serif); letter-spacing: .01em; text-wrap: balance; text-shadow: 0 1px 3px #000; }
 .mesa.pc.hist .ce-tx small { display: flex; align-items: center; gap: 9px; margin-top: 4px; font: 600 13.5px/1.1 var(--cond); color: #dcc79b; white-space: nowrap; }
 .mesa.pc.hist .cap-ev.perto .ce-tx small { color: #ffd987; }
 .mesa.pc.hist .ce-tx em { display: inline-flex; gap: 4px; }
@@ -3049,7 +3053,7 @@ html.pc .z-zoom .c-texto { max-height: 47cqw; overflow: hidden; }
 .cap-hab.usada { opacity: .62; }
 .mesa.pc.hist .ch-tx { padding: 5px 12px; border-radius: 8px; background: rgba(16, 12, 10, .72); min-width: 0; transition: background .16s ease-out; }
 .mesa.pc.hist .cap-hab:hover .ch-tx { background: rgba(48, 36, 24, .92); }
-.mesa.pc.hist .ch-tx b { display: block; max-width: max(148px, 11.5vw); text-wrap: balance; font: 700 14px/1.16 Cinzel, serif; text-shadow: 0 1px 3px #000; }
+.mesa.pc.hist .ch-tx b { display: block; max-width: max(148px, 11.5vw); text-wrap: balance; font: 700 14px/1.16 var(--f-tit, Cinzel, serif); text-shadow: 0 1px 3px #000; }
 .mesa.pc.hist .ch-tx small { display: block; margin-top: 2px; font: 600 13px/1.15 var(--cond); color: #cfc0a0; white-space: nowrap; }
 .mesa.pc.hist .cap-hab.pode .ch-tx { box-shadow: inset 0 0 0 1.5px #f0b645; }
 .mesa.pc.hist .cap-hab.pronta .ch-tx small { color: #ffd987; }
@@ -3102,12 +3106,12 @@ html.pc .z-zoom .c-texto { max-height: 47cqw; overflow: hidden; }
 
 /* a faixa que anuncia o acontecimento */
 .cap-faixa { position: fixed; left: 0; right: 0; top: 50%; translate: 0 -54%; height: clamp(150px, 24vh, 270px); z-index: 337; cursor: pointer; }
-.cap-faixa > i { position: absolute; inset: 0; background: linear-gradient(90deg, rgba(16, 10, 6, .3), rgba(28, 18, 11, .97) 22%, rgba(28, 18, 11, .97) 78%, rgba(16, 10, 6, .3)); border-block: 2px solid #d9ac57; box-shadow: 0 0 0 5px rgba(8, 5, 3, .55), 0 22px 60px rgba(0, 0, 0, .6); }
+.cap-faixa > i { position: absolute; inset: 0; background: linear-gradient(90deg, var(--faixa-cap, rgba(16, 10, 6, .3), rgba(28, 18, 11, .97) 22%, rgba(28, 18, 11, .97) 78%, rgba(16, 10, 6, .3))); border-block: 2px solid var(--fio, #d9ac57); box-shadow: 0 0 0 5px rgba(8, 5, 3, .55), 0 22px 60px rgba(0, 0, 0, .6); }
 .cap-faixa .cf-obj { position: absolute; left: 25%; top: 50%; width: 21vh; height: 27vh; translate: -50% -52%; display: grid; place-items: center; }
 .cap-faixa .cf-obj img { max-width: 100%; max-height: 100%; filter: drop-shadow(0 10px 14px rgba(0, 0, 0, .6)); }
 .cap-faixa .cf-tx { position: absolute; left: 34%; right: 14%; top: 50%; translate: 0 -50%; color: #fff; }
 .cap-faixa small { display: block; font: 600 clamp(14px, 2vh, 21px)/1.2 var(--cond); color: #e8c680; }
-.cap-faixa b { display: block; font: 700 clamp(27px, 4.7vh, 52px)/1.08 Cinzel, serif; color: #ffe9bd; text-shadow: 0 3px 8px #000; text-wrap: balance; }
+.cap-faixa b { display: block; font: 700 clamp(27px, 4.7vh, 52px)/1.08 var(--f-tit, Cinzel, serif); color: #ffe9bd; text-shadow: 0 3px 8px #000; text-wrap: balance; }
 .cap-faixa p { margin: .7vh 0 0; font: 500 clamp(18px, 2.7vh, 29px)/1.28 var(--cond); color: #f1e7d4; text-wrap: pretty; max-width: 46em; }
 
 /* o corte da habilidade: a pessoa inteira na frente da faixa */
@@ -3120,13 +3124,13 @@ html.pc .z-zoom .c-texto { max-height: 47cqw; overflow: hidden; }
 .cc-tx { position: absolute; left: 47%; right: 5%; top: 50%; translate: 0 -50%; color: #fff; }
 .cap-corte.deles .cc-tx { left: 5%; right: 47%; text-align: right; }
 .cc-tx small { display: block; font: 600 clamp(15px, 2.2vh, 23px)/1.2 var(--cond); color: var(--cl); }
-.cc-tx b { display: block; margin: .4vh 0 1.4vh; font: 700 clamp(34px, 7.2vh, 78px)/1.02 Cinzel, serif; text-wrap: balance; text-shadow: 0 4px 14px rgba(0, 0, 0, .6); }
+.cc-tx b { display: block; margin: .4vh 0 1.4vh; font: 700 clamp(34px, 7.2vh, 78px)/1.02 var(--f-tit, Cinzel, serif); text-wrap: balance; text-shadow: 0 4px 14px rgba(0, 0, 0, .6); }
 .cc-tx em { display: block; font: italic 500 clamp(20px, 3.5vh, 38px)/1.25 'Crimson Pro', Georgia, serif; color: #fff4df; text-wrap: balance; }
 
 /* janelas: o capítulo, a habilidade e a carta para escolher */
 html.pc .sobre.hist-pc .painel.cap-jan { width: min(820px, 92vw); }
 .cap-jan section { background: rgba(0, 0, 0, .24); border-radius: 8px; box-shadow: inset 0 0 0 1px rgba(227, 201, 141, .16); padding: 14px 18px; margin-bottom: 12px; text-align: left; }
-.cap-jan h4 { margin: 0 0 4px; font: 700 17px/1.2 Cinzel, serif; color: #f0d9a4; letter-spacing: .01em; text-transform: none; }
+.cap-jan h4 { margin: 0 0 4px; font: 700 17px/1.2 var(--f-tit, Cinzel, serif); color: #f0d9a4; letter-spacing: .01em; text-transform: none; }
 .cap-jan p { margin: 0; font: 500 18px/1.35 var(--cond); color: #efe6d2; }
 .cap-jan small { font: 600 14px/1.3 var(--cond); color: #cbb88f; }
 .cj-ev { display: flex; gap: 16px; align-items: center; } .cj-ev small { display: block; margin-top: 5px; }
@@ -3153,3 +3157,23 @@ html.pc .sobre.hist-pc .painel.cap-escolha { width: auto; max-width: 96vw; text-
 .mesa.pc.hist .dica.escolha button { font: 700 15px/1 var(--cond); padding: 9px 16px; margin-left: 10px; }
 .mesa.pc.hist .dica.escolha .dica-carta:has(> img[src^="data:"]), .mesa.pc.hist .dica.escolha .dica-carta:has(> img[src*="golpes/"]) { width: 46px; background: none; box-shadow: none; overflow: visible; }
 .mesa.pc.hist .dica.escolha .dica-carta > img[src^="data:"], .mesa.pc.hist .dica.escolha .dica-carta > img[src*="golpes/"] { object-fit: contain; }
+/* ================= v165: cada mundo com a sua letra e o seu metal =================
+   no reino, bronze e letra de livro; na nave, aço com luzes âmbar e letra de painel (as mesmas das páginas da história) */
+body.hist-on { --texto: "Crimson Pro", Georgia; --fala: 1.17; }
+body[data-mundo-h="espaco"] { --texto: "Barlow", "Barlow Condensed"; --fala: 1; --f-tit: "Chakra Petch", "Barlow Condensed", sans-serif; --medalhao: url(ui/medalhao-nave.svg);
+  --metal: #dbe6ec, #61788a 45%, #a9bfcb 70%, #2f3f4b; --couro: #26343f, #10171d; --fio: #93b4c4; --faixa: rgba(27, 38, 47, .95), rgba(13, 19, 25, .8); --poco: #3a4c58, #10181e 72%;
+  --faixa-cap: rgba(8, 13, 17, .3), rgba(17, 25, 32, .97) 22%, rgba(17, 25, 32, .97) 78%, rgba(8, 13, 17, .3);
+  --cantos: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='64' height='64' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='b' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%23dde8ee'/%3E%3Cstop offset='.42' stop-color='%238197a5'/%3E%3Cstop offset='1' stop-color='%2331414c'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cg transform='rotate(0 32 32)'%3E%3Cpath d='M2 60 V13 L13 2 H60 L52 11 H18 L11 18 V52 Z' fill='%230a1015' opacity='.55' transform='translate(1.5 2)'/%3E%3Cpath d='M2 60 V13 L13 2 H60 L52 11 H18 L11 18 V52 Z' fill='url(%23b)' stroke='%23111a20' stroke-width='1.6' stroke-linejoin='round'/%3E%3Cpath d='M5 50 V14.4 L14.4 5 H50' fill='none' stroke='%23f6fcff' stroke-width='1.1' opacity='.6'/%3E%3Cpath d='M15 27 V20.5 L20.5 15 H27' fill='none' stroke='%230f171d' stroke-width='6' stroke-linecap='round' stroke-linejoin='round'/%3E%3Cpath d='M15 27 V20.5 L20.5 15 H27' fill='none' stroke='%23ffbf6b' stroke-width='2.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3Cpath d='M15 25 V20.5 L20.5 15 H25' fill='none' stroke='%23fff1d2' stroke-width='1' stroke-linecap='round' stroke-linejoin='round'/%3E%3Ccircle cx='6.6' cy='42' r='1.7' fill='%231d2932'/%3E%3Ccircle cx='42' cy='6.6' r='1.7' fill='%231d2932'/%3E%3C/g%3E%3C/svg%3E") left top / 46px 46px no-repeat, url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='64' height='64' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='b' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%23dde8ee'/%3E%3Cstop offset='.42' stop-color='%238197a5'/%3E%3Cstop offset='1' stop-color='%2331414c'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cg transform='rotate(90 32 32)'%3E%3Cpath d='M2 60 V13 L13 2 H60 L52 11 H18 L11 18 V52 Z' fill='%230a1015' opacity='.55' transform='translate(1.5 2)'/%3E%3Cpath d='M2 60 V13 L13 2 H60 L52 11 H18 L11 18 V52 Z' fill='url(%23b)' stroke='%23111a20' stroke-width='1.6' stroke-linejoin='round'/%3E%3Cpath d='M5 50 V14.4 L14.4 5 H50' fill='none' stroke='%23f6fcff' stroke-width='1.1' opacity='.6'/%3E%3Cpath d='M15 27 V20.5 L20.5 15 H27' fill='none' stroke='%230f171d' stroke-width='6' stroke-linecap='round' stroke-linejoin='round'/%3E%3Cpath d='M15 27 V20.5 L20.5 15 H27' fill='none' stroke='%23ffbf6b' stroke-width='2.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3Cpath d='M15 25 V20.5 L20.5 15 H25' fill='none' stroke='%23fff1d2' stroke-width='1' stroke-linecap='round' stroke-linejoin='round'/%3E%3Ccircle cx='6.6' cy='42' r='1.7' fill='%231d2932'/%3E%3Ccircle cx='42' cy='6.6' r='1.7' fill='%231d2932'/%3E%3C/g%3E%3C/svg%3E") right top / 46px 46px no-repeat, url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='64' height='64' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='b' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%23dde8ee'/%3E%3Cstop offset='.42' stop-color='%238197a5'/%3E%3Cstop offset='1' stop-color='%2331414c'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cg transform='rotate(180 32 32)'%3E%3Cpath d='M2 60 V13 L13 2 H60 L52 11 H18 L11 18 V52 Z' fill='%230a1015' opacity='.55' transform='translate(1.5 2)'/%3E%3Cpath d='M2 60 V13 L13 2 H60 L52 11 H18 L11 18 V52 Z' fill='url(%23b)' stroke='%23111a20' stroke-width='1.6' stroke-linejoin='round'/%3E%3Cpath d='M5 50 V14.4 L14.4 5 H50' fill='none' stroke='%23f6fcff' stroke-width='1.1' opacity='.6'/%3E%3Cpath d='M15 27 V20.5 L20.5 15 H27' fill='none' stroke='%230f171d' stroke-width='6' stroke-linecap='round' stroke-linejoin='round'/%3E%3Cpath d='M15 27 V20.5 L20.5 15 H27' fill='none' stroke='%23ffbf6b' stroke-width='2.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3Cpath d='M15 25 V20.5 L20.5 15 H25' fill='none' stroke='%23fff1d2' stroke-width='1' stroke-linecap='round' stroke-linejoin='round'/%3E%3Ccircle cx='6.6' cy='42' r='1.7' fill='%231d2932'/%3E%3Ccircle cx='42' cy='6.6' r='1.7' fill='%231d2932'/%3E%3C/g%3E%3C/svg%3E") right bottom / 46px 46px no-repeat, url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='64' height='64' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='b' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%23dde8ee'/%3E%3Cstop offset='.42' stop-color='%238197a5'/%3E%3Cstop offset='1' stop-color='%2331414c'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cg transform='rotate(270 32 32)'%3E%3Cpath d='M2 60 V13 L13 2 H60 L52 11 H18 L11 18 V52 Z' fill='%230a1015' opacity='.55' transform='translate(1.5 2)'/%3E%3Cpath d='M2 60 V13 L13 2 H60 L52 11 H18 L11 18 V52 Z' fill='url(%23b)' stroke='%23111a20' stroke-width='1.6' stroke-linejoin='round'/%3E%3Cpath d='M5 50 V14.4 L14.4 5 H50' fill='none' stroke='%23f6fcff' stroke-width='1.1' opacity='.6'/%3E%3Cpath d='M15 27 V20.5 L20.5 15 H27' fill='none' stroke='%230f171d' stroke-width='6' stroke-linecap='round' stroke-linejoin='round'/%3E%3Cpath d='M15 27 V20.5 L20.5 15 H27' fill='none' stroke='%23ffbf6b' stroke-width='2.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3Cpath d='M15 25 V20.5 L20.5 15 H25' fill='none' stroke='%23fff1d2' stroke-width='1' stroke-linecap='round' stroke-linejoin='round'/%3E%3Ccircle cx='6.6' cy='42' r='1.7' fill='%231d2932'/%3E%3Ccircle cx='42' cy='6.6' r='1.7' fill='%231d2932'/%3E%3C/g%3E%3C/svg%3E") left bottom / 46px 46px no-repeat; }
+.fala-hist { font-size: calc(17px * var(--fala, 1)); }
+.reacao-corpo .rc-fala { font-size: calc(clamp(16px, 1.2vw, 21px) * var(--fala, 1)); }
+.cara-hist .cc-fala { font-size: calc(clamp(16px, 2.6vh, 34px) * var(--fala, 1)); } .cara-hist .cc-fala.longa { font-size: calc(clamp(15px, 2.25vh, 30px) * var(--fala, 1)); }
+.fala-hist b, .reacao-corpo .rc-fala b { font-family: var(--cond); }
+.mesa.pc.hist .pilha-extra small { font-family: var(--cond); font-weight: 700; }
+body[data-mundo-h="espaco"] :is(.sobre.hist-pc .painel h3, .cap-jan h4, .cf-hist .cf-sec h4, .dados.dd-hist h2, .cap-faixa b, .mesa.pc.hist .folha.descarte h3) { color: #e9f1f5; }
+body[data-mundo-h="espaco"] :is(.sobre.hist-pc .painel, .mesa.pc.hist .folha:is(.resposta, .descarte, .solta), .dados.dd-hist .dd-caixa) { color: #e6eef2; }
+body[data-mundo-h="espaco"] .mesa.pc.hist .cap-ev { border-radius: 34px 6px 14px 34px; color: #eaf1f4; }
+body[data-mundo-h="espaco"] .ce-ic { box-shadow: inset 0 0 0 2px rgba(147, 180, 196, .6), inset 0 0 0 5px rgba(0, 0, 0, .35); }
+body[data-mundo-h="espaco"] .mesa.pc.hist :is(.ce-tx, .ch-tx) small { color: #b9cad3; }
+body[data-mundo-h="espaco"] .mesa.pc.hist .cap-ev.perto .ce-tx small, body[data-mundo-h="espaco"] .mesa.pc.hist .cap-hab.pronta .ch-tx small { color: #ffd9a3; }
+.mesa.pc.hist .med-op b { font-family: var(--f-tit, Cinzel, serif); }
+body[data-mundo-h="espaco"] .mesa.pc.hist .hist-turno { background: linear-gradient(180deg, rgba(28, 39, 48, .95), rgba(13, 19, 25, .92)); border-color: #7f98a6; color: #e6eef2; }

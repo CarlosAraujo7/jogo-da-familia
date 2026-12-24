@@ -232,6 +232,11 @@ Feito na v164 (24/12/2026, só no Modo História 1x1 do computador): **campanha 
 - Equilíbrio medido com 600 duelos por capítulo, dos dois lados: o bem vence de 42% a 64% nas duas campanhas. O baralho do mal no espaço passou a ter de 31 a 38 cartas.
 - Em tela de 1920 px as páginas da história crescem 1,2x (`--z` em `historia.css`; dentro delas, toda medida em `vh`/`vw` é dividida por `var(--z, 1)`).
 - Para montar uma campanha nova sem o Carlos ver pela metade: `emObras: true` nela, e `localStorage['duelo-dev'] = '1'` no navegador de teste.
+Feito na v165 (24/12/2026, só no Modo História 1x1 do computador):
+- **O resultado da batalha se lê na mesa**: quando a defesa segura, um escudo de aço se ergue (na nave, um campo de força de hexágonos), o golpe para nele e o dano volta para quem atacou; quem perde o ataque leva um contra-ataque na cor do defensor; no empate os dois caem (`anteparo`, `ergue` e `revide` em `golpes-historia.js`, `res` em `ataqueHist`). "Segurou!", "Empate!", "Anulado!", "Protegido!" e "+700 ATQ" passaram de ~13 px para um tamanho que dá para ler (`avisoHist`).
+- Efeito que nascia dentro de outro se perdia (`partRodar`): por isso o estouro de cada flecha, tiro, espada, gata e meteoro nunca tinha aparecido. Um item com `fundo: true` é desenhado embaixo dos outros.
+- **Cada mundo com a sua letra e o seu metal**: `body[data-mundo-h]` e as variáveis no fim do `jogo.css` (`--f-tit`, `--texto`, `--metal`, `--couro`, `--fio`, `--cantos`, `--medalhao`). No reino, bronze, com a pedra redonda nas cantoneiras e balões na letra de livro. Na nave, aço com luzes âmbar (`jogo/ui/medalhao-nave.svg`) e letra de painel, igual às páginas da campanha. Um mundo novo só precisa do seu bloco de variáveis.
+- Conferido com teclado e mouse: Esc fecha cada janela do duelo, e um clique encurta a Sincro (de ~4,6 s para ~2,6 s).
 **Cenas da história (20/12/2026):** cenas animadas da própria história (não de cenário), na abertura de cada capítulo e maiores no meio do duelo. **Nelas aparecem só o Carlos e a Virna**: nunca Pedro, Milena nem outra pessoa. Prompts em `acervo/PROMPTS-CENAS.txt`.
 Pendente (lista completa em `docs/PEDIDOS-CARLOS.md`):
 - A especificação pedia giro no meio do voo para a carta baixada; ficou sem giro, porque ele pediu isso direto.

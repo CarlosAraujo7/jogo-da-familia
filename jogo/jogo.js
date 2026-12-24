@@ -1955,6 +1955,7 @@
     if (!S.fim && cfg.musica !== false) { const q = mundoDaMusica(); if (q) som.musica.tocar(q); }
     const antes = capturar();
     document.body.classList.toggle('hist-on', hist());
+    if (hist()) document.body.dataset.mundoH = S.historia.mundo || 'fantasia'; else delete document.body.dataset.mundoH; // v165: letra e metal de cada mundo
     try { if (!corr.selos.size && document.querySelector('.corrente-escuro')) tirarEscuro(); } catch (e) { }
     pousos.clear();
     document.documentElement.style.setProperty('--fase', -Math.round(performance.now() % 2400) + 'ms');
@@ -1970,6 +1971,11 @@
   function flutuar(el, texto, tipo = 'info') {
     if (!el) return;
     if (hist() && texto === 'Efeito!' && el.classList.contains('carta')) { efeitoMonstroHist(el); return; } // a cena do efeito já conta o resto
+    if (hist() && GH && el.classList.contains('carta')) { // v165
+      if (/^(Segurou|Empate)!$/.test(texto)) return; // o golpe já mostrou, no instante da batida
+      if (texto === 'Anulado!') { avisoHist(el, texto, '#ff9ec4'); return; }
+      if (texto === 'Protegido!') { const r = el.getBoundingClientRect(), meu = el.dataset.dono === String(EU); GH.anteparo({ ax: r.left + r.width / 2, ay: r.top + r.height / 2, aw: Math.min(r.width, r.height), ux: 0, uy: meu ? 1 : -1, E2: 'divino' }); avisoHist(el, texto, '#ffe08a'); return; }
+    }
     const r = el.getBoundingClientRect();
     const d = document.createElement('div');
     d.className = 'flut ' + tipo; d.textContent = texto;
@@ -2417,7 +2423,11 @@
       const cx = partCanvas(), dt = Math.min(50, agora - ult) / 1000; ult = agora;
       cx.clearRect(0, 0, innerWidth, innerHeight);
       cx.globalCompositeOperation = 'lighter';
-      PART.itens = PART.itens.filter(p => { try { return p.passo(cx, dt, agora) !== false; } catch (e) { if (location.hostname === 'localhost') console.warn('efeito', e); return false; } });
+      const anda = p => { try { return p.passo(cx, dt, agora) !== false; } catch (e) { if (location.hostname === 'localhost') console.warn('efeito', e); return false; } };
+      if (hist()) { // v165: o efeito que nasce no meio de outro (a flecha que estoura ao chegar) se perdia na troca da lista
+        const antes = PART.itens; PART.itens = []; const vivos = antes.filter(anda), novos = PART.itens;
+        PART.itens = novos.length ? [...novos.filter(p => p.fundo), ...vivos, ...novos.filter(p => !p.fundo)] : vivos;
+      } else PART.itens = PART.itens.filter(anda);
       cx.globalCompositeOperation = 'source-over';
       if (PART.itens.length) requestAnimationFrame(passo); else { PART.rodando = false; cx.clearRect(0, 0, innerWidth, innerHeight); }
     };
@@ -3316,6 +3326,8 @@
       const alvoJ = J(donoAlvo), alvoC = !direto && alvoEl.dataset && alvoEl.dataset.uid && S.todas.get(alvoEl.dataset.uid);
       const danoPrev = direto ? atk(a) : (alvoC && alvoC.tipo === 'parente' && !alvoC.defesa ? Math.max(0, atk(a) - atk(alvoC)) : 0);
       const letal = !!alvoJ && danoPrev > 0 && danoPrev >= alvoJ.paciencia, pesado = letal || (direto && atk(a) >= 2000);
+      // v165: o golpe já conta o que vai acontecer (a defesa segura, o mais forte revida, ou os dois caem)
+      const fAlvo = alvoC && alvoC.tipo === 'parente' ? (alvoC.defesa ? def(alvoC) : atk(alvoC)) : null, res = fAlvo == null ? '' : alvoC.defesa ? (atk(a) <= fAlvo ? 'segura' : '') : atk(a) === fAlvo ? 'empate' : atk(a) < fAlvo ? 'revida' : '', segura = res === 'segura';
       if (letal) ataqueHist.letal = true;
       const G = GH.golpeDe(a), nivel = letal ? 2 : atk(a) >= 2400 || G.chefe ? 1 : 0;
       if (!faixasVistas.has(S)) faixasVistas.set(S, new Set());
@@ -3330,27 +3342,35 @@
       const quadro = q => { const p = POSE[q.t], r = { transform: `translate(${p[0] + (q.x || 0)}px,${p[1] + (q.y || 0)}px) perspective(${Math.round(ww * 9)}px) rotateX(${p[2]}deg) scale(${p[3] / NIT},${p[4] / NIT})`, filter: SOMBRA[q.t] }; if (q.offset != null) r.offset = q.offset; return r; };
       const move = (kf, op) => acabou(el.animate(kf.map(quadro), op));
       const w = rr.width, aw = direto ? w * 1.35 : Math.max(30, Math.min(ra.width, ra.height)), ah = direto ? aw * 1.3 : ra.height;
-      const cor = GH.PAL[G.e].claro;
+      const cor = GH.PAL[G.e].claro, E2 = res ? GH.golpeDe(alvoC).e : '';
+      let bateu = false;
       const bate = (mult = 1) => {
-        som.golpeBate(G.e, nivel > 0);
-        if (atk(a) >= 2500) impulsoHist(X, Y, aw, atk(a) >= 4000, cor);
+        if (segura) { if (!bateu) som.mg('barra'); GH.ergue(K); } else som.golpeBate(G.e, nivel > 0);
+        if (segura && !bateu) avisoHist(alvoEl, atk(a) === fAlvo ? 'Empate!' : 'Segurou!', GH.PAL[E2].claro);
+        if (res === 'empate' && !bateu) avisoHist([x1 + dx / 2, y1 + dy / 2], 'Empate!', '#ffe2a0');
+        bateu = true;
+        if (atk(a) >= 2500 && !segura) impulsoHist(X, Y, aw, atk(a) >= 4000, cor);
         if (direto) { const rc = alvoFx.getBoundingClientRect(); cupulaHist(rc.left + rc.width / 2, rc.top + rc.height / 2, Math.min(170, Math.max(rc.height * 1.6, 110)), GH.PAL[G.e].forte, letal); golpeDiretoHist(alvoEl, alvoFx, ux, uy, forca); if (pesado) rachaTela(rc.left + rc.width / 2, rc.top + rc.height / 2, letal); }
-        else alvoEl.animate([{ transform: 'none' }, { transform: `translate(${ux * 22 * mult}px,${uy * 22 * mult}px) rotate(${ux * 6}deg)`, offset: .3 }, { transform: 'none' }], { duration: 487, easing: 'cubic-bezier(.2,.8,.3,1)' });
+        else alvoEl.animate([{ transform: 'none' }, { transform: `translate(${ux * (segura ? 7 : 22) * mult}px,${uy * (segura ? 7 : 22) * mult}px) rotate(${ux * (segura ? 1 : 6)}deg)`, offset: .3 }, { transform: 'none' }], { duration: 487, easing: 'cubic-bezier(.2,.8,.3,1)' });
         // tremor do tamanho da diferença de força (o atacante contra o alvo ou contra o ataque direto)
         const dif = Math.abs(atk(a) - (alvoC && alvoC.tipo === 'parente' ? (alvoC.defesa ? def(alvoC) : atk(alvoC)) : 0));
-        const am = (direto ? Math.min(22, 12 + dif / 400) : Math.min(14, 4 + dif / 300)) * (letal ? 1.6 : pesado ? 1.3 : 1) * mult;
+        const am = (direto ? Math.min(22, 12 + dif / 400) : Math.min(14, 4 + dif / 300)) * (letal ? 1.6 : pesado ? 1.3 : segura ? .7 : 1) * mult;
         mesa.animate([{ translate: '0 0' }, { translate: `${-ux * am}px ${-uy * am}px`, offset: .1 }, { translate: `${ux * am * .8}px ${uy * am * .7}px`, offset: .25 }, { translate: `${-ux * am * .5}px ${-uy * am * .5 + am * .25}px`, offset: .45 },
           { translate: `${ux * am * .28}px ${uy * am * .28}px`, offset: .65 }, { translate: `${-ux * am * .1}px ${-uy * am * .1}px`, offset: .83 }, { translate: '0 0' }], { duration: letal ? 900 : pesado ? 620 : 380, easing: 'ease-out' });
-        numeroImpacto(a, alvoC, direto ? alvoFx : alvoEl, direto, direto ? donoAlvo : null, direto ? [X, Y] : null);
+        numeroImpacto(a, alvoC, direto ? alvoFx : alvoEl, direto, direto ? donoAlvo : null, direto ? [X, Y] : null, res === 'revida' ? 330 : 0);
       };
       // o martelo racha o chão da casa do alvo (a mesma rachadura do pouso pesado)
-      const racha = () => { const casa = !direto && alvoEl.closest('.slot'); if (!casa) return; const rc = document.createElement('i'); rc.className = 'racha-pouso'; rc.style.backgroundImage = `url(ui/racha-3-${Math.floor(Math.random() * 3)}.webp)`; casa.append(rc); rc.animate([{ opacity: 0, transform: 'scale(.55)' }, { opacity: 1, transform: 'scale(1)', offset: .05 }, { opacity: 1, transform: 'scale(1)', offset: .7 }, { opacity: 0, transform: 'scale(1)' }], { duration: 2600, easing: 'ease-out', fill: 'forwards' }).finished.then(() => rc.remove(), () => rc.remove()); };
-      const K = { a, el, G, nivel, direto, letal, meu: a.dono === EU, x: x1, y: y1, w, h: rr.height, ax: X, ay: Y, aw, ah, ux, uy, d, alto: [x1 + alto[0], y1 + alto[1], ww * sobe, hh * sobe], alvoUid: alvoC ? alvoC.uid : null, faixa: faixaOn, move, bate, racha,
+      const racha = () => { const casa = !direto && !segura && alvoEl.closest('.slot'); if (!casa) return; const rc = document.createElement('i'); rc.className = 'racha-pouso'; rc.style.backgroundImage = `url(ui/racha-3-${Math.floor(Math.random() * 3)}.webp)`; casa.append(rc); rc.animate([{ opacity: 0, transform: 'scale(.55)' }, { opacity: 1, transform: 'scale(1)', offset: .05 }, { opacity: 1, transform: 'scale(1)', offset: .7 }, { opacity: 0, transform: 'scale(1)' }], { duration: 2600, easing: 'ease-out', fill: 'forwards' }).finished.then(() => rc.remove(), () => rc.remove()); };
+      const K = { a, el, G, nivel, direto, letal, meu: a.dono === EU, x: x1, y: y1, w, h: rr.height, ax: X, ay: Y, aw, ah, ux, uy, d, alto: [x1 + alto[0], y1 + alto[1], ww * sobe, hh * sobe], alvoUid: alvoC ? alvoC.uid : null, faixa: faixaOn, move, bate, racha, res, E2,
         som: (n, forte) => n === 'carga1' ? som.golpeCarga(G.e, forte) : som.golpeSolta(n) };
       await GH.golpear(K);
       // no golpe final a carta fica um tempo no impacto; nos outros ela já volta enquanto o estouro se desfaz
       if (letal) await new Promise(r => setTimeout(r, 700));
-      await acabou(el.animate([quadro({ t: 'casa' })], { duration: 330, easing: 'cubic-bezier(.3,.1,.2,1)', fill: 'forwards' }));
+      if (res === 'revida' || res === 'empate') GH.marcarFim(a.uid, GH.jeitoEl(E2), E2, K.meu ? -1 : 1);
+      if (res === 'revida') { K.som('voo'); alvoEl.animate([{ transform: 'none' }, { transform: `translate(${-ux * 20}px,${-uy * 20}px) scale(1.07)`, offset: .35 }, { transform: 'none' }], { duration: 420, easing: 'cubic-bezier(.2,.8,.3,1)' }); }
+      await Promise.all([acabou(el.animate(segura ? [quadro({ t: 'casa', x: -ux * w * .5, y: -uy * w * .5, offset: .45 }), quadro({ t: 'casa' })] : [quadro({ t: 'casa' })], { duration: segura ? 440 : 330, easing: 'cubic-bezier(.3,.1,.2,1)', fill: 'forwards' })),
+        res === 'revida' ? GH.revide(K) : null]);
+      if (res === 'empate') GH.explosao(x1, y1, w, E2, 0, { k: .85 });
     } finally { el.remove(); orig.style.visibility = ''; }
   }
   /* v130: o dano aparece grande e dourado no ponto do golpe, em cima de quem leva (no Master Duel o "200" nasce no
@@ -3394,7 +3414,7 @@
     partRodar();
   }
   let ultimoImpacto = -1e9;
-  function numeroImpacto(a, alvoC, ondeEl, direto, alvoDono, ponto) {
+  function numeroImpacto(a, alvoC, ondeEl, direto, alvoDono, ponto, atraso = 0) {
     const A = atk(a);
     let n = 0, onde = ondeEl, quem = direto ? alvoDono : null;
     if (direto) n = A;
@@ -3419,7 +3439,17 @@
       { transform: 'translate(-50%,-50%) scale(1)', opacity: 1, offset: .25, easing: 'cubic-bezier(.45,0,.3,1)' },
       { transform: `translate(calc(-50% + ${fim[0]}px),calc(-50% + ${fim[1]}px)) scale(.55)`, opacity: 1, offset: .38 },
       { transform: `translate(calc(-50% + ${fim[0]}px),calc(-50% + ${fim[1]}px)) scale(.55)`, opacity: 1, offset: .84, easing: 'ease-in' },
-      { transform: `translate(calc(-50% + ${fim[0]}px),calc(-50% + ${fim[1] - 10}px)) scale(.5)`, opacity: 0 }], { duration: 1350, delay: 170 * Math.sqrt(R() / 1.3), fill: 'both' }));
+      { transform: `translate(calc(-50% + ${fim[0]}px),calc(-50% + ${fim[1] - 10}px)) scale(.5)`, opacity: 0 }], { duration: 1350, delay: (170 + atraso) * Math.sqrt(R() / 1.3), fill: 'both' }));
+  }
+  // v165: o resultado da batalha em letras que dão para ler, embaixo da carta (ou num ponto da mesa)
+  function avisoHist(onde, texto, cor = '#ffd98a') {
+    let x, y;
+    if (Array.isArray(onde)) [x, y] = onde; else { const r = onde.getBoundingClientRect(); x = r.left + r.width / 2; y = r.bottom + 6; }
+    const d = document.createElement('div'); d.className = 'golpe-nome aviso'; d.textContent = texto;
+    d.style.cssText = `--gf:${cor};left:${Math.max(110, Math.min(innerWidth - 110, x))}px;top:${Math.max(30, Math.min(innerHeight - 40, y))}px`;
+    document.body.append(d);
+    d.animate([{ opacity: 0, clipPath: 'inset(0 50% 0 50%)', scale: '1.25', easing: 'cubic-bezier(.2,.8,.3,1)' }, { opacity: 1, clipPath: 'inset(0 -4% 0 -4%)', scale: '1', offset: .14 }, { opacity: 1, clipPath: 'inset(0 -4% 0 -4%)', scale: '1', offset: .8, easing: 'ease-in' }, { opacity: 0, clipPath: 'inset(0 -4% 0 -4%)', scale: '1' }],
+      { duration: 1250 * Math.sqrt(R() / 1.3), fill: 'both' }).finished.then(() => d.remove(), () => d.remove());
   }
   // ataque direto: onda de choque no meio do campo do jogador, o retrato dele leva o tranco (sem sair do lugar)
   // e a metade da mesa dele fica vermelha por um instante
