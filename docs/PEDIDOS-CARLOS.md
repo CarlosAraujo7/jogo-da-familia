@@ -9,7 +9,7 @@ Para o agente que for trabalhar:
 - Pergunte só se uma regra fixa (abaixo) impedir, ou se dois pedidos se contradisserem.
 
 Os pedidos de regra, efeito e mesa feitos para o celular ou para 4 jogadores contam também para o Modo História, sempre que fizerem sentido no 1x1 do computador.
-Nomes: só Carlos, Virna, Pedro e Milena aparecem com o nome real; os outros usam os apelidos das cartas.
+Nomes: neste arquivo, só Carlos, Virna, Pedro e Milena aparecem com o nome real; os outros usam os apelidos das cartas. No jogo, o `jogo/nomes.js` mostra os nomes liberados em 24/12/2026.
 
 ## Leis e regras fixas
 
@@ -23,7 +23,7 @@ Nomes: só Carlos, Virna, Pedro e Milena aparecem com o nome real; os outros usa
 - Nunca reverter sem perguntar qual versão.
 - A pasta `acervo/` fica como está, fora do Git (20/12).
 - Repositório público:
-  - nenhum nome real além dos 4;
+  - nenhum nome real além dos 4, a não ser os liberados em `jogo/nomes.js` (24/12/2026);
   - nada da Coletânea nem fotos originais;
   - sem o código da família e sem a chave do Gemini.
 - Saúde, vícios e brigas de família são contexto, não piada. Pergunte antes de virar carta.
@@ -276,5 +276,6 @@ Não mexer, a não ser que o Carlos libere.
 - [x] Muito mais cartas, com efeitos variados de verdade (24/12): 90 cartas novas (25 Personagens, 33 Truques e 32 Indiretas), cada uma com cena própria. As Indiretas passaram de 23 para 55, com 37 efeitos diferentes. Feito na v166.
 - [x] Robô que sempre enchia o campo de armadilhas (24/12): baixa 1 ou 2 por turno, no máximo 2 ou 3 viradas, e só responde quando vale a pena. Metade de cada baralho é sorteada, então o mesmo capítulo muda a cada duelo. Feito na v166.
 - [x] Pessoas e artes novas da pasta do jogo de luta (24/12): 10 pessoas novas no reino, e a arte nova do Plácido. Feito na v166. As cartas são ficção de fantasia: falta a família aprovar.
-- [x] Nomes de verdade de volta no jogo e nas cartas (24/12): valem no computador do Carlos (`jogo/nomes-reais.js`, fora do Git). Feito na v166. Falta ele decidir se publica os nomes também no GitHub, que é público.
+- [x] Nomes de verdade de volta no jogo e nas cartas (24/12). Feito na v166, no computador dele.
+- [x] Publicar os nomes reais no GitHub e no site (24/12, com o sim dele): lista em `jogo/nomes.js`, no ar na v113 do site. Um nome ficou de fora, com o motivo em `jogo/nomes-reais.js` (privado): falta o Carlos decidir.
 - [ ] Artes definitivas das 90 cartas da v166 (24/12): as de hoje são montagens com os personagens e objetos do jogo. Pedidos na PARTE 12 de `acervo/PROMPTS-HISTORIA.txt`. Depende de reconectar o Claude no Chrome.

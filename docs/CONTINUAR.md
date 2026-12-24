@@ -12,8 +12,8 @@ Leia antes: `CLAUDE.md` (leis e histórico de cada versão), `docs/PEDIDOS-CARLO
 - **Animações:** no `element.animate`, a curva das opções vale para a animação inteira. Se há um trecho parado no meio, ponha o `easing` em cada quadro (senão a figura começa a sumir antes da hora).
 - **Efeitos no canvas:** um efeito pode criar outro de dentro do próprio passo (v165). `fundo: true` no item põe ele embaixo dos demais.
 - **Mundo novo:** além da campanha e das cartas, crie o bloco `body[data-mundo-h="<mundo>"]` no fim do `jogo.css` (letra, metal, cantoneiras e medalhão).
-- **Nomes de verdade (v166):** o Carlos pediu de volta. No repositório continuam os apelidos; quem troca é o `jogo/nomes.js`, na hora de carregar, com a lista de `jogo/nomes-reais.js`, que fica só no computador dele (fora do Git). Pessoa nova: acrescente nos dois lugares (`acervo/APELIDOS.md` e `jogo/nomes-reais.js`).
-- **Antes de enviar:** nenhum nome real de fora dos quatro, nada de `acervo/`, de `jogo/sons-md/` nem o `jogo/nomes-reais.js`.
+- **Nomes de verdade (v166):** o Carlos pediu de volta e, em 24/12, liberou para o GitHub e o site. Os arquivos continuam com os apelidos; quem troca é o `jogo/nomes.js`, na hora de carregar, com a lista `NOMES`. Em `jogo/nomes-reais.js` (fora do Git) ficam só os que não podem ser publicados. Pessoa nova: `acervo/APELIDOS.md` e `jogo/nomes-reais.js`; para o `nomes.js`, só com o sim dele.
+- **Antes de enviar:** nenhum nome real fora do `jogo/nomes.js`, nada de `acervo/`, de `jogo/sons-md/` nem o `jogo/nomes-reais.js`.
 - **Carta nova na história:** 1) a carta em `cartas-historia.js` (ou `-espaco.js`); 2) o efeito, se for novo, em `regras-historia.js` (o que faz, quando não pode, e o que o robô sabe); 3) a cena em `cenas-novas.js`; 4) a arte em `artes_reino.py`; 5) o nome dela no `sorteio` do lado certo na campanha.
 
 ### Quem faz o quê na mesa da história
