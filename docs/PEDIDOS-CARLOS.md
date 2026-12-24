@@ -277,5 +277,5 @@ Não mexer, a não ser que o Carlos libere.
 - [x] Robô que sempre enchia o campo de armadilhas (24/12): baixa 1 ou 2 por turno, no máximo 2 ou 3 viradas, e só responde quando vale a pena. Metade de cada baralho é sorteada, então o mesmo capítulo muda a cada duelo. Feito na v166.
 - [x] Pessoas e artes novas da pasta do jogo de luta (24/12): 10 pessoas novas no reino, e a arte nova do Plácido. Feito na v166. As cartas são ficção de fantasia: falta a família aprovar.
 - [x] Nomes de verdade de volta no jogo e nas cartas (24/12). Feito na v166, no computador dele.
-- [x] Publicar os nomes reais no GitHub e no site (24/12, com o sim dele): lista em `jogo/nomes.js`, no ar na v113 do site. Um nome ficou de fora, com o motivo em `jogo/nomes-reais.js` (privado): falta o Carlos decidir.
+- [x] Publicar os nomes reais no GitHub e no site (24/12, com o sim dele): lista em `jogo/nomes.js`, no ar na v113 do site. O último nome que estava de fora entrou na v114, também com o sim dele.
 - [ ] Artes definitivas das 90 cartas da v166 (24/12): as de hoje são montagens com os personagens e objetos do jogo. Pedidos na PARTE 12 de `acervo/PROMPTS-HISTORIA.txt`. Depende de reconectar o Claude no Chrome.

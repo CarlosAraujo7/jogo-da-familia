@@ -7,7 +7,7 @@
 (function () {
   const NOMES = [
     ['Zenê', 'Josenê'], ['Rosely', 'Roseane'], ['Bibia', 'Bebea'], ['Rejane', 'Regina'], ['Lucymar', 'Mary Lucy'], ['Anamary', 'Anne Meire'],
-    ['Heitor', 'Victor'], ['Carlito', 'Carlão'], ['Seu Plácido', 'Seu Plínio'], ['Plácido Júnior', 'Plínio Filho'], ['Plácido', 'Plínio Filho'], ['Good End', 'Bonfim'],
+    ['Heitor', 'Victor'], ['Carlito', 'Carlão'], ['Seu Plácido', 'Seu Plínio'], ['Plácido Júnior', 'Plínio Filho'], ['Plácido', 'Plínio Filho'], ['Good End', 'Bonfim'], ['Paulo Solares', 'Pablo Soares'],
     ['Camélia', 'Camila'], ['Nilo', 'Danúbio'], ['Josineide', 'Joaneide'], ['Jordélia', 'Jordana'], ['Chiquinho', 'Chaguinha'], ['Karolyanne', 'Kerlyanne'], ['Duda', 'Dani'],
     ['Caíque', 'Caio'], ['Venâncio', 'Vinícius'], ['Breno', 'Bruno'], ['Kauã', 'Kauê'], ['Kalebe', 'Kaleo'], ['Marcelino', 'Marcello'], ['Jônatas', 'Jonas'], ['Ian', 'Yan'],
     ['Gusmão', 'Gustavo'], ['Davino', 'Davi'], ['Abelardo', 'Abílio'], ['Guimarino', 'Guimarães']
