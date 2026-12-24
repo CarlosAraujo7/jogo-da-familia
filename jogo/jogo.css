@@ -294,7 +294,7 @@ button { font: inherit; color: inherit; cursor: pointer; }
   display: flex; flex-direction: column; gap: 1.2cqw;
 }
 .c-tipo { font: 800 4.6cqw/1.15 var(--fonte); text-transform: uppercase; letter-spacing: .03em; opacity: .7; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.c-texto { font: 500 4.8cqw/1.25 var(--fonte); max-height: 25cqw; overflow: hidden; }
+.c-texto { font: 500 calc(4.8cqw * var(--ft, 1))/1.25 var(--fonte); max-height: 25cqw; overflow: hidden; }
 .c-texto i { display: block; margin-top: 1cqw; opacity: .72; }
 .c-num { display: flex; justify-content: flex-end; gap: 2.4cqw; font: 700 6.4cqw/1 var(--fonte); letter-spacing: -.01em; white-space: nowrap; border-top: .4cqw solid rgba(0, 0, 0, .22); padding-top: 1.4cqw; }
 .c-num b { font-weight: 700; }
@@ -565,8 +565,8 @@ button.instalar { cursor: pointer; background: var(--sup2); }
 .btn-grande, .turno-bts .bt, .faixa b, .dq-quem { font-family: var(--titulo); letter-spacing: .02em; }
 .faixa b { font-weight: 800; }
 .vezinfo b { font-family: var(--titulo); font-weight: 800; letter-spacing: .02em; }
-.c-nome { font-family: var(--titulo); font-weight: 700; font-size: 7.8cqw; letter-spacing: 0; text-shadow: 0 .3cqw .8cqw rgba(0,0,0,.85); }
-.c-tipo { font-family: var(--cond); font-weight: 600; font-size: 5.2cqw; letter-spacing: .05em; }
+.c-nome { font-family: var(--titulo); font-weight: 700; font-size: calc(7.8cqw * var(--fn, 1)); letter-spacing: 0; text-shadow: 0 .3cqw .8cqw rgba(0,0,0,.85); }
+.c-tipo { font-family: var(--cond); font-weight: 600; font-size: calc(5.2cqw * var(--fp, 1)); letter-spacing: .05em; }
 .c-num { font-family: var(--cond); font-weight: 600; font-size: 7.4cqw; letter-spacing: .02em; }
 .c-num b small { font-weight: 500; }
 .c-icone { font-family: var(--cond); font-weight: 700; font-size: 5.8cqw; letter-spacing: .08em; }
@@ -2423,7 +2423,7 @@ body:has(.mesa.hist) .ver-arte img { max-height: calc(100vh - 48px); width: auto
 .reacao-corpo.deles { right: 1vw; top: 3vh; height: 64vh; }
 .reacao-corpo .rc-corpo { width: 100%; height: 100%; object-fit: contain; object-position: bottom; display: block; filter: drop-shadow(0 18px 26px rgba(0, 0, 0, .55)) drop-shadow(0 0 2px rgba(0, 0, 0, .6)); }
 .reacao-corpo.deles .rc-corpo { transform-origin: top; }
-.reacao-corpo .rc-fala { position: absolute; top: 9%; max-width: 240px; padding: 10px 14px; border-radius: 14px; background: #fffaf0; color: #2a1d17; font: 700 clamp(16px, 1.2vw, 21px)/1.2 var(--texto, system-ui), sans-serif; box-shadow: 0 8px 20px rgba(0, 0, 0, .45); white-space: nowrap; }
+.reacao-corpo .rc-fala { position: absolute; top: 9%; width: max-content; max-width: 250px; text-wrap: balance; padding: 10px 14px; border-radius: 14px; background: #fffaf0; color: #2a1d17; font: 700 clamp(16px, 1.2vw, 21px)/1.2 var(--texto, system-ui), sans-serif; box-shadow: 0 8px 20px rgba(0, 0, 0, .45); }
 .reacao-corpo.meu .rc-fala { left: 72%; }
 .reacao-corpo.deles .rc-fala { right: 72%; }
 .reacao-corpo .rc-fala b { display: block; font-size: .7em; letter-spacing: .08em; text-transform: uppercase; color: #8a6a3a; margin-bottom: 2px; }
@@ -2874,7 +2874,7 @@ body:has(.mesa.pc.hist) .reacao-corpo.deles { top: 122px; }
 .cara-hist .cc-fala.dir::after { left: 100%; border-left: 2vh solid #fffaf0; }
 html:has(.cara-hist) .aviso-telacheia { opacity: 0 !important; }
 .cara-hist .cc-corte { position: absolute; inset: 0; transform-origin: 50% 0; background: linear-gradient(180deg, #f4dca2, #a07c40 45%, #e8c98a 75%, #7a5a2a); clip-path: polygon(calc(53% - 3px) 0, calc(53% + 3px) 0, calc(47% + 3px) 100%, calc(47% - 3px) 100%); }
-.cara-hist .cc-titulo { position: absolute; left: 50%; top: 0; transform: translate(-50%, 0); padding: 2.6vh 6vw 3.4vh; text-align: center; white-space: nowrap; background: radial-gradient(closest-side, rgba(5, 4, 8, .9), rgba(5, 4, 8, .62) 55%, rgba(5, 4, 8, 0)); }
+.cara-hist .cc-titulo { position: absolute; left: 50%; top: 0; transform: translate(-50%, 0); padding: 2.4vh 3.4vw 2.2vh; text-align: center; white-space: nowrap; border-radius: 0 0 16px 16px; background: linear-gradient(180deg, #17120d, #0c0907); box-shadow: 0 0 0 2px #b08a4a, 0 0 0 6px rgba(8, 6, 4, .75), 0 14px 34px rgba(0, 0, 0, .6); }
 .cara-hist .cc-titulo small { display: block; font: 700 clamp(14px, 2vh, 21px)/1 var(--cond), sans-serif; letter-spacing: .3em; text-transform: uppercase; color: #e8c98a; margin-bottom: 1vh; }
 .cara-hist .cc-titulo b { font: 800 clamp(24px, 4.2vh, 46px)/1.1 Cinzel, serif; text-shadow: 0 3px 10px #000; }
 /* clímax: Paciência no fim. Só o cenário escurece nas bordas; as cartas continuam claras */
@@ -2896,12 +2896,12 @@ html:has(.mesa.pc.hist:not([hidden])) :is(button, a, label, input, [data-acao], 
 .sobre.hist-pc .painel h3 { justify-content: center; text-align: center; font: 700 25px/1.15 Cinzel, serif; letter-spacing: .03em; color: #f3e0b2; text-shadow: 0 2px 6px rgba(0, 0, 0, .7); margin: 0 0 16px; }
 .sobre.hist-pc .painel h3 .ic { width: 22px; height: 22px; color: #d9b878; }
 .sobre.hist-pc .painel .dica-pq { color: #cdbf9f; }
-:is(.sobre.hist-pc .painel, .mesa.pc.hist .folha:is(.resposta, .descarte, .solta)) .bt {
+:is(.sobre.hist-pc .painel, .sobre.hist-pc .fim-md, .mesa.pc.hist .folha:is(.resposta, .descarte, .solta)) .bt {
   min-height: 46px; border: 2px solid transparent; border-radius: 9px; color: #f1e4c6; animation: none !important; text-shadow: none;
   background: linear-gradient(180deg, #2e231a, #16100b) padding-box, linear-gradient(180deg, #d9b878, #7c5629 45%, #b8914f 70%, #523718) border-box !important; box-shadow: 0 4px 10px rgba(0, 0, 0, .4) !important; }
-:is(.sobre.hist-pc .painel, .mesa.pc.hist .folha:is(.resposta, .descarte, .solta)) .bt.forte { color: #281906 !important;
+:is(.sobre.hist-pc .painel, .sobre.hist-pc .fim-md, .mesa.pc.hist .folha:is(.resposta, .descarte, .solta)) .bt.forte { color: #281906 !important;
   background: linear-gradient(180deg, #f7e2ad, #d0a457 70%, #b98a3f) padding-box, linear-gradient(180deg, #fff3cf, #8a5f2a) border-box !important; }
-:is(.sobre.hist-pc .painel, .mesa.pc.hist .folha:is(.resposta, .descarte, .solta)) .bt:hover:not(:disabled) { filter: brightness(1.13); }
+:is(.sobre.hist-pc .painel, .sobre.hist-pc .fim-md, .mesa.pc.hist .folha:is(.resposta, .descarte, .solta)) .bt:hover:not(:disabled) { filter: brightness(1.13); }
 html.pc .sobre.hist-pc .painel.cf-hist { width: min(1060px, 94vw); padding: 24px 34px 26px; }
 .sobre.hist-pc .cf-hist .cf-acoes { grid-template-columns: repeat(4, 1fr); gap: 12px; margin-bottom: 16px; }
 .sobre.hist-pc .cf-hist .cf-acoes .bt { margin: 0; padding: 0 12px; }
@@ -2937,3 +2937,68 @@ html.pc .sobre.hist-pc .painel.cf-hist { width: min(1060px, 94vw); padding: 24px
 .mesa.pc.hist .folha.descarte h3 { justify-content: center; font: 700 20px/1.2 Cinzel, serif; color: #f3e0b2; }
 .mesa.pc.hist .folha.descarte p { color: #cdbf9f; }
 .mesa.pc.hist .folha.resposta { padding: 8px 10px 14px; }
+
+/* ================= v162: revisão de textos cortados e fotos (computador) ================= */
+.regua-carta { position: fixed; left: -5000px; top: 0; width: 400px; height: 560px; overflow: hidden; visibility: hidden; pointer-events: none; }
+/* o texto do efeito tem um pouco mais de espaço e a letra se ajusta (--ft, medido em ajusteTexto) */
+html.pc .c-texto { max-height: 30cqw; }
+html.pc .z-zoom .c-texto { max-height: 47cqw; overflow: hidden; }
+/* painel da carta: a carta pequena cede altura para o texto quando a janela é baixa */
+.mesa.pc > .leitor { --mini: min(calc(var(--lw) * .43), calc(var(--lh, 640px) * .27)); }
+.mesa.pc .ficha-md .fm-mini { width: var(--mini); }
+.mesa.pc .ficha-md .fm-carta { --w: var(--mini); }
+.mesa.pc .ficha-md .fm-meio { gap: 16px; }
+.mesa.pc .ficha-md .fm-texto { padding: 10px 14px 12px; line-height: 1.4; scrollbar-width: thin; scrollbar-color: rgba(201, 163, 90, .6) transparent; }
+/* janelas do duelo: a barra de rolagem fica por dentro da moldura, fina, e não em cima das cantoneiras */
+.sobre.hist-pc .painel { border: 7px solid transparent; background-origin: border-box !important; padding: 20px 26px; scrollbar-color: rgba(201, 163, 90, .6) transparent; }
+.x-hist { all: unset; position: sticky; top: 0; z-index: 5; width: 34px; height: 34px; margin: 0 0 -34px auto; display: grid; place-items: center; border-radius: 8px; color: #e3c98d; background: rgba(0, 0, 0, .32); box-shadow: inset 0 0 0 1px rgba(227, 201, 141, .35); transition: background .15s, color .15s; }
+.x-hist svg { width: 18px; height: 18px; } .x-hist:hover, .x-hist:focus-visible { background: rgba(227, 201, 141, .2); color: #fff3d2; }
+.sobre.hist-pc .grade-cartas { --w: min(clamp(112px, 9.4vw, 158px), 19.5vh); } .sobre.hist-pc .grade-cartas .carta { --w: min(clamp(112px, 9.4vw, 158px), 19.5vh); }
+@media (max-height: 760px) {
+  html.pc .sobre.hist-pc .painel.cf-hist { padding: 12px 26px 14px; } .sobre.hist-pc .painel h3 { margin-bottom: 10px; font-size: 22px; } .sobre.hist-pc .cf-hist .cf-acoes { margin-bottom: 10px; } .sobre.hist-pc .cf-hist .cf-sec { margin-bottom: 8px; padding: 2px 18px 4px; }
+  .sobre.hist-pc .grade-cartas { gap: 10px 14px; } .sobre.hist-pc .dica-pq { margin-bottom: 10px; } .sobre.hist-pc .painel:has(.grade-cartas) { max-height: 93vh; }
+}
+/* a abertura narrada: a legenda sempre abaixo da cena, com espaço para três linhas */
+.cena-hist .ch-quadro { width: min(1344px, 82vw, calc(52vh * 16 / 9)) !important; margin-top: 3vh !important; }
+.cena-hist .ch-legenda { bottom: auto; top: 80vh; font-size: clamp(16px, min(1.45vw, 2.7vh), 24px); }
+.cena-hist .ch-texto { top: 8vh !important; }
+.cena-hist .ch-aviso { bottom: 2vh; }
+/* a caixa dos dados com a mesma moldura das janelas do duelo */
+.dados.dd-hist .dd-caixa { width: 460px; padding: 26px 34px 28px; border: 7px solid transparent; border-radius: 9px; color: #efe6d2;
+  background: var(--cantos), linear-gradient(180deg, rgba(12, 9, 6, .42), rgba(12, 9, 6, .6)), radial-gradient(120% 90% at 50% 30%, var(--pl-a) 0%, var(--pl-b) 55%, var(--pl-c) 100%); background-origin: border-box;
+  box-shadow: 0 0 0 1px rgba(227, 201, 141, .3), 0 0 0 5px rgba(0, 0, 0, .42), 0 26px 70px rgba(0, 0, 0, .72); }
+.dados.dd-hist h2 { font: 700 27px/1.1 Cinzel, serif; letter-spacing: .03em; text-transform: none; color: #f3e0b2; text-shadow: 0 2px 6px rgba(0, 0, 0, .7); }
+.dados.dd-hist p { font-size: 15px; line-height: 1.4; color: #cdbf9f; margin: 8px 0 16px; } .dados.dd-hist p b { font: 700 21px/1.2 Cinzel, serif; letter-spacing: .02em; text-transform: none; color: #ffe6ad; }
+.dados.dd-hist .dd-lista { gap: 10px; margin-bottom: 20px; }
+.dados.dd-hist .dd-j { padding: 8px 14px 8px 10px; border-radius: 9px; background: rgba(0, 0, 0, .3); box-shadow: inset 0 0 0 1px rgba(227, 201, 141, .16); }
+.dados.dd-hist .dd-j.ganhou { background: color-mix(in srgb, var(--cor) 26%, rgba(0, 0, 0, .3)); box-shadow: inset 0 0 0 2px #e3c98d; }
+.dados.dd-hist .dd-j .av { width: 52px; height: 52px; border-radius: 8px; overflow: hidden; } .dados.dd-hist .dd-j b { font: 700 19px/1.1 Cinzel, serif; }
+.dados.dd-hist .btn-grande { min-height: 52px; border: 2px solid transparent; border-radius: 9px; font: 700 19px/1 Cinzel, serif; letter-spacing: .02em; text-transform: none; color: #281906; box-shadow: 0 6px 16px rgba(0, 0, 0, .5);
+  background: linear-gradient(180deg, #f0d08c, #c2934a) padding-box, linear-gradient(180deg, #fff0c4, #8a6630) border-box; }
+/* janela baixa (fora da tela cheia): o vão entre os campos cede altura para as cartas da mão aparecerem */
+.mesa.pc.hist .op-campo { margin-bottom: clamp(12px, calc(12.36vh - 72.8px), 34px); }
+.mesa.pc.hist .meu-grade { margin-bottom: clamp(8px, calc(5.62vh - 30.5px), 18px) !important; }
+/* quem perdeu continua com o rosto no perfil, sem cor (antes virava um quadrado com uma caveira) */
+.mesa.pc.hist .op.fora .av img, .mesa.pc.hist .meu-info.fora .av img { filter: grayscale(.85) brightness(.75); }
+/* "Quer responder?": até 3 cartas aparecem inteiras, sem rolar */
+.mesa.pc.hist.deitado .folha.resposta { max-height: min(88vh, 700px); }
+.mesa.pc.hist .folha.resposta .r-cands { scrollbar-width: thin; scrollbar-color: rgba(201, 163, 90, .6) transparent; }
+.mesa.pc.hist .folha.resposta .r-cand .txt span { -webkit-line-clamp: 8; }
+@media (max-height: 760px) { .mesa.pc.hist .folha.resposta .r-topo { padding: 8px 16px 6px; } .mesa.pc.hist .folha.resposta .r-cand { padding-top: 6px; padding-bottom: 6px; } .mesa.pc.hist .folha.resposta .r-cand > .carta { --w: 48px; } .mesa.pc.hist .folha.resposta .r-bts { padding: 8px 16px 8px; } }
+/* a cena do fim (os dois de corpo inteiro): o título abaixo da faixa preta, sem encostar nela */
+.cena-hist:has(.ch-corpos) .ch-texto { top: 11.5vh !important; }
+/* a tela do fim: o rosto dos dois maior, nomes na letra do jogo e os botões da mesa */
+.hist-pc .fim-md { gap: 2.2vh; }
+.hist-pc .fim-md .fm-faixa { width: min(1080px, 88vw); padding: 1.6vh 0 2.4vh; }
+.hist-pc .fim-md .fm-faixa p { margin-bottom: 1.8vh; font: 600 clamp(15px, 2.2vh, 22px)/1.2 var(--cond); }
+.hist-pc .fim-md .fm-jogs { gap: 4vw; } .hist-pc .fim-md .fm-j { gap: 20px; min-width: 300px; }
+.hist-pc .fim-md .fm-j .av { width: 12.5vh; height: 12.5vh; border-width: 2px; border-radius: 12px; box-shadow: 0 0 0 4px rgba(0, 0, 0, .45), 0 10px 24px rgba(0, 0, 0, .5); }
+.hist-pc .fim-md .fm-j b { font: 700 clamp(22px, 4vh, 42px)/1 Cinzel, serif; }
+.hist-pc .fim-md .fm-j:not(.venceu) { opacity: 1; } .hist-pc .fim-md .fm-j:not(.venceu) .av img { filter: grayscale(.7) brightness(.8); } .hist-pc .fim-md .fm-j:not(.venceu) b { opacity: .65; }
+.hist-pc .fim-md .fm-coroa { top: -3.4vh; left: 4.2vh; width: 4.2vh; height: 4.2vh; } .hist-pc .fim-md .fm-j:last-child .fm-coroa { right: 4.2vh; }
+.hist-pc .fim-md .fm-rodape { font-size: clamp(14px, 2vh, 19px); color: #cdbf9f; }
+.hist-pc .fim-md .fm-bts .bt { padding: 0 28px; width: auto; }
+/* menu do computador: legendas pequenas demais para ler */
+.pcm-palco .seg.grande button small { font-size: 12.5px; line-height: 1.2; }
+.pcm-fotos .foto-p b { font-size: 17px; } .pcm-fotos .foto-p small { font-size: 13px; padding: 5px 14px; border-radius: 999px; color: #e9dfcf; box-shadow: inset 0 0 0 1px rgba(233, 223, 207, .35); }
+.pcm-fotos .foto-p:hover small, .pcm-fotos .foto-p:focus-visible small { background: rgba(201, 163, 90, .25); }

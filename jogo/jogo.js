@@ -99,7 +99,7 @@
   let cfg = carregarCfg();
   Motor.ligar(tela, cfg);
   let S = null;
-  if (location.hostname === "localhost") { window.__duelo = () => S; window.__render = () => render(); window.__som = () => som; window.__cfg = () => cfg; window.__carta = (id, dono) => novaCarta(id, dono); window.__destruir = c => destruir(c); window.__dano = (id, n) => dano(S.jogadores[id], n); window.__fx = () => ({ faixa, letreiro, mirar, revelarCompra, AZUL, VERMELHO, pousoMD, sincroFx, elDe, elJog, animarAtaque, FXH, GH, MH, vemDe, R }); } // só para testes locais
+  if (location.hostname === "localhost") { window.__duelo = () => S; window.__html = (c, o) => htmlCarta(c, o); window.__render = () => render(); window.__som = () => som; window.__cfg = () => cfg; window.__carta = (id, dono) => novaCarta(id, dono); window.__destruir = c => destruir(c); window.__dano = (id, n) => dano(S.jogadores[id], n); window.__fx = () => ({ faixa, letreiro, mirar, revelarCompra, AZUL, VERMELHO, pousoMD, sincroFx, elDe, elJog, animarAtaque, FXH, GH, MH, vemDe, R }); } // só para testes locais
 
   function carregarCfg() {
     try {
@@ -491,7 +491,7 @@
   function tipoClasse(c) { return c.fusao ? 'fusao' : c.sincro ? 'sincro' : c.sub === 'lugar' ? 'lugar' : c.sub === 'equip' ? 'equip' : c.tipo; }
 
   function tipoDe(c) {
-    return c.fusao ? `Fusão · ${ATRIBUTOS[c.attr] || ''} · ${c.papel}` : c.sincro ? `Sincro · ${ATRIBUTOS[c.attr] || ''} · 2 de ${c.nivel} estrelas` : c.tipo === 'parente' ? `${c.especial ? '★ ' : ''}Personagem${c.especial ? ' Especial' : habs(c).length ? ' de Efeito' : ''} · ${ATRIBUTOS[c.attr] || ''} · ${c.papel}` : c.sub === 'lugar' ? `Lugar · ${ATRIBUTOS[c.alvoAttr] || 'todos'}` : c.sub === 'equip' ? 'Truque de Equipamento' : `${c.tipo === 'truque' ? 'Truque' : 'Indireta'} ${SUB[c.sub]}`;
+    return c.fusao ? `Fusão · ${ATRIBUTOS[c.attr] || ''} · ${c.papel}` : c.sincro ? `Sincro · ${ATRIBUTOS[c.attr] || ''} · 2 de ${c.nivel} estrela${c.nivel > 1 ? 's' : ''}` : c.tipo === 'parente' ? `${c.especial ? '★ ' : ''}Personagem${c.especial ? ' Especial' : habs(c).length ? ' de Efeito' : ''} · ${ATRIBUTOS[c.attr] || ''} · ${c.papel}` : c.sub === 'lugar' ? `Lugar · ${ATRIBUTOS[c.alvoAttr] || 'todos'}` : c.sub === 'equip' ? 'Truque de Equipamento' : `${c.tipo === 'truque' ? 'Truque' : 'Indireta'} ${SUB[c.sub]}`;
   }
   function textoDe(c) {
     const chama = chamaNomes(c);
@@ -513,7 +513,24 @@
       <div class="fm-texto">${textoDe(c)}</div>
     </div>`;
   }
-  function frente(c, grande = false) {
+  /* v162 · o texto inteiro dentro da carta (computador): mede uma vez, fora da tela, quanto a letra do nome, do tipo e do efeito
+     precisa encolher para caber no espaço dela, e guarda. A carta é toda em cqw, então a medida vale em qualquer tamanho.
+     No celular nada muda: lá o texto da carta aberta rola com o dedo. */
+  let AJUSTES = new Map(), regua = null;
+  if (document.fonts && document.fonts.addEventListener) document.fonts.addEventListener('loadingdone', () => { AJUSTES = new Map(); });
+  function ajusteTexto(c, tipo, texto, grande) {
+    const k = (grande ? 'G|' : 'p|') + c.nome + '|' + tipo + '|' + texto; let v = AJUSTES.get(k); if (v) return v;
+    if (!regua) { regua = document.createElement('div'); regua.className = 'regua-carta'; regua.setAttribute('aria-hidden', 'true'); }
+    if (!regua.isConnected) document.body.append(regua);
+    regua.innerHTML = `<div class="carta tp-${tipoClasse(c)}${grande ? ' z-zoom' : ''}" style="--w:400px"><div class="pos"><div class="in"><div class="face frente"><div class="c-topo"><div class="c-nome">${esc(c.nome)}</div></div><div class="c-base"><div class="c-tipo">${tipo}</div><div class="c-texto">${texto}</div></div></div></div></div></div>`;
+    const menor = (sel, nome, min, passa) => { const el = regua.querySelector(sel); let f = 1; while (f > min && passa(el)) { f = Math.max(min, f - .04); el.style.setProperty(nome, f.toFixed(2)); } return f < 1 ? ` style="${nome}:${f.toFixed(2)}"` : ''; };
+    const alto = el => el.scrollHeight > el.clientHeight + 1;
+    v = { n: menor('.c-nome', '--fn', .74, el => el.scrollHeight - el.clientHeight > parseFloat(getComputedStyle(el).lineHeight) * .5), // só quando falta uma linha inteira
+       t: menor('.c-tipo', '--fp', .7, el => el.scrollWidth > el.clientWidth), x: menor('.c-texto', '--ft', grande ? .7 : .6, alto) };
+    regua.textContent = ''; AJUSTES.set(k, v); return v;
+  }
+  const SEM_AJUSTE = { n: '', t: '', x: '' };
+  function frente(c, grande = false, medida = grande) { // grande: a arte na versão maior; medida: o espaço do texto (o da carta aberta ou o da pequena)
     const tipo = tipoDe(c);
     let nums;
     if (c.tipo === 'parente') {
@@ -522,10 +539,10 @@
     } else {
       nums = `<div class="c-icone">${c.tipo === 'indireta' ? 'Indireta' : c.sub === 'lugar' ? 'Lugar' : c.sub === 'equip' ? 'Equip.' : c.sub === 'rapida' ? 'Rápido' : 'Truque'}</div>`;
     }
-    const texto = textoDe(c);
+    const texto = textoDe(c), aj = S && !mesa.hidden && pc() ? ajusteTexto(c, tipo, texto, medida) : SEM_AJUSTE;
     return `<div class="c-arte ${arteDe(c) ? 'foto' : ''}">${arteDe(c) ? `<img src="${urlArte(arteDe(c), grande)}" alt="" draggable="false" decoding="async"${grande || FOCO[arteDe(c)] ? ` style="${grande ? `background:50% 22%/cover url('${urlArte(arteDe(c), false)}');` : ''}${FOCO[arteDe(c)] ? `--fo:${FOCO[arteDe(c)] * 100}%;--fy:${(0.36 - FOCO[arteDe(c)]) * 100}%` : ''}"` : ''}>` : `<span class="sem-arte">${ic(c.tipo === 'parente' ? 'pessoa' : c.tipo === 'indireta' ? 'armadilha' : c.sub === 'lugar' ? 'pino' : 'magia')}</span>`}${c.attr && ICONES[c.attr] ? `<em class="c-attr at-${c.attr}" title="${ATRIBUTOS[c.attr]}">${ic(c.attr)}</em>` : ''}${c.tipo !== 'parente' ? `<b class="c-selo">${ic(c.tipo === 'indireta' ? 'armadilha' : c.sub === 'lugar' ? 'pino' : c.sub === 'equip' ? 'escudo' : c.sub === 'rapida' ? 'raio' : 'magia')}</b>` : ''}</div>
-      <div class="c-topo"><div class="c-nome">${esc(c.nome)}</div>${c.tipo === 'parente' ? `<div class="c-nivel">${'<i></i>'.repeat(c.nivel)}</div>` : ''}</div>
-      <div class="c-base"><div class="c-tipo">${tipo}</div><div class="c-texto">${texto}</div>${nums}</div>`;
+      <div class="c-topo"><div class="c-nome"${aj.n}>${esc(c.nome)}</div>${c.tipo === 'parente' ? `<div class="c-nivel">${'<i></i>'.repeat(c.nivel)}</div>` : ''}</div>
+      <div class="c-base"><div class="c-tipo"${aj.t}>${tipo}</div><div class="c-texto"${aj.x}>${texto}</div>${nums}</div>`;
   }
 
   function htmlCarta(c, o = {}) {
@@ -556,7 +573,7 @@
     if (pc() && !o.solta) cls.push(c.dono === EU ? 'aliada' : 'inimiga');
     return `<div class="${cls.join(' ')}" ${o.solta ? '' : `data-uid="${c.uid}"`} data-dono="${c.dono}" data-virada="${virada ? 1 : 0}" ${estilo ? `style="${estilo}"` : ''}>
       <div class="pos" style="transform:${o.pos || NORMAL}"><div class="in" style="transform:${virada ? 'rotateY(180deg)' : 'none'}">
-        <div class="face frente">${!virada ? frente(c, /z-zoom/.test(o.cls || '') || (hist() && /fm-carta/.test(o.cls || ''))) : ''}</div>
+        <div class="face frente">${!virada ? frente(c, /z-zoom/.test(o.cls || '') || (hist() && /fm-carta/.test(o.cls || '')), /z-zoom/.test(o.cls || '')) : ''}</div>
         <div class="face verso"></div>
       </div></div></div>`;
   }
@@ -633,7 +650,7 @@
     if (S.vez === P.id) cls.push('davez');
     if (ui.escolha && ui.escolha.jogs && ui.escolha.jogs.has(P.id)) cls.push('alvo');
     return `<div class="${cls.join(' ')}" data-jog="${P.id}" style="--cor:${COR[P.nome]}">
-      <div class="op-info"><div class="op-cab"><span class="av">${P.fora ? ic('caveira') : IM && IM.retrato(P) || av(P.nome)}${c === P ? ic('coroa', 'coroa-av') : ''}</span>
+      <div class="op-info"><div class="op-cab"><span class="av">${IM && IM.retrato(P) || (P.fora ? ic('caveira') : av(P.nome))}${c === P ? ic('coroa', 'coroa-av') : ''}</span>
         <div class="op-nome"><b>${esc(P.nome)}${!P.fora && apanhou(P) && vivos().length > 2 ? `<span class="selo">${ic('escudo')}Já apanhou</span>` : ''}${P.fora && cfg.palpiteiro ? '<span class="selo">Palpiteiro</span>' : ''}</b>${htmlPac(P)}</div><button class="op-exp" data-acao="expandir" data-jog="${P.id}" aria-label="Ampliar o campo de ${esc(P.nome)}">${ic('expandir')}</button></div>
       <div class="op-pilhas">
         <div class="op-mao">${P.mao.map(x => htmlCarta(x, { virada: true, cls: 'mini' })).join('')}</div>
@@ -706,7 +723,7 @@
     const ui = S.ui;
     return `
       <div class="meu-info ${ui.escolha && ui.escolha.jogs && ui.escolha.jogs.has(EU) ? 'alvo' : ''}" data-jog="${EU}" style="--cor:${COR[P.nome]}">
-        <span class="av">${P.fora ? ic('caveira') : IM && IM.retrato(P) || av(P.nome)}${c === P ? ic('coroa', 'coroa-av') : ''}</span><b>${esc(P.nome)}${!P.fora && apanhou(P) && vivos().length > 2 ? `<span class="selo">${ic('escudo')}Já apanhei</span>` : ''}</b>${htmlPac(P)}
+        <span class="av">${IM && IM.retrato(P) || (P.fora ? ic('caveira') : av(P.nome))}${c === P ? ic('coroa', 'coroa-av') : ''}</span><b>${esc(P.nome)}${!P.fora && apanhou(P) && vivos().length > 2 ? `<span class="selo">${ic('escudo')}Já apanhei</span>` : ''}</b>${htmlPac(P)}
         ${S.vez === EU ? `<span class="pips">Jogadas ${pips}</span>` : ''}
       </div>
       ${pc() ? `<div class="meu-grade md"${desgaste(P)}>
@@ -770,7 +787,7 @@
   function htmlBarra() {
     if (S.vez !== EU) {
       const P = J(S.vez);
-      return `<div class="aguarde"><span class="av" style="--cor:${COR[P.nome]}">${av(P.nome)}</span>${esc(P.nome)} está jogando…</div>`;
+      return `<div class="aguarde"><span class="av" style="--cor:${COR[P.nome]}">${perfil(P)}</span>${esc(P.nome)} está jogando…</div>`;
     }
     const oc = S.ui.ocupado ? 'disabled' : '';
     let bts = '';
@@ -855,6 +872,8 @@
   // foto padrão de cada um: o rosto recortado de uma arte do jogo (jogo/perfis/). Uma foto posta no celular tem preferência.
   const PERFIS = { Carlos: 'perfis/carlos.jpg?v=2', Virna: 'perfis/virna.jpg?v=2', Pedro: 'perfis/pedro.jpg?v=2', Milena: 'perfis/milena.jpg?v=2' };
   const fotoDe = nome => FOTOS[nome] || PERFIS[nome];
+  // v162: no Modo História, o retrato é sempre o do personagem (em traje); fora dele, a foto de perfil
+  const perfil = (P, jeito) => (IM && IM.retrato(P, jeito)) || av(P.nome);
   const av = (nome, extra = '') => fotoDe(nome) ? `<img src="${fotoDe(nome)}" alt="">` : extra || esc(nome[0]);
   function escolherFoto(nome) {
     const inp = Object.assign(document.createElement('input'), { type: 'file', accept: 'image/*' });
@@ -988,7 +1007,7 @@
         // v142: carta do tamanho da do Master Duel em tela cheia (71 px de largura em 720 px de altura), sem passar da tela:
         // os dois campos ocupam ~8,9 cartas de altura; a mão pode cobrir um pouco a fileira de trás (como no MD)
         const caber = (VH() * .9 - maoPc() * 1.4 * MAO_VIS) / 8.54;
-        fw = Math.min(VH() * .0986, caber, (VW() - 420) / 9.2); ow = fw;
+        fw = Math.min(VH() * .0986, caber, (VH() * .92 - 163 - maoPc() * .7) / 6.4, (VW() - 420) / 9.2); ow = fw; // v162: em janela baixa, pelo menos metade da carta da mão aparece
       }
       else if (nOps === 1) ow = Math.min(ow, fw * (tres3d() ? 1 : .86));
       mw = maoPc(fw);
@@ -1022,7 +1041,7 @@
     const troca = L.dataset.uid !== uid;
     L.dataset.uid = uid; L.dataset.v = S.log.length;
     L.innerHTML = pc() ? fichaPc(c) : htmlCarta(c, { cls: 'z-zoom leitor-carta', solta: true });
-    posLeitor();
+    posLeitor(); caberFicha(L);
     const abriu = !L.parentElement.classList.contains('aberto');
     L.parentElement.classList.add('aberto');
     if (!troca) return;
@@ -1032,6 +1051,13 @@
       const dx = de.left - r.left, dy = de.top - r.top, k = de.width / r.width;
       novo.animate([{ transform: `translate(${dx}px,${dy}px) scale(${k})`, transformOrigin: '0 0', opacity: .4 }, { transform: 'none', transformOrigin: '0 0', opacity: 1 }], { duration: 300, easing: 'cubic-bezier(.2,.85,.25,1)' });
     } else novo.animate([{ opacity: 0, transform: abriu ? 'translateX(-24px) scale(.96)' : 'scale(.97)' }, { opacity: 1, transform: 'none' }], { duration: 220, easing: 'cubic-bezier(.2,.8,.3,1)' });
+  }
+  // v162: a letra do painel diminui aos poucos até o texto inteiro caber (só rola se nem na menor letra couber)
+  function caberFicha(L) {
+    const t = L.querySelector('.fm-texto'); if (!t) return;
+    t.style.fontSize = ''; let f = parseFloat(getComputedStyle(t).fontSize) || 16;
+    while (f > 12.5 && t.scrollHeight > t.clientHeight + 1) { f -= .5; t.style.fontSize = f + 'px'; }
+    const n = L.querySelector('.fm-topo b'); if (n) { n.style.fontSize = ''; let g = parseFloat(getComputedStyle(n).fontSize) || 20; while (g > 14 && n.scrollWidth > n.clientWidth + 1) { g -= 1; n.style.fontSize = g + 'px'; } }
   }
   // computador: a carta grande fica no espaço livre à esquerda do seu campo, entre os adversários e a sua Paciência
   function posLeitor() {
@@ -3513,14 +3539,14 @@
      lista em reacoes/corpos.js), grandes, entrando pelo lado de quem reage, cada jeito com o seu movimento. */
   function reacaoCorpo(P, jeito, quem, fica) {
     const lado = P.lado === 'mal' ? 'mal' : 'bem';
-    const arte = `corpo-${quem}-${lado}-${jeito}`;
+    const mundo = (S.historia && S.historia.mundo) || 'fantasia', arte = `corpo-${mundo === 'fantasia' ? '' : mundo + '-'}${quem}-${lado}-${jeito}`; // cada história tem as suas roupas
     if (!window.CORPOS || !CORPOS.includes(arte)) return false;
     document.querySelectorAll('.reacao-pc,.reacao-corpo').forEach(e => e.remove());
     const meu = P.id === EU, lista = FALAS[jeito], fala = IM && IM.fraseGrande(P, jeito) || lista[Math.floor(Math.random() * lista.length)];
     const d = document.createElement('div');
     d.className = `reacao-corpo ${meu ? 'meu' : 'deles'} r-${jeito}`;
     d.innerHTML = `<img class="rc-corpo" src="reacoes/${arte}.webp?v=${window.CORPOS_V || 1}" alt=""><div class="rc-fala"><b>${esc(P.nome.split(/[ ,]/)[0])}</b>${esc(fala)}</div>`;
-    document.body.append(d);
+    document.body.append(d); if (IM && IM.justa) IM.justa(d.querySelector('.rc-fala'));
     const fora = meu ? '-115%' : '115%', s = meu ? 1 : -1; // s: para o meio da tela
     const img = d.querySelector('.rc-corpo'), bal = d.querySelector('.rc-fala');
     const entra = jeito === 'vitoria' ? [{ transform: 'translateY(110%)', opacity: 0 }, { transform: 'translateY(-4%)', opacity: 1, offset: .08 }, { transform: 'none', opacity: 1, offset: .12 }]
@@ -4326,7 +4352,7 @@
     const min = Math.max(1, Math.round((performance.now() - t0Duelo) / 60000));
     const linhas = [['Dano causado', P => e(P.id).causado || 0], ['Maior golpe', P => P.maiorGolpe || 0], ['Personagens invocados', P => e(P.id).invocou || 0],
       ['Sincros', P => e(P.id).sincros || 0], ['Cartas ativadas', P => e(P.id).ativou || 0], ['Ataques', P => e(P.id).ataques || 0], ['Personagens no Cemitério', P => e(P.id).perdidos || 0]];
-    const lado = P => `<div class="fm-j${P === V ? ' venceu' : ''}" style="--cor:${COR[P.nome]}"><span class="av">${av(P.nome)}</span><b>${esc(P.nome.split(/[ ,]/)[0])}</b>${P === V ? `<i class="fm-coroa">${ic('coroa')}</i>` : ''}</div>`; // v137: sem a tabela de números e sem a Paciência que sobrou
+    const lado = P => `<div class="fm-j${P === V ? ' venceu' : ''}" style="--cor:${COR[P.nome]}"><span class="av">${perfil(P, P === V ? 'vitoria' : 'dor')}</span><b>${esc(P.nome.split(/[ ,]/)[0])}</b>${P === V ? `<i class="fm-coroa">${ic('coroa')}</i>` : ''}</div>`; // v137: sem a tabela de números e sem a Paciência que sobrou
     const [A, B] = [P2.find(P => P.id === EU) || P2[0], P2.find(P => P.id !== EU) || P2[1]];
     abrirCamada(`<div class="fim-md${venci ? ' venci' : ''}" style="--cor:${cor}">
       <h2 class="fm-titulo">${[...titulo].map(ch => ch === ' ' ? '<span class="esp"> </span>' : `<span>${ch}</span>`).join('')}</h2>
@@ -4367,6 +4393,7 @@
     if (hist() && IM) await IM.apresentar();
     const d = document.createElement('div');
     d.className = 'dados';
+    if (hist()) { d.classList.add('dd-hist'); const e = getComputedStyle(mesa); for (const v of ['--pl-a', '--pl-b', '--pl-c', '--pl-fio']) d.style.setProperty(v, e.getPropertyValue(v)); } // v162: a caixa dos dados na moldura da mesa
     d.innerHTML = `<div class="dd-caixa"><h2>Quem começa?</h2><p>Cada um rola um dado. Quem tirar mais começa.</p>
       <div class="dd-lista">${S.jogadores.map(P => `<div class="dd-j" data-j="${P.id}" style="--cor:${COR[P.nome]}"><span class="av">${IM && IM.retrato(P) || av(P.nome)}</span><b>${P.id === EU ? 'Você' : esc(P.nome)}</b><div class="dado"></div></div>`).join('')}</div>
       <button class="btn-grande" data-rolar>Rolar o dado</button></div>`;
@@ -4494,6 +4521,7 @@
     if (S && hist()) { d.classList.add('hist-pc'); d.dataset.lugar = mesa.dataset.lugar || ''; } // v161: as janelas do duelo usam a moldura da mesa
     d.innerHTML = html;
     d.dataset.fecha = fechaFora ? '1' : '';
+    { const pn = fechaFora && d.classList.contains('hist-pc') && d.querySelector('.fundo-escuro > .painel'); if (pn) { const x = document.createElement('button'); x.className = 'x-hist'; x.dataset.c = 'fechar'; x.setAttribute('aria-label', 'Fechar'); x.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6 18 18M18 6 6 18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>'; pn.prepend(x); } }
     camada.append(d);
     const fundo = d.firstElementChild, z = d.querySelector('.z-zoom');
     if (!z) { fundo.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 220, easing: 'ease-out' }); return; }
@@ -4625,7 +4653,13 @@
     mesa.classList.remove('tem-sel');
     return true;
   };
-  addEventListener('keydown', ev => { if (ev.key === 'Escape') fecharFlut(); });
+  addEventListener('keydown', ev => {
+    if (ev.key !== 'Escape') return;
+    // v162: no computador, Esc fecha a arte, a carta aberta ou a janela que estiver por cima; sem nenhuma delas, solta a carta escolhida
+    const arte = document.querySelector('.ver-arte'); if (arte && pc()) { arte.remove(); return; }
+    if (pc() && camada.querySelector('.sobre[data-fecha="1"]:not(.flut)')) { fecharZoom(); return; }
+    fecharFlut();
+  });
 
   // o Cartório: as fusões que você pode fazer (as que estão no campo aparecem como "casados")
   function verCartorio(P) {
@@ -4642,7 +4676,7 @@
     const ord = [...todas].sort((a, b) => disp(b) - disp(a));
     abrirCamada(`<div class="fundo-escuro"><div class="painel"><h3>${ic('raio')} Baralho extra</h3>
       <p class="dica-pq">Sincro: na sua vez, com 2 Personagens para cima com as mesmas estrelas, ${hist() ? 'clique' : 'toque'} num deles e em Sincro. Fusão: com os noivos para cima, ${hist() ? 'clique' : 'toque'} num deles e em Casar. Só sai o que ainda está aqui: a que vai para o Cemitério não volta.</p>
-      <div class="grade-cartas">${ord.map(c => `<div data-ver="${c.uid}" class="${disp(c) ? '' : 'ja-saiu'}">${htmlCarta(c, { solta: true })}<small class="cart-mat">${!disp(c) ? (local(c) === 'cemiterio' ? 'No Cemitério: não volta' : 'Já está no campo') : c.sincro ? `2 Personagens de ${c.nivel} estrelas` : c.materiais.map(L => esc(L.join(' ou '))).join(' + ')}</small></div>`).join('')}</div></div></div>`);
+      <div class="grade-cartas">${ord.map(c => `<div data-ver="${c.uid}" class="${disp(c) ? '' : 'ja-saiu'}">${htmlCarta(c, { solta: true })}<small class="cart-mat">${!disp(c) ? (local(c) === 'cemiterio' ? 'No Cemitério: não volta' : 'Já está no campo') : c.sincro ? `2 Personagens de ${c.nivel} estrela${c.nivel > 1 ? 's' : ''}` : c.materiais.map(L => esc(L.join(' ou '))).join(' + ')}</small></div>`).join('')}</div></div></div>`);
   }
   function verCemiterio(P) {
     abrirCamada(`<div class="fundo-escuro"><div class="painel"><h3>${ic('cemiterio')} ${P.id === EU ? 'Seu Cemitério' : 'Cemitério de ' + esc(P.nome)} (${P.cemiterio.length})</h3>
@@ -4685,7 +4719,7 @@
     };
     const cab = g => {
       const P = g.turno > 0 && g.vez != null ? J(g.vez) : null;
-      return P ? `<header style="--cor:${COR[P.nome]}"><span class="av">${av(P.nome)}</span><b>Turno ${g.turno}</b><small>${esc(P.nome.split(/[ ,]/)[0])}</small></header>` : `<header><b>Antes do duelo</b></header>`;
+      return P ? `<header style="--cor:${COR[P.nome]}"><span class="av">${perfil(P, 'calma')}</span><b>Turno ${g.turno}</b><small>${esc(P.nome.split(/[ ,]/)[0])}</small></header>` : `<header><b>Antes do duelo</b></header>`;
     };
     abrirCamada(`<div class="fundo-escuro"><div class="painel log-hist"><h3>Registro do duelo</h3>
       ${grupos.reverse().map(g => `<section class="lh-turno">${cab(g)}<ol>${g.itens.map(linha).join('')}</ol></section>`).join('')}</div></div>`);

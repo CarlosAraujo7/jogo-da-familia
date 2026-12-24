@@ -135,19 +135,20 @@ window.ImersaoHistoria = function (T) {
   /* ================= retratos em traje ================= */
   const semAcento = s => (s || '').split(/[ ,]/)[0].toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
   const ladoDe = P => P.lado === 'mal' ? 'mal' : 'bem';
+  const mundoDe = () => { const h = T.S() && T.S().historia; return (h && h.mundo) || 'fantasia'; }; // o nome dos arquivos da fantasia não leva o mundo
   const inicial = P => { const h = T.S().historia || {}; return ((h.regras && h.regras.paciencia) || 8000) + ((h.paciencia || {})[P.lado] || 0); };
   const noFim = P => !!P && !P.fora && P.paciencia > 0 && P.paciencia <= inicial(P) * .25;
   const estado = new Map();
   function arteRosto(P, jeito) {
-    const h = T.S() && T.S().historia, a = `${semAcento(P.nome)}-${ladoDe(P)}-${jeito}`;
-    if (h && (h.mundo || 'fantasia') === 'fantasia' && window.ROSTOS && ROSTOS.includes(a)) return `reacoes/rosto-${a}.webp?v=${window.CAMPOS_V || 1}`;
+    const h = T.S() && T.S().historia, m = mundoDe(), a = `${m === 'fantasia' ? '' : m + '-'}${semAcento(P.nome)}-${ladoDe(P)}-${jeito}`;
+    if (h && window.ROSTOS && ROSTOS.includes(a)) return `reacoes/rosto-${a}.webp?v=${window.CAMPOS_V || 1}`;
     // outro mundo, ainda sem poses em traje: o rosto da carta do papel, ou o rosto de reação de sempre
     const r = `${semAcento(P.nome)}-${jeito}`;
     if (window.REACOES && REACOES.includes(r)) return `reacoes/${r}.jpg?v=${window.CAMPOS_V || 1}`;
     return h && h.retratos && h.retratos[P.nome] ? T.urlArte(h.retratos[P.nome]) : '';
   }
-  const jeitoDe = P => { const e = estado.get(P.id); return e && performance.now() < e.ate ? e.jeito : noFim(P) ? 'susto' : 'calma'; };
-  function retrato(P) { if (!T.hist() || !P) return ''; const u = arteRosto(P, jeitoDe(P)); return u ? `<img class="rosto-hist" src="${u}" alt="">` : ''; }
+  const jeitoDe = P => { const e = estado.get(P.id); return e && performance.now() < e.ate ? e.jeito : P.fora || P.paciencia <= 0 ? 'dor' : noFim(P) ? 'susto' : 'calma'; };
+  function retrato(P, jeito) { if (!T.hist() || !P) return ''; const u = arteRosto(P, jeito || jeitoDe(P)); return u ? `<img class="rosto-hist" src="${u}" alt="">` : ''; }
   function aplicar(P) {
     const el = T.elJog(P), im = el && el.querySelector('.av img'); if (!im) return;
     const u = arteRosto(P, jeitoDe(P)); if (u && im.getAttribute('src') !== u) im.src = u;
@@ -269,5 +270,5 @@ window.ImersaoHistoria = function (T) {
       else if (d >= 600) { reage(P, 'vitoria', 1500); fala(P, 'cura', { chance: .5, espera: 500 }); }
     },
   };
-  return { ambiente, LUGARES, retrato, reage, fala, frase, fraseGrande, apresentar, climax, carregar, noFim, ev, get nivel() { return nivel; }, nivelMax() { nivel = 2; } };
+  return { ambiente, LUGARES, retrato, reage, fala, justa, frase, fraseGrande, apresentar, climax, carregar, noFim, ev, get nivel() { return nivel; }, nivelMax() { nivel = 2; } };
 };
