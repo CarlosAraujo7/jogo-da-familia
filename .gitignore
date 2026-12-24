@@ -2,3 +2,6 @@
 audios/
 acervo/
 __pycache__/
+
+# tabela apelido -> nome de verdade: so no computador do Carlos, nunca no repositorio publico
+jogo/nomes-reais.js
