@@ -280,4 +280,4 @@ Não mexer, a não ser que o Carlos libere.
 - [x] Publicar os nomes reais no GitHub e no site (24/12, com o sim dele): lista em `jogo/nomes.js`, no ar na v113 do site. O último nome que estava de fora entrou na v114, também com o sim dele.
 - [ ] Artes definitivas das 90 cartas da v166 (24/12): as de hoje são montagens com os personagens e objetos do jogo. Pedidos na PARTE 12 de `acervo/PROMPTS-HISTORIA.txt`. Depende de reconectar o Claude no Chrome.
 - [x] Repositório privado e site fora do ar (25/12): pedido e **cancelado no mesmo dia**. O repositório continua público, e o site (jogo e Coletânea) voltou como estava, na v114.
-- [ ] Modo História no site: o Carlos liberou em 25/12, depois disse que a versão jogável fica "só aqui no pc por enquanto" e cancelou o pedido do privado. **Só publicar com um novo sim dele.** O que conferir antes está em `docs/CONTINUAR.md`.
+- [x] Modo História no site (25/12, com o sim dele): publicado com as duas campanhas. Aparece no menu do computador; o celular continua como estava.

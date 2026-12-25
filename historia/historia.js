@@ -295,7 +295,7 @@
       <div><div class="sub">Capítulo ${K.n}${K.final ? ' · o último duelo' : ''}</div><h2>${txt(K.titulo)}</h2>
         ${K.abertura.map(p => `<p>${txt(p)}</p>`).join('')}
         <div class="duelistas cheio">${duelista('bem', bem)}${duelista('mal', mal)}</div>
-        <div class="acoes"><button class="bt forte" data-ir="duelar">${ico('jogar')} Duelar</button><button class="bt fino" data-ir="baralhos">${ico('cartas')} Ver os baralhos</button><button class="bt fino" data-ir="capa">Sair</button><button class="bt fino teste" data-ir="teste" title="Pula o duelo, para testar a história">Marcar o resultado</button></div>
+        <div class="acoes"><button class="bt forte" data-ir="duelar">${ico('jogar')} Duelar</button><button class="bt fino" data-ir="baralhos">${ico('cartas')} Ver os baralhos</button><button class="bt fino" data-ir="capa">Sair</button>${/^(localhost|127\.0\.0\.1)$/.test(location.hostname) ? '<button class="bt fino teste" data-ir="teste" title="Pula o duelo, para testar a história">Marcar o resultado</button>' : ''}</div>
       </div></div>`;
     on('teste', () => { const d = janela('marcar', `<div class="q"><div class="topo"><div><div class="sub">Para testar a história</div><h2>Quem venceu este duelo?</h2></div><button class="bt fino" data-x>Fechar</button></div><div class="acoes"><button class="bt" data-v="bem">${esc(bem)} (o Bem)</button><button class="bt" data-v="mal">${esc(mal)} (o Mal)</button></div></div>`); d.querySelectorAll('[data-v]').forEach(b => b.onclick = () => { d.remove(); venceu(b.dataset.v); }); });
     on('duelar', duelar); on('capa', capa);
