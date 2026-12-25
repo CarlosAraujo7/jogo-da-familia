@@ -2,7 +2,7 @@
 
 O primeiro passo do nosso jogo de cartas da família: **juntar o máximo de histórias, pessoas e fotos**. Depois, com tudo reunido, a gente transforma esse material em cartas.
 
-**Endereço:** fora do ar desde 25/12/2026, a pedido do Carlos.
+**Endereço:** https://carlosaraujo7.github.io/jogo-da-familia/coletanea/
 
 ## Como usar (para a família)
 
@@ -26,7 +26,7 @@ Os documentos em `docs/` (regras e lore) são um primeiro rascunho do jogo, para
 
 ## Mesa de teste do jogo
 
-**Endereço:** fora do ar desde 25/12/2026; o jogo roda só no computador do Carlos (`Jogar.bat`).
+**Endereço:** https://carlosaraujo7.github.io/jogo-da-familia/jogo/
 
 Um primeiro protótipo da tela do duelo, para o celular em pé: você contra 1 a 3 pessoas da família, que jogam sozinhas. Serve para testar a mão, o campo, o turno, as respostas fora da vez (cartas viradas que a gente ativa no turno dos outros) e as animações. **As cartas ainda são de mentira** (`jogo/cartas.js`). As cartas de verdade vão sair das histórias da Coletânea. Na tela inicial dá para mudar as opções: quantas cartas na mão, quantas compra, quantas jogadas por turno (como no Monopoly Deal) etc.
 
