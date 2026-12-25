@@ -279,3 +279,4 @@ Não mexer, a não ser que o Carlos libere.
 - [x] Nomes de verdade de volta no jogo e nas cartas (24/12). Feito na v166, no computador dele.
 - [x] Publicar os nomes reais no GitHub e no site (24/12, com o sim dele): lista em `jogo/nomes.js`, no ar na v113 do site. O último nome que estava de fora entrou na v114, também com o sim dele.
 - [ ] Artes definitivas das 90 cartas da v166 (24/12): as de hoje são montagens com os personagens e objetos do jogo. Pedidos na PARTE 12 de `acervo/PROMPTS-HISTORIA.txt`. Depende de reconectar o Claude no Chrome.
+- [ ] Repositório privado no GitHub, só para guardar, e a versão jogável só no computador do Carlos (25/12). Ele tinha acabado de liberar a publicação do Modo História no site e mudou de ideia: **não publicar nada até ele pedir de novo**. Falta trocar a visibilidade no GitHub, com ele dentro da conta. A Coletânea fica no mesmo repositório e sai do ar junto.
