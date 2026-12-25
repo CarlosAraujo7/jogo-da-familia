@@ -9,7 +9,7 @@ Fase atual: **juntar histórias, pessoas e fotos** na Coletânea. As cartas vêm
 
 ## Coletânea (site)
 
-- Site: `coletanea/`. **Fora do ar desde 25/12/2026**, com o jogo, a pedido do Carlos: nada vai para o `main` nem para site nenhum até ele pedir de novo. Servidor: `backend/Code.gs` (Google Apps Script).
+- Site: `coletanea/` (GitHub Pages). Servidor: `backend/Code.gs` (Google Apps Script).
 - Ao mudar arquivos do site, aumente o `?v=N` em `coletanea/index.html`.
 - Ao mudar o `Code.gs`, o Carlos precisa colar o arquivo novo no Apps Script, pôr o código da família na linha 14 e implantar uma **nova versão**.
 - Na planilha, a família só deve ler. Para mudar, use o site (o servidor conserta abas mexidas, mas é melhor evitar).
@@ -35,7 +35,7 @@ Fase atual: **juntar histórias, pessoas e fotos** na Coletânea. As cartas vêm
 
 ## Mesa de teste (jogo)
 
-- `jogo/` (só no computador do Carlos, por `Jogar.bat`): protótipo do duelo no celular em pé, contra robôs. `cartas.js` tem as cartas da família; `motor.js` tem as regras (estado, ações, efeitos, robôs e turno), sem nada de tela; `jogo.js` tem a tela (desenho, animações, sons e toques). O motor pede tudo o que é visual à `tela` (`Motor.ligar` no jogo.js).
+- `jogo/` (GitHub Pages): protótipo do duelo no celular em pé, contra robôs. `cartas.js` tem as cartas da família; `motor.js` tem as regras (estado, ações, efeitos, robôs e turno), sem nada de tela; `jogo.js` tem a tela (desenho, animações, sons e toques). O motor pede tudo o que é visual à `tela` (`Motor.ligar` no jogo.js).
 - Teste das regras no terminal: `node ferramentas/duelo_teste.js <semente> <jogadores> <partidas>` roda partidas inteiras entre robôs. No navegador (localhost), `?robo&semente=N` repete a mesma partida.
 - Cada carta liga a sua arte pelo campo `foto` (o nome do arquivo, sem extensão). As **artes** das cartas (os desenhos do Gemini) ficam no site, em `jogo/artes/`: o Carlos liberou (17/12/2026). As **fotos** originais continuam fora do repositório.
 - Depois de baixar artes novas, rode `python -I ferramentas/artes_jogo.py`: ele copia, reduzidas, só as artes que as cartas usam e atualiza `jogo/artes/lista.js`. Toda arte nova pede uma carta em `cartas.js`.
