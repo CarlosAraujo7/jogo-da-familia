@@ -208,7 +208,7 @@
       `<button class="${(cfg.modo || 'robos') === v ? 'on' : ''}" data-modo="${v}"${REDE.sala && v === 'robos' ? ' disabled' : ''}><b>${r}</b><small>${s2}</small></button>`).join('')}</div>`;
     if (ehComputador()) { inicio.innerHTML = htmlInicioPc(ops, resumo, online, convidado, s); return; }
     inicio.innerHTML = `
-      <header class="ini-topo"><img src="icones/icone-192.png?v=5" alt=""><div><small>${online ? 'Duelo online' : 'Mesa de teste'}</small><h1>Duelo</h1></div></header>
+      <header class="ini-topo"><img src="icones/icone-192.png?v=5" alt=""><div><small>${online ? 'Duelo online' : 'Mesa de teste'}</small><h1>Duelo</h1></div></header>${matchMedia('(min-width: 1000px) and (pointer: fine)').matches ? `<button class="ini-linha" data-aba="historia" style="width:100%;margin-bottom:14px">${ic('livro')}<span><b>Modo História</b><small>Carlos x Virna: fantasia e espaço</small></span>${ic('fim', 'seta-sec')}</button>` : ''}
       ${modos}
       ${online ? htmlOnline() : `<section class="ini-quem">
         <h2>Quem é você?</h2>
