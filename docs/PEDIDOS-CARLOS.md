@@ -34,7 +34,7 @@ Nomes: neste arquivo, só Carlos, Virna, Pedro e Milena aparecem com o nome real
 - [x] Artes nítidas no Cemitério do adversário e nas invocações que aparecem grandes.
 - [x] Ver a carta da Sincro antes de fazer (carta, força e efeito).
 - [x] Sincro e casamento pelo baralho extra: pilha em dourado quando dá, opções ao clicar e escolha de quem vai.
-- [ ] Temas novos: Ninja e Meninas Superestressadas. Cartas, regras e cenas prontas; faltam artes definitivas no Gemini.
+- [x] Temas novos: Ninja e Meninas Superestressadas, com as 88 artes e 4 cenários do Gemini. Falta o Carlos aprovar os nomes e as piadas, que foram inventados.
 
 ### Ajustes da v170 (26/12/2026)
 - [x] Menu que se esticava e mostrava uma barra embaixo a cada clique

@@ -194,7 +194,7 @@
   // tabuleiros para escolher: os feitos para isso primeiro, depois os cenários dos Lugares
   const TABULEIROS = { auto: 'Automático', mesa: 'Crochê, de noite', 'mesa-dia': 'Crochê, de dia', chita: 'Chita', feltro: 'Feltro verde', varanda: 'Varanda' };
   const nomeTabuleiro = id => TABULEIROS[id || 'auto'] || (CARTAS[id] ? CARTAS[id].nome : id);
-  const ordemTabuleiros = () => [...Object.keys(TABULEIROS).filter(id => CAMPOS.has(id)), ...[...CAMPOS].filter(id => !TABULEIROS[id]).sort((a, b) => nomeTabuleiro(a).localeCompare(nomeTabuleiro(b)))];
+  const ordemTabuleiros = () => [...Object.keys(TABULEIROS).filter(id => CAMPOS.has(id)), ...[...CAMPOS].filter(id => !TABULEIROS[id] && (pc() || !/^(nin|her)[A-Z]/.test(id))).sort((a, b) => nomeTabuleiro(a).localeCompare(nomeTabuleiro(b)))];
 
   /* Tela inicial: o essencial na frente (quem joga, contra quantos, começar). Regras e tela ficam recolhidas. */
   const abertos = new Set();
@@ -1278,7 +1278,8 @@
   const urlCampo = id => `campos/${pc() && CAMPOS_PC.has(id) ? 'pc/' : ''}${id}.jpg?v=${window.CAMPOS_V || VERSAO}`;
   const urlMini = id => `campos/mini/${id}.jpg?v=${window.CAMPOS_V || VERSAO}`;
   // sem Lugar: o tabuleiro escolhido no menu; no automático, a mesa da sala (de dia no tema claro)
-  const campoPadrao = () => urlCampo(cfg.tabuleiro && cfg.tabuleiro !== 'auto' && CAMPOS.has(cfg.tabuleiro) ? cfg.tabuleiro
+  const CASA_TEMA = { ninja: 'ninVila', heroi: 'herCidade' }; // v171: os temas novos começam no lugar deles
+  const campoPadrao = () => S && quatro() && (!cfg.tabuleiro || cfg.tabuleiro === 'auto') && CAMPOS.has(CASA_TEMA[cfg.mundo]) ? urlCampo(CASA_TEMA[cfg.mundo]) : urlCampo(cfg.tabuleiro && cfg.tabuleiro !== 'auto' && CAMPOS.has(cfg.tabuleiro) ? cfg.tabuleiro
     : temaClaro() && CAMPOS.has('mesa-dia') ? 'mesa-dia' : 'mesa');
   let campoAtual = null, IM = null; // IM: imersão do Modo História (imersao-historia.js), ligada mais abaixo
   function trocarCampo(url, lugar) {
