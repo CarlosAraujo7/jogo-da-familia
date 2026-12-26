@@ -1515,7 +1515,7 @@ html[data-giro="90"] .fim-lista { flex-direction: row; flex-wrap: wrap; justify-
 /* ===== computador (mouse e janela larga): a mesa ocupa a tela, com o leitor de cartas à esquerda ===== */
 html.pc .campo-bg::before, .campo-bg.pc::before { content: ""; position: absolute; inset: -40px; background: var(--fundo) center / cover no-repeat; filter: blur(22px) brightness(.5) saturate(.9); }
 html.pc .campo-bg .campo-img, .campo-bg.pc .campo-img { background-size: cover !important; filter: blur(1.5px) brightness(.85); transform: scale(1.02); }
-html.pc .campo-bg .campo-img:not(:last-child) { opacity: 0; }
+html.pc .campo-bg .campo-img:not(:last-child):not(.troca) { opacity: 0; }
 html.pc .campo-bg::after { background: radial-gradient(90% 90% at 50% 50%, transparent 40%, rgba(0, 0, 0, .5)); }
 .mesa.pc { column-gap: 22px; row-gap: 10px; padding: 0 16px 0;
   grid-template-columns: var(--hud) 1fr var(--dir); grid-template-rows: 40px auto 1fr auto;
@@ -3256,3 +3256,16 @@ body[data-mundo-h="espaco"] .cena-hist .ch-legenda { font-family: var(--texto), 
 .mesa.pc.hist.m4 > .bt-placar:hover { filter: brightness(1.2); }
 .mesa.pc.hist.m4 .centro .med-lugar { left: min(calc(var(--campo-dir, 1225px) + 150px), calc(100vw - 134px)); }
 .reacao-pc.m4.deles { z-index: 60; } .reacao-pc.m4.deles .rp-rosto { width: clamp(96px, 7.4vw, 142px); border-radius: 12px; } .reacao-pc.m4.deles .rp-fala { margin-bottom: 10px; padding: 8px 12px; font-size: clamp(14px, 1vw, 17px); }
+
+/* ===== v169 · pedidos da mesa de 4 (26/12/2026) ===== */
+/* a ligação do Equipamento: um cordão firme, sem pontilhado; e nenhum outro tracejado no duelo novo */
+.mesa.pc.hist svg.elos path { stroke: #e3b765; stroke-width: 4; stroke-dasharray: none; animation: none; filter: none; }
+.mesa.pc.hist svg.elos path.fora { stroke: #2a1a0c; stroke-width: 9; }
+.mesa.pc.hist svg.elos.so-hov path.on { opacity: 1; stroke-width: 4; }
+.mesa.pc.hist svg.elos.so-hov path.fora.on { opacity: .85; stroke-width: 9; }
+body.hist-on .fx.mira-anel::after, body.hist-on .corrente-selo i::before { border-style: solid; animation: none; }
+body.hist-on .corrente-fio line { stroke-dasharray: none; animation: none; }
+/* v169: qual Sincro ou Fusão cada botão faz */
+.af b small { display: block; margin-top: 3px; max-width: 13em; white-space: normal; font-size: 12px; font-weight: 600; line-height: 1.15; opacity: .92; }
+.acoes-flut .af:has(small) { width: 124px; }
+.acoes-flut .af b:has(small) { border-radius: 12px; padding: 4px 10px 5px; }

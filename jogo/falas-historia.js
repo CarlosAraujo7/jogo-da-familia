@@ -10,13 +10,28 @@ window.FALAS_HIST = {
     sincro: ['Dois viram um!', 'Juntos é melhor.'],
     indireta: ['Caiu na indireta!', 'Eu avisei. Baixinho.', 'Era para você mesmo.'],
     direto: ['Ninguém para te defender?', 'Direto ao assunto!', 'Passagem livre!'],
-    dor: ['Ai! Essa doeu!', 'Justo eu?', 'Tem mais gente na mesa!', 'Ui! Pegou em cheio!'],
+    dor: ['Ai! Essa doeu!', 'Justo eu?', { t: 'Tem mais gente na mesa!', min: 3 }, 'Ui! Pegou em cheio!'],
     critico: ['Ainda estou no jogo!', 'Olha a minha paciência...', 'Agora mexeram comigo.'],
     cura: ['Respirei. Voltei.', 'Paciência renovada!'],
     anulado: ['Ei! Eu estava usando isso!', 'Assim não vale!'],
     perdeChefe: ['Logo essa carta?', 'Isso vai ter volta.'],
     susto: ['Eita!', 'De onde saiu isso?', 'Ih... ferrou.'],
     vitoria: ['Toma essa!', 'Mais um pra conta!', 'É assim que se joga!'],
+    // v169 · a mesa de 3 e 4 conversa: quem ataca provoca, e quem está de fora comenta
+    ataca: ['Nada pessoal!', 'Estava muito sossego aí.', 'Alguém tinha que começar.', 'É só um jogo... toma!'],
+    plateia: ['Ainda bem que não foi comigo.', 'Bem feito! Hahaha!', 'Briguem à vontade.', 'Continuem, eu só estou olhando.', 'Passa a pipoca!', 'Enquanto isso, eu descanso.', 'Isso, se resolvam aí.'],
+    plateiaLider: ['Isso, em quem está ganhando!', 'Finalmente alguém teve coragem.', 'Concordo com esse ataque.'],
+    plateiaDireto: ['Vixe! Direto na Paciência!', 'Ai. Essa doeu até em mim.', 'Ainda bem que não foi comigo.', 'Quem mandou ficar sem ninguém?', 'Bem feito! Hahaha!'],
+    forte: ['Eita, esse veio com tudo.', 'Alguém segura isso aí!', 'Finge que eu não estou aqui.', 'Esse aí não é para mim, né?', 'Olha o tamanho disso!'],
+    saiu: ['Ah, não! Logo agora?', 'Vou torcer contra todo mundo.', 'Tá bom, tá bom. Saí.'],
+    plateiaSaiu: ['Um a menos!', 'Vai fazer falta. Mentira.', 'Já foi? Nem deu tempo de sentir saudade.', 'Guarda um lugar na plateia pra mim.'],
+  },
+  // quem sai em defesa de quem ("quem fala>quem apanhou")
+  laco: {
+    'Virna>Carlos': ['Ei! No meu grande amor, não!'], 'Carlos>Virna': ['Ei! No meu grande amor, não!', 'Mexeu com a Virna, mexeu comigo.'],
+    'Milena>Virna': ['Na minha prima, não!'], 'Virna>Milena': ['Na minha prima, não!'],
+    'Pedro>Carlos': ['Ô! No meu amigo, não!'], 'Carlos>Pedro': ['Ô! No meu amigo, não!'],
+    'Pedro>Milena': ['Na Milena, não!'], 'Milena>Pedro': ['No Pedro, só eu!'],
   },
   fantasia: {
     Carlos: {

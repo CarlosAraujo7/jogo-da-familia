@@ -11,6 +11,22 @@ Para o agente que for trabalhar:
 Os pedidos de regra, efeito e mesa feitos para o celular ou para 4 jogadores contam também para o Modo História, sempre que fizerem sentido no 1x1 do computador.
 Nomes: neste arquivo, só Carlos, Virna, Pedro e Milena aparecem com o nome real; os outros usam os apelidos das cartas. No jogo, o `jogo/nomes.js` mostra os nomes liberados em 24/12/2026.
 
+## Mesa de 3 e 4 pessoas no computador (pedidos de 26/12/2026, v169)
+
+- [x] Tirar o limite de 4 ações por rodada.
+- [x] Trocar a animação das cartas se destruindo ao perder o duelo.
+- [x] Lugar entrando sem piscar.
+- [x] Balão de fala sem cortar o outro e sem sumir rápido.
+- [x] Falas em mais momentos: invocação forte e ataque a outra pessoa.
+- [x] Sincro de Carlos e Pedro (amigos) e de Virna e Milena (primas), mais cópias e mais Fusões.
+- [x] Os quatro com o mesmo tipo de combo (chamar um parceiro e fazer Sincro), com o equilíbrio medido.
+- [x] Sacrifício sem a barra de luz vertical.
+- [x] Um Lugar novo não remove o outro.
+- [x] Painel lateral da carta mais estreito.
+- [x] Ligação entre Personagem e equipamento sem pontilhado (nenhuma animação pontilhada).
+- [x] "Tem mais gente na mesa" só quando ainda há mais gente viva.
+- [x] Menu suspenso da carta sem piscar nem fechar sozinho.
+
 ## Leis e regras fixas
 
 - **Lei 1 (20/12):** só se mexe no **Modo História, Carlos x Virna, 1x1, no computador**. Tudo novo fica atrás de `hist()` (JS) ou `.mesa.hist` (CSS). As outras mesas (o celular, os 4 jogadores e a mesa de sempre) não mudam.

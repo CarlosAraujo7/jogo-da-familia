@@ -177,31 +177,37 @@ window.ImersaoHistoria = function (T) {
   function justa(el) { const r = document.createRange(); r.selectNodeContents(el); const w = r.getBoundingClientRect().width / (el.getBoundingClientRect().width / el.offsetWidth || 1); if (w) { el.style.boxSizing = 'content-box'; el.style.width = Math.ceil(w + 1) + 'px'; } }
   const voltas = new Map(); let ultima = -1e9;
   function frase(P, sit) {
-    const h = T.S().historia, F = window.FALAS_HIST || {}, M = (h ? F[h.mundo] || F.fantasia : 0) || {}, L = !h ? (F.familia || {})[sit] : ((M[(P.nome || '').split(/[ ,]/)[0]] || {})[ladoDe(P)] || {})[sit];
+    const h = T.S().historia, F = window.FALAS_HIST || {}, M = (h ? F[h.mundo] || F.fantasia : 0) || {}; let L = !h ? (F.familia || {})[sit] : ((M[(P.nome || '').split(/[ ,]/)[0]] || {})[ladoDe(P)] || {})[sit];
     if (!L || !L.length) return '';
+    if (!h) { const n = T.S().jogadores.filter(x => !x.fora).length; L = L.filter(x => !x.t || n >= x.min).map(x => x.t || x); if (!L.length) return ''; } // v169: frase que só vale com 3 ou mais na mesa
     // passa por todas antes de repetir
-    const k = P.id + sit; let v = voltas.get(k); if (!v || !v.length) { v = lista(L.length, i => i).sort(() => rnd() - .5); voltas.set(k, v); }
+    const k = P.id + sit + L.length; let v = voltas.get(k); if (!v || !v.length) { v = lista(L.length, i => i).sort(() => rnd() - .5); voltas.set(k, v); }
     return L[v.pop()];
   }
   /* um balão junto do retrato. Não segura o jogo e não cobre o campo; uma fala a cada ~6 s, a não ser as importantes */
-  function fala(P, sit, { forte = false, chance = 1, espera = 0, texto = '', vezes = 6 } = {}) {
+  /* v169: cada pessoa tem o seu balão. O de um não tira o do outro, e quem já está falando termina a frase: a fala importante
+     espera a vez, a outra se perde. O balão também espera o quadro grande de reação da mesma pessoa sair. */
+  const falando = new Map(); // id → até quando
+  function fala(P, sit, { forte = false, chance = 1, espera = 0, texto = '', vezes = 6, plateia = false } = {}) {
     if (!P || !ligado('falasHist') || (chance < 1 && rnd() > chance)) return;
-    if (espera) { setTimeout(() => fala(P, sit, { forte, texto, vezes }), tempo(espera)); return; }
-    const agora = performance.now(); if (!forte && agora - ultima < 6000) return;
-    const S = T.S(); if (!S || S.fim) return;
+    if (espera) { setTimeout(() => fala(P, sit, { forte, texto, vezes, plateia }), tempo(espera)); return; }
+    const agora = performance.now(), mesa4 = T.S() && T.S().jogadores.length > 2; if (!forte && !plateia && agora - ultima < (mesa4 ? 4200 : 6000)) return;
+    const S = T.S(); if (!S || S.fim || (P.fora && sit !== 'saiu')) return;
+    const ocupado = Math.max(falando.get(P.id) || 0, document.querySelector(`.reacao-pc[data-de="${P.id}"]`) ? agora + 500 : 0);
+    if (agora < ocupado) { if (forte && vezes > 0) setTimeout(() => fala(P, sit, { forte, texto, vezes: vezes - 1 }), Math.min(1500, ocupado - agora + 120)); return; }
     const el = T.elJog(P), pn = el && (el.classList.contains('meu-info') ? el : el.querySelector('.op-cab')); if (!pn) return;
     // já tem alguém falando grande (pose de corpo inteiro, cena ou entrada de chefe): a fala importante espera, a outra se perde
     if (document.querySelector('.cena-hist,.cara-hist,.chefe-entra,.reacao-corpo.' + (P.id === T.eu() ? 'meu' : 'deles'))) { if (forte && vezes > 0) setTimeout(() => fala(P, sit, { forte, texto, vezes: vezes - 1 }), 700); return; }
     const txt = texto || frase(P, sit); if (!txt) return;
     ultima = agora;
     const meu = P.id === T.eu(), r = pn.getBoundingClientRect(), d = document.createElement('div');
-    document.querySelectorAll('.fala-hist.' + (meu ? 'meu' : 'deles')).forEach(x => x.remove());
     d.className = 'fala-hist ' + (meu ? 'meu' : 'deles'); d.textContent = txt;
     // o botão da habilidade fica colado no painel: o balão sai depois dele, para não tampar
     const hb = document.querySelector('.mesa .cap-hab.' + (meu ? 'meu' : 'deles')), h = hb && hb.getBoundingClientRect(), tem = h && h.height, topo = tem ? Math.min(r.top, h.top) : r.top, base = tem ? Math.max(r.bottom, h.bottom) : r.bottom;
     if (meu) d.style.cssText = `left:${r.left + 6}px;bottom:${innerHeight - topo + 14}px`; else d.style.cssText = `right:${innerWidth - r.right + 6}px;top:${base + 14}px`;
     document.body.append(d); justa(d);
-    const D = lim(1100 + txt.length * 42, 1900, 3600), y = meu ? 8 : -8;
+    const D = lim(1600 + txt.length * 58, 2600, 5000), y = meu ? 8 : -8;
+    falando.set(P.id, agora + D);
     d.animate([{ opacity: 0, transform: `translateY(${y}px) scale(.94)`, easing: 'cubic-bezier(.2,.8,.3,1)' }, { opacity: 1, transform: 'none', offset: 190 / D }, { opacity: 1, transform: 'none', offset: 1 - 200 / D }, { opacity: 0, transform: `translateY(${y * .5}px)` }], { duration: D, fill: 'both' }).finished.then(() => d.remove(), () => d.remove());
   }
   // a frase grande das poses de corpo inteiro também sai daqui
@@ -266,12 +272,27 @@ window.ImersaoHistoria = function (T) {
 
   /* ================= o que acontece no duelo ================= */
   const outro = (P, alvo) => T.rival(P, alvo);
+  /* v169 · a plateia (mesa de 3 ou 4): quem não está na briga comenta. De preferência quem tem laço com quem apanhou
+     ("Na minha prima, não!"); senão, qualquer um dos que sobraram. */
+  let ultPlateia = -1e9;
+  function plateia(sit, fora, { chance = .6, espera = 600, alvo = null } = {}) {
+    const S = T.S(), agora = performance.now(); if (!T.hist() || !S || S.jogadores.length < 3 || agora - ultPlateia < 5200) return;
+    const V = S.jogadores.filter(x => !x.fora && !fora.includes(x) && agora > (falando.get(x.id) || 0)); if (!V.length || rnd() > chance) return;
+    const nome = x => (x.nome || '').split(/[ ,]/)[0], L = (window.FALAS_HIST || {}).laco || {}, amigo = alvo && V.find(x => L[nome(x) + '>' + nome(alvo)]);
+    const Q = amigo && rnd() < .5 ? amigo : V[Math.floor(rnd() * V.length)], pr = Q === amigo ? L[nome(Q) + '>' + nome(alvo)] : null;
+    ultPlateia = agora; fala(Q, sit, { plateia: true, espera, texto: pr ? pr[Math.floor(rnd() * pr.length)] : '' });
+    reage(Q, pr ? 'susto' : /forte/.test(sit) ? 'susto' : 'vitoria', 1800);
+  }
+  const lider = P => { const V = T.S().jogadores.filter(x => !x.fora).sort((a, b) => b.paciencia - a.paciencia); return V.length > 2 && V[0] === P && V[0].paciencia > V[1].paciencia; };
   const ev = {
     chefe: P => { fala(P, 'chefe', { forte: true }); reage(P, 'ataque', 2200); reage(outro(P), 'susto', 2600); },
     sincro: P => { fala(P, 'sincro', { forte: true }); reage(P, 'vitoria', 2200); reage(outro(P), 'susto', 2200); },
     indireta: P => { fala(P, 'indireta', { chance: .8 }); reage(P, 'vitoria', 2000); reage(outro(P), 'susto', 2200); },
-    direto: (P, alvo) => { fala(P, 'direto', { chance: .8 }); reage(P, 'ataque', 1900); reage(outro(P, alvo), 'susto', 1200); },
-    ataque: P => reage(P, 'ataque', 1300),
+    direto: (P, alvo) => { if (T.S().jogadores.length > 2 && alvo) plateia('plateiaDireto', [P, alvo], { alvo, espera: 1200 }); fala(P, 'direto', { chance: .8 }); reage(P, 'ataque', 1900); reage(outro(P, alvo), 'susto', 1200); },
+    ataque: (P, alvo) => { reage(P, 'ataque', 1300); if (T.S().jogadores.length < 3 || !alvo) return; fala(P, 'ataca', { chance: .3 }); plateia(lider(alvo) && rnd() < .5 ? 'plateiaLider' : 'plateia', [P, alvo], { alvo, espera: 900 }); },
+    // alguém chamou um Personagem forte: quem chamou se gaba ou alguém do outro lado se assusta
+    invoca: (P, c) => { if (T.S().jogadores.length < 3 || ((c.nivel || 0) < 5 && (c.atk || 0) < 2300)) return; if (rnd() < .45) fala(P, 'chefe', { espera: 500, plateia: true }); else plateia('forte', [P], { chance: .9, espera: 700 }); },
+    saiu: P => { fala(P, 'saiu', { forte: true, vezes: 0 }); plateia('plateiaSaiu', [P], { chance: 1, espera: 1500 }); },
     anulado: P => { fala(P, 'anulado', { chance: .75 }); reage(P, 'susto', 2000); },
     perdeChefe: P => { fala(P, 'perdeChefe', { forte: true, espera: 500 }); reage(P, 'dor', 2600); reage(outro(P), 'vitoria', 2400); },
     vez: P => { const S = T.S(); if (S.turno >= 3) fala(P, noFim(P) ? 'critico' : 'vez', { chance: .34, espera: 700 }); },

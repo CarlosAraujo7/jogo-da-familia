@@ -76,6 +76,16 @@ window.GolpesHistoria = function (T) {
     sincMalConselho: { t: 'feixe', e: 'trevas', n: 'Ata de Quarenta Páginas', chefe: 1 },
     sincMalFofoca: { t: 'perguntas', e: 'trevas', n: 'Fiquei Sabendo' },
     sincMalMadrugada: { t: 'escudo', e: 'trevas', n: 'Hora Extra' },
+    // v169: Sincros e Fusões da mesa de 3 e 4 pessoas
+    sincFamAmigos: { t: 'dupla', e: 'fogo', n: 'Dois Contra Um', chefe: 1 }, sincFamPrimas: { t: 'gata', o: 'gatamae', e: 'luz', n: 'Olhar de Prima', chefe: 1 },
+    sincFamXiaomi: { t: 'feixe', e: 'fogo', n: 'Carga Rápida' }, sincFamIphone: { t: 'feixe', e: 'luz', n: 'Flash Ligado' },
+    sincFamQuatro: { t: 'perguntas', e: 'terra', n: 'Cadê a Chave?' }, sincFamTurma: { t: 'caneca', e: 'fogo', n: 'Brinde Mal Dado' },
+    sincFamCochilo: { t: 'travesseiro', e: 'luz', n: 'Ronco em Coro' },
+    sincFantAmigos: { t: 'dupla', e: 'arcano', n: 'Mapa e Martelo', chefe: 1 }, sincFantPrimas: { t: 'lhama', o: 'lhamabranca', e: 'luz', n: 'Lhama Abençoada', chefe: 1 },
+    sincMusAmigos: { t: 'musica', e: 'fogo', n: 'Dueto no Talo', chefe: 1 }, sincMusPrimas: { t: 'musica', e: 'luz', n: 'Duas Vozes', chefe: 1 },
+    sincMusBis: { t: 'musica', e: 'divino', n: 'Mais Uma!' }, sincMusGrade: { t: 'perguntas', e: 'fogo', n: 'Grito da Grade' },
+    sincEspAmigos: { t: 'martelo', e: 'arcano', n: 'Aperto Final', chefe: 1 }, sincEspPrimas: { t: 'feixe', e: 'divino', n: 'Curva Fechada', chefe: 1 },
+    copiloto: { t: 'corpo', e: 'fogo', n: 'Sinal Amarelo', chefe: 1 }, guardasChave: { t: 'escudo', e: 'terra', n: 'Porta Trancada', chefe: 1 }, milenaIphone: { t: 'feixe', e: 'luz', n: 'Sorria!' },
   };
   // a altura do rosto na arte de cada um (% de cima para baixo), para a faixa mostrar o rosto e não a barriga
   const ROSTO = { histCarlosGuardiao: 22, histVirnaSantuario: 24, histCarlosProibido: 16, histVirnaCoroa: 27, fantCarlosMago: 15, fantCarlosRede: 46, fantPedroPaladino: 19, fantPedroArtifice: 21, histPedroSentinela: 28, fantPedroSono: 33,
@@ -723,5 +733,5 @@ window.GolpesHistoria = function (T) {
     if (K.res === 'segura') { barrado = K; if (MUNDO !== 'espaco' && !ESCUDO.src) ESCUDO.src = 'ui/emblema-escudo.webp'; }
     try { await tec.solta(K); } finally { if (barrado === K) barrado = null; }
   }
-  return { TAU, lim, mix, eo, ei, eio, ac, lista, ms, espera, soma, tinta, luz, clarear, marcarFim, jeitoEl: E => JEITO_EL[E], ergue, anteparo, revide, golpear, golpeDe, desfazer, jeitoDe, aquecer, explosao, labaredas, cena, nuvem, solta, selo, raio, anel, marca, meiaLua, objeto, arte, tem, rosto, PAL, GOLPES, TEC, ROSTO, JEITO, ponto, coice, arremesso };
+  return { get ultimoE() { return ultimo && performance.now() - ultimo.quando < 6000 ? ultimo.E : ''; }, TAU, lim, mix, eo, ei, eio, ac, lista, ms, espera, soma, tinta, luz, clarear, marcarFim, jeitoEl: E => JEITO_EL[E], ergue, anteparo, revide, golpear, golpeDe, desfazer, jeitoDe, aquecer, explosao, labaredas, cena, nuvem, solta, selo, raio, anel, marca, meiaLua, objeto, arte, tem, rosto, PAL, GOLPES, TEC, ROSTO, JEITO, ponto, coice, arremesso };
 };

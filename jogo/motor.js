@@ -94,6 +94,7 @@
     const c = { uid: 'c' + (++seq), id, ...CARTAS[id], dono, moita: false, defesa: false, buffAtk: 0, turnoEntrou: -1, mudou: false, atacou: false, baixadaTurno: -1 };
     S.todas.set(c.uid, c);
     if (S.nova && c.nivelHist) c.nivel = c.nivelHist; // v140: estrelas próprias do Modo História (para as Sincros de 1 e 2)
+    if (S.nova && !S.historia && (globalThis.COMBOS_MESA || {})[id]) c.hab = [COMBOS_MESA[id], ...(c.habHist || c.hab ? [].concat(c.habHist || c.hab) : [])]; // v169: na mesa de 3 ou 4, os quatro chamam um parceiro
     if (S.nova && c.naHistoria) Object.assign(c, c.naHistoria); // v166: na história a carta pode ter outro efeito (as outras mesas não mudam)
     return c;
   }
@@ -105,7 +106,7 @@
   }
   // as fusões de cada jogador nascem no Cartório (fora do baralho); casa = de quem é o Cartório
   function novaFusao(id, dono) {
-    const c = { uid: 'c' + (++seq), id, ...FUSOES[id], fusao: true, casa: dono, dono, moita: false, defesa: false, buffAtk: 0, turnoEntrou: -1, mudou: false, atacou: false, baixadaTurno: -1 };
+    const c = { uid: 'c' + (++seq), id, ...(FUSOES[id] || (globalThis.FUSOES_MESA || {})[id]), fusao: true, casa: dono, dono, moita: false, defesa: false, buffAtk: 0, turnoEntrou: -1, mudou: false, atacou: false, baixadaTurno: -1 };
     S.todas.set(c.uid, c);
     return c;
   }
@@ -220,7 +221,7 @@
   // v142 (Modo História): a Batalha pode ser travada (Toque de Recolher) ou encerrada no meio (Hora da Janta!)
   const travaBatalha = P => !S || !S.nova ? '' : P.semBatalha === S.turno ? 'Toque de recolher' : S.fimBatalha === S.turno ? 'A batalha acabou' : '';
   const nEsp = () => (S && S.esp) || nEspNovo();
-  const temJogada = () => !cfg.jogadas || S.jogadas < cfg.jogadas;
+  const temJogada = () => !cfg.jogadas || (S && S.nova) || S.jogadas < cfg.jogadas; // v169: a mesa de 3 e 4 no computador não tem limite de jogadas, como no Modo História
   /* Chamado (Invocação Especial): o Personagem cujo texto cita alguém entra da mão, sem sacrifício e sem
      gastar a Invocação Normal, se esse alguém estiver para cima no seu campo. Um Chamado por turno; gasta 1 jogada. */
   const chamaNomes = c => c.tipo !== 'parente' ? [] : [...new Set([].concat(c.chama || [], ...habs(c).filter(h => h.fx === 'casal').map(h => h.nomes || [])))];
@@ -420,6 +421,7 @@
     // quem sai: as cartas do campo apagam e se desfazem, e o lugar da pessoa fica cinza com um "Saiu!" carimbado
     await espera(900); // deixa o número do dano terminar antes do carimbo
     const area = elJog(P), els = [...P.monstros, ...P.fundo].filter(Boolean).map(elDe).filter(Boolean);
+    if (S.nova && S.jogadores.length > 2 && vivos().length > 1 && tela.saiuFx) tela.saiuFx(P); // v169
     if (S.nova && tela.quebraFinal) { await tela.quebraFinal(P); els.length = 0; if (!S.historia && area) golpe(area, 'Saiu!', 'forte'); } // Modo História: o campo e a mão se quebram um a um
     else if (area) { golpe(area, 'Saiu!', 'forte'); area.animate([{ filter: 'none' }, { filter: 'grayscale(1) brightness(.7)' }], { duration: 700, fill: 'forwards' }); }
     await Promise.all(els.map((el, i) => espera(i * 70).then(() => acabou(el.animate([{ filter: 'none', opacity: 1 }, { filter: 'grayscale(1) brightness(.55)', opacity: 1, offset: .4 }, { filter: 'grayscale(1) brightness(.3) blur(2px)', transform: 'translateY(10px) scale(.9)', opacity: 0 }], { duration: 560, easing: 'ease-in', fill: 'forwards' })))));
@@ -539,7 +541,7 @@
   function podeAtivarDaMao(P, c) {
     if (c.tipo === 'indireta') return 'Indireta só se usa respondendo';
     if (!temJogada()) return 'Acabaram as jogadas';
-    if (c.sub === 'lugar' && !P.fundo.includes(null) && !P.fundo.some(x => x && x.sub === 'lugar' && !x.moita)) return 'Sem espaço atrás';
+    if (c.sub === 'lugar' && !P.fundo.includes(null) && (S.nova || !P.fundo.some(x => x && x.sub === 'lugar' && !x.moita))) return 'Sem espaço atrás';
     if (c.sub === 'equip' && !P.fundo.includes(null)) return 'Sem espaço atrás';
     if (P.calado === S.turno) return 'Silêncio: neste turno você não usa Truques';
     if (c.sub === 'continua' && !P.fundo.includes(null)) return 'Sem espaço atrás';
@@ -634,7 +636,7 @@
     const quem = especial && quemChama(P, c);
     log(moita ? `${P.nome} baixou um Personagem virado.` : especial ? `Chamado: ${quem ? quem.nome : P.nome} chamou ${c.nome} (Invocação Especial, ATQ ${atk(c)}).` : `${P.nome} invocou ${c.nome} (ATQ ${atk(c)}).`);
     const animando = render();
-    await pouso(c); // brilho, "Chegou com tudo!" e efeito de entrada saem no mesmo instante do "tum", não depois da animação inteira
+    await pouso(c); if (!moita && tela.invocouFx) tela.invocouFx(P, c); // brilho, "Chegou com tudo!" e efeito de entrada saem no mesmo instante do "tum", não depois da animação inteira
     if (especial && P.id !== EU) await destaque(c, P, `Chamado por ${quem ? quem.nome : P.nome}`, 'fez uma Invocação Especial');
     if (especial) await chamadoFx(quem, c);
     else if (!moita && !S.nova) seloFx(c); // acende ao pousar, junto com o efeito de entrada (sem esperar o brilho acabar)
@@ -657,7 +659,7 @@
     if (!P.cartorio.includes(F) || !mats || mats.length !== F.materiais.length || mats.some(m => !ok(m))) return;
     const k = P.monstros.includes(mats[0]) ? P.monstros.indexOf(mats[0]) : P.monstros.indexOf(null);
     if (k < 0) return;
-    log(`Casamento! ${mats.map(m => m.nome).join(' + ')} viraram ${F.nome}.`);
+    log(`${F.uniao ? 'Juntaram' : 'Casamento'}! ${mats.map(m => m.nome).join(' + ')} viraram ${F.nome}.`);
     await casarFx(mats);
     for (const m of mats) paraCemiterio(m);
     tirar(F);
@@ -667,8 +669,8 @@
     const animando = render();
     await pouso(F);
     const el = elDe(F);
-    if (el) golpe(el, 'Casamento!', 'chamado');
-    if (P.id !== EU) await destaque(F, P, mats.map(nomeCurto).join(' + '), 'fez um Casamento');
+    if (el) golpe(el, F.uniao ? 'Juntaram!' : 'Casamento!', 'chamado');
+    if (P.id !== EU) await destaque(F, P, mats.map(nomeCurto).join(' + '), F.uniao ? 'juntou a dupla' : 'fez um Casamento');
     await seloFx(F);
     await entradaEpica(F);
     await usarHab(F, 'entrar');
@@ -687,18 +689,24 @@
     const n = F.nivel;
     const campo = P.monstros.filter(m => serveSincro(m) && (m.nivel || 4) === n).sort((a, b) => (a === com ? -1 : b === com ? 1 : atk(a) - atk(b)));
     if (com && campo[0] !== com) return null;
+    if (F.pede) { // v169: Sincro de dupla (amigos, primas): um material de cada nome
+      for (const a of campo) for (const b of campo) if (a !== b && servePar(F, a, b) && (!com || a === com)) return [a, b];
+      return null;
+    }
     return campo.length >= 2 ? campo.slice(0, 2) : null;
   }
-  const sincronias = (P, c) => (P.extra || []).filter(F => materiaisSincro(P, F, c));
+  const servePar = (F, a, b) => !F.pede || (a.nome.includes(F.pede[0]) && b.nome.includes(F.pede[1])) || (a.nome.includes(F.pede[1]) && b.nome.includes(F.pede[0]));
+  const umaDeCada = L => L.filter((F, i) => L.findIndex(x => x.id === F.id) === i); // cópias iguais aparecem uma vez no menu
+  const sincronias = (P, c) => umaDeCada((P.extra || []).filter(F => materiaisSincro(P, F, c)));
   function podeSincro(P, F) {
     if (S.fase !== 'principal' || S.vez !== P.id) return 'Espere a sua vez';
     if (S.batalha) return 'Só fora da batalha';
     if (!(P.extra || []).includes(F)) return 'Já está no campo';
-    if (!materiaisSincro(P, F)) return `Precisa de 2 Personagens de ${F.nivel} estrelas no campo`;
+    if (!materiaisSincro(P, F)) return F.pede ? `Precisa de ${F.pede.join(' e ')} de ${F.nivel} estrelas no campo` : `Precisa de 2 Personagens de ${F.nivel} estrelas no campo`;
     return '';
   }
   async function sincronizar(P, F, mats) {
-    if (!(P.extra || []).includes(F) || !mats || mats.length !== 2 || mats.some(m => J(m.dono) !== P || !noCampo(m) || !serveSincro(m) || (m.nivel || 4) !== F.nivel)) return;
+    if (!(P.extra || []).includes(F) || !mats || mats.length !== 2 || mats.some(m => J(m.dono) !== P || !noCampo(m) || !serveSincro(m) || (m.nivel || 4) !== F.nivel) || !servePar(F, mats[0], mats[1])) return;
     const k = P.monstros.indexOf(mats[0]);
     est(P, 'sincros');
     log(`Sincro! ${mats.map(m => m.nome).join(' + ')} (${F.nivel} + ${F.nivel} estrelas) viraram ${F.nome}.`);
@@ -750,7 +758,7 @@
     // (só vai para o meio se a fileira estiver cheia)
     let k = espaco(P, P.fundo);
     // fundo cheio e já tem um Lugar: o novo toma o lugar do velho, direto na casa
-    if (k < 0 && c.sub === 'lugar') {
+    if (k < 0 && c.sub === 'lugar' && !S.nova) {
       const v = P.fundo.findIndex(x => x && x.sub === 'lugar' && !x.moita);
       if (v >= 0) { const velho = P.fundo[v]; log(`${P.nome} saiu de ${velho.nome}.`); paraCemiterio(velho); k = v; }
     }
@@ -1277,6 +1285,22 @@
       log(`${c.nome} veio do baralho ajudar no mutirão (Invocação Especial, ${c.nivel || 4} estrelas).`); momento('invocacao', { de: P, carta: c, especial: true });
       await render(); await chamadoFx(null, c); await usarHab(c, 'entrar');
     },
+    // v169, mesa de 3 e 4: chama o parceiro das mesmas estrelas, em defesa e sem o efeito de entrada dele (1 vez por turno)
+    chamarPar: async e => {
+      const P = e.jogador, h = e.carta, k = P.monstros.indexOf(null);
+      if (P.parChamado === S.turno) return;
+      const ok = c => c.tipo === 'parente' && (c.nivel || 4) === h.nivel && h.nomes.some(x => c.nome.includes(x));
+      const c = [...P.mao.filter(ok), ...P.baralho.filter(ok)][0];
+      if (k < 0 || !c) { log(k < 0 ? 'Campo cheio: ninguém entrou.' : `Nenhum ${h.nomes[0]} de ${h.nivel} estrelas atendeu.`); flutuar(elJog(P), k < 0 ? 'Campo cheio' : 'Ninguém veio', 'info'); await render(); return; }
+      P.parChamado = S.turno;
+      const daMao = P.mao.includes(c);
+      tirar(c); if (!daMao) P.baralho.splice(P.baralho.indexOf(c), 1);
+      Object.assign(c, { moita: false, defesa: true, turnoEntrou: S.turno, mudou: false, atacou: false });
+      P.monstros[k] = c;
+      log(`${c.nome} atendeu ao chamado e veio ${daMao ? 'da mão' : 'do baralho'}, em defesa.`);
+      momento('invocacao', { de: P, carta: c, especial: true }); await render();
+      await chamadoFx(null, c);
+    },
     // Milena, Arqueira da Guilda: 300 de dano para cada Personagem seu no campo
     flechas: async e => {
       const n = N(e, 300) * e.jogador.monstros.filter(Boolean).length;
@@ -1474,7 +1498,7 @@
     // Setlist: conta os Truques que cada um ativou neste turno (a música vai crescendo)
     if (c.tipo === 'truque') { if (!S.setlist || S.setlist.turno !== S.turno) S.setlist = { turno: S.turno }; S.setlist[P.id] = (S.setlist[P.id] || 0) + 1; if (c.crescendo || P.mao.some(x => x.crescendo)) flutuar(elJog(P), `Setlist ×${S.setlist[P.id]}`, 'info'); }
     if (c.sub === 'lugar' && local(c) && !P.fora) {
-      const velho = P.fundo.find(x => x && x !== c && x.sub === 'lugar' && !x.moita);
+      const velho = !S.nova && P.fundo.find(x => x && x !== c && x.sub === 'lugar' && !x.moita); // v169: no duelo novo um Lugar não tira o outro
       if (velho) { log(`${P.nome} saiu de ${velho.nome}.`); paraCemiterio(velho); }
       const k = local(c) === 'fundo' ? -2 : espaco(P, P.fundo);
       if (k === -2) { Object.assign(c, { moita: false, contador: 0 }); log(`${P.nome} agora está em: ${c.nome}.`); }
@@ -1695,7 +1719,9 @@
     // Lugar
     for (const c of P.mao.filter(x => x.sub === 'lugar')) {
       if (!temJogada()) break;
-      if (P.fundo.some(x => x && x.sub === 'lugar' && !x.moita) || podeAtivarDaMao(P, c)) break;
+      const lug = P.fundo.filter(x => x && x.sub === 'lugar' && !x.moita);
+      if (S.nova ? lug.length > 2 || lug.some(x => x.id === c.id) || P.fundo.filter(x => !x).length < 3 : lug.length) { if (S.nova) continue; break; }
+      if (podeAtivarDaMao(P, c)) break;
       if (sorte() < .75) { await jogar(P, { a: 'ativarMao', c }); await espera(400); break; }
     }
     if (fora()) return;
@@ -1803,7 +1829,7 @@
       if (fora()) return;
     }
     // Sincro: troca dois Personagens iguais pela Sincro quando ela é mais forte que os dois
-    for (const F of [...(P.extra || [])].sort((a, b) => b.atk - a.atk)) {
+    for (const F of [...(P.extra || [])].sort((a, b) => !!b.pede - !!a.pede || b.atk - a.atk)) { // v169: as de dupla primeiro
       const ms = materiaisSincro(P, F);
       if (!ms || podeSincro(P, F) || F.atk < Math.max(...ms.map(atk)) + (F.nivel <= 2 ? 300 : 600) || sorte() < .1) continue;
       await jogar(P, { a: 'sincro', c: F, mats: ms }); await espera(450);
@@ -2008,7 +2034,7 @@
 
   async function turno() {
     const P = J(S.vez);
-    S.turno++; S.fase = 'compra'; S.jogadas = 0; S.invocacoes = 0; S.ui.sel = null; S.ui.filtro = null; S.batalha = false;
+    S.turno++; S.fase = 'compra'; S.jogadas = 0; S.invocacoes = 0; if (!S.nova) S.ui.sel = null; S.ui.filtro = null; S.batalha = false;
     for (const m of P.monstros) if (m) { m.atacou = false; m.mudou = false; m.duas = false; }
     P.atacadoPor.clear();
     if (S.nova) await voltarDasFerias(P);
@@ -2050,7 +2076,7 @@
     if (!humano(P)) await botTurno(P);
     else if (P.id === EU && AUTO) { await botTurno(P); await decidir(P, 'cmd', null, () => ({ a: 'encerrar' })); }
     else await turnoHumano(P);
-    S.fase = 'fim'; S.ui.sel = null; S.ui.ocupado = false;
+    S.fase = 'fim'; if (!S.nova) S.ui.sel = null; S.ui.ocupado = false;
     await faixaFase('fim', P);
     const cansaram = [];
     for (const m of P.monstros) if (m && m.cansado === S.turno) { m.cansado = null; if (!m.defesa && !m.moita) { m.defesa = true; cansaram.push(m); log(`${m.nome} cansou (efeito dela) e ficou em defesa.`); } }
@@ -2179,13 +2205,14 @@
     // v166: "Duelar de novo" joga o mesmo capítulo com outro sorteio de cartas
     const vez = HIST ? (HIST.vezes = (HIST.vezes || 0) + 1) - 2 : -1, sorteado = HIST && (vez >= 0 && HIST.outros && HIST.outros.length ? HIST.outros[vez % HIST.outros.length] : HIST.baralhos);
     if (HIST) for (const P of S.jogadores) { P.attr = 'familia'; P.mundo = HIST.mundo || 'fantasia'; P.lado = HIST.lados[P.nome]; P.baralho = embaralhar(sorteado[P.nome].filter(id => CARTAS[id]).map(id => novaCarta(id, P.id))); }
-    else for (const P of S.jogadores) { const L = comSorte(() => baralhoDoMundo(mundoDe(P), cfg.baralho)); P.attr = L.attr; P.mundo = L.mundo || 'familia'; P.baralho = embaralhar(L.map(id => novaCarta(id, P.id))); }
+    else for (const P of S.jogadores) { let L = comSorte(() => baralhoDoMundo(mundoDe(P), cfg.baralho)); if (S.nova && globalThis.comDuplas) L = comDuplas(L, L.mundo || 'familia'); P.attr = L.attr; P.mundo = L.mundo || 'familia'; P.baralho = embaralhar(L.map(id => novaCarta(id, P.id))); }
     // v151: no Modo História, a 2ª cópia (4ª, ...) de uma carta com fotoB usa a segunda versão da arte (pedido de 19/12: artes mais variadas dos 4)
     if (HIST) for (const P of S.jogadores) { const n = {}; for (const c of P.baralho) if (c.fotoB) c.arteB = ((n[c.id] = (n[c.id] || 0) + 1) % 2 === 0); }
     log(S.historia && S.historia.titulo ? `${S.historia.capitulo ? S.historia.capitulo + ': ' : ''}${S.historia.titulo}.` : S.jogadores.map(P => `${P.nome}: ${MUNDOS[P.mundo]}`).join(' · ') + '.');
-    for (const P of S.jogadores) P.cartorio = Object.keys(globalThis.FUSOES || {}).map(id => novaFusao(id, P.id));
+    const mesaNova = S.nova && !HIST; // v169: na mesa de 3 ou 4 há mais Fusões e duas cópias de cada Sincro de 3 e 4 estrelas
+    for (const P of S.jogadores) P.cartorio = Object.keys({ ...globalThis.FUSOES, ...(mesaNova && globalThis.FUSOES_MESA) }).map(id => novaFusao(id, P.id));
     // Modo História: cada lado tem o seu baralho extra de Sincros
-    for (const P of S.jogadores) P.extra = S.nova ? Object.keys(globalThis.SINCROS || {}).filter(id => (!HIST || globalThis.SINCROS[id].lado === P.lado) && (globalThis.SINCROS[id].mundo || 'fantasia') === P.mundo).map(id => novaSincro(id, P.id)) : [];
+    for (const P of S.jogadores) P.extra = S.nova ? Object.keys(globalThis.SINCROS || {}).filter(id => (!HIST || globalThis.SINCROS[id].lado === P.lado) && (globalThis.SINCROS[id].mundo || 'fantasia') === P.mundo).flatMap(id => mesaNova && globalThis.SINCROS[id].nivel >= 3 ? [id, id] : [id]).map(id => novaSincro(id, P.id)) : [];
     S.inicio = S.vez = Math.floor(sorte() * S.jogadores.length);
     if (tela.estado) tela.estado(S, EU, cfg);
     if (tela.abrirMesa) tela.abrirMesa();
