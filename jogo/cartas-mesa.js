@@ -51,6 +51,7 @@
     espCarlosCientista: chama('Pedro', 4, 'Ao entrar: chamou a manutenção.'), espPedroMaquinas: chama('Carlos', 4, 'Ao entrar: pediu os cálculos.'),
     espVirnaCapita: chama('Milena', 4, 'Ao entrar: chamou a piloto.'), espMilenaPiloto: chama('Virna', 4, 'Ao entrar: pediu a rota.'),
   };
+  Object.assign(window.COMBOS_MESA, window.COMBOS_TEMAS || {}); // v171: os temas novos (cartas-temas.js)
   /* Todo baralho da Família desta mesa leva as mesmas duplas (o resto continua sorteado), para ninguém ficar sem parceiro */
   window.DUPLAS_MESA = { familia: [['carlosPesquisador', 2], ['pedroGamer', 2], ['virnaEmCasa', 2], ['milenaLhamas', 2], ['carlosCavanhaque', 1], ['pedroVolei', 1], ['virnaSorriso', 1], ['milenaIphone', 1], ['carlosRede', 1], ['pedroSono', 1]] };
   window.comDuplas = (lista, mundo) => {

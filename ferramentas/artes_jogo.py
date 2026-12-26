@@ -14,6 +14,7 @@ Uso:  python -I ferramentas/artes_jogo.py [pasta-das-artes]
 """
 import hashlib
 import json
+import subprocess
 import re
 import sys
 from pathlib import Path
@@ -74,10 +75,21 @@ def chefes():
     return nomes
 
 
+def temas():
+    """v171: os temas novos (jogo/cartas-temas.js) montam o nome da arte no código; quem responde é o node: [todas, as de tela cheia]."""
+    js = ("globalThis.window=globalThis;for(const f of ['cartas','cartas-historia','cartas-historia-espaco','cartas-temas'])require('./jogo/'+f+'.js');"
+          "const m=c=>MUNDOS_PC[c.mundo],T=[...Object.values(CARTAS),...Object.values(FICHAS),...Object.values(SINCROS)].filter(m).map(c=>c.foto);"
+          "console.log(JSON.stringify([T,Object.keys(GOLPES_TEMAS).filter(i=>GOLPES_TEMAS[i].chefe).map(i=>(CARTAS[i]||SINCROS[i]).foto)]))")
+    t, g = json.loads(subprocess.run(['node', '-e', js], cwd=RAIZ, capture_output=True, text=True, encoding='utf-8', check=True).stdout)
+    return set(t), set(g)
+
+
 def main():
     DESTINO.mkdir(parents=True, exist_ok=True)
     querem = usadas()
-    grandes = chefes() | {n for n in querem if n.startswith(('carta-sincro-', 'carta-fusao-'))}
+    t, g = temas()
+    querem |= {n for n in t if not SO or SO in n}
+    grandes = chefes() | g | {n for n in querem if n.startswith(('carta-sincro-', 'carta-fusao-'))}
     feitas = []
     for arq in arquivos():
         if not arq.is_file() or not NOME.match(arq.name) or chave(arq.stem) not in querem:

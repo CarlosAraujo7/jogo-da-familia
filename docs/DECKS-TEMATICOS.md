@@ -213,6 +213,8 @@ Para cada um: a lore em uma frase, o que cada um faz (sugestão, para a família
 - **Copa da Família:** futebol de várzea. Mecânica: **Escalação**, com bônus para cada posição diferente no campo (goleiro, zagueiro, atacante…).
 - **Cyberpunk Fortaleza:** um futuro de neon (só na lore: na arte, cores sóbrias, como pede o visual do jogo). Mecânica: **Hackear**, que vira uma carta do adversário por um turno.
 
+> **Feitos na v171 (26/12/2026):** a Vila Ninja (`ninja`, Vila Oculta do Cafezinho) e as Heroínas (`heroi`, Meninas Superestressadas), em `jogo/cartas-temas.js`, só na mesa de 3 e 4 do computador.
+
 ## Ordem de trabalho sugerida
 
 1. A família escolhe as classes da Fantasia (ou troca o mundo inicial) e a ordem dos outros mundos.

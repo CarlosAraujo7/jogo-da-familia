@@ -5,7 +5,7 @@
 (() => {
   'use strict';
   // as regras ficam no motor.js; aqui só a tela (desenho, animações, sons e toques)
-  const { sincronias, materiaisSincro, podeSincro, AUTO, CANCELA, FimDeJogo, J, N, NOMES, adversarios, alvosDeAtaque, alvosPossiveis, apanhou, atacar, ativavel, atk, baixar, casamentos, casar, chamaNomes, coroa, dano, def, descEvento, destruir, efsLugar, espaco, eu, habAtivar, fonteRapida, habs, invocar, jogar, local, log, materiais, nEsp, nTrib, noCampo, nomeCurto, novaCarta, novoJogo, outros, pacInicial, partida, perguntar, podeAtacar, podeAtivarDaMao, podeAtivarNoCampo, podeBaixar, podeCasar, podeChamar, podeInvocar, podeJogarDaMao, podeMudar, podeUsarEfeito, prontoM, protegido, quemChama, rodar, semAtaque, travaBatalha, serve, sorte, tirar, turno, vivos } = window.Motor;
+  const { combosExtra, podeExtra, extraPronto, AUTO, CANCELA, FimDeJogo, J, N, NOMES, adversarios, alvosDeAtaque, alvosPossiveis, apanhou, atacar, ativavel, atk, baixar, casamentos, casar, chamaNomes, coroa, dano, def, descEvento, destruir, efsLugar, espaco, eu, habAtivar, fonteRapida, habs, invocar, jogar, local, log, materiais, nEsp, nTrib, noCampo, nomeCurto, novaCarta, novoJogo, outros, pacInicial, partida, perguntar, podeAtacar, podeAtivarDaMao, podeAtivarNoCampo, podeBaixar, podeCasar, podeChamar, podeInvocar, podeJogarDaMao, podeMudar, podeUsarEfeito, prontoM, protegido, quemChama, rodar, semAtaque, travaBatalha, serve, sorte, tirar, turno, vivos } = window.Motor;
   const tela = {};
 
   const COR = { Carlos: '#4a8fe0', Virna: '#e0557f', Pedro: '#3fb26f', Milena: '#a36be0' };
@@ -179,7 +179,9 @@
     </div></div>`;
   }
   // escolha do mundo do baralho (Família, Fantasia ou Surpresa)
-  const htmlMundo = k => `<div class="seg grande mundos">${OPCOES[k][1].map(([v, r]) => `<button class="${cfg[k] === v ? 'on' : ''}" data-k="${k}" data-v='${JSON.stringify(v)}'>${r}<small>${v === 'familia' ? 'cartas reais' : v === 'fantasia' ? 'Reinos de Fantasia' : v === 'musica' ? 'turnê da banda' : v === 'espaco' ? 'a nave' : 'sorteia'}</small></button>`).join('')}</div>`;
+  // v171: os temas novos só aparecem no computador, com 3 ou 4 na mesa
+  const mundosDe = k => { const L = OPCOES[k][1]; if (!ehComputador() || cfg.adversarios < 2 || cfg.modo === 'online' || !window.MUNDOS_PC) return L; const curto = { ninja: 'Ninja', heroi: 'Heroínas' }; return [...L.slice(0, -1), ...Object.keys(MUNDOS_PC).filter(prontoM).map(m => [m, curto[m]]), L[L.length - 1]]; };
+  const htmlMundo = k => `<div class="seg grande mundos">${mundosDe(k).map(([v, r]) => `<button class="${cfg[k] === v ? 'on' : ''}" data-k="${k}" data-v='${JSON.stringify(v)}'>${r}<small>${v === 'familia' ? 'cartas reais' : v === 'fantasia' ? 'Reinos de Fantasia' : v === 'musica' ? 'turnê da banda' : v === 'espaco' ? 'a nave' : v === 'ninja' ? 'a vila oculta' : v === 'heroi' ? 'as Superestressadas' : 'sorteia'}</small></button>`).join('')}</div>`;
   function htmlChave(k) {
     const [rot, ops, nota] = OPCOES[k];
     const binario = ops.length === 2 && ops[0][0] === true;
@@ -501,6 +503,7 @@
     ['fantasia', 'Mundo Fantasia', c => c.mundo === 'fantasia'],
     ['musica', 'Mundo Música', c => c.mundo === 'musica'],
     ['espaco', 'Mundo Espaço', c => c.mundo === 'espaco'],
+    ...(ehComputador() ? [['ninja', 'Tema Ninja', c => c.mundo === 'ninja'], ['heroi', 'Tema Heroínas', c => c.mundo === 'heroi']] : []),
     ['truque', 'Truques', c => c.tipo === 'truque' && c.sub !== 'lugar'],
     ['lugar', 'Lugares', c => c.sub === 'lugar'],
     ['equip', 'Equipamentos', c => c.sub === 'equip'],
@@ -512,7 +515,7 @@
     ...Object.entries(ATRIBUTOS).map(([k, r]) => [k, r, c => c.attr === k || c.alvoAttr === k]),
   ];
   // a galeria mostra as cartas do baralho e também as fusões (que ficam no Cartório, fora do baralho)
-  const catalogo = () => ({ ...CARTAS, ...Object.fromEntries(Object.entries(window.FUSOES || {}).map(([k, v]) => [k, { ...v, fusao: true }])) });
+  const catalogo = () => ({ ...(ehComputador() ? CARTAS : Object.fromEntries(Object.entries(CARTAS).filter(([, c]) => !(window.MUNDOS_PC || {})[c.mundo]))), ...Object.fromEntries(Object.entries(window.FUSOES || {}).map(([k, v]) => [k, { ...v, fusao: true }])) });
   const cartaGal = id => ({ uid: 'g-' + id, id, ...catalogo()[id], dono: 0, buffAtk: 0 });
   function galeria() {
     mesa.hidden = true; inicio.hidden = false;
@@ -731,7 +734,9 @@
   function htmlExtra(P) {
     if (!hist()) return '';
     const n = (P.extra || []).length + (P.cartorio || []).length;
-    return `<div class="pilha pilha-extra ${n ? '' : 'vazia'}" data-acao="extra" data-jog="${P.id}" title="Baralho extra">${n ? '<i class="pilha-verso"></i>' : ''}<b>${n}</b><small>Extra</small></div>`;
+    // v171: acende em dourado quando dá para fazer uma Sincro ou Fusão (pedido do Carlos: saiu do menu da carta do campo)
+    const L = P.id === EU && !S.ui.ocupado && !S.fim ? extraPronto(P) : [];
+    return `<div class="pilha pilha-extra ${n ? '' : 'vazia'}${L.length ? ' pronta' : ''}" data-acao="extra" data-jog="${P.id}" title="${L.length ? 'Dá para fazer: ' + esc(L.map(F => F.nome).join(', ')) : 'Baralho extra'}">${n ? '<i class="pilha-verso"></i>' : ''}<b>${n}</b><small>Extra</small></div>`;
   }
   function htmlBaralho(P) {
     return `<div class="pilha ${P.baralho.length ? '' : 'vazia'}" data-baralho="${P.id}">${P.baralho.length ? '<i class="pilha-verso"></i>' : ''}<b>${P.baralho.length}</b></div>`;
@@ -1158,14 +1163,6 @@
     mesa.style.setProperty('--ow', ow.toFixed(1) + 'px');
   }
 
-  // v171: com o mouse no botão de Sincro ou de Casar, o painel mostra a carta que vai sair (arte, força e efeito)
-  let previaDe = null;
-  function previa(b) {
-    if (b && b.dataset.previa === previaDe) return;
-    previaDe = b ? b.dataset.previa : null;
-    const L = mesa.querySelector(':scope > .leitor'); if (L) L.classList.toggle('previa', !!previaDe);
-    lerCarta(previaDe || leitorUid);
-  }
   /* ---------- leitor (computador): a carta sob o mouse aparece grande, com o texto inteiro ---------- */
   let leitorUid = null;
   function lerCarta(uid, de) {
@@ -1263,8 +1260,7 @@
     aproveitarSobra();
     atualizarCampo();
     elos();
-    if (previaDe && !camada.querySelector('[data-previa]')) previaDe = null;
-    lerCarta(previaDe || leitorUid);
+    lerCarta(leitorUid);
     if (hist()) manterFlut(); else if (pc()) posFlut();
     if (hist()) { for (const c of S.todas.values()) c.escudo ? escVistos.add(c.uid) : escVistos.delete(c.uid); linhaHist(); nitidez(); rachasHist(); if (CH) CH.depois(); }
     // o aviso de escolha fica na faixa do meio (Atacar / Passar a vez): em cima ele cobria a barra do adversário
@@ -4128,14 +4124,9 @@
       }
     } else if (lc === 'monstros') {
       if (principal && !c.defesa) L.push({ rot: ic('espada') + '<small>Atacar</small>', fn: () => humanoAtacar(c), off: podeAtacar(P, c), cls: 'bt-turno' });
-      if (principal && !S.batalha && !c.moita && !c.fusao) for (const F of casamentos(P, c)) {
+      if (principal && !hist() && !S.batalha && !c.moita && !c.fusao) for (const F of casamentos(P, c)) { // no Modo História e na mesa de 3 e 4, pelo baralho extra
         const outros_ = materiais(P, F, c).filter(m => m !== c);
-        L.push({ ico: 'amor', tit: F.uniao ? 'Juntar' : 'Casar', qual: F.nome, ver: F.uid, sub: `com ${outros_.map(nomeCurto).join(', ')} → ${F.nome}`, fn: () => acao(() => comando({ a: 'casar', c: F, mats: materiais(P, F, c) })), off: podeCasar(P, F), cls: 'forte especial casar' });
-      }
-      // Sincro (Modo História): com outro Personagem das mesmas estrelas, os dois viram a Sincro do baralho extra
-      if (principal && !S.batalha) for (const F of sincronias(P, c)) {
-        const outros_ = materiaisSincro(P, F, c).filter(m => m !== c);
-        L.push({ ico: 'raio', tit: 'Sincro', qual: F.nome, ver: F.uid, sub: `com ${outros_.map(nomeCurto).join(', ')} → ${F.nome}`, fn: () => acao(() => comando({ a: 'sincro', c: F, mats: materiaisSincro(P, F, c) })), off: podeSincro(P, F), cls: 'forte especial' });
+        L.push({ ico: 'amor', tit: F.uniao ? 'Juntar' : 'Casar', qual: F.nome, sub: `com ${outros_.map(nomeCurto).join(', ')} → ${F.nome}`, fn: () => acao(() => comando({ a: 'casar', c: F, mats: materiais(P, F, c) })), off: podeCasar(P, F), cls: 'forte especial casar' });
       }
       if (principal && CH && hist()) { const d = CH.desviar(c); if (d) L.push(d); } // na mira dos meteoros
       if (principal && habAtivar(c)) L.push({ rot: ic('raio') + ' Usar efeito', fn: () => acao(() => comando({ a: 'efeito', c })), off: podeUsarEfeito(c), cls: 'forte especial' });
@@ -4959,10 +4950,9 @@
       const ico = a.ico ? (a.ico === 'baixar' ? VERSO_IC : ic(a.ico)) : '';
       const svg = !a.tit && (/<svg[\s\S]*?<\/svg>/.exec(a.rot) || [ic('raio')])[0];
       const rot = a.tit ? `<span class="af-ic">${ico}</span><b>${esc(a.tit)}${a.qual && hist() ? `<small>${esc(a.qual.split(',')[0])}</small>` : ''}</b>` : `<span class="af-ic">${svg}</span><b>${a.rot.replace(/<svg[\s\S]*?<\/svg>/, '').replace(/<[^>]+>/g, '').trim()}</b>`;
-      return `<button class="af ${a.cls && /especial|casar/.test(a.cls) ? 'especial' : ''}" data-zb="${i}"${a.ver && hist() ? ` data-previa="${a.ver}"` : ` title="${esc(a.sub || '')}"`}>${rot}</button>`;
+      return `<button class="af ${a.cls && /especial|casar/.test(a.cls) ? 'especial' : ''}" data-zb="${i}" title="${esc(a.sub || '')}">${rot}</button>`;
     }).join('')}</div>`;
     camada.append(d);
-    d.querySelectorAll('[data-previa]').forEach(b => { b.onpointerenter = b.onfocus = () => previa(b); b.onpointerleave = b.onblur = () => previa(null); });
     posFlut();
     if (!mudo) (hist() ? som.menu : som.abrir)();
     if (!parado) d.querySelectorAll('.af').forEach((b, k) => b.animate([{ opacity: 0, transform: 'translateY(12px) scale(.6)' }, { opacity: 1, transform: 'none' }], { duration: 220, delay: k * 45, easing: 'cubic-bezier(.2,.9,.3,1.3)', fill: 'backwards' }));
@@ -5028,11 +5018,38 @@
   function verExtra(P) {
     if (P.id !== EU) { flutuar(mesa.querySelector(`[data-acao="extra"][data-jog="${P.id}"]`), `${(P.extra || []).length + (P.cartorio || []).length} no baralho extra`, 'info'); return; }
     const todas = [...S.todas.values()].filter(c => (c.sincro || c.fusao) && ((P.extra || []).includes(c) || (P.cartorio || []).includes(c) || (c.casa || c.dono) === P.id));
-    const disp = c => (P.extra || []).includes(c) || (P.cartorio || []).includes(c);
-    const ord = [...todas].sort((a, b) => disp(b) - disp(a));
-    abrirCamada(`<div class="fundo-escuro"><div class="painel"><h3>${ic('raio')} Baralho extra</h3>
-      <p class="dica-pq">Sincro: na sua vez, com 2 Personagens para cima com as mesmas estrelas, ${hist() ? 'clique' : 'toque'} num deles e em Sincro. Fusão: com os noivos para cima, ${hist() ? 'clique' : 'toque'} num deles e em Casar (ou Juntar). Só sai o que ainda está aqui: a que vai para o Cemitério não volta.</p>
-      <div class="grade-cartas">${ord.map(c => `<div data-ver="${c.uid}" class="${disp(c) ? '' : 'ja-saiu'}">${htmlCarta(c, { solta: true })}<small class="cart-mat">${!disp(c) ? (local(c) === 'cemiterio' ? 'No Cemitério: não volta' : 'Já está no campo') : c.sincro ? c.juntos ? `${c.pede.join(' + ')} no campo, de qualquer estrela` : `${c.pede ? c.pede.join(' + ') + ',' : '2 Personagens'} de ${c.nivel} estrela${c.nivel > 1 ? 's' : ''}` : c.materiais.map(L => esc(L.join(' ou '))).join(' + ')}</small></div>`).join('')}</div></div></div>`);
+    const disp = c => (P.extra || []).includes(c) || (P.cartorio || []).includes(c), livre = S.vez === EU && !S.ui.ocupado && !S.fim, prontas = livre ? extraPronto(P) : [];
+    // cópias iguais viram uma só, com a quantidade
+    const grupo = L => { const G = []; for (const c of L) { const g = G.find(x => x.c.id === c.id && x.onde === (disp(c) ? '' : local(c))); if (g) g.n++; else G.push({ c, n: 1, onde: disp(c) ? '' : local(c) }); } return G; };
+    const G = grupo(todas), rank = g => prontas.some(F => F.id === g.c.id) && !g.onde ? 0 : g.onde ? 2 : 1;
+    G.forEach(g => { if (!rank(g)) g.c = prontas.find(F => F.id === g.c.id); }); G.sort((a, b) => rank(a) - rank(b) || b.c.nivel - a.c.nivel);
+    const pede = c => c.sincro ? c.juntos ? `${c.pede.join(' + ')} no campo, de qualquer estrela` : `${c.pede ? c.pede.join(' + ') + ',' : '2 Personagens'} de ${c.nivel} estrela${c.nivel > 1 ? 's' : ''}` : c.materiais.map(L => L.join(' ou ')).join(' + ');
+    const quem = (c, C) => C.length === 1 ? `Com ${C[0].map(nomeCurto).join(' + ')}` : 'Escolha quem vai';
+    const cartao = g => { const r = rank(g); return `<button class="xt-c${r ? r === 2 ? ' ja-saiu' : ' falta' : ' pronta'}" data-xt="${g.c.uid}">${htmlCarta(g.c, { solta: true })}${g.n > 1 ? `<i class="xt-n">${g.n}x</i>` : ''}<small>${esc(!r ? quem(g.c, combosExtra(P, g.c)) : r === 2 ? (g.onde === 'cemiterio' ? 'No Cemitério: não volta' : 'Já está no campo') : pede(g.c))}</small></button>`; };
+    const bloco = (tit, r) => { const L = G.filter(g => rank(g) === r); return L.length ? `<h4>${tit}</h4><div class="xt-grade">${L.map(cartao).join('')}</div>` : ''; };
+    if (!G.length) return abrirCamada(`<div class="fundo-escuro"><div class="painel"><h3>Baralho extra</h3><p class="dica-pq">Vazio.</p></div></div>`);
+    abrirCamada(`<div class="fundo-escuro"><div class="painel xt"><h3>${ic('raio')} Baralho extra</h3><div class="xt-corpo"><div class="xt-lista">${bloco('Dá para fazer agora', 0)}${bloco(prontas.length ? 'Ainda falta gente' : 'O que você tem', 1)}${bloco('Já saíram', 2)}</div><aside class="xt-det"></aside></div></div></div>`);
+    const cx = camada.querySelector('.xt'), det = cx.querySelector('.xt-det'); let F = null, C = [], sel = [];
+    const mesmo = L => L.length === sel.length && L.every(m => sel.includes(m)), cabe = L => C.some(M => L.every(m => M.includes(m)));
+    const rodape = () => { // quem vai: com uma combinação só, já vem marcada; com mais, a pessoa escolhe
+      const r = det.querySelector('.xt-quem'); if (!r) return; const cand = P.monstros.filter(m => m && C.some(M => M.includes(m))), ok = C.some(mesmo), n = [...new Set(C.map(M => M.length))];
+      r.innerHTML = `<h4>${C.length > 1 ? `Escolha quem vai <i>${sel.length} de ${n.length === 1 ? n[0] : Math.min(...n) + ' a ' + Math.max(...n)}</i>` : 'Quem vai'}</h4><div class="xt-mats">${cand.map(m => `<button class="xt-m${sel.includes(m) ? ' vai' : sel.length && !cabe([...sel, m]) ? ' nao' : ''}" data-xm="${m.uid}" aria-pressed="${sel.includes(m)}">${htmlCarta(m, { solta: true })}<small>${esc(nomeCurto(m))}<br>${atk(m)}/${def(m)}</small></button>`).join('')}</div>
+        <button class="bt forte" data-xf ${ok ? '' : 'disabled'}>${F.sincro ? 'Fazer Sincro' : F.uniao ? 'Juntar' : 'Casar'}</button>`;
+      nitidez();
+    };
+    const abre = uid => {
+      F = S.todas.get(uid); C = prontas.includes(F) ? combosExtra(P, F) : []; sel = C.length === 1 ? [...C[0]] : [];
+      cx.querySelectorAll('[data-xt]').forEach(b => b.classList.toggle('on', b.dataset.xt === uid));
+      det.innerHTML = `<div class="xt-ficha">${fichaPc(F)}</div>${C.length ? '<div class="xt-quem"></div>' : `<p class="xt-falta">${esc(!disp(F) ? local(F) === 'cemiterio' ? 'Foi para o Cemitério: não volta.' : 'Já está no campo.' : livre && !S.batalha ? podeExtra(P, F) : `Precisa de ${pede(F)}. ${S.batalha ? 'Só fora da batalha.' : 'Só na sua vez.'}`)}</p>`}`;
+      caberFicha(det); rodape(); nitidez();
+    };
+    cx.addEventListener('click', ev => {
+      const o = ev.target.closest('[data-xt]'), m = ev.target.closest('[data-xm]'), f = ev.target.closest('[data-xf]');
+      if (o) { som.menu(); return abre(o.dataset.xt); }
+      if (m) { const c = S.todas.get(m.dataset.xm); som.menu(); if (sel.includes(c)) sel = sel.filter(x => x !== c); else { sel = [...sel, c]; while (sel.length > 1 && !cabe(sel)) sel.shift(); } return rodape(); }
+      if (f && C.some(mesmo)) { const X = F, M = [...sel]; fecharCamada(); acao(() => comando({ a: X.sincro ? 'sincro' : 'casar', c: X, mats: M })); }
+    });
+    abre(G[0].c.uid);
   }
   function verCemiterio(P) {
     abrirCamada(`<div class="fundo-escuro"><div class="painel"><h3>${ic('cemiterio')} ${P.id === EU ? 'Seu Cemitério' : 'Cemitério de ' + esc(P.nome)} (${P.cemiterio.length})</h3>

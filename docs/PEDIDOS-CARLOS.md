@@ -27,6 +27,15 @@ Nomes: neste arquivo, só Carlos, Virna, Pedro e Milena aparecem com o nome real
 - [x] "Tem mais gente na mesa" só quando ainda há mais gente viva.
 - [x] Menu suspenso da carta sem piscar nem fechar sozinho.
 
+### Pedidos da v171 (26/12/2026)
+- [x] Efeito que se aplica e aparece: o escudo fica no Personagem até ele ser atacado.
+- [x] Textos com o quando, o efeito e a graça separados.
+- [x] Baralhos coerentes: nada de carta que busca o que o baralho não tem.
+- [x] Artes nítidas no Cemitério do adversário e nas invocações que aparecem grandes.
+- [x] Ver a carta da Sincro antes de fazer (carta, força e efeito).
+- [x] Sincro e casamento pelo baralho extra: pilha em dourado quando dá, opções ao clicar e escolha de quem vai.
+- [ ] Temas novos: Ninja e Meninas Superestressadas. Cartas, regras e cenas prontas; faltam artes definitivas no Gemini.
+
 ### Ajustes da v170 (26/12/2026)
 - [x] Menu que se esticava e mostrava uma barra embaixo a cada clique
 - [x] Padrão de 8000 de Paciência também com 3 e 4 pessoas (no computador)

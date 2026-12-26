@@ -505,6 +505,36 @@ window.CenasNovas = function (T) {
     },
   });
 
+  /* ================= os temas da mesa de 3 e 4 pessoas (v171) ================= */
+  Object.assign(CENA, {
+    // Bomba de Fumaça: a nuvem abre na frente do alvo, o golpe entra nela e não acha ninguém
+    async fumaca(K) {
+      const M = K.M, S0 = ms(240), D = S0 + ms(1150), N = lista(16, i => ({ a: i / 16 * TAU + ac(-.2, .2), d: K.U * ac(.15, 1.25), r: K.U * ac(.7, 1.15), g: ac(-.5, .5), v: i % 4, at: ac(0, .35) }));
+      som('golpeSolta', 'voo'); mg('sai'); cena(D, (cx, t) => { const s = some(t, D, ms(520)); tinta(cx); for (const n of N) { const u = eo(lim((t / S0 - n.at) / .9)); nuvem(cx, M.x + Math.cos(n.a) * n.d * (u + t / D * .3), M.y + Math.sin(n.a) * n.d * .62 * u - t / D * K.U * .25, n.r * (.35 + .65 * u), '#c9c4b8', .85 * u * s, n.g * (1 + t / D), n.v); } });
+      await espera(S0 + ms(90)); const a = K.atacante; if (a && a.el) await investe(a, M, () => { som('baque', .5); poeira(M.x, M.y, K.U * 1.6, '#d8d3c6', 520); }); await espera(ms(240));
+    },
+    // Arremesso de Ônibus: vem girando pela mesa e para em cima de quem você escolheu
+    async onibus(K) {
+      const a = K.A[0]; if (!a) return; const V = ms(560), l = K.U * 2.7, h = alt('onibus', l), e = a.x < K.x ? -1 : 1; som('golpeSolta', 'investida'); if (a.c) marcarFim(a.c.uid, 'desmorona', 'terra');
+      cena(V, (cx, t, u) => { const k = ei(u), y = mix(K.y, a.y, k) - Math.sin(Math.PI * u) * K.U * 2.4, x = mix(K.x, a.x, k); sombra(cx, x, mix(K.y, a.y, k) + K.U * .5, l * .4, .7); cx.save(); cx.translate(x, y); if (e < 0) cx.scale(-1, 1); objeto(cx, arte('onibus'), 0, 0, l * mix(.5, 1, eo(u * 1.6)), (1 - eo(u)) * -4.6, Math.min(1, u * 9)); cx.restore(); });
+      await espera(V); som('baque', 1.6); treme(9, 320); explosao(a.x, a.y, K.U * 1.2, 'terra', 1, { np: 1.2 }); poeira(a.x, a.y + h * .3, l * 1.2, '#a48b69', 700);
+      cena(ms(620), (cx, t, u) => objeto(cx, arte('onibus'), a.x, a.y - Math.sin(Math.min(1, u * 2.4) * Math.PI) * K.U * .22, l, .1 * (1 - u), 1 - ei((u - .5) * 2))); await espera(ms(260));
+    },
+    // Lámen e lanche: a comida assenta na mesa, solta vapor e vira Paciência
+    async comida(K) {
+      const n = K.id === 'ninLamen' ? 'tigela' : 'sanduiche', x = K.x, y = K.y + K.s * K.U * .4, l = K.U * 1.6, B = painel(K.P), T0 = ms(230), D = T0 + ms(1050); som('golpeSolta', 'baque');
+      cena(D, (cx, t) => { const u = ei(lim(t / T0)), s = some(t, D, ms(280)); sombra(cx, x, y + l * .4, l * .5 * u, s); if (n === 'tigela') for (let i = 0; i < 3; i++) { const q = (t / ms(900) + i / 3) % 1; nuvem(cx, x + (i - 1) * l * .2 + Math.sin(q * 5 + i) * l * .05, y - l * (.3 + q * .6), l * (.12 + q * .16), '#f3eee2', .4 * Math.sin(Math.PI * q) * s * u, q, i); } objeto(cx, arte(n), x, mix(y - l * 1.1, y, u), l, 0, Math.min(1, t / ms(90)) * s); });
+      await espera(T0); som('baque', .5); await espera(ms(260)); if (!B) return; await rio({ x, y: y - l * .2 }, B, PAL.luz, { D: 420, w: K.U * 1.1, peca: 'coracao', n: 14, larg: .62 }); explosao(B.x, B.y, K.U * .8, 'luz', 0, { peca: 'coracao', np: 1.1, n: .4 });
+    },
+  });
+  // as fichas dos temas chegam numa nuvem de fumaça
+  const fichasAntes = CENA.fichas;
+  CENA.fichas = async K => {
+    if (!['clone', 'robozinho'].includes(K.c.qualFicha || (K.h && K.h.qualFicha))) return fichasAntes(K);
+    const L = vagas(K.P, 2); som('golpeSolta', 'voo'); L.forEach((v, i) => setTimeout(() => { mg('sai'); poeira(v.x, v.y + K.U * .2, K.U * 2, '#d8d3c6', 700); const N = lista(8, j => ({ a: j / 8 * TAU, r: K.U * ac(.45, .75), v: j % 4 })), D = ms(760); cena(D, (cx, t, u) => { tinta(cx); for (const n of N) nuvem(cx, v.x + Math.cos(n.a) * K.U * .6 * eo(u), v.y + Math.sin(n.a) * K.U * .5 * eo(u), n.r * (.4 + .7 * eo(u)), '#ddd8cc', .85 * (1 - ei(u)), u * .4, n.v); }); }, i * ms(140)));
+    await espera(ms(420));
+  };
+
   /* ================= que cena cada carta usa ================= */
   Object.assign(MAGIA, {
     histMapa: 'mapa', histCardapio: 'cardapio', naveMaquina: 'cardapio', histNinhada: 'fichas', histGuardas: 'fichas', naveDrones: 'fichas', histBarril: 'bomba', navePanela: 'bomba', histTudoNada: 'tudoNada', histMaisUma: 'bis', navePiloto: 'bis', histFaxina: 'faxina', histBazar: 'bazar', naveSucata: 'bazar',
@@ -513,7 +543,9 @@ window.CenasNovas = function (T) {
     histErrou: 'desvia', naveRota: 'desvia', histTambemQuero: 'tambem', histXarope: 'xarope', histMexeu: 'familiaTodos', histCaiJunto: 'caiJunto', histTroco: 'troco', naveReembolso: 'troco', histCofrinho: 'cofrinho', histDeixa: 'deixa', navePorta: 'deixa', histCansaco: 'cansaco', naveHoraExtra: 'cansaco', histCatraca: 'catraca', naveOxigenio: 'catraca',
     histCabeca: 'cabeca', naveLimite: 'cabeca', histCincoMinutos: 'cincoMinutos', naveCapsula: 'cincoMinutos', histDado: 'nadaAinda', histEco: 'eco', naveEco: 'eco', histPirata: 'pirata', naveClone: 'pirata', histPressa: 'pressa', histCavaleiroNegro: 'cavaleiro', histVelas: 'velas', histFigurinha: 'figurinhas', histCheque: 'cheque', histHeranca: 'heranca', naveCaixaPreta: 'caixaPreta', naveAirbag: 'airbag',
     fantBauFalso: 'bauFica', fantCarruagem: 'carruagemLeva', fantReforcos: 'reforcoChega', fantEscudo: 'escudoPaciencia', histCela: 'celaFica', histMuralha: 'muralhaCura', espEscudo: 'levanta', naveManutencao: 'manutencaoFica',
+    ninFumaca: 'fumaca', herOnibus: 'onibus', ninLamen: 'comida', herLanche: 'comida', // v171
   });
+  POR_FX.escudar = 'levanta';
   // carta sem cena própria usa a do efeito
   Object.assign(POR_FX, { espiarTopo: 'mapa', cardapio: 'cardapio', fichas: 'fichas', bomba: 'bomba', tudoNada: 'tudoNada', bis: 'bis', faxina: 'faxina', bazar: 'bazar', encomenda: 'pombo', calar: 'psiu', caraCoroa: 'nadaAinda', dividir: 'divide', maisUm: 'cadeira', ferias: 'ferias', imitar: 'imitar', quedaBraco: 'quedaBraco', ficar: 'uniao', espiarMao: 'fechadura', amigoSecreto: 'embrulhos', grupo: 'grupo',
     provocar: 'grita', diretoAgora: 'telhado', esquecer: 'esqueceu', desviarAtaque: 'desvia', tambemCompro: 'tambem', xarope: 'xarope', troco: 'troco', cofrinho: 'cofrinho', entraNaFrente: 'deixa', cansar: 'cansaco', catraca: 'catraca', teto: 'cabeca', voltaJa: 'cincoMinutos', dadoMestre: 'nadaAinda', eco: 'eco', copiaPirata: 'pirata', meiaForca: 'pressa', contraAtaque: 'cavaleiro', apagaTudo: 'velas', trocarDono: 'figurinhas', cheque: 'cheque',
@@ -557,6 +589,9 @@ window.CenasNovas = function (T) {
     // Duda: as estrelas caem no baralho
     comprar: async K => { if (!K.J.estrelas) return comprarAntes(K); const b = baralho(K.P); if (!b) return; const n = 5, V = ms(400), L = lista(n, i => ({ at: i * ms(60), x: b.x + (i - 2) * K.U * .3, dx: K.U * ac(1.4, 2.4), h: K.U * ac(2.6, 3.4) })); som('golpeSolta', 'voo'); cena(V + n * ms(60), (cx, t) => { for (const e of L) { const u = (t - e.at) / V; if (u <= 0 || u >= 1) continue; const q = ei(u) * .5 + u * .5; objeto(cx, arte('estrela'), e.x - e.dx * (1 - q), b.y - e.h * (1 - q), K.U * 1.15, Math.atan2(e.h, e.dx), Math.min(1, u * 6)); } }); await espera(V + ms(120)); som('sino', 988, .35); explosao(b.x, b.y, K.U * .7, 'divino', 0, { peca: 'pena', np: .4, n: .5 }); await espera(ms(110)); },
   });
+  if (!HAB.escudar) HAB.escudar = K => CENA.levanta(K);
+  if (!HAB.devolver) HAB.devolver = K => CENA.portal(K);
+  { const antes = HAB.fichas; HAB.fichas = K => ['clone', 'robozinho'].includes(K.h && K.h.qualFicha) ? CENA.fichas(K) : antes && antes(K); }
   // o laço da cupido: um fio de lã vermelho que cresce de um ao outro
   function corda2(cx, A, B, w, barriga, u, a) { if (u < .02) return; const p = q => [mix(A.x, B.x, q), mix(A.y, B.y, q) + Math.sin(Math.PI * q) * barriga * .5]; cx.save(); tinta(cx); cx.globalAlpha = Math.min(1, a); cx.lineCap = 'round'; cx.lineJoin = 'round'; for (const [l, c] of [[w * 2.1, '#4a0f1c'], [w * 1.2, '#e2506e']]) { cx.lineWidth = l; cx.strokeStyle = c; cx.beginPath(); for (let i = 0; i <= 24 * u; i++) { const q = p(i / 24); i ? cx.lineTo(q[0], q[1]) : cx.moveTo(q[0], q[1]); } cx.stroke(); } cx.restore(); }
 

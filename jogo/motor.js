@@ -753,6 +753,17 @@
     if (!materiaisSincro(P, F)) return F.juntos ? `Precisa de ${F.pede.slice(0, -1).join(', ')} e ${F.pede[F.pede.length - 1]} no campo, de qualquer estrela` : F.pede ? `Precisa de ${F.pede.join(' e ')} de ${F.nivel} estrelas no campo` : `Precisa de 2 Personagens de ${F.nivel} estrelas no campo`;
     return '';
   }
+  /* v171: o que dá para fazer agora com o baralho extra, e com quem. Cada combinação é uma lista de Personagens do campo;
+     quando há mais de uma, é a pessoa quem escolhe (a janela do baralho extra, no jogo.js). */
+  function combosExtra(P, F) {
+    const campo = P.monstros.filter(m => m && !m.moita), sai = [], vistas = new Set();
+    const guarda = L => { const k = L.map(m => m.uid).sort().join(); if (!vistas.has(k)) { vistas.add(k); sai.push(L); } };
+    if (F.sincro) { for (let k = 3; k < 1 << campo.length; k++) { const M = campo.filter((_, i) => k >> i & 1); if (materiaisValem(P, F, M)) guarda(M); } return sai; }
+    const ir = (i, L) => { if (i === F.materiais.length) return guarda(L); for (const m of campo) if (!L.includes(m) && serveDe(m, F.materiais[i])) ir(i + 1, [...L, m]); };
+    ir(0, []); return sai;
+  }
+  const podeExtra = (P, F) => F.sincro ? podeSincro(P, F) : S.batalha ? 'Só fora da batalha' : podeCasar(P, F);
+  const extraPronto = P => S.vez !== P.id || S.fase !== 'principal' || S.batalha ? [] : umaDeCada([...(P.extra || []), ...(P.cartorio || [])]).filter(F => !podeExtra(P, F));
   async function sincronizar(P, F, mats) {
     if (!(P.extra || []).includes(F) || !materiaisValem(P, F, mats)) return;
     const k = P.monstros.indexOf(mats[0]);
@@ -1500,7 +1511,7 @@
     if (!S || c.dono !== EU || S.vez !== EU || S.ui.ocupado || S.fase !== 'principal' || S.fim) return false;
     const lc = local(c);
     if (lc === 'fundo') return c.moita && !podeAtivarNoCampo(eu(), c);
-    if (lc === 'monstros') return (!!habAtivar(c) && !podeUsarEfeito(c)) || (!S.batalha && !c.moita && !c.fusao && temJogada() && casamentos(eu(), c).length > 0) || (!S.batalha && sincronias(eu(), c).length > 0);
+    if (lc === 'monstros') return (!!habAtivar(c) && !podeUsarEfeito(c)) || (!S.nova && !S.batalha && !c.moita && !c.fusao && temJogada() && casamentos(eu(), c).length > 0);
     // na mão o dourado é só para o especial: Truque/Equipamento/Lugar que dá para ativar e Invocação Especial.
     // Invocação normal não brilha (no começo da vez quase toda Personagem dá para invocar, e a mão inteira acendia).
     if (lc === 'mao' && !S.batalha) return S.fase === 'principal' && (c.tipo === 'parente' ? !podeChamar(eu(), c) : c.tipo !== 'indireta' && !podeAtivarDaMao(eu(), c));
@@ -2260,8 +2271,10 @@
       nova: !!HIST || ((!on || on.nova) && nomes.length > 2 && !!(tela.mesaNova && tela.mesaNova())),
     };
     // cada um joga com o baralho do seu mundo (no online, quem criou a sala escolhe para as pessoas e para os robôs)
-    const prontos = Object.keys(MUNDOS).filter(prontoM);
-    const mundoDe = P => { const m = S.humanos.has(P.id) ? cfg.mundo : cfg.mundoRobos; return m === 'surpresa' ? prontos[Math.floor(Math.random() * prontos.length)] : (MUNDOS[m] && prontoM(m) ? m : 'familia'); };
+    // v171: os temas novos (MUNDOS_PC) só existem na mesa de 3 ou 4 do computador
+    const vale = m => !!MUNDOS[m] && prontoM(m) && (!(globalThis.MUNDOS_PC || {})[m] || (S.nova && !HIST));
+    const prontos = Object.keys(MUNDOS).filter(vale);
+    const mundoDe = P => { const m = S.humanos.has(P.id) ? cfg.mundo : cfg.mundoRobos; return m === 'surpresa' ? prontos[Math.floor(Math.random() * prontos.length)] : (vale(m) ? m : 'familia'); };
     // v166: "Duelar de novo" joga o mesmo capítulo com outro sorteio de cartas
     const vez = HIST ? (HIST.vezes = (HIST.vezes || 0) + 1) - 2 : -1, sorteado = HIST && (vez >= 0 && HIST.outros && HIST.outros.length ? HIST.outros[vez % HIST.outros.length] : HIST.baralhos);
     if (HIST) for (const P of S.jogadores) { P.attr = 'familia'; P.mundo = HIST.mundo || 'fantasia'; P.lado = HIST.lados[P.nome]; P.baralho = embaralhar(sorteado[P.nome].filter(id => CARTAS[id]).map(id => novaCarta(id, P.id))); }
@@ -2335,7 +2348,7 @@
     elDe: (...a) => elDe(...a), elJog: (...a) => elJog(...a), som, get tela() { return tela; },
     TERMO, clima, graus, podeTermo, mudarTermo, pegarControle, bonusTermo,
     EVENTOS, marcadas, faltaEvento, podeMover, podeDuelista, tocarEvento,
-    NOMES, pacInicial, temPessoa, cita, partesDe, GATILHO, CANCELA, sorte, comSorte, embaralhar, FimDeJogo, prontoM, novaCarta, novaFusao, J, eu, AUTO, humano, outros, vivos, adversarios, bonusLugar, presoNaRede, habs, confere, ativos, bonusHab, atk, def, nEsp, temJogada, chamaNomes, quemChama, podeChamar, serveDe, materiais, materiaisComMao, melhorCasamento, casamentos, podeCasar, materiaisSincro, sincronias, podeSincro, sincronizar, novaSincro, nomeCurto, semAtaque, travaBatalha, nTrib, log, local, noCampo, tirar, paraCemiterio, coroa, ordemApos, efsLugar, comprar, GRITOS, dano, curar, eliminar, protegidoBatalha, destruirBatalha, destruir, podeInvocar, podeBaixar, alvosPossiveis, temAlvo, podeAtivarDaMao, podeMudar, semNinguem, apanhou, protegido, alvosDeAtaque, podeAtacar, podeAtivarNoCampo, podeJogarDaMao, invocar, casar, espaco, baixar, ativarDaMao, mudarPosicao, temHab, atacar, serve, elegiveis, perguntar, nomeAlvo, descEvento, corrente, anunciar, N, buff, danoJog, FX, habAtivar, habRapido, fonteRapida, podeUsarEfeito, usarEfeito, ativavel, ehDano, usarHab, usarLugares, resolver, rodar, jogar, valorMonstro, botAlvo, prejudica, botResponde, escolhaInvocacao, alvoDeAtaqueBot, botTurno, descartarExcesso, turno, proximo, novaVolta, novoJogo, partida,
+    NOMES, pacInicial, temPessoa, cita, partesDe, GATILHO, CANCELA, sorte, comSorte, embaralhar, FimDeJogo, prontoM, novaCarta, novaFusao, J, eu, AUTO, humano, outros, vivos, adversarios, bonusLugar, presoNaRede, habs, confere, ativos, bonusHab, atk, def, nEsp, temJogada, chamaNomes, quemChama, podeChamar, serveDe, materiais, materiaisComMao, melhorCasamento, casamentos, podeCasar, materiaisSincro, sincronias, combosExtra, podeExtra, extraPronto, podeSincro, sincronizar, novaSincro, nomeCurto, semAtaque, travaBatalha, nTrib, log, local, noCampo, tirar, paraCemiterio, coroa, ordemApos, efsLugar, comprar, GRITOS, dano, curar, eliminar, protegidoBatalha, destruirBatalha, destruir, podeInvocar, podeBaixar, alvosPossiveis, temAlvo, podeAtivarDaMao, podeMudar, semNinguem, apanhou, protegido, alvosDeAtaque, podeAtacar, podeAtivarNoCampo, podeJogarDaMao, invocar, casar, espaco, baixar, ativarDaMao, mudarPosicao, temHab, atacar, serve, elegiveis, perguntar, nomeAlvo, descEvento, corrente, anunciar, N, buff, danoJog, FX, habAtivar, habRapido, fonteRapida, podeUsarEfeito, usarEfeito, ativavel, ehDano, usarHab, usarLugares, resolver, rodar, jogar, valorMonstro, botAlvo, prejudica, botResponde, escolhaInvocacao, alvoDeAtaqueBot, botTurno, descartarExcesso, turno, proximo, novaVolta, novoJogo, partida,
     ligar(t, c) { tela = t || {}; if (c) cfg = c; },
     usarCfg(c) { cfg = c; },
     modoAuto(v) { AUTO = !!v; },
