@@ -1,19 +1,20 @@
 /* Duelo em Família · cartas da mesa de 3 e 4 pessoas no computador (v169).
    Só entram nessa mesa: o celular, o online, o 1x1 e o Modo História não usam nada daqui.
    - Sincros de amigos (Carlos e Pedro), de primas (Virna e Milena) e de quem estiver por perto;
-     "pede" são os nomes que os materiais precisam ter (um de cada).
+     "pede" são os nomes que os materiais precisam ter (um de cada). Com "juntos" (a Reunião do Grupo Chaves), os quatro
+     precisam estar no campo, de qualquer estrela, e uma carta de dupla vale pelos dois.
    - Fusões das duas duplas que faltavam; "uniao" troca a palavra Casar por Juntar.
    - COMBOS_MESA: o efeito a mais que cada um ganha aqui. Todos chamam um parceiro das mesmas estrelas. */
 (() => {
   const amigos = ['Carlos', 'Pedro'], primas = ['Virna', 'Milena'];
-  const S = (mundo, nome, nivel, atk, def, attr, arte, retrato, hab, sabor, pede) => ({ mundo, mesa: true, nome, tipo: 'parente', nivel, atk, def, attr, papel: 'Sincro', arte, ...retrato, hab: { quando: 'entrar', ...hab }, sabor, ...(pede && { pede }) });
+  const S = (mundo, nome, nivel, atk, def, attr, arte, retrato, hab, sabor, pede, juntos) => ({ mundo, mesa: true, nome, tipo: 'parente', nivel, atk, def, attr, papel: 'Sincro', arte, ...retrato, hab: { quando: 'entrar', ...hab }, sabor, ...(pede && { pede }), ...(juntos && { juntos }) });
   Object.assign(window.SINCROS = window.SINCROS || {}, {
     // ---- família
     sincFamAmigos: S('familia', 'Carlos e Pedro, os Caba de Alto Santo', 4, 2500, 2000, 'resenha', '🤜', { foto: 'carta-sincro-fam-amigos' }, { fx: 'devolver', alvo: 'parenteAdv', texto: 'Ao entrar: um distrai e o outro resolve. 1 Personagem de adversário volta para a mão.' }, 'Amigos desde o Ensino Médio. A piscadinha veio junto.', amigos),
     sincFamPrimas: S('familia', 'Virna e Milena, as Primas Grudadas', 4, 2400, 2200, 'familia', '👭', { foto: 'carta-sincro-fam-primas' }, { fx: 'curar', n: 800, mais: { fx: 'comprar', n: 1 }, texto: 'Ao entrar: uma conta e a outra completa. Recupere 800 de Paciência e compre 1 carta.' }, 'Mexeu com uma, a outra já está sabendo.', primas),
     sincFamXiaomi: S('familia', 'O Time Xiaomi', 3, 2100, 1700, 'estudo', '📱', { foto: 'carta-sincro-fam-xiaomi' }, { fx: 'comprar', n: 1, texto: 'Ao entrar: configurou tudo do jeito dele. Compre 1 carta.' }, '"Faz a mesma coisa e custou a metade."', amigos),
     sincFamIphone: S('familia', 'O Time iPhone', 3, 2000, 1900, 'amor', '🤳', { foto: 'carta-sincro-fam-iphone' }, { fx: 'enfraquecer', n: 700, alvo: 'parenteAdv', texto: 'Ao entrar: a foto ficou melhor. 1 Personagem de adversário perde 700 de ATQ até o fim do turno.' }, '"Manda por AirDrop." Metade da casa não tem.', primas),
-    sincFamQuatro: S('familia', 'A Reunião do Grupo Chaves', 4, 2300, 2100, 'familia', '🔑', { foto: 'carta-sincro-fam-reuniao' }, { fx: 'comprar', n: 1, texto: 'Ao entrar: alguém achou a chave. Compre 1 carta.' }, 'O grupo era só para falar da chave.'),
+    sincFamQuatro: S('familia', 'A Reunião do Grupo Chaves', 8, 3800, 3200, 'familia', '🔑', { foto: 'carta-sincro-fam-reuniao' }, { fx: 'comprar', n: 2, mais: { fx: 'curar', n: 1000 }, texto: 'Ao entrar: os quatro na mesma sala, e com a chave. Compre 2 cartas e recupere 1000 de Paciência.' }, 'O grupo era só para falar da chave.', ['Carlos', 'Virna', 'Pedro', 'Milena'], true),
     sincFamTurma: S('familia', 'A Turma da Resenha', 3, 1900, 1600, 'resenha', '🍻', { foto: 'carta-sincro-fam-turma' }, { fx: 'danoTodos', n: 300, texto: 'Ao entrar: a risada passou do volume. Cada adversário perde 300.' }, 'Era para ser só um cafezinho.'),
     sincFamCochilo: S('familia', 'O Cochilo Depois do Almoço', 2, 1700, 1700, 'familia', '😴', { foto: 'carta-sincro-fam-cochilo' }, { fx: 'curar', n: 700, texto: 'Ao entrar: ninguém acorda ninguém. Recupere 700 de Paciência.' }, 'Só cinco minutinhos. Escureceu.'),
     // ---- fantasia

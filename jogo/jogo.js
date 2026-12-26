@@ -110,7 +110,7 @@
   tela.mesaNova = () => pc(); // v167: no computador, a mesa de 3 ou 4 usa o duelo do Modo História
   Motor.ligar(tela, cfg);
   let S = null;
-  if (location.hostname === "localhost") { window.__duelo = () => S; window.__html = (c, o) => htmlCarta(c, o); window.__render = () => render(); window.__som = () => som; window.__cfg = () => cfg; window.__carta = (id, dono) => novaCarta(id, dono); window.__destruir = c => destruir(c); window.__dano = (id, n) => dano(S.jogadores[id], n); window.__fx = () => ({ faixa, letreiro, mirar, revelarCompra, AZUL, VERMELHO, pousoMD, sincroFx, elDe, elJog, animarAtaque, FXH, GH, MH, vemDe, R }); } // só para testes locais
+  if (location.hostname === "localhost") { window.__duelo = () => S; window.__fim = () => fimDeJogo(); window.__html = (c, o) => htmlCarta(c, o); window.__render = () => render(); window.__som = () => som; window.__cfg = () => cfg; window.__carta = (id, dono) => novaCarta(id, dono); window.__destruir = c => destruir(c); window.__dano = (id, n) => dano(S.jogadores[id], n); window.__fx = () => ({ faixa, letreiro, mirar, revelarCompra, AZUL, VERMELHO, pousoMD, sincroFx, elDe, elJog, animarAtaque, FXH, GH, MH, vemDe, R }); } // só para testes locais
 
   function carregarCfg() {
     try {
@@ -168,6 +168,7 @@
   ];
   const rotulo = (k, v = cfg[k]) => { const o = OPCOES[k][1].find(x => String(x[0]) === String(v)) || OPCOES[k][1][0]; return o; };
 
+  // v170: na mesa de 3 e 4 no computador todos começam com a Paciência inteira, então a regra de Paciência menor some das opções
   const semLimite = () => ehComputador() && cfg.modo !== 'online' && cfg.adversarios > 1; // v169: a mesa de 3 e 4 no computador
   function htmlPasso(k) {
     if (k === 'jogadas' && semLimite()) return '';
@@ -210,7 +211,14 @@
     const online = cfg.modo === 'online', s = REDE.sala, convidado = online && s && !REDE.host;
     const modos = `<div class="modos">${[['robos', 'Contra robôs', ehComputador() ? 'neste computador' : 'neste celular'], ['online', 'Online', 'cada um no seu']].map(([v, r, s2]) =>
       `<button class="${(cfg.modo || 'robos') === v ? 'on' : ''}" data-modo="${v}"${REDE.sala && v === 'robos' ? ' disabled' : ''}><b>${r}</b><small>${s2}</small></button>`).join('')}</div>`;
-    if (ehComputador()) { inicio.innerHTML = htmlInicioPc(ops, resumo, online, convidado, s); return; }
+    if (ehComputador()) {
+      // v170: na mesma aba, a tela fica parada (sem a entrada de novo e no mesmo ponto da rolagem)
+      const antes = inicio.querySelector('.pcm-palco'), aba0 = antes && antes.dataset.aba, rola = antes ? antes.scrollTop : 0;
+      inicio.innerHTML = htmlInicioPc(ops, resumo, online, convidado, s);
+      const palco = inicio.querySelector('.pcm-palco');
+      if (palco.dataset.aba === aba0) palco.scrollTop = rola; else palco.classList.add('entra');
+      return;
+    }
     inicio.innerHTML = `
       <header class="ini-topo"><img src="icones/icone-192.png?v=5" alt=""><div><small>${online ? 'Duelo online' : 'Mesa de teste'}</small><h1>Duelo</h1></div></header>${matchMedia('(min-width: 1000px) and (pointer: fine)').matches ? `<button class="ini-linha" data-aba="historia" style="width:100%;margin-bottom:14px">${ic('livro')}<span><b>Modo História</b><small>Carlos x Virna: fantasia e espaço</small></span>${ic('fim', 'seta-sec')}</button>` : ''}
       ${modos}
@@ -274,7 +282,7 @@
       ${convidado ? `<p class="ini-nota">Quem criou a sala escolhe as regras: ${esc(resumoRegras(s.regras))}</p>` : `
       <div class="pcm-passos">${['paciencia', 'jogadas', 'invocacoes', 'maoInicial', 'compra', 'limiteMao', 'baralho'].map(htmlPasso).join('')}</div>
       <p class="nota">${semLimite() ? '' : 'Cada carta jogada ou baixada gasta 1 jogada. '}A Invocação Normal é 1 por turno; o Chamado (Invocação Especial) não conta nela. Com mais cartas que o limite no fim do turno, você descarta.</p>
-      <div class="pcm-chaves">${['chegada', 'dado', 'apanhei', 'pacGrupo', 'vitimismo', 'fimBaralho'].map(htmlChave).join('')}</div>`}`;
+      <div class="pcm-chaves">${['chegada', 'dado', 'apanhei', ...(semLimite() ? [] : ['pacGrupo']), 'vitimismo', 'fimBaralho'].map(htmlChave).join('')}</div>`}`;
     else if (aba === 'som') palco = `<div class="pcm-cab"><small>Som e ritmo</small><h1>Som e ritmo</h1></div><div class="pcm-passos">${['tempo', 'ritmo', 'som', 'musica'].map(htmlPasso).join('')}</div>
       <div class="pcm-chaves">${htmlChave('telaCheia')}</div>`;
     else if (aba === 'tabuleiro') palco = `<div class="pcm-cab"><small>Tabuleiro</small><h1>Onde a mesa fica</h1><p>Um Lugar com cenário próprio troca o tabuleiro durante o duelo.</p></div>
@@ -389,6 +397,38 @@
   // foto pode ser uma lista: vale a primeira arte que existir (ex.: a arte própria da carta, depois a da foto)
   const fotosDe = c => [].concat(c.foto || []).map(f => String(f).toLowerCase());
   // v151: a cópia marcada pelo motor (Modo História) usa a segunda versão da arte, quando ela já existe
+  /* v170 · arte no tamanho certo da casa. No campo inclinado o navegador encolhe a imagem sem suavizar, e a arte ficava serrilhada
+     (com a versão grande, pior). Aqui a arte grande é reduzida com cuidado para 1,7x o tamanho em que aparece, uma vez só por tamanho. */
+  const NITIDAS = new Map(), nitUlt = new Map(), nitFila = [];
+  let nitAtivas = 0;
+  function nitFazer() {
+    while (nitAtivas < 3 && nitFila.length) {
+      const [k, f, w] = nitFila.shift(); nitAtivas++;
+      (async () => {
+        const bmp = await createImageBitmap(await (await fetch(urlArte(f))).blob(), { resizeWidth: w, resizeQuality: 'high' });
+        const cv = document.createElement('canvas'); cv.width = bmp.width; cv.height = bmp.height; cv.getContext('2d').drawImage(bmp, 0, 0); bmp.close();
+        const url = URL.createObjectURL(await new Promise(r => cv.toBlob(r, 'image/webp', .93))), im = new Image();
+        im.src = url; await im.decode();
+        NITIDAS.set(k, { url, im });
+        if (!nitUlt.has(f) || nitUlt.get(f).w <= w) nitUlt.set(f, { w, url });
+        mesa.querySelectorAll(`img[data-nit="${k}"]`).forEach(e => { e.src = url; });
+      })().catch(() => { }).finally(() => { nitAtivas--; nitFazer(); });
+    }
+  }
+  function nitidez() {
+    if (!hist() || AUTO && !/[?&]assistir\b/.test(location.search)) return;
+    const L = [...mesa.querySelectorAll('.carta:not(.mini) .c-arte.foto img[data-f]')].map(e => [e, e.offsetWidth]);
+    for (const [e, larg] of L) {
+      if (!larg || e.closest('.leitor')) continue;
+      const w = Math.min(760, Math.ceil(larg * 1.7 * (devicePixelRatio || 1) / 16) * 16), f = e.dataset.f, k = `${f}@${w}`, N = NITIDAS.get(k);
+      e.dataset.nit = k;
+      if (N) { if (N.im && e.getAttribute('src') !== N.url) e.src = N.url; }
+      else { NITIDAS.set(k, {}); nitFila.push([k, f, w]); }
+    }
+    nitFazer();
+  }
+  // a cópia que voa grande (Sincro, por exemplo) usa a arte inteira
+  const arteInteira = g => g.querySelectorAll('.c-arte img[data-f]').forEach(e => { e.src = urlArte(e.dataset.f); });
   const arteDe = c => (c.arteB && c.fotoB && temArte(String(c.fotoB).toLowerCase()) ? String(c.fotoB).toLowerCase() : null) || (c.fotoH && S && S.historia && temArte(c.fotoH) ? c.fotoH : null) || fotosDe(c).find(temArte) || null;
   let importando = '';
   const bancoArtes = () => new Promise((res, rej) => {
@@ -504,7 +544,7 @@
   function tipoClasse(c) { return c.fusao ? 'fusao' : c.sincro ? 'sincro' : c.sub === 'lugar' ? 'lugar' : c.sub === 'equip' ? 'equip' : c.tipo; }
 
   function tipoDe(c) {
-    return c.ficha ? `Ficha · ${ATRIBUTOS[c.attr] || ''}` : c.fusao ? `Fusão · ${ATRIBUTOS[c.attr] || ''} · ${c.papel}` : c.sincro ? `Sincro · ${ATRIBUTOS[c.attr] || ''} · ${c.pede ? c.pede.join(' + ') : '2'} de ${c.nivel} estrela${c.nivel > 1 ? 's' : ''}` : c.tipo === 'parente' ? `${c.especial ? '★ ' : ''}Personagem${c.especial ? ' Especial' : habs(c).length ? ' de Efeito' : ''} · ${ATRIBUTOS[c.attr] || ''} · ${c.papel}` : c.sub === 'lugar' ? `Lugar · ${ATRIBUTOS[c.alvoAttr] || 'todos'}` : c.sub === 'equip' ? 'Truque de Equipamento' : `${c.tipo === 'truque' ? 'Truque' : 'Indireta'} ${c.sub === 'continua' && c.tipo === 'indireta' ? 'Contínua' : SUB[c.sub]}`;
+    return c.ficha ? `Ficha · ${ATRIBUTOS[c.attr] || ''}` : c.fusao ? `Fusão · ${ATRIBUTOS[c.attr] || ''} · ${c.papel}` : c.sincro ? `Sincro · ${ATRIBUTOS[c.attr] || ''} · ${c.juntos ? c.pede.join(' + ') : `${c.pede ? c.pede.join(' + ') : '2'} de ${c.nivel} estrela${c.nivel > 1 ? 's' : ''}`}` : c.tipo === 'parente' ? `${c.especial ? '★ ' : ''}Personagem${c.especial ? ' Especial' : habs(c).length ? ' de Efeito' : ''} · ${ATRIBUTOS[c.attr] || ''} · ${c.papel}` : c.sub === 'lugar' ? `Lugar · ${ATRIBUTOS[c.alvoAttr] || 'todos'}` : c.sub === 'equip' ? 'Truque de Equipamento' : `${c.tipo === 'truque' ? 'Truque' : 'Indireta'} ${c.sub === 'continua' && c.tipo === 'indireta' ? 'Contínua' : SUB[c.sub]}`;
   }
   function textoDe(c) {
     const chama = chamaNomes(c);
@@ -572,7 +612,7 @@
       nums = `<div class="c-icone">${c.tipo === 'indireta' ? 'Indireta' : c.sub === 'lugar' ? 'Lugar' : c.sub === 'equip' ? 'Equip.' : c.sub === 'rapida' ? 'Rápido' : 'Truque'}</div>`;
     }
     const texto = textoDe(c), aj = S && !mesa.hidden && pc() ? ajusteTexto(c, tipo, texto, medida) : SEM_AJUSTE;
-    return `<div class="c-arte ${arteDe(c) ? 'foto' : ''}">${arteDe(c) ? `<img src="${urlArte(arteDe(c), grande)}" alt="" draggable="false" decoding="${hist() ? 'sync' : 'async'}"${grande || FOCO[arteDe(c)] ? ` style="${grande ? `background:50% 22%/cover url('${urlArte(arteDe(c), false)}');` : ''}${FOCO[arteDe(c)] ? `--fo:${FOCO[arteDe(c)] * 100}%;--fy:${(0.36 - FOCO[arteDe(c)]) * 100}%` : ''}"` : ''}>` : `<span class="sem-arte">${ic(c.tipo === 'parente' ? 'pessoa' : c.tipo === 'indireta' ? 'armadilha' : c.sub === 'lugar' ? 'pino' : 'magia')}</span>`}${c.attr && ICONES[c.attr] ? `<em class="c-attr at-${c.attr}" title="${ATRIBUTOS[c.attr]}">${ic(c.attr)}</em>` : ''}${c.tipo !== 'parente' ? `<b class="c-selo">${ic(c.tipo === 'indireta' ? 'armadilha' : c.sub === 'lugar' ? 'pino' : c.sub === 'equip' ? 'escudo' : c.sub === 'rapida' ? 'raio' : 'magia')}</b>` : ''}</div>
+    return `<div class="c-arte ${arteDe(c) ? 'foto' : ''}">${arteDe(c) ? `<img src="${!grande && hist() && nitUlt.has(arteDe(c)) ? nitUlt.get(arteDe(c)).url : urlArte(arteDe(c), grande)}" alt="" draggable="false"${hist() ? ` data-f="${arteDe(c)}"` : ''} decoding="${hist() ? 'sync' : 'async'}"${grande || FOCO[arteDe(c)] ? ` style="${grande ? `background:50% 22%/cover url('${urlArte(arteDe(c), false)}');` : ''}${FOCO[arteDe(c)] ? `--fo:${FOCO[arteDe(c)] * 100}%;--fy:${(0.36 - FOCO[arteDe(c)]) * 100}%` : ''}"` : ''}>` : `<span class="sem-arte">${ic(c.tipo === 'parente' ? 'pessoa' : c.tipo === 'indireta' ? 'armadilha' : c.sub === 'lugar' ? 'pino' : 'magia')}</span>`}${c.attr && ICONES[c.attr] ? `<em class="c-attr at-${c.attr}" title="${ATRIBUTOS[c.attr]}">${ic(c.attr)}</em>` : ''}${c.tipo !== 'parente' ? `<b class="c-selo">${ic(c.tipo === 'indireta' ? 'armadilha' : c.sub === 'lugar' ? 'pino' : c.sub === 'equip' ? 'escudo' : c.sub === 'rapida' ? 'raio' : 'magia')}</b>` : ''}</div>
       <div class="c-topo"><div class="c-nome"${aj.n}>${esc(c.nome)}</div>${c.tipo === 'parente' ? `<div class="c-nivel">${'<i></i>'.repeat(c.nivel)}</div>` : ''}</div>
       <div class="c-base"><div class="c-tipo"${aj.t}>${tipo}</div><div class="c-texto"${aj.x}>${texto}</div>${nums}</div>`;
   }
@@ -605,7 +645,7 @@
     if (pc() && !o.solta) cls.push(c.dono === EU ? 'aliada' : 'inimiga');
     return `<div class="${cls.join(' ')}" ${o.solta ? '' : `data-uid="${c.uid}"`} data-dono="${c.dono}" data-virada="${virada ? 1 : 0}" ${estilo ? `style="${estilo}"` : ''}>
       <div class="pos" style="transform:${o.pos || NORMAL}"><div class="in" style="transform:${virada ? 'rotateY(180deg)' : 'none'}">
-        <div class="face frente">${!virada ? frente(c, /z-zoom/.test(o.cls || '') || (hist() && /fm-carta/.test(o.cls || '')), /z-zoom/.test(o.cls || '')) : ''}</div>
+        <div class="face frente">${!virada ? frente(c, /z-zoom/.test(o.cls || '') || (hist() && (o.inteira || /fm-carta/.test(o.cls || ''))), /z-zoom/.test(o.cls || '')) : ''}</div>
         <div class="face verso"></div>
       </div></div></div>`;
   }
@@ -674,6 +714,15 @@
     return `<div class="pilha ${P.baralho.length ? '' : 'vazia'}" data-baralho="${P.id}">${P.baralho.length ? '<i class="pilha-verso"></i>' : ''}<b>${P.baralho.length}</b></div>`;
   }
 
+  /* v170 · selos da mesa de 3 ou 4: quantas vezes já apanhou nesta rodada e quem está na frente (a coroa sozinha não dizia nada) */
+  function selosMesa(P) {
+    if (!quatro() || P.fora || S.fim) return '';
+    const n = cfg.apanhei && vivos().length > 2 ? P.atacadoPor.size : 0, prot = n && apanhou(P);
+    const quem = n ? [...P.atacadoPor].map(id => id === EU ? 'você' : J(id).nome.split(/[ ,]/)[0]).join(' e ') : '';
+    const h = (coroa() === P ? `<span class="selo lider" title="Está na frente: tem a maior Paciência da mesa agora">${ic('coroa')}Na frente</span>` : '')
+      + (n ? `<span class="selo apanhou${prot ? ' prot' : ''}" title="${prot ? `Já apanhou de ${esc(quem)}: ninguém mais ataca ${P.id === EU ? 'você' : 'aqui'} até a próxima vez ${P.id === EU ? 'sua' : 'de ' + esc(P.nome.split(/[ ,]/)[0])}` : `Apanhou de ${esc(quem)}. Quem apanha de 2 pessoas diferentes fica protegido até a própria vez`}">${ic('escudo')}${prot && n < 2 ? 'Protegido' : `${prot ? 'Protegido' : 'Apanhou'} ${Math.min(2, n)}/2`}</span>` : '');
+    return h && `<span class="selos">${h}</span>`;
+  }
   const colsOps = () => deitado() ? S.jogadores.length - 1 : Math.min(2, S.jogadores.length - 1);
   const emFaixas = () => S.jogadores.length > 2 && cfg.layoutOps !== 'grade' && !deitado();
   function htmlOp(P) {
@@ -683,8 +732,8 @@
     if (S.vez === P.id) cls.push('davez');
     if (ui.escolha && ui.escolha.jogs && ui.escolha.jogs.has(P.id)) cls.push('alvo');
     return `<div class="${cls.join(' ')}" data-jog="${P.id}" style="--cor:${COR[P.nome]}">
-      <div class="op-info"><div class="op-cab"><span class="av">${IM && IM.retrato(P) || (P.fora && !quatro() ? ic('caveira') : av(P.nome))}${c === P ? ic('coroa', 'coroa-av') : ''}</span>
-        <div class="op-nome"><b>${esc(P.nome)}${!P.fora && apanhou(P) && vivos().length > 2 ? `<span class="selo">${ic('escudo')}Já apanhou</span>` : ''}${P.fora && cfg.palpiteiro ? '<span class="selo">Palpiteiro</span>' : ''}</b>${htmlPac(P)}</div><button class="op-exp" data-acao="expandir" data-jog="${P.id}" aria-label="Ampliar o campo de ${esc(P.nome)}">${ic('expandir')}</button></div>
+      <div class="op-info"><div class="op-cab"><span class="av">${IM && IM.retrato(P) || (P.fora && !quatro() ? ic('caveira') : av(P.nome))}${c === P && !quatro() ? ic('coroa', 'coroa-av') : ''}</span>
+        <div class="op-nome"><b>${esc(P.nome)}${quatro() ? selosMesa(P) : !P.fora && apanhou(P) && vivos().length > 2 ? `<span class="selo">${ic('escudo')}Já apanhou</span>` : ''}${P.fora && cfg.palpiteiro ? '<span class="selo">Palpiteiro</span>' : ''}</b>${htmlPac(P)}</div><button class="op-exp" data-acao="expandir" data-jog="${P.id}" aria-label="Ampliar o campo de ${esc(P.nome)}">${ic('expandir')}</button></div>
       <div class="op-pilhas">
         <div class="op-mao">${P.mao.map(x => htmlCarta(x, { virada: true, cls: 'mini' })).join('')}</div>
         ${pc() ? '' : htmlBaralho(P) + htmlGel(P)}
@@ -757,7 +806,7 @@
     const ui = S.ui;
     return `
       <div class="meu-info ${ui.escolha && ui.escolha.jogs && ui.escolha.jogs.has(EU) ? 'alvo' : ''}" data-jog="${EU}" style="--cor:${COR[P.nome]}">
-        <span class="av">${IM && IM.retrato(P) || (P.fora && !quatro() ? ic('caveira') : av(P.nome))}${c === P ? ic('coroa', 'coroa-av') : ''}</span><b>${esc(P.nome)}${!P.fora && apanhou(P) && vivos().length > 2 ? `<span class="selo">${ic('escudo')}Já apanhei</span>` : ''}</b>${htmlPac(P)}
+        <span class="av">${IM && IM.retrato(P) || (P.fora && !quatro() ? ic('caveira') : av(P.nome))}${c === P && !quatro() ? ic('coroa', 'coroa-av') : ''}</span><b>${esc(P.nome)}${quatro() ? selosMesa(P) : !P.fora && apanhou(P) && vivos().length > 2 ? `<span class="selo">${ic('escudo')}Já apanhei</span>` : ''}</b>${htmlPac(P)}
         ${S.vez === EU && !S.nova ? `<span class="pips">Jogadas ${pips}</span>` : ''}
       </div>
       ${pc() ? `<div class="meu-grade md"${desgaste(P)}>
@@ -1163,7 +1212,7 @@
       <section class="meu${S.vez === EU && !S.fim ? ' davez' : ''}">${htmlMeu()}</section>
       <section class="mao">${htmlMao()}</section>
       ${pc() ? `<section class="leitor${leitorUid ? ' aberto' : ''}"><div class="leitor-c"></div></section>` : ''}
-      ${hist() ? `<div class="hist-turno ${S.vez === EU ? 'meu' : 'deles'}"><small>Turno</small><b>${S.volta}</b><span>${S.vez === EU ? 'Sua vez' : esc(J(S.vez).nome.split(/[ ,]/)[0])}</span></div>${CH ? CH.html() : ''}` : ''}
+      ${hist() ? `<div class="hist-turno ${S.vez === EU ? 'meu' : 'deles'}" style="--cor:${COR[J(S.vez).nome]}">${quatro() ? `<i class="ht-av">${perfil(J(S.vez))}</i>` : ''}<small>Turno</small><b>${S.volta}</b><span>${S.vez === EU ? 'Sua vez' : (quatro() ? 'Vez de ' : '') + esc(J(S.vez).nome.split(/[ ,]/)[0])}</span></div>${CH ? CH.html() : ''}` : ''}
       ${quatro() && S.assistindo && eu().fora ? '<button class="bt-placar" data-acao="placar">Ver o placar</button>' : ''}
       ${htmlFolhas()}`;
     if (ltFica) { const n = mesa.querySelector(':scope > .leitor'); if (n) { n.replaceWith(ltFica); ltFica.classList.toggle('aberto', !!leitorUid); } }
@@ -1176,7 +1225,7 @@
     elos();
     lerCarta(leitorUid);
     if (hist()) manterFlut(); else if (pc()) posFlut();
-    if (hist()) { linhaHist(); rachasHist(); if (CH) CH.depois(); }
+    if (hist()) { linhaHist(); nitidez(); rachasHist(); if (CH) CH.depois(); }
     // o aviso de escolha fica na faixa do meio (Atacar / Passar a vez): em cima ele cobria a barra do adversário
     const dq = mesa.querySelector('.dica.escolha'), ce = mesa.querySelector('.centro');
     if (dq && ce && !mesa.classList.contains('deitado')) { const r = ce.getBoundingClientRect(), m = mesa.getBoundingClientRect(); dq.style.top = (r.top + r.height / 2 - (getComputedStyle(mesa).transform !== 'none' ? m.top : 0)) + 'px'; dq.classList.add('no-meio'); }
@@ -2894,16 +2943,20 @@
       if (!g) continue;
       const casas = [...g.querySelectorAll('.linha .slot')];
       if (!ordemRacha[P.id] || ordemRacha[P.id].length !== casas.length) {
-        const o = casas.map((_, i) => i);
-        for (let i = o.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [o[i], o[j]] = [o[j], o[i]]; }
+        // v170: espalhadas por igual. Cada nova rachadura cai na casa mais longe das que já racharam, e não num lado só
+        const col = Math.max(1, Math.round(casas.length / 2)), dist = (a, b) => Math.hypot(a % col - b % col, (Math.floor(a / col) - Math.floor(b / col)) * 1.3);
+        const o = [Math.floor(Math.random() * casas.length)];
+        while (o.length < casas.length) {
+          const faltam = casas.map((_, i) => i).filter(i => !o.includes(i)).map(i => [i, Math.min(...o.map(x => dist(x, i))) + Math.random() * .2]);
+          o.push(faltam.sort((a, b) => b[1] - a[1])[0][0]);
+        }
         ordemRacha[P.id] = o.map(i => ({ i, v: Math.floor(Math.random() * 3), giro: Math.random() < .5 }));
       }
-      const n = Math.round(d * casas.length * 1.1);
+      // o desgaste sobe por igual: todas as casas chegam à rachadura leve antes de alguma passar para a média, e assim por diante
+      const n = Math.round(d * casas.length * 2.4);
       casas.forEach(el => { el.removeAttribute('data-racha'); el.removeAttribute('data-rv'); el.classList.remove('racha-giro'); });
-      ordemRacha[P.id].slice(0, n).forEach((R, k) => {
-        const el = casas[R.i]; if (!el) return;
-        // as primeiras a rachar são as mais rachadas
-        const forca = Math.min(3, 1 + Math.floor((n - k) / 3));
+      ordemRacha[P.id].forEach((R, k) => {
+        const el = casas[R.i], forca = Math.min(3, Math.floor(n / casas.length) + (k < n % casas.length ? 1 : 0)); if (!el || !forca) return;
         el.dataset.racha = forca; el.dataset.rv = R.v; if (R.giro) el.classList.add('racha-giro');
       });
     }
@@ -2913,7 +2966,7 @@
     if (!oc || !mg) return;
     const a = oc.getBoundingClientRect(), b = mg.getBoundingClientRect();
     mesa.style.setProperty('--linha-y', ((a.bottom + b.top) / 2).toFixed(0) + 'px');
-    mesa.style.setProperty('--campo-esq', (m4 ? b.left : Math.min(a.left, b.left)).toFixed(0) + 'px');
+    mesa.style.setProperty('--cor-eu', COR[eu().nome]); mesa.style.setProperty('--campo-esq', (m4 ? b.left : Math.min(a.left, b.left)).toFixed(0) + 'px');
     mesa.style.setProperty('--campo-dir', (m4 ? b.right : Math.max(a.right, b.right)).toFixed(0) + 'px');
   }
   /* v127: faixa de cada fase, como no vídeo do Master Duel: uma fita fina na linha entre os campos (azul na sua vez,
@@ -3010,6 +3063,7 @@
     sb.className = 'sombra-voo plano';
     sb.style.cssText = `position:absolute;left:${L0}px;top:${T0}px;width:${w}px;height:${h}px`;
     caixa.append(sb, g);
+    if (KL > 1 || r0.width > w * 1.5) arteInteira(g);
     if (op.sobre) { caixa.style.zIndex = 340; document.body.append(caixa); } else camada.append(caixa);
     // v142: como no Master Duel (medido quadro a quadro no vídeo do Carlos, 190 s): sobe rápido da mão até um pouco
     // acima da casa, mais perto da câmera (~13% maior) e com a sombra já na casa (43%); fica no alto descendo bem
@@ -4039,8 +4093,8 @@
       }
       // Sincro (Modo História): com outro Personagem das mesmas estrelas, os dois viram a Sincro do baralho extra
       if (principal && !S.batalha) for (const F of sincronias(P, c)) {
-        const outro = materiaisSincro(P, F, c).find(m => m !== c);
-        L.push({ ico: 'raio', tit: 'Sincro', qual: F.nome, sub: `com ${nomeCurto(outro)} → ${F.nome}`, fn: () => acao(() => comando({ a: 'sincro', c: F, mats: materiaisSincro(P, F, c) })), off: podeSincro(P, F), cls: 'forte especial' });
+        const outros_ = materiaisSincro(P, F, c).filter(m => m !== c);
+        L.push({ ico: 'raio', tit: 'Sincro', qual: F.nome, sub: `com ${outros_.map(nomeCurto).join(', ')} → ${F.nome}`, fn: () => acao(() => comando({ a: 'sincro', c: F, mats: materiaisSincro(P, F, c) })), off: podeSincro(P, F), cls: 'forte especial' });
       }
       if (principal && CH && hist()) { const d = CH.desviar(c); if (d) L.push(d); } // na mira dos meteoros
       if (principal && habAtivar(c)) L.push({ rot: ic('raio') + ' Usar efeito', fn: () => acao(() => comando({ a: 'efeito', c })), off: podeUsarEfeito(c), cls: 'forte especial' });
@@ -4554,26 +4608,61 @@
     f.querySelectorAll('.fm-placar tr').forEach((tr, i) => tr.animate([{ transform: 'translateY(14px)', opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 300, delay: depois + 500 + i * 70, easing: 'ease-out', fill: 'backwards' }));
     f.querySelectorAll('.fm-rodape, .fm-bts').forEach(x => x.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 300, delay: depois + 1100, fill: 'backwards' }));
   }
-  /* v167: o fim da mesa de 3 ou 4: as letras se juntam sobre a mesa e a faixa mostra todo mundo na ordem de chegada */
+  /* v170: o fim da mesa de 3 ou 4 (refeito): à esquerda, o retrato na parede de quem ganhou; à direita, a palavra grande, a ordem
+     de chegada com quem tirou cada um, e três destaques da partida (sem tabela de números) */
+  function destaques4() {
+    const L = S.jogadores, est = P => (S.est || {})[P.id] || {}, meu = P => P.id === EU, curto = P => P.nome.split(/[ ,]/)[0], alvo = P => meu(P) ? 'você' : curto(P);
+    const maior = f => { const M = L.map(P => [P, f(P)]).filter(x => x[1] > 0).sort((a, b) => b[1] - a[1]); return M.length && (M.length < 2 || M[0][1] > M[1][1]) ? M[0] : null; };
+    const tirou = P => (S.saidas || []).filter(s => s.por === P.id).length, cand = [];
+    let m;
+    if ((m = maior(P => tirou(P) > 1 ? tirou(P) : 0))) cand.push(['O fim da paciência', m[0], `tirou ${m[1]} pessoas do jogo`]);
+    if ((m = maior(P => (P.golpeMax || {}).n || 0))) cand.push(['Mão mais pesada', m[0], `tirou ${m[1]} de ${alvo(J(m[0].golpeMax.em))} num golpe só`]);
+    if ((m = maior(P => est(P).sofrido || 0))) cand.push(['Saco de pancada', m[0], `perdeu ${m[1]} de Paciência no total`]);
+    if ((m = maior(P => (est(P).sincros || 0) > 1 ? est(P).sincros : 0))) cand.push(['Melhor em dupla', m[0], `fez ${m[1]} Sincros`]);
+    if ((m = maior(P => (est(P).invocou || 0) > 2 ? est(P).invocou : 0))) cand.push(['Casa cheia', m[0], `chamou ${m[1]} Personagens`]);
+    if ((m = maior(P => (est(P).ativou || 0) > 2 ? est(P).ativou : 0))) cand.push(['Cheio de truques', m[0], `ativou ${m[1]} cartas`]);
+    // três no máximo, e de preferência uma pessoa diferente em cada
+    const sai = []; for (const c of cand) if (sai.length < 3 && !sai.some(x => x[1] === c[1])) sai.push(c);
+    for (const c of cand) if (sai.length < 3 && !sai.includes(c)) sai.push(c);
+    return sai;
+  }
+  const quadro4 = (P, jeito) => { const q = semAcento4(P.nome), a = [cfg.mundo === 'fantasia' ? `${q}-${jeito}` : `casa-${q}-${jeito}`, `${q}-${jeito}`].find(x => (window.REACOES || []).includes(x)); return a ? `<img src="reacoes/${a}.jpg?v=${window.CAMPOS_V || 1}" alt="">` : perfil(P, jeito); };
+  const semAcento4 = n => n.split(/[ ,]/)[0].toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
   async function fim4(V, venci, ordem, saidas) {
     if (IM) IM.climax();
     ataqueHist.letal = false;
     await new Promise(r => setTimeout(r, 700));
-    const titulo = venci ? 'VITÓRIA' : V || eu().fora ? 'DERROTA' : 'FIM DE JOGO', cor = venci ? '#ffd45a' : '#ff6b78', md = S.maiorDano, min = Math.max(1, Math.round((performance.now() - t0Duelo) / 60000));
-    const um = (P, i) => { const s = saidas.find(x => x.id === P.id); return `<div class="fm-j${P === V || !P.fora ? ' venceu' : ''}" style="--cor:${COR[P.nome]}"><span class="av">${perfil(P, P === V ? 'vitoria' : 'dor')}</span>${P === V ? `<i class="fm-coroa">${ic('coroa')}</i>` : ''}<b>${i + 1}º ${P.id === EU ? 'Você' : esc(P.nome.split(/[ ,]/)[0])}</b><small>${s ? `saiu na rodada ${s.volta}` : `${Math.max(0, P.paciencia)} de Paciência`}</small></div>`; };
-    abrirCamada(`<div class="fim-md fim-4${venci ? ' venci' : ''}" style="--cor:${cor}">
-      <h2 class="fm-titulo">${[...titulo].map(ch => ch === ' ' ? '<span class="esp"> </span>' : `<span>${ch}</span>`).join('')}</h2>
-      <div class="fm-faixa"><p>${venci ? 'A família toda perdeu a paciência antes de você' : V ? `${esc(V.nome)} foi quem mais aguentou` : 'O duelo acabou'}</p><div class="fm-jogs">${ordem.map(um).join('')}</div></div>
-      <p class="fm-rodape">${S.volta} rodada${S.volta > 1 ? 's' : ''} · ${min} min${md ? ` · maior pancada: ${md.n} em ${md.id === EU ? 'você' : esc(md.nome)}` : ''}</p>
-      <div class="fm-bts"><button class="bt forte" data-c="denovo">Jogar de novo</button><button class="bt" data-c="opcoes">Mudar as opções</button></div>
-    </div>`, false);
+    const H = V || ordem[0], titulo = venci ? 'VITÓRIA' : V || eu().fora ? 'DERROTA' : 'FIM DE JOGO', cor = venci ? '#ffd45a' : V || eu().fora ? '#ff7a6b' : '#f3e0b2', min = Math.max(1, Math.round((performance.now() - t0Duelo) / 60000));
+    const curto = P => esc(P.nome.split(/[ ,]/)[0]), nome = P => P.id === EU ? 'Você' : curto(P);
+    const como = P => {
+      const x = saidas.find(y => y.id === P.id);
+      if (!x) return P === V ? 'aguentou até o fim' : `parou com ${Math.max(0, P.paciencia)} de Paciência`;
+      return `saiu na rodada ${x.volta}${x.por != null ? `, ${x.por === EU ? 'no seu golpe' : 'no golpe de ' + curto(J(x.por))}` : ''}`;
+    };
+    const um = (P, i) => `<li class="${P === V ? 'venceu' : ''}${P.id === EU ? ' eu' : ''}" style="--cor:${COR[P.nome]}"><em>${i + 1}º</em><span class="av">${quadro4(P, P === V || !P.fora ? 'vitoria' : 'dor')}</span><div><b>${nome(P)}</b><small>${como(P)}</small></div>${P === V ? ic('coroa', 'f4-coroa') : ''}</li>`;
+    const D = destaques4();
+    abrirCamada(`<div class="fim-md fim-4${venci ? ' venci' : ''}" style="--cor:${cor};--dono:${COR[H.nome]}">
+      <div class="f4">
+        <figure class="f4-quadro"><div class="f4-foto">${quadro4(H, 'vitoria')}</div><figcaption><small>${V ? 'Quem mais aguentou' : 'Terminou na frente'}</small><b>${curto(H)}</b></figcaption></figure>
+        <div class="f4-lado">
+          <h2 class="fm-titulo">${[...titulo].map(ch => ch === ' ' ? '<span class="esp"> </span>' : `<span>${ch}</span>`).join('')}</h2>
+          <p class="f4-frase">${venci ? 'A família toda perdeu a paciência antes de você.' : V ? `${curto(V)} foi quem mais aguentou.` : 'O duelo acabou.'}</p>
+          <ol class="f4-ordem">${ordem.map(um).join('')}</ol>
+        </div>
+        ${D.length ? `<div class="f4-dest">${D.map(([t, P, x]) => `<div style="--cor:${COR[P.nome]}"><span class="av">${perfil(P)}</span><p><small>${t}</small><b>${nome(P)}</b><i>${esc(x)}</i></p></div>`).join('')}</div>` : ''}
+        <footer class="f4-pe"><p class="fm-rodape">${S.volta} rodada${S.volta > 1 ? 's' : ''} em ${min} min</p>
+          <div class="fm-bts"><button class="bt forte" data-c="denovo">Jogar de novo</button><button class="bt" data-c="opcoes">Mudar as opções</button></div></footer>
+      </div></div>`, false);
     const f = document.querySelector('.fim-md'); if (!f) return;
-    f.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 300 }); som.choque && som.choque(true);
-    f.querySelectorAll('.fm-titulo span:not(.esp)').forEach((l, i) => l.animate([{ transform: `translate(${(Math.random() - .5) * 300}px,${(Math.random() - .5) * 200}px) rotate(${(Math.random() - .5) * 50}deg) scale(2.4)`, opacity: 0, filter: 'blur(8px)' },
-      { transform: 'scale(.94)', opacity: 1, filter: 'blur(0)', offset: .75 }, { transform: 'none', opacity: 1 }], { duration: 520, delay: i * 55, easing: 'cubic-bezier(.2,.8,.25,1)', fill: 'backwards' }));
-    const depois = 520 + titulo.length * 55;
-    f.querySelector('.fm-faixa').animate([{ clipPath: 'inset(0 50% 0 50%)', opacity: 0 }, { clipPath: 'inset(0 0 0 0)', opacity: 1 }], { duration: 380, delay: depois, easing: 'cubic-bezier(.2,.8,.3,1)', fill: 'backwards' });
-    f.querySelectorAll('.fm-rodape, .fm-bts').forEach(x => x.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 300, delay: depois + 700, fill: 'backwards' }));
+    const entra = (q, quadros, op) => f.querySelectorAll(q).forEach((x, i) => x.animate(quadros, { duration: 420, easing: 'cubic-bezier(.2,.8,.25,1)', fill: 'backwards', ...op, delay: (op.delay || 0) + i * (op.passo || 0) }));
+    f.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 420 }); som.choque && som.choque(true);
+    entra('.f4-quadro', [{ opacity: 0, transform: 'translateX(-60px)' }, { opacity: 1, transform: 'none' }], { duration: 620, delay: 120 });
+    entra('.fm-titulo span:not(.esp)', [{ opacity: 0, transform: 'scale(1.7)' }, { opacity: 1, transform: 'none' }], { duration: 380, delay: 380, passo: 45 });
+    const d = 480 + titulo.length * 45;
+    entra('.f4-frase', [{ opacity: 0 }, { opacity: 1 }], { delay: d });
+    entra('.f4-ordem li', [{ opacity: 0, transform: 'translateX(46px)' }, { opacity: 1, transform: 'none' }], { delay: d + 120, passo: 110 });
+    entra('.f4-dest > div', [{ opacity: 0, transform: 'translateY(22px)' }, { opacity: 1, transform: 'none' }], { delay: d + 700, passo: 120 });
+    entra('.f4-pe', [{ opacity: 0 }, { opacity: 1 }], { delay: d + 1000 });
   }
   async function cenaFimHist(V) {
     if (!V) return;
@@ -4895,7 +4984,7 @@
     const ord = [...todas].sort((a, b) => disp(b) - disp(a));
     abrirCamada(`<div class="fundo-escuro"><div class="painel"><h3>${ic('raio')} Baralho extra</h3>
       <p class="dica-pq">Sincro: na sua vez, com 2 Personagens para cima com as mesmas estrelas, ${hist() ? 'clique' : 'toque'} num deles e em Sincro. Fusão: com os noivos para cima, ${hist() ? 'clique' : 'toque'} num deles e em Casar (ou Juntar). Só sai o que ainda está aqui: a que vai para o Cemitério não volta.</p>
-      <div class="grade-cartas">${ord.map(c => `<div data-ver="${c.uid}" class="${disp(c) ? '' : 'ja-saiu'}">${htmlCarta(c, { solta: true })}<small class="cart-mat">${!disp(c) ? (local(c) === 'cemiterio' ? 'No Cemitério: não volta' : 'Já está no campo') : c.sincro ? `${c.pede ? c.pede.join(' + ') + ',' : '2 Personagens'} de ${c.nivel} estrela${c.nivel > 1 ? 's' : ''}` : c.materiais.map(L => esc(L.join(' ou '))).join(' + ')}</small></div>`).join('')}</div></div></div>`);
+      <div class="grade-cartas">${ord.map(c => `<div data-ver="${c.uid}" class="${disp(c) ? '' : 'ja-saiu'}">${htmlCarta(c, { solta: true })}<small class="cart-mat">${!disp(c) ? (local(c) === 'cemiterio' ? 'No Cemitério: não volta' : 'Já está no campo') : c.sincro ? c.juntos ? `${c.pede.join(' + ')} no campo, de qualquer estrela` : `${c.pede ? c.pede.join(' + ') + ',' : '2 Personagens'} de ${c.nivel} estrela${c.nivel > 1 ? 's' : ''}` : c.materiais.map(L => esc(L.join(' ou '))).join(' + ')}</small></div>`).join('')}</div></div></div>`);
   }
   function verCemiterio(P) {
     abrirCamada(`<div class="fundo-escuro"><div class="painel"><h3>${ic('cemiterio')} ${P.id === EU ? 'Seu Cemitério' : 'Cemitério de ' + esc(P.nome)} (${P.cemiterio.length})</h3>
@@ -5067,7 +5156,7 @@
     // computador: clicar na arte da carta grande mostra só a arte, inteira
     // Modo História: clicar na carta do painel abre a carta inteira; só na carta inteira a arte abre sozinha
     if (hist() && t.closest('.leitor .carta')) { cartaCheia(S.todas.get(leitorUid)); return; }
-    if (pc() && t.closest('.leitor .c-arte.foto') && !t.closest('.c-base, .c-topo')) { const im = t.closest('.c-arte').querySelector('img'); if (im) verArte(hist() ? im.src.replace('/mini/', '/') : im.src); return; }
+    if (pc() && t.closest('.leitor .c-arte.foto') && !t.closest('.c-base, .c-topo')) { const im = t.closest('.c-arte').querySelector('img'); if (im) verArte(hist() ? (im.dataset.f ? urlArte(im.dataset.f) : im.src.replace('/mini/', '/')) : im.src); return; }
     // os botões em cima da carta (computador): clicar em outro lugar fecha; numa carta, já abre os dela
     if (pc() && (camada.querySelector('.sobre.flut') || leitorUid) && !t.closest('.leitor')) {
       // clicar fora fecha; numa carta ou num botão, fecha e segue (a outra carta já abre no lugar)

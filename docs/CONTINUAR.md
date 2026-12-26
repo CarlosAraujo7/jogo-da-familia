@@ -4,6 +4,7 @@
 
 Leia antes: `CLAUDE.md` (leis e histórico de cada versão), `docs/PEDIDOS-CARLOS.md` (tudo o que ele pediu) e `docs/HISTORIA.md` (as campanhas).
 
+- **v170 (26/12/2026, na branch `modo-historia`; o site ainda está na v169, e publicar pede o sim do Carlos):** ajustes da mesa de 3 e 4: menu, 8000 de Paciência, Sincro dos quatro, artes nítidas, rachaduras, selos, destaque da vez e tela do fim. Detalhes no `CLAUDE.md`.
 - **v169 (26/12/2026, no site desde o mesmo dia, com o sim do Carlos):** a mesa de 3 e 4 pessoas do computador também está no foco. As cartas só dela ficam em `jogo/cartas-mesa.js`; teste as regras com `node ferramentas/duelo_teste.js 1 4 60 nova familia` (ou `fantasia`, `musica`, `espaco`).
 - **Foco:** só o Modo História (Carlos x Virna, 1x1, no computador), na branch `modo-historia`. As outras mesas não mudam.
 - **Modo História no site desde 25/12/2026.** O `main` (site) recebeu a `modo-historia`. O trabalho continua na `modo-historia`; levar versões novas para o `main` só com o sim do Carlos. Antes de publicar, teste numa cópia servida em subpasta (`/jogo-da-familia/`), com maiúsculas valendo e sem a pasta `sons-md`, e compare o celular em pé antes e depois. O botão "Marcar o resultado" só aparece no computador dele (localhost).

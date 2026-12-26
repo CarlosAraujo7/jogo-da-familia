@@ -2006,7 +2006,7 @@ html.pc .ver-arte img { animation: ver-arte-img .32s cubic-bezier(.2, .85, .25, 
 
 /* ================= v115: menu do computador (tela de jogo, não de celular) ================= */
 html.pc .inicio { max-width: none; width: 100%; min-height: calc(100 * var(--vh)); margin: 0; padding: 0; display: block; }
-html.pc .inicio > .pcm { display: grid; grid-template-columns: clamp(280px, 22vw, 360px) minmax(0, 1fr); height: calc(100 * var(--vh)); }
+html.pc .inicio > .pcm { display: grid; grid-template-columns: clamp(280px, 22vw, 360px) minmax(0, 1fr); height: calc(100 * var(--vh)); overflow: hidden; }
 html.pc body:has(#inicio:not([hidden])) .campo-img { filter: blur(3px) brightness(.42) saturate(1.05); transform: scale(1.04); }
 .pcm-lado { display: flex; flex-direction: column; padding: 36px 22px 22px; background: linear-gradient(90deg, rgba(8, 6, 5, .9), rgba(8, 6, 5, .72)); box-shadow: inset -1px 0 0 rgba(243, 233, 218, .1), 24px 0 60px rgba(0, 0, 0, .35); }
 .pcm-marca { padding: 0 12px 26px; }
@@ -2027,8 +2027,9 @@ html.pc body:has(#inicio:not([hidden])) .campo-img { filter: blur(3px) brightnes
 .pcm-tc { display: inline-flex; align-items: center; gap: 10px; border: 0; background: rgba(243, 233, 218, .07); color: #e9dfcf; border-radius: 10px; padding: 10px 12px; font-family: var(--cond); font-weight: 700; font-size: 15px; letter-spacing: .05em; text-transform: uppercase; cursor: pointer; }
 .pcm-tc .ic { width: 18px; height: 18px; }
 .pcm-tc:hover { background: rgba(243, 233, 218, .13); }
-.pcm-palco { overflow: auto; padding: clamp(28px, 4vh, 56px) clamp(28px, 4vw, 72px) 40px; display: flex; flex-direction: column; animation: pcmEntra .35s ease-out; }
-@keyframes pcmEntra { from { opacity: 0; transform: translateX(18px); } }
+.pcm-palco { overflow: auto; padding: clamp(28px, 4vh, 56px) clamp(28px, 4vw, 72px) 40px; display: flex; flex-direction: column; }
+.pcm-palco.entra { animation: pcmEntra .3s ease-out; } /* v170: só ao trocar de aba; antes entrava deslizando a cada clique e a página ganhava uma barra embaixo */
+@keyframes pcmEntra { from { opacity: 0; } }
 .pcm-cab { margin-bottom: 26px; }
 .pcm-cab small { font-family: var(--cond); font-weight: 700; letter-spacing: .16em; text-transform: uppercase; font-size: 13px; color: #c9a35a; }
 .pcm-cab h1 { margin: 4px 0 0; font-family: var(--titulo); font-weight: 800; font-size: clamp(30px, 2.8vw, 44px); color: #f3e9da; text-shadow: 0 3px 18px rgba(0, 0, 0, .6); }
@@ -2696,7 +2697,7 @@ html.pc .painel.menu-painel.cf-hist { display: block; width: min(600px, 92vw); m
 .mesa.pc.hist .linha .slot[data-racha="3"][data-rv="0"] { --racha: url("ui/racha-3-0.webp?v=1"); }
 .mesa.pc.hist .linha .slot[data-racha="3"][data-rv="1"] { --racha: url("ui/racha-3-1.webp?v=1"); }
 .mesa.pc.hist .linha .slot[data-racha="3"][data-rv="2"] { --racha: url("ui/racha-3-2.webp?v=1"); }
-.mesa.pc.hist .linha .slot[data-racha], .mesa.pc.hist .linha .slot.racha-giro[data-racha] { background: var(--racha) var(--racha-pos, 50% 50%) / var(--racha-tam, 170%) auto no-repeat, linear-gradient(160deg, rgba(255,255,255,.07), rgba(0,0,0,.2)) !important; }
+.mesa.pc.hist .linha .slot[data-racha][data-rv][data-racha], .mesa.pc.hist .linha .slot.racha-giro[data-racha][data-rv] { /* v170: mais forte que o fundo da casa por mundo, que escondia metade das rachaduras */ background: var(--racha) var(--racha-pos, 50% 50%) / var(--racha-tam, 170%) auto no-repeat, linear-gradient(160deg, rgba(255,255,255,.07), rgba(0,0,0,.2)) !important; }
 /* v141: a rachadura maior que a casa, para aparecer a pedra quebrada (inteira numa casa pequena só sobravam riscos pretos) */
 .mesa.pc.hist .linha .slot[data-racha="1"] { --racha-tam: 210%; }
 .mesa.pc.hist .linha .slot[data-racha="1"][data-rv="0"] { --racha-pos: 0% 0%; }
@@ -3269,3 +3270,57 @@ body.hist-on .corrente-fio line { stroke-dasharray: none; animation: none; }
 .af b small { display: block; margin-top: 3px; max-width: 13em; white-space: normal; font-size: 12px; font-weight: 600; line-height: 1.15; opacity: .92; }
 .acoes-flut .af:has(small) { width: 124px; }
 .acoes-flut .af b:has(small) { border-radius: 12px; padding: 4px 10px 5px; }
+
+/* ================= v170 · mesa de 3 e 4: de quem é a vez, selos e fim do duelo ================= */
+/* quem está jogando: a placa do campo e o painel acendem na cor da pessoa (luz parada); quem só assiste fica um pouco mais escuro */
+.mesa.pc.hist.m4 .op-cab, .mesa.pc.hist.m4 .op-campo { transition: opacity .3s, filter .3s; }
+.mesa.pc.hist.m4 .op.davez .op-cab { background: linear-gradient(90deg, color-mix(in srgb, var(--cor) 62%, #120c0a), color-mix(in srgb, var(--cor) 24%, #120c0a)); box-shadow: inset 0 0 0 2.5px color-mix(in srgb, var(--cor) 55%, #fff), 0 0 26px 4px color-mix(in srgb, var(--cor) 60%, transparent), 0 6px 16px rgba(0, 0, 0, .5); }
+.mesa.pc.hist.m4 .op.davez:not(.alvo) .op-campo::before { box-shadow: 0 0 0 3px color-mix(in srgb, var(--cor) 62%, #fff), 0 0 34px 6px color-mix(in srgb, var(--cor) 65%, transparent), 0 20px 44px rgba(0, 0, 0, .6); }
+.mesa.pc.hist.m4:not(.escolhendo) > .ops:has(.op.davez) .op:not(.davez):not(.alvo):not(.fora) :is(.op-cab, .op-campo) { filter: brightness(.72); }
+.mesa.pc.hist.m4 .meu.davez .meu-info { background: linear-gradient(90deg, color-mix(in srgb, var(--cor) 58%, #120c0a), color-mix(in srgb, var(--cor) 20%, #120c0a)) !important; box-shadow: inset 0 0 0 2.5px color-mix(in srgb, var(--cor) 55%, #fff), 0 0 28px 5px color-mix(in srgb, var(--cor) 60%, transparent) !important; }
+.mesa.pc.hist.m4 .meu:not(.davez) .meu-info { box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--cor) 55%, transparent), 0 6px 16px rgba(0, 0, 0, .5) !important; }
+.mesa.pc.hist.m4 .meu.davez .meu-grade::before { box-shadow: 0 0 0 3px color-mix(in srgb, var(--cor-eu, #6aa8ff) 62%, #fff), 0 0 34px 6px color-mix(in srgb, var(--cor-eu, #6aa8ff) 60%, transparent), 0 20px 44px rgba(0, 0, 0, .6) !important; }
+.mesa.pc.hist.m4 .hist-turno { gap: 11px; padding: 5px 20px 5px 6px; border-radius: 999px; background: linear-gradient(90deg, color-mix(in srgb, var(--cor) 60%, #17100c), #17100c 85%); box-shadow: inset 0 0 0 2px color-mix(in srgb, var(--cor) 60%, #fff), 0 8px 22px rgba(0, 0, 0, .55); }
+.mesa.pc.hist.m4 .hist-turno .ht-av { flex: none; width: 46px; height: 46px; border-radius: 50%; overflow: hidden; display: grid; place-items: center; font: 800 20px/1 var(--cond); font-style: normal; background: var(--cor); box-shadow: 0 0 0 2px rgba(0, 0, 0, .55); }
+.mesa.pc.hist.m4 .hist-turno .ht-av img { width: 100%; height: 100%; object-fit: cover; }
+.mesa.pc.hist.m4 .hist-turno span { order: 1; font: 700 22px/1 var(--f-tit, Cinzel, serif); color: #fff; text-shadow: 0 2px 4px rgba(0, 0, 0, .7); }
+.mesa.pc.hist.m4 .hist-turno small { order: 2; margin-left: 6px; } .mesa.pc.hist.m4 .hist-turno b { order: 3; font-size: 20px; margin-left: -4px; }
+/* selos ao lado do nome */
+.mesa.pc.hist.m4 :is(.meu-info, .op-nome) .selo { flex: none; gap: 4px; margin: 0; padding: 3px 7px 3px 5px; border-radius: 5px; font: 700 12px/1 var(--cond); letter-spacing: .02em; text-shadow: none; opacity: 1; background: rgba(0, 0, 0, .5); color: #f0dcb8; }
+.mesa.pc.hist.m4 .selo .ic { width: 12px; height: 12px; }
+.mesa.pc.hist.m4 :is(.meu-info, .op-nome) .selo.lider { background: #e9c46a; color: #2b1b05; }
+.mesa.pc.hist.m4 :is(.meu-info, .op-nome) .selo.apanhou { background: #7c2a22; color: #ffe3d8; }
+.mesa.pc.hist.m4 :is(.meu-info, .op-nome) .selo.apanhou.prot { background: #2f6d8f; color: #e6f6ff; }
+.mesa.pc.hist.m4 .meu-info > b { display: flex; align-items: center; gap: 7px; flex-wrap: wrap; }
+/* fim do duelo */
+.sobre.hist-pc .fim-4 { background: radial-gradient(ellipse 60% 80% at 24% 46%, color-mix(in srgb, var(--dono) 34%, transparent), transparent 70%), linear-gradient(rgba(11, 8, 7, .86), rgba(11, 8, 7, .94)); }
+.fim-4 .f4 { width: min(1240px, 90vw); display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 3vh 4.4vw; align-items: center; }
+.fim-4 .f4-quadro { margin: 0; width: min(46vh, 30vw); }
+.fim-4 .f4-foto { aspect-ratio: 1; overflow: hidden; border: 1.5vh solid #6b4a24; border-image: linear-gradient(135deg, #e8c987, #7d5727 35%, #c79c55 60%, #573a17) 1; box-shadow: 0 0 0 1px #2a1a0a, inset 0 0 0 1px rgba(0, 0, 0, .6), 0 24px 50px rgba(0, 0, 0, .65); background: #23262b; }
+.fim-4 .f4-foto img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.fim-4 .f4-quadro figcaption { position: relative; margin: -2.2vh auto 0; width: 74%; padding: 1.2vh 10px 1.3vh; text-align: center; color: #2b1b05; background: linear-gradient(180deg, #f1d79c, #c79c55); border-radius: 4px; box-shadow: 0 8px 18px rgba(0, 0, 0, .5), inset 0 0 0 1px rgba(90, 56, 14, .55); }
+.fim-4 .f4-quadro small { display: block; font: 700 clamp(12px, 1.6vh, 16px)/1 var(--cond); letter-spacing: .04em; }
+.fim-4 .f4-quadro b { display: block; margin-top: .5vh; font: 800 clamp(22px, 3.8vh, 40px)/1 var(--f-tit, Cinzel, serif); }
+.fim-4 .f4-lado { min-width: 0; }
+.fim-md.fim-4 .fm-titulo { font-size: clamp(64px, 14vh, 150px); line-height: .95; text-align: left; }
+.fim-4 .f4-frase { margin: 1vh 0 2vh; font: 500 clamp(17px, 2.5vh, 26px)/1.25 var(--texto, Georgia, serif); color: #eadfca; }
+.fim-4 .f4-ordem { list-style: none; margin: 0; padding: 0; display: grid; gap: .8vh; }
+.fim-4 .f4-ordem li { display: flex; align-items: center; gap: 16px; padding: .7vh 18px .7vh 12px; border-radius: 8px; background: rgba(255, 240, 215, .07); }
+.fim-4 .f4-ordem li.venceu { background: linear-gradient(90deg, color-mix(in srgb, var(--cor) 55%, transparent), rgba(255, 240, 215, .07)); }
+.fim-4 .f4-ordem em { width: 1.7em; font: 400 clamp(20px, 3.2vh, 34px)/1 var(--impacto, Anton), sans-serif; color: #cdb48a; text-align: center; } .fim-4 .f4-ordem .venceu em { color: #ffe08a; }
+.fim-4 .f4-ordem .av { flex: none; width: 6.4vh; height: 6.4vh; border-radius: 8px; overflow: hidden; box-shadow: 0 0 0 2px var(--cor); display: grid; place-items: center; background: #222; }
+.fim-4 .av img { width: 100%; height: 100%; object-fit: cover; }
+.fim-4 .f4-ordem div { min-width: 0; flex: 1; } .fim-4 .f4-ordem b { display: block; font: 700 clamp(17px, 2.6vh, 28px)/1.1 var(--f-tit, Cinzel, serif); color: #f7ecd7; }
+.fim-4 .f4-ordem small { font: 500 clamp(14px, 1.9vh, 19px)/1.2 var(--cond); color: #cfc0a4; } .fim-4 .f4-ordem .f4-coroa { width: 3.4vh; height: 3.4vh; color: #ffd45a; }
+.fim-4 .f4-dest { grid-column: 1 / -1; display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 16px; }
+.fim-4 .f4-dest > div { display: flex; align-items: center; gap: 14px; padding: 1.3vh 16px; border-radius: 8px; background: rgba(0, 0, 0, .38); box-shadow: inset 0 0 0 1px rgba(217, 184, 120, .32); }
+.fim-4 .f4-dest .av { flex: none; width: 6vh; height: 6vh; border-radius: 50%; overflow: hidden; box-shadow: 0 0 0 2px var(--cor); display: grid; place-items: center; }
+.fim-4 .f4-dest p { margin: 0; min-width: 0; } .fim-4 .f4-dest small { display: block; font: 700 clamp(13px, 1.7vh, 17px)/1 var(--cond); color: #e9c46a; }
+.fim-4 .f4-dest b { display: block; margin: .4vh 0 .2vh; font: 700 clamp(16px, 2.3vh, 24px)/1.1 var(--f-tit, Cinzel, serif); } .fim-4 .f4-dest i { font: 500 clamp(13px, 1.8vh, 18px)/1.2 var(--cond); font-style: normal; color: #d8cab0; }
+.fim-4 .f4-pe { grid-column: 1 / -1; display: flex; align-items: center; justify-content: space-between; } .fim-4 .f4-pe .fm-rodape { margin: 0; }
+.mesa.pc.hist.m4 .selos { display: inline-flex; gap: 6px; }
+.mesa.pc.hist.m4 .meu-info .selos { position: absolute; left: 0; bottom: calc(100% + 6px); white-space: nowrap; } /* em cima do painel: não empurra o nome nem a Paciência */
+@media (max-height: 800px) {
+  .mesa.pc.hist.m4 .hist-turno { gap: 8px; padding: 3px 14px 3px 4px; } .mesa.pc.hist.m4 .hist-turno .ht-av { width: 26px; height: 26px; }
+  .mesa.pc.hist.m4 .hist-turno span { font-size: 15px; } .mesa.pc.hist.m4 .hist-turno b { font-size: 15px; } .mesa.pc.hist.m4 .hist-turno small { font-size: 10px; margin-left: 2px; }
+}

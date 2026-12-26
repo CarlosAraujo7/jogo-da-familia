@@ -27,6 +27,17 @@ Nomes: neste arquivo, só Carlos, Virna, Pedro e Milena aparecem com o nome real
 - [x] "Tem mais gente na mesa" só quando ainda há mais gente viva.
 - [x] Menu suspenso da carta sem piscar nem fechar sozinho.
 
+### Ajustes da v170 (26/12/2026)
+- [x] Menu que se esticava e mostrava uma barra embaixo a cada clique
+- [x] Padrão de 8000 de Paciência também com 3 e 4 pessoas (no computador)
+- [x] Reunião do Grupo Chaves só com os quatro no campo; Carlos + Pedro oferece a Sincro dos amigos, também com o Antonio Epifany
+- [x] "Já apanhou" mostra 1/2 ou 2/2
+- [x] Artes nítidas na Sincro e no campo
+- [x] Rachaduras espalhadas por igual no campo
+- [x] Coroa explicada ("Na frente") e destaque maior de quem está jogando
+- [x] Tela de vitória e encerramento refeita
+- [x] Pergunta: comprar 2 com pouca vida é a regra Vitimismo (menor Paciência da mesa, até metade de quem está na frente), que dá para desligar em Regras
+
 ## Leis e regras fixas
 
 - **Lei 1 (20/12):** só se mexe no **Modo História, Carlos x Virna, 1x1, no computador**. Tudo novo fica atrás de `hist()` (JS) ou `.mesa.hist` (CSS). As outras mesas (o celular, os 4 jogadores e a mesa de sempre) não mudam.

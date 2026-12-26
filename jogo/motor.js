@@ -72,7 +72,9 @@
 
   const NOMES = ['Carlos', 'Virna', 'Pedro', 'Milena'];
   // Paciência do começo: com 3 ou 4 jogadores, um pouco menos (a partida em grupo não se arrasta)
-  const pacInicial = (n, o = cfg) => Math.max(2000, o.paciencia - (o.pacGrupo ? 500 * Math.max(0, n - 2) : 0));
+  // v170: na mesa de 3 ou 4 do computador todo mundo começa com a Paciência inteira (8000 no padrão)
+  const mesaDeQuatro = (n, o) => n > 2 && o === cfg && o.modo !== 'online' && !globalThis.HISTORIA_DUELO && !!(tela.mesaNova && tela.mesaNova());
+  const pacInicial = (n, o = cfg) => Math.max(2000, o.paciencia - (o.pacGrupo && !mesaDeQuatro(n, o) ? 500 * Math.max(0, n - 2) : 0));
   const GATILHO = { ataque: 'quando te atacarem', invocacao: 'quando alguém invocar', ativacao: 'quando alguém ativar uma carta', livre: 'a qualquer momento',
     // v166 (Modo História): gatilhos das cartas novas
     dano: 'quando você perder Paciência', destruido: 'quando um Personagem seu for para o Cemitério', cura: 'quando o adversário recuperar Paciência', compra: 'quando o adversário comprar por efeito', fimTurno: 'no fim do turno do adversário' };
@@ -365,6 +367,8 @@
      e, se for em você, a tela pisca vermelha nas bordas */
   // v130: números do duelo para o placar do fim (Modo História)
   function est(P, k, n = 1) { if (!P) return; S.est = S.est || {}; const e = S.est[P.id] = S.est[P.id] || {}; e[k] = (e[k] || 0) + n; }
+  // v170: enquanto o efeito de alguém acontece, o dano é dessa pessoa
+  async function causa(P, f, e) { const antes = S.causador; S.causador = P.id; try { return await f(e); } finally { S.causador = antes; } }
   const GRITOS = [[3000, 'Voadora!'], [2000, 'Chinelada!'], [1000, 'Pancada!'], [400, 'Toma!']];
   // como (v166, Modo História): 'batalha', 'custo' (preço que a própria pessoa paga) ou 'lugar' (acontecimento do capítulo)
   async function dano(P, n, como) {
@@ -375,6 +379,11 @@
     P.paciencia -= n;
     if (!S.maiorDano || n > S.maiorDano.n) S.maiorDano = { n, id: P.id, nome: P.nome };
     est(P, 'sofrido', n);
+    if (S.jogadores.length > 2) { // v170: na mesa de 3 ou 4, guarda de quem veio o golpe (para o fim do duelo)
+      const q = como === 'custo' || como === 'lugar' ? null : como === 'batalha' ? (S.briga || []).find(id => id !== P.id) : S.causador;
+      P.tirou = q != null && q !== P.id ? q : null;
+      if (P.tirou != null) { const o = J(q); est(o, 'causado', n); if (!o.golpeMax || n > o.golpeMax.n) o.golpeMax = { n, em: P.id }; }
+    }
     if (P.duelista && !P.duelista.usada) carregarDuelista(P, n);
     if (S.jogadores.length === 2) { const o = S.jogadores.find(x => x !== P); est(o, 'causado', n); if (!o.maiorGolpe || n > o.maiorGolpe) o.maiorGolpe = n; }
     log(`${P.nome} perdeu ${n} de Paciência.`);
@@ -417,7 +426,7 @@
     if (P.fora) return;
     P.fora = true; P.paciencia = Math.max(0, P.paciencia);
     if (P.id !== EU) som.fora();
-    (S.saidas = S.saidas || []).push({ id: P.id, volta: S.volta });
+    (S.saidas = S.saidas || []).push({ id: P.id, volta: S.volta, por: P.paciencia <= 0 && P.tirou != null ? P.tirou : null });
     // quem sai: as cartas do campo apagam e se desfazem, e o lugar da pessoa fica cinza com um "Saiu!" carimbado
     await espera(900); // deixa o número do dano terminar antes do carimbo
     const area = elJog(P), els = [...P.monstros, ...P.fundo].filter(Boolean).map(elDe).filter(Boolean);
@@ -685,7 +694,24 @@
      e entra do baralho extra a Sincro dessas mesmas estrelas (v137: não soma; 4+4 = Sincro de 4). Não gasta a Invocação Normal.
      com: a carta que você tocou entra entre os materiais; a outra é a mais fraca que serve. */
   const serveSincro = m => m && !m.moita && !m.fusao && !m.sincro && !m.ficha && m.tipo === 'parente';
+  // v170: quem está na carta. O Pedro também é o Epifany, e o Carlos também é o Gênio da Franja: vale o nome ou o papel da pessoa
+  const PAPEL_DE = { Carlos: 'O Dono da Casa', Virna: 'Grande Amor', Pedro: 'O Hóspede', Milena: 'Prima' };
+  const temPessoa = (c, nome) => c.nome.includes(nome) || c.papel === PAPEL_DE[nome];
+  const serveJunto = m => m && !m.moita && !m.ficha && m.tipo === 'parente';
+  // Sincro dos quatro: as cartas juntas têm de trazer todo mundo que ela pede, e nenhuma pode estar sobrando (uma dupla vale por dois)
+  const cobre = (F, L) => F.pede.every(n => L.some(m => temPessoa(m, n))) && L.every(m => F.pede.some(n => temPessoa(m, n) && !L.some(o => o !== m && temPessoa(o, n))));
   function materiaisSincro(P, F, com) {
+    if (F.juntos) {
+      const L = P.monstros.filter(m => serveJunto(m) && F.pede.some(n => temPessoa(m, n)));
+      let melhor = null, peso = Infinity;
+      for (let k = 1; k < 1 << L.length; k++) {
+        const M = L.filter((_, i) => k >> i & 1);
+        if (M.length < 2 || (com && !M.includes(com)) || !cobre(F, M)) continue;
+        const p = M.reduce((t, m) => t + atk(m), 0);
+        if (p < peso) { peso = p; melhor = M; }
+      }
+      return melhor && com ? [com, ...melhor.filter(m => m !== com)] : melhor;
+    }
     const n = F.nivel;
     const campo = P.monstros.filter(m => serveSincro(m) && (m.nivel || 4) === n).sort((a, b) => (a === com ? -1 : b === com ? 1 : atk(a) - atk(b)));
     if (com && campo[0] !== com) return null;
@@ -695,21 +721,24 @@
     }
     return campo.length >= 2 ? campo.slice(0, 2) : null;
   }
-  const servePar = (F, a, b) => !F.pede || (a.nome.includes(F.pede[0]) && b.nome.includes(F.pede[1])) || (a.nome.includes(F.pede[1]) && b.nome.includes(F.pede[0]));
+  const servePar = (F, a, b) => !F.pede || (temPessoa(a, F.pede[0]) && temPessoa(b, F.pede[1])) || (temPessoa(a, F.pede[1]) && temPessoa(b, F.pede[0]));
+  const materiaisValem = (P, F, mats) => Array.isArray(mats) && new Set(mats).size === mats.length && mats.every(m => m && J(m.dono) === P && noCampo(m)) && (F.juntos
+    ? mats.length >= 2 && mats.every(serveJunto) && cobre(F, mats)
+    : mats.length === 2 && mats.every(m => serveSincro(m) && (m.nivel || 4) === F.nivel) && servePar(F, mats[0], mats[1]));
   const umaDeCada = L => L.filter((F, i) => L.findIndex(x => x.id === F.id) === i); // cópias iguais aparecem uma vez no menu
   const sincronias = (P, c) => umaDeCada((P.extra || []).filter(F => materiaisSincro(P, F, c)));
   function podeSincro(P, F) {
     if (S.fase !== 'principal' || S.vez !== P.id) return 'Espere a sua vez';
     if (S.batalha) return 'Só fora da batalha';
     if (!(P.extra || []).includes(F)) return 'Já está no campo';
-    if (!materiaisSincro(P, F)) return F.pede ? `Precisa de ${F.pede.join(' e ')} de ${F.nivel} estrelas no campo` : `Precisa de 2 Personagens de ${F.nivel} estrelas no campo`;
+    if (!materiaisSincro(P, F)) return F.juntos ? `Precisa de ${F.pede.slice(0, -1).join(', ')} e ${F.pede[F.pede.length - 1]} no campo, de qualquer estrela` : F.pede ? `Precisa de ${F.pede.join(' e ')} de ${F.nivel} estrelas no campo` : `Precisa de 2 Personagens de ${F.nivel} estrelas no campo`;
     return '';
   }
   async function sincronizar(P, F, mats) {
-    if (!(P.extra || []).includes(F) || !mats || mats.length !== 2 || mats.some(m => J(m.dono) !== P || !noCampo(m) || !serveSincro(m) || (m.nivel || 4) !== F.nivel) || !servePar(F, mats[0], mats[1])) return;
+    if (!(P.extra || []).includes(F) || !materiaisValem(P, F, mats)) return;
     const k = P.monstros.indexOf(mats[0]);
     est(P, 'sincros');
-    log(`Sincro! ${mats.map(m => m.nome).join(' + ')} (${F.nivel} + ${F.nivel} estrelas) viraram ${F.nome}.`);
+    log(`Sincro! ${mats.map(m => m.nome).join(' + ')}${F.juntos ? '' : ` (${F.nivel} + ${F.nivel} estrelas)`} viraram ${F.nome}.`);
     await sincroFx(mats, F);
     for (const m of mats) paraCemiterio(m);
     tirar(F);
@@ -854,7 +883,7 @@
       if (!perde || !n) return 0;
       if (semDano) { log(`${perde.nome} não perdeu Paciência nesta batalha.`); flutuar(elJog(perde), 'Sem dano!', 'cura'); return 0; }
       if (cura) { log('O golpe bateu na muralha e virou Paciência.'); await curar(perde, n); return 0; }
-      await dano(perde, n, 'batalha'); await largarControle(perde, perde === P ? alvoJ : P); return n;
+      S.briga = [P.id, alvoJ.id]; await dano(perde, n, 'batalha'); await largarControle(perde, perde === P ? alvoJ : P); return n;
     };
     S.emBatalha = true;
     try {
@@ -1463,8 +1492,8 @@
       log(`Efeito de ${c.nome}: ${h.texto || ''}`.replace(/: $/, '.'));
       flutuar(elDe(c) || elJog(P), 'Efeito!', 'info');
       if (S.nova) await habFx(c, h, P, alvo, evento);
-      await FX[h.fx]({ carta: fonte, jogador: P, alvo, evento });
-      for (const p of [].concat(h.mais || [])) if (!P.fora && FX[p.fx]) await FX[p.fx]({ carta: { ...fonte, ...p }, jogador: P, alvo });
+      await causa(P, FX[h.fx], { carta: fonte, jogador: P, alvo, evento });
+      for (const p of [].concat(h.mais || [])) if (!P.fora && FX[p.fx]) await causa(P, FX[p.fx], { carta: { ...fonte, ...p }, jogador: P, alvo });
       await render();
     }
   }
@@ -1486,14 +1515,14 @@
       if (!e.daMao && (!noCampo(c) || c.moita)) { log(`${c.nome} saiu do campo: o efeito não aconteceu.`); await render(); return; }
       log(`${e.daMao ? 'Efeito da mão' : 'Efeito rápido'} de ${c.nome}: ${f.texto || ''}`.replace(/: $/, '.'));
       if (!(await habFx(c, f, P, e.alvo, e.evento)) && e.alvo) await raioFx(c, elAlvo(e));
-      if (FX[f.fx]) await FX[f.fx]({ ...e, carta: f });
-      for (const p of [].concat(f.mais || [])) if (!P.fora && FX[p.fx]) await FX[p.fx]({ ...e, carta: { ...f, ...p } });
+      if (FX[f.fx]) await causa(e.jogador, FX[f.fx], { ...e, carta: f });
+      for (const p of [].concat(f.mais || [])) if (!P.fora && FX[p.fx]) await causa(e.jogador, FX[p.fx], { ...e, carta: { ...f, ...p } });
       await render();
       return;
     }
     if (!(S.nova && await magiaFx(e)) && c.tipo !== 'parente' && c.sub !== 'lugar') await raioFx(c, elAlvo(e));
-    await FX[c.fx](e);
-    for (const p of [].concat(c.mais || [])) if (!e.jogador.fora && FX[p.fx]) await FX[p.fx]({ ...e, carta: { ...c, ...p } });
+    await causa(e.jogador, FX[c.fx], e);
+    for (const p of [].concat(c.mais || [])) if (!e.jogador.fora && FX[p.fx]) await causa(e.jogador, FX[p.fx], { ...e, carta: { ...c, ...p } });
     const P = e.jogador;
     // Setlist: conta os Truques que cada um ativou neste turno (a música vai crescendo)
     if (c.tipo === 'truque') { if (!S.setlist || S.setlist.turno !== S.turno) S.setlist = { turno: S.turno }; S.setlist[P.id] = (S.setlist[P.id] || 0) + 1; if (c.crescendo || P.mao.some(x => x.crescendo)) flutuar(elJog(P), `Setlist ×${S.setlist[P.id]}`, 'info'); }
@@ -1992,8 +2021,8 @@
     const D = P.duelista, carta = { ...D, tipo: 'duelista', dono: P.id };
     D.usada = true; est(P, 'duelista'); log(`${P.nome} usou a habilidade de duelista, ${D.nome}: ${D.texto}`);
     await duelistaFx(P, D, alvo);
-    await FX[D.fx]({ carta, jogador: P, alvo });
-    for (const p of [].concat(D.mais || [])) if (!P.fora && FX[p.fx]) await FX[p.fx]({ carta: { ...carta, ...p }, jogador: P, alvo });
+    await causa(P, FX[D.fx], { carta, jogador: P, alvo });
+    for (const p of [].concat(D.mais || [])) if (!P.fora && FX[p.fx]) await causa(P, FX[p.fx], { carta: { ...carta, ...p }, jogador: P, alvo });
     await render();
   }
   // o robô: desvia quem está na casa marcada e usa a habilidade quando ela rende
@@ -2212,7 +2241,7 @@
     const mesaNova = S.nova && !HIST; // v169: na mesa de 3 ou 4 há mais Fusões e duas cópias de cada Sincro de 3 e 4 estrelas
     for (const P of S.jogadores) P.cartorio = Object.keys({ ...globalThis.FUSOES, ...(mesaNova && globalThis.FUSOES_MESA) }).map(id => novaFusao(id, P.id));
     // Modo História: cada lado tem o seu baralho extra de Sincros
-    for (const P of S.jogadores) P.extra = S.nova ? Object.keys(globalThis.SINCROS || {}).filter(id => (!HIST || globalThis.SINCROS[id].lado === P.lado) && (globalThis.SINCROS[id].mundo || 'fantasia') === P.mundo).flatMap(id => mesaNova && globalThis.SINCROS[id].nivel >= 3 ? [id, id] : [id]).map(id => novaSincro(id, P.id)) : [];
+    for (const P of S.jogadores) P.extra = S.nova ? Object.keys(globalThis.SINCROS || {}).filter(id => (!HIST || globalThis.SINCROS[id].lado === P.lado) && (globalThis.SINCROS[id].mundo || 'fantasia') === P.mundo).flatMap(id => mesaNova && globalThis.SINCROS[id].nivel >= 3 && !globalThis.SINCROS[id].juntos ? [id, id] : [id]).map(id => novaSincro(id, P.id)) : [];
     S.inicio = S.vez = Math.floor(sorte() * S.jogadores.length);
     if (tela.estado) tela.estado(S, EU, cfg);
     if (tela.abrirMesa) tela.abrirMesa();
@@ -2275,7 +2304,7 @@
     elDe: (...a) => elDe(...a), elJog: (...a) => elJog(...a), som, get tela() { return tela; },
     TERMO, clima, graus, podeTermo, mudarTermo, pegarControle, bonusTermo,
     EVENTOS, marcadas, faltaEvento, podeMover, podeDuelista, tocarEvento,
-    NOMES, pacInicial, GATILHO, CANCELA, sorte, comSorte, embaralhar, FimDeJogo, prontoM, novaCarta, novaFusao, J, eu, AUTO, humano, outros, vivos, adversarios, bonusLugar, presoNaRede, habs, confere, ativos, bonusHab, atk, def, nEsp, temJogada, chamaNomes, quemChama, podeChamar, serveDe, materiais, materiaisComMao, melhorCasamento, casamentos, podeCasar, materiaisSincro, sincronias, podeSincro, sincronizar, novaSincro, nomeCurto, semAtaque, travaBatalha, nTrib, log, local, noCampo, tirar, paraCemiterio, coroa, ordemApos, efsLugar, comprar, GRITOS, dano, curar, eliminar, protegidoBatalha, destruirBatalha, destruir, podeInvocar, podeBaixar, alvosPossiveis, temAlvo, podeAtivarDaMao, podeMudar, semNinguem, apanhou, protegido, alvosDeAtaque, podeAtacar, podeAtivarNoCampo, podeJogarDaMao, invocar, casar, espaco, baixar, ativarDaMao, mudarPosicao, temHab, atacar, serve, elegiveis, perguntar, nomeAlvo, descEvento, corrente, anunciar, N, buff, danoJog, FX, habAtivar, habRapido, fonteRapida, podeUsarEfeito, usarEfeito, ativavel, ehDano, usarHab, usarLugares, resolver, rodar, jogar, valorMonstro, botAlvo, prejudica, botResponde, escolhaInvocacao, alvoDeAtaqueBot, botTurno, descartarExcesso, turno, proximo, novaVolta, novoJogo, partida,
+    NOMES, pacInicial, temPessoa, GATILHO, CANCELA, sorte, comSorte, embaralhar, FimDeJogo, prontoM, novaCarta, novaFusao, J, eu, AUTO, humano, outros, vivos, adversarios, bonusLugar, presoNaRede, habs, confere, ativos, bonusHab, atk, def, nEsp, temJogada, chamaNomes, quemChama, podeChamar, serveDe, materiais, materiaisComMao, melhorCasamento, casamentos, podeCasar, materiaisSincro, sincronias, podeSincro, sincronizar, novaSincro, nomeCurto, semAtaque, travaBatalha, nTrib, log, local, noCampo, tirar, paraCemiterio, coroa, ordemApos, efsLugar, comprar, GRITOS, dano, curar, eliminar, protegidoBatalha, destruirBatalha, destruir, podeInvocar, podeBaixar, alvosPossiveis, temAlvo, podeAtivarDaMao, podeMudar, semNinguem, apanhou, protegido, alvosDeAtaque, podeAtacar, podeAtivarNoCampo, podeJogarDaMao, invocar, casar, espaco, baixar, ativarDaMao, mudarPosicao, temHab, atacar, serve, elegiveis, perguntar, nomeAlvo, descEvento, corrente, anunciar, N, buff, danoJog, FX, habAtivar, habRapido, fonteRapida, podeUsarEfeito, usarEfeito, ativavel, ehDano, usarHab, usarLugares, resolver, rodar, jogar, valorMonstro, botAlvo, prejudica, botResponde, escolhaInvocacao, alvoDeAtaqueBot, botTurno, descartarExcesso, turno, proximo, novaVolta, novoJogo, partida,
     ligar(t, c) { tela = t || {}; if (c) cfg = c; },
     usarCfg(c) { cfg = c; },
     modoAuto(v) { AUTO = !!v; },

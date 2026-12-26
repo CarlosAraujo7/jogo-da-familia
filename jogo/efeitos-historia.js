@@ -80,7 +80,8 @@ window.EfeitosHistoria = function (T) {
     PART.itens = []; // sobras do pouso anterior apareceriam por cima do fundo escuro
     const q = Math.sqrt(R() / 1.3), ms = v => v * q, W = VW(), H = VH(), X = W / 2, Y = H * .45, som = T.som();
     const VERDE = '#38e884', CLARO = '#d6ffe6', FUNDO2 = mal ? '#a06bff' : '#38e884';
-    const nA = lim(mats[0].nivel || 4, 1, 8), nB = lim((mats[1] && mats[1].nivel) || nA, 1, 8);
+    const junta = mats.length > 2 || !!(F && F.juntos); // v170: a Sincro dos quatro: um anel e uma estrela para cada pessoa
+    const nA = junta ? 4 : lim(mats[0].nivel || 4, 1, 8), nB = junta ? 4 : lim((mats[1] && mats[1].nivel) || nA, 1, 8);
     const ANEIS = ms(300), FRENTE = ms(1120), SAI = ms(1060), NASCE = ms(1660), VAI = ms(2440), FIM = VAI + ms(700);
     const fundo = document.createElement('div');
     fundo.className = 'sincro-escuro' + (mal ? ' mal' : '');
@@ -89,15 +90,15 @@ window.EfeitosHistoria = function (T) {
     const grande = (c, w, cls = '') => {
       const d = document.createElement('div');
       d.className = 'sincro-carta ' + cls;
-      d.innerHTML = htmlCarta(c, { solta: true });
+      d.innerHTML = htmlCarta(c, { solta: true, inteira: true }); // v170: com a arte inteira (antes ia a miniatura esticada)
       d.style.cssText = `left:${X - w / 2}px;top:${Y - w * .7}px;width:${w}px;height:${w * 1.4}px;--w:${w}px`;
       document.body.append(d);
       return d;
     };
     // os dois materiais saem das casas, crescem dos dois lados do meio e se desfazem em luz
-    const wM = H * .36 / 1.4, afasta = Math.min(W * .17, H * .36);
-    const cartas = els.slice(0, 2).map((el, i) => {
-      const r = el.getBoundingClientRect(), s = i ? 1 : -1, d = grande(mats[i], wM), k = Math.max(r.width, 1) / wM;
+    const metade = Math.ceil(els.length / 2), fora = els.length > 2 ? 1.2 : 1, wM = H * (els.length > 2 ? .3 : .36) / 1.4, afasta0 = Math.min(W * .17, H * .36);
+    const cartas = els.map((el, i) => {
+      const r = el.getBoundingClientRect(), s = i < metade ? -1 : 1, q = i < metade ? metade - 1 - i : i - metade, afasta = afasta0 + q * wM * fora, d = grande(mats[i], wM), k = Math.max(r.width, 1) / wM;
       const P = 'perspective(1400px) ';
       d.animate([
         { transform: P + `translate(${r.left + r.width / 2 - X}px,${r.top + r.height / 2 - Y}px) scale(${k}) rotateY(0deg)`, filter: 'brightness(1)', opacity: 1, easing: 'cubic-bezier(.2,.75,.25,1)' },
@@ -116,7 +117,7 @@ window.EfeitosHistoria = function (T) {
     const dz = H * .19, passo = ms(400) / nA;
     const aneis = Array.from({ length: nA }, (_, i) => ({ z: (i - (nA - 1) / 2) * dz, raio: H * .235, i }));
     const soltos = [{ raio: H * .325, ax: 2.6, ay: -1.9, l: 1.5 }, { raio: H * .13, ax: -3.4, ay: 2.4, l: 1.3 }];
-    const X1 = X - afasta * .55, X2 = X + afasta * .55;
+    const X1 = X - afasta0 * .55, X2 = X + afasta0 * .55;
     const nascer = () => {
       nasceu = true;
       cartas.forEach(c => c.remove());
