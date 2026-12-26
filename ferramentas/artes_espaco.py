@@ -299,8 +299,8 @@ def oculos(im, lentes, haste, cor=(171, 138, 92), k=4):
 
 
 def capita():
-    """A Virna capitã da carta, com os óculos dela (só para os recortes provisórios: a carta continua a original)."""
-    return oculos(abre('carta-espaco-virna-capita').convert('RGB'), [(361, 341, 26, 25), (427.5, 345.5, 19.5, 24)], [(335, 337), (322, 339), (309, 343)])
+    """A Virna capitã da carta (desde 26/12/2026 a arte já vem com os óculos dela)."""
+    return abre('carta-espaco-virna-capita').convert('RGB')
 
 
 def chefes():
