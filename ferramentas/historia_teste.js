@@ -5,7 +5,7 @@
 const path = require('path');
 globalThis.window = globalThis;
 const raiz = path.join(__dirname, '..');
-for (const f of ['jogo/cartas.js', 'jogo/cartas-historia.js', 'jogo/cartas-historia-espaco.js', 'historia/campanha.js', 'historia/campanha-espaco.js', 'jogo/motor.js', 'jogo/regras-historia.js']) require(path.join(raiz, f));
+for (const f of ['jogo/cartas.js', 'jogo/cartas-historia.js', 'jogo/cartas-historia-espaco.js', 'jogo/baralhos.js', 'historia/campanha.js', 'historia/campanha-espaco.js', 'jogo/motor.js', 'jogo/regras-historia.js']) require(path.join(raiz, f));
 const M = globalThis.Motor, QUAL = process.argv[4] || 'fantasia', SO = process.argv[5] || '', C = globalThis.CAMPANHAS[QUAL];
 const n = +(process.argv[2] || 10), BEM = process.argv[3] || 'Carlos', MAL = BEM === 'Carlos' ? 'Virna' : 'Carlos';
 const PADRAO = { eu: BEM, adversarios: 1, paciencia: 8000, baralho: 40, maoInicial: 5, compra: 1, limiteMao: 6, jogadas: 4, espacos: 5, invocacoes: 1,

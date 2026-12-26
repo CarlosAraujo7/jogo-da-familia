@@ -227,6 +227,11 @@ window.montarBaralho = function (lado, nome, cap, ganhos = [], semente = null) {
     const M = L.filter(id => cartas[id] && !ja.has(id));
     for (let k = 0; k < n && M.length; k++) base.push(M.splice(Math.floor(rnd() * M.length), 1)[0]);
   }
+  // v171: ninguém pede uma carta que este baralho não tem (o parceiro que está do outro lado da mesa não conta)
+  if (window.Baralhos) {
+    const pool = [...B[nome], ...B.comum].map(x => x[0]).concat(...Object.values(B.sorteio || {}).map(x => x[1])).filter(id => cartas[id] && !(tema.tira || []).includes(id)), nv = novas.filter(id => cartas[id]);
+    base.splice(0, base.length, ...window.Baralhos.arrumar([...nv, ...base.filter(id => cartas[id])], pool, { fixas: nv.length, rnd, rival: nome === 'Carlos' ? 'Virna' : 'Carlos' }).slice(nv.length));
+  }
   return { base, novas, estilo: tema.estilo || '', todas: [...base, ...novas].filter(id => cartas[id]) };
 };
 window.CAMPANHAS.fantasia.montar = window.montarBaralho;

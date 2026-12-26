@@ -18,7 +18,7 @@ import re
 import sys
 from pathlib import Path
 
-from PIL import Image
+from PIL import Image, ImageFilter
 
 RAIZ = Path(__file__).resolve().parent.parent
 PASTAS = [a for a in sys.argv[1:] if not a.startswith('--')]
@@ -60,9 +60,24 @@ LARGURA = 760  # a carta ampliada tem até 320 px na tela; celular tem 2 a 3 pix
 MINI = 280  # carta na mesa (mão até ~90 px): reduzida aqui com LANCZOS, não serrilha como a grande encolhida pelo celular
 
 
+TELA = 1296  # v171: arte de quem ocupa a tela inteira (chefes e Sincros): do original, em jogo/artes/grande/
+
+
+def chefes():
+    """As artes de quem entra em tela cheia: quem tem chefe: 1 nos golpes, e todas as Sincros e Fusões da mesa."""
+    js = '\n'.join(f.read_text(encoding='utf-8') for f in sorted((RAIZ / 'jogo').glob('*.js')))
+    ids = set(re.findall(r'(\w+): \{[^{}\n]*chefe: 1', js)) | set(re.findall(r'^\s*(sinc\w+): \{', js, re.M))
+    nomes = set()
+    for i in ids:
+        for m in re.finditer(r'\b' + i + r'(?::|\W[^\n]{0,40}?) ?\{[^\n]*', js):
+            nomes.update(chave(n) for n in re.findall(r"foto: \[?'([^']+)'", m.group(0)))
+    return nomes
+
+
 def main():
     DESTINO.mkdir(parents=True, exist_ok=True)
     querem = usadas()
+    grandes = chefes() | {n for n in querem if n.startswith(('carta-sincro-', 'carta-fusao-'))}
     feitas = []
     for arq in arquivos():
         if not arq.is_file() or not NOME.match(arq.name) or chave(arq.stem) not in querem:
@@ -76,6 +91,13 @@ def main():
         (DESTINO / 'mini').mkdir(exist_ok=True)
         img.resize((MINI, round(img.height * MINI / img.width)), Image.LANCZOS).save(
             DESTINO / 'mini' / (chave(arq.stem) + '.jpg'), quality=82, optimize=True)
+        if chave(arq.stem) in grandes:
+            orig = Image.open(arq).convert('RGB')
+            g = orig.resize((TELA, round(orig.height * TELA / orig.width)), Image.LANCZOS)
+            if orig.width < TELA:  # aumentada: um realce leve devolve o contorno
+                g = g.filter(ImageFilter.UnsharpMask(1.6, 55, 2))
+            (DESTINO / 'grande').mkdir(exist_ok=True)
+            g.save(DESTINO / 'grande' / (chave(arq.stem) + '.webp'), quality=86, method=6)
         feitas.append(chave(arq.stem))
     if SO:
         print('copiadas:', ', '.join(feitas) or 'nenhuma')
@@ -87,6 +109,7 @@ def main():
     (DESTINO / 'lista.js').write_text(
         '/* Gerado por ferramentas/artes_jogo.py: artes que existem em jogo/artes/. */\n'
         'window.ARTES_SITE = ' + json.dumps(feitas) + ';\n'
+        'window.ARTES_GRANDES = ' + json.dumps(sorted(f.stem for f in (DESTINO / 'grande').glob('*.webp'))) + ';\n'
         'window.ARTES_V = ' + json.dumps(versao(DESTINO)) + ';\n', encoding='utf-8')
     total = sum(f.stat().st_size for f in DESTINO.glob('*.jpg'))
     faltam = sorted(querem - set(feitas))

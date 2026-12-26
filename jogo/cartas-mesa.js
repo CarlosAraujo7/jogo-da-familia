@@ -54,13 +54,16 @@
   /* Todo baralho da Família desta mesa leva as mesmas duplas (o resto continua sorteado), para ninguém ficar sem parceiro */
   window.DUPLAS_MESA = { familia: [['carlosPesquisador', 2], ['pedroGamer', 2], ['virnaEmCasa', 2], ['milenaLhamas', 2], ['carlosCavanhaque', 1], ['pedroVolei', 1], ['virnaSorriso', 1], ['milenaIphone', 1], ['carlosRede', 1], ['pedroSono', 1]] };
   window.comDuplas = (lista, mundo) => {
-    const D = window.DUPLAS_MESA[mundo]; if (!D) return lista;
+    const D = window.DUPLAS_MESA[mundo] || [];
     const L = [...lista], doPar = new Set(D.map(x => x[0]));
     for (const [id, n] of D) for (let falta = n - L.filter(x => x === id).length; falta > 0; falta--) {
       const k = L.findIndex(x => CARTAS[x].tipo === 'parente' && CARTAS[x].nivel <= 4 && !doPar.has(x)); if (k < 0) break;
       L[k] = id;
     }
-    L.attr = lista.attr; L.mundo = lista.mundo;
-    return L;
+    // v171: e o que cada carta pede (quem ela busca, chama ou fortalece) precisa estar no baralho
+    const B = window.Baralhos, pool = window.DECKS[mundo] ? window.DECKS[mundo].map(x => x[0]) : Object.keys(CARTAS).filter(id => !CARTAS[id].mundo);
+    const N = B ? B.arrumar([...L.filter(x => doPar.has(x)), ...L.filter(x => !doPar.has(x))], pool, { fixas: L.filter(x => doPar.has(x)).length, mesa: true }) : L;
+    N.attr = lista.attr; N.mundo = lista.mundo;
+    return N;
   };
 })();

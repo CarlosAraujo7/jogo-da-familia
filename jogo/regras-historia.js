@@ -89,7 +89,7 @@
     },
     // compra 1, ou 2 com dois dos quatro no campo
     grupo: async e => {
-      const P = e.jogador, q = ['Carlos', 'Virna', 'Pedro', 'Milena'].filter(n => deFrente(P).some(m => m.nome.includes(n))).length;
+      const P = e.jogador, q = ['Carlos', 'Virna', 'Pedro', 'Milena'].filter(n => deFrente(P).some(m => M.temPessoa(m, n))).length;
       log(q >= 2 ? 'O grupo está animado: compra 2.' : 'Pouca gente online: compra 1.'); await comprar(P, q >= 2 ? 2 : 1);
     },
     // os dois trocam 1 carta e compram 1
@@ -274,10 +274,42 @@
     curarPorDano: async e => curar(e.jogador, N(e, 500)),
   });
 
+  /* v171 · cartas de busca no duelo novo: quem joga escolhe qual carta vem (o robô fica com a melhor), e todo mundo vê qual foi.
+     "puro": só a própria carta citada (a Lhama de Guerra), e não alguém que a tem no nome (Milena na Lhama de Guerra). */
+  const QUATRO = ['Carlos', 'Virna', 'Pedro', 'Milena'];
+  const buscaveis = (P, h) => P.baralho.filter(c => (h.qualquer || c.tipo === 'parente') && (!(h.nomes || []).length || h.nomes.some(x => M.cita(c, x))) && (!h.puro || !QUATRO.some(n => M.temPessoa(c, n))) && (!h.attr || c.attr === h.attr));
+  const umaDeCada = L => [...new Map(L.map(c => [c.id, c])).values()];
+  const buscarAntes = FX.buscar;
+  FX.buscar = async e => {
+    if (!M.S.nova) return buscarAntes(e);
+    const P = e.jogador, L = umaDeCada(buscaveis(P, e.carta)).sort((a, b) => valor(P, b) - valor(P, a));
+    if (!L.length) return nada(P, 'Não tinha essa carta no baralho.', 'Não tinha no baralho');
+    const c = await escolhe(P, L.slice(0, 12), e.carta, 'Escolha 1 carta do baralho', melhor(P));
+    P.baralho.splice(P.baralho.indexOf(c), 1); embaralhar(P.baralho); P.mao.push(c);
+    log(`${P.nome} buscou ${c.nome} no baralho.`); aviso(elJog(P), `Buscou ${c.nome.split(',')[0]}`, 'cura');
+    await render();
+  };
+  // v171: o escudo que fica no Personagem até ele ser atacado
+  FX.escudar = async e => { const a = e.alvo; if (!noCampo(a)) return; a.escudo = { mundo: e.carta.mundo || '', nome: e.carta.nome }; log(`${a.nome} ficou com um escudo: o próximo ataque contra ele para.`); aviso(elDe(a), 'Com escudo!', 'cura'); await render(); };
+
   /* ================= quando não dá ('' ou nada = dá) ================= */
   const temAdv = P => alvosPossiveis(P, 'parenteAdv').length, eco = new Set(['comprar', 'curar', 'dano', 'pix', 'd20', 'buff', 'buffTodos', 'buffAttr', 'destruir', 'devolver', 'enfraquecer', 'enfraquecerTodos', 'danoTodos', 'cem', 'resgatar', 'descartar', 'destruirFundoAdv', 'invocarDoBaralho', 'chamarIguais', 'reviver', 'roubarCemiterio', 'abraco',
     'espiarTopo', 'encomenda', 'grupo', 'espiarMao', 'cardapio', 'caraCoroa', 'quedaBraco', 'fichas', 'bomba', 'esquecer', 'ferias', 'calar', 'recuperarTruque', 'semBatalha']);
+  const soTruque = f => (P, c, E) => c.tipo === 'truque' ? f(P, c, E) : ''; // o efeito de Personagem não trava a entrada dele
   Object.assign(CONDICAO, {
+    // v171: ninguém gasta uma carta que não ia fazer nada
+    buscar: soTruque((P, c) => (buscaveis(P, c).length ? '' : 'Não tem essa carta no baralho')),
+    chamarNome: (P, c) => (vaga(P) < 0 ? 'Campo cheio' : [...P.mao, ...P.baralho].some(x => x.tipo === 'parente' && c.nomes.some(n => M.cita(x, n)) && (x.nivel || 4) <= (c.nivelMax || 6)) ? '' : 'Ninguém para chamar'),
+    resgatar: soTruque(P => (noCemiterio(P).length ? '' : 'Cemitério sem Personagem')),
+    reviver: soTruque((P, c) => (vaga(P) < 0 ? 'Campo cheio' : noCemiterio(P).some(x => (x.nivel || 4) <= (c.nivelMax || 4)) ? '' : 'Ninguém para trazer de volta')),
+    invocarDoBaralho: soTruque((P, c) => (vaga(P) < 0 ? 'Campo cheio' : P.baralho.some(x => x.tipo === 'parente' && (!c.attr || x.attr === c.attr) && (x.nivel || 4) <= (c.nivelMax || 4)) ? '' : 'Ninguém no baralho')),
+    buffAttr: soTruque((P, c) => (deFrente(P).some(m => m.attr === (c.attrBuff || c.alvoAttr)) ? '' : 'Ninguém desse tipo no seu campo')),
+    buffTodos: soTruque(P => (deFrente(P).length ? '' : 'Ninguém no seu campo')),
+    enfraquecerTodos: soTruque(P => (temAdv(P) ? '' : 'Ninguém para enfraquecer')),
+    destruirTodosAdv: soTruque(P => (adversarios(P).some(X => X.monstros.some(Boolean)) ? '' : 'Campo do adversário vazio')),
+    destruirFundoAdv: soTruque(P => (adversarios(P).some(X => X.fundo.some(Boolean)) ? '' : 'Não tem nada atrás')),
+    coroa: P => (M.coroa() === P ? 'Você está na frente' : ''),
+    escudar: P => (deFrente(P).some(m => !m.escudo) ? '' : 'Todos já têm escudo'),
     encomenda: (P, c) => (P.paciencia > (c.custo || 800) ? '' : 'Paciência de menos'),
     bazar: (P, c) => (noCemiterio(P).length >= (c.k || 3) ? '' : `Precisa de ${c.k || 3} Personagens no Cemitério`),
     recuperarTruque: (P, c) => (c.tipo === 'truque' && !P.cemiterio.some(x => x.tipo === 'truque' && x.sub !== 'lugar' && x.id !== c.id) ? 'Nenhum Truque no Cemitério' : ''),
@@ -308,6 +340,7 @@
   const forteAdv = (P, n) => alvosPossiveis(P, 'parenteAdv').some(m => atk(m) >= n);
   const vaiAtacar = P => !M.semAtaque() && !M.travaBatalha(P), prontos = P => deFrente(P).filter(m => !m.defesa && !m.atacou && !(m.preso >= S.turno));
   Object.assign(BOT.usar, {
+    escudar: P => deFrente(P).some(m => !m.escudo && atk(m) >= 1500) && sorte() < .6,
     espiarTopo: () => true, encomenda: P => P.paciencia > 3500, bazar: () => true, recuperarTruque: () => true, grupo: P => deFrente(P).length >= 2 || sorte() < .5,
     amigoSecreto: P => sorte() < .6, espiarMao: P => adv(P).mao.length >= 2, faxina: P => adv(P).fundo.filter(Boolean).length >= 2 && adv(P).fundo.filter(Boolean).length > P.fundo.filter(Boolean).length,
     cardapio: () => true, caraCoroa: P => forteAdv(P, 1600) && P.paciencia > 1500, dividir: P => adv(P).paciencia - P.paciencia >= 1200,
@@ -320,6 +353,7 @@
     provocar: () => false, ferias: P => forteAdv(P, 1700), calar: () => sorte() < .5, fichas: P => P.monstros.filter(Boolean).length <= 2, ficar: P => deFrente(P).filter(m => (m.nivel || 4) <= 3).length >= 1 || sorte() < .4,
   });
   Object.assign(BOT.responder, {
+    escudar: (P, E) => E.tipo === 'ataque' && !!E.alvo && !E.alvo.moita && !E.alvo.escudo && custaCaro(P, E),
     desviarAtaque: (P, E) => custaCaro(P, E), entraNaFrente: (P, E) => atk(E.atacante) >= 900, reforcoFrente: (P, E) => custaCaro(P, E), bauVira: (P, E) => custaCaro(P, E), prender: (P, E) => custaCaro(P, E),
     devolverAtacante: (P, E) => custaCaro(P, E), semDano: (P, E) => { const A = atk(E.atacante), V = E.alvo; return !V ? A >= 1000 : !V.defesa && !V.moita && A - atk(V) >= 700; },
     viraCura: (P, E) => (!E.alvo ? atk(E.atacante) >= 800 : atk(E.atacante) - atk(E.alvo) >= 500), dadoMestre: (P, E) => custaCaro(P, E), catraca: () => true, teto: () => true, ficar: () => true, provocar: (P, E, c) => E.tipo === 'ataque' && custaCaro(P, E),
@@ -331,6 +365,7 @@
     comprar: (P, E) => E.tipo !== 'ativacao' && E.tipo !== 'ataque', invocarDoBaralho: P => vaga(P) >= 0, destruir: (P, E) => E.tipo === 'destruido' && forteAdv(P, 1000), esquecer: () => sorte() < .25, bis: () => false, calar: () => false,
   });
   Object.assign(BOT.alvo, {
+    escudar: (P, L, c, E) => { const M2 = L.filter(m => !m.escudo); return E && E.tipo === 'ataque' && E.alvo && M2.includes(E.alvo) ? E.alvo : maisForte(M2) || null; },
     tudoNada: (P, L) => maisForte(L.filter(m => !m.defesa && !m.atacou)) || null, bis: (P, L) => maisForte(L.filter(m => !m.defesa && !(m.preso >= S.turno))) || null, imitar: (P, L) => [...L].filter(m => !m.defesa && !m.atacou).sort((a, b) => atk(a) - atk(b))[0] || null,
     diretoAgora: (P, L) => maisForte(L.filter(m => !m.defesa && !m.atacou)) || null, provocar: (P, L) => [...L].sort((a, b) => def(b) - def(a))[0],
     esquecer: (P, L) => [...L].sort((a, b) => (habs(b).length ? 1000 : 0) + atk(b) - (habs(a).length ? 1000 : 0) - atk(a))[0], cupido: (P, L) => maisForte(L), copiarForca: (P, L) => maisForte(L), ferias: (P, L) => maisForte(L), bomba: (P, L) => maisForte(L.filter(m => !m.bomba)) || null, quedaBraco: (P, L) => maisForte(L),

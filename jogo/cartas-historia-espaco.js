@@ -113,7 +113,7 @@ window.FICHAS = Object.assign(window.FICHAS || {}, {
 // v166 · na campanha, estas duas deixam de só anular o ataque (as outras mesas não mudam)
 (() => {
   const M = (id, o) => { if (window.CARTAS[id]) window.CARTAS[id].naHistoria = o; };
-  M('espEscudo', { fx: 'viraCura', mais: null, efeito: 'Virado no campo, quando te atacarem: o escudo absorve. O dano desta batalha vira Paciência para você.' });
+  M('espEscudo', { fx: 'escudar', alvo: 'parenteMeu', mais: null, efeito: 'Ponha um escudo em 1 Personagem seu. O escudo fica nele até o próximo ataque: esse ataque para, e o escudo se desfaz. Virado no campo, dá para usar na hora em que te atacarem.' });
   M('espBrigaAr', { fx: 'anularAtaque', mais: { fx: 'termo', d: 1, meu: true }, efeito: 'Quando o adversário atacar você: todo mundo parou para discutir. O ataque para, e o termostato muda 1 nível para o seu gosto.' });
 })();
 

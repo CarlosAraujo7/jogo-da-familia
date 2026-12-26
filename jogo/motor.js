@@ -97,6 +97,8 @@
     S.todas.set(c.uid, c);
     if (S.nova && c.nivelHist) c.nivel = c.nivelHist; // v140: estrelas próprias do Modo História (para as Sincros de 1 e 2)
     if (S.nova && !S.historia && (globalThis.COMBOS_MESA || {})[id]) c.hab = [COMBOS_MESA[id], ...(c.habHist || c.hab ? [].concat(c.habHist || c.hab) : [])]; // v169: na mesa de 3 ou 4, os quatro chamam um parceiro
+    // v171: no Modo História o par que está do outro lado da mesa nunca entra no seu campo: a carta não mostra esse efeito
+    if (S.historia && c.hab && S.jogadores.length === 2) { const rival = S.jogadores[1 - dono].nome, H = [].concat(c.hab), F = H.filter(h => !(h.fx === 'casal' && h.nomes && h.nomes.every(n => n === rival))); if (F.length < H.length) c.hab = F; }
     if (S.nova && c.naHistoria) Object.assign(c, c.naHistoria); // v166: na história a carta pode ter outro efeito (as outras mesas não mudam)
     return c;
   }
@@ -138,10 +140,10 @@
     let b = 0;
     for (const L of P.fundo) {
       if (!L || L.moita) continue;
-      if ((L.sub === 'lugar' || L.sub === 'continua') && L.aura && L.aura[k] && (!L.aura.ate || (c.nivel || 4) <= L.aura.ate) && (!L.aura.attr || L.aura.attr === c.attr) && (!L.aura.nomes || L.aura.nomes.some(x => c.nome.includes(x)))) b += L.aura[k];
+      if ((L.sub === 'lugar' || L.sub === 'continua') && L.aura && L.aura[k] && (!L.aura.ate || (c.nivel || 4) <= L.aura.ate) && (!L.aura.attr || L.aura.attr === c.attr) && (!L.aura.nomes || L.aura.nomes.some(x => cita(c, x)))) b += L.aura[k];
       if (L.sub === 'equip' && L.equipado === c.uid && L.equip) {
         const e = L.equip;
-        b += (e.nomes && e.nomes.some(x => c.nome.includes(x)) && e[k + 'Nome']) || e[k] || 0;
+        b += (e.nomes && e.nomes.some(x => cita(c, x)) && e[k + 'Nome']) || e[k] || 0;
       }
     }
     return b;
@@ -152,7 +154,9 @@
      'turno' (no começo de cada turno do dono) ou 'sempre' (passivo, enquanto estiver no campo, para cima). */
   // habHist: efeitos que só valem no Modo História (v140: efeitos ao ser virado e em defesa), sem mudar as outras mesas
   const habs = c => c.esqueceu ? [] : [].concat(c.hab || [], (S && S.nova && c.habHist) || []); // v166: quem esqueceu fica sem efeito
-  const confere = (h, m) => (!h.attr || m.attr === h.attr) && (!h.nomes || h.nomes.some(x => m.nome.includes(x)));
+  // v171: no duelo novo, quem o texto cita vale pelo nome ou pelo papel ("com o Pedro no campo" conta o Antonio Epifany)
+  const cita = (c, nome) => c.nome.includes(nome) || (!!S && !!S.nova && temPessoa(c, nome));
+  const confere = (h, m) => (!h.attr || m.attr === h.attr) && (!h.nomes || h.nomes.some(x => cita(m, x)));
   const ativos = c => { const P = S && S.jogadores && S.jogadores[c.dono]; return P && P.monstros.includes(c) && !c.moita; };
   function bonusHab(c, k) {
     if (!ativos(c)) return 0;
@@ -170,6 +174,21 @@
     }
     for (const m of outros) for (const h of habs(m)) if (h.quando === 'sempre' && h.fx === 'aura' && h[k] && confere(h, c)) b += h[k];
     return b;
+  }
+  // v171: de onde vem cada bônus do ATQ ('atk') ou da DEF ('def') de um Personagem no campo: [quem dá, quanto]
+  function partesDe(c, k) {
+    const L = [], P = S.jogadores[c.dono]; if (!ativos(c)) return L;
+    const soma = (de, n) => { if (!n) return; const x = L.find(y => y[0] === de); if (x) x[1] += n; else L.push([de, n]); };
+    for (const X of P.fundo) {
+      if (!X || X.moita) continue;
+      if (X.sub === 'equip' && X.equipado !== c.uid) continue;
+      const guarda = P.fundo; P.fundo = guarda.map(y => y === X ? y : null); soma(X.nome, bonusLugar(c, k)); P.fundo = guarda;
+    }
+    const outros = P.monstros.filter(m => m && m !== c && !m.moita);
+    for (const m of outros) for (const h of habs(m)) if (h.quando === 'sempre' && h.fx === 'aura' && h[k] && confere(h, c)) soma(m.nome, h[k]);
+    soma('Efeito dela mesma', bonusHab(c, k) - outros.reduce((t, m) => t + habs(m).reduce((u, h) => u + (h.quando === 'sempre' && h.fx === 'aura' && h[k] && confere(h, c) ? h[k] : 0), 0), 0));
+    if (k === 'atk' && c.buffAtk) soma('Até o fim do turno', c.buffAtk);
+    return L;
   }
   // v142 (Modo História): "A Troca de Plantão" troca o ATQ e a DEF de um Personagem até o fim do turno
   const trocou = c => !!S && c.troca === S.turno;
@@ -227,7 +246,7 @@
   /* Chamado (Invocação Especial): o Personagem cujo texto cita alguém entra da mão, sem sacrifício e sem
      gastar a Invocação Normal, se esse alguém estiver para cima no seu campo. Um Chamado por turno; gasta 1 jogada. */
   const chamaNomes = c => c.tipo !== 'parente' ? [] : [...new Set([].concat(c.chama || [], ...habs(c).filter(h => h.fx === 'casal').map(h => h.nomes || [])))];
-  const quemChama = (P, c) => P.monstros.find(m => m && m !== c && !m.moita && chamaNomes(c).some(n => m.nome.includes(n)));
+  const quemChama = (P, c) => P.monstros.find(m => m && m !== c && !m.moita && chamaNomes(c).some(n => cita(m, n)));
   function podeChamar(P, c) {
     if (!chamaNomes(c).length) return 'Não tem Chamado';
     if (!temJogada()) return 'Acabaram as jogadas';
@@ -310,7 +329,7 @@
     if (P.extra && (k = P.extra.indexOf(c)) >= 0) P.extra.splice(k, 1);
   }
   // v166: as marcas das cartas novas (cela, bomba, cupido...) somem quando a carta sai do campo
-  const limparMarcas = c => { if (S && S.nova) Object.assign(c, { fixo: null, meia: false, esqueceu: false, preso: 0, bomba: null, vinculo: null, quebraFim: 0, isca: 0, diretoAte: 0, duasTurno: 0, defAte: null, escudoUsado: 0, atacouEm: 0, resta: null }); return c; };
+  const limparMarcas = c => { if (S && S.nova) Object.assign(c, { fixo: null, escudo: null, meia: false, esqueceu: false, preso: 0, bomba: null, vinculo: null, quebraFim: 0, isca: 0, diretoAte: 0, duasTurno: 0, defAte: null, escudoUsado: 0, atacouEm: 0, resta: null }); return c; };
   function paraCemiterio(c) {
     if (c && c.tipo === 'parente' && noCampo(c)) est(J(c.dono), 'perdidos');
     tirar(c);
@@ -696,7 +715,7 @@
   const serveSincro = m => m && !m.moita && !m.fusao && !m.sincro && !m.ficha && m.tipo === 'parente';
   // v170: quem está na carta. O Pedro também é o Epifany, e o Carlos também é o Gênio da Franja: vale o nome ou o papel da pessoa
   const PAPEL_DE = { Carlos: 'O Dono da Casa', Virna: 'Grande Amor', Pedro: 'O Hóspede', Milena: 'Prima' };
-  const temPessoa = (c, nome) => c.nome.includes(nome) || c.papel === PAPEL_DE[nome];
+  const temPessoa = (c, nome) => c.nome.includes(nome) || (!!PAPEL_DE[nome] && c.papel === PAPEL_DE[nome]);
   const serveJunto = m => m && !m.moita && !m.ficha && m.tipo === 'parente';
   // Sincro dos quatro: as cartas juntas têm de trazer todo mundo que ela pede, e nenhuma pode estar sobrando (uma dupla vale por dois)
   const cobre = (F, L) => F.pede.every(n => L.some(m => temPessoa(m, n))) && L.every(m => F.pede.some(n => temPessoa(m, n) && !L.some(o => o !== m && temPessoa(o, n))));
@@ -844,6 +863,7 @@
     }
     if (alvoC && !noCampo(alvoC)) { log('O alvo saiu do campo; o ataque parou.'); await render(); return; }
     await render();
+    if (S.nova && alvoC && alvoC.escudo && !alvoC.moita) { await baterNoEscudo(P, a, alvoC); return; } // v171
     if (S.nova) { await golpearHist(P, a, alvoJ, alvoC, bat); return; } // v166: a batalha da história tem regras a mais
     if (!alvoC) await letreiro('Ataque direto', 'passa');
     await animarAtaque(a, alvoC ? elDe(alvoC) : elJog(alvoJ));
@@ -862,6 +882,17 @@
       else if (A < D) { som.bloqueio(); flutuar(elDe(alvoC), 'Segurou!', 'info'); await dano(P, D - A); await largarControle(P, alvoJ); }
       else { som.bloqueio(); flutuar(elDe(alvoC), 'Empate!', 'info'); log('Empate: ninguém se machucou.'); }
     }
+  }
+  // v171: o escudo fica no Personagem até o próximo ataque contra ele. O golpe bate, o ataque para e o escudo se desfaz
+  async function baterNoEscudo(P, a, alvoC) {
+    const E = alvoC.escudo;
+    S.golpe = { quem: null, n: 0, escudo: true };
+    try { await animarAtaque(a, elDe(alvoC)); } finally { S.golpe = null; }
+    alvoC.escudo = null;
+    log(`O escudo de ${alvoC.nome} parou o ataque de ${a.nome} e se desfez.`);
+    flutuar(elDe(alvoC), 'O escudo segurou!', 'cura');
+    if (tela.escudoQuebra) tela.escudoQuebra(alvoC, E);
+    await render();
   }
   /* v166 · a batalha do Modo História, já depois das respostas. Regras a mais: atravessar a defesa (perfura), atacar direto com gente
      na frente (metade), efeitos de quem venceu a batalha ou tirou Paciência, turno sem dano e dano que vira cura.
@@ -1117,7 +1148,7 @@
     // Invocação Especial de alguém citado (da mão ou do baralho), sem gastar a Invocação Normal
     chamarNome: async e => {
       const P = e.jogador, nomes = e.carta.nomes || [], k = P.monstros.indexOf(null);
-      const ok = c => c.tipo === 'parente' && nomes.some(x => c.nome.includes(x)) && (c.nivel || 4) <= (e.carta.nivelMax || 6);
+      const ok = c => c.tipo === 'parente' && nomes.some(x => cita(c, x)) && (c.nivel || 4) <= (e.carta.nivelMax || 6);
       const c = [...P.mao.filter(ok), ...P.baralho.filter(ok)].sort((a, b) => b.atk - a.atk)[0];
       if (k < 0 || !c) { log(k < 0 ? 'Campo cheio: ninguém veio.' : 'Ninguém atendeu o chamado.'); flutuar(elJog(P), k < 0 ? 'Campo cheio' : 'Ninguém veio', 'info'); await render(); return; }
       const daMao = P.mao.includes(c);
@@ -1234,7 +1265,7 @@
     },
     buscar: async e => {
       const P = e.jogador, nomes = e.carta.nomes || [];
-      const k = P.baralho.findIndex(c => (e.carta.qualquer || c.tipo === 'parente') && (!nomes.length || nomes.some(x => c.nome.includes(x))) && (!e.carta.attr || c.attr === e.carta.attr));
+      const k = P.baralho.findIndex(c => (e.carta.qualquer || c.tipo === 'parente') && (!nomes.length || nomes.some(x => cita(c, x))) && (!e.carta.attr || c.attr === e.carta.attr));
       if (k < 0) { log('Não achou ninguém no baralho.'); return; }
       const [c] = P.baralho.splice(k, 1); P.mao.push(c);
       log(`${P.nome} buscou ${c.nome} no baralho.`);
@@ -1318,7 +1349,7 @@
     chamarPar: async e => {
       const P = e.jogador, h = e.carta, k = P.monstros.indexOf(null);
       if (P.parChamado === S.turno) return;
-      const ok = c => c.tipo === 'parente' && (c.nivel || 4) === h.nivel && h.nomes.some(x => c.nome.includes(x));
+      const ok = c => c.tipo === 'parente' && (c.nivel || 4) === h.nivel && h.nomes.some(x => cita(c, x));
       const c = [...P.mao.filter(ok), ...P.baralho.filter(ok)][0];
       if (k < 0 || !c) { log(k < 0 ? 'Campo cheio: ninguém entrou.' : `Nenhum ${h.nomes[0]} de ${h.nivel} estrelas atendeu.`); flutuar(elJog(P), k < 0 ? 'Campo cheio' : 'Ninguém veio', 'info'); await render(); return; }
       P.parChamado = S.turno;
@@ -2304,7 +2335,7 @@
     elDe: (...a) => elDe(...a), elJog: (...a) => elJog(...a), som, get tela() { return tela; },
     TERMO, clima, graus, podeTermo, mudarTermo, pegarControle, bonusTermo,
     EVENTOS, marcadas, faltaEvento, podeMover, podeDuelista, tocarEvento,
-    NOMES, pacInicial, temPessoa, GATILHO, CANCELA, sorte, comSorte, embaralhar, FimDeJogo, prontoM, novaCarta, novaFusao, J, eu, AUTO, humano, outros, vivos, adversarios, bonusLugar, presoNaRede, habs, confere, ativos, bonusHab, atk, def, nEsp, temJogada, chamaNomes, quemChama, podeChamar, serveDe, materiais, materiaisComMao, melhorCasamento, casamentos, podeCasar, materiaisSincro, sincronias, podeSincro, sincronizar, novaSincro, nomeCurto, semAtaque, travaBatalha, nTrib, log, local, noCampo, tirar, paraCemiterio, coroa, ordemApos, efsLugar, comprar, GRITOS, dano, curar, eliminar, protegidoBatalha, destruirBatalha, destruir, podeInvocar, podeBaixar, alvosPossiveis, temAlvo, podeAtivarDaMao, podeMudar, semNinguem, apanhou, protegido, alvosDeAtaque, podeAtacar, podeAtivarNoCampo, podeJogarDaMao, invocar, casar, espaco, baixar, ativarDaMao, mudarPosicao, temHab, atacar, serve, elegiveis, perguntar, nomeAlvo, descEvento, corrente, anunciar, N, buff, danoJog, FX, habAtivar, habRapido, fonteRapida, podeUsarEfeito, usarEfeito, ativavel, ehDano, usarHab, usarLugares, resolver, rodar, jogar, valorMonstro, botAlvo, prejudica, botResponde, escolhaInvocacao, alvoDeAtaqueBot, botTurno, descartarExcesso, turno, proximo, novaVolta, novoJogo, partida,
+    NOMES, pacInicial, temPessoa, cita, partesDe, GATILHO, CANCELA, sorte, comSorte, embaralhar, FimDeJogo, prontoM, novaCarta, novaFusao, J, eu, AUTO, humano, outros, vivos, adversarios, bonusLugar, presoNaRede, habs, confere, ativos, bonusHab, atk, def, nEsp, temJogada, chamaNomes, quemChama, podeChamar, serveDe, materiais, materiaisComMao, melhorCasamento, casamentos, podeCasar, materiaisSincro, sincronias, podeSincro, sincronizar, novaSincro, nomeCurto, semAtaque, travaBatalha, nTrib, log, local, noCampo, tirar, paraCemiterio, coroa, ordemApos, efsLugar, comprar, GRITOS, dano, curar, eliminar, protegidoBatalha, destruirBatalha, destruir, podeInvocar, podeBaixar, alvosPossiveis, temAlvo, podeAtivarDaMao, podeMudar, semNinguem, apanhou, protegido, alvosDeAtaque, podeAtacar, podeAtivarNoCampo, podeJogarDaMao, invocar, casar, espaco, baixar, ativarDaMao, mudarPosicao, temHab, atacar, serve, elegiveis, perguntar, nomeAlvo, descEvento, corrente, anunciar, N, buff, danoJog, FX, habAtivar, habRapido, fonteRapida, podeUsarEfeito, usarEfeito, ativavel, ehDano, usarHab, usarLugares, resolver, rodar, jogar, valorMonstro, botAlvo, prejudica, botResponde, escolhaInvocacao, alvoDeAtaqueBot, botTurno, descartarExcesso, turno, proximo, novaVolta, novoJogo, partida,
     ligar(t, c) { tela = t || {}; if (c) cfg = c; },
     usarCfg(c) { cfg = c; },
     modoAuto(v) { AUTO = !!v; },
