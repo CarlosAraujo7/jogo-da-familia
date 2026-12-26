@@ -278,6 +278,6 @@ Não mexer, a não ser que o Carlos libere.
 - [x] Pessoas e artes novas da pasta do jogo de luta (24/12): 10 pessoas novas no reino, e a arte nova do Plácido. Feito na v166. As cartas são ficção de fantasia: falta a família aprovar.
 - [x] Nomes de verdade de volta no jogo e nas cartas (24/12). Feito na v166, no computador dele.
 - [x] Publicar os nomes reais no GitHub e no site (24/12, com o sim dele): lista em `jogo/nomes.js`, no ar na v113 do site. O último nome que estava de fora entrou na v114, também com o sim dele.
-- [x] Artes definitivas das cartas da v166 (25/12): as 95 da PARTE 12 (72 do reino e 23 da nave) geradas no Gemini, conferidas uma a uma e já no jogo no computador do Carlos. No site, só quando ele disser.
+- [x] Artes definitivas das cartas da v166 (25/12): as 95 da PARTE 12 (72 do reino e 23 da nave) geradas no Gemini, conferidas uma a uma e no jogo. Publicadas no site no mesmo dia, com o sim do Carlos (`?v=203`).
 - [x] Repositório privado e site fora do ar (25/12): pedido e **cancelado no mesmo dia**. O repositório continua público, e o site (jogo e Coletânea) voltou como estava, na v114.
 - [x] Modo História no site (25/12, com o sim dele): publicado com as duas campanhas. Aparece no menu do computador; o celular continua como estava.
