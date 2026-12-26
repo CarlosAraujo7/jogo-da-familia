@@ -282,3 +282,4 @@ Não mexer, a não ser que o Carlos libere.
 - [x] Repositório privado e site fora do ar (25/12): pedido e **cancelado no mesmo dia**. O repositório continua público, e o site (jogo e Coletânea) voltou como estava, na v114.
 - [x] Modo História no site (25/12, com o sim dele): publicado com as duas campanhas. Aparece no menu do computador; o celular continua como estava.
 - [x] Mesa de 4 pessoas igual ao duelo do Modo História (26/12): no computador, a mesa de 3 e 4 usa o campo, os golpes, as cenas de cada carta, os sons, as janelas, a corrente e as regras do duelo da história, com fim próprio (a ordem de quem saiu). Feito na v167 (`?v=208`); falta o Carlos aprovar. O duelo online e o celular continuam como estavam.
+- [x] Rostos de reação dos quatro com roupa normal na mesa de 3 e 4 (26/12, com o sim dele): 12 rostos (dor, vitória e susto) gerados no Gemini. Feito na v168 (`?v=209`); falta o Carlos aprovar.

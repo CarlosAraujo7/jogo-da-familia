@@ -3686,7 +3686,9 @@
     let arte = `${quem}-${jeito}`;
     if (!REACOES.includes(arte)) arte = jeito === 'susto' && REACOES.includes(`${quem}-dor`) ? `${quem}-dor` : '';
     // v164: na história, o rosto do quadro é o do papel de cada um naquele mundo (a capitã, e não a rainha da fantasia)
-    const src = hist() && IM && IM.arteRosto(P, jeito) || (arte ? `reacoes/${arte}.jpg?v=${window.CAMPOS_V || 1}` : '');
+    // v168: na mesa de 3 ou 4, a roupa é a de todo dia (casa-<quem>-<jeito>); no mundo da fantasia fica a fantasia
+    if (quatro() && cfg.mundo !== 'fantasia' && REACOES.includes(`casa-${quem}-${jeito}`)) arte = `casa-${quem}-${jeito}`;
+    const src = hist() && S.historia && IM && IM.arteRosto(P, jeito) || (arte ? `reacoes/${arte}.jpg?v=${window.CAMPOS_V || 1}` : '');
     if (!src) return;
     const agora = performance.now();
     if (agora < reacaoAte && reacaoUlt !== 'dor' && jeito !== 'dor') return; // uma de cada vez; a dor fura a fila
@@ -3695,7 +3697,7 @@
     document.querySelectorAll('.reacao-pc').forEach(e => e.remove());
     const meu = P.id === EU, lista = FALAS[jeito], fala = IM && IM.fraseGrande(P, jeito) || lista[Math.floor(Math.random() * lista.length)];
     const d = document.createElement('div');
-    d.className = `reacao-pc ${meu ? 'meu' : 'deles'} r-${jeito}`;
+    d.className = `reacao-pc ${meu ? 'meu' : 'deles'} r-${jeito}${quatro() ? ' m4' : ''}`;
     d.innerHTML = `<div class="rp-rosto"><img src="${src}" alt=""></div><div class="rp-fala"><b>${esc(P.nome.split(/[ ,]/)[0])}</b>${esc(fala)}</div>`;
     document.body.append(d);
     let de = meu ? '-120%' : '120%';

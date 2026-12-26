@@ -100,6 +100,19 @@ NOME_LARGO = re.compile(r'^largo-([a-zA-Z0-9-]+)\.(jpe?g|png|webp)$', re.I)
 NOME_REACAO = re.compile(r'^reacao-([a-z]+-[a-z]+)\.(jpe?g|png|webp)$', re.I)
 
 
+def tres_rostos(img, i):
+    """Quadrado de uma das três colunas: começa um pouco acima da cabeça e fica centrado na pessoa."""
+    import numpy as np
+    w, h = img.size
+    col = w // 3
+    a = np.asarray(img).astype(int)[:, i * col:(i + 1) * col]
+    fora = np.abs(a - np.asarray(img).astype(int)[4:12, 4:12].mean((0, 1))).sum(2) > 60
+    linhas = np.where(fora.mean(1) > .04)[0]
+    topo = int(linhas[0]) if len(linhas) else 0
+    lado = min(col, h)
+    return lado, i * col + (col - lado) // 2, max(0, min(h - lado, topo - round(lado * .06)))
+
+
 def campos():
     """Cenários do tabuleiro: só acrescenta ou troca (nunca apaga os que já estão no site)."""
     CAMPOS.mkdir(parents=True, exist_ok=True)
@@ -140,6 +153,21 @@ def campos():
         lado = min(w, h)  # quadrado no meio (algumas vêm 16:9)
         img = img.crop(((w - lado) // 2, (h - lado) // 2, (w + lado) // 2, (h + lado) // 2)).resize((420, 420), Image.LANCZOS)
         img.save(alvo, quality=82, optimize=True, progressive=True)
+    # v168: rostos3-<quem>.png traz dor, vitória e susto lado a lado, com roupa normal (mesa de 3 e 4 no computador)
+    for arq in arquivos():
+        m = re.match(r'rostos3-([a-z]+)\.(png|jpe?g|webp)$', arq.name)
+        if not arq.is_file() or not m:
+            continue
+        for i, jeito in enumerate(('dor', 'vitoria', 'susto')):
+            alvo = RE / f'casa-{m.group(1)}-{jeito}.jpg'
+            if alvo.exists() and alvo.stat().st_mtime >= arq.stat().st_mtime:
+                continue
+            img = Image.open(arq).convert('RGB')
+            w, h = img.size
+            lado, x, y = tres_rostos(img, i)
+            if alvo.stem == 'casa-milena-vitoria':  # o cotovelo da coluna ao lado entrava na borda
+                lado, x = lado - 15, x + 15
+            img.crop((x, y, x + lado, y + lado)).resize((420, 420), Image.LANCZOS).save(alvo, quality=84, optimize=True, progressive=True)
     # v126: Carlos e Virna de corpo inteiro (corpo-<quem>-<bem|mal>-<jeito>), gerados em fundo verde: tira o verde
     import numpy as np
     for arq in arquivos():

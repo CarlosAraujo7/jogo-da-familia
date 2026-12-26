@@ -41,7 +41,7 @@ Leia antes: `CLAUDE.md` (leis e histórico de cada versão), `docs/PEDIDOS-CARLO
 
 ### Mesa de 3 e 4 pessoas no computador (v167, 26/12/2026)
 
-Usa o duelo da história (veja "v167" no `CLAUDE.md`). Falta o Carlos aprovar. Ideias em aberto: rostos de reação dos quatro com roupa de casa, Sincros da família e levar a mesma mesa para o 1x1 comum e para o online.
+Usa o duelo da história (veja "v167" no `CLAUDE.md`). Falta o Carlos aprovar. Ideias em aberto: Sincros da família e levar a mesma mesa para o 1x1 comum e para o online.
 
 ## Prompt para o próximo agente
 

@@ -3255,3 +3255,4 @@ body[data-mundo-h="espaco"] .cena-hist .ch-legenda { font-family: var(--texto), 
 .mesa.pc.hist.m4 > .bt-placar { position: fixed; z-index: 40; left: 50%; bottom: 26px; translate: -50% 0; margin: 0; padding: 14px 30px; border-radius: 8px; border: 1.5px solid #d9b878; background: linear-gradient(180deg, #3a2a20, #1d1410); color: #f3e0b2; font: 700 17px/1 var(--cond); letter-spacing: .03em; cursor: pointer; pointer-events: auto; }
 .mesa.pc.hist.m4 > .bt-placar:hover { filter: brightness(1.2); }
 .mesa.pc.hist.m4 .centro .med-lugar { left: min(calc(var(--campo-dir, 1225px) + 150px), calc(100vw - 134px)); }
+.reacao-pc.m4.deles { z-index: 60; } .reacao-pc.m4.deles .rp-rosto { width: clamp(96px, 7.4vw, 142px); border-radius: 12px; } .reacao-pc.m4.deles .rp-fala { margin-bottom: 10px; padding: 8px 12px; font-size: clamp(14px, 1vw, 17px); }
