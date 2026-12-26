@@ -13,7 +13,7 @@ window.CenasNovas = function (T) {
   const som = (n, ...a) => { const f = T.som()[n]; if (f) try { f(...a); } catch (er) { console.warn('som', n, er); } }, mg = (n, desde = 0) => som('mg', n, desde);
   const FONTE = 'Anton,Impact,sans-serif', OURO = '#ffcf5e', TINTA = '#24160c';
   const naNave = () => document.body.dataset.mundoH === 'espaco';
-  const outro = P => T.S().jogadores.find(p => p !== P), dono = c => T.S().jogadores.find(p => p.id === c.dono);
+  const outro = P => T.rival(P), dono = c => T.S().jogadores.find(p => p.id === c.dono);
   const atkDe = m => window.Motor && Motor.atk ? Motor.atk(m) : m.atk;
   const forteDe = P => { const m = [...P.monstros].filter(c => c && !c.moita).sort((a, b) => atkDe(b) - atkDe(a))[0]; return m && cartas([m])[0]; };
   const vagas = (P, n) => { const f = fila(P, 'monstros'); if (!f) return []; const L = f.el.querySelectorAll('.slot'); return P.monstros.map((m, i) => m ? null : L[i]).filter(Boolean).slice(0, n).map(caixa).filter(Boolean); };

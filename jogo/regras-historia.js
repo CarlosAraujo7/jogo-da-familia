@@ -9,7 +9,7 @@
   const { FX, CONDICAO, BOT, atk, def, dano, curar, comprar, destruir, tirar, paraCemiterio, noCampo, log, flutuar, elDe, elJog, render, espera, chamadoFx, momento, usarHab,
     adversarios, vivos, humano, decidir, escolherAlvo, embaralhar, sorte, alvosPossiveis, valorMonstro, novaFicha, limparMarcas, botAlvo, som, CANCELA, habs } = M;
   const S = new Proxy({}, { get: (_, k) => M.S[k], set: (_, k, v) => { M.S[k] = v; return true; } });
-  const J = i => M.S.jogadores[i], adv = P => adversarios(P)[0];
+  const J = i => M.S.jogadores[i], adv = P => adversarios(P).reduce((a, b) => b.paciencia > a.paciencia ? b : a); // v167: com mais gente na mesa, quem está na frente
   const N = (e, padrao) => e.carta.n || padrao;
   const noEspaco = () => !!M.S.historia && M.S.historia.mundo === 'espaco';
 

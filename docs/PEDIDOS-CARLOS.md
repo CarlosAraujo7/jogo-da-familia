@@ -281,3 +281,4 @@ Não mexer, a não ser que o Carlos libere.
 - [x] Artes definitivas das cartas da v166 (25/12): as 95 da PARTE 12 (72 do reino e 23 da nave) geradas no Gemini, conferidas uma a uma e no jogo. Publicadas no site no mesmo dia, com o sim do Carlos (`?v=203`).
 - [x] Repositório privado e site fora do ar (25/12): pedido e **cancelado no mesmo dia**. O repositório continua público, e o site (jogo e Coletânea) voltou como estava, na v114.
 - [x] Modo História no site (25/12, com o sim dele): publicado com as duas campanhas. Aparece no menu do computador; o celular continua como estava.
+- [x] Mesa de 4 pessoas igual ao duelo do Modo História (26/12): no computador, a mesa de 3 e 4 usa o campo, os golpes, as cenas de cada carta, os sons, as janelas, a corrente e as regras do duelo da história, com fim próprio (a ordem de quem saiu). Feito na v167 (`?v=208`); falta o Carlos aprovar. O duelo online e o celular continuam como estavam.

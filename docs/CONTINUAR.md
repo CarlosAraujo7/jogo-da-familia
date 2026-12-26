@@ -39,6 +39,10 @@ Leia antes: `CLAUDE.md` (leis e histórico de cada versão), `docs/PEDIDOS-CARLO
 3. **Terceira campanha** (Música): proposta em `docs/HISTORIA.md`, esperando o Carlos aprovar. As 36 cartas e artes desse mundo já existem em `jogo/cartas.js`.
 4. Os itens abertos (`- [ ]`) de `docs/PEDIDOS-CARLOS.md`.
 
+### Mesa de 3 e 4 pessoas no computador (v167, 26/12/2026)
+
+Usa o duelo da história (veja "v167" no `CLAUDE.md`). Falta o Carlos aprovar. Ideias em aberto: rostos de reação dos quatro com roupa de casa, Sincros da família e levar a mesma mesa para o 1x1 comum e para o online.
+
 ## Prompt para o próximo agente
 
 > Continue o Modo História do Duelo em Família (JavaScript puro, sem build). Responda em português.

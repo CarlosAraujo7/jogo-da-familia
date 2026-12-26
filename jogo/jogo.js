@@ -82,7 +82,8 @@
   const esc = s => String(s).replace(/[&<>"']/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]));
   // v140: no Modo História, a velocidade das animações vem do menu de configurações (Calma, Normal, Rápida)
   const ANIM_HIST = { calmo: 1.25, normal: 1, rapido: .75 };
-  const R = () => (RITMO[cfg.ritmo] || 1) * (lento() ? 1.3 * (ANIM_HIST[cfg.animHist] || 1) : 1);
+  // v167: na mesa de 3 ou 4, a vez dos robôs é mais curta (são duas ou três seguidas até voltar para você)
+  const R = () => (RITMO[cfg.ritmo] || 1) * (lento() ? 1.3 * (ANIM_HIST[cfg.animHist] || 1) : 1) * (quatro() && S.vez !== EU ? .7 : 1);
   // v140: volumes do Modo História (0 a 100; 100 é o nível de sempre), numa curva que soa por igual
   const volHist = k => { if (!lento()) return 1; const v = cfg[k] ?? 100; return Math.pow(Math.max(0, Math.min(100, v)) / 100, 1.8); };
   // no Modo História do computador tudo anda 1,3x mais devagar (era 1,5x; o Carlos pediu 15% mais rápido em 20/12)
@@ -106,6 +107,7 @@
   });
 
   let cfg = carregarCfg();
+  tela.mesaNova = () => pc(); // v167: no computador, a mesa de 3 ou 4 usa o duelo do Modo História
   Motor.ligar(tela, cfg);
   let S = null;
   if (location.hostname === "localhost") { window.__duelo = () => S; window.__html = (c, o) => htmlCarta(c, o); window.__render = () => render(); window.__som = () => som; window.__cfg = () => cfg; window.__carta = (id, dono) => novaCarta(id, dono); window.__destruir = c => destruir(c); window.__dano = (id, n) => dano(S.jogadores[id], n); window.__fx = () => ({ faixa, letreiro, mirar, revelarCompra, AZUL, VERMELHO, pousoMD, sincroFx, elDe, elJog, animarAtaque, FXH, GH, MH, vemDe, R }); } // só para testes locais
@@ -526,11 +528,11 @@
   /* v166 · o que está valendo agora numa carta do campo (presa, com pavio aceso, com hora para sair...): medalhinhas na casa
      dela e, no painel da esquerda, a explicação de cada uma */
   function marcasDe(c) {
-    if (!S || !S.historia || !c || c.moita || !(noCampo(c) || J(c.dono).fundo.includes(c))) return [];
+    if (!S || !S.nova || !c || c.moita || !(noCampo(c) || J(c.dono).fundo.includes(c))) return [];
     const L = [], t = S.turno, dono = J(c.dono), dele = c.dono === EU ? 'seu próximo turno' : `próximo turno de ${dono.nome}`, mostra = (i, x, mau, n) => L.push({ i, x, mau, n });
     if (c.tipo !== 'parente') { if (c.resta) mostra('ampulheta', `Sai do campo daqui a ${c.resta} turno${c.resta > 1 ? 's' : ''} do adversário.`, false, c.resta); return L; }
     if (c.preso >= t) mostra('cadeado', `Presa até o fim do ${c.preso > t + 1 || (c.preso > t && S.vez === c.dono) ? dele : 'turno'}: não ataca, não muda de posição e não usa efeito.`, true);
-    if (c.bomba) mostra('bomba', `${S.historia.mundo === 'espaco' ? 'Panela no colo' : 'Pavio aceso'}: vai para o Cemitério no fim ${c.bomba.em <= t ? 'deste turno' : `do ${dele}`}, e ${c.dono === EU ? 'você perde' : dono.nome + ' perde'} ${c.bomba.n}.`, true);
+    if (c.bomba) mostra('bomba', `${S.historia && S.historia.mundo === 'espaco' ? 'Panela no colo' : 'Pavio aceso'}: vai para o Cemitério no fim ${c.bomba.em <= t ? 'deste turno' : `do ${dele}`}, e ${c.dono === EU ? 'você perde' : dono.nome + ' perde'} ${c.bomba.n}.`, true);
     if (c.quebraFim >= t) mostra('ampulheta', `Vai para o Cemitério no fim ${c.quebraFim > t ? 'do próximo turno' : 'deste turno'}.`, true);
     if (c.isca === t || habs(c).some(h => h.quando === 'sempre' && h.fx === 'provoca')) mostra('alvo', 'Chama a briga: o adversário só pode atacar esta carta.', false);
     if (c.meia) mostra('metade', 'Entrou com metade do ATQ e da DEF.', true);
@@ -679,13 +681,14 @@
     if (S.vez === P.id) cls.push('davez');
     if (ui.escolha && ui.escolha.jogs && ui.escolha.jogs.has(P.id)) cls.push('alvo');
     return `<div class="${cls.join(' ')}" data-jog="${P.id}" style="--cor:${COR[P.nome]}">
-      <div class="op-info"><div class="op-cab"><span class="av">${IM && IM.retrato(P) || (P.fora ? ic('caveira') : av(P.nome))}${c === P ? ic('coroa', 'coroa-av') : ''}</span>
+      <div class="op-info"><div class="op-cab"><span class="av">${IM && IM.retrato(P) || (P.fora && !quatro() ? ic('caveira') : av(P.nome))}${c === P ? ic('coroa', 'coroa-av') : ''}</span>
         <div class="op-nome"><b>${esc(P.nome)}${!P.fora && apanhou(P) && vivos().length > 2 ? `<span class="selo">${ic('escudo')}Já apanhou</span>` : ''}${P.fora && cfg.palpiteiro ? '<span class="selo">Palpiteiro</span>' : ''}</b>${htmlPac(P)}</div><button class="op-exp" data-acao="expandir" data-jog="${P.id}" aria-label="Ampliar o campo de ${esc(P.nome)}">${ic('expandir')}</button></div>
       <div class="op-pilhas">
         <div class="op-mao">${P.mao.map(x => htmlCarta(x, { virada: true, cls: 'mini' })).join('')}</div>
         ${pc() ? '' : htmlBaralho(P) + htmlGel(P)}
       </div></div>
-      ${pc() && outros().length === 1 ? `<div class="op-campo pc-campo md"${desgaste(P)}><div class="lado lado-bar">${htmlBaralho(P)}</div><div class="linha l-f">${P.fundo.map(x => slot(x, P.id)).join('')}</div><div class="lado ${hist() ? 'lado-extra' : 'vazio'}">${htmlExtra(P)}</div><div class="lado lado-gel">${htmlGel(P)}</div><div class="linha l-m">${P.monstros.map(x => slot(x, P.id)).join('')}</div><div class="lado vazio"></div></div>`
+      ${quatro() ? `<div class="op-campo pc-campo m4c"><div class="lado lado-gel">${htmlGel(P)}</div><div class="linha l-f">${P.fundo.map(x => slot(x, P.id)).join('')}</div><div class="lado lado-bar">${htmlBaralho(P)}</div><div class="linha l-m">${P.monstros.map(x => slot(x, P.id)).join('')}</div></div>`
+        : pc() && outros().length === 1 ? `<div class="op-campo pc-campo md"${desgaste(P)}><div class="lado lado-bar">${htmlBaralho(P)}</div><div class="linha l-f">${P.fundo.map(x => slot(x, P.id)).join('')}</div><div class="lado ${hist() ? 'lado-extra' : 'vazio'}">${htmlExtra(P)}</div><div class="lado lado-gel">${htmlGel(P)}</div><div class="linha l-m">${P.monstros.map(x => slot(x, P.id)).join('')}</div><div class="lado vazio"></div></div>`
         : pc() ? `<div class="op-campo pc-campo"><div class="lado lado-gel">${htmlGel(P)}</div><div class="linha l-f">${P.fundo.map(x => slot(x, P.id)).join('')}</div><div class="lado">${htmlBaralho(P)}</div><div class="linha l-m">${P.monstros.map(x => slot(x, P.id)).join('')}</div></div>`
         : `<div class="op-campo"><div class="linha l-f">${rot('magia')}${P.fundo.map(x => slot(x, P.id)).join('')}</div><div class="linha l-m">${rot('pessoa')}${P.monstros.map(x => slot(x, P.id)).join('')}</div></div>`}
     </div>`;
@@ -752,7 +755,7 @@
     const ui = S.ui;
     return `
       <div class="meu-info ${ui.escolha && ui.escolha.jogs && ui.escolha.jogs.has(EU) ? 'alvo' : ''}" data-jog="${EU}" style="--cor:${COR[P.nome]}">
-        <span class="av">${IM && IM.retrato(P) || (P.fora ? ic('caveira') : av(P.nome))}${c === P ? ic('coroa', 'coroa-av') : ''}</span><b>${esc(P.nome)}${!P.fora && apanhou(P) && vivos().length > 2 ? `<span class="selo">${ic('escudo')}Já apanhei</span>` : ''}</b>${htmlPac(P)}
+        <span class="av">${IM && IM.retrato(P) || (P.fora && !quatro() ? ic('caveira') : av(P.nome))}${c === P ? ic('coroa', 'coroa-av') : ''}</span><b>${esc(P.nome)}${!P.fora && apanhou(P) && vivos().length > 2 ? `<span class="selo">${ic('escudo')}Já apanhei</span>` : ''}</b>${htmlPac(P)}
         ${S.vez === EU ? `<span class="pips">Jogadas ${pips}</span>` : ''}
       </div>
       ${pc() ? `<div class="meu-grade md"${desgaste(P)}>
@@ -938,7 +941,19 @@
   const mouse_ = matchMedia('(pointer: fine)');
   const pc = () => !GIRO && ehComputador();
   // Lei de 20/12/2026: daqui em diante só se mexe no Modo História (Carlos x Virna, 1x1, computador). Tudo novo fica atrás de hist().
-  const hist = () => pc() && !!S && !!S.historia && S.jogadores.length === 2;
+  // v167 (26/12/2026): o Carlos pediu a mesa de 3 e 4 pessoas igual ao duelo do Modo História. hist() vale para as duas;
+  // quatro() é só a mesa de 3 ou 4, e o que é do capítulo (cenas, selo, habilidades) continua dependendo de S.historia.
+  const quatro = () => pc() && !!S && !!S.nova && !S.historia;
+  const hist = () => pc() && !!S && (S.historia ? S.jogadores.length === 2 : !!S.nova);
+  const campoDe = id => id === EU ? mesa.querySelector('.meu-grade') : mesa.querySelector(`.op[data-jog="${id}"] .op-campo`);
+  // de quem a cena fala do outro lado: quem é alvo, quem atacou ou ativou; sem ninguém, você ou quem está na frente
+  const rival = (P, ...pistas) => {
+    if (S.jogadores.length === 2) return S.jogadores.find(x => x !== P);
+    for (const x of pistas) { const D = x && (x.paciencia != null ? x : x.dono != null ? J(x.dono) : null); if (D && D !== P) return D; }
+    const M = S.ui && S.ui.mira && S.ui.mira.alvo && S.todas.get(S.ui.mira.alvo); if (M && J(M.dono) !== P) return J(M.dono);
+    if (P.id !== EU && !eu().fora) return eu();
+    return S.jogadores.filter(x => x !== P && !x.fora).sort((a, b) => b.paciencia - a.paciencia)[0] || S.jogadores.find(x => x !== P);
+  };
   const deitado = () => pc() || (cfg.tela === 'deitado' && !document.documentElement.classList.contains('largo') ? (GIRO ? true : innerWidth > innerHeight) : false);
   function aplicarGiro() {
     const jogando = S && !mesa.hidden, telaDeitada = innerWidth > innerHeight;
@@ -980,6 +995,7 @@
     mesa.classList.toggle('deitado', agora);
     mesa.classList.toggle('pc', pc());
     mesa.classList.toggle('hist', hist());
+    mesa.classList.toggle('m4', quatro());
     mesa.classList.toggle('tem-sel', hist() && !!S.ui.sel);
     campoEl.classList.toggle('pc', pc());
     document.documentElement.classList.toggle('pc', pc());
@@ -1012,7 +1028,7 @@
     const altOps = () => pc() ? altCampo() + 66 : deitado() ? altCampo() + 30 + 10 : faixas ? nOps * (altCampo() + 12) + (nOps - 1) * 5 : linOps * (altCampo() + ow * .55 * 1.4 + 48) + (linOps - 1) * 6;
     for (let k = 0; k < 60; k++) {
       // Modo História: os dois campos do mesmo tamanho (como no Master Duel) e uma linha de 50 px entre eles
-      if (hist()) { ow = fw; const tot = 40 + 66 + 2 * (fw * 1.4 * 2 + 16) + 50 + maoPc() * 1.4 * MAO_VIS + 10; if (tot <= H) break; fw *= .97; continue; }
+      if (hist() && !quatro()) { ow = fw; const tot = 40 + 66 + 2 * (fw * 1.4 * 2 + 16) + 50 + maoPc() * 1.4 * MAO_VIS + 10; if (tot <= H) break; fw *= .97; continue; }
       if (deitado()) {
         // altura: topo + adversários + o seu campo (Personagens e fundo); a mão fica na coluna da direita
         // no computador ainda entra a faixa dos botões do turno, entre os adversários e o seu campo
@@ -1033,7 +1049,14 @@
       // (com a mesa 3D a perspectiva já deixa o de longe menor)
       // v136: no Modo História as casas ficam 10% menores, para sobrar distância entre os campos e até a mão (como no MD)
       // v141: o Carlos ainda achou o tabuleiro com muito zoom: as casas ficam 20% menores que o que cabe
-      if (hist()) {
+      if (quatro()) {
+        // v167: três campos inteiros em cima (casas 8 cartas de largura mais a coluna das pilhas) e o seu embaixo, do tamanho do Master Duel
+        const alt = VH() - 92 - maoPc() * .78, larg = (VW() - 48 - (nOps - 1) * 26) / nOps;
+        ow = Math.min((larg - 70) / 8.9, alt * .118, VH() * .086);
+        fw = Math.min(VH() * .0986, (alt - ow * 3.2 - 84) / 3.2, (VW() - 420) / 9.2);
+        mesa.classList.toggle('m4-2', nOps === 2);
+      }
+      else if (hist()) {
         // v142: carta do tamanho da do Master Duel em tela cheia (71 px de largura em 720 px de altura), sem passar da tela:
         // os dois campos ocupam ~8,9 cartas de altura; a mão pode cobrir um pouco a fileira de trás (como no MD)
         const caber = (VH() * .9 - maoPc() * 1.4 * MAO_VIS) / 8.54;
@@ -1135,6 +1158,7 @@
       <section class="mao">${htmlMao()}</section>
       ${pc() ? `<section class="leitor${leitorUid ? ' aberto' : ''}"><div class="leitor-c"></div></section>` : ''}
       ${hist() ? `<div class="hist-turno ${S.vez === EU ? 'meu' : 'deles'}"><small>Turno</small><b>${S.volta}</b><span>${S.vez === EU ? 'Sua vez' : esc(J(S.vez).nome.split(/[ ,]/)[0])}</span></div>${CH ? CH.html() : ''}` : ''}
+      ${quatro() && S.assistindo && eu().fora ? '<button class="bt-placar" data-acao="placar">Ver o placar</button>' : ''}
       ${htmlFolhas()}`;
     mesa.querySelectorAll(':scope > .folha, :scope > .dica').forEach(e => { if (tinha.has(e.className)) e.classList.add('ja'); });
     mesa.classList.toggle('balao-ja', tinhaBalao);
@@ -1987,7 +2011,7 @@
     if (!S.fim && cfg.musica !== false) { const q = mundoDaMusica(); if (q) som.musica.tocar(q); }
     const antes = capturar();
     document.body.classList.toggle('hist-on', hist());
-    if (hist()) document.body.dataset.mundoH = S.historia.mundo || 'fantasia'; else delete document.body.dataset.mundoH; // v165: letra e metal de cada mundo
+    if (hist()) document.body.dataset.mundoH = S.historia ? S.historia.mundo || 'fantasia' : 'familia'; else delete document.body.dataset.mundoH; // v165: letra e metal de cada mundo
     try { if (!corr.selos.size && document.querySelector('.corrente-escuro')) tirarEscuro(); } catch (e) { }
     pousos.clear();
     document.documentElement.style.setProperty('--fase', -Math.round(performance.now() % 2400) + 'ms');
@@ -2013,7 +2037,8 @@
     d.className = 'flut ' + tipo; d.textContent = texto;
     d.style.left = (r.left + r.width / 2) + 'px'; d.style.top = (r.top + r.height / 2) + 'px';
     // v161: o texto sobre alguém fica junto do painel dele, sem cobrir o nome (em cima do seu, embaixo do adversário)
-    if (hist() && !el.classList.contains('carta')) { const pn = el.querySelector('[data-pac]') ? el : null; if (pn) d.style.left = (el.classList.contains('meu-info') ? r.right + 52 : (el.querySelector('.op-cab') || el).getBoundingClientRect().left - 52) + 'px'; } // v163: ao lado do painel (em cima dele agora fica a habilidade)
+    if (quatro() && el.classList.contains('op')) { const b = (el.querySelector('.op-cab') || el).getBoundingClientRect(); d.style.left = (b.left + b.right) / 2 + 'px'; d.style.top = b.bottom + 46 + 'px'; } // v167: logo abaixo do painel de quem é
+    else if (hist() && !el.classList.contains('carta')) { const pn = el.querySelector('[data-pac]') ? el : null; if (pn) d.style.left = (el.classList.contains('meu-info') ? r.right + 52 : (el.querySelector('.op-cab') || el).getBoundingClientRect().left - 52) + 'px'; } // v163: ao lado do painel (em cima dele agora fica a habilidade)
     camada.append(d);
     // ganhou ou perdeu ATQ: a carta acende (dourada) ou apaga (vermelha) por um instante
     if (MH && hist() && /ATQ/.test(texto) && el.classList.contains('carta')) MH.forca(el, tipo !== 'dano'); // v161: setas pintadas subindo ou descendo na carta
@@ -2306,7 +2331,8 @@
     if (hist() && tipo === 'dano') return numeroHist(el, txt);
     // na sua barra, o número fica logo acima dela: o contador da Paciência continua visível rodando
     let [x, y0] = meio(el), y = el.classList.contains('meu-info') ? el.getBoundingClientRect().top - 26 : y0;
-    if (hist() && !el.classList.contains('carta')) { const pn = el.querySelector('.op-cab') || el, r = pn.getBoundingClientRect(); x = el.classList.contains('meu-info') ? r.right + 56 : r.left - 56; y = r.top + r.height * .62; } // v163: ao lado do painel
+    if (quatro() && el.classList.contains('op')) { const b = (el.querySelector('.op-cab') || el).getBoundingClientRect(); x = (b.left + b.right) / 2; y = b.bottom + 46; } // v167: logo abaixo do painel de quem é
+    else if (hist() && !el.classList.contains('carta')) { const pn = el.querySelector('.op-cab') || el, r = pn.getBoundingClientRect(); x = el.classList.contains('meu-info') ? r.right + 56 : r.left - 56; y = r.top + r.height * .62; } // v163: ao lado do painel
     const d = document.createElement('div');
     d.className = `num ${tipo}${grande ? ' grande' : ''}`; d.textContent = txt;
     d.style.left = x + 'px'; d.style.top = y + 'px';
@@ -2835,7 +2861,7 @@
     for (const P of S.jogadores) {
       pacMax[P.id] = Math.max(pacMax[P.id] || 0, P.paciencia, S.pacInicio || 0);
       const d = Math.max(0, Math.min(1, 1 - P.paciencia / (pacMax[P.id] || 1)));
-      const g = mesa.querySelector(P.id === EU ? '.meu-grade' : '.op-campo');
+      const g = campoDe(P.id);
       if (!g) continue;
       const casas = [...g.querySelectorAll('.linha .slot')];
       if (!ordemRacha[P.id] || ordemRacha[P.id].length !== casas.length) {
@@ -2854,12 +2880,12 @@
     }
   }
   function linhaHist() {
-    const oc = mesa.querySelector('.op-campo'), mg = mesa.querySelector('.meu-grade');
+    const oc = mesa.querySelector('.op-campo'), mg = mesa.querySelector('.meu-grade'), m4 = quatro();
     if (!oc || !mg) return;
     const a = oc.getBoundingClientRect(), b = mg.getBoundingClientRect();
     mesa.style.setProperty('--linha-y', ((a.bottom + b.top) / 2).toFixed(0) + 'px');
-    mesa.style.setProperty('--campo-esq', Math.min(a.left, b.left).toFixed(0) + 'px');
-    mesa.style.setProperty('--campo-dir', Math.max(a.right, b.right).toFixed(0) + 'px');
+    mesa.style.setProperty('--campo-esq', (m4 ? b.left : Math.min(a.left, b.left)).toFixed(0) + 'px');
+    mesa.style.setProperty('--campo-dir', (m4 ? b.right : Math.max(a.right, b.right)).toFixed(0) + 'px');
   }
   /* v127: faixa de cada fase, como no vídeo do Master Duel: uma fita fina na linha entre os campos (azul na sua vez,
      vermelha na do adversário) que abre da esquerda para a direita revelando o texto, segura ~0,7 s e se fecha. */
@@ -2870,6 +2896,8 @@
     if (k !== 'batalha') await soltarCena();
     if (k !== 'vez') S.faseHist = k;
     if (AUTO && !/[?&]assistir\b/.test(location.search)) { render(); return true; } // ?robo&assistir: o robô joga por você, mas mostra tudo como numa partida de verdade (para gravar e conferir)
+    // v167: com 2 ou 3 adversários, na vez deles só entram a troca de vez e a Batalha (as outras seis faixas por rodada cansavam)
+    if (quatro() && P.id !== EU && k !== 'vez' && k !== 'batalha') { render(); return true; }
     await livre();
     linhaHist();
     render(); // v130: como no Master Duel, o medalhão já muda para a fase nova antes da faixa entrar
@@ -3261,11 +3289,11 @@
      a cópia da carta que voa por cima da mesa, o que acontece na batida (tranco, tremor, trinca, número) e a volta para casa. */
   const GH = FXH && window.GolpesHistoria ? window.GolpesHistoria({ PART, partCanvas, partRodar, rgba, R, VW, VH, luz: FXH.luz, camada: () => camada, eu: () => EU, som: () => som, faixa: faixaGolpe, nome: nomeGolpe }) : null;
   /* v161 · as cenas das ativações (magias-historia.js): cada Truque, Indireta e efeito de Personagem com a cena dele */
-  const MH = GH && window.MagiasHistoria ? window.MagiasHistoria({ GH, PART, partCanvas, partRodar, rgba, R, VW, VH, camada: () => camada, eu: () => EU, S: () => S, el: elDe, mesa, som: () => som, arteDe: c => { const f = arteDe(c); return f ? urlArte(f) : ''; },
+  const MH = GH && window.MagiasHistoria ? window.MagiasHistoria({ rival, GH, PART, partCanvas, partRodar, rgba, R, VW, VH, camada: () => camada, eu: () => EU, S: () => S, el: elDe, mesa, som: () => som, arteDe: c => { const f = arteDe(c); return f ? urlArte(f) : ''; },
     // a carta de verdade fica escondida enquanto a cópia dela age na cena (mesmo se a mesa se redesenhar no meio) e reaparece na hora em que a cópia sai
     voando: { add: (uid, dura = 1600) => voando.set(String(uid), performance.now() + dura), delete: uid => { voando.delete(String(uid)); const e = elDe({ uid }); if (e) e.getAnimations().forEach(a => { const k = a.effect.getKeyframes(); if (k.length && k.every(q => q.opacity === '0')) a.cancel(); }); } } }) : null;
   // v161 · imersão: cenário vivo, retratos em traje, falas, apresentação cara a cara e clímax
-  IM = GH && window.ImersaoHistoria ? window.ImersaoHistoria({ GH, PART, R, hist, esc, elJog, campoEl, cfg: () => cfg, S: () => S, eu: () => EU, som: () => som, urlArte: f => urlArte(f, true) }) : null;
+  IM = GH && window.ImersaoHistoria ? window.ImersaoHistoria({ rival, foto: P => fotoDe(P.nome), GH, PART, R, hist, esc, elJog, campoEl, cfg: () => cfg, S: () => S, eu: () => EU, som: () => som, urlArte: f => urlArte(f, true) }) : null;
   /* v163 · o capítulo na mesa (capitulo-historia.js): o acontecimento do lugar, a habilidade de duelista e o termostato */
   const CH = MH && window.CapituloHistoria ? window.CapituloHistoria({ GH, MH, M: Motor, PART, rgba, R, VW, VH, mesa, esc, S: () => S, eu: () => EU, cfg: () => cfg, som: () => som, el: elDe, elJog, hist, livre, camada: () => camada, abrirCamada, fecharCamada, acao, comando, escolherAlvo, CANCELA, htmlCarta,
     auto: () => AUTO && !/[?&]assistir\b/.test(location.search), retrato: P => IM && IM.retrato(P),
@@ -3274,7 +3302,7 @@
   // v164 · a campanha do espaço: golpes, cenas e lugares dela entram nas mesmas tabelas
   if (MH && window.EspacoHistoria) window.EspacoHistoria({ GH, MH, IM, rgba, VW, VH, S: () => S, mesa, el: elDe, voando, som: () => som });
   // v166 · as cartas novas: a cena de cada uma, o golpe de cada pessoa nova e o que a mesa mostra no meio da jogada (moeda, dado, bomba, taxa...)
-  if (MH && window.CenasNovas) { const N = window.CenasNovas({ GH, MH, rgba, VW, VH, S: () => S, eu: () => EU, mesa, el: elDe, voando, som: () => som, html: htmlCarta }); for (const k in N) tela[k] = async (...a) => hist() ? N[k](...a) : undefined; }
+  if (MH && window.CenasNovas) { const N = window.CenasNovas({ rival, GH, MH, rgba, VW, VH, S: () => S, eu: () => EU, mesa, el: elDe, voando, som: () => som, html: htmlCarta }); for (const k in N) tela[k] = async (...a) => hist() ? N[k](...a) : undefined; }
   if (CH) for (const k of ['eventoFx', 'duelistaFx', 'duelistaPronto', 'termoFx', 'controleFx']) tela[k] = CH[k];
   if (CH) tela.escolherCarta = (L, c, titulo) => hist() ? CH.escolherCarta(L, c, titulo) : L[0];
   if (CH) tela.escolherOpcao = (ops, c) => hist() ? CH.escolherOpcao(ops, c) : ops[0];
@@ -3334,8 +3362,8 @@
   async function ataqueHist(el, alvoEl, a, dx, dy, forca) {
     // ataque direto: o alvo é o campo do jogador e o tranco vai no retrato (mexer na área inteira tirava a Paciência do lugar)
     const direto = !alvoEl.classList.contains('carta'), [x1, y1] = meio(el);
-    if (IM) IM.ev[direto ? 'direto' : 'ataque'](J(a.dono));
-    let alvoFx = alvoEl, ra = (alvoEl.querySelector('.pos') || alvoEl).getBoundingClientRect(), donoAlvo = S.jogadores.find(P => P.id !== a.dono).id;
+    if (IM) IM.ev[direto ? 'direto' : 'ataque'](J(a.dono), direto ? J(alvoEl.classList.contains('meu-info') ? EU : +alvoEl.dataset.jog) : null);
+    let alvoFx = alvoEl, ra = (alvoEl.querySelector('.pos') || alvoEl).getBoundingClientRect(), donoAlvo = alvoEl.dataset.dono != null ? +alvoEl.dataset.dono : S.jogadores.find(P => P.id !== a.dono).id;
     if (direto) {
       const eu = alvoEl.classList.contains('meu-info');
       donoAlvo = eu ? EU : alvoEl.dataset.jog != null ? +alvoEl.dataset.jog : donoAlvo;
@@ -3569,7 +3597,7 @@
   }
   // número do dano: vermelho com contorno escuro, no meio do lado de quem levou; salta, sobe 40 px e some em 1 s
   function numeroHist(el, txt) {
-    const lado = el.classList.contains('meu-info') ? mesa.querySelector('.meu-grade') : mesa.querySelector('.op-campo');
+    const lado = el.classList.contains('meu-info') ? mesa.querySelector('.meu-grade') : (el.closest('.op') || mesa).querySelector('.op-campo');
     const [x, y] = meio(lado || el);
     const d = document.createElement('div');
     d.className = 'num-hist'; d.textContent = txt;
@@ -3652,7 +3680,7 @@
     if (hist()) {
       const agora = performance.now();
       if (agora < reacaoAte && reacaoUlt !== 'dor' && jeito !== 'dor') return;
-      if (reacaoCorpo(P, jeito, quem, 3100)) { reacaoAte = agora + 3200; reacaoUlt = jeito; return; }
+      if (S.historia && reacaoCorpo(P, jeito, quem, 3100)) { reacaoAte = agora + 3200; reacaoUlt = jeito; return; }
     }
     if (!window.REACOES || !FALAS[jeito] || jeito === 'ataque' || jeito === 'confiante') return;
     let arte = `${quem}-${jeito}`;
@@ -3670,7 +3698,10 @@
     d.className = `reacao-pc ${meu ? 'meu' : 'deles'} r-${jeito}`;
     d.innerHTML = `<div class="rp-rosto"><img src="${src}" alt=""></div><div class="rp-fala"><b>${esc(P.nome.split(/[ ,]/)[0])}</b>${esc(fala)}</div>`;
     document.body.append(d);
-    const de = meu ? '-120%' : '120%';
+    let de = meu ? '-120%' : '120%';
+    // v167: na mesa de 3 ou 4 o quadro sai de baixo do campo de quem reagiu (à direita ele parecia sempre da mesma pessoa)
+    const c4 = !meu && quatro() && campoDe(P.id);
+    if (c4) { const b = c4.getBoundingClientRect(); d.style.right = 'auto'; d.style.bottom = 'auto'; d.style.left = Math.max(12, Math.min(innerWidth - d.offsetWidth - 12, (b.left + b.right) / 2 - d.offsetWidth / 2)) + 'px'; d.style.top = b.bottom + 14 + 'px'; de = '0'; }
     d.animate(hist() ? [{ transform: `translateX(${de}) scale(.9)`, opacity: 0, easing: 'cubic-bezier(.2,.8,.3,1)' }, { transform: 'none', opacity: 1, offset: .12 }, { transform: 'none', opacity: 1, offset: 1 - 280 / fica, easing: 'cubic-bezier(.5,0,.9,.5)' }, { transform: `translateX(${de})`, opacity: 0 }]
       : [{ transform: `translateX(${de}) scale(.9)`, opacity: 0 }, { transform: 'translateX(0) scale(1.04)', opacity: 1, offset: .12 }, { transform: 'none', opacity: 1, offset: .2 }, { transform: 'none', opacity: 1, offset: .85 }, { transform: `translateX(${de})`, opacity: 0 }], { duration: fica, easing: hist() ? 'linear' : 'cubic-bezier(.2,.8,.3,1)' }).finished.then(() => d.remove(), () => d.remove());
     if (jeito === 'dor') d.querySelector('.rp-rosto').animate([{ transform: 'translateX(0)' }, { transform: 'translateX(-6px) rotate(-3deg)' }, { transform: 'translateX(5px) rotate(2deg)' }, { transform: 'translateX(-3px)' }, { transform: 'none' }], { duration: 420, delay: 260 });
@@ -3679,7 +3710,7 @@
   async function entradaEpica(c) {
     const el = elDe(c);
     if (!el) return;
-    if (hist()) { const o = S.jogadores.find(P => P.id !== c.dono && !P.fora); if (o) reacao(o, 'susto'); return; }
+    if (hist()) { const o = rival(J(c.dono)); if (o && !o.fora) reacao(o, 'susto'); return; }
     impacto(el, true);
     flutuar(el, c.especial ? '★ Carta especial!' : 'Chegou com tudo!', 'cura');
     if (S && S.jogadores) { const o = S.jogadores.find(P => P.id !== c.dono && !P.fora); if (o) reacao(o, 'susto'); }
@@ -4388,8 +4419,8 @@
     return (window.BUSTOS || []).includes(busto) ? { busto, lado } : null;
   };
   async function cenaAbertura() {
-    if (hist() && GH && !GH.quente) { GH.quente = true; GH.aquecer(S.historia.mundo || 'fantasia'); }
-    if (!hist() || cenasVistas.has('abertura')) return;
+    if (hist() && GH && !GH.quente) { GH.quente = true; GH.aquecer(S.historia && S.historia.mundo || 'fantasia'); }
+    if (!hist() || !S.historia || cenasVistas.has('abertura')) return;
     cenasVistas.add('abertura');
     const H = S.historia, heroi = S.jogadores.find(P => P.lado === 'bem');
     const id = `cena-${H.cap}-${heroi && /^carlos/i.test(heroi.nome) ? 'c' : 'v'}`;
@@ -4405,6 +4436,7 @@
   let cenaPendente = null;
   async function soltarCena() { const f = cenaPendente; cenaPendente = null; if (f) await f(); }
   function cenaPaciencia(P, antes) {
+    if (!S.historia) return;
     if (!hist() || !P) return;
     const H = S.historia || {}, ini = ((H.regras && H.regras.paciencia) || 8000) + ((H.paciencia && H.paciencia[P.lado]) || 0);
     const marcos = [[ini / 2, 'metade', 'Paciência pela metade!'], [1500, 'fio', 'Por um fio!']];
@@ -4430,11 +4462,11 @@
   async function quebraFinal(perd) {
     if (!hist() || !perd) return;
     {
-      const g = mesa.querySelector(perd.id === EU ? '.meu-grade' : '.op-campo');
+      const g = campoDe(perd.id);
       const campo = g ? [...g.querySelectorAll('.linha .carta')] : [];
       campo.forEach((el, i) => setTimeout(() => { try { estilhacarHist(el, null); el.style.visibility = 'hidden'; } catch (e) { } }, i * 90));
       if (campo.length) { try { som.quebra && som.quebra(); } catch (e) { } await new Promise(r => setTimeout(r, 450 + campo.length * 90)); }
-      const mao = [...mesa.querySelectorAll(perd.id === EU ? '.mao .carta' : '.op-mao .carta')];
+      const mao = [...mesa.querySelectorAll(perd.id === EU ? '.mao .carta' : `.op[data-jog="${perd.id}"] .op-mao .carta`)];
       for (const el of mao) {
         try { estilhacarHist(el, null); el.style.visibility = 'hidden'; som.quebra && som.quebra(); } catch (e) { }
         await new Promise(r => setTimeout(r, 260));
@@ -4479,12 +4511,34 @@
     f.querySelectorAll('.fm-placar tr').forEach((tr, i) => tr.animate([{ transform: 'translateY(14px)', opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 300, delay: depois + 500 + i * 70, easing: 'ease-out', fill: 'backwards' }));
     f.querySelectorAll('.fm-rodape, .fm-bts').forEach(x => x.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 300, delay: depois + 1100, fill: 'backwards' }));
   }
+  /* v167: o fim da mesa de 3 ou 4: as letras se juntam sobre a mesa e a faixa mostra todo mundo na ordem de chegada */
+  async function fim4(V, venci, ordem, saidas) {
+    if (IM) IM.climax();
+    ataqueHist.letal = false;
+    await new Promise(r => setTimeout(r, 700));
+    const titulo = venci ? 'VITÓRIA' : V || eu().fora ? 'DERROTA' : 'FIM DE JOGO', cor = venci ? '#ffd45a' : '#ff6b78', md = S.maiorDano, min = Math.max(1, Math.round((performance.now() - t0Duelo) / 60000));
+    const um = (P, i) => { const s = saidas.find(x => x.id === P.id); return `<div class="fm-j${P === V || !P.fora ? ' venceu' : ''}" style="--cor:${COR[P.nome]}"><span class="av">${perfil(P, P === V ? 'vitoria' : 'dor')}</span>${P === V ? `<i class="fm-coroa">${ic('coroa')}</i>` : ''}<b>${i + 1}º ${P.id === EU ? 'Você' : esc(P.nome.split(/[ ,]/)[0])}</b><small>${s ? `saiu na rodada ${s.volta}` : `${Math.max(0, P.paciencia)} de Paciência`}</small></div>`; };
+    abrirCamada(`<div class="fim-md fim-4${venci ? ' venci' : ''}" style="--cor:${cor}">
+      <h2 class="fm-titulo">${[...titulo].map(ch => ch === ' ' ? '<span class="esp"> </span>' : `<span>${ch}</span>`).join('')}</h2>
+      <div class="fm-faixa"><p>${venci ? 'A família toda perdeu a paciência antes de você' : V ? `${esc(V.nome)} foi quem mais aguentou` : 'O duelo acabou'}</p><div class="fm-jogs">${ordem.map(um).join('')}</div></div>
+      <p class="fm-rodape">${S.volta} rodada${S.volta > 1 ? 's' : ''} · ${min} min${md ? ` · maior pancada: ${md.n} em ${md.id === EU ? 'você' : esc(md.nome)}` : ''}</p>
+      <div class="fm-bts"><button class="bt forte" data-c="denovo">Jogar de novo</button><button class="bt" data-c="opcoes">Mudar as opções</button></div>
+    </div>`, false);
+    const f = document.querySelector('.fim-md'); if (!f) return;
+    f.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 300 }); som.choque && som.choque(true);
+    f.querySelectorAll('.fm-titulo span:not(.esp)').forEach((l, i) => l.animate([{ transform: `translate(${(Math.random() - .5) * 300}px,${(Math.random() - .5) * 200}px) rotate(${(Math.random() - .5) * 50}deg) scale(2.4)`, opacity: 0, filter: 'blur(8px)' },
+      { transform: 'scale(.94)', opacity: 1, filter: 'blur(0)', offset: .75 }, { transform: 'none', opacity: 1 }], { duration: 520, delay: i * 55, easing: 'cubic-bezier(.2,.8,.25,1)', fill: 'backwards' }));
+    const depois = 520 + titulo.length * 55;
+    f.querySelector('.fm-faixa').animate([{ clipPath: 'inset(0 50% 0 50%)', opacity: 0 }, { clipPath: 'inset(0 0 0 0)', opacity: 1 }], { duration: 380, delay: depois, easing: 'cubic-bezier(.2,.8,.3,1)', fill: 'backwards' });
+    f.querySelectorAll('.fm-rodape, .fm-bts').forEach(x => x.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 300, delay: depois + 700, fill: 'backwards' }));
+  }
   async function cenaFimHist(V) {
     if (!V) return;
     const P = S.jogadores.find(Q => Q !== V), corpos = [naCena(V, 'vitoria'), P && naCena(P, 'dor')].filter(Boolean);
     if (corpos.length) await cenaHist({ corpos, titulo: `${V.nome.split(/[ ,]/)[0]} venceu!`, texto: S.historia && S.historia.titulo || '', ms: 3300, segura: true });
   }
   function cenaFim(V) {
+    return; // a cena do fim é só do capítulo (cenaFimHist)
     if (!hist() || !V || S.historia) return;
     const P = S.jogadores.find(Q => Q !== V);
     const a = corpoDe(V, 'vitoria'), b = P && corpoDe(P, 'dor');
@@ -4557,6 +4611,7 @@
       : venci ? 'A família toda perdeu a paciência antes de você.' : eu().fora ? 'Você perdeu a paciência.' : '';
     const md = S.maiorDano;
     if (hist() && S.historia) return fimHist(V, venci);
+    if (quatro()) return fim4(V, venci, ordem, saidas);
     // como no Master Duel: primeiro o letreiro grande (VITÓRIA! / DERROTA) em cima da mesa, depois o placar
     const painel = () => {
     abrirCamada(`<div class="fundo-escuro fim${venci ? ' venci' : ''}">
@@ -4762,6 +4817,7 @@
     // v162: no computador, Esc fecha a arte, a carta aberta ou a janela que estiver por cima; sem nenhuma delas, solta a carta escolhida
     const arte = document.querySelector('.ver-arte'); if (arte && pc()) { arte.remove(); return; }
     if (pc() && camada.querySelector('.sobre[data-fecha="1"]:not(.flut)')) { fecharZoom(); return; }
+    if (quatro() && S.ui && S.ui.escolha && mesa.querySelector('.dica.escolha [data-acao="cancelar"]')) { S.ui.escolha.res(null); return; } // v167
     fecharFlut();
   });
 
@@ -4846,10 +4902,10 @@
       </div>
       <div class="cf-cols"><section class="cf-sec"><h4>Duelo</h4>
         <div class="cf-linha"><span>Velocidade das animações</span>${seg('animHist', [['calmo', 'Calma'], ['normal', 'Normal'], ['rapido', 'Rápida']], cfg.animHist || 'normal')}</div>
-        ${chave('cenas', 'Cenas da história no meio do duelo', cfg.cenasHist !== false, 'Na metade da Paciência e por um fio')}
+        ${S && !S.historia ? '' : chave('cenas', 'Cenas da história no meio do duelo', cfg.cenasHist !== false, 'Na metade da Paciência e por um fio')}
         ${chave('faixagolpes', 'Faixa dos golpes especiais', cfg.faixaGolpes !== false, 'Entrada dos chefes, Sincros e golpe final')}
-        ${chave('abertura', 'Abertura narrada do capítulo', cfg.aberturaHist !== false, 'Antes dos dados')}
-        ${chave('apresenta', 'Apresentação cara a cara', cfg.apresentaHist !== false, 'Os dois se encaram antes dos dados')}
+        ${S && !S.historia ? '' : chave('abertura', 'Abertura narrada do capítulo', cfg.aberturaHist !== false, 'Antes dos dados')}
+        ${S && !S.historia ? '' : chave('apresenta', 'Apresentação cara a cara', cfg.apresentaHist !== false, 'Os dois se encaram antes dos dados')}
         ${chave('falas', 'Falas dos duelistas', cfg.falasHist !== false, 'Balões curtos junto do retrato')}
       </section>
       <div><section class="cf-sec"><h4>Som</h4>
@@ -4864,7 +4920,7 @@
         <button class="cf-link" data-c="telapc">Usar a mesa do celular neste computador</button>
       </section></div></div>
       <div class="cf-acoes baixo">
-        <button class="bt" data-c="opcoes">${ic('ajustes')} Voltar ao capítulo</button>
+        <button class="bt" data-c="opcoes">${ic('ajustes')} ${S && !S.historia ? 'Mudar as opções' : 'Voltar ao capítulo'}</button>
         <button class="bt" data-c="coletanea">${ic('livro')} Voltar para a Coletânea</button>
       </div></div></div>`);
   }
@@ -4874,7 +4930,7 @@
       <button class="bt" data-c="fechar">${ic('play')} Continuar</button>
       ${REDE.on ? '' : `<button class="bt" data-c="denovo">${ic('refazer')} Recomeçar o duelo</button>`}
       ${S && eu() && eu().cartorio ? `<button class="bt" data-c="cartorio">${ic('amor')} Cartório (fusões)</button>` : ''}
-      ${S && S.historia && eu() ? `<button class="bt" data-c="extra">${ic('raio')} Baralho extra</button>` : ''}
+      ${S && S.nova && eu() ? `<button class="bt" data-c="extra">${ic('raio')} Baralho extra</button>` : ''}
       ${mouse_.matches && innerWidth >= 1000 ? `<button class="bt" data-c="telapc">${ic('girar')} Mesa ${cfg.telaPc === 'pc' ? 'do computador' : 'do celular'}</button>` : `<button class="bt" data-c="tela">${ic('girar')} Celular ${cfg.tela === 'deitado' ? 'deitado' : 'em pé'}</button>`}
       <button class="bt" data-c="som">${ic(cfg.som === false ? 'som-off' : 'som')} Sons ${cfg.som === false ? 'desligados' : 'ligados'}</button>
       <button class="bt" data-c="musica">${ic(cfg.musica === false ? 'som-off' : 'som')} Música ${cfg.musica === false ? 'desligada' : 'ligada'}</button>

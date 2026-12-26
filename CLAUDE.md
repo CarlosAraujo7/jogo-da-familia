@@ -55,7 +55,7 @@ Fase atual: **juntar histórias, pessoas e fotos** na Coletânea. As cartas vêm
 **Lista completa de tudo o que o Carlos pediu: `docs/PEDIDOS-CARLOS.md`.** Leia antes de começar, faça sem perguntar de volta e marque o que terminar.
 
 **Leis (20/12/2026):**
-1. **Agora só se mexe no Modo História, Carlos x Virna, 1x1, no computador.** Tudo novo fica atrás de `hist()` (JS) / `.mesa.hist` (CSS). As outras mesas (celular, 4 jogadores, mesa de sempre) não mudam.
+1. **Agora só se mexe no Modo História, Carlos x Virna, 1x1, no computador.** Tudo novo fica atrás de `hist()` (JS) / `.mesa.hist` (CSS). Em 26/12/2026 ele pediu também a **mesa de 3 e 4 pessoas no computador**, igual ao duelo da história (`quatro()` no JS, `.mesa.pc.hist.m4` no CSS). As outras mesas (celular, online e 1x1 de sempre) não mudam.
 2. **Não supor nada: pesquisar antes.** Antes de dizer "no Master Duel é assim", olhar as imagens e o vídeo que o Carlos mandou (`C:\Users\vinic\Videos\2026-12-19 12-34-28.mp4`, o mod em `C:\Users\vinic\OneDrive\Documentos\Yugioh`) ou buscar. Exemplo do erro: no Master Duel o campo do adversário **não** fica menor nem mais longe; os dois campos têm praticamente o mesmo tamanho.
 
 Regras fixas: o celular em pé está perfeito e não se mexe (no computador, tudo atrás de `pc()` / `html.pc` / `.mesa.pc`); nunca reverter sem perguntar; testar 1x1 (e 4 jogadores quando mexer fora do Modo História).
@@ -250,6 +250,12 @@ Feito na v166 (24/12/2026, só no Modo História 1x1 do computador), pelo pedido
 - **As 95 artes novas são do Gemini** desde 25/12/2026 (PARTE 12 de `acervo/PROMPTS-HISTORIA.txt`); as montagens de antes (`ferramentas/artes_reino.py`) estão em `acervo/artes-antigas/`. Ao trocar a arte de um Personagem, acerte a altura do rosto dele em `ROSTO` (faixa do golpe). Copiar uma só: `python -I ferramentas/artes_jogo.py --so=<nome>`.
 - Equilíbrio com 1000 duelos por capítulo, dos dois lados: o bem vence de 45% a 64% nas duas campanhas. As mesas de sempre não mudaram (digitais `98917442` e `cf547e06`).
 Feito em 26/12/2026 (só no Modo História 1x1 do computador): **artes definitivas da campanha da nave** no lugar das provisórias (87 pedidos no Gemini). As cenas pintadas substituem as montadas nas aberturas e nas páginas; as 16 poses de corpo inteiro substituem os quadros `busto-espaco-*` (o código ainda aceita `busto-<mundo>-*` para uma campanha nova sem poses). `artes_jogo.py` recorta os rostos da nave das poses (`ROSTOS`, `espaco-*`) e vira as duas poses que vieram olhando para a direita (`OLHA_ESQUERDA`). O `artes_espaco.py` não mexe mais em corpos nem rostos. Cenário largo se baixa pelo menu da imagem no Gemini ("Baixar"): vem em 2688 x 1512; pela fila vem em 1344 x 756.
+Feito na v167 (26/12/2026, `?v=208`, só na mesa de 3 e 4 pessoas do computador), pelo pedido do Carlos ("a versão de 4 pessoas está ultrapassada faz tempo, vamos atualizar ela igual aos duelos do modo história"):
+- `S.nova` (motor.js) liga as regras e o ritmo do duelo da história: vale na história e na mesa de 3 ou 4 no computador (`tela.mesaNova`), nunca no online nem no celular. `S.historia` ficou só para o que é do capítulo. `hist()` vale para as duas mesas; `quatro()` é só a de 3 ou 4.
+- Três campos inteiros em cima, cada um com o painel do dono, e o seu embaixo. Quem procura "o adversário" numa cena usa `rival(P, ...pistas)` (o alvo, quem atacou ou ativou), e o campo de alguém é `campoDe(id)`: nunca o primeiro `.op-campo`.
+- Na vez dos robôs só entram as faixas de troca de vez e de Batalha, e as animações duram 70%. O fim (`fim4`) mostra todos na ordem de chegada; quem sai pode assistir ou ver o placar.
+- Falas em `FALAS_HIST.familia`. Os quadros grandes de reação ainda são os rostos com roupa de fantasia (`reacoes/<nome>-<jeito>.jpg`), os únicos que existem dos quatro. O mundo da família não tem Sincros, só as Fusões.
+- Teste das regras: `node ferramentas/duelo_teste.js 1 4 60 nova [mundo]`.
 **Cenas da história (20/12/2026):** cenas animadas da própria história (não de cenário), na abertura de cada capítulo e maiores no meio do duelo. **Nelas aparecem só o Carlos e a Virna**: nunca Pedro, Milena nem outra pessoa. Prompts em `acervo/PROMPTS-CENAS.txt`.
 Pendente (lista completa em `docs/PEDIDOS-CARLOS.md`):
 - A especificação pedia giro no meio do voo para a carta baixada; ficou sem giro, porque ele pediu isso direto.

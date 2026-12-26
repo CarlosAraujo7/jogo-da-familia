@@ -3,6 +3,21 @@
    Situações: vez, chefe, sincro, indireta, direto, dor, critico, cura, anulado, perdeChefe, susto, vitoria, derrota.
    A frase de abertura de cada capítulo fica no próprio capítulo (historia/campanha.js, campo falas). */
 window.FALAS_HIST = {
+  // v167 · mesa de 3 e 4 pessoas: frases que servem para qualquer um da mesa
+  familia: {
+    vez: ['Minha vez! Silêncio na mesa.', 'Deixa comigo.', 'Agora vai.', 'Quem vai ser o de hoje?'],
+    chefe: ['Abre espaço na mesa!', 'Essa eu estava guardando.', 'Agora a conversa é outra.'],
+    sincro: ['Dois viram um!', 'Juntos é melhor.'],
+    indireta: ['Caiu na indireta!', 'Eu avisei. Baixinho.', 'Era para você mesmo.'],
+    direto: ['Ninguém para te defender?', 'Direto ao assunto!', 'Passagem livre!'],
+    dor: ['Ai! Essa doeu!', 'Justo eu?', 'Tem mais gente na mesa!', 'Ui! Pegou em cheio!'],
+    critico: ['Ainda estou no jogo!', 'Olha a minha paciência...', 'Agora mexeram comigo.'],
+    cura: ['Respirei. Voltei.', 'Paciência renovada!'],
+    anulado: ['Ei! Eu estava usando isso!', 'Assim não vale!'],
+    perdeChefe: ['Logo essa carta?', 'Isso vai ter volta.'],
+    susto: ['Eita!', 'De onde saiu isso?', 'Ih... ferrou.'],
+    vitoria: ['Toma essa!', 'Mais um pra conta!', 'É assim que se joga!'],
+  },
   fantasia: {
     Carlos: {
       bem: { // o Mago Erudito: educado, leu sobre tudo

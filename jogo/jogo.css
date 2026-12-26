@@ -2914,12 +2914,12 @@ html:has(.mesa.pc.hist:not([hidden])) :is(button, a, label, input, [data-acao], 
 .sobre.hist-pc .painel h3 { justify-content: center; text-align: center; font: 700 25px/1.15 var(--f-tit, Cinzel, serif); letter-spacing: .03em; color: #f3e0b2; text-shadow: 0 2px 6px rgba(0, 0, 0, .7); margin: 0 0 16px; }
 .sobre.hist-pc .painel h3 .ic { width: 22px; height: 22px; color: #d9b878; }
 .sobre.hist-pc .painel .dica-pq { color: #cdbf9f; }
-:is(.sobre.hist-pc .painel, .sobre.hist-pc .fim-md, .mesa.pc.hist .folha:is(.resposta, .descarte, .solta)) .bt {
+:is(.sobre.hist-pc .painel, .sobre.hist-pc .assistir-box, .sobre.hist-pc .fim-md, .mesa.pc.hist .folha:is(.resposta, .descarte, .solta)) .bt {
   min-height: 46px; border: 2px solid transparent; border-radius: 9px; color: #f1e4c6; animation: none !important; text-shadow: none;
   background: linear-gradient(180deg, var(--couro, #2e231a, #16100b)) padding-box, linear-gradient(180deg, var(--metal, #d9b878, #7c5629 45%, #b8914f 70%, #523718)) border-box !important; box-shadow: 0 4px 10px rgba(0, 0, 0, .4) !important; }
-:is(.sobre.hist-pc .painel, .sobre.hist-pc .fim-md, .mesa.pc.hist .folha:is(.resposta, .descarte, .solta)) .bt.forte { color: #281906 !important;
+:is(.sobre.hist-pc .painel, .sobre.hist-pc .assistir-box, .sobre.hist-pc .fim-md, .mesa.pc.hist .folha:is(.resposta, .descarte, .solta)) .bt.forte { color: #281906 !important;
   background: linear-gradient(180deg, #f7e2ad, #d0a457 70%, #b98a3f) padding-box, linear-gradient(180deg, #fff3cf, #8a5f2a) border-box !important; }
-:is(.sobre.hist-pc .painel, .sobre.hist-pc .fim-md, .mesa.pc.hist .folha:is(.resposta, .descarte, .solta)) .bt:hover:not(:disabled) { filter: brightness(1.13); }
+:is(.sobre.hist-pc .painel, .sobre.hist-pc .assistir-box, .sobre.hist-pc .fim-md, .mesa.pc.hist .folha:is(.resposta, .descarte, .solta)) .bt:hover:not(:disabled) { filter: brightness(1.13); }
 html.pc .sobre.hist-pc .painel.cf-hist { width: min(1060px, 94vw); padding: 24px 34px 26px; }
 .sobre.hist-pc .cf-hist .cf-acoes { grid-template-columns: repeat(4, 1fr); gap: 12px; margin-bottom: 16px; }
 .sobre.hist-pc .cf-hist .cf-acoes .bt { margin: 0; padding: 0 12px; }
@@ -3200,3 +3200,58 @@ body[data-mundo-h="espaco"] .mesa.pc.hist .hist-turno { background: linear-gradi
 .cap-opcoes .co-lista b { display: block; font: 700 19px/1.15 var(--f-tit, var(--cond)); color: #ffe2a0; } .cap-opcoes .co-lista em { display: block; margin-top: 3px; font: 500 15.5px/1.25 var(--texto, var(--cond)); font-style: normal; color: #e9dabb; }
 body[data-mundo-h="espaco"] .cena-hist .ch-texto b { font-family: var(--f-tit); letter-spacing: .01em; }
 body[data-mundo-h="espaco"] .cena-hist .ch-legenda { font-family: var(--texto), sans-serif; }
+
+/* ================= v167 · mesa de 3 e 4 pessoas no computador, com o duelo do Modo História (.mesa.pc.hist.m4) =================
+   Três campos inteiros em cima, cada um na sua placa, com o painel do dono; o seu embaixo, do tamanho do Master Duel. */
+.mesa.pc.hist:where(.m4), :where(body[data-mundo-h="familia"]) .sobre.hist-pc { --pl-a: #4d3a2c; --pl-b: #33261d; --pl-c: #1e1611; --pl-fio: 255, 232, 200; }
+.mesa.pc.hist.m4 > .ops { padding: 0 24px 0 24px !important; column-gap: 26px; justify-items: center; margin-top: 8px; }
+.mesa.pc.hist.m4 .op { width: 100%; padding: 0; display: flex; flex-direction: column; align-items: center; gap: 0; background: none !important; box-shadow: none !important; }
+.mesa.pc.hist.m4 .op-info { width: calc(var(--ow) * 8.9 + 42px); height: 58px; display: flex; flex-direction: row; align-items: center; gap: 10px; }
+.mesa.pc.hist.m4 > .ops .op:first-child .op-info { padding-left: 46px; box-sizing: border-box; } /* o botão do menu fica no canto */
+.mesa.pc.hist.m4 .op-cab { position: relative; flex: 1; min-width: 0; height: 56px; box-sizing: border-box; padding: 5px 14px 5px 5px; display: grid; grid-template-columns: 46px minmax(0, 1fr); column-gap: 10px; align-items: center;
+  background: linear-gradient(90deg, rgba(26, 12, 18, .95), rgba(12, 9, 10, .78)); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--cor) 55%, transparent), 0 6px 16px rgba(0, 0, 0, .5); }
+.mesa.pc.hist.m4 .op.davez .op-cab { box-shadow: inset 0 0 0 2px #ff4a62, 0 0 16px rgba(255, 60, 90, .45), 0 6px 16px rgba(0, 0, 0, .5); }
+.mesa.pc.hist.m4 .op-cab .av { width: 46px; height: 46px; border-radius: 7px; box-shadow: 0 0 0 2px var(--cor), 0 0 0 3px rgba(0, 0, 0, .6); font-size: 20px; }
+.mesa.pc.hist.m4 .op-cab .av img { width: 100%; height: 100%; object-fit: cover; border-radius: 7px; display: block; }
+.mesa.pc.hist.m4 .op-nome { min-width: 0; display: block; }
+.mesa.pc.hist.m4 .op-nome > b { display: flex; align-items: center; gap: 8px; font: 700 16px/1.1 var(--f-tit, Cinzel, serif); letter-spacing: .02em; text-shadow: 0 2px 4px rgba(0, 0, 0, .7); white-space: nowrap; }
+.mesa.pc.hist.m4 .op-nome .pac { display: flex; align-items: center; gap: 8px; height: auto; background: none; overflow: visible; margin-top: 1px; }
+.mesa.pc.hist.m4 .op-nome .pac span { order: 1; position: static; min-width: 0; text-align: left; font: 400 24px/1 var(--impacto) !important; letter-spacing: .02em; }
+.mesa.pc.hist.m4 .op-nome .pac span::before { content: "PV "; font: 700 11px/1 var(--cond); letter-spacing: .08em; opacity: .7; vertical-align: 3px; }
+.mesa.pc.hist.m4 .op-nome .pac .trilho { order: 2; position: relative; flex: 1; height: 6px; border-radius: 4px; background: var(--vazio); overflow: hidden; }
+.mesa.pc.hist.m4 .op-exp { display: none; }
+.mesa.pc.hist.m4 .op-pilhas { flex: none; width: auto; min-height: 0; }
+.mesa.pc.hist.m4 .op-mao .carta.mini { --w: calc(var(--ow) * .5); margin-top: 0; }
+.mesa.pc.hist.m4 .op-mao .carta + .carta { margin-left: calc(var(--ow) * -.26); }
+.mesa.pc.hist.m4 .op-campo { grid-template-columns: calc(var(--ow) * .82) auto; gap: 6px 22px !important; margin: 20px 0 0 !important; justify-content: center; }
+.mesa.pc.hist.m4 .op-campo .lado, .mesa.pc.hist.m4 .op-campo .lado > * { margin: 0 !important; translate: none !important; }
+.mesa.pc.hist.m4 .op-campo .linha .slot { --sw: var(--ow); }
+.mesa.pc.hist.m4 .op-campo::before { inset: -10px -10px -10px calc(var(--ow) * .82 + 12px) !important; }
+.mesa.pc.hist.m4 .op-campo::after { display: none !important; }
+.mesa.pc.hist.m4 .op-campo .linha { gap: 3px !important; }
+.mesa.pc.hist.m4 .meu-grade { margin-top: 0 !important; }
+.mesa.pc.hist.m4 .op.fora .op-campo { filter: grayscale(1) brightness(.6); transition: filter .6s; }
+.mesa.pc.hist.m4 .op.alvo { background: none !important; cursor: pointer; }
+.mesa.pc.hist.m4 .op.alvo .op-campo::before { box-shadow: 0 0 0 2px #ffd77a, 0 0 0 5px rgba(0, 0, 0, .38), 0 20px 44px rgba(0, 0, 0, .6); }
+.mesa.pc.hist.m4 .meu-info .selo, .mesa.pc.hist.m4 .op-nome .selo { font: 700 11px/1 var(--cond); letter-spacing: .03em; }
+.hist-pc .fim-4 .fm-jogs { gap: 3vw; align-items: flex-start; }
+.hist-pc .fim-4 .fm-j, .hist-pc .fim-4 .fm-j:last-child { flex-direction: column; text-align: center; gap: 1.2vh; min-width: 0; width: 15vw; }
+.hist-pc .fim-4 .fm-j b { font-size: clamp(18px, 3vh, 32px); } .hist-pc .fim-4 .fm-j small { font: 600 clamp(14px, 2vh, 19px)/1 var(--cond); color: #cdbf9f; }
+.hist-pc .fim-4 .fm-coroa, .hist-pc .fim-4 .fm-j:last-child .fm-coroa { left: 50%; right: auto; translate: -50% 0; }
+.mesa.pc.hist.m4 > .j-topo { height: 0; min-height: 0; padding: 0; margin: 0; overflow: hidden; }
+.mesa.pc.hist.m4 > .meu { align-self: end !important; } .mesa.pc.hist.m4 .meu-grade { align-self: end !important; margin-bottom: 14px !important; }
+.mesa.pc.hist.m4 .hist-turno { left: 50%; translate: -50% -50%; }
+.mesa.pc.hist.m4 .centro .med-lugar { left: calc(var(--campo-dir, 1225px) + 150px); top: calc(var(--linha-y, 50%) + var(--fw) * 2.1); }
+.mesa.pc.hist.m4 { grid-template-rows: 0 auto minmax(0, 1fr) auto !important; row-gap: 8px !important; }
+.mesa.pc.hist.m4 .dica.escolha { top: var(--linha-y, 42%); bottom: auto; translate: 0 -50%; }
+.sobre.hist-pc .painel:has(> .fechar-x, > .x-fechar) h3, .sobre.hist-pc .painel:not(.menu-painel) h3 { padding: 0 42px; }
+.mesa.pc.hist.m4 .meu-info.fora .av img, .mesa.pc.hist.m4 .op.fora .av img { filter: grayscale(1) brightness(.75); }
+.sobre.hist-pc .fundo-escuro.assistir { background: rgba(8, 6, 5, .72); }
+.sobre.hist-pc .assistir-box { max-width: none; width: min(560px, 80vw); box-sizing: border-box; padding: 30px 34px 28px; background: linear-gradient(180deg, rgba(38, 26, 20, .97), rgba(18, 12, 10, .97)); border-radius: 12px; box-shadow: inset 0 0 0 1px rgba(217, 184, 120, .55), inset 0 0 0 6px rgba(0, 0, 0, .3), 0 24px 60px rgba(0, 0, 0, .7); }
+.sobre.hist-pc .assistir-box h2 { font: 700 32px/1.15 var(--f-tit, Cinzel, serif); color: #ff8d7e; margin-bottom: 10px; }
+.sobre.hist-pc .assistir-box p { font-size: 17px; margin-bottom: 22px; }
+.sobre.hist-pc .assistir-box .zoom-bts { flex-direction: row; justify-content: center; gap: 14px; }
+.sobre.hist-pc .assistir-box .zoom-bts { display: flex; width: auto; max-width: none; } .sobre.hist-pc .assistir-box .bt { flex: none; width: auto; padding: 0 26px; }
+.mesa.pc.hist.m4 > .bt-placar { position: fixed; z-index: 40; left: 50%; bottom: 26px; translate: -50% 0; margin: 0; padding: 14px 30px; border-radius: 8px; border: 1.5px solid #d9b878; background: linear-gradient(180deg, #3a2a20, #1d1410); color: #f3e0b2; font: 700 17px/1 var(--cond); letter-spacing: .03em; cursor: pointer; pointer-events: auto; }
+.mesa.pc.hist.m4 > .bt-placar:hover { filter: brightness(1.2); }
+.mesa.pc.hist.m4 .centro .med-lugar { left: min(calc(var(--campo-dir, 1225px) + 150px), calc(100vw - 134px)); }

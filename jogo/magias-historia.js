@@ -15,12 +15,12 @@ window.MagiasHistoria = function (T) {
   const ret = (r, el) => r && r.width ? { x: r.left + r.width / 2, y: r.top + r.height / 2, w: Math.min(r.width, r.height), h: Math.max(r.width, r.height), l: r.left, t: r.top, r: r.right, b: r.bottom, W: r.width, H: r.height, el } : null;
   const caixa = el => el ? ret((el.querySelector('.pos') || el).getBoundingClientRect(), el) : null;
   const meu = P => P.id === T.eu(), ach = (P, a, b) => T.mesa.querySelector(meu(P) ? a : b);
-  const fila = (P, q) => { const el = ach(P, `.meu-grade ${q === 'fundo' ? '.l-fundo' : '.l-monstros'}`, `.op-campo ${q === 'fundo' ? '.l-f' : '.l-m'}`); return el && ret(el.getBoundingClientRect(), el); };
+  const fila = (P, q) => { const el = ach(P, `.meu-grade ${q === 'fundo' ? '.l-fundo' : '.l-monstros'}`, `.op[data-jog="${P.id}"] .op-campo ${q === 'fundo' ? '.l-f' : '.l-m'}`); return el && ret(el.getBoundingClientRect(), el); };
   const campo = P => { const a = fila(P, 'monstros'), b = fila(P, 'fundo'); if (!a || !b) return a || b; const l = Math.min(a.l, b.l), r = Math.max(a.r, b.r), t = Math.min(a.t, b.t), z = Math.max(a.b, b.b); return { x: (l + r) / 2, y: (t + z) / 2, l, r, t, b: z, W: r - l, H: z - t, w: z - t, h: r - l }; };
   const vaga = P => { const f = fila(P, 'monstros'), i = P.monstros.indexOf(null), s = f && f.el.querySelectorAll('.slot')[i < 0 ? 2 : i]; return s ? ret(s.getBoundingClientRect(), s) : f; };
   const lugarDe = sel => { const el = T.mesa.querySelector(sel); return el && ret(el.getBoundingClientRect(), el); };
   const painel = P => lugarDe(`[data-pac="${P.id}"]`), baralho = P => lugarDe(`[data-baralho="${P.id}"]`), gel = P => lugarDe(`[data-acao="cemiterio"][data-jog="${P.id}"]`);
-  const mao = P => { const r = meu(P) ? lugarDe('.mao') : lugarDe('.op-mao'); if (r) return r; const f = campo(P); return { ...f, y: meu(P) ? VH() : 0 }; };
+  const mao = P => { const r = meu(P) ? lugarDe('.mao') : lugarDe(`.op[data-jog="${P.id}"] .op-mao`); if (r) return r; const f = campo(P); return { ...f, y: meu(P) ? VH() : 0 }; };
   const cartas = L => L.filter(Boolean).map(c => { const b = caixa(T.el(c)); return b && { ...b, c }; }).filter(Boolean);
   const centro = K => { const a = campo(K.P), b = campo(K.Q); return a && b ? { x: (a.x + b.x) / 2, y: (Math.min(a.b, b.b) + Math.max(a.t, b.t)) / 2 } : { x: VW() / 2, y: VH() / 2 }; };
 
@@ -174,7 +174,7 @@ window.MagiasHistoria = function (T) {
     },
     // O Rugido do Dragão: o fogo varre a fileira inteira do adversário, de ponta a ponta
     async rugido(K) {
-      const f = fila(K.Q, 'monstros'), A = cartas(K.Q.monstros), D = ms(820), C = ms(260); if (!f) return;
+      const f = fila(K.Q, 'monstros'), A = cartas(K.QM), D = ms(820), C = ms(260); if (!f) return;
       const O = { x: K.x, y: K.y + K.s * K.U * .7 }, N = 230, alvo = u => ({ x: mix(f.l + K.U * .4, f.r - K.U * .4, u), y: f.y });
       mg('buraco', .3); som('golpeCarga', 'fogo', true); veu({ x: VW() / 2, y: VH() / 2, W: VW() * 1.5, H: VH() * 1.2 }, '#2a0c02', D + C + ms(500), .5);
       cena(C + D, (cx, t) => { const u = lim(t / C), s = some(t, C + D, ms(200)); soma(cx); luz(cx, O.x, O.y, K.U * (.6 + 1.1 * eo(u)), '#ff6a1c', .8 * s); luz(cx, O.x, O.y, K.U * (.3 + .5 * eo(u)), '#ffe9a8', .9 * s); });
@@ -200,7 +200,7 @@ window.MagiasHistoria = function (T) {
       const B = lista(30, i => ({ at: i / 30, r: K.U * ac(.4, .85), k: i & 3, dy: ac(-.4, .5) * f.H }));
       cena(D + ms(700), (cx, t) => { tinta(cx); for (const b of B) { const q = (t - b.at * D) / ms(620); if (q <= 0 || q >= 1) continue; nuvem(cx, mix(x0, x1, b.at) + q * K.U, y + b.dy - q * K.U * .5, b.r * (.5 + q), '#b8a182', .62 * (1 - q), b.k + q, b.k); } });
       cena(D, (cx, t, u) => { const e = eio(u), x = mix(x0, x1, e), g = 1.35 - .55 * Math.sin(u * Math.PI) - .3 * u; sombra(cx, x, f.b, K.U * 1.6, .8); for (let j = 3; j >= 0; j--) { const q = eio(Math.max(0, u - j * .03)), X = mix(x0, x1, q); objeto(cx, im, X - Math.cos(g) * l * .42, y - Math.sin(g) * l * .42, l, g, (j ? .13 : 1) * Math.min(1, u * 9, (1 - u) * 7)); } });
-      cartas(K.Q.fundo).forEach(b => setTimeout(() => tranco(b, 16, -6), lim((b.x - x0) / (x1 - x0)) * D));
+      cartas(K.QF).forEach(b => setTimeout(() => tranco(b, 16, -6), lim((b.x - x0) / (x1 - x0)) * D));
       await espera(D * .62); treme(7);
     },
     // A Muralha da Guilda: pedra e tábua sobem na frente da fileira inteira; o ataque bate e volta
@@ -268,7 +268,7 @@ window.MagiasHistoria = function (T) {
     },
     // Hora da Janta!: o caldeirão pousa no meio da mesa, o vapor toma o campo e as espadas caem
     async janta(K) {
-      const c = centro(K), l = K.U * 3, C = ms(260), D = C + ms(1500), h = l * .9; som('investida'); const E = cartas(K.Q.monstros).filter(b => !b.c.defesa).slice(0, 4);
+      const c = centro(K), l = K.U * 3, C = ms(260), D = C + ms(1500), h = l * .9; som('investida'); const E = cartas(K.QM).filter(b => !b.c.defesa).slice(0, 4);
       cena(D, (cx, t) => { const u = ei(t / C), s = some(t, D, ms(340)), q = lim(1 - (t - C) / ms(200)), am = t > C ? Math.sin((t - C) / ms(38)) * .05 * q : 0; sombra(cx, c.x, c.y + h * .42, l * .7 * u, s); objeto(cx, arte('panela'), c.x, mix(c.y - K.U * 5, c.y, u), l, am, Math.min(1, u * 6) * s); });
       await espera(C); som('ferro', .6); som('baque', 2); treme(9); poeira(c.x, c.y + h * .4, l * 1.3, '#a48b69', 700); setTimeout(() => som('sino', 520, .7), ms(120));
       gotas(c.x, c.y - h * .3, K.U, 'gota', 8, .7); vapor(c.x, c.y - h * .3, l * .62, '#f3e8d6', ms(1300), { n: 16, a: .3, sobe: 1.5, abre: 3.4 }); const b = campo(K.Q); veu({ ...c, W: b.W * 1.5, H: VH() * .95 }, '#6b3d14', ms(1350), .34);
@@ -305,7 +305,7 @@ window.MagiasHistoria = function (T) {
       const E = lista(26, () => ({ x: ac(-.48, .48) * c.W, y: ac(-.48, .42) * c.H, r: ac(1.4, 3.4), f: ac(0, 6) }));
       veu({ ...c, W: c.W * 1.12, H: c.H * 1.2 }, NOITE, D, .86, (cx, t, u, a) => { for (const e of E) { cx.fillStyle = `rgba(255,246,214,${.85 * a * (.6 + .4 * Math.sin(e.f + t / 500))})`; cx.beginPath(); cx.arc(c.x + e.x, c.y + e.y, e.r, 0, TAU); cx.fill(); } const mx = c.r - K.U * .8, my = c.t + K.U * .7, r = K.U * .48; soma(cx); luz(cx, mx, my, r * 2.4, '#cfdcff', .4 * a); tinta(cx); cx.fillStyle = `rgba(250,244,220,${a})`; cx.beginPath(); cx.arc(mx, my, r, 1.05, TAU - 1.05); cx.arc(mx + r * .5, my, r * .866, TAU - 1.57, 1.57, true); cx.closePath(); cx.fill(); });
       badala(c.x, c.y - K.U * .1, l, D * .92, ms(180), '#ffe0a0'); await espera(ms(760));
-      cartas(K.Q.monstros).forEach((b, i) => zzz(b, i * ms(90)));
+      cartas(K.QM).forEach((b, i) => zzz(b, i * ms(90)));
     },
     // A Multa da Biblioteca: o papel cai em cima da ativação e o carimbo encerra o assunto
     async multa(K) {
@@ -539,10 +539,10 @@ window.MagiasHistoria = function (T) {
 
   /* ===== monta tudo o que a cena precisa saber ===== */
   function monta(c, P, alvo, ev) {
-    const S = T.S(), Q = S.jogadores.find(x => x !== P), na = caixa(T.el(c)), morto = !na && S.jogadores.find(x => x.cemiterio && x.cemiterio.includes(c)), org = na || (morto && gel(morto)) || (alvo && alvo.uid && caixa(T.el(alvo))) || fila(P, 'fundo'); if (!org || !Q) return null;
+    const S = T.S(), e0 = ev || {}, Q = T.rival(P, alvo, e0.alvo, e0.atacante, e0.carta, e0.elo && e0.elo.carta, e0.de, e0.alvoJogador), na = caixa(T.el(c)), morto = !na && S.jogadores.find(x => x.cemiterio && x.cemiterio.includes(c)), org = na || (morto && gel(morto)) || (alvo && alvo.uid && caixa(T.el(alvo))) || fila(P, 'fundo'); if (!org || !Q) return null;
     const f0 = fila(P, 'fundo'), slot = f0 && f0.el.querySelector('.slot'), U = Math.max(46, Math.min(na ? org.w : 999, slot ? slot.getBoundingClientRect().height * .72 : org.w)), mm = meu(P), s = mm ? -1 : 1; ev = ev || {};
     const cx_ = x => { if (!x) return null; const b = x.uid ? caixa(T.el(x)) : painel(x); return b && { ...b, c: x.uid ? x : null }; };
-    const K = { c, id: c.id, P, Q, meu: mm, s, U, x: org.x, y: org.y, w: org.w, el: T.el(c), org, E: golpeDe(c.fonte || c).e, ev, atacante: cx_(ev.atacante), defensor: ev.alvo && ev.alvo.uid ? cx_(ev.alvo) : null, invocado: ev.tipo === 'invocacao' || (ev.carta && !ev.elo) ? cx_(ev.carta) : null, ativada: ev.elo ? cx_(ev.elo.carta) : null };
+    const Qs = S.jogadores.length === 2 ? [Q] : S.jogadores.filter(x => x !== P && !x.fora), K = { c, id: c.id, P, Q, Qs, QM: Qs.flatMap(x => x.monstros), QF: Qs.flatMap(x => x.fundo), meu: mm, s, U, x: org.x, y: org.y, w: org.w, el: T.el(c), org, E: golpeDe(c.fonte || c).e, ev, atacante: cx_(ev.atacante), defensor: ev.alvo && ev.alvo.uid ? cx_(ev.alvo) : null, invocado: ev.tipo === 'invocacao' || (ev.carta && !ev.elo) ? cx_(ev.carta) : null, ativada: ev.elo ? cx_(ev.elo.carta) : null };
     K.Ea = ev.atacante ? golpeDe(ev.atacante).e : 'terra';
     K.A = [alvo && cx_(alvo), K.atacante, K.invocado, K.ativada].filter(Boolean);
     // onde uma barreira fica: na frente de quem seria atingido (ou da fileira, no ataque direto)
@@ -569,8 +569,8 @@ window.MagiasHistoria = function (T) {
     curar: async K => { const B = painel(K.P); gotas(K.x, K.y, K.w, 'coracao', 5, .5); await rio(K, B, PAL.luz, { D: 360, w: K.U, peca: 'coracao', n: 9 }); }, cem: async K => { tiro(K, painel(K.Q), { peca: 'moeda' }); await espera(ms(330)); },
     comprar: async K => rio(K, baralho(K.P), PAL[K.E], leva(K.P, 'papel', K.U * .8)), buscar: async K => rio(K, baralho(K.P), PAL[K.E], leva(K.P, 'folha', K.U * .8)), invocarDoBaralho: async K => rio(baralho(K.P), vaga(K.P), PAL[K.E], leva(K.P, null, K.U)),
     enfraquecer: async K => tiro(K, K.A[0], K.J), destruir: async K => { const a = K.A[0]; if (!a) return; if (a.c && (K.id === 'fantGataMae' || K.J.fim)) marcarFim(a.c.uid, K.J.fim || 'unhas', 'vento', K.meu ? 1 : -1); else if (a.c) marcarFim(a.c.uid, K.id === 'sincMalExercito' ? 'corta' : 'some', K.E, K.meu ? 1 : -1); await tiro(K, a, K.J); },
-    enfraquecerAtacante: async K => tiro(K, K.atacante || K.A[0], K.J), enfraquecerTodos: async K => { const A = cartas(K.Q.monstros).filter(b => !b.c.moita); A.forEach((a, i) => setTimeout(() => tiro(K, a, K.J), i * ms(80))); await espera(ms(340) + A.length * ms(60)); },
-    dano: async K => tiro(K, painel(K.Q), K.J), danoTodos: async K => tiro(K, painel(K.Q), K.J), flechas: async K => tiro(K, painel(K.Q), { ...K.J, n: Math.max(2, K.P.monstros.filter(Boolean).length) }), cobranca: async K => tiro(K, painel(K.Q), K.J),
+    enfraquecerAtacante: async K => tiro(K, K.atacante || K.A[0], K.J), enfraquecerTodos: async K => { const A = cartas(K.QM).filter(b => !b.c.moita); A.forEach((a, i) => setTimeout(() => tiro(K, a, K.J), i * ms(80))); await espera(ms(340) + A.length * ms(60)); },
+    dano: async K => tiro(K, painel(K.Q), K.J), danoTodos: async K => { await Promise.all(K.Qs.map((x, i) => espera(i * ms(90)).then(() => tiro(K, painel(x), K.J)))); }, flechas: async K => tiro(K, painel(K.Q), { ...K.J, n: Math.max(2, K.P.monstros.filter(Boolean).length) }), cobranca: async K => tiro(K, painel(K.Q), K.J),
     reviver: K => CENA.oracao(K), adormecer: K => CENA.ninar(K), buff: async K => rio(K, K.A[0], PAL.divino, { D: 300, w: K.U, peca: K.J.peca }), turbo: async K => { mostra('martelo', ms(700), t => ({ x: K.x, y: K.y - K.U * (.3 + .7 * eo(t / ms(260))), l: K.U * 1.5, g: -Math.PI / 2 + Math.sin(t / 90) * .12, a: Math.min(1, t / ms(90)) })); await espera(ms(330)); },
     // Plácido: um acorde no talo e o ataque para
     anularAtaque: async K => { const a = K.atacante; if (!a) return; som('golpeCarga', 'fogo', false); mostra(K.J.toca || 'alaude', ms(900), t => ({ x: K.x, y: K.y - K.U * .5, l: K.U * 1.5, g: Math.sin(t / 40) * .06, a: Math.min(1, t / ms(100)) })); await espera(ms(200)); const ang = Math.atan2(a.y - K.y, a.x - K.x), d = Math.hypot(a.x - K.x, a.y - K.y), N = lista(12, i => ({ at: i * ms(22), c: ac(-.8, .8) * K.U, v: i % 6 })); cena(ms(640), (cx, t) => { soma(cx); for (let i = 0; i < 4; i++) { const u = (t - i * ms(75)) / ms(330); if (u <= 0 || u >= 1) continue; const r = d * u; cx.save(); cx.translate(K.x, K.y); cx.rotate(ang); cx.beginPath(); cx.arc(0, 0, Math.max(4, r), -.3, .3); cx.lineCap = 'round'; for (const [w, q] of [[.42, .16], [.2, .3], [.09, .5]]) { cx.lineWidth = K.U * w; cx.strokeStyle = rgba('#ffb85a', q * Math.min(1, u * 5, (1 - u) * 3)); cx.stroke(); } cx.restore(); } tinta(cx); for (const n of N) { const u = (t - n.at) / ms(360); if (u <= 0 || u >= 1) continue; const p = curva(K, a, n.c)(u); solta(cx, 'nota', n.v, p[0], p[1], K.U * .45, Math.sin(u * 8) * .3, Math.min(1, u * 6, (1 - u) * 5)); } }); await espera(ms(340)); mg('barra', .13); treme(6); tranco(a, (a.x - K.x) / d * 16, (a.y - K.y) / d * 16, 460); await espera(ms(120)); },
@@ -587,7 +587,7 @@ window.MagiasHistoria = function (T) {
 
   /* ===== o d20 de bronze: rola pelo meio da mesa e para no número que saiu ===== */
   async function d20(r, P) {
-    const S = T.S(), Q = S.jogadores.find(x => x !== P), f = fila(P, 'fundo'); if (!f || !Q) return;
+    const S = T.S(), Q = T.rival(P), f = fila(P, 'fundo'); if (!f || !Q) return;
     const U = (f.el.querySelector('.slot') || f.el).getBoundingClientRect().height * .72, c = centro({ P, Q }), s = meu(P) ? 1 : -1, V = ms(760), D = V + ms(900), l = U * 1.9, X0 = c.x - U * 6, Y0 = c.y + s * U * 1.6, pulo = u => Math.abs(Math.cos(Math.PI * 2.5 * Math.pow(u, .75))) * Math.pow(1 - u, 1.4) * U * 1.7;
     let n = 1 + Math.floor(Math.random() * 20), troca = 0; som('dado', 1); [.32, .58, .8].forEach((q, i) => setTimeout(() => som('dado', .9 - i * .2), V * q));
     cena(D, (cx, t) => { const u = lim(t / V), e = 1 - Math.pow(1 - u, 2.2), x = mix(X0, c.x, e), y = mix(Y0, c.y, e), g = (1 - e) * -TAU * 2.4, a = Math.min(1, u * 9) * some(t, D, ms(240)); if (u < 1 && t - troca > 70 + 130 * u) { troca = t; n = 1 + Math.floor(Math.random() * 20); } if (u >= 1) n = r; const z = pulo(u); sombra(cx, x, y + l * .48, l * .5 * (1 - z / (U * 4)), a); if (u >= 1 && r >= 10) { soma(cx); luz(cx, x, y, l * .9, r === 20 ? '#fff0b0' : OURO, .5 * a); } objeto(cx, arte('d20'), x, y - z, l, g, a); letra(cx, String(n), x, y - z + l * .07, l * (n > 9 ? .24 : .28), g, r === 20 && u >= 1 ? '#fff6cf' : '#3a2008', r === 20 && u >= 1 ? '#8a4a08' : '#f2d69a', a, 'Anton,Impact,sans-serif'); });

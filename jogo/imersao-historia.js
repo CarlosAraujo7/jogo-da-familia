@@ -146,7 +146,7 @@ window.ImersaoHistoria = function (T) {
   const semAcento = s => (s || '').split(/[ ,]/)[0].toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
   const ladoDe = P => P.lado === 'mal' ? 'mal' : 'bem';
   const mundoDe = () => { const h = T.S() && T.S().historia; return (h && h.mundo) || 'fantasia'; }; // o nome dos arquivos da fantasia não leva o mundo
-  const inicial = P => { const h = T.S().historia || {}; return ((h.regras && h.regras.paciencia) || 8000) + ((h.paciencia || {})[P.lado] || 0); };
+  const inicial = P => { const h = T.S().historia; if (!h) return T.S().pacInicio || 8000; return ((h.regras && h.regras.paciencia) || 8000) + ((h.paciencia || {})[P.lado] || 0); };
   const noFim = P => !!P && !P.fora && P.paciencia > 0 && P.paciencia <= inicial(P) * .25;
   const estado = new Map();
   function arteRosto(P, jeito) {
@@ -158,10 +158,10 @@ window.ImersaoHistoria = function (T) {
     return h && h.retratos && h.retratos[P.nome] ? T.urlArte(h.retratos[P.nome]) : '';
   }
   const jeitoDe = P => { const e = estado.get(P.id); return e && performance.now() < e.ate ? e.jeito : P.fora || P.paciencia <= 0 ? 'dor' : noFim(P) ? 'susto' : 'calma'; };
-  function retrato(P, jeito) { if (!T.hist() || !P) return ''; const u = arteRosto(P, jeito || jeitoDe(P)); return u ? `<img class="rosto-hist" src="${u}" alt="">` : ''; }
+  function retrato(P, jeito) { if (!T.hist() || !P || !T.S().historia) return ''; /* v167: fora da história, o retrato pequeno é a foto de sempre */ const u = arteRosto(P, jeito || jeitoDe(P)); return u ? `<img class="rosto-hist" src="${u}" alt="">` : ''; }
   function aplicar(P) {
     const el = T.elJog(P), im = el && el.querySelector('.av img'); if (!im) return;
-    const u = arteRosto(P, jeitoDe(P)); if (u && im.getAttribute('src') !== u) im.src = u;
+    const u = (T.S().historia && arteRosto(P, jeitoDe(P))) || T.foto(P); if (u && im.getAttribute('src') !== u) im.src = u;
   }
   function reage(P, jeito, ms = 1900) {
     if (!T.hist() || !P) return;
@@ -177,7 +177,7 @@ window.ImersaoHistoria = function (T) {
   function justa(el) { const r = document.createRange(); r.selectNodeContents(el); const w = r.getBoundingClientRect().width / (el.getBoundingClientRect().width / el.offsetWidth || 1); if (w) { el.style.boxSizing = 'content-box'; el.style.width = Math.ceil(w + 1) + 'px'; } }
   const voltas = new Map(); let ultima = -1e9;
   function frase(P, sit) {
-    const h = T.S().historia || {}, F = window.FALAS_HIST || {}, M = F[h.mundo] || F.fantasia || {}, L = ((M[(P.nome || '').split(/[ ,]/)[0]] || {})[ladoDe(P)] || {})[sit];
+    const h = T.S().historia, F = window.FALAS_HIST || {}, M = (h ? F[h.mundo] || F.fantasia : 0) || {}, L = !h ? (F.familia || {})[sit] : ((M[(P.nome || '').split(/[ ,]/)[0]] || {})[ladoDe(P)] || {})[sit];
     if (!L || !L.length) return '';
     // passa por todas antes de repetir
     const k = P.id + sit; let v = voltas.get(k); if (!v || !v.length) { v = lista(L.length, i => i).sort(() => rnd() - .5); voltas.set(k, v); }
@@ -257,20 +257,20 @@ window.ImersaoHistoria = function (T) {
   let quemFim = '';
   function climax() {
     const S = T.S(); let q = '';
-    if (T.hist() && S && !S.fim) { const eu = S.jogadores[T.eu()], ele = S.jogadores.find(P => P !== eu); q = noFim(eu) ? (noFim(ele) ? 'dois' : 'eu') : noFim(ele) ? 'ele' : ''; }
+    if (T.hist() && S && !S.fim) { const eu = S.jogadores[T.eu()], V = S.jogadores.filter(P => P !== eu && !P.fora), ele = V.length === 1 ? V[0] : null; q = noFim(eu) ? (noFim(ele) ? 'dois' : 'eu') : noFim(ele) ? 'ele' : ''; }
     if (q === quemFim) return;
     const antesQ = quemFim; quemFim = q; borda.className = 'climax-hist' + (q ? ' on ' + q : '');
     try { const s = T.som(); if (s && s.musica && s.musica.climax) s.musica.climax(!!q); } catch (e) { }
-    if (q && !antesQ) { const S2 = T.S(), eu = S2.jogadores[T.eu()], P = q === 'ele' ? S2.jogadores.find(x => x !== eu) : eu; fala(P, 'critico', { forte: true, espera: 2600 }); }
+    if (q && !antesQ) { const S2 = T.S(), eu = S2.jogadores[T.eu()], P = q === 'ele' ? S2.jogadores.find(x => x !== eu && !x.fora) : eu; fala(P, 'critico', { forte: true, espera: 2600 }); }
   }
 
   /* ================= o que acontece no duelo ================= */
-  const outro = P => T.S().jogadores.find(X => X !== P);
+  const outro = (P, alvo) => T.rival(P, alvo);
   const ev = {
     chefe: P => { fala(P, 'chefe', { forte: true }); reage(P, 'ataque', 2200); reage(outro(P), 'susto', 2600); },
     sincro: P => { fala(P, 'sincro', { forte: true }); reage(P, 'vitoria', 2200); reage(outro(P), 'susto', 2200); },
     indireta: P => { fala(P, 'indireta', { chance: .8 }); reage(P, 'vitoria', 2000); reage(outro(P), 'susto', 2200); },
-    direto: P => { fala(P, 'direto', { chance: .8 }); reage(P, 'ataque', 1900); reage(outro(P), 'susto', 1200); },
+    direto: (P, alvo) => { fala(P, 'direto', { chance: .8 }); reage(P, 'ataque', 1900); reage(outro(P, alvo), 'susto', 1200); },
     ataque: P => reage(P, 'ataque', 1300),
     anulado: P => { fala(P, 'anulado', { chance: .75 }); reage(P, 'susto', 2000); },
     perdeChefe: P => { fala(P, 'perdeChefe', { forte: true, espera: 500 }); reage(P, 'dor', 2600); reage(outro(P), 'vitoria', 2400); },
