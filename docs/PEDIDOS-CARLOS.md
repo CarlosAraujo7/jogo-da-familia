@@ -27,6 +27,9 @@ Nomes: neste arquivo, só Carlos, Virna, Pedro e Milena aparecem com o nome real
 - [x] "Tem mais gente na mesa" só quando ainda há mais gente viva.
 - [x] Menu suspenso da carta sem piscar nem fechar sozinho.
 
+### Pedidos da v172 (26/12/2026, à noite): em andamento
+Os 13 pontos, com o que já se sabe de cada um, estão em "EM ANDAMENTO · v172" no `CLAUDE.md`.
+
 ### Pedidos da v171 (26/12/2026)
 - [x] Efeito que se aplica e aparece: o escudo fica no Personagem até ele ser atacado.
 - [x] Textos com o quando, o efeito e a graça separados.
