@@ -2323,6 +2323,7 @@
     try {
       preCarregar();
       await render();
+      if (S.nova && som.preparar) await som.preparar(); // v173: os sons prontos antes da primeira carta
       if (cfg.dado) { await rolarDados(); await render(); }
       for (const P of S.jogadores) P.mao.push(...P.baralho.splice(-cfg.maoInicial));
       log(`Todo mundo comprou ${cfg.maoInicial} cartas.`);

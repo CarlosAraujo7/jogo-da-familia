@@ -1387,6 +1387,7 @@
     const destravar = () => {
       const c = abrirCtx();
       if (!c) return;
+      if (cfg.som !== false && cfg.adversarios > 1 && ehComputador()) carregarAmostras(c); // v173: adianta os sons já no menu
       if (c.state !== 'running') { c.resume().then(() => { if (musicaQuer) musica.tocar(musicaQuer); }).catch(() => { }); }
       // um som mudo bem curto, tocado dentro do toque, é o que o Safari pede para liberar
       try { const b = c.createBufferSource(); b.buffer = c.createBuffer(1, 1, 22050); b.connect(c.destination); b.start(0); } catch (e) { }
@@ -1649,18 +1650,18 @@
     }
     // a posição de cada arquivo é fixa (a ordem de chegada variava), e cada ação toca sempre o primeiro: um som só por ação
     const carregar = (c, url, nome, i = 0) => fetch(url).then(r => r.ok ? r.arrayBuffer() : Promise.reject()).then(b => c.decodeAudioData(b)).then(buf => { medir(buf); (BUF[nome] = BUF[nome] || [])[i] = buf; return true; });
+    // devolve a promessa de tudo carregado (v173: na mesa de 3 e 4 não há abertura, e o duelo começava com os sons sintetizados)
     function carregarAmostras(c) {
-      if (carregando) return; carregando = true;
-      carregar(c, 'sons-md/SE_LAND_NORMAL.ogg', 'pouso').then(() => {
+      return carregando = carregando || carregar(c, 'sons-md/SE_LAND_NORMAL.ogg', 'pouso').then(() => {
         SONS_MD = true;
-        for (const [nome, L] of Object.entries(MD_SONS)) L.forEach((arq, i) => { if (i === 0 && nome !== 'pouso') carregar(c, 'sons-md/' + arq + '.ogg', nome, 0).catch(() => { }); });
-      }).catch(() => antigas(c));
+        return Promise.all(Object.entries(MD_SONS).map(([nome, L]) => nome === 'pouso' ? 0 : carregar(c, 'sons-md/' + L[0] + '.ogg', nome, 0).catch(() => { })));
+      }, () => antigas(c));
     }
     function antigas(c) {
-      for (const [nome, n] of Object.entries(AMOSTRAS)) for (let i = 0; i < n; i++) {
+      return Promise.all(Object.entries(AMOSTRAS).flatMap(([nome, n]) => Array.from({ length: n }, (_, i) => {
         const arq = nome + '-' + (['choque', 'quebra', 'estrondo', 'carga', 'acerto'].includes(nome) ? i : i + 1);
-        fetch('sons/' + arq + '.ogg?v=2').then(r => r.ok ? r.arrayBuffer() : Promise.reject()).then(b => c.decodeAudioData(b)).then(buf => { (BUF[nome] = BUF[nome] || []).push(buf); }).catch(() => { });
-      }
+        return fetch('sons/' + arq + '.ogg?v=2').then(r => r.ok ? r.arrayBuffer() : Promise.reject()).then(b => c.decodeAudioData(b)).then(buf => { (BUF[nome] = BUF[nome] || []).push(buf); }).catch(() => { });
+      })));
     }
     // toca uma variação gravada; devolve false se ainda não tem (aí quem chamou toca o sintetizado)
     // v128: os sons do Master Duel já vêm mixados (com o eco deles): saem limpos, sem filtro, sem eco a mais,
@@ -1682,8 +1683,12 @@
       investida: -27, choque: -25, acerto: -26, golpe: -26, hit: -27, quebra: -26, cacos: -28, estrondo: -23, direto: -25, diretoDeles: -25,
       batalha: -30, vez: -30, vezDeles: -30, dado: -30, dadoFim: -31, vitoria: -24, derrota: -24, inicio: -28,
       mg_forca: -31, mg_fraco: -31, mg_troca: -31, mg_buraco: -28, mg_vento: -28, mg_facas: -28, mg_espadas: -28, mg_volta: -28, mg_anula: -28, mg_barra: -27, mg_some: -30, mg_sai: -31, mg_muro: -27, mg_ritual: -29, mg_abre: -32, mg_brilho: -33 };
+    const tocouEm = {};
     function amostra(c, t, nome, vol = .8, ritmo = 1, desde = 0, ate = 0) { // desde: começa no meio do som (s), entrando macio; ate: some até esse tempo (s)
       const L = BUF[nome]; if (!L || !L.length) return false;
+      // v173: o mesmo som repetido quase junto (dano nos três adversários, a mão inicial dos quatro) toca uma vez só: somado, ele estourava
+      if (t - (tocouEm[nome] ?? -9) < (nome === 'golpe' || nome === 'cura' ? .3 : .06) && t >= tocouEm[nome]) return true;
+      tocouEm[nome] = t;
       const s = c.createBufferSource(), g = c.createGain();
       if (SONS_MD) {
         const buf = L.find(Boolean); if (!buf) return false;
@@ -1817,8 +1822,16 @@
     // mesmo som; só o muito forte (nível 7 ou mais, ou ATQ 2800 ou mais) usa o pouso pesado
     G('baque', (c, t, peso = 1) => SONS_MD ? amostra(c, t, peso === 0 && BUF.baixada ? 'baixada' : peso >= 3 && BUF.pousoForte ? 'pousoForte' : 'pouso') : amostra(c, t, 'pouso', .7 + peso * .1));
     G('abrir', (c, t) => amostra(c, t, SONS_MD ? 'abrir' : 'ler', .55));
-    SONS.faseMD = gravado((c, t, k, meu) => amostra(c, t, (meu ? 'fase_' : 'faseDeles_') + k, .75), null);
-    SONS.vezMD = gravado((c, t, meu) => amostra(c, t, meu ? 'vez' : 'vezDeles', .75), null);
+    // v173: no site (sem os sons do MD) a vez dos robôs e as fases ficavam mudas
+    SONS.faseMD = gravado((c, t, k, meu) => SONS_MD ? amostra(c, t, (meu ? 'fase_' : 'faseDeles_') + k, .75) : amostra(c, t, k === 'batalha' ? 'batalha' : 'posicao', k === 'batalha' ? .55 : .35), null);
+    SONS.vezMD = gravado((c, t, meu) => SONS_MD ? amostra(c, t, meu ? 'vez' : 'vezDeles', .75) : amostra(c, t, 'vez', meu ? .55 : .35), null);
+    // quem sai do duelo e o Casamento ainda usavam os sons da mesa antiga
+    G('fora', (c, t) => amostra(c, t, 'estrondo', .8));
+    SONS.fusao = gravado((c, t) => SONS_MD ? amostra(c, t, 'fusao') : amostra(c, t, 'magia', .75), () => SINT.magia());
+    let contou = -9;
+    G('contagem', (c, t) => { if (t - contou < .4) return true; contou = t; return false; }); // vários perdendo Paciência juntos: uma contagem só
+    SONS.preparar = () => { const c = pronto(); return c && hist() ? Promise.race([carregarAmostras(c), new Promise(r => setTimeout(r, 2500))]) : null; };
+    
     SONS.md = gravado((c, t, nome, vol = .8) => amostra(c, t, nome, vol), null);
     // v157: início do duelo (SE_DUEL_START no MD); sem os sons do MD, um estrondo e o choque juntos
     SONS.inicio = gravado((c, t) => SONS_MD ? amostra(c, t, 'inicio', .9) : (amostra(c, t, 'estrondo', .8), amostra(c, t, 'choque', .9)), () => SINT.choque(true));
@@ -1828,7 +1841,7 @@
     SONS.sincroNasce = gravado((c, t) => SONS_MD ? amostra(c, t, 'sincroNasce') : amostra(c, t + .3, 'estrondo', .7), () => SINT.magia());
     // v160: golpes por elemento: a carga (sobe até a batida) e a batida; o golpe forte usa a versão pesada; a faixa, o som dela
     SONS.golpeCarga = gravado((c, t, e, forte) => SONS_MD ? amostra(c, t, `atk${forte ? 'F' : ''}_${e}_1`) : amostra(c, t, 'carga', forte ? .5 : .35), () => SINT.carga(.2));
-    SONS.golpeSolta = gravado((c, t, nome) => SONS_MD ? true : amostra(c, t, nome, .6), nome => SINT[nome] && SINT[nome]()); // no MD a carga já emenda na batida
+    SONS.golpeSolta = gravado((c, t, nome) => SONS_MD ? true : amostra(c, t, nome === 'baque' ? 'pouso' : nome, .6), nome => SINT[nome] && SINT[nome]()); // no MD a carga já emenda na batida
     SONS.golpeBate = gravado((c, t, e, forte) => SONS_MD ? amostra(c, t, `atk${forte ? 'F' : ''}_${e}_2`) : amostra(c, t, forte ? 'estrondo' : 'choque', forte ? .9 : .85), (e, forte) => SINT.choque(forte));
     SONS.golpeFaixa = gravado((c, t, e) => SONS_MD ? amostra(c, t, 'faixa_' + e) : amostra(c, t, 'investida', .7), () => SINT.investida());
     SONS.pousoSincro = gravado((c, t, forte) => SONS_MD ? amostra(c, t, forte ? 'pousoSincroForte' : 'pousoSincro') : amostra(c, t, 'pouso', 1), () => SINT.baque(3));
@@ -2204,7 +2217,7 @@
     d.style.setProperty('--cor', cor || '#c98a2b');
     d.innerHTML = `<i class="fx-fita"></i><i class="fx-brilho"></i><b>${esc(txt)}</b>${sub ? `<span>${esc(sub)}</span>` : ''}`;
     camada.append(d);
-    if (hist() && o.grande) som.vezMD(S.vez === EU); else som.vez();
+    if (hist() && o.grande) som.vezMD(S.vez === EU); else if (!(hist() && o.pequena)) som.vez(); // v173: "Fulano começa" tocava o som da SUA vez, e a faixa da vez vem logo depois com o som certo
     const k = Math.sqrt(R()), fita = d.querySelector('.fx-fita'), brilho = d.querySelector('.fx-brilho'), tx = [...d.querySelectorAll('b, span')];
     fita.animate([{ transform: 'scaleX(0)', transformOrigin: '100% 50%', opacity: .4 }, { transform: 'scaleX(1)', transformOrigin: '100% 50%', opacity: 1 }], { duration: 240 * k, easing: 'cubic-bezier(.2,.8,.2,1)', fill: 'both' });
     brilho.animate([{ transform: 'translateX(110vw) skewX(-24deg)', opacity: 0 }, { transform: 'translateX(40vw) skewX(-24deg)', opacity: 1, offset: .4 }, { transform: 'translateX(-30vw) skewX(-24deg)', opacity: 0 }], { duration: 620 * k, easing: 'ease-out', fill: 'both' });
@@ -2896,7 +2909,7 @@
     await Promise.all(giro);
     els.forEach(el => { el.style.visibility = 'hidden'; if (el.dataset.uid) semVoo.add(el.dataset.uid); });
     // 3) puf: clarão, anel dourado, raios e uma nuvem de fumaça que se abre
-    som.baque(3); som.magia();
+    if (hist()) som.fusao(); else { som.baque(3); som.magia(); }
     if (navigator.vibrate) navigator.vibrate([50, 20, 30]);
     mesa.animate([{ transform: 'none' }, { transform: 'translate(-5px,7px)' }, { transform: 'translate(4px,-4px)' }, { transform: 'translate(-2px,2px)' }, { transform: 'none' }], { duration: 300 });
     const T = s => `translate(${cx}px,${cy - 14}px) translate(-50%,-50%) scale(${s})`;

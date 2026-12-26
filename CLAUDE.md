@@ -286,6 +286,11 @@ Feito na v172 (26/12/2026, `?v=220`), pelos 13 ajustes do Carlos (vale na histó
 - Nitidez: cópias que voam, atacam ou crescem usam a arte inteira; a faixa do golpe usa a arte grande.
 - **Piscadas, achadas gravando duelos inteiros quadro a quadro:** trocar o `src` de uma arte deixa a carta em branco por alguns quadros (a Sincro ao descer, a entrada dos chefes). Use `prepararArte` antes e `ArteInteira` na cópia: a imagem entra já decodificada. O clarão de tela inteira do Casamento e do pouso forte saiu na mesa nova.
 
+Feito na v173 (26/12/2026, `?v=221`), sons da mesa de 3 e 4 do computador (achados anotando cada som de um duelo inteiro, com os sons do MD e com os do site):
+- Os sons carregam no menu e o duelo espera por eles (`som.preparar`). Sem abertura narrada, a mão inicial e o "DUELO!" saíam no som sintetizado.
+- "Fulano começa" tocava o som da sua vez; agora só a faixa da vez toca, com o som certo. No site, a vez dos robôs e as fases não têm mais silêncio.
+- Som igual repetido quase junto (dano nos três, mão dos quatro) toca uma vez só (`tocouEm`). Quem sai do duelo e o Casamento têm som próprio (`fora`, `fusao`).
+
 **Cenas da história (20/12/2026):** cenas animadas da própria história (não de cenário), na abertura de cada capítulo e maiores no meio do duelo. **Nelas aparecem só o Carlos e a Virna**: nunca Pedro, Milena nem outra pessoa. Prompts em `acervo/PROMPTS-CENAS.txt`.
 Pendente (lista completa em `docs/PEDIDOS-CARLOS.md`):
 - A especificação pedia giro no meio do voo para a carta baixada; ficou sem giro, porque ele pediu isso direto.
