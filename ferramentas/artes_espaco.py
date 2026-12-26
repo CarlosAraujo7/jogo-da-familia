@@ -909,6 +909,9 @@ def cenarios():
 
 def main():
     for nome, faz in (('corpos', corpos), ('chefes', chefes), ('cartas', cartas), ('rostos', rostos), ('cenarios', cenarios)):
+        if nome in ('corpos', 'rostos') and any(ORIGEM.glob('corpo-espaco-*-dor.*')):
+            print('já existem as poses do Gemini (26/12/2026), não mexo:', nome)  # agora saem do artes_jogo.py
+            continue
         if not PARTES or any(p.split(':')[0] == nome for p in PARTES):  # cenarios:ponte faz só um
             faz()
 

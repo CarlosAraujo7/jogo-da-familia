@@ -159,6 +159,8 @@ def campos():
         caixa = img.getchannel('A').point(lambda v: 255 if v > 40 else 0).getbbox()
         if caixa:
             img = img.crop(caixa)
+        if m.group(1) in OLHA_ESQUERDA:
+            img = img.transpose(Image.FLIP_LEFT_RIGHT)
         img.thumbnail((1000, 1000), Image.LANCZOS)
         img.save(alvo, 'WEBP', quality=86, method=6)
     # v153: emblemas da posição no pouso (emblema-espadas, emblema-escudo), gerados em fundo verde: vão para jogo/ui/ sem o verde
@@ -235,6 +237,8 @@ def campos():
 # v161: rostos em traje para o painel do Modo História (o retrato muda de expressão no duelo). Saem das poses de corpo
 # inteiro (jogo/reacoes/corpo-*.webp) e, para a expressão calma do lado do bem, das artes das cartas dos chefes.
 # Cada linha: arquivo de saída -> (origem, x do rosto, y do rosto, lado do quadrado)
+# estas duas poses vieram olhando para a direita; o jogo conta com todas olhando para a esquerda e espelha quem precisa
+OLHA_ESQUERDA = {'corpo-espaco-virna-bem-ataque', 'corpo-espaco-virna-mal-ataque'}
 ROSTOS = {
     'carlos-bem-calma': ('carta-historia-carlos-guardiao', 432, 268, 400),
     'carlos-bem-ataque': ('corpo-carlos-bem-ataque', 318, 178, 245),
@@ -256,7 +260,42 @@ ROSTOS = {
     'virna-mal-dor': ('corpo-virna-mal-dor', 268, 118, 275),
     'virna-mal-susto': ('corpo-virna-mal-susto', 335, 126, 272),
     'virna-mal-vitoria': ('corpo-virna-mal-vitoria', 285, 150, 272),
+    # campanha do espaço: medidos na arte do Gemini inteira (756 x 1344), não na recortada
+    'espaco-carlos-bem-calma': ('ficha-espaco-carlos', 432, 152, 236),
+    'espaco-carlos-bem-ataque': ('corpo-espaco-carlos-bem-ataque', 444, 296, 250),
+    'espaco-carlos-bem-dor': ('corpo-espaco-carlos-bem-dor', 305, 262, 260),
+    'espaco-carlos-bem-susto': ('corpo-espaco-carlos-bem-susto', 405, 292, 250),
+    'espaco-carlos-bem-vitoria': ('corpo-espaco-carlos-bem-vitoria', 408, 262, 250),
+    'espaco-carlos-mal-calma': ('carta-espaco-carlos-fornalha', 443, 248, 330),
+    'espaco-carlos-mal-ataque': ('corpo-espaco-carlos-mal-ataque', 447, 262, 250),
+    'espaco-carlos-mal-dor': ('corpo-espaco-carlos-mal-dor', 460, 268, 250),
+    'espaco-carlos-mal-susto': ('corpo-espaco-carlos-mal-susto', 345, 298, 250),
+    'espaco-carlos-mal-vitoria': ('corpo-espaco-carlos-mal-vitoria', 402, 330, 250),
+    'espaco-virna-bem-calma': ('ficha-espaco-virna', 432, 164, 236),
+    'espaco-virna-bem-ataque': ('corpo-espaco-virna-bem-ataque', 385, 290, 265),
+    'espaco-virna-bem-dor': ('corpo-espaco-virna-bem-dor', 455, 320, 265),
+    'espaco-virna-bem-susto': ('corpo-espaco-virna-bem-susto', 388, 292, 265),
+    'espaco-virna-bem-vitoria': ('corpo-espaco-virna-bem-vitoria', 410, 272, 265),
+    'espaco-virna-mal-calma': ('carta-espaco-virna-zero', 466, 185, 300),
+    'espaco-virna-mal-ataque': ('corpo-espaco-virna-mal-ataque', 400, 225, 280),
+    'espaco-virna-mal-dor': ('corpo-espaco-virna-mal-dor', 490, 345, 265),
+    'espaco-virna-mal-susto': ('corpo-espaco-virna-mal-susto', 408, 325, 280),
+    'espaco-virna-mal-vitoria': ('corpo-espaco-virna-mal-vitoria', 385, 220, 280),
 }
+
+
+def sem_cinza(img):
+    """Tira o fundo cinza liso das fichas: só o que está ligado às bordas da imagem."""
+    import numpy as np
+    from PIL import ImageDraw, ImageFilter
+    img = img.convert('RGB')
+    g = img.copy()
+    for p in ((0, 0), (g.width - 1, 0), (0, g.height - 1), (g.width - 1, g.height - 1)):
+        ImageDraw.floodfill(g, p, (255, 0, 255), thresh=46)
+    fora = (np.asarray(g) == (255, 0, 255)).all(-1)
+    al = Image.fromarray((~fora * 255).astype(np.uint8)).filter(ImageFilter.MinFilter(3)).filter(ImageFilter.GaussianBlur(.8))
+    img.putalpha(al)
+    return img
 
 
 def rostos():
@@ -265,12 +304,13 @@ def rostos():
     L = 184
     for nome, (origem, x, y, lado) in ROSTOS.items():
         f = RE / (origem + '.webp')
-        if not f.exists():
+        inteira = origem.startswith(('corpo-espaco-', 'ficha-'))
+        if inteira or not f.exists():
             f = next((a for a in arquivos() if a.stem == origem), None)
         if not f:
             print('Rosto sem origem:', nome, origem)
             continue
-        img = Image.open(f).convert('RGBA')
+        img = sem_cinza(Image.open(f)) if origem.startswith('ficha-') else sem_fundo(Image.open(f)) if inteira else Image.open(f).convert('RGBA')
         m = lado // 2
         # fundo do retrato: azul-noite no bem, vinho escuro no mal, mais claro atrás da cabeça
         c1, c2 = ((74, 104, 156), (18, 26, 46)) if '-bem-' in nome else ((122, 48, 84), (26, 14, 30))

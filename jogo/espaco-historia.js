@@ -174,7 +174,7 @@ window.EspacoHistoria = function (T) {
   Object.assign(JEITO, { buraco: 'some', sol: 'queima', espinhos: 'congela', gatos: 'unhas', rasante: 'varre', queda: 'desmorona', carga: 'desmorona', gemeos: 'congela', controlar: 'congela', foguete: 'queima' });
   // altura do rosto em cada arte (para a faixa do nome do golpe)
   Object.assign(ROSTO, { espCarlosCientista: 22, espVirnaCapita: 27, espPedroMaquinas: 32, espMilenaPiloto: 28, espCarlosBuraco: 22, espVirnaFrota: 24, espPedroReator: 41, espMilenaSalto: 29, espPlacido: 32, espZene: 24, espRosely: 24, espBibia: 25, espLucymar: 23, espHeitor: 19, espPaulo: 29, espGoodEnd: 19, espCaique: 26, espVenancio: 19, espRejane: 29, espAmora: 28,
-    espGataMae: 28, espCarlotinho: 38, espAlienAr: 28, naveCarlosFornalha: 31, naveVirnaZero: 21, naveCarlosCasaco: 22, naveVirnaLeque: 26, naveKaua: 20, naveIan: 72, sincNaveTripulacao: 29, sincNaveTenentes: 32, sincNaveGemeos: 29, sincNaveGatos: 18 });
+    espGataMae: 28, espCarlotinho: 38, espAlienAr: 28, naveCarlosFornalha: 23, naveVirnaZero: 16, naveCarlosCasaco: 28, naveVirnaLeque: 30, naveKaua: 27, naveIan: 66, sincNaveTripulacao: 28, sincNaveTenentes: 43, sincNaveGemeos: 29, sincNaveGatos: 38 });
 
   /* ================= o golpe de cada um (t = técnica, e = elemento, n = nome, tirado da piada da carta) ================= */
   Object.assign(GOLPES, {

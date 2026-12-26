@@ -3198,3 +3198,5 @@ body[data-mundo-h="espaco"] .mesa.pc.hist .hist-turno { background: linear-gradi
 .cap-opcoes .co-lista button:is(:hover, :focus-visible) { transform: translateX(6px); border-color: #ffd98a; background: linear-gradient(#4d3822, #362414); outline: none; }
 .cap-opcoes .co-lista .ce-ic { flex: none; width: 52px; height: 52px; display: grid; place-items: center; } .cap-opcoes .co-lista .ce-ic img { max-width: 100%; max-height: 100%; }
 .cap-opcoes .co-lista b { display: block; font: 700 19px/1.15 var(--f-tit, var(--cond)); color: #ffe2a0; } .cap-opcoes .co-lista em { display: block; margin-top: 3px; font: 500 15.5px/1.25 var(--texto, var(--cond)); font-style: normal; color: #e9dabb; }
+body[data-mundo-h="espaco"] .cena-hist .ch-texto b { font-family: var(--f-tit); letter-spacing: .01em; }
+body[data-mundo-h="espaco"] .cena-hist .ch-legenda { font-family: var(--texto), sans-serif; }
