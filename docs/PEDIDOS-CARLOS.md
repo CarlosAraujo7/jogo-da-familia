@@ -270,7 +270,7 @@ Não mexer, a não ser que o Carlos libere.
 - [x] Revisão dos erros (23/12): fotos de perfil e textos cortados. Feito na v162 (cartas, páginas da história e janelas do duelo).
 - [x] Jogabilidade nova (23/12): acontecimento em cada capítulo, habilidade de duelista e estrelas. Regras na v162, tela na v163; falta o Carlos aprovar os nomes e as falas, que foram inventados.
 - [x] Próxima história (23/12): campanha 2, "O Controle do Ar-Condicionado" (Nave Família), com 9 capítulos, 6 finais, o termostato, 33 golpes, cena de cada carta e falas próprias. No ar na v164 (24/12), com **artes provisórias**. Falta o Carlos aprovar a história, os nomes e as falas, que foram inventados.
-- [ ] Artes definitivas da campanha 2 (24/12): 2 fichas dos vilões, 2 chefes, 4 Sincros, 18 cartas, 9 cenários, 30 cenas, 16 poses e os objetos dos golpes. Depende de reconectar o Claude no Chrome.
+- [ ] Artes definitivas da campanha 2 (24/12): 2 fichas dos vilões, 2 chefes, 4 Sincros, 18 cartas, 9 cenários, 30 cenas, 16 poses e os objetos dos golpes. O Claude no Chrome funciona; em 25/12 o Gemini chegou ao limite de uso antes das fichas dos vilões (a ordem é: fichas, chefes, cartas e Sincros, cenários, cenas, poses, objetos).
 - [x] Mais imersão na interface (24/12): a mesa da nave com metal, cantoneiras, medalhão e letra próprios (era o bronze do reino), balões na letra de cada mundo e avisos da batalha legíveis. Feito na v165; falta o Carlos aprovar.
 - [x] Texto errado de sacrifício (24/12): a Lhama tem 3 estrelas e dizia que entrava "sem sacrifício" com a Milena em campo. Agora diz "Invocação Especial: com Milena no seu campo, pode entrar da mão sem gastar a invocação do turno". Só quem tem 5 estrelas ou mais fala em sacrifício. Feito na v166.
 - [x] Muito mais cartas, com efeitos variados de verdade (24/12): 90 cartas novas (25 Personagens, 33 Truques e 32 Indiretas), cada uma com cena própria. As Indiretas passaram de 23 para 55, com 37 efeitos diferentes. Feito na v166.
@@ -278,6 +278,6 @@ Não mexer, a não ser que o Carlos libere.
 - [x] Pessoas e artes novas da pasta do jogo de luta (24/12): 10 pessoas novas no reino, e a arte nova do Plácido. Feito na v166. As cartas são ficção de fantasia: falta a família aprovar.
 - [x] Nomes de verdade de volta no jogo e nas cartas (24/12). Feito na v166, no computador dele.
 - [x] Publicar os nomes reais no GitHub e no site (24/12, com o sim dele): lista em `jogo/nomes.js`, no ar na v113 do site. O último nome que estava de fora entrou na v114, também com o sim dele.
-- [ ] Artes definitivas das 90 cartas da v166 (24/12): as de hoje são montagens com os personagens e objetos do jogo. Pedidos na PARTE 12 de `acervo/PROMPTS-HISTORIA.txt`. Depende de reconectar o Claude no Chrome.
+- [x] Artes definitivas das cartas da v166 (25/12): as 95 da PARTE 12 (72 do reino e 23 da nave) geradas no Gemini, conferidas uma a uma e já no jogo no computador do Carlos. No site, só quando ele disser.
 - [x] Repositório privado e site fora do ar (25/12): pedido e **cancelado no mesmo dia**. O repositório continua público, e o site (jogo e Coletânea) voltou como estava, na v114.
 - [x] Modo História no site (25/12, com o sim dele): publicado com as duas campanhas. Aparece no menu do computador; o celular continua como estava.

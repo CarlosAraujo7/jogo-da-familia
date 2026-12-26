@@ -247,7 +247,7 @@ Feito na v166 (24/12/2026, só no Modo História 1x1 do computador), pelo pedido
 - Balão de fala depois do botão da habilidade (tampava ele) e dois sons que as cenas pediam e não existiam: `quedinha` e `ronco`. Som novo numa cena precisa existir em `SONS` no jogo.js; se não existir, fica mudo sem avisar.
 - Texto da Invocação Especial corrigido (`chamaNomes`): só carta de 5 estrelas ou mais fala em sacrifício.
 - **Nomes de verdade**: os arquivos continuam com apelidos, e o `jogo/nomes.js` troca ao carregar. No mesmo dia o Carlos liberou os nomes para o GitHub e o site (v113 e v114 do site); em `jogo/nomes-reais.js` só ficaram nomes que nenhuma carta usa.
-- **As 95 artes novas são montagens** (`ferramentas/artes_reino.py` e `ferramentas/montagem.py`) com os personagens e objetos do jogo. Pedidos definitivos na PARTE 12 de `acervo/PROMPTS-HISTORIA.txt`. Copiar uma só: `python -I ferramentas/artes_jogo.py --so=<nome>`.
+- **As 95 artes novas são do Gemini** desde 25/12/2026 (PARTE 12 de `acervo/PROMPTS-HISTORIA.txt`); as montagens de antes (`ferramentas/artes_reino.py`) estão em `acervo/artes-antigas/`. Ao trocar a arte de um Personagem, acerte a altura do rosto dele em `ROSTO` (faixa do golpe). Copiar uma só: `python -I ferramentas/artes_jogo.py --so=<nome>`.
 - Equilíbrio com 1000 duelos por capítulo, dos dois lados: o bem vence de 45% a 64% nas duas campanhas. As mesas de sempre não mudaram (digitais `98917442` e `cf547e06`).
 **Cenas da história (20/12/2026):** cenas animadas da própria história (não de cenário), na abertura de cada capítulo e maiores no meio do duelo. **Nelas aparecem só o Carlos e a Virna**: nunca Pedro, Milena nem outra pessoa. Prompts em `acervo/PROMPTS-CENAS.txt`.
 Pendente (lista completa em `docs/PEDIDOS-CARLOS.md`):

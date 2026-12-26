@@ -34,7 +34,7 @@ Leia antes: `CLAUDE.md` (leis e histórico de cada versão), `docs/PEDIDOS-CARLO
 | `historia/campanha.js`, `historia/campanha-espaco.js` | textos, caminhos, baralhos e regras de cada capítulo |
 
 ### O que falta
-1. **Artes definitivas** do espaço (PARTE 11 de `acervo/PROMPTS-HISTORIA.txt`) e das cartas da v166 (PARTE 12): precisa do Claude no Chrome conectado. As de hoje são montagens (`ferramentas/artes_espaco.py` e `ferramentas/artes_reino.py`, com as peças de `ferramentas/montagem.py`).
+1. **Artes definitivas da campanha 2** (PARTE 11 de `acervo/PROMPTS-HISTORIA.txt`, começando pelas 2 fichas dos vilões, no fim da PARTE 10). As de hoje são montagens (`ferramentas/artes_espaco.py`). As 95 das cartas da v166 (PARTE 12) já são definitivas (25/12/2026); o jeito rápido de gerar em fila está no fim de `acervo/CLAUDE.md`.
 2. **O Carlos aprovar** a história do espaço, os nomes dos golpes e as falas, que foram inventados.
 3. **Terceira campanha** (Música): proposta em `docs/HISTORIA.md`, esperando o Carlos aprovar. As 36 cartas e artes desse mundo já existem em `jogo/cartas.js`.
 4. Os itens abertos (`- [ ]`) de `docs/PEDIDOS-CARLOS.md`.

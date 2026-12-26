@@ -600,9 +600,9 @@ window.CenasNovas = function (T) {
   });
   Object.assign(JEITO, { nevasca: 'congela', gema: 'cacos', onda: 'varre', revoada: 'petalas', rajada: 'desmorona', aco: 'corta' });
   // onde fica o rosto na arte (% da altura): a faixa do golpe final enquadra por aqui
-  Object.assign(ROSTO, { histJosineide: 24, histSeuPlacido: 41, histJordelia: 29, histNilo: 26, histCamelia: 41, histDuda: 28, histChiquinho: 24, histKarolyanne: 37, histAnamary: 27, histCarlito: 47, histPlacidoBardo: 23,
-    histVirnaCupido: 26, histPedroIsca: 26, histMilenaCarroceira: 26, histCarlosDisfarce: 29, histCarlotinhoBolso: 40, histAmoraVidas: 30, histBibiaInquisidora: 22, histZeneCofre: 25, histHeitorFiscal: 24, histLucymarDormir: 37,
-    naveCarlosHolograma: 22, naveVirnaNavegadora: 22, navePedroEscotilha: 22, naveMilenaRe: 24, lhaminha: 28, guardinha: 30, bau: 25, drone: 38 });
+  Object.assign(ROSTO, { histJosineide: 27, histSeuPlacido: 42, histJordelia: 24, histNilo: 31, histCamelia: 40, histDuda: 28, histChiquinho: 17, histKarolyanne: 32, histAnamary: 17, histCarlito: 28, histPlacidoBardo: 21,
+    histVirnaCupido: 19, histPedroIsca: 25, histMilenaCarroceira: 17, histCarlosDisfarce: 28, histCarlotinhoBolso: 36, histAmoraVidas: 30, histBibiaInquisidora: 14, histZeneCofre: 18, histHeitorFiscal: 27, histLucymarDormir: 26,
+    naveCarlosHolograma: 17, naveVirnaNavegadora: 25, navePedroEscotilha: 31, naveMilenaRe: 28, lhaminha: 31, guardinha: 30, bau: 25, drone: 59 });
   Object.assign(GOLPES, {
     // a gente que chegou (os nomes dos golpes são os do jogo de luta)
     histJosineide: { t: 'gema', e: 'vento', n: 'Grande Cristal' },
