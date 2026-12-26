@@ -4,7 +4,7 @@
 
 Leia antes: `CLAUDE.md` (leis e histórico de cada versão), `docs/PEDIDOS-CARLOS.md` (tudo o que ele pediu) e `docs/HISTORIA.md` (as campanhas).
 
-- **v172 pronta (26/12/2026, `?v=220`)** na branch `modo-historia`; o que mudou está em "Feito na v172" no `CLAUDE.md`. O site público ainda está na v169: publicar v170 a v172 espera o sim do Carlos.
+- **v172 no site (26/12/2026, `?v=220`)**, com o sim do Carlos, junto com a v170 e a v171; o que mudou está em "Feito na v172" no `CLAUDE.md`.
 - **v171 (26/12/2026, na branch `modo-historia`; publicar pede o sim do Carlos):** escudo que fica, textos e baralhos coerentes, Sincro e Casar pelo baralho extra, e os temas Ninja e Heroínas (`jogo/cartas-temas.js`) na mesa de 3 e 4 do computador. Teste: `node ferramentas/duelo_teste.js 1 4 60 nova ninja` (ou `heroi`). Detalhes no `CLAUDE.md`.
 - **v170 (26/12/2026, na branch `modo-historia`; o site ainda está na v169, e publicar pede o sim do Carlos):** ajustes da mesa de 3 e 4: menu, 8000 de Paciência, Sincro dos quatro, artes nítidas, rachaduras, selos, destaque da vez e tela do fim. Detalhes no `CLAUDE.md`.
 - **v169 (26/12/2026, no site desde o mesmo dia, com o sim do Carlos):** a mesa de 3 e 4 pessoas do computador também está no foco. As cartas só dela ficam em `jogo/cartas-mesa.js`; teste as regras com `node ferramentas/duelo_teste.js 1 4 60 nova familia` (ou `fantasia`, `musica`, `espaco`).

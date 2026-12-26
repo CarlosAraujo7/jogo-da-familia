@@ -41,7 +41,7 @@ Nomes: neste arquivo, só Carlos, Virna, Pedro e Milena aparecem com o nome real
 - [x] Arremesso de Ônibus só em 4 estrelas ou menos.
 - [x] Campos dos inimigos maiores, com botão de zoom em cada um.
 - [x] Resolução das cartas conferida na mesa, no voo, nas janelas e no baralho extra.
-Feito na v172 (`?v=220`), só na branch `modo-historia`; falta o Carlos aprovar e dizer se publica.
+Feito na v172 (`?v=220`), publicada no site em 26/12/2026 com o sim do Carlos, junto com a v170 e a v171.
 
 ### Pedidos da v171 (26/12/2026)
 - [x] Efeito que se aplica e aparece: o escudo fica no Personagem até ele ser atacado.
