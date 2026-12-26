@@ -188,6 +188,12 @@ window.ImersaoHistoria = function (T) {
   /* v169: cada pessoa tem o seu balão. O de um não tira o do outro, e quem já está falando termina a frase: a fala importante
      espera a vez, a outra se perde. O balão também espera o quadro grande de reação da mesma pessoa sair. */
   const falando = new Map(); // id → até quando
+  // v172: toda fala vem com o rosto de quem fala. O jeito do rosto segue o assunto da frase
+  const JEITO_FALA = { dor: 'dor', perdeChefe: 'dor', derrota: 'dor', saiu: 'dor', critico: 'susto', anulado: 'susto', susto: 'susto', forte: 'susto', plateiaDireto: 'susto', plateiaSaiu: 'susto' };
+  function rostoFala(P, sit) {
+    const j = JEITO_FALA[sit] || 'vitoria'; if (T.S().historia) return arteRosto(P, sit === 'direto' || sit === 'chefe' ? 'ataque' : j);
+    const q = semAcento(P.nome), a = [T.cfg().mundo === 'fantasia' ? '' : `casa-${q}-${j}`, `${q}-${j}`].find(x => x && (window.REACOES || []).includes(x)); return a ? `reacoes/${a}.jpg?v=${window.CAMPOS_V || 1}` : '';
+  }
   function fala(P, sit, { forte = false, chance = 1, espera = 0, texto = '', vezes = 6, plateia = false } = {}) {
     if (!P || !ligado('falasHist') || (chance < 1 && rnd() > chance)) return;
     if (espera) { setTimeout(() => fala(P, sit, { forte, texto, vezes, plateia }), tempo(espera)); return; }
@@ -201,11 +207,14 @@ window.ImersaoHistoria = function (T) {
     const txt = texto || frase(P, sit); if (!txt) return;
     ultima = agora;
     const meu = P.id === T.eu(), r = pn.getBoundingClientRect(), d = document.createElement('div');
-    d.className = 'fala-hist ' + (meu ? 'meu' : 'deles'); d.textContent = txt;
+    u = rostoFala(P, sit); d.className = 'fala-hist ' + (meu ? 'meu' : 'deles') + (u ? ' com-rosto' : '') + (mesa4 ? ' m4' : '');
+    d.innerHTML = (u ? `<img class="fh-rosto" src="${u}" alt="">` : '') + `<div class="fh-txt">${T.esc(txt)}</div>`;
     // o botão da habilidade fica colado no painel: o balão sai depois dele, para não tampar
     const hb = document.querySelector('.mesa .cap-hab.' + (meu ? 'meu' : 'deles')), h = hb && hb.getBoundingClientRect(), tem = h && h.height, topo = tem ? Math.min(r.top, h.top) : r.top, base = tem ? Math.max(r.bottom, h.bottom) : r.bottom;
     if (meu) d.style.cssText = `left:${r.left + 6}px;bottom:${innerHeight - topo + 14}px`; else d.style.cssText = `right:${innerWidth - r.right + 6}px;top:${base + 14}px`;
-    document.body.append(d); justa(d);
+    d.style.setProperty('--cor', (el.style.getPropertyValue('--cor') || '').trim() || '#d9b26a'); document.body.append(d); justa(d.querySelector('.fh-txt'));
+    // na mesa de 3 e 4 a fala sai de baixo do campo de quem falou, para não tampar as cartas dele
+    if (mesa4 && !meu) { const c = el.querySelector('.op-campo'), b = c && c.getBoundingClientRect(); if (b) { d.style.right = 'auto'; d.style.left = Math.max(12, Math.min(innerWidth - d.offsetWidth - 12, b.left + b.width / 2 - d.offsetWidth / 2)) + 'px'; d.style.top = b.bottom + 14 + 'px'; } }
     const D = lim(1600 + txt.length * 58, 2600, 5000), y = meu ? 8 : -8;
     falando.set(P.id, agora + D);
     d.animate([{ opacity: 0, transform: `translateY(${y}px) scale(.94)`, easing: 'cubic-bezier(.2,.8,.3,1)' }, { opacity: 1, transform: 'none', offset: 190 / D }, { opacity: 1, transform: 'none', offset: 1 - 200 / D }, { opacity: 0, transform: `translateY(${y * .5}px)` }], { duration: D, fill: 'both' }).finished.then(() => d.remove(), () => d.remove());

@@ -12,5 +12,14 @@ for (const m of Object.keys(MUNDOS)) {
   for (let k = 0; k < n; k++) { const L = baralhoDoMundo(m, 40); a += Baralhos.falhas(L, { mesa: true }).length; const N = comDuplas(L, m), F = Baralhos.falhas(N, { mesa: true }); b += F.length; soma(T, F); if (N.length !== L.length) throw Error('tamanho mudou'); for (const id of N) tipos[CARTAS[id].tipo === 'parente' ? 0 : CARTAS[id].tipo === 'truque' ? 1 : 2]++; const c = {}; for (const id of N) if ((c[id] = (c[id] || 0) + 1) > 2) throw Error('3 cópias de ' + id); }
   mostra(MUNDOS[m] + ` (${tipos.map(x => (x / n).toFixed(0)).join('/')})`, a, b, T);
 }
+{ // v172: a Mistura (todos os mundos juntos)
+  let b = 0, pior = 99, ext = 0; const T = {}, M = {};
+  for (let k = 0; k < n; k++) {
+    const L = baralhoMistura(40), F = Baralhos.falhas(L, { mesa: true }); b += F.length; soma(T, F); ext += L.extra.length; if (L.length !== 40 || L.some(x => !CARTAS[x])) throw Error('Mistura com carta errada');
+    const m = {}; L.forEach(x => { const w = CARTAS[x].mundo || 'familia'; m[w] = (m[w] || 0) + 1; M[w] = (M[w] || 0) + 1 / n; }); pior = Math.min(pior, ...Object.values(m).filter((_, i) => Object.keys(m)[i] !== 'mesa'), Object.keys(m).length < 6 ? 0 : 99);
+    if (Object.values(L.reduce((o, x) => (o[x] = (o[x] || 0) + 1, o), {})).some(q => q > 2)) throw Error('mais de 2 cópias');
+  }
+  console.log(`Mistura: ${(b / n).toFixed(2)} pedidos sem resposta por baralho; ${(ext / n).toFixed(0)} no baralho extra; mundo com menos cartas: ${pior}; média por mundo: ${Object.entries(M).map(([w, q]) => w + ' ' + q.toFixed(0)).join(', ')}`, T);
+}
 R('historia/campanha.js'); R('historia/campanha-espaco.js');
 for (const [id, K] of Object.entries(CAMPANHAS)) for (const lado of ['bem', 'mal']) for (const eu of ['Carlos', 'Virna']) { let a = 0, t = 0; const T = {}; for (const cap of Object.keys(K.capitulos)) for (let k = 0; k < 6; k++) { const L = K.montar(lado, eu, cap, [], 's' + k).todas, F = Baralhos.falhas(L, { rival: eu === 'Carlos' ? 'Virna' : 'Carlos' }); a += F.length; t++; soma(T, F); } console.log(`${id} ${lado} ${eu}: ${(a / t).toFixed(1)} por baralho · ${Object.entries(T).sort((x, y) => y[1] - x[1]).slice(0, 5).map(x => `${x[1]}/${t} ${x[0]}`).join(' · ')}`); }

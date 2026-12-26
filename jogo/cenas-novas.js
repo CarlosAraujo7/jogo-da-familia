@@ -118,7 +118,7 @@ window.CenasNovas = function (T) {
     if (!b || !M) return espera(0); const el = b.el, r = el.getBoundingClientRect(), w = el.offsetWidth || r.width, h = el.offsetHeight || r.height, g = el.cloneNode(true), V = ms(D), Z = V + ms(sai);
     g.removeAttribute('data-uid'); g.classList.remove('hov', 'sel', 'ativavel', 'aro-azul', 'aro-azul-fraco', 'pode', 'alvo', 'mira', 'mirado'); g.classList.add('voo-hist'); if (el.dataset.dono !== String(T.eu())) g.classList.add('voo-op'); g.querySelectorAll('.marcas-h').forEach(x => x.remove());
     const s = r.width / w, dx = M.x - (r.left + r.width / 2), dy = M.y - (r.top + r.height / 2), z = s * (tam || 1), G = gira ? 180 : 0, q = (u, k, o, extra = 0) => ({ transform: `translate(${dx * u}px,${dy * u - extra}px) rotate(${G * u}deg) scale(${mix(s, z, u) * k})`, opacity: o, filter: filtro });
-    g.style.cssText = `position:fixed;left:${r.left + r.width / 2 - w / 2}px;top:${r.top + r.height / 2 - h / 2}px;margin:0;--w:${w}px;width:${w}px;height:${h}px;z-index:334;pointer-events:none;opacity:0`; document.body.append(g);
+    g.style.cssText = `position:fixed;left:${r.left + r.width / 2 - w / 2}px;top:${r.top + r.height / 2 - h / 2}px;margin:0;--w:${w}px;width:${w}px;height:${h}px;z-index:334;pointer-events:none;opacity:0`; document.body.append(g); if (window.ArteInteira) ArteInteira(g);
     const f = V / Z; acaba(g.animate([{ ...q(0, 1, 0), easing: 'ease-out' }, { ...q(0, 1.08, a), offset: .14 * f, easing: 'cubic-bezier(.45,0,.3,1)' }, { ...q(.5, 1.16, a, w * alto * s), offset: .56 * f, easing: 'cubic-bezier(.4,0,.5,1)' }, { ...q(1, 1, a), offset: f, easing: 'ease-in' }, q(1, 1.04, 0)], { duration: Z, fill: 'both' }), Z).then(() => g.remove());
     return espera(V);
   }

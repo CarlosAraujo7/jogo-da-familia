@@ -67,4 +67,40 @@
     N.attr = lista.attr; N.mundo = lista.mundo;
     return N;
   };
+  /* v172 · Mistura: cartas de todos os mundos no mesmo baralho, com o cuidado de ele funcionar.
+     1. cada um dos quatro entra com 2 cartas de 4 estrelas e 1 de 3 (de mundos diferentes), para sempre haver dupla e par de estrelas;
+     2. o resto é sorteado passando por todos os mundos, uma carta de cada por vez;
+     3. Baralhos.arrumar troca o que pede algo que não veio; 4. o baralho extra leva Sincros de vários mundos, uma de cada receita. */
+  // monta algumas vezes e fica com a que tem menos pedido sem resposta (quase sempre a primeira já serve)
+  window.baralhoMistura = tamanho => {
+    let m = null, nota = 1e9; for (let k = 0; k < 6 && nota > 0; k++) { const L = misturar(tamanho), F = window.Baralhos ? window.Baralhos.falhas(L, { mesa: true }) : [], v = F.reduce((n, f) => n + (f.tem ? 1 : 4), 0); if (v < nota) { nota = v; m = L; } }
+    return m;
+  };
+  const misturar = tamanho => {
+    const n = tamanho || 40, r = Math.random, B = window.Baralhos, C = window.CARTAS;
+    const mix = L => { L = [...L]; for (let i = L.length - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [L[i], L[j]] = [L[j], L[i]]; } return L; };
+    const pronto = m => !window.mundoPronto || window.mundoPronto(m), mundo = id => C[id].mundo === 'mesa' ? 'familia' : C[id].mundo || 'familia';
+    const todas = Object.keys(C).filter(id => !C[id].historia && !C[id].ficha && pronto(mundo(id)));
+    const sai = [], tem = id => sai.includes(id);
+    for (const p of ['Carlos', 'Virna', 'Pedro', 'Milena']) for (const [nivel, q] of [[4, 2], [3, 1]]) {
+      const usados = new Set();
+      for (let k = 0; k < q; k++) { const L = mix(todas.filter(id => C[id].tipo === 'parente' && C[id].nivel === nivel && C[id].nome.startsWith(p) && !tem(id))), id = L.find(x => !usados.has(mundo(x))) || L[0]; if (id) { usados.add(mundo(id)); sai.push(id); } }
+    }
+    const fixas = sai.length, roda = (serve, q) => {
+      const P = {}; for (const id of mix(todas.filter(id => serve(C[id]) && !tem(id)))) (P[mundo(id)] = P[mundo(id)] || []).push(id);
+      for (let ms = mix(Object.keys(P)), k = 0; q > 0 && ms.length; k++) { const m = ms[k % ms.length], id = P[m].pop(); if (id) { sai.push(id); q--; } else ms = ms.filter(x => x !== m); }
+    };
+    roda(c => c.tipo === 'parente' && c.nivel <= 4, Math.max(0, Math.round(n * .43) - fixas));
+    roda(c => c.tipo === 'parente' && c.nivel >= 5, Math.round(n * .12));
+    roda(c => c.tipo === 'indireta', Math.round(n * .15));
+    roda(c => c.tipo === 'truque' && c.sub === 'lugar', Math.round(n * .05));
+    roda(c => c.tipo === 'truque' && c.sub !== 'lugar', n - sai.length);
+    const L = B ? B.arrumar(sai, todas, { fixas, mesa: true }) : sai, cont = {};
+    for (const id of L) if (C[id].tipo === 'parente') cont[C[id].attr] = (cont[C[id].attr] || 0) + 1;
+    L.attr = Object.keys(cont).sort((a, b) => cont[b] - cont[a])[0] || 'familia'; L.mundo = 'mistura';
+    // baralho extra: de cada receita (quem pede + estrelas), 2 das de 4 estrelas e 1 das outras
+    const G = {}; for (const [id, s] of Object.entries(window.SINCROS)) if (!s.lado && pronto(s.mundo || 'fantasia')) (G[(s.pede || []).join('+') + s.nivel] = G[(s.pede || []).join('+') + s.nivel] || []).push(id);
+    L.extra = Object.values(G).flatMap(g => mix(g).slice(0, window.SINCROS[g[0]].nivel === 4 ? 2 : 1));
+    return L;
+  };
 })();

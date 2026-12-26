@@ -27,8 +27,21 @@ Nomes: neste arquivo, só Carlos, Virna, Pedro e Milena aparecem com o nome real
 - [x] "Tem mais gente na mesa" só quando ainda há mais gente viva.
 - [x] Menu suspenso da carta sem piscar nem fechar sozinho.
 
-### Pedidos da v172 (26/12/2026, à noite): em andamento
-Os 13 pontos, com o que já se sabe de cada um, estão em "EM ANDAMENTO · v172" no `CLAUDE.md`.
+### Pedidos da v172 (26/12/2026)
+- [x] Menu sem os cantos vazando.
+- [x] Baralhos com todas as cartas variadas (Mistura), que funcionam entre si.
+- [x] Explicar o que é Velocidade 1 (no painel da carta e nas Regras).
+- [x] "Ao ativar" sem bloco, só o texto em amarelo.
+- [x] Cartas nítidas antes de pousar.
+- [x] Fala junto com o rosto de reação dos quatro.
+- [x] Efeitos nítidos ao atacar (Dupla do Porão).
+- [x] Efeitos de invocação sem piscar (duelos inteiros gravados e comparados quadro a quadro).
+- [x] Resolver com dois cliques.
+- [x] Entrada da Milena e o Salto no Hiperespaço sem piscada e com tempo de ler.
+- [x] Arremesso de Ônibus só em 4 estrelas ou menos.
+- [x] Campos dos inimigos maiores, com botão de zoom em cada um.
+- [x] Resolução das cartas conferida na mesa, no voo, nas janelas e no baralho extra.
+Feito na v172 (`?v=220`), só na branch `modo-historia`; falta o Carlos aprovar e dizer se publica.
 
 ### Pedidos da v171 (26/12/2026)
 - [x] Efeito que se aplica e aparece: o escudo fica no Personagem até ele ser atacado.

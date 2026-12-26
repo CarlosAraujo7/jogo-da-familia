@@ -180,8 +180,10 @@
   }
   // escolha do mundo do baralho (Família, Fantasia ou Surpresa)
   // v171: os temas novos só aparecem no computador, com 3 ou 4 na mesa
-  const mundosDe = k => { const L = OPCOES[k][1]; if (!ehComputador() || cfg.adversarios < 2 || cfg.modo === 'online' || !window.MUNDOS_PC) return L; const curto = { ninja: 'Ninja', heroi: 'Heroínas' }; return [...L.slice(0, -1), ...Object.keys(MUNDOS_PC).filter(prontoM).map(m => [m, curto[m]]), L[L.length - 1]]; };
-  const htmlMundo = k => `<div class="seg grande mundos">${mundosDe(k).map(([v, r]) => `<button class="${cfg[k] === v ? 'on' : ''}" data-k="${k}" data-v='${JSON.stringify(v)}'>${r}<small>${v === 'familia' ? 'cartas reais' : v === 'fantasia' ? 'Reinos de Fantasia' : v === 'musica' ? 'turnê da banda' : v === 'espaco' ? 'a nave' : v === 'ninja' ? 'a vila oculta' : v === 'heroi' ? 'as Superestressadas' : 'sorteia'}</small></button>`).join('')}</div>`;
+  const mundosDe = k => { const L = OPCOES[k][1]; if (!ehComputador() || cfg.adversarios < 2 || cfg.modo === 'online' || !window.MUNDOS_PC) return L; const curto = { ninja: 'Ninja', heroi: 'Heroínas' }; return [['mistura', 'Mistura'], ...L.slice(0, -1), ...Object.keys(MUNDOS_PC).filter(prontoM).map(m => [m, curto[m]]), L[L.length - 1]]; };
+  const mundoAtual = k => { const L = mundosDe(k); return L.some(([v]) => v === cfg[k]) ? cfg[k] : 'familia'; }; // tema que não existe nesta mesa: joga com a Família
+  const nomeMundo = k => (mundosDe(k).find(([v]) => v === mundoAtual(k)) || ['', ''])[1];
+  const htmlMundo = k => `<div class="seg grande mundos${mundosDe(k).length > 5 ? ' muitos' : ''}">${mundosDe(k).map(([v, r]) => `<button class="${mundoAtual(k) === v ? 'on' : ''}" data-k="${k}" data-v='${JSON.stringify(v)}'>${r}<small>${v === 'mistura' ? 'todas as cartas' : v === 'familia' ? 'cartas reais' : v === 'fantasia' ? (ehComputador() ? 'reino e dragão' : 'Reinos de Fantasia') : v === 'musica' ? 'turnê da banda' : v === 'espaco' ? 'a nave' : v === 'ninja' ? 'a vila oculta' : v === 'heroi' ? 'capa e café' : 'sorteia'}</small></button>`).join('')}</div>`;
   function htmlChave(k) {
     const [rot, ops, nota] = OPCOES[k];
     const binario = ops.length === 2 && ops[0][0] === true;
@@ -209,12 +211,14 @@
     if (ehComputador() && !abertos.pc) { abertos.pc = 1; abertos.add('regras'); }
     else inicio.querySelectorAll('details[data-sec]').forEach(d => d.open ? abertos.add(d.dataset.sec) : abertos.delete(d.dataset.sec));
     const ops = NOMES.filter(n => n !== cfg.eu).slice(0, cfg.adversarios);
-    const resumo = [`baralho ${rotulo('mundo')[1]}`, `${pacInicial(cfg.adversarios + 1)} de Paciência`, `mão de ${cfg.maoInicial}`, `compra ${cfg.compra}`, `${!semLimite() && cfg.jogadas || 'sem limite de'} jogadas`].join(' · ');
+    const resumo = [`baralho ${nomeMundo('mundo')}`, `${pacInicial(cfg.adversarios + 1)} de Paciência`, `mão de ${cfg.maoInicial}`, `compra ${cfg.compra}`, `${!semLimite() && cfg.jogadas || 'sem limite de'} jogadas`].join(' · ');
     const sec = (id, titulo, sub, corpo) => `<details class="ini-sec" data-sec="${id}"${abertos.has(id) ? ' open' : ''}><summary><span><b>${titulo}</b><small>${esc(sub)}</small></span>${ic('fim', 'seta-sec')}</summary><div class="ini-corpo">${corpo}</div></details>`;
     const online = cfg.modo === 'online', s = REDE.sala, convidado = online && s && !REDE.host;
     const modos = `<div class="modos">${[['robos', 'Contra robôs', ehComputador() ? 'neste computador' : 'neste celular'], ['online', 'Online', 'cada um no seu']].map(([v, r, s2]) =>
       `<button class="${(cfg.modo || 'robos') === v ? 'on' : ''}" data-modo="${v}"${REDE.sala && v === 'robos' ? ' disabled' : ''}><b>${r}</b><small>${s2}</small></button>`).join('')}</div>`;
     if (ehComputador()) {
+      // v172: na mesa de 3 e 4 o baralho de saída é a Mistura; a troca é feita uma vez só, depois vale o que a pessoa escolher
+      if (!cfg.misto && !online && cfg.adversarios > 1) { cfg.misto = 1; cfg.mundo = cfg.mundoRobos = 'mistura'; salvarCfg(); return telaInicio(); }
       // v170: na mesma aba, a tela fica parada (sem a entrada de novo e no mesmo ponto da rolagem)
       const antes = inicio.querySelector('.pcm-palco'), aba0 = antes && antes.dataset.aba, rola = antes ? antes.scrollTop : 0;
       inicio.innerHTML = htmlInicioPc(ops, resumo, online, convidado, s);
@@ -285,6 +289,7 @@
       ${convidado ? `<p class="ini-nota">Quem criou a sala escolhe as regras: ${esc(resumoRegras(s.regras))}</p>` : `
       <div class="pcm-passos">${['paciencia', 'jogadas', 'invocacoes', 'maoInicial', 'compra', 'limiteMao', 'baralho'].map(htmlPasso).join('')}</div>
       <p class="nota">${semLimite() ? '' : 'Cada carta jogada ou baixada gasta 1 jogada. '}A Invocação Normal é 1 por turno; o Chamado (Invocação Especial) não conta nela. Com mais cartas que o limite no fim do turno, você descarta.</p>
+      <div class="pcm-vel"><h2>Velocidade das cartas</h2>${[1, 2, 3].map(v => `<p><b>${v}</b><span><strong>${VELOCIDADE[v][0][0].toUpperCase() + VELOCIDADE[v][0].slice(1)}.</strong> ${VELOCIDADE[v][1]}</span></p>`).join('')}</div>
       <div class="pcm-chaves">${['chegada', 'dado', 'apanhei', ...(semLimite() ? [] : ['pacGrupo']), 'vitimismo', 'fimBaralho'].map(htmlChave).join('')}</div>`}`;
     else if (aba === 'som') palco = `<div class="pcm-cab"><small>Som e ritmo</small><h1>Som e ritmo</h1></div><div class="pcm-passos">${['tempo', 'ritmo', 'som', 'musica'].map(htmlPasso).join('')}</div>
       <div class="pcm-chaves">${htmlChave('telaCheia')}</div>`;
@@ -434,7 +439,24 @@
     nitFazer();
   }
   // a cópia que voa grande (Sincro, por exemplo) usa a arte inteira
-  const arteInteira = g => g.querySelectorAll('.c-arte img[data-f]').forEach(e => { e.src = urlArte(e.dataset.f); });
+  /* v172: trocar o src recarregava a imagem e a carta ficava em branco por alguns quadros bem na hora do voo (a piscada da Sincro).
+     Agora a arte inteira entra já decodificada, no lugar da outra: se foi preparada antes, na mesma hora; senão, quando ficar pronta. */
+  const artesProntas = new Map();
+  function prepararArte(f) {
+    const u = f && urlArte(f); if (!u || artesProntas.has(u)) return;
+    const p = { im: new Image(), ok: false }; p.im.decoding = 'sync'; p.im.src = u; artesProntas.set(u, p);
+    p.im.decode().then(() => { p.ok = true; }, () => artesProntas.delete(u));
+    if (artesProntas.size > 8) artesProntas.delete(artesProntas.keys().next().value);
+  }
+  function arteInteira(g) {
+    g.querySelectorAll('.c-arte img[data-f]').forEach(e => {
+      const u = urlArte(e.dataset.f), p = artesProntas.get(u), igual = e.getAttribute('src') === u; if (igual && !(p && p.ok)) return; // mesmo com a mesma imagem, a cópia nasce em branco: a preparada entra no lugar
+      const troca = n => { for (const a of e.attributes) if (a.name !== 'src' && a.name !== 'data-nit') n.setAttribute(a.name, a.value); e.replaceWith(n); };
+      if (p && p.ok) { artesProntas.delete(u); troca(p.im); return; }
+      const n = new Image(); n.src = u; n.decode().then(() => { if (e.isConnected) troca(n); }, () => { });
+    });
+  }
+  window.ArteInteira = arteInteira; // os golpes e as cenas também fazem cópias grandes das cartas
   const arteDe = c => (c.arteB && c.fotoB && temArte(String(c.fotoB).toLowerCase()) ? String(c.fotoB).toLowerCase() : null) || (c.fotoH && S && S.historia && temArte(c.fotoH) ? c.fotoH : null) || fotosDe(c).find(temArte) || null;
   let importando = '';
   const bancoArtes = () => new Promise((res, rej) => {
@@ -564,6 +586,8 @@
   }
   /* computador: a ficha da carta no painel da esquerda, organizada como a do Master Duel:
      nome e atributo em cima; a carta pequena com nível, ATQ e DEF ao lado; a faixa do tipo; o texto */
+  // v172: o que quer dizer cada velocidade (no painel da carta e em Regras)
+  const VELOCIDADE = { 1: ['só na sua vez', 'Truque normal, Lugar e Equipamento. Você usa na sua vez, e ela não serve para responder a outra carta.'], 2: ['pode responder', 'Truque Rápido e Indireta. Entra no meio da jogada dos outros, em resposta a uma carta de velocidade 1 ou 2.'], 3: ['anula uma carta', 'Indireta que anula uma ativação. Responde a qualquer carta, e só outra de velocidade 3 responde a ela.'] };
   function fichaPc(c) {
     const p = c.tipo === 'parente';
     const st = p ? `<div class="fm-st"><span class="fm-niv">${ic('estrela')}<b>${c.nivel || 0}</b></span><span>${ic('espada')}<b>${atk(c)}</b></span><span>${ic('escudo')}<b>${def(c)}</b></span></div>`
@@ -571,7 +595,7 @@
     return `<div class="ficha-md tp-${tipoClasse(c)}">
       <div class="fm-topo"><b>${esc(c.nome)}</b>${c.attr && ICONES[c.attr] ? `<em class="c-attr at-${c.attr}">${ic(c.attr)}</em>` : ''}</div>
       <div class="fm-meio"><div class="fm-mini">${htmlCarta(c, { cls: 'fm-carta', solta: true })}</div>${st}</div>
-      <div class="fm-tipo">[${esc(tipoDe(c)).replace(/ · /g, '/')}]${hist() && !p ? `<span class="fm-vel" title="Velocidade de magia: só responde a uma carta de velocidade igual ou menor">Velocidade ${c.tipo === 'indireta' ? (c.gatilho === 'ativacao' ? 3 : 2) : c.sub === 'rapida' ? 2 : 1}</span>` : ''}</div>
+      <div class="fm-tipo">[${esc(tipoDe(c)).replace(/ · /g, '/')}]${hist() && !p ? (v => `<span class="fm-vel" title="${VELOCIDADE[v][1]}">Velocidade ${v}: ${VELOCIDADE[v][0]}</span>`)(c.tipo === 'indireta' ? (c.gatilho === 'ativacao' ? 3 : 2) : c.sub === 'rapida' ? 2 : 1) : ''}</div>
       ${marcasDe(c).length ? `<div class="fm-marcas">${marcasDe(c).map(m => `<span class="${m.mau ? 'mau' : ''}">${ic(m.i)}${esc(m.x)}</span>`).join('')}</div>` : ''}<div class="fm-texto">${textoDe(c)}${forcaDe(c)}${citadas(c)}</div>
     </div>`;
   }
@@ -637,7 +661,7 @@
       nums = `<div class="c-icone">${c.tipo === 'indireta' ? 'Indireta' : c.sub === 'lugar' ? 'Lugar' : c.sub === 'equip' ? 'Equip.' : c.sub === 'rapida' ? 'Rápido' : 'Truque'}</div>`;
     }
     const texto = textoDe(c), aj = S && !mesa.hidden && pc() ? ajusteTexto(c, tipo, texto, medida) : SEM_AJUSTE;
-    return `<div class="c-arte ${arteDe(c) ? 'foto' : ''}">${arteDe(c) ? `<img src="${!grande && hist() && nitUlt.has(arteDe(c)) ? nitUlt.get(arteDe(c)).url : urlArte(arteDe(c), grande)}" alt="" draggable="false"${hist() ? ` data-f="${arteDe(c)}"` : ''} decoding="${hist() ? 'sync' : 'async'}"${grande || FOCO[arteDe(c)] ? ` style="${grande ? `background:50% 22%/cover url('${urlArte(arteDe(c), false)}');` : ''}${FOCO[arteDe(c)] ? `--fo:${FOCO[arteDe(c)] * 100}%;--fy:${(0.36 - FOCO[arteDe(c)]) * 100}%` : ''}"` : ''}>` : `<span class="sem-arte">${ic(c.tipo === 'parente' ? 'pessoa' : c.tipo === 'indireta' ? 'armadilha' : c.sub === 'lugar' ? 'pino' : 'magia')}</span>`}${c.attr && ICONES[c.attr] ? `<em class="c-attr at-${c.attr}" title="${ATRIBUTOS[c.attr]}">${ic(c.attr)}</em>` : ''}${c.tipo !== 'parente' ? `<b class="c-selo">${ic(c.tipo === 'indireta' ? 'armadilha' : c.sub === 'lugar' ? 'pino' : c.sub === 'equip' ? 'escudo' : c.sub === 'rapida' ? 'raio' : 'magia')}</b>` : ''}</div>
+    return `<div class="c-arte ${arteDe(c) ? 'foto' : ''}">${arteDe(c) ? `<img src="${!grande && hist() && nitUlt.has(arteDe(c)) ? nitUlt.get(arteDe(c)).url : urlArte(arteDe(c), grande || hist())}" alt="" draggable="false"${hist() ? ` data-f="${arteDe(c)}"` : ''} decoding="${hist() ? 'sync' : 'async'}"${grande || FOCO[arteDe(c)] ? ` style="${grande ? `background:50% 22%/cover url('${urlArte(arteDe(c), false)}');` : ''}${FOCO[arteDe(c)] ? `--fo:${FOCO[arteDe(c)] * 100}%;--fy:${(0.36 - FOCO[arteDe(c)]) * 100}%` : ''}"` : ''}>` : `<span class="sem-arte">${ic(c.tipo === 'parente' ? 'pessoa' : c.tipo === 'indireta' ? 'armadilha' : c.sub === 'lugar' ? 'pino' : 'magia')}</span>`}${c.attr && ICONES[c.attr] ? `<em class="c-attr at-${c.attr}" title="${ATRIBUTOS[c.attr]}">${ic(c.attr)}</em>` : ''}${c.tipo !== 'parente' ? `<b class="c-selo">${ic(c.tipo === 'indireta' ? 'armadilha' : c.sub === 'lugar' ? 'pino' : c.sub === 'equip' ? 'escudo' : c.sub === 'rapida' ? 'raio' : 'magia')}</b>` : ''}</div>
       <div class="c-topo"><div class="c-nome"${aj.n}>${esc(c.nome)}</div>${c.tipo === 'parente' ? `<div class="c-nivel">${'<i></i>'.repeat(c.nivel)}</div>` : ''}</div>
       <div class="c-base"><div class="c-tipo"${aj.t}>${tipo}</div><div class="c-texto"${aj.x}>${texto}</div>${nums}</div>`;
   }
@@ -1083,7 +1107,7 @@
     mesa.classList.toggle('deitado', agora);
     mesa.classList.toggle('pc', pc());
     mesa.classList.toggle('hist', hist());
-    mesa.classList.toggle('m4', quatro());
+    mesa.classList.toggle('m4', quatro()); document.body.classList.toggle('mesa-m4', quatro());
     mesa.classList.toggle('tem-sel', hist() && !!S.ui.sel);
     campoEl.classList.toggle('pc', pc());
     document.documentElement.classList.toggle('pc', pc());
@@ -1139,8 +1163,9 @@
       // v141: o Carlos ainda achou o tabuleiro com muito zoom: as casas ficam 20% menores que o que cabe
       if (quatro()) {
         // v167: três campos inteiros em cima (casas 8 cartas de largura mais a coluna das pilhas) e o seu embaixo, do tamanho do Master Duel
-        const alt = VH() - 92 - maoPc() * .78, larg = (VW() - 48 - (nOps - 1) * 26) / nOps;
-        ow = Math.min((larg - 70) / 8.9, alt * .118, VH() * .086);
+        const alt = VH() - 92 - maoPc() * .78, larg = (VW() - 32 - (nOps - 1) * 20) / nOps;
+        ow = Math.min((larg - 58) / 8, // v172: casas mais estreitas e cartas ~20% maiores nos campos deles
+           alt * .118, VH() * .086);
         fw = Math.min(VH() * .0986, (alt - ow * 3.2 - 84) / 3.2, (VW() - 420) / 9.2);
         mesa.classList.toggle('m4-2', nOps === 2);
       }
@@ -2100,7 +2125,7 @@
         rachadura(x, y, w * 3.2);
         som.estrondo();
         fx('onda', [{ transform: `translate(${x}px,${y}px) translate(-50%,-50%) scale(.3)`, opacity: .9 }, { transform: `translate(${x}px,${y}px) translate(-50%,-50%) scale(7)`, opacity: 0 }], { duration: 650, easing: 'cubic-bezier(.1,.7,.3,1)' });
-        fx('clarao', [{ opacity: .55 }, { opacity: 0 }], { duration: 260, easing: 'ease-out' });
+        if (!hist()) fx('clarao', [{ opacity: .55 }, { opacity: 0 }], { duration: 260, easing: 'ease-out' });
         sacudirCampo(x, y, el, 1);
         mesa.animate([{ transform: 'none' }, { transform: 'translate(-9px,11px) rotate(-.4deg)' }, { transform: 'translate(8px,-7px) rotate(.35deg)' }, { transform: 'translate(-6px,5px)' }, { transform: 'translate(4px,-3px)' }, { transform: 'translate(-2px,1px)' }, { transform: 'none' }], { duration: 560, easing: 'ease-out' });
         if (navigator.vibrate) navigator.vibrate([60, 30, 90, 20, 40]);
@@ -2799,6 +2824,7 @@
     }
   }
   async function sincroFx(mats, F) {
+    if (hist()) prepararArte(arteDe(F));
     const els = mats.map(elDe).filter(Boolean);
     if (!els.length) return;
     if (hist() && FXH) return sincroHist(mats, els, F);
@@ -2875,7 +2901,7 @@
     mesa.animate([{ transform: 'none' }, { transform: 'translate(-5px,7px)' }, { transform: 'translate(4px,-4px)' }, { transform: 'translate(-2px,2px)' }, { transform: 'none' }], { duration: 300 });
     const T = s => `translate(${cx}px,${cy - 14}px) translate(-50%,-50%) scale(${s})`;
     fx('selo', [{ transform: T(.2), opacity: 0 }, { transform: T(1), opacity: 1, offset: .3 }, { transform: T(1.6), opacity: 0 }], { duration: 800, easing: 'cubic-bezier(.2,.8,.3,1)' }, `--cor:#ffd27a;width:${w * 2.4}px;height:${w * 2.4}px`);
-    for (let j = 0; j < 16; j++) {
+    if (!hist()) for (let j = 0; j < 16; j++) { // v172: na mesa nova, sem raios nem clarão na tela inteira (parecia piscada)
       const a = j / 16 * 360;
       fx('raio-luz', [{ transform: `translate(${cx}px,${cy - 14}px) rotate(${a}deg) translateX(${w * .2}px) scaleX(.2)`, opacity: 0 }, { transform: `translate(${cx}px,${cy - 14}px) rotate(${a}deg) translateX(${w * .6}px) scaleX(1)`, opacity: 1, offset: .3 }, { transform: `translate(${cx}px,${cy - 14}px) rotate(${a}deg) translateX(${w * 1.3}px) scaleX(.4)`, opacity: 0 }],
         { duration: 560, easing: 'ease-out' }, `--cor:#ffd27a;width:${w * .6}px`);
@@ -2885,7 +2911,7 @@
       fx('poeira', [{ transform: `translate(${cx}px,${cy - 14}px) scale(${s * .4})`, opacity: .9 }, { transform: `translate(${cx + Math.cos(a) * d}px,${cy - 14 + Math.sin(a) * d * .7}px) scale(${s})`, opacity: 0 }],
         { duration: 650 + Math.random() * 300, easing: 'cubic-bezier(.1,.8,.3,1)' }, 'z-index:62');
     }
-    fx('clarao', [{ opacity: .95 }, { opacity: 0 }], { duration: 420, easing: 'ease-out' });
+    if (!hist()) fx('clarao', [{ opacity: .95 }, { opacity: 0 }], { duration: 420, easing: 'ease-out' });
     centroFusao = [cx, cy - 14];
     await espera(60);
   }
@@ -3093,7 +3119,7 @@
     g.removeAttribute('data-uid');
     g.classList.remove('hov', 'sel', 'ativavel', 'aro-azul', 'aro-azul-fraco', 'pode', 'alvo');
     g.classList.add('voo-hist');
-    if (!meu) g.classList.add('voo-op');
+    if (!meu) g.classList.add('voo-op', ...(op.sobre ? ['voo-sobre'] : []));
     const KL = op.sobre ? Math.max(1, Math.min(4, Math.round(r0.width / w))) : 1; // cópia grande: desenhada maior e reduzida, para não sair borrada
     g.style.cssText = `position:absolute;left:${L0 - w * (KL - 1) / 2}px;top:${T0 - h * (KL - 1) / 2}px;margin:0;--w:${w * KL}px;width:${w * KL}px;height:${h * KL}px;transform-origin:50% 50%`;
     // a sombra fica no chão do campo, embaixo da casa, e se define enquanto a carta desce
@@ -3101,7 +3127,7 @@
     sb.className = 'sombra-voo plano';
     sb.style.cssText = `position:absolute;left:${L0}px;top:${T0}px;width:${w}px;height:${h}px`;
     caixa.append(sb, g);
-    if (KL > 1 || r0.width > w * 1.5) arteInteira(g);
+    arteInteira(g); // v172: a cópia que voa leva sempre a arte inteira
     if (op.sobre) { caixa.style.zIndex = 340; document.body.append(caixa); } else camada.append(caixa);
     // v142: como no Master Duel (medido quadro a quadro no vídeo do Carlos, 190 s): sobe rápido da mão até um pouco
     // acima da casa, mais perto da câmera (~13% maior) e com a sombra já na casa (43%); fica no alto descendo bem
@@ -3443,9 +3469,12 @@
     const E = GH.golpeDe(c).e, X = GH.PAL[E], meu = P.id === EU, d = document.createElement('div'), url = urlTela(f), sabor = String(c.sabor || '').replace(/^"|"$/g, ''), [forte, resto] = partirNome(c.nome);
     d.className = 'chefe-entra' + (meu ? '' : ' deles'); d.style.cssText = `--gf:${X.forte};--gf-claro:${X.claro};--gf-fundo:${X.fundo}`;
     d.innerHTML = `<i class="ce-fundo" style="background-image:url('${url}')"></i><i class="ce-cor"></i><div class="ce-arte"><img src="${url}" alt=""></div><i class="ce-corte"></i><div class="ce-txt"><small>${esc(c.papel || '')}</small><b>${esc(forte)}</b>${resto ? `<em>${esc(resto)}</em>` : ''}${sabor ? `<p>${esc(sabor)}</p>` : ''}</div>`;
-    document.body.append(d); som.golpeFaixa(E);
-    const s = meu ? 1 : -1, D = Math.round(1900 * Math.sqrt(R() / 1.3)), a = d.querySelector('.ce-arte'), im = a.querySelector('img'), tx = [...d.querySelectorAll('.ce-txt > *')];
-    if (im.decode) await Promise.race([im.decode().catch(() => { }), new Promise(r => setTimeout(r, 700))]);
+    // v172: a imagem carrega antes de a cena aparecer (a tela ficava preta esperando, sumia e voltava: era a piscada), e a entrada dura sempre o bastante para ler
+    { const pre = new Image(); pre.src = url; await Promise.race([pre.decode().catch(() => { }), new Promise(r => setTimeout(r, 1500))]); }
+    if (S.fim) return;
+    d.style.opacity = 0; document.body.append(d); som.golpeFaixa(E);
+    const s = meu ? 1 : -1, D = Math.round(2500 * Math.max(.88, Math.sqrt(R() / 1.3))), a = d.querySelector('.ce-arte'), im = a.querySelector('img'), tx = [...d.querySelectorAll('.ce-txt > *')];
+    if (im.decode) await Promise.race([im.decode().catch(() => { }), new Promise(r => setTimeout(r, 400))]);
     d.animate([{ opacity: 0 }, { opacity: 1, offset: .09 }, { opacity: 1, offset: .88 }, { opacity: 0 }], { duration: D, fill: 'both' });
     [a, d.querySelector('.ce-corte')].forEach(x => x.animate([{ transform: `translateX(${-s * 34}%)`, opacity: 0, easing: 'cubic-bezier(.15,.8,.25,1)' }, { transform: 'none', opacity: 1, offset: .17 }, { transform: `translateX(${s * 1.6}%)`, opacity: 1 }], { duration: D, fill: 'both' }));
     d.querySelector('.ce-fundo').animate([{ transform: `scale(1.5) translateX(${s * 5}%)` }, { transform: `scale(1.62) translateX(${-s * 3}%)` }], { duration: D, easing: 'linear', fill: 'both' });
@@ -3455,7 +3484,7 @@
     const W = VW(), H = VH(), cv = (partCanvas(), PART.cv); cv.style.zIndex = 338; setTimeout(() => { cv.style.zIndex = 335; }, D); // as peças do elemento passam na frente da arte
     GH.cena(D, (cx, t, u) => { GH.tinta(cx); for (const b of B) { const q = (u - b.at) / .6; if (q <= 0 || q >= 1) continue; GH.solta(cx, peca, b.v, (b.x + s * q * .16 * b.z) * W, H * (1.05 - q * 1.1 * b.z), b.t, b.f + q * 4, Math.min(1, q * 5, (1 - q) * 4) * .9, Math.cos(b.f + q * 7)); } });
     await Promise.race([new Promise(r => setTimeout(r, D * .9)), new Promise(r => d.addEventListener('click', r, { once: true }))]);
-    d.style.pointerEvents = 'none'; d.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 170, fill: 'forwards' }).finished.then(() => d.remove(), () => d.remove()); setTimeout(() => d.remove(), 500);
+    d.style.pointerEvents = 'none'; d.animate([{ opacity: getComputedStyle(d).opacity }, { opacity: 0 }], { duration: 170, fill: 'forwards' }).finished.then(() => d.remove(), () => d.remove()); setTimeout(() => d.remove(), 500);
     if (IM) setTimeout(() => IM.ev.chefe(P), 900);
   }
   const faixasVistas = new WeakMap(); // por duelo: quem já entrou com a faixa do golpe (depois, só o nome pequeno)
@@ -3463,7 +3492,7 @@
   function faixaGolpe(K) {
     const c = K.a, f = arteDe(c), meu = c.dono === EU, P = GH.PAL[K.G.e], d = document.createElement('div');
     d.className = 'golpe-faixa' + (meu ? '' : ' deles'); d.style.cssText = `--gf:${P.forte};--gf-claro:${P.claro};--gf-fundo:${P.fundo}`;
-    const url = f ? urlArte(f) : '';
+    const url = f ? urlTela(f) : ''; // v172: a faixa passa de 1000 px de largura; a arte de 760 saía borrada
     d.innerHTML = `<i class="gf-fundo" style="background-image:url('${url}')"></i><i class="gf-cor"></i>${f ? `<img class="gf-arte" src="${url}" alt="" style="object-position:50% ${GH.rosto(c)}%">` : ''}<div class="gf-txt"><small>${K.direto ? 'Ataque direto · ' : ''}${esc(c.nome)}</small><b>${esc(K.G.n || 'Golpe final')}</b></div>`;
     document.body.append(d);
     const D = K.duraFaixa, s = meu ? 1 : -1, e1 = 170 / D, e2 = 1 - 170 / D;
@@ -3503,7 +3532,7 @@
     if (orig.dataset.dono !== String(EU)) el.classList.add('voo-op');
     const NIT = 1.6;
     el.style.cssText = `position:fixed;left:${rr.left + rr.width / 2 - ww * NIT / 2}px;top:${rr.top + rr.height / 2 - hh * NIT / 2}px;margin:0;--w:${ww * NIT}px;width:${ww * NIT}px;height:${hh * NIT}px;z-index:300;pointer-events:none;transform:scale(${sx0 / NIT},${sy0 / NIT})`;
-    camada.append(el);
+    camada.append(el); arteInteira(el);
     orig.style.visibility = 'hidden';
     try {
       // golpe final (o que zera a Paciência): mais devagar, como se pegasse impulso, e o impacto segura mais
@@ -4428,7 +4457,7 @@
     const fila = [...new Set([eu().mao, eu().baralho, ...outros().map(P => P.baralho)].flat().map(arteDe).filter(Boolean))];
     let i = 0;
     // primeiro as minis (as da mesa), depois as grandes (as da carta aberta)
-    const urls = [...fila.map(f => urlArte(f, false)), ...fila.map(f => urlArte(f))];
+    const urls = [...fila.map(f => urlArte(f, false)), ...(hist() ? S.jogadores.flatMap(P => [...(P.extra || []), ...(P.cartorio || [])]).map(arteDe).filter(Boolean) : []).map(f => urlArte(f)), ...fila.map(f => urlArte(f))];
     const prox = () => { if (i >= urls.length) return; const im = new Image(); im.decoding = 'async'; im.onload = im.onerror = prox; im.src = urls[i++]; guardadas.push(im); };
     for (let k = 0; k < 4; k++) prox();
   }
@@ -5038,17 +5067,19 @@
         <button class="bt forte" data-xf ${ok ? '' : 'disabled'}>${F.sincro ? 'Fazer Sincro' : F.uniao ? 'Juntar' : 'Casar'}</button>`;
       nitidez();
     };
+    const soma = M => M.reduce((n, m) => n + atk(m), 0), faz = () => { if (!C.some(mesmo)) return false; const X = F, M = [...sel]; fecharCamada(); acao(() => comando({ a: X.sincro ? 'sincro' : 'casar', c: X, mats: M })); return true; };
+    let cl = ['', 0]; const duplo = k => { const t = performance.now(), d = cl[0] === k && t - cl[1] < 450; cl = d ? ['', 0] : [k, t]; return d; }; // dois cliques na carta já fazem
     const abre = uid => {
-      F = S.todas.get(uid); C = prontas.includes(F) ? combosExtra(P, F) : []; sel = C.length === 1 ? [...C[0]] : [];
+      F = S.todas.get(uid); C = prontas.includes(F) ? combosExtra(P, F) : []; sel = C.length ? [...[...C].sort((a, b) => soma(a) - soma(b))[0]] : []; // v172: já vem marcada a combinação mais fraca; dá para trocar
       cx.querySelectorAll('[data-xt]').forEach(b => b.classList.toggle('on', b.dataset.xt === uid));
       det.innerHTML = `<div class="xt-ficha">${fichaPc(F)}</div>${C.length ? '<div class="xt-quem"></div>' : `<p class="xt-falta">${esc(!disp(F) ? local(F) === 'cemiterio' ? 'Foi para o Cemitério: não volta.' : 'Já está no campo.' : livre && !S.batalha ? podeExtra(P, F) : `Precisa de ${pede(F)}. ${S.batalha ? 'Só fora da batalha.' : 'Só na sua vez.'}`)}</p>`}`;
       caberFicha(det); rodape(); nitidez();
     };
     cx.addEventListener('click', ev => {
       const o = ev.target.closest('[data-xt]'), m = ev.target.closest('[data-xm]'), f = ev.target.closest('[data-xf]');
-      if (o) { som.menu(); return abre(o.dataset.xt); }
-      if (m) { const c = S.todas.get(m.dataset.xm); som.menu(); if (sel.includes(c)) sel = sel.filter(x => x !== c); else { sel = [...sel, c]; while (sel.length > 1 && !cabe(sel)) sel.shift(); } return rodape(); }
-      if (f && C.some(mesmo)) { const X = F, M = [...sel]; fecharCamada(); acao(() => comando({ a: X.sincro ? 'sincro' : 'casar', c: X, mats: M })); }
+      if (o) { if (duplo(o.dataset.xt) && F && F.uid === o.dataset.xt && faz()) return; som.menu(); return abre(o.dataset.xt); }
+      if (m) { const c = S.todas.get(m.dataset.xm); if (duplo(m.dataset.xm)) { if (!sel.includes(c)) { sel = [...sel, c]; while (sel.length > 1 && !cabe(sel)) sel.shift(); } if (faz()) return; } som.menu(); if (sel.includes(c)) sel = sel.filter(x => x !== c); else { sel = [...sel, c]; while (sel.length > 1 && !cabe(sel)) sel.shift(); } return rodape(); }
+      if (f) faz();
     });
     abre(G[0].c.uid);
   }
@@ -5057,7 +5088,22 @@
       ${P.cemiterio.length ? `<div class="grade-cartas">${[...P.cemiterio].reverse().map(c => `<div data-ver="${c.uid}">${htmlCarta(c, { solta: true })}</div>`).join('')}</div><p class="dica-pq">${hist() ? 'Clique' : 'Toque'} numa carta para ver o efeito.</p>` : '<p style="color:var(--txt2)">Vazio.</p>'}</div></div>`);
   }
   // campo de um adversário ampliado: o mesmo campo da mesa, só que grande (como um zoom); tocar numa carta abre para ler
+  /* v172 · mesa de 3 e 4 no computador: o campo do adversário aberto na tela inteira, com as cartas de pé e no tamanho de ler.
+     O duelo espera enquanto ele está aberto. As setas passam para o próximo adversário; clicar numa carta abre ela inteira. */
+  function verCampo4(P) {
+    const V = outros(), k = V.indexOf(P), vz = d => V[(k + d + V.length) % V.length];
+    const casa = c => !c ? '<div class="cp-casa"></div>' : `<div class="cp-casa${c.defesa ? ' def' : ''}">${c.moita ? `<div class="cp-c">${htmlCarta(c, { solta: true, virada: true, semPos: true })}</div>` : `<button class="cp-c" data-cp="${c.uid}">${htmlCarta(c, { solta: true, semPos: true })}</button>`}<small>${c.moita ? 'Virada' : c.tipo === 'parente' ? `<b class="${atk(c) > c.atk ? 'up' : atk(c) < c.atk ? 'down' : ''}">${atk(c)}</b> / <b class="${def(c) > c.def ? 'up' : def(c) < c.def ? 'down' : ''}">${def(c)}</b>${c.defesa ? ' · em defesa' : ''}` : esc(c.tipo === 'indireta' ? 'Indireta' : c.sub === 'lugar' ? 'Lugar' : c.sub === 'equip' ? 'Equipamento' : 'Truque')}</small>${marcasHist(c)}</div>`;
+    abrirCamada(`<div class="fundo-escuro"><div class="painel cp" style="--cor:${COR[P.nome]}"><header><button class="cp-seta" data-cv="-1" aria-label="Campo de ${esc(vz(-1).nome)}">‹</button><span class="av">${av(P.nome)}</span><div><h3>Campo de ${esc(P.nome.split(/[ ,]/)[0])}</h3><p>${P.fora ? 'Saiu do jogo' : `${Math.max(0, P.paciencia)} de Paciência`} · ${P.mao.length} na mão · ${P.baralho.length} no baralho · ${P.cemiterio.length} no Cemitério</p></div><button class="cp-seta" data-cv="1" aria-label="Campo de ${esc(vz(1).nome)}">›</button></header>
+      <div class="cp-campo"><div class="cp-l">${P.monstros.map(casa).join('')}</div><div class="cp-l">${P.fundo.map(casa).join('')}</div></div></div></div>`);
+    const cx = camada.querySelector('.cp');
+    cx.addEventListener('click', ev => {
+      const s = ev.target.closest('[data-cv]'), c = ev.target.closest('[data-cp]');
+      if (s) { som.menu(); verCampo4(vz(+s.dataset.cv)); return; }
+      if (c) { ev.stopPropagation(); abrirCamada(`<div class="fundo-escuro" data-volta="campo" data-jog="${P.id}">${htmlCarta(S.todas.get(c.dataset.cp), { cls: 'z-zoom', solta: true })}</div>`); }
+    });
+  }
   function verCampo(P) {
+    if (quatro()) return verCampo4(P);
     const orig = mesa.querySelector(`.op[data-jog="${P.id}"]`);
     if (!orig) return;
     const r = orig.getBoundingClientRect();
@@ -5215,6 +5261,8 @@
   /* ================= toques na mesa ================= */
   // "Ver o placar" (assistindo): a mesa se refaz o tempo todo na vez dos robôs, então vale o toque ao apertar
   mesa.addEventListener('pointerdown', ev => { if (ev.target.closest('.bt-placar')) { ev.preventDefault(); pararDeAssistir(); } });
+  let ultClique = ['', 0];
+  const duploNa = k => { const t = performance.now(), d = ultClique[0] === k && t - ultClique[1] < 450; ultClique = d ? ['', 0] : [k, t]; return d; };
   mesa.addEventListener('click', ev => {
     if (!S) return;
     if (Date.now() - soltouEm < 400) return;
@@ -5258,6 +5306,7 @@
     if (ui.descarte) {
       if (cartaEl && t.closest('.mao')) {
         const u = cartaEl.dataset.uid, d = ui.descarte;
+        if (hist() && duploNa(u)) { d.sel.add(u); if (d.sel.size === d.n) return d.ok(); render(); return; }
         if (d.sel.has(u)) d.sel.delete(u); else if (d.sel.size < d.n) d.sel.add(u);
         som.marcar();
         render();
@@ -5304,6 +5353,11 @@
     if (cartaEl) {
       const c = S.todas.get(cartaEl.dataset.uid);
       if (!c) return;
+      // v172: dois cliques numa carta sua fazem o principal dela (invocar, ativar, baixar a Indireta, atacar na batalha)
+      if (hist() && duploNa(c.uid) && c.dono === EU && S.vez === EU && !ui.ocupado && !ui.solta) {
+        const L = acoesHumano(c).filter(a => !a.off), q = L.find(a => /forte/.test(a.cls || '') && !/casar/.test(a.cls || '')) || (S.batalha && L[0]);
+        if (q) { fecharFlut(); q.fn(); return; }
+      }
       // um toque já amplia a carta (as suas do campo trazem embaixo o que dá para fazer). Jogar é arrastando.
       if (visivelPraMim(c)) zoom(c);
       return;

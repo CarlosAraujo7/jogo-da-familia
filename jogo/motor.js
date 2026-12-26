@@ -555,7 +555,7 @@
   }
   function alvosPossiveis(P, tipo, c) {
     // efeito só mira Personagem virado para cima: o virado ninguém sabe quem é (pedido do Carlos, 19/12/2026)
-    if (tipo === 'parenteAdv') return adversarios(P).flatMap(x => x.monstros.filter(m => m && !m.moita));
+    if (tipo === 'parenteAdv') return adversarios(P).flatMap(x => x.monstros.filter(m => m && !m.moita && !(c && c.fx === 'destruir' && c.nivelMax && (m.nivel || 4) > c.nivelMax)));
     if (tipo === 'parenteAdv4') return adversarios(P).flatMap(x => x.monstros.filter(m => m && !m.moita && (m.nivel || 4) <= 4));
     if (tipo === 'parenteMeu') return P.monstros.filter(m => m && !m.moita);
     if (tipo === 'parenteQualquer') return S.jogadores.filter(x => !x.fora).flatMap(x => x.monstros.filter(m => m && !m.moita));
@@ -2274,18 +2274,19 @@
     // v171: os temas novos (MUNDOS_PC) só existem na mesa de 3 ou 4 do computador
     const vale = m => !!MUNDOS[m] && prontoM(m) && (!(globalThis.MUNDOS_PC || {})[m] || (S.nova && !HIST));
     const prontos = Object.keys(MUNDOS).filter(vale);
-    const mundoDe = P => { const m = S.humanos.has(P.id) ? cfg.mundo : cfg.mundoRobos; return m === 'surpresa' ? prontos[Math.floor(Math.random() * prontos.length)] : (vale(m) ? m : 'familia'); };
+    // v172: 'mistura' (cartas de todos os mundos) também só na mesa de 3 ou 4 do computador
+    const mundoDe = P => { const m = S.humanos.has(P.id) ? cfg.mundo : cfg.mundoRobos; if (m === 'mistura' && S.nova && !HIST && globalThis.baralhoMistura) return m; return m === 'surpresa' ? prontos[Math.floor(Math.random() * prontos.length)] : (vale(m) ? m : 'familia'); };
     // v166: "Duelar de novo" joga o mesmo capítulo com outro sorteio de cartas
     const vez = HIST ? (HIST.vezes = (HIST.vezes || 0) + 1) - 2 : -1, sorteado = HIST && (vez >= 0 && HIST.outros && HIST.outros.length ? HIST.outros[vez % HIST.outros.length] : HIST.baralhos);
     if (HIST) for (const P of S.jogadores) { P.attr = 'familia'; P.mundo = HIST.mundo || 'fantasia'; P.lado = HIST.lados[P.nome]; P.baralho = embaralhar(sorteado[P.nome].filter(id => CARTAS[id]).map(id => novaCarta(id, P.id))); }
-    else for (const P of S.jogadores) { let L = comSorte(() => baralhoDoMundo(mundoDe(P), cfg.baralho)); if (S.nova && globalThis.comDuplas) L = comDuplas(L, L.mundo || 'familia'); P.attr = L.attr; P.mundo = L.mundo || 'familia'; P.baralho = embaralhar(L.map(id => novaCarta(id, P.id))); }
+    else for (const P of S.jogadores) { const mm = mundoDe(P); let L = comSorte(() => mm === 'mistura' ? baralhoMistura(cfg.baralho) : baralhoDoMundo(mm, cfg.baralho)); if (mm === 'mistura') P.extraIds = L.extra; else if (S.nova && globalThis.comDuplas) L = comDuplas(L, L.mundo || 'familia'); P.attr = L.attr; P.mundo = L.mundo || 'familia'; P.baralho = embaralhar(L.map(id => novaCarta(id, P.id))); }
     // v151: no Modo História, a 2ª cópia (4ª, ...) de uma carta com fotoB usa a segunda versão da arte (pedido de 19/12: artes mais variadas dos 4)
     if (HIST) for (const P of S.jogadores) { const n = {}; for (const c of P.baralho) if (c.fotoB) c.arteB = ((n[c.id] = (n[c.id] || 0) + 1) % 2 === 0); }
-    log(S.historia && S.historia.titulo ? `${S.historia.capitulo ? S.historia.capitulo + ': ' : ''}${S.historia.titulo}.` : S.jogadores.map(P => `${P.nome}: ${MUNDOS[P.mundo]}`).join(' · ') + '.');
+    log(S.historia && S.historia.titulo ? `${S.historia.capitulo ? S.historia.capitulo + ': ' : ''}${S.historia.titulo}.` : S.jogadores.map(P => `${P.nome}: ${MUNDOS[P.mundo] || 'Mistura'}`).join(' · ') + '.');
     const mesaNova = S.nova && !HIST; // v169: na mesa de 3 ou 4 há mais Fusões e duas cópias de cada Sincro de 3 e 4 estrelas
     for (const P of S.jogadores) P.cartorio = Object.keys({ ...globalThis.FUSOES, ...(mesaNova && globalThis.FUSOES_MESA) }).map(id => novaFusao(id, P.id));
     // Modo História: cada lado tem o seu baralho extra de Sincros
-    for (const P of S.jogadores) P.extra = S.nova ? Object.keys(globalThis.SINCROS || {}).filter(id => (!HIST || globalThis.SINCROS[id].lado === P.lado) && (globalThis.SINCROS[id].mundo || 'fantasia') === P.mundo).flatMap(id => mesaNova && globalThis.SINCROS[id].nivel >= 3 && !globalThis.SINCROS[id].juntos ? [id, id] : [id]).map(id => novaSincro(id, P.id)) : [];
+    for (const P of S.jogadores) P.extra = P.extraIds ? P.extraIds.map(id => novaSincro(id, P.id)) : S.nova ? Object.keys(globalThis.SINCROS || {}).filter(id => (!HIST || globalThis.SINCROS[id].lado === P.lado) && (globalThis.SINCROS[id].mundo || 'fantasia') === P.mundo).flatMap(id => mesaNova && globalThis.SINCROS[id].nivel >= 3 && !globalThis.SINCROS[id].juntos ? [id, id] : [id]).map(id => novaSincro(id, P.id)) : [];
     S.inicio = S.vez = Math.floor(sorte() * S.jogadores.length);
     if (tela.estado) tela.estado(S, EU, cfg);
     if (tela.abrirMesa) tela.abrirMesa();
