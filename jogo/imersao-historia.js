@@ -64,7 +64,7 @@ window.ImersaoHistoria = function (T) {
   // da posição na imagem (em %) para o canvas, com o mesmo corte do background-size: cover e o scale(1.02) do cenário
   function px(x, y) { const s = Math.max(W / 16, H / 9), iw = 16 * s, ih = 9 * s; return [W / 2 + (iw * (x / 100 - .5)) * 1.02, H / 2 + (ih * (y / 100 - .5)) * 1.02]; }
   const larg = p => Math.max(W / 16, H / 9) * 16 * p / 100, alt = p => Math.max(W / 16, H / 9) * 9 * p / 100;
-  function medir() { W = Math.ceil(innerWidth * Q); H = Math.ceil(innerHeight * Q); if (cv.width !== W || cv.height !== H) { cv.width = W; cv.height = H; } }
+  function medir() { W = Math.ceil(T.VW() * Q); H = Math.ceil(T.VH() * Q); if (cv.width !== W || cv.height !== H) { cv.width = W; cv.height = H; } }
   function nascer() {
     const m = nivel === 2 ? 1 : .5, E = H / 540;
     itens = { po: [], brasas: [], nevoa: [], cai: [], nuvens: [] };
@@ -211,10 +211,10 @@ window.ImersaoHistoria = function (T) {
     d.innerHTML = (u ? `<img class="fh-rosto" src="${u}" alt="">` : '') + `<div class="fh-txt">${T.esc(txt)}</div>`;
     // o botão da habilidade fica colado no painel: o balão sai depois dele, para não tampar
     const hb = document.querySelector('.mesa .cap-hab.' + (meu ? 'meu' : 'deles')), h = hb && hb.getBoundingClientRect(), tem = h && h.height, topo = tem ? Math.min(r.top, h.top) : r.top, base = tem ? Math.max(r.bottom, h.bottom) : r.bottom;
-    if (meu) d.style.cssText = `left:${r.left + 6}px;bottom:${innerHeight - topo + 14}px`; else d.style.cssText = `right:${innerWidth - r.right + 6}px;top:${base + 14}px`;
+    if (meu) d.style.cssText = `left:${r.left + 6}px;bottom:${T.VH() - topo + 14}px`; else d.style.cssText = `right:${T.VW() - r.right + 6}px;top:${base + 14}px`;
     d.style.setProperty('--cor', (el.style.getPropertyValue('--cor') || '').trim() || '#d9b26a'); document.body.append(d); justa(d.querySelector('.fh-txt'));
     // na mesa de 3 e 4 a fala sai de baixo do campo de quem falou, para não tampar as cartas dele
-    if (mesa4 && !meu) { const c = el.querySelector('.op-campo'), b = c && c.getBoundingClientRect(); if (b) { d.style.right = 'auto'; d.style.left = Math.max(12, Math.min(innerWidth - d.offsetWidth - 12, b.left + b.width / 2 - d.offsetWidth / 2)) + 'px'; d.style.top = b.bottom + 14 + 'px'; } }
+    if (mesa4 && !meu) { const c = el.querySelector('.op-campo'), b = c && c.getBoundingClientRect(); if (b) { d.style.right = 'auto'; d.style.left = Math.max(12, Math.min(T.VW() - d.offsetWidth - 12, b.left + b.width / 2 - d.offsetWidth / 2)) + 'px'; d.style.top = b.bottom + 14 + 'px'; } }
     const D = lim(1600 + txt.length * 58, 2600, 5000), y = meu ? 8 : -8;
     falando.set(P.id, agora + D);
     d.animate([{ opacity: 0, transform: `translateY(${y}px) scale(.94)`, easing: 'cubic-bezier(.2,.8,.3,1)' }, { opacity: 1, transform: 'none', offset: 190 / D }, { opacity: 1, transform: 'none', offset: 1 - 200 / D }, { opacity: 0, transform: `translateY(${y * .5}px)` }], { duration: D, fill: 'both' }).finished.then(() => d.remove(), () => d.remove());

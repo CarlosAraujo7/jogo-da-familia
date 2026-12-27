@@ -12,7 +12,7 @@
   const PADRAO = {
     eu: 'Carlos', adversarios: 3, paciencia: 8000, baralho: 40, maoInicial: 5, compra: 1, limiteMao: 6,
     jogadas: 4, espacos: 8, invocacoes: 1, tempo: 15, ritmo: 'normal', chegada: true, dado: true, fimBaralho: 'reembaralhar', tema: 'escuro',
-    tabuleiro: 'auto', som: true, musica: true, telaCheia: true, tela: 'pe', layoutOps: 'faixas', apanhei: true, vitimismo: true, pacGrupo: true, versao: 6,
+    tabuleiro: 'auto', som: true, musica: true, telaCheia: true, tela: 'pe', apanhei: true, vitimismo: true, versao: 6,
     mundo: 'familia', mundoRobos: 'familia',
   };
   const RITMO = { calmo: 1.5, normal: 1, rapido: 0.55 };
@@ -107,7 +107,6 @@
   });
 
   let cfg = carregarCfg();
-  tela.mesaNova = () => pc(); // v167: no computador, a mesa de 3 ou 4 usa o duelo do Modo História
   tela.escudoQuebra = c => escudoQuebra(c); // v171
   Motor.ligar(tela, cfg);
   let S = null;
@@ -138,8 +137,6 @@
     eu: ['Quem é você?', NOMES.map(n => [n, n])],
     adversarios: ['Contra quantos?', [[1, '1', 'X1'], [2, '2', 'trio'], [3, '3', 'os quatro']]],
     paciencia: ['Paciência (vida)', [[4000, '4000'], [6000, '6000'], [8000, '8000']]],
-    espacos: ['Espaços no campo', [[6, '6', '3 + 3'], [8, '8', '4 + 4'], [10, '10', '5 + 5']]],
-    jogadas: ['Jogadas por turno', [[3, '3'], [4, '4'], [5, '5'], [6, '6'], [0, '∞', 'sem limite']]],
     invocacoes: ['Invocações por turno', [[1, '1'], [2, '2'], [0, '∞', 'sem limite']]],
     maoInicial: ['Mão no começo', [[4, '4'], [5, '5'], [6, '6'], [7, '7']]],
     compra: ['Compra por turno', [[1, '1'], [2, '2'], [3, '3']]],
@@ -151,7 +148,6 @@
     chegada: ['Rodada de chegada', [[true, 'Sim'], [false, 'Não']], 'Ninguém ataca na 1ª rodada. No 1x1, só quem começa não ataca.'],
     dado: ['Dado para a ordem', [[true, 'Sim'], [false, 'Não']], 'Antes do duelo, cada um rola um dado: quem tirar mais começa.'],
     apanhei: ['"Já apanhei hoje"', [[true, 'Sim'], [false, 'Não']], 'Com 3 ou mais: quem já apanhou de 2 jogadores diferentes fica protegido até a vez dele. Quem está sem Personagens no campo fica protegido depois de apanhar de 1.'],
-    pacGrupo: ['Paciência no grupo', [[true, 'Menor'], [false, 'Igual']], 'Com 3 jogadores, cada um começa com 500 a menos; com 4, com 1000 a menos. A partida fica mais curta.'],
     vitimismo: ['Vitimismo', [[true, 'Sim'], [false, 'Não']], 'Quem tem a menor Paciência (até metade da Coroa) compra 1 a mais.'],
     tempo: ['Tempo para responder', [[8, '8 s'], [15, '15 s'], [20, '20 s'], [0, '∞', 'sem limite']]],
     ritmo: ['Velocidade dos robôs', [['calmo', 'Calma'], ['normal', 'Normal'], ['rapido', 'Rápida']]],
@@ -160,27 +156,22 @@
     telaCheia: ['Tela cheia ao abrir', [[true, 'Sim'], [false, 'Não']], 'No computador, o jogo ocupa a tela toda no primeiro clique.'],
     musica: ['Música de fundo', [[true, 'Ligada'], [false, 'Desligada']], 'Bem baixinha, com o clima do seu baralho.'],
     tela: ['Celular', [['pe', 'Em pé'], ['deitado', 'Deitado']], 'A mesa fica do jeito escolhido, mesmo que o celular esteja na outra posição.'],
-    layoutOps: ['Adversários na tela', [['faixas', 'Faixas'], ['grade', 'Lado a lado']]],
   };
   const GRUPOS = [
-    ['A mesa', ['paciencia', 'espacos', 'jogadas', 'invocacoes'], 'Cada carta jogada ou baixada gasta 1 jogada. Ativar carta que já está no campo não gasta.'],
+    ['A mesa', ['paciencia', 'invocacoes']],
     ['As cartas', ['maoInicial', 'compra', 'limiteMao', 'baralho', 'fimBaralho']],
-    ['Tela e ritmo', ['tempo', 'ritmo', 'tema', 'som', 'tela', 'layoutOps']],
+    ['Tela e ritmo', ['tempo', 'ritmo', 'tema', 'som', 'tela']],
   ];
   const rotulo = (k, v = cfg[k]) => { const o = OPCOES[k][1].find(x => String(x[0]) === String(v)) || OPCOES[k][1][0]; return o; };
 
-  // v170: na mesa de 3 e 4 no computador todos começam com a Paciência inteira, então a regra de Paciência menor some das opções
-  const semLimite = () => ehComputador() && cfg.modo !== 'online' && cfg.adversarios > 1; // v169: a mesa de 3 e 4 no computador
   function htmlPasso(k) {
-    if (k === 'jogadas' && semLimite()) return '';
     const [rot, ops] = OPCOES[k], o = rotulo(k);
     return `<div class="passo"><small>${rot}</small><div class="passo-ctl">
       <button data-passo="${k}" data-d="-1" aria-label="Menos">‹</button><b>${esc(o[1])}${o[2] ? `<i>${esc(o[2])}</i>` : ''}</b><button data-passo="${k}" data-d="1" aria-label="Mais">›</button>
     </div></div>`;
   }
   // escolha do mundo do baralho (Família, Fantasia ou Surpresa)
-  // v171: os temas novos só aparecem no computador, com 3 ou 4 na mesa
-  const mundosDe = k => { const L = OPCOES[k][1]; if (!ehComputador() || cfg.adversarios < 2 || cfg.modo === 'online' || !window.MUNDOS_PC) return L; const curto = { ninja: 'Ninja', heroi: 'Heroínas' }; return [['mistura', 'Mistura'], ...L.slice(0, -1), ...Object.keys(MUNDOS_PC).filter(prontoM).map(m => [m, curto[m]]), L[L.length - 1]]; };
+  const mundosDe = k => { const L = OPCOES[k][1]; if (!window.MUNDOS_PC) return L; const curto = { ninja: 'Ninja', heroi: 'Heroínas' }; return [['mistura', 'Mistura'], ...L.slice(0, -1), ...Object.keys(MUNDOS_PC).filter(prontoM).map(m => [m, curto[m]]), L[L.length - 1]]; };
   const mundoAtual = k => { const L = mundosDe(k); return L.some(([v]) => v === cfg[k]) ? cfg[k] : 'familia'; }; // tema que não existe nesta mesa: joga com a Família
   const nomeMundo = k => (mundosDe(k).find(([v]) => v === mundoAtual(k)) || ['', ''])[1];
   const htmlMundo = k => `<div class="seg grande mundos${mundosDe(k).length > 5 ? ' muitos' : ''}">${mundosDe(k).map(([v, r]) => `<button class="${mundoAtual(k) === v ? 'on' : ''}" data-k="${k}" data-v='${JSON.stringify(v)}'>${r}<small>${v === 'mistura' ? 'todas as cartas' : v === 'familia' ? 'cartas reais' : v === 'fantasia' ? (ehComputador() ? 'reino e dragão' : 'Reinos de Fantasia') : v === 'musica' ? 'turnê da banda' : v === 'espaco' ? 'a nave' : v === 'ninja' ? 'a vila oculta' : v === 'heroi' ? 'capa e café' : 'sorteia'}</small></button>`).join('')}</div>`;
@@ -196,14 +187,14 @@
   // tabuleiros para escolher: os feitos para isso primeiro, depois os cenários dos Lugares
   const TABULEIROS = { auto: 'Automático', mesa: 'Crochê, de noite', 'mesa-dia': 'Crochê, de dia', chita: 'Chita', feltro: 'Feltro verde', varanda: 'Varanda' };
   const nomeTabuleiro = id => TABULEIROS[id || 'auto'] || (CARTAS[id] ? CARTAS[id].nome : id);
-  const ordemTabuleiros = () => [...Object.keys(TABULEIROS).filter(id => CAMPOS.has(id)), ...[...CAMPOS].filter(id => !TABULEIROS[id] && (pc() || !/^(nin|her)[A-Z]/.test(id))).sort((a, b) => nomeTabuleiro(a).localeCompare(nomeTabuleiro(b)))];
+  const ordemTabuleiros = () => [...Object.keys(TABULEIROS).filter(id => CAMPOS.has(id)), ...[...CAMPOS].filter(id => !TABULEIROS[id] && true).sort((a, b) => nomeTabuleiro(a).localeCompare(nomeTabuleiro(b)))];
 
   /* Tela inicial: o essencial na frente (quem joga, contra quantos, começar). Regras e tela ficam recolhidas. */
   const abertos = new Set();
   function telaInicio() {
     try { som.musica.esquecer(); } catch (e) { } // na primeira abertura o som ainda nem existe
     mesa.hidden = true; inicio.hidden = false;
-    if (REDE.host && REDE.sala) mandarSala(); // regras mudadas por quem criou a sala chegam a todos
+    if (REDE.host && REDE.sala) mandarSala(); else dizerMesa(); // regras mudadas por quem criou a sala chegam a todos
     aplicarGiro();
     aplicarTema();
     atualizarCampo();
@@ -211,14 +202,14 @@
     if (ehComputador() && !abertos.pc) { abertos.pc = 1; abertos.add('regras'); }
     else inicio.querySelectorAll('details[data-sec]').forEach(d => d.open ? abertos.add(d.dataset.sec) : abertos.delete(d.dataset.sec));
     const ops = NOMES.filter(n => n !== cfg.eu).slice(0, cfg.adversarios);
-    const resumo = [`baralho ${nomeMundo('mundo')}`, `${pacInicial(cfg.adversarios + 1)} de Paciência`, `mão de ${cfg.maoInicial}`, `compra ${cfg.compra}`, `${!semLimite() && cfg.jogadas || 'sem limite de'} jogadas`].join(' · ');
+    const resumo = [`baralho ${nomeMundo('mundo')}`, `${pacInicial(cfg.adversarios + 1)} de Paciência`, `mão de ${cfg.maoInicial}`, `compra ${cfg.compra}`, 'sem limite de jogadas'].join(' · ');
     const sec = (id, titulo, sub, corpo) => `<details class="ini-sec" data-sec="${id}"${abertos.has(id) ? ' open' : ''}><summary><span><b>${titulo}</b><small>${esc(sub)}</small></span>${ic('fim', 'seta-sec')}</summary><div class="ini-corpo">${corpo}</div></details>`;
     const online = cfg.modo === 'online', s = REDE.sala, convidado = online && s && !REDE.host;
     const modos = `<div class="modos">${[['robos', 'Contra robôs', ehComputador() ? 'neste computador' : 'neste celular'], ['online', 'Online', 'cada um no seu']].map(([v, r, s2]) =>
       `<button class="${(cfg.modo || 'robos') === v ? 'on' : ''}" data-modo="${v}"${REDE.sala && v === 'robos' ? ' disabled' : ''}><b>${r}</b><small>${s2}</small></button>`).join('')}</div>`;
+    // v172: o baralho de saída é a Mistura; a troca é feita uma vez só, depois vale o que a pessoa escolher
+    if (!cfg.misto && !online) { cfg.misto = 1; cfg.mundo = cfg.mundoRobos = 'mistura'; salvarCfg(); return telaInicio(); }
     if (ehComputador()) {
-      // v172: na mesa de 3 e 4 o baralho de saída é a Mistura; a troca é feita uma vez só, depois vale o que a pessoa escolher
-      if (!cfg.misto && !online && cfg.adversarios > 1) { cfg.misto = 1; cfg.mundo = cfg.mundoRobos = 'mistura'; salvarCfg(); return telaInicio(); }
       // v170: na mesma aba, a tela fica parada (sem a entrada de novo e no mesmo ponto da rolagem)
       const antes = inicio.querySelector('.pcm-palco'), aba0 = antes && antes.dataset.aba, rola = antes ? antes.scrollTop : 0;
       inicio.innerHTML = htmlInicioPc(ops, resumo, online, convidado, s);
@@ -227,7 +218,7 @@
       return;
     }
     inicio.innerHTML = `
-      <header class="ini-topo"><img src="icones/icone-192.png?v=5" alt=""><div><small>${online ? 'Duelo online' : 'Mesa de teste'}</small><h1>Duelo</h1></div></header>${matchMedia('(min-width: 1000px) and (pointer: fine)').matches ? `<button class="ini-linha" data-aba="historia" style="width:100%;margin-bottom:14px">${ic('livro')}<span><b>Modo História</b><small>Carlos x Virna: fantasia e espaço</small></span>${ic('fim', 'seta-sec')}</button>` : ''}
+      <header class="ini-topo"><img src="icones/icone-192.png?v=5" alt=""><div><small>${online ? 'Duelo online' : 'Mesa de teste'}</small><h1>Duelo</h1></div></header><button class="ini-linha" data-aba="historia" style="width:100%;margin-bottom:14px">${ic('livro')}<span><b>Modo História</b><small>Carlos x Virna: fantasia e espaço</small></span>${ic('fim', 'seta-sec')}</button>
       ${modos}
       ${online ? htmlOnline() : `<section class="ini-quem">
         <h2>Quem é você?</h2>
@@ -242,12 +233,11 @@
       <div class="comecar"><button class="btn-grande" data-acao="comecar">${ic('play')} Começar duelo</button><p>${esc(resumo)}</p></div>`}
       <nav class="ini-mais">
         ${convidado ? `<div class="ini-sec regras-sala"><div><b>Regras de quem criou a sala</b><small>${esc(resumoRegras(s.regras))}</small></div></div>` : sec('regras', 'Regras', resumo, `
-          ${online ? `<h2 class="ini-h2">Baralho das pessoas</h2>${htmlMundo('mundo')}<h2 class="ini-h2">Baralho dos robôs</h2>${htmlMundo('mundoRobos')}` : ''}
-          <div class="passos">${['paciencia', 'jogadas', 'invocacoes', ...(ehComputador() && !online ? [] : ['espacos']), 'maoInicial', 'compra', 'limiteMao', 'baralho'].map(htmlPasso).join('')}</div>
-          <p class="nota">${semLimite() ? '' : 'Cada carta jogada ou baixada gasta 1 jogada. '}A Invocação Normal é 1 por turno; o Chamado (Invocação Especial) não conta nela. Com mais cartas que o limite no fim do turno, você descarta.</p>
-          ${['chegada', 'dado', 'apanhei', 'pacGrupo', 'vitimismo'].map(htmlChave).join('')}
+          <div class="passos">${['paciencia', 'invocacoes', 'maoInicial', 'compra', 'limiteMao', 'baralho'].map(htmlPasso).join('')}</div>
+          <p class="nota">A Invocação Normal é 1 por turno; o Chamado (Invocação Especial) não conta nela. Com mais cartas que o limite no fim do turno, você descarta.</p>
+          ${['chegada', 'dado', 'apanhei', 'vitimismo'].map(htmlChave).join('')}
           ${htmlChave('fimBaralho')}`)}
-        ${sec('tela', ehComputador() ? 'Som e ritmo' : 'Tela e ritmo', `${ehComputador() ? (cfg.som === false ? 'Sem som' : 'Sons ligados') : temaClaro() ? 'Claro' : 'Escuro'} · robôs ${rotulo('ritmo')[1].toLowerCase()}`, `<div class="passos">${(ehComputador() ? ['tempo', 'ritmo', 'som', 'musica'] : ['tempo', 'ritmo', 'tema', 'som', 'tela', 'layoutOps']).map(htmlPasso).join('')}</div>`)}
+        ${sec('tela', ehComputador() ? 'Som e ritmo' : 'Tela e ritmo', `${ehComputador() ? (cfg.som === false ? 'Sem som' : 'Sons ligados') : temaClaro() ? 'Claro' : 'Escuro'} · robôs ${rotulo('ritmo')[1].toLowerCase()}`, `<div class="passos">${(ehComputador() ? ['tempo', 'ritmo', 'som', 'musica'] : ['tempo', 'ritmo', 'tema', 'som', 'musica', 'tela']).map(htmlPasso).join('')}</div>`)}
         ${sec('tabuleiro', 'Tabuleiro', nomeTabuleiro(cfg.tabuleiro), `<p class="ini-nota">Um Lugar com cenário próprio troca o tabuleiro durante o duelo.</p><div class="tab-esc">${['auto', ...ordemTabuleiros()].map(id =>
           `<button class="${String(cfg.tabuleiro || 'auto') === id ? 'on' : ''}" data-k="tabuleiro" data-v='${JSON.stringify(id)}'><i style="background-image:url('${urlMini(id === 'auto' ? (temaClaro() && CAMPOS.has('mesa-dia') ? 'mesa-dia' : 'mesa') : id)}')"></i><small>${esc(nomeTabuleiro(id))}</small></button>`).join('')}</div>`)}
         ${sec('fotos', 'Fotos de perfil', 'Uma foto para cada jogador, guardada neste celular', `<div class="fotos-perfil">${NOMES.map(n => `<button class="foto-p" data-foto="${esc(n)}" style="--cor:${COR[n]}"><span class="av">${av(n)}</span><small>${FOTOS[n] ? 'trocar' : 'pôr a sua'}</small></button>`).join('')}</div>`)}
@@ -265,7 +255,7 @@
       ['online', 'familia', 'Duelo online', 'cada um no seu aparelho'],
       ['historia', 'livro', 'Modo História', 'Carlos x Virna: fantasia e espaço'],
       ['cartas', 'olho', 'Cartas', 'ver todas as cartas'],
-      ['regras', 'lista', 'Regras', 'Paciência, jogadas, mão…'],
+      ['regras', 'lista', 'Regras', 'Paciência, mão, baralho…'],
       ['som', 'som', 'Som e ritmo', cfg.som === false ? 'sem som' : 'sons e músicas'],
       ['tabuleiro', 'pino', 'Tabuleiro', nomeTabuleiro(cfg.tabuleiro)],
       ['fotos', 'pessoa', 'Fotos de perfil', 'uma para cada jogador'],
@@ -287,10 +277,10 @@
     else if (aba === 'online') palco = `<div class="pcm-cab"><small>Online</small><h1>Duelo online</h1></div><div class="pcm-online">${htmlOnline()}</div>`;
     else if (aba === 'regras') palco = `<div class="pcm-cab"><small>Regras</small><h1>Como a mesa funciona</h1><p>${esc(resumo)}</p></div>
       ${convidado ? `<p class="ini-nota">Quem criou a sala escolhe as regras: ${esc(resumoRegras(s.regras))}</p>` : `
-      <div class="pcm-passos">${['paciencia', 'jogadas', 'invocacoes', 'maoInicial', 'compra', 'limiteMao', 'baralho'].map(htmlPasso).join('')}</div>
-      <p class="nota">${semLimite() ? '' : 'Cada carta jogada ou baixada gasta 1 jogada. '}A Invocação Normal é 1 por turno; o Chamado (Invocação Especial) não conta nela. Com mais cartas que o limite no fim do turno, você descarta.</p>
+      <div class="pcm-passos">${['paciencia', 'invocacoes', 'maoInicial', 'compra', 'limiteMao', 'baralho'].map(htmlPasso).join('')}</div>
+      <p class="nota">A Invocação Normal é 1 por turno; o Chamado (Invocação Especial) não conta nela. Com mais cartas que o limite no fim do turno, você descarta.</p>
       <div class="pcm-vel"><h2>Velocidade das cartas</h2>${[1, 2, 3].map(v => `<p><b>${v}</b><span><strong>${VELOCIDADE[v][0][0].toUpperCase() + VELOCIDADE[v][0].slice(1)}.</strong> ${VELOCIDADE[v][1]}</span></p>`).join('')}</div>
-      <div class="pcm-chaves">${['chegada', 'dado', 'apanhei', ...(semLimite() ? [] : ['pacGrupo']), 'vitimismo', 'fimBaralho'].map(htmlChave).join('')}</div>`}`;
+      <div class="pcm-chaves">${['chegada', 'dado', 'apanhei', 'vitimismo', 'fimBaralho'].map(htmlChave).join('')}</div>`}`;
     else if (aba === 'som') palco = `<div class="pcm-cab"><small>Som e ritmo</small><h1>Som e ritmo</h1></div><div class="pcm-passos">${['tempo', 'ritmo', 'som', 'musica'].map(htmlPasso).join('')}</div>
       <div class="pcm-chaves">${htmlChave('telaCheia')}</div>`;
     else if (aba === 'tabuleiro') palco = `<div class="pcm-cab"><small>Tabuleiro</small><h1>Onde a mesa fica</h1><p>Um Lugar com cenário próprio troca o tabuleiro durante o duelo.</p></div>
@@ -313,7 +303,7 @@
     if (!s) {
       const ocupado = REDE.estado === 'abrindo' || REDE.estado === 'entrando';
       return `<section class="ini-quem sala">
-        <p class="sala-nota">Cada um no seu celular, sem precisar estar na mesma rede. Um cria a sala e passa o código para os outros.</p>
+        <p class="sala-nota">Cada um no seu ${ehComputador() ? 'aparelho' : 'aparelho'}, sem precisar estar na mesma rede. Um cria a sala e passa o código para os outros.</p>
         <button class="btn-grande" data-acao="criar-sala" ${ocupado ? 'disabled' : ''}>${REDE.estado === 'abrindo' ? 'Abrindo a sala…' : `${ic('play')} Criar sala`}</button>
         <h2>Ou entre numa sala</h2>
         <div class="sala-entrar"><input id="cod-sala" maxlength="4" placeholder="CÓDIGO" autocomplete="off" autocapitalize="characters" spellcheck="false" value="${esc(REDE.codigo || '')}">
@@ -326,13 +316,15 @@
       const d = s.assentos[n], meu = d === REDE.eu, robo = !d && nomes.includes(n);
       return `<button class="pessoa ${meu ? 'on' : d ? 'ocupado' : robo ? 'robo' : 'livre'}" data-assento="${n}" style="--cor:${COR[n]}" ${d && !meu ? 'disabled' : ''}><span class="av">${av(n)}</span><b>${n}</b><small>${meu ? 'você' : d ? 'chegou' : robo ? 'robô' : 'livre'}</small></button>`;
     };
-    const falta = nomes.length < 2 ? 'Precisa de pelo menos 2 jogadores' : s.semLugar ? `Falta ${s.semLugar > 1 ? s.semLugar + ' pessoas escolherem' : 'alguém escolher'} o lugar` : '';
+    const falta = nomes.length < 2 ? 'Precisa de pelo menos 2 jogadores' : s.semLugar ? `Falta ${s.semLugar > 1 ? s.semLugar + ' pessoas escolherem' : 'alguém escolher'} o lugar` : (s.antigos || []).length ? `Falta ${s.antigos.join(' e ')} atualizar o jogo` : '';
     return `<section class="ini-quem sala">
       <div class="sala-cod"><div><small>Código da sala</small><b>${esc(s.codigo)}</b></div><button class="bt" data-acao="convidar">${REDE.aviso || 'Convidar'}</button></div>
       <h2>Toque no seu nome</h2>
       <div class="quem">${NOMES.map(lugar).join('')}</div>
       <p class="sala-nota">${s.pessoas} ${s.pessoas > 1 ? 'pessoas' : 'pessoa'} na sala${s.jogando ? ' · o duelo está rolando' : ''}</p>
       ${REDE.host && livres.length ? `<h2>Robôs nos lugares livres</h2><div class="seg grande">${Array.from({ length: livres.length + 1 }, (_, k) => `<button class="${(s.robos || 0) === k ? 'on' : ''}" data-robos="${k}">${k}</button>`).join('')}</div>` : ''}
+      ${(s.antigos || []).length ? `<p class="sala-mesa">${ic('info')}<span><b>${esc(s.antigos.join(' e '))} ${s.antigos.length > 1 ? 'estão' : 'está'} com uma versão antiga do jogo.</b> É só recarregar a página e entrar de novo na sala.</span></p>` : ''}
+      ${REDE.host ? `<h2>Baralho das pessoas</h2>${htmlMundo('mundo')}${s.robos ? `<h2>Baralho dos robôs</h2>${htmlMundo('mundoRobos')}` : ''}` : ''}
       ${erro}
     </section>
     <div class="comecar">${REDE.host
@@ -525,7 +517,7 @@
     ['fantasia', 'Mundo Fantasia', c => c.mundo === 'fantasia'],
     ['musica', 'Mundo Música', c => c.mundo === 'musica'],
     ['espaco', 'Mundo Espaço', c => c.mundo === 'espaco'],
-    ...(ehComputador() ? [['ninja', 'Tema Ninja', c => c.mundo === 'ninja'], ['heroi', 'Tema Heroínas', c => c.mundo === 'heroi']] : []),
+    ['ninja', 'Tema Ninja', c => c.mundo === 'ninja'], ['heroi', 'Tema Heroínas', c => c.mundo === 'heroi'],
     ['truque', 'Truques', c => c.tipo === 'truque' && c.sub !== 'lugar'],
     ['lugar', 'Lugares', c => c.sub === 'lugar'],
     ['equip', 'Equipamentos', c => c.sub === 'equip'],
@@ -537,7 +529,7 @@
     ...Object.entries(ATRIBUTOS).map(([k, r]) => [k, r, c => c.attr === k || c.alvoAttr === k]),
   ];
   // a galeria mostra as cartas do baralho e também as fusões (que ficam no Cartório, fora do baralho)
-  const catalogo = () => ({ ...(ehComputador() ? CARTAS : Object.fromEntries(Object.entries(CARTAS).filter(([, c]) => !(window.MUNDOS_PC || {})[c.mundo]))), ...Object.fromEntries(Object.entries(window.FUSOES || {}).map(([k, v]) => [k, { ...v, fusao: true }])) });
+  const catalogo = () => ({ ...CARTAS, ...Object.fromEntries(Object.entries(window.FUSOES || {}).map(([k, v]) => [k, { ...v, fusao: true }])) });
   const cartaGal = id => ({ uid: 'g-' + id, id, ...catalogo()[id], dono: 0, buffAtk: 0 });
   function galeria() {
     mesa.hidden = true; inicio.hidden = false;
@@ -568,8 +560,8 @@
   /* ================= estado ================= */
   // quem está neste celular: 0 na mesa de teste; no duelo online, o lugar desta pessoa na ordem da mesa
   let EU = 0;
-  // no computador (fora do online) o campo é o do Master Duel: 5 casas em cima e 5 embaixo; o duelo guarda o número
-  const nEspNovo = () => ehComputador() && !(typeof REDE !== 'undefined' && REDE.on) ? 5 : Math.max(3, Math.round((cfg.espacos || 8) / 2));
+  // o campo é o do Master Duel: 5 casas em cima e 5 embaixo; o duelo guarda o número
+  const nEspNovo = () => 5;
   function tipoClasse(c) { return c.fusao ? 'fusao' : c.sincro ? 'sincro' : c.sub === 'lugar' ? 'lugar' : c.sub === 'equip' ? 'equip' : c.tipo; }
 
   function tipoDe(c) {
@@ -784,8 +776,6 @@
       + (n ? `<span class="selo apanhou${prot ? ' prot' : ''}" title="${prot ? `Já apanhou de ${esc(quem)}: ninguém mais ataca ${P.id === EU ? 'você' : 'aqui'} até a próxima vez ${P.id === EU ? 'sua' : 'de ' + esc(P.nome.split(/[ ,]/)[0])}` : `Apanhou de ${esc(quem)}. Quem apanha de 2 pessoas diferentes fica protegido até a própria vez`}">${ic('escudo')}${prot && n < 2 ? 'Protegido' : `${prot ? 'Protegido' : 'Apanhou'} ${Math.min(2, n)}/2`}</span>` : '');
     return h && `<span class="selos">${h}</span>`;
   }
-  const colsOps = () => deitado() ? S.jogadores.length - 1 : Math.min(2, S.jogadores.length - 1);
-  const emFaixas = () => S.jogadores.length > 2 && cfg.layoutOps !== 'grade' && !deitado();
   function htmlOp(P) {
     const ui = S.ui, c = coroa();
     const cls = ['op'];
@@ -793,7 +783,7 @@
     if (S.vez === P.id) cls.push('davez');
     if (ui.escolha && ui.escolha.jogs && ui.escolha.jogs.has(P.id)) cls.push('alvo');
     return `<div class="${cls.join(' ')}" data-jog="${P.id}" style="--cor:${COR[P.nome]}">
-      <div class="op-info"><div class="op-cab"><span class="av">${IM && IM.retrato(P) || (P.fora && !quatro() ? ic('caveira') : av(P.nome))}${c === P && !quatro() ? ic('coroa', 'coroa-av') : ''}</span>
+      <div class="op-info"><div class="op-cab"><span class="av">${IM && IM.retrato(P) || (P.fora && !semCap() ? ic('caveira') : av(P.nome))}${c === P && !quatro() ? ic('coroa', 'coroa-av') : ''}</span>
         <div class="op-nome"><b>${esc(P.nome)}${quatro() ? selosMesa(P) : !P.fora && apanhou(P) && vivos().length > 2 ? `<span class="selo">${ic('escudo')}Já apanhou</span>` : ''}${P.fora && cfg.palpiteiro ? '<span class="selo">Palpiteiro</span>' : ''}</b>${htmlPac(P)}</div><button class="op-exp" data-acao="expandir" data-jog="${P.id}" aria-label="Ampliar o campo de ${esc(P.nome)}">${ic('expandir')}</button></div>
       <div class="op-pilhas">
         <div class="op-mao">${P.mao.map(x => htmlCarta(x, { virada: true, cls: 'mini' })).join('')}</div>
@@ -819,41 +809,19 @@
   }
   function htmlCentro() {
     const P = J(S.vez);
-    if (pc()) {
-      // como no Master Duel: os botões do turno saem do medalhão quando você clica nele
-      const meu = P.id === EU && S.fase === 'principal' && !S.fim, oc = S.ui.ocupado ? 'disabled' : '';
-      if (!meu) medalhaoAberto = false;
-      let menu = '';
-      if (meu && medalhaoAberto) {
-        const atacantes = P.monstros.filter(m => m && !m.moita && !m.defesa && !m.atacou).length;
-        const semAtq = semAtaque() ? 'Rodada de chegada' : travaBatalha(P) || (!atacantes ? 'Ninguém pode atacar' : '');
-        menu = `<div class="med-menu">${S.batalha
-          ? `<button class="med-op" data-acao="jogadas" ${oc}>${ic('magia')}${hist() ? '<span class="mo-txt"><b>Fase principal 2</b><small>Voltar a jogar cartas</small></span>' : '<b>Fase principal</b>'}</button>`
-          : `<button class="med-op bat" data-acao="batalha" ${oc || (semAtq ? 'disabled' : '')}>${ic('espada')}<b>Batalha</b>${semAtq ? `<small>${semAtq}</small>` : ''}</button>`}
-          <button class="med-op fim" data-acao="encerrar" ${oc}>${ic('fim')}<b>Fim do turno</b></button></div>`;
-      }
-      return `<div class="med-lugar">${htmlMedalhao(P)}${menu}</div><div class="ativando">${S.centro.map(c => htmlCarta(c)).join('')}</div>`;
-    }
-    return htmlCentroBase(P);
-  }
-  function htmlCentroBase(P) {
-    // na sua vez, os botões do turno ficam aqui no meio (como no Master Duel): Atacar e Passar a vez
-    if (P.id === EU && S.fase === 'principal' && !S.fim) {
-      const oc = S.ui.ocupado ? 'disabled' : '';
+    // como no Master Duel: os botões do turno saem do medalhão quando você clica nele
+    const meu = P.id === EU && S.fase === 'principal' && !S.fim, oc = S.ui.ocupado ? 'disabled' : '';
+    if (!meu) medalhaoAberto = false;
+    let menu = '';
+    if (meu && medalhaoAberto) {
       const atacantes = P.monstros.filter(m => m && !m.moita && !m.defesa && !m.atacou).length;
       const semAtq = semAtaque() ? 'Rodada de chegada' : travaBatalha(P) || (!atacantes ? 'Ninguém pode atacar' : '');
-      return `
-      <div class="turno-bts">
-        ${S.batalha
-          ? `<button class="bt-turno" data-acao="jogadas" ${oc}>${ic('magia')}<small>Jogadas</small></button><div class="vezinfo"><b class="batalha">${ic('espada')} Batalha</b><span>Arraste até o alvo</span></div>`
-          : `<button class="bt-turno" data-acao="batalha" ${oc || (semAtq ? 'disabled' : '')} title="${semAtq}">${ic('espada')}<small>Atacar</small></button>${semAtq ? `<span class="sem-atq">${semAtq}</span>` : ''}`}
-        <button class="bt-turno" data-acao="encerrar" ${oc}>${ic('fim')}<small>Passar a vez</small></button>
-      </div>
-      <div class="ativando">${S.centro.map(c => htmlCarta(c)).join('')}</div>`;
+      menu = `<div class="med-menu">${S.batalha
+        ? `<button class="med-op" data-acao="jogadas" ${oc}>${ic('magia')}${hist() ? '<span class="mo-txt"><b>Fase principal 2</b><small>Voltar a jogar cartas</small></span>' : '<b>Fase principal</b>'}</button>`
+        : `<button class="med-op bat" data-acao="batalha" ${oc || (semAtq ? 'disabled' : '')}>${ic('espada')}<b>Batalha</b>${semAtq ? `<small>${semAtq}</small>` : ''}</button>`}
+        <button class="med-op fim" data-acao="encerrar" ${oc}>${ic('fim')}<b>Fim do turno</b></button></div>`;
     }
-    return `
-      <div class="vezinfo"><b style="color:${COR[P.nome]}">${P.id === EU ? 'Sua vez' : 'Vez de ' + esc(P.nome)}</b><span>${P.id === EU ? nomeFase() : esc(P.nome) + ' está jogando…'}${semAtaque() ? ' · chegada' : ''}</span>${S.assistindo && eu().fora ? `<button class="bt-placar" data-acao="placar">Ver o placar</button>` : ''}</div>
-      <div class="ativando">${S.centro.map(c => htmlCarta(c)).join('')}</div>`;
+    return `<div class="med-lugar">${htmlMedalhao(P)}${menu}</div><div class="ativando">${S.centro.map(c => htmlCarta(c)).join('')}</div>`;
   }
 
   function podeAgir(c) {
@@ -863,12 +831,10 @@
 
   function htmlMeu() {
     const P = eu(), c = coroa();
-    const pips = cfg.jogadas && !S.nova ? '<i></i>'.repeat(Math.max(0, cfg.jogadas - S.jogadas)) + '<i class="usada"></i>'.repeat(Math.min(cfg.jogadas, S.jogadas)) : 'sem limite';
     const ui = S.ui;
     return `
       <div class="meu-info ${ui.escolha && ui.escolha.jogs && ui.escolha.jogs.has(EU) ? 'alvo' : ''}" data-jog="${EU}" style="--cor:${COR[P.nome]}">
-        <span class="av">${IM && IM.retrato(P) || (P.fora && !quatro() ? ic('caveira') : av(P.nome))}${c === P && !quatro() ? ic('coroa', 'coroa-av') : ''}</span><b>${esc(P.nome)}${quatro() ? selosMesa(P) : !P.fora && apanhou(P) && vivos().length > 2 ? `<span class="selo">${ic('escudo')}Já apanhei</span>` : ''}</b>${htmlPac(P)}
-        ${S.vez === EU && !S.nova ? `<span class="pips">Jogadas ${pips}</span>` : ''}
+        <span class="av">${IM && IM.retrato(P) || (P.fora && !semCap() ? ic('caveira') : av(P.nome))}${c === P && !quatro() ? ic('coroa', 'coroa-av') : ''}</span><b>${esc(P.nome)}${quatro() ? selosMesa(P) : !P.fora && apanhou(P) && vivos().length > 2 ? `<span class="selo">${ic('escudo')}Já apanhei</span>` : ''}</b>${htmlPac(P)}
       </div>
       ${pc() ? `<div class="meu-grade md"${desgaste(P)}>
         <div class="lado vazio"></div>
@@ -957,7 +923,7 @@
     if (ui.escolha) {
       // aviso de escolha: a carta que pediu (toque nela para reler), o que fazer e o Cancelar
       const ec = ui.escolha.carta && (ui.escolha.carta.fonte || ui.escolha.carta), ea = ec && arteDe(ec);
-      const H = hist(), v = H ? 'Clique' : 'Toque', como = ui.escolha.jogs.size ? `${v} no ${H ? 'painel dele' : 'nome dele na mesa'}` : `${v} na carta que brilha`;
+      const H = hist(), v = TOQUE(), como = ui.escolha.jogs.size ? `${v} no ${H ? 'painel dele' : 'nome dele na mesa'}` : `${v} na carta que brilha`;
       const tit = H ? ui.escolha.titulo.replace(/ de um adversário/, ' do adversário') : ui.escolha.titulo, des = H && ec && !ea && CH ? CH.icone(ec) : ''; // v163: a habilidade de duelista não é carta, mostra o desenho dela
       h += `<div class="dica escolha">${ec ? `<span class="dica-carta" data-reler="${ec.uid}">${ea ? `<img src="${urlArte(ea, false)}" alt="">` : des}</span>` : ''}<span class="dica-tx"><b>${esc(tit)}</b><small>${ec ? esc(ec.nome) + ' · ' : ''}${como}</small></span>${ui.escolha.cancelavel !== false ? '<button data-acao="cancelar">Cancelar</button>' : ''}</div>`;
     }
@@ -975,7 +941,7 @@
     } else if (ui.descarte) {
       const d = ui.descarte;
       const pontos = Array.from({ length: d.n }, (_, i) => `<i class="${i < d.sel.size ? 'on' : ''}"></i>`).join('');
-      h += `<div class="folha descarte"><h3>${ic('cemiterio')} Mão cheia</h3><p>Escolha ${d.n} carta${d.n > 1 ? 's' : ''} para o Cemitério. ${hist() ? 'Clique' : 'Toque'} de novo para desmarcar.</p>
+      h += `<div class="folha descarte"><h3>${ic('cemiterio')} Mão cheia</h3><p>Escolha ${d.n} carta${d.n > 1 ? 's' : ''} para o Cemitério. ${TOQUE()} de novo para desmarcar.</p>
         <div class="desc-linha"><span class="desc-pontos">${pontos}<b>${d.sel.size}/${d.n}</b></span>${botao(d.sel.size === d.n ? 'Descartar' : 'Escolha ' + (d.n - d.sel.size), () => d.ok(), { cls: 'perigo', off: d.sel.size !== d.n ? ' ' : '' })}</div></div>`;
     } else if (ui.solta) {
       const c = S.todas.get(ui.solta), P = eu();
@@ -1046,17 +1012,21 @@
      Se o celular está numa posição e você escolheu a outra, o jogo gira a página inteira por conta própria (GIRO = ±90°).
      Aí, para o resto do código, a tela "virtual" tem largura e altura trocadas: VW()/VH() e as caixas das peças já vêm nesse sistema. */
   let GIRO = 0;
-  const toque_ = matchMedia('(pointer: coarse)');
+  const toque_ = matchMedia('(pointer: coarse)'), TOQUE = () => toque_.matches ? 'Toque' : 'Clique';
   const VW = () => GIRO ? innerHeight : innerWidth, VH = () => GIRO ? innerWidth : innerHeight;
   /* Computador: mouse e janela larga. A mesa usa a tela inteira (adversários lado a lado, a mão à direita)
      e ganha um leitor à esquerda, que mostra grande a carta que está sob o mouse. No menu dá para voltar ao jeito do celular. */
   const mouse_ = matchMedia('(pointer: fine)');
-  const pc = () => !GIRO && ehComputador();
+  // v175: uma mesa só, em qualquer aparelho. cel() é o arranjo em pé dela (celular, ou janela estreita); fora dele, o arranjo largo
+  const pc = () => true;
+  const cel = () => !(VW() >= 1000 && VW() > VH() * 1.15);
   // Lei de 20/12/2026: daqui em diante só se mexe no Modo História (Carlos x Virna, 1x1, computador). Tudo novo fica atrás de hist().
   // v167 (26/12/2026): o Carlos pediu a mesa de 3 e 4 pessoas igual ao duelo do Modo História. hist() vale para as duas;
   // quatro() é só a mesa de 3 ou 4, e o que é do capítulo (cenas, selo, habilidades) continua dependendo de S.historia.
-  const quatro = () => pc() && !!S && !!S.nova && !S.historia;
-  const hist = () => pc() && !!S && (S.historia ? S.jogadores.length === 2 : !!S.nova);
+  // v174: o 1x1 contra robô e o online no computador também usam hist(); semCap() é qualquer duelo desses, de 2 a 4 pessoas, fora da história.
+  const quatro = () => !!S && !S.historia && S.jogadores.length > 2;
+  const semCap = () => hist() && !S.historia;
+  const hist = () => !!S && (!S.historia || S.jogadores.length === 2);
   const campoDe = id => id === EU ? mesa.querySelector('.meu-grade') : mesa.querySelector(`.op[data-jog="${id}"] .op-campo`);
   // de quem a cena fala do outro lado: quem é alvo, quem atacou ou ativou; sem ninguém, você ou quem está na frente
   const rival = (P, ...pistas) => {
@@ -1067,7 +1037,17 @@
     return S.jogadores.filter(x => x !== P && !x.fora).sort((a, b) => b.paciencia - a.paciencia)[0] || S.jogadores.find(x => x !== P);
   };
   const deitado = () => pc() || (cfg.tela === 'deitado' && !document.documentElement.classList.contains('largo') ? (GIRO ? true : innerWidth > innerHeight) : false);
+  /* v175: celular deitado usa o arranjo largo inteiro, como no computador. Para caber, a página diz ao navegador que a tela tem
+     1280 de largura (ele encolhe tudo por igual). Em pé, e fora do duelo, volta ao tamanho do aparelho. */
+  const metaTela = document.querySelector('meta[name="viewport"]'), metaBase = metaTela ? metaTela.content : '';
+  function ajustarTela() {
+    if (!metaTela || !toque_.matches) return;
+    const g = Math.max(screen.width, screen.height), p = Math.min(screen.width, screen.height), largo = S && !mesa.hidden && cfg.tela === 'deitado' && g < 1000;
+    const c = largo ? metaBase.replace('width=device-width', `width=${innerWidth > innerHeight ? 1280 : Math.round(1280 * p / g)}`).replace(/initial-scale=[\d.]+,?\s*/, '') : metaBase;
+    if (metaTela.content !== c) metaTela.content = c;
+  }
   function aplicarGiro() {
+    ajustarTela();
     const jogando = S && !mesa.hidden, telaDeitada = innerWidth > innerHeight;
     // no computador não gira nada: só no celular (toque)
     const g = jogando && toque_.matches && (cfg.tela === 'deitado') !== telaDeitada ? (cfg.tela === 'deitado' ? 90 : -90) : 0;
@@ -1092,17 +1072,39 @@
   // deitado: placar e botões à esquerda (HUD), os campos no meio, a mão empilhada à direita
   /* computador (como no Master Duel): o leitor da carta à esquerda, os botões do turno à direita,
      o campo no meio e a mão embaixo, saindo da borda da tela */
+  // v175: texto solto, centrado no seu ponto, nunca passa da borda da tela (no celular em pé, a carta da ponta fica colada nela)
+  function cabeX(d) { const m = Math.min(VW() / 2, d.offsetWidth * .54 + 6), x = parseFloat(d.style.left); if (!isNaN(x)) d.style.left = Math.max(m, Math.min(VW() - m, x)) + 'px'; }
   const HUD = () => pc() ? Math.round(Math.min(300, Math.max(230, VW() * .15))) : 168;
   const DIR = () => pc() ? HUD() : Math.round(Math.min(200, Math.max(150, VW() * .1)));
   const maoCol = () => Math.min(130, Math.max(96, VW() * .14));
-  const larguraCol = () => pc() ? VW() - HUD() - DIR() - 32 - 44 : deitado() ? Math.min(VW() - HUD() - maoCol() - 36, 640) : Math.min(VW(), 520, VW() > VH() * .6 ? VH() * .45 : 520);
+  const larguraCol = () => cel() ? VW() + 20 : pc() ? VW() - HUD() - DIR() - 32 - 44 : deitado() ? Math.min(VW() - HUD() - maoCol() - 36, 640) : Math.min(VW(), 520, VW() > VH() * .6 ? VH() * .45 : 520);
   const MAO_VIS = .62; // quanto da carta da mão aparece acima da borda de baixo
   // a mão do computador não depende do campo: fica do tamanho de ler, como no Master Duel
   const tres3d = () => document.documentElement.classList.contains('tres');
   const maoPc = () => Math.min(146, Math.max(100, VH() * .13));
+  /* v175: a mesa em pé (celular). De cima para baixo: os campos dos adversários, a linha do meio (turno e medalhão), o seu campo,
+     o seu painel com as pilhas e a mão. Cada casa ocupa 1/5 da largura; tudo encolhe junto até caber na altura.
+     Contra 1: os dois campos do mesmo tamanho. Com 2 ou 3 adversários, cada um é uma faixa: painel à esquerda, campo à direita. */
+  function tamanhosCel(nOps) {
+    const W = VW(), H = VH(), V = (k, v) => mesa.style.setProperty(k, (+v).toFixed(1) + 'px'), G = 4;
+    const mw = Math.min(104, W * .235, H * .135), mao = mw * 1.4 * .8, info = 50, meio = nOps > 1 ? 44 : 48;
+    const topo = nOps > 1 ? 6 : 76, livre = H - topo - meio - info - mao - 22; // o que sobra para as fileiras
+    const cw = (Math.min(W, H * .62) - 16 - 4 * G) / 5; // largura da casa do seu campo
+    let rh, oh, ocw = cw;
+    if (nOps === 1) { rh = oh = Math.min(cw * 1.36, (livre - 4 * G) / 4); }
+    else {
+      ocw = (Math.min(W, H * .62) - 16 - 96 - 4 * 3) / 5;
+      // a fileira de trás deles tem 66% da altura da frente; o seu campo fica até 1,45x maior que os deles
+      const k = 1.45; oh = Math.min(ocw * 1.36, (livre - 2 * G - nOps * 15) / (nOps * 1.66 + 2 * k)); rh = Math.min(cw * 1.36, (livre - 2 * G - nOps * (oh * 1.66 + 15)) / 2);
+    }
+    const alt = nOps === 1 ? oh * 2 + G : nOps * (oh * 1.66 + 15), y1 = topo + alt, sobra = Math.max(0, livre - alt - rh * 2 - G * 2), y2 = y1 + meio + sobra * .6;
+    V('--c-topo', topo); V('--c-cw', cw); V('--c-rh', rh); V('--c-ocw', ocw); V('--c-oh', oh); V('--c-meu', y2); V('--c-info', H - mao - info - 4); V('--c-mao', mao); V('--linha-y', (y1 + y2) / 2);
+    const w = (c, r) => Math.min(c * .92, (r - 4) / 1.4);
+    return [w(cw, rh), w(ocw, oh), mw];
+  }
   function tamanhos() {
     aplicarGiro();
-    const W = larguraCol(), H = VH();
+    const H = VH();
     const era = mesa.classList.contains('deitado'), agora = deitado();
     mesa.classList.toggle('deitado', agora);
     mesa.classList.toggle('pc', pc());
@@ -1111,55 +1113,18 @@
     mesa.classList.toggle('tem-sel', hist() && !!S.ui.sel);
     campoEl.classList.toggle('pc', pc());
     document.documentElement.classList.toggle('pc', pc());
+    mesa.classList.toggle('cel', cel()); document.documentElement.classList.toggle('cel', cel());
     // virou o celular (ou mudou no menu): a mesa entra girando, com um "vush"
     if (era !== agora && mesa.dataset.ja) {
       mesa.animate([{ transform: `rotate(${agora ? 90 : -90}deg) scale(.5)`, opacity: 0, filter: 'blur(8px)' }, { transform: `rotate(${agora ? -6 : 6}deg) scale(1.02)`, opacity: 1, filter: 'blur(0)', offset: .7 }, { transform: 'none', opacity: 1 }], { duration: 560, easing: 'cubic-bezier(.2,.8,.3,1)' });
       som.voo();
     }
     mesa.dataset.ja = 1;
-    const nOps = S.jogadores.length - 1, N = nEsp();
-    const faixas = emFaixas();
-    // Cada tamanho começa no máximo que cabe na largura; depois tudo encolhe junto até caber na altura.
-    // A mão encolhe mais devagar (precisa dar para ler); as fileiras de trás são menores que as da frente.
-    // largura do seu campo: ícone da fileira + N casas com 8 px entre elas + a coluna do baralho (70%) + bordas da mesa
-    // carta em defesa deita do mesmo tamanho: a casa dela fica 40% mais larga, e a fileira encolhe um pouco para caber
-    const deit = P => P.monstros.filter(m => m && m.defesa).length * .4;
-    const dMeu = deit(eu()), dOps = Math.max(0, ...outros().map(deit)), No = N + dOps;
-    // no computador o seu campo para de crescer antes de espremer o leitor (a carta grande à esquerda, com pelo menos 240 px)
-    let fw = Math.min(pc() ? Math.min(tres3d() ? 160 : 132, VH() * (tres3d() ? .13 : .112)) : 76, (W - 36 - N * 8) / (N + 0.7 + dMeu));
-    let mw = Math.min(118, W / 3.4);
-    // computador com 2 ou 3 adversários: os campos deles usam a largura inteira da tela (em cima dos três blocos)
-    const Wo = pc() && nOps > 1 ? VW() - 40 : W;
-    mesa.classList.toggle('ops-largo', pc() && nOps > 1);
-    let ow = deitado() ? Math.min(pc() ? (nOps === 1 ? 140 : 118) : nOps === 1 ? 62 : 56, ((Wo - (nOps - 1) * (pc() ? 16 : 6)) / nOps - 26 - (pc() ? .8 * 56 : 0) - (N - 1) * (nOps === 1 ? 10 : 4)) / (No + (pc() ? .8 : 0)))
-      : nOps === 1 ? Math.min(60, (W - 20 - 12 - (N - 1) * 10) / No)
-      : faixas ? Math.min(66, (W - 12 - 12 - 80 - 6 - 12 - (N - 1) * 4) / No)
-      : Math.min(52, ((W - 12 - (colsOps() - 1) * 6) / colsOps() - 8 - 12 - (N - 1) * 4) / No);
-    const altCampo = () => ow * 1.4 * (pc() ? 2 : 1.62) + 4; // a fileira de trás dos adversários é menor (62%)
-    const linOps = Math.ceil(nOps / colsOps());
-    const altOps = () => pc() ? altCampo() + 66 : deitado() ? altCampo() + 30 + 10 : faixas ? nOps * (altCampo() + 12) + (nOps - 1) * 5 : linOps * (altCampo() + ow * .55 * 1.4 + 48) + (linOps - 1) * 6;
-    for (let k = 0; k < 60; k++) {
-      // Modo História: os dois campos do mesmo tamanho (como no Master Duel) e uma linha de 50 px entre eles
-      if (hist() && !quatro()) { ow = fw; const tot = 40 + 66 + 2 * (fw * 1.4 * 2 + 16) + 50 + maoPc() * 1.4 * MAO_VIS + 10; if (tot <= H) break; fw *= .97; continue; }
-      if (deitado()) {
-        // altura: topo + adversários + o seu campo (Personagens e fundo); a mão fica na coluna da direita
-        // no computador ainda entra a faixa dos botões do turno, entre os adversários e o seu campo
-        // no computador a mão fica embaixo do seu campo; aparece só a parte de cima das cartas (MAO_VIS)
-        // com a mesa 3D, a fileira de perto aparece maior (perspectiva): conta um pouco a mais de altura
-        const tot = pc() ? 40 + 30 + (altOps() + (fw * 1.4 * 2 + 16)) * (tres3d() ? 1.02 : 1) + maoPc(fw) * 1.4 * MAO_VIS + 4 : 30 + altOps() + 10 + (fw * 1.4 * 1.7 + 16) + 6;
-        if (tot <= H) break;
-        // no computador o seu campo fica maior que o dos adversários (como no Master Duel): encolhe primeiro o deles
-        if (pc() && ow > fw * .78) ow *= .97; else if (fw > ow * 1.15) fw *= .97; else { fw *= .97; ow *= .975; }
-        continue;
-      }
-      const tot = 34 + altOps() + (fw * .62 * 1.4 + 12) + (fw * 1.4 * 1.7 + 58) + (mw * 1.4 + 30) + 8;
-      if (tot <= H) break;
-      fw *= .97; ow *= .975; mw *= .985;
-    }
-    if (pc()) {
-      // como no Master Duel: o campo do adversário um pouco menor que o seu (fica "mais longe")
-      // (com a mesa 3D a perspectiva já deixa o de longe menor)
-      // v136: no Modo História as casas ficam 10% menores, para sobrar distância entre os campos e até a mão (como no MD)
+    const nOps = S.jogadores.length - 1;
+    let fw = 60, ow = 60, mw = 100;
+    mesa.classList.toggle('ops-largo', nOps > 1);
+    if (cel()) { [fw, ow, mw] = tamanhosCel(nOps); }
+    else {
       // v141: o Carlos ainda achou o tabuleiro com muito zoom: as casas ficam 20% menores que o que cabe
       if (quatro()) {
         // v167: três campos inteiros em cima (casas 8 cartas de largura mais a coluna das pilhas) e o seu embaixo, do tamanho do Master Duel
@@ -1175,14 +1140,13 @@
         const caber = (VH() * .9 - maoPc() * 1.4 * MAO_VIS) / 8.54;
         fw = Math.min(VH() * .0986, caber, (VH() * .92 - 163 - maoPc() * .7) / 6.4, (VW() - 420) / 9.2); ow = fw; // v162: em janela baixa, pelo menos metade da carta da mão aparece
       }
-      else if (nOps === 1) ow = Math.min(ow, fw * (tres3d() ? 1 : .86));
       mw = maoPc(fw);
       mesa.style.setProperty('--hud', HUD() + 'px');
       mesa.style.setProperty('--dir', DIR() + 'px');
       // o leitor: o maior que couber na coluna, acima do seu placar e deixando um pouco de histórico embaixo
       // a carta grande (só ao clicar): no canto de cima à esquerda, por cima da mesa, sem cobrir a sua Paciência
       mesa.style.setProperty('--lw', Math.max(200, Math.min(380, VW() * .22, (H - 52 - 150) / 1.4)).toFixed(0) + 'px');
-    } else if (deitado()) mw = maoCol() - 14;
+    }
     mesa.style.setProperty('--fw', fw.toFixed(1) + 'px');
     mesa.style.setProperty('--mw', mw.toFixed(1) + 'px');
     mesa.style.setProperty('--ow', ow.toFixed(1) + 'px');
@@ -1233,12 +1197,17 @@
     if (!lt || !pc()) return;
     const ops = mesa.querySelector(':scope > .ops'), meu = mesa.querySelector('.meu-grade'), info = mesa.querySelector('.meu-info');
     if (!ops || !meu || !info) return;
+    if (cel()) { // em pé: em cima; se a carta tocada estiver na metade de cima, o cartão vai para baixo dela
+      const e = leitorUid && elDe(S.todas.get(leitorUid)), r = e && e.getBoundingClientRect(), y = r ? r.top + r.height / 2 : VH(), alto = VH() * .36;
+      lt.style.setProperty('--lh', alto.toFixed(0) + 'px'); lt.style.left = ''; lt.style.top = '';
+      lt.style.setProperty('--lt-top', (y > alto + 150 ? 74 : r.bottom + 12).toFixed(0) + 'px'); return;
+    }
     const ro = ops.getBoundingClientRect(), rm = meu.getBoundingClientRect(), ri = info.getBoundingClientRect();
     const topo = ro.bottom + 14, base = ri.top - 14, livre = rm.left - 40;
     // painel do Master Duel: encostado à esquerda, alto, do topo até perto da sua Paciência
     const topoPc = S.jogadores.length === 2 ? 76 : topo; // 1x1: logo abaixo do menu, como no Master Duel; com mais gente, abaixo dos adversários
     // v137: no Modo História o painel é mais largo (o Carlos pediu), como o do Master Duel, que passa por cima da beira do campo
-    const w = hist() ? Math.max(264, Math.min(350, innerWidth * .2)) /* v169: ele achou 430 largo demais */ : Math.max(240, Math.min(400, livre, innerWidth * .21)), h = Math.max(320, base - topoPc);
+    const w = hist() ? Math.max(264, Math.min(350, VW() * .2)) /* v169: ele achou 430 largo demais */ : Math.max(240, Math.min(400, livre, VW() * .21)), h = Math.max(320, base - topoPc);
     lt.style.setProperty('--lw', w.toFixed(0) + 'px');
     lt.style.setProperty('--lh', h.toFixed(0) + 'px');
     lt.style.left = '16px';
@@ -1269,7 +1238,7 @@
       <nav class="md-dock"><button data-acao="log" aria-label="Histórico do duelo">${ic('lista')}</button></nav>` : ''}
       <header class="j-topo"><button class="j-menu" data-acao="menu" aria-label="Menu">${ic('menu')}</button>${pc() ? '' : `<button class="j-tema" data-acao="tema" aria-label="Tema">${ic(cfg.tema === 'claro' ? 'lua' : 'sol')}</button>`}
         <div class="j-log" data-acao="log">${esc(S.log[S.log.length - 1] || '')}</div><div class="j-volta">Rodada ${S.volta}</div></header>
-      <section class="ops n${ops.length} ${emFaixas() ? 'faixas' : ''}">${ops.map(htmlOp).join('')}</section>
+      <section class="ops n${ops.length}">${ops.map(htmlOp).join('')}</section>
       <section class="centro">${htmlCentro()}</section>
       <section class="meu${S.vez === EU && !S.fim ? ' davez' : ''}">${htmlMeu()}</section>
       <section class="mao">${htmlMao()}</section>
@@ -1282,7 +1251,6 @@
     mesa.classList.toggle('balao-ja', tinhaBalao);
     defAntes = defAgora;
     mesa.classList.toggle('escolhendo', !!(S.ui.escolha && S.ui.escolha.uids && S.ui.escolha.uids.size));
-    aproveitarSobra();
     atualizarCampo();
     elos();
     lerCarta(leitorUid);
@@ -1300,11 +1268,11 @@
   const CAMPOS = new Set(window.CAMPOS_SITE || ['mesa']);
   // no computador, a versão larga (16:9) do cenário quando existe: a de celular em pé fica borrada esticada na tela larga
   const CAMPOS_PC = new Set(window.CAMPOS_PC || []);
-  const urlCampo = id => `campos/${pc() && CAMPOS_PC.has(id) ? 'pc/' : ''}${id}.jpg?v=${window.CAMPOS_V || VERSAO}`;
+  const urlCampo = id => `campos/${!cel() && CAMPOS_PC.has(id) ? 'pc/' : ''}${id}.jpg?v=${window.CAMPOS_V || VERSAO}`;
   const urlMini = id => `campos/mini/${id}.jpg?v=${window.CAMPOS_V || VERSAO}`;
   // sem Lugar: o tabuleiro escolhido no menu; no automático, a mesa da sala (de dia no tema claro)
   const CASA_TEMA = { ninja: 'ninVila', heroi: 'herCidade' }; // v171: os temas novos começam no lugar deles
-  const campoPadrao = () => S && quatro() && (!cfg.tabuleiro || cfg.tabuleiro === 'auto') && CAMPOS.has(CASA_TEMA[cfg.mundo]) ? urlCampo(CASA_TEMA[cfg.mundo]) : urlCampo(cfg.tabuleiro && cfg.tabuleiro !== 'auto' && CAMPOS.has(cfg.tabuleiro) ? cfg.tabuleiro
+  const campoPadrao = () => S && semCap() && (!cfg.tabuleiro || cfg.tabuleiro === 'auto') && CAMPOS.has(CASA_TEMA[cfg.mundo]) ? urlCampo(CASA_TEMA[cfg.mundo]) : urlCampo(cfg.tabuleiro && cfg.tabuleiro !== 'auto' && CAMPOS.has(cfg.tabuleiro) ? cfg.tabuleiro
     : temaClaro() && CAMPOS.has('mesa-dia') ? 'mesa-dia' : 'mesa');
   let campoAtual = null, IM = null; // IM: imersão do Modo História (imersao-historia.js), ligada mais abaixo
   function trocarCampo(url, lugar) {
@@ -1351,24 +1319,6 @@
     if (novo && !(hist() && MH)) setTimeout(() => faixa(`Campo: ${L.nome}`, `${J(L.dono).nome} mudou o lugar do duelo`, COR[J(L.dono).nome]), 50);
   }
 
-  /* A conta de tamanhos() é aproximada: o espaço que sobrar no meio vai para os campos dos adversários. */
-  function aproveitarSobra() {
-    const ce = mesa.querySelector('.centro'), nOps = S.jogadores.length - 1;
-    if (!ce || !nOps || deitado()) return;
-    const fw = parseFloat(mesa.style.getPropertyValue('--fw')), ow = parseFloat(mesa.style.getPropertyValue('--ow'));
-    const sobra = ce.getBoundingClientRect().height - (fw * .62 * 1.4 + 12) - 6;
-    if (sobra < 6) return;
-    const porOw = emFaixas() ? nOps * 1.4 * 1.62 : Math.ceil(nOps / colsOps()) * 1.4 * (1.62 + .55);
-    const W = larguraCol(), N = nEsp(), No = N + Math.max(0, ...outros().map(P => P.monstros.filter(m => m && m.defesa).length * .4));
-    const teto = nOps === 1 ? (W - 32 - (N - 1) * 10) / No : emFaixas() ? (W - 122 - (N - 1) * 4) / No : ((W - 12 - (colsOps() - 1) * 6) / colsOps() - 20 - (N - 1) * 4) / No;
-    // folga: só muda o tamanho quando a diferença passa de 8% (a sobra varia a cada desenho com o texto do meio)
-    let novo = Math.min(teto, ow + sobra / porOw);
-    if (owFixo && novo <= teto + .5 && Math.abs(novo - owFixo) / owFixo < .08) novo = Math.min(owFixo, teto);
-    owFixo = novo;
-    mesa.style.setProperty('--ow', novo.toFixed(1) + 'px');
-  }
-  let owFixo = null;
-
   /* ---------- animação FLIP: cada carta voa de onde estava para onde foi ---------- */
   /* ================= sons: feitos na hora pelo Web Audio (sem arquivos para baixar) ================= */
   const irPara = url => (window.irPara ? window.irPara(url) : (location.href = url));
@@ -1387,7 +1337,7 @@
     const destravar = () => {
       const c = abrirCtx();
       if (!c) return;
-      if (cfg.som !== false && cfg.adversarios > 1 && ehComputador()) carregarAmostras(c); // v173: adianta os sons já no menu
+      if (cfg.som !== false && true) carregarAmostras(c); // v173: adianta os sons já no menu
       if (c.state !== 'running') { c.resume().then(() => { if (musicaQuer) musica.tocar(musicaQuer); }).catch(() => { }); }
       // um som mudo bem curto, tocado dentro do toque, é o que o Safari pede para liberar
       try { const b = c.createBufferSource(); b.buffer = c.createBuffer(1, 1, 22050); b.connect(c.destination); b.start(0); } catch (e) { }
@@ -2136,6 +2086,7 @@
     if (quatro() && el.classList.contains('op')) { const b = (el.querySelector('.op-cab') || el).getBoundingClientRect(); d.style.left = (b.left + b.right) / 2 + 'px'; d.style.top = b.bottom + 46 + 'px'; } // v167: logo abaixo do painel de quem é
     else if (hist() && !el.classList.contains('carta')) { const pn = el.querySelector('[data-pac]') ? el : null; if (pn) d.style.left = (el.classList.contains('meu-info') ? r.right + 52 : (el.querySelector('.op-cab') || el).getBoundingClientRect().left - 52) + 'px'; } // v163: ao lado do painel (em cima dele agora fica a habilidade)
     camada.append(d);
+    cabeX(d);
     // ganhou ou perdeu ATQ: a carta acende (dourada) ou apaga (vermelha) por um instante
     if (MH && hist() && /ATQ/.test(texto) && el.classList.contains('carta')) MH.forca(el, tipo !== 'dano'); // v161: setas pintadas subindo ou descendo na carta
     else if (/ATQ/.test(texto) && el.classList.contains('carta')) {
@@ -2357,7 +2308,7 @@
         <div class="dqh-nome">${esc(c.nome)}</div>
         <div class="dqh-texto">${textoDe(c)}</div>
         ${extra ? `<div class="dqh-extra">${esc(extra)}</div>` : ''}
-        <div class="dqh-dica">Clique na carta para ler inteira</div>
+        <div class="dqh-dica">${TOQUE()} na carta para ler inteira</div>
       </div>`;
     camada.append(d);
     const caixa = d.querySelector('.dqh-carta'), carta = caixa.querySelector('.carta'), quadro = d.querySelector('.dqh-quadro');
@@ -2474,11 +2425,11 @@
     // v161: o grito ("Toma!", "Chinelada!") sai junto do painel de quem apanhou, e não em cima do número do dano
     const pn = hist() && !el.classList.contains('carta') && (tipo === 'dano' || tipo === 'forte') && el.querySelector('[data-pac]');
     if (hist() && tipo === 'chamado' && el.classList.contains('carta')) y = el.getBoundingClientRect().top + 12; // acima da arte, sem cobrir a carta
-    if (pn) { const rp = pn.getBoundingClientRect(), eu = el.classList.contains('meu-info'); x = Math.max(110, Math.min(innerWidth - 120, rp.left + rp.width / 2)); y = eu ? rp.top - 62 : rp.bottom + 92; }
+    if (pn) { const rp = pn.getBoundingClientRect(), eu = el.classList.contains('meu-info'); x = Math.max(110, Math.min(VW() - 120, rp.left + rp.width / 2)); y = eu ? rp.top - 62 : rp.bottom + 92; }
     const d = document.createElement('div');
     d.className = 'golpe ' + tipo; d.textContent = txt;
-    d.style.left = x + 'px'; d.style.top = (y - 26) + 'px';
-    camada.append(d);
+    d.style.left = x + 'px'; d.style.top = Math.max(24, y - 26) + 'px';
+    camada.append(d); cabeX(d);
     sumir(d, d.animate([{ transform: 'translate(-50%,-50%) scale(2.6) rotate(-14deg)', opacity: 0 }, { transform: 'translate(-50%,-50%) scale(.92) rotate(-7deg)', opacity: 1, offset: .1 }, { transform: 'translate(-50%,-50%) scale(1.06) rotate(-7deg)', opacity: 1, offset: .17 }, { transform: 'translate(-50%,-50%) scale(1) rotate(-7deg)', opacity: 1, offset: .24 }, { transform: 'translate(-50%,-54%) scale(1) rotate(-7deg)', opacity: 1, offset: .78 }, { transform: 'translate(-50%,-54%) scale(.6) rotate(-7deg)', opacity: 0 }], { duration: hist() ? (tipo === 'chamado' ? 1300 : 2000) : 1250, easing: 'ease-out', fill: 'forwards' }));
   }
   // o número da Paciência roda até o valor novo
@@ -2564,7 +2515,7 @@
       document.body.append(PART.cv);
       PART.cx = PART.cv.getContext('2d');
     }
-    const dpr = Math.min(2, devicePixelRatio || 1), W = Math.round(innerWidth * dpr), H = Math.round(innerHeight * dpr);
+    const dpr = Math.min(2, devicePixelRatio || 1), W = Math.round(VW() * dpr), H = Math.round(VH() * dpr);
     if (PART.cv.width !== W || PART.cv.height !== H) { PART.cv.width = W; PART.cv.height = H; }
     PART.cx.setTransform(dpr, 0, 0, dpr, 0, 0);
     return PART.cx;
@@ -2575,7 +2526,7 @@
     let ult = performance.now();
     const passo = agora => {
       const cx = partCanvas(), dt = Math.min(50, agora - ult) / 1000; ult = agora;
-      cx.clearRect(0, 0, innerWidth, innerHeight);
+      cx.clearRect(0, 0, VW(), VH());
       cx.globalCompositeOperation = 'lighter';
       const anda = p => { try { return p.passo(cx, dt, agora) !== false; } catch (e) { if (location.hostname === 'localhost') console.warn('efeito', e); return false; } };
       if (hist()) { // v165: o efeito que nasce no meio de outro (a flecha que estoura ao chegar) se perdia na troca da lista
@@ -2583,7 +2534,7 @@
         PART.itens = novos.length ? [...novos.filter(p => p.fundo), ...vivos, ...novos.filter(p => !p.fundo)] : vivos;
       } else PART.itens = PART.itens.filter(anda);
       cx.globalCompositeOperation = 'source-over';
-      if (PART.itens.length) requestAnimationFrame(passo); else { PART.rodando = false; cx.clearRect(0, 0, innerWidth, innerHeight); }
+      if (PART.itens.length) requestAnimationFrame(passo); else { PART.rodando = false; cx.clearRect(0, 0, VW(), VH()); }
     };
     requestAnimationFrame(passo);
   }
@@ -2989,7 +2940,7 @@
     }
   }
   function linhaHist() {
-    const oc = mesa.querySelector('.op-campo'), mg = mesa.querySelector('.meu-grade'), m4 = quatro();
+    const m4 = quatro(), oc = [...mesa.querySelectorAll('.op-campo')].at(cel() ? -1 : 0), mg = mesa.querySelector('.meu-grade');
     if (!oc || !mg) return;
     const a = oc.getBoundingClientRect(), b = mg.getBoundingClientRect();
     mesa.style.setProperty('--linha-y', ((a.bottom + b.top) / 2).toFixed(0) + 'px');
@@ -3244,7 +3195,7 @@
       if (forte && t < 1000 * V) {
         const u = t / (1000 * V), raio = U * .8 * K * (u < .44 ? .4 + .32 * u / .44 : .72 - .09 * (u - .44) / .56), a = .38 * fade(u, .2);
         cx.globalCompositeOperation = 'source-over';
-        cx.save(); cx.beginPath(); cx.rect(0, 0, innerWidth, innerHeight); cx.roundRect(er.left, er.top, w, h, 4); cx.clip('evenodd');
+        cx.save(); cx.beginPath(); cx.rect(0, 0, VW(), VH()); cx.roundRect(er.left, er.top, w, h, 4); cx.clip('evenodd');
         const g = cx.createRadialGradient(cxm, cym, U * .3, cxm, cym, raio * 1.6);
         g.addColorStop(0, `rgba(0,0,0,${a})`); g.addColorStop(1, 'rgba(0,0,0,0)');
         cx.fillStyle = g; cx.beginPath(); cx.ellipse(cxm, cym, raio * 1.6, raio * 1.45, 0, 0, Math.PI * 2); cx.fill(); cx.restore();
@@ -3252,7 +3203,7 @@
       // poeira (FOG): baforadas que se abrem em volta da casa por 1,8 s
       { const dur = (forte ? 1800 : 1100) * V, u = t / dur;
         if (u < 1) { cx.globalCompositeOperation = 'source-over';
-          cx.save(); cx.beginPath(); cx.rect(0, 0, innerWidth, innerHeight); cx.roundRect(er.left + w * .1, er.top + h * .1, w * .8, h * .8, 4); cx.clip('evenodd');
+          cx.save(); cx.beginPath(); cx.rect(0, 0, VW(), VH()); cx.roundRect(er.left + w * .1, er.top + h * .1, w * .8, h * .8, 4); cx.clip('evenodd');
           const abre = ease3(u, .16, .48, 1), a = (forte ? .34 : .22) * fade(u, .2);
           for (const P of po) {
             const d = U * (.5 + .75 * abre * K) * P.d, px = cxm + Math.cos(P.a) * d, py = cym + Math.sin(P.a) * d * .9, r = U * P.r * K * (.6 + abre * .8);
@@ -3403,7 +3354,7 @@
     // a carta de verdade fica escondida enquanto a cópia dela age na cena (mesmo se a mesa se redesenhar no meio) e reaparece na hora em que a cópia sai
     voando: { add: (uid, dura = 1600) => voando.set(String(uid), performance.now() + dura), delete: uid => { voando.delete(String(uid)); const e = elDe({ uid }); if (e) e.getAnimations().forEach(a => { const k = a.effect.getKeyframes(); if (k.length && k.every(q => q.opacity === '0')) a.cancel(); }); } } }) : null;
   // v161 · imersão: cenário vivo, retratos em traje, falas, apresentação cara a cara e clímax
-  IM = GH && window.ImersaoHistoria ? window.ImersaoHistoria({ rival, foto: P => fotoDe(P.nome), GH, PART, R, hist, esc, elJog, campoEl, cfg: () => cfg, S: () => S, eu: () => EU, som: () => som, urlArte: f => urlArte(f, true) }) : null;
+  IM = GH && window.ImersaoHistoria ? window.ImersaoHistoria({ rival, VW, VH, foto: P => fotoDe(P.nome), GH, PART, R, hist, esc, elJog, campoEl, cfg: () => cfg, S: () => S, eu: () => EU, som: () => som, urlArte: f => urlArte(f, true) }) : null;
   /* v163 · o capítulo na mesa (capitulo-historia.js): o acontecimento do lugar, a habilidade de duelista e o termostato */
   const CH = MH && window.CapituloHistoria ? window.CapituloHistoria({ GH, MH, M: Motor, PART, rgba, R, VW, VH, mesa, esc, S: () => S, eu: () => EU, cfg: () => cfg, som: () => som, el: elDe, elJog, hist, livre, camada: () => camada, abrirCamada, fecharCamada, acao, comando, escolherAlvo, CANCELA, htmlCarta,
     auto: () => AUTO && !/[?&]assistir\b/.test(location.search), retrato: P => IM && IM.retrato(P),
@@ -3468,8 +3419,9 @@
   // golpe comum: só o nome, pequeno, junto da carta que ataca
   function nomeGolpe(K, dur) {
     const d = document.createElement('div'), P = GH.PAL[K.G.e];
-    d.className = 'golpe-nome'; d.textContent = K.G.n; d.style.cssText = `--gf:${P.claro};left:${Math.max(120, Math.min(innerWidth - 120, K.alto[0]))}px;top:${Math.max(24, Math.min(innerHeight - 34, K.alto[1] + K.alto[3] * .5 + 16))}px`;
+    d.className = 'golpe-nome'; d.textContent = K.G.n; d.style.cssText = `--gf:${P.claro};left:${Math.max(120, Math.min(VW() - 120, K.alto[0]))}px;top:${Math.max(24, Math.min(VH() - 34, K.alto[1] + K.alto[3] * .5 + 16))}px`;
     document.body.append(d);
+    cabeX(d);
     d.animate([{ opacity: 0, clipPath: 'inset(0 50% 0 50%)', easing: 'ease-out' }, { opacity: 1, clipPath: 'inset(0 0 0 0)', offset: .14 }, { opacity: 1, clipPath: 'inset(0 0 0 0)', offset: .84 }, { opacity: 0, clipPath: 'inset(0 0 0 0)' }], { duration: dur, fill: 'both' }).finished.then(() => d.remove(), () => d.remove());
   }
   async function ataqueHist(el, alvoEl, a, dx, dy, forca) {
@@ -3603,14 +3555,15 @@
     }
     if (!n || !onde) return;
     ultimoImpacto = performance.now();
-    const [x, y] = ponto || meio(onde), d = document.createElement('div');
+    let [x, y] = ponto || meio(onde); const d = document.createElement('div');
     d.className = 'num-impacto'; d.textContent = n; d.style.left = x + 'px'; d.style.top = y + 'px';
     document.body.append(d); // v160: fora da #camada, para o número aparecer por cima do estouro
+    cabeX(d); x = parseFloat(d.style.left);
     /* v130, como no vídeo do Master Duel (35,4 a 37,4 s): o número nasce grande em cima de quem levou o golpe,
        segura, voa em ~150 ms até o painel de Paciência de quem perdeu e fica ali, menor, enquanto a vida desce */
     const pac = quem != null && mesa.querySelector(`[data-pac="${quem}"]`), rp = pac && pac.getBoundingClientRect();
     // v161: o painel é medido no meio do tremor da mesa; o número não pode parar fora da tela
-    const fim = rp && rp.width ? [Math.min(rp.right + 34, innerWidth - 70) - x, Math.max(38, Math.min(innerHeight - 44, rp.top + rp.height / 2)) - y] : [0, -60];
+    const fim = rp && rp.width ? [Math.min(rp.right + 34, VW() - 70) - x, Math.max(38, Math.min(VH() - 44, rp.top + rp.height / 2)) - y] : [0, -60];
     sumir(d, d.animate([
       { transform: 'translate(-50%,-50%) scale(1.9)', opacity: 0, easing: 'cubic-bezier(.2,.8,.3,1)' },
       { transform: 'translate(-50%,-50%) scale(1)', opacity: 1, offset: .08 },
@@ -3624,8 +3577,9 @@
     let x, y;
     if (Array.isArray(onde)) [x, y] = onde; else { const r = onde.getBoundingClientRect(); x = r.left + r.width / 2; y = r.bottom + 6; }
     const d = document.createElement('div'); d.className = 'golpe-nome aviso'; d.textContent = texto;
-    d.style.cssText = `--gf:${cor};left:${Math.max(110, Math.min(innerWidth - 110, x))}px;top:${Math.max(30, Math.min(innerHeight - 40, y))}px`;
+    d.style.cssText = `--gf:${cor};left:${Math.max(110, Math.min(VW() - 110, x))}px;top:${Math.max(30, Math.min(VH() - 40, y))}px`;
     document.body.append(d);
+    cabeX(d);
     d.animate([{ opacity: 0, clipPath: 'inset(0 50% 0 50%)', scale: '1.25', easing: 'cubic-bezier(.2,.8,.3,1)' }, { opacity: 1, clipPath: 'inset(0 -4% 0 -4%)', scale: '1', offset: .14 }, { opacity: 1, clipPath: 'inset(0 -4% 0 -4%)', scale: '1', offset: .8, easing: 'ease-in' }, { opacity: 0, clipPath: 'inset(0 -4% 0 -4%)', scale: '1' }],
       { duration: 1250 * Math.sqrt(R() / 1.3), fill: 'both' }).finished.then(() => d.remove(), () => d.remove());
   }
@@ -3635,8 +3589,8 @@
      fica um instante e some devagar. Sem piscar e sem luz. */
   function rachaTela(x, y, forte) {
     const NS = 'http://www.w3.org/2000/svg', sv = document.createElementNS(NS, 'svg');
-    sv.setAttribute('class', 'racha-tela'); sv.setAttribute('width', innerWidth); sv.setAttribute('height', innerHeight);
-    const n = forte ? 11 : 7, R = Math.min(innerWidth, innerHeight) * (forte ? .34 : .22);
+    sv.setAttribute('class', 'racha-tela'); sv.setAttribute('width', VW()); sv.setAttribute('height', VH());
+    const n = forte ? 11 : 7, R = Math.min(VW(), VH()) * (forte ? .34 : .22);
     let d = '';
     for (let i = 0; i < n; i++) {
       let a = i / n * Math.PI * 2 + Math.random() * .4, px = x, py = y; d += `M${x} ${y}`;
@@ -3800,7 +3754,7 @@
     if (!REACOES.includes(arte)) arte = jeito === 'susto' && REACOES.includes(`${quem}-dor`) ? `${quem}-dor` : '';
     // v164: na história, o rosto do quadro é o do papel de cada um naquele mundo (a capitã, e não a rainha da fantasia)
     // v168: na mesa de 3 ou 4, a roupa é a de todo dia (casa-<quem>-<jeito>); no mundo da fantasia fica a fantasia
-    if (quatro() && cfg.mundo !== 'fantasia' && REACOES.includes(`casa-${quem}-${jeito}`)) arte = `casa-${quem}-${jeito}`;
+    if (semCap() && cfg.mundo !== 'fantasia' && REACOES.includes(`casa-${quem}-${jeito}`)) arte = `casa-${quem}-${jeito}`;
     const src = hist() && S.historia && IM && IM.arteRosto(P, jeito) || (arte ? `reacoes/${arte}.jpg?v=${window.CAMPOS_V || 1}` : '');
     if (!src) return;
     const agora = performance.now();
@@ -3819,7 +3773,7 @@
     let de = meu ? '-120%' : '120%';
     // v167: na mesa de 3 ou 4 o quadro sai de baixo do campo de quem reagiu (à direita ele parecia sempre da mesma pessoa)
     const c4 = !meu && quatro() && campoDe(P.id);
-    if (c4) { const b = c4.getBoundingClientRect(); d.style.right = 'auto'; d.style.bottom = 'auto'; d.style.left = Math.max(12, Math.min(innerWidth - d.offsetWidth - 12, (b.left + b.right) / 2 - d.offsetWidth / 2)) + 'px'; d.style.top = b.bottom + 14 + 'px'; de = '0'; }
+    if (c4) { const b = c4.getBoundingClientRect(); d.style.right = 'auto'; d.style.bottom = 'auto'; d.style.left = Math.max(12, Math.min(VW() - d.offsetWidth - 12, (b.left + b.right) / 2 - d.offsetWidth / 2)) + 'px'; d.style.top = b.bottom + 14 + 'px'; de = '0'; }
     d.animate(hist() ? [{ transform: `translateX(${de}) scale(.9)`, opacity: 0, easing: 'cubic-bezier(.2,.8,.3,1)' }, { transform: 'none', opacity: 1, offset: .12 }, { transform: 'none', opacity: 1, offset: 1 - 280 / fica, easing: 'cubic-bezier(.5,0,.9,.5)' }, { transform: `translateX(${de})`, opacity: 0 }]
       : [{ transform: `translateX(${de}) scale(.9)`, opacity: 0 }, { transform: 'translateX(0) scale(1.04)', opacity: 1, offset: .12 }, { transform: 'none', opacity: 1, offset: .2 }, { transform: 'none', opacity: 1, offset: .85 }, { transform: `translateX(${de})`, opacity: 0 }], { duration: fica, easing: hist() ? 'linear' : 'cubic-bezier(.2,.8,.3,1)' }).finished.then(() => d.remove(), () => d.remove());
     if (jeito === 'dor') d.querySelector('.rp-rosto').animate([{ transform: 'translateX(0)' }, { transform: 'translateX(-6px) rotate(-3deg)' }, { transform: 'translateX(5px) rotate(2deg)' }, { transform: 'translateX(-3px)' }, { transform: 'none' }], { duration: 420, delay: 260 });
@@ -4175,12 +4129,12 @@
      numeradas na ordem em que acontecem (S.nDec): quem decide manda; os outros esperam aquele número chegar.
      As cartas viajam pelo uid e os jogadores pelo id. Transporte: PeerJS, no broker público;
      o anfitrião (id "duelofamilia-" + código) repassa tudo para todos (estrela). */
-  const REDE = { on: false, host: false, jogo: false, peer: null, conns: new Map(), conn: null, eu: '', codigo: '', sala: null, buf: new Map(), saiu: new Set(), esperando: null, pendente: null, erro: '', estado: '', dessinc: 0, cfgAntes: null };
+  const REDE = { on: false, host: false, jogo: false, peer: null, mesas: new Map(), mesaDita: '', conns: new Map(), conn: null, eu: '', codigo: '', sala: null, buf: new Map(), saiu: new Set(), esperando: null, pendente: null, erro: '', estado: '', dessinc: 0, cfgAntes: null };
   if (location.hostname === 'localhost') window.__rede = REDE; // só para testes locais
   const PREFIXO = 'duelofamilia-';
-  const REGRAS = ['mundo', 'mundoRobos', 'paciencia', 'espacos', 'jogadas', 'invocacoes', 'maoInicial', 'compra', 'limiteMao', 'baralho', 'fimBaralho', 'chegada', 'dado', 'apanhei', 'pacGrupo', 'vitimismo', 'tempo'];
+  const REGRAS = ['mundo', 'mundoRobos', 'paciencia', 'invocacoes', 'maoInicial', 'compra', 'limiteMao', 'baralho', 'fimBaralho', 'chegada', 'dado', 'apanhei', 'vitimismo', 'tempo'];
   const regrasDe = o => Object.fromEntries(REGRAS.map(k => [k, o[k]]));
-  const resumoRegras = (o, n) => [`${n ? pacInicial(n, o) : o.paciencia} de Paciência`, `mão de ${o.maoInicial}`, `compra ${o.compra}`, `${o.jogadas || 'sem limite de'} jogadas`].join(' · ');
+  const resumoRegras = (o, n) => [`${n ? pacInicial(n, o) : o.paciencia} de Paciência`, `mão de ${o.maoInicial}`, `compra ${o.compra}`, 'sem limite de jogadas'].join(' · ');
   function ser(v) {
     if (v === undefined || v === null) return null;
     if (v === CANCELA) return { $x: 1 };
@@ -4295,6 +4249,11 @@
     } catch (e) { REDE.estado = ''; REDE.erro = msgErro(e); }
     telaInicio();
   }
+  /* v175: há um duelo só, igual em todo aparelho. Para jogarem juntos, todos com lugar precisam estar na mesma versão do jogo:
+     cada um conta a sua a quem criou a sala, e a sala avisa quem precisa recarregar a página. */
+  const minhaMesa = () => 'v' + VERSAO;
+  const antigos = s => NOMES.filter(n => s.assentos[n] && s.assentos[n] !== REDE.eu && REDE.mesas.get(s.assentos[n]) !== minhaMesa());
+  function dizerMesa() { const m = minhaMesa(); if (REDE.host || !REDE.conn || !REDE.conn.open || REDE.mesaDita === m) return; REDE.mesaDita = m; REDE.conn.send({ t: 'mesa', mesa: m }); }
   function mandarSala() {
     const s = REDE.sala;
     if (!REDE.host || !s) return;
@@ -4303,6 +4262,7 @@
     s.semLugar = [...REDE.conns.keys()].filter(id => !comLugar.has(id)).length;
     s.robos = Math.min(s.robos || 0, NOMES.filter(n => !s.assentos[n]).length);
     s.regras = regrasDe(cfg);
+    s.antigos = antigos(s); s.versao = minhaMesa();
     s.jogando = REDE.jogo && S && !S.fim;
     for (const c of REDE.conns.values()) if (c.open) c.send({ t: 'sala', sala: s });
   }
@@ -4315,12 +4275,13 @@
   }
   function hostRecebe(conn, m) {
     if (!m || typeof m !== 'object') return;
+    if (m.t === 'mesa') { REDE.mesas.set(conn.peer, String(m.mesa || '')); mandarSala(); telaInicioSeSala(); return; }
     if (m.t === 'assento') { pegarAssento(conn.peer, NOMES.includes(m.nome) ? m.nome : null); mandarSala(); telaInicioSeSala(); return; }
     if (m.t === 'd') { for (const c of REDE.conns.values()) if (c !== conn && c.open) c.send(m); chegouJogo(m); }
   }
   function hostPerdeu(conn) {
     if (!REDE.conns.has(conn.peer)) return;
-    REDE.conns.delete(conn.peer);
+    REDE.conns.delete(conn.peer); REDE.mesas.delete(conn.peer);
     const nome = NOMES.find(n => REDE.sala && REDE.sala.assentos[n] === conn.peer);
     if (nome) delete REDE.sala.assentos[nome];
     if (REDE.on && S && !S.fim && nome) {
@@ -4350,6 +4311,7 @@
       Object.assign(REDE, { host: false, peer: p, conn, eu: p.id, codigo: cod, estado: 'sala' });
       conn.on('data', convidadoRecebe);
       conn.on('close', caiuSala);
+      REDE.mesaDita = null; dizerMesa();
       conn.send({ t: 'assento', nome: cfg.eu }); // já tenta o seu lugar de costume
     } catch (e) { if (p) p.destroy(); REDE.estado = ''; REDE.erro = msgErro(e); }
     telaInicio();
@@ -4375,7 +4337,7 @@
     try { if (REDE.conn) REDE.conn.close(); } catch (e) {}
     try { if (REDE.peer) REDE.peer.destroy(); } catch (e) {}
     Object.assign(REDE, { on: false, host: false, jogo: false, peer: null, conn: null, eu: '', codigo: '', sala: null, esperando: null, pendente: null, estado: '' });
-    REDE.conns.clear(); REDE.buf.clear(); REDE.saiu.clear();
+    REDE.conns.clear(); REDE.mesas.clear(); REDE.buf.clear(); REDE.saiu.clear();
     if (/^#sala-/.test(location.hash)) history.replaceState(null, '', location.pathname + location.search);
   }
   addEventListener('pagehide', () => { if (REDE.peer) sairSala(); });
@@ -4385,14 +4347,15 @@
     const s = REDE.sala;
     if (!REDE.host || !s) return;
     const nomes = salaJogadores(s);
-    if (nomes.length < 2 || s.semLugar) return;
-    const m = { t: 'comecar', semente: (Math.random() * 2 ** 32) >>> 0, regras: regrasDe(cfg), nomes, humanos: nomes.filter(n => s.assentos[n]), donos: { ...s.assentos } };
+    if (nomes.length < 2 || s.semLugar || antigos(s).length) return;
+    const m = { t: 'comecar', versao: minhaMesa(), semente: (Math.random() * 2 ** 32) >>> 0, regras: regrasDe(cfg), nomes, humanos: nomes.filter(n => s.assentos[n]), donos: { ...s.assentos } };
     mandar(m);
     comecarOnline(m);
   }
   function comecarOnline(m) {
     const meu = Object.keys(m.donos).find(n => m.donos[n] === REDE.eu);
     if (!meu || !m.nomes.includes(meu)) { REDE.erro = 'O duelo começou sem você (escolha um lugar antes).'; telaInicioSeSala(); return; }
+    if (m.versao !== minhaMesa()) { REDE.erro = 'O jogo deste aparelho está em outra versão. Recarregue a página e entre de novo na sala.'; telaInicioSeSala(); return; }
     // ainda terminando o duelo anterior: começa a revanche quando ele acabar
     if (REDE.jogo && S && !S.fim) { if (!REDE.pendente) REDE.pendente = { m, fila: [] }; return; }
     const fila = REDE.pendente ? REDE.pendente.fila : [];
@@ -4485,7 +4448,7 @@
     let proxFrase = null;
     if (legendas.length) {
       const lg = document.createElement('div'); lg.className = 'ch-legenda'; d.append(lg);
-      const av = document.createElement('div'); av.className = 'ch-aviso'; av.textContent = 'Clique para continuar · Esc para pular'; d.append(av);
+      const av = document.createElement('div'); av.className = 'ch-aviso'; av.textContent = toque_.matches ? 'Toque para continuar' : 'Clique para continuar · Esc para pular'; d.append(av);
       const cada = (dur - 900) / legendas.length;
       let i = -1, tm = null;
       proxFrase = () => {
@@ -4584,10 +4547,10 @@
     fecharFlut();
     try { som.quebra && som.quebra(); } catch (e) { }
     // a onda sai do meio do campo e termina na mão
-    const c0 = g ? g.getBoundingClientRect() : { left: innerWidth / 2, width: 0 }, X = c0.left + c0.width / 2, passo = campo.length ? 260 : 0;
+    const c0 = g ? g.getBoundingClientRect() : { left: VW() / 2, width: 0 }, X = c0.left + c0.width / 2, passo = campo.length ? 260 : 0;
     els.forEach(el => { if (el.dataset.uid) { semVoo.add(el.dataset.uid); setTimeout(() => semVoo.delete(el.dataset.uid), 4000); } }); // já se desfizeram: não voam para o Cemitério
     els.forEach(el => {
-      const r = el.getBoundingClientRect(), naMao = mao.includes(el), at = (naMao ? passo : 0) + Math.min(1, Math.abs(r.left + r.width / 2 - X) / (innerWidth * .3)) * 260 + Math.random() * 60;
+      const r = el.getBoundingClientRect(), naMao = mao.includes(el), at = (naMao ? passo : 0) + Math.min(1, Math.abs(r.left + r.width / 2 - X) / (VW() * .3)) * 260 + Math.random() * 60;
       setTimeout(() => {
         if (!el.isConnected) return;
         const placa = el.parentElement && el.parentElement.querySelector('.forca-md'); if (placa) placa.style.visibility = 'hidden';
@@ -4653,6 +4616,9 @@
   }
   const quadro4 = (P, jeito) => { const q = semAcento4(P.nome), a = [cfg.mundo === 'fantasia' ? `${q}-${jeito}` : `casa-${q}-${jeito}`, `${q}-${jeito}`].find(x => (window.REACOES || []).includes(x)); return a ? `<img src="reacoes/${a}.jpg?v=${window.CAMPOS_V || 1}" alt="">` : perfil(P, jeito); };
   const semAcento4 = n => n.split(/[ ,]/)[0].toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+  const botoesFim = () => !REDE.on ? '<button class="bt forte" data-c="denovo">Jogar de novo</button><button class="bt" data-c="opcoes">Mudar as opções</button>'
+    : REDE.host ? '<button class="bt forte" data-c="revanche">Revanche</button><button class="bt" data-c="opcoes">Sair da sala</button>'
+    : '<p class="fim-espera">Quem criou a sala pode pedir revanche.</p><button class="bt" data-c="opcoes">Sair da sala</button>';
   async function fim4(V, venci, ordem, saidas) {
     if (IM) IM.climax();
     ataqueHist.letal = false;
@@ -4671,12 +4637,12 @@
         <figure class="f4-quadro"><div class="f4-foto">${quadro4(H, 'vitoria')}</div><figcaption><small>${V ? 'Quem mais aguentou' : 'Terminou na frente'}</small><b>${curto(H)}</b></figcaption></figure>
         <div class="f4-lado">
           <h2 class="fm-titulo">${[...titulo].map(ch => ch === ' ' ? '<span class="esp"> </span>' : `<span>${ch}</span>`).join('')}</h2>
-          <p class="f4-frase">${venci ? 'A família toda perdeu a paciência antes de você.' : V ? `${curto(V)} foi quem mais aguentou.` : 'O duelo acabou.'}</p>
+          <p class="f4-frase">${venci ? (ordem.length > 2 ? 'A família toda perdeu a paciência antes de você.' : `${curto(ordem[1])} perdeu a paciência antes de você.`) : V ? `${curto(V)} ${ordem.length > 2 ? 'foi quem mais aguentou' : 'aguentou mais que você'}.` : 'O duelo acabou.'}</p>
           <ol class="f4-ordem">${ordem.map(um).join('')}</ol>
         </div>
         ${D.length ? `<div class="f4-dest">${D.map(([t, P, x]) => `<div style="--cor:${COR[P.nome]}"><span class="av">${perfil(P)}</span><p><small>${t}</small><b>${nome(P)}</b><i>${esc(x)}</i></p></div>`).join('')}</div>` : ''}
         <footer class="f4-pe"><p class="fm-rodape">${S.volta} rodada${S.volta > 1 ? 's' : ''} em ${min} min</p>
-          <div class="fm-bts"><button class="bt forte" data-c="denovo">Jogar de novo</button><button class="bt" data-c="opcoes">Mudar as opções</button></div></footer>
+          <div class="fm-bts">${botoesFim()}</div></footer>
       </div></div>`, false);
     const f = document.querySelector('.fim-md'); if (!f) return;
     const entra = (q, quadros, op) => f.querySelectorAll(q).forEach((x, i) => x.animate(quadros, { duration: 420, easing: 'cubic-bezier(.2,.8,.25,1)', fill: 'backwards', ...op, delay: (op.delay || 0) + i * (op.passo || 0) }));
@@ -4723,7 +4689,7 @@
       som.chacoalho(quem.length);
       // no Modo História (1x1) os dois dados nunca saem iguais: sem a rolada de desempate logo no começo
       let fs = [];
-      if (S.historia && quem.length === 2) { const a = 1 + Math.floor(sorte() * 6); let b = 1 + Math.floor(sorte() * 5); if (b >= a) b++; fs = [a, b]; }
+      if (S.nova && S.jogadores.length === 2) { const a = 1 + Math.floor(sorte() * 6); let b = 1 + Math.floor(sorte() * 5); if (b >= a) b++; fs = [a, b]; }
       const v = await Promise.all(quem.map((P, i) => rolarUm(linha(P).querySelector('.dado'), fs[i])));
       const max = Math.max(...v), top = quem.filter((P, i) => v[i] === max);
       quem.forEach((P, i) => linha(P).classList.add(v[i] === max ? 'ganhou' : 'perdeu'));
@@ -4768,7 +4734,7 @@
       : venci ? 'A família toda perdeu a paciência antes de você.' : eu().fora ? 'Você perdeu a paciência.' : '';
     const md = S.maiorDano;
     if (hist() && S.historia) return fimHist(V, venci);
-    if (quatro()) return fim4(V, venci, ordem, saidas);
+    if (semCap()) return fim4(V, venci, ordem, saidas);
     // como no Master Duel: primeiro o letreiro grande (VITÓRIA! / DERROTA) em cima da mesa, depois o placar
     const painel = () => {
     abrirCamada(`<div class="fundo-escuro fim${venci ? ' venci' : ''}">
@@ -4778,9 +4744,7 @@
       <ol class="fim-lista">${ordem.map(linha).join('')}</ol>
       <p class="fim-numeros">${S.volta} rodada${S.volta > 1 ? 's' : ''}${md ? ` · maior pancada: −${md.n} em ${md.id === EU ? 'você' : esc(md.nome)}` : ''}</p>
       <div class="zoom-bts">${S.historia ? '<button class="bt forte" data-c="historia">Continuar a história</button><button class="bt" data-c="denovo">Duelar de novo</button>'
-        : !REDE.on ? '<button class="bt forte" data-c="denovo">Jogar de novo</button><button class="bt" data-c="opcoes">Mudar as opções</button>'
-        : REDE.host ? '<button class="bt forte" data-c="revanche">Revanche</button><button class="bt" data-c="opcoes">Sair da sala</button>'
-        : '<p class="fim-espera">Quem criou a sala pode pedir revanche.</p><button class="bt" data-c="opcoes">Sair da sala</button>'}</div>
+        : botoesFim()}</div>
     </div>`, false);
     const f = document.querySelector('.fim');
     if (!f) return;
@@ -4958,11 +4922,11 @@
     const el = elDe(S.todas.get(f.dataset.uid));
     if (!el) { f.remove(); return; }
     const r = el.getBoundingClientRect(), daMao = !!el.closest('.mao'), mw = parseFloat(mesa.style.getPropertyValue('--mw')) || 120;
-    const topo = daMao ? (hist() ? r.top - mw * .74 - r.height * .1 - 2 : r.top - mw * .42 - r.height * .04) : r.top;
+    const topo = daMao ? (cel() ? r.top - mw * .42 - r.height * .06 : hist() ? r.top - mw * .74 - r.height * .1 - 2 : r.top - mw * .42 - r.height * .04) : r.top;
     b.style.left = (r.left + r.width / 2).toFixed(1) + 'px';
     b.style.top = (topo - 12).toFixed(1) + 'px';
     if (hist()) { // v171: com muitas opções, o menu quebra em linhas e não cobre o painel da carta
-      const lt = mesa.querySelector(':scope > .leitor.aberto'), esq = lt ? Math.max(12, lt.getBoundingClientRect().right + 14) : 12, larg = Math.min(b.childElementCount * 132, VW() - esq - 12, 660);
+      const lt = mesa.querySelector(':scope > .leitor.aberto'), esq = lt && !cel() ? Math.max(12, lt.getBoundingClientRect().right + 14) : 12, larg = Math.min(b.childElementCount * 132, VW() - esq - 12, 660);
       b.style.width = b.childElementCount > 3 ? larg + 'px' : ''; b.classList.toggle('quebra', b.childElementCount > 3);
       const w = b.offsetWidth, cx = r.left + r.width / 2; b.style.left = Math.max(esq + w / 2, Math.min(VW() - 12 - w / 2, cx)).toFixed(1) + 'px';
     }
@@ -4996,7 +4960,7 @@
     // v162: no computador, Esc fecha a arte, a carta aberta ou a janela que estiver por cima; sem nenhuma delas, solta a carta escolhida
     const arte = document.querySelector('.ver-arte'); if (arte && pc()) { arte.remove(); return; }
     if (pc() && camada.querySelector('.sobre[data-fecha="1"]:not(.flut)')) { fecharZoom(); return; }
-    if (quatro() && S.ui && S.ui.escolha && mesa.querySelector('.dica.escolha [data-acao="cancelar"]')) { S.ui.escolha.res(null); return; } // v167
+    if (hist() && S.ui && S.ui.escolha && mesa.querySelector('.dica.escolha [data-acao="cancelar"]')) { S.ui.escolha.res(null); return; } // v167
     fecharFlut();
   });
 
@@ -5056,7 +5020,7 @@
   }
   function verCemiterio(P) {
     abrirCamada(`<div class="fundo-escuro"><div class="painel"><h3>${ic('cemiterio')} ${P.id === EU ? 'Seu Cemitério' : 'Cemitério de ' + esc(P.nome)} (${P.cemiterio.length})</h3>
-      ${P.cemiterio.length ? `<div class="grade-cartas">${[...P.cemiterio].reverse().map(c => `<div data-ver="${c.uid}">${htmlCarta(c, { solta: true })}</div>`).join('')}</div><p class="dica-pq">${hist() ? 'Clique' : 'Toque'} numa carta para ver o efeito.</p>` : '<p style="color:var(--txt2)">Vazio.</p>'}</div></div>`);
+      ${P.cemiterio.length ? `<div class="grade-cartas">${[...P.cemiterio].reverse().map(c => `<div data-ver="${c.uid}">${htmlCarta(c, { solta: true })}</div>`).join('')}</div><p class="dica-pq">${TOQUE()} numa carta para ver o efeito.</p>` : '<p style="color:var(--txt2)">Vazio.</p>'}</div></div>`);
   }
   // campo de um adversário ampliado: o mesmo campo da mesa, só que grande (como um zoom); tocar numa carta abre para ler
   /* v172 · mesa de 3 e 4 no computador: o campo do adversário aberto na tela inteira, com as cartas de pé e no tamanho de ler.
@@ -5064,7 +5028,7 @@
   function verCampo4(P) {
     const V = outros(), k = V.indexOf(P), vz = d => V[(k + d + V.length) % V.length];
     const casa = c => !c ? '<div class="cp-casa"></div>' : `<div class="cp-casa${c.defesa ? ' def' : ''}">${c.moita ? `<div class="cp-c">${htmlCarta(c, { solta: true, virada: true, semPos: true })}</div>` : `<button class="cp-c" data-cp="${c.uid}">${htmlCarta(c, { solta: true, semPos: true })}</button>`}<small>${c.moita ? 'Virada' : c.tipo === 'parente' ? `<b class="${atk(c) > c.atk ? 'up' : atk(c) < c.atk ? 'down' : ''}">${atk(c)}</b> / <b class="${def(c) > c.def ? 'up' : def(c) < c.def ? 'down' : ''}">${def(c)}</b>${c.defesa ? ' · em defesa' : ''}` : esc(c.tipo === 'indireta' ? 'Indireta' : c.sub === 'lugar' ? 'Lugar' : c.sub === 'equip' ? 'Equipamento' : 'Truque')}</small>${marcasHist(c)}</div>`;
-    abrirCamada(`<div class="fundo-escuro"><div class="painel cp" style="--cor:${COR[P.nome]}"><header><button class="cp-seta" data-cv="-1" aria-label="Campo de ${esc(vz(-1).nome)}">‹</button><span class="av">${av(P.nome)}</span><div><h3>Campo de ${esc(P.nome.split(/[ ,]/)[0])}</h3><p>${P.fora ? 'Saiu do jogo' : `${Math.max(0, P.paciencia)} de Paciência`} · ${P.mao.length} na mão · ${P.baralho.length} no baralho · ${P.cemiterio.length} no Cemitério</p></div><button class="cp-seta" data-cv="1" aria-label="Campo de ${esc(vz(1).nome)}">›</button></header>
+    abrirCamada(`<div class="fundo-escuro"><div class="painel cp" style="--cor:${COR[P.nome]}"><header>${V.length > 1 ? `<button class="cp-seta" data-cv="-1" aria-label="Campo de ${esc(vz(-1).nome)}">‹</button>` : ''}<span class="av">${IM && IM.retrato(P) || av(P.nome)}</span><div><h3>Campo de ${esc(P.nome.split(/[ ,]/)[0])}</h3><p>${P.fora ? 'Saiu do jogo' : `${Math.max(0, P.paciencia)} de Paciência`} · ${P.mao.length} na mão · ${P.baralho.length} no baralho · ${P.cemiterio.length} no Cemitério</p></div>${V.length > 1 ? `<button class="cp-seta" data-cv="1" aria-label="Campo de ${esc(vz(1).nome)}">›</button>` : ''}</header>
       <div class="cp-campo"><div class="cp-l">${P.monstros.map(casa).join('')}</div><div class="cp-l">${P.fundo.map(casa).join('')}</div></div></div></div>`);
     const cx = camada.querySelector('.cp');
     cx.addEventListener('click', ev => {
@@ -5074,7 +5038,7 @@
     });
   }
   function verCampo(P) {
-    if (quatro()) return verCampo4(P);
+    if (hist()) return verCampo4(P);
     const orig = mesa.querySelector(`.op[data-jog="${P.id}"]`);
     if (!orig) return;
     const r = orig.getBoundingClientRect();
@@ -5129,7 +5093,7 @@
         <button class="bt forte" data-c="fechar">${ic('play')} Continuar o duelo</button>
         ${S && eu() ? `<button class="bt" data-c="extra">${ic('raio')} Baralho extra</button>` : ''}
         ${S ? `<button class="bt" data-c="registro">${ic('livro')} Registro do duelo</button>` : ''}
-        <button class="bt" data-c="denovo">${ic('refazer')} Recomeçar o duelo</button>
+        ${REDE.on ? '' : `<button class="bt" data-c="denovo">${ic('refazer')} Recomeçar o duelo</button>`}
       </div>
       <div class="cf-cols"><section class="cf-sec"><h4>Duelo</h4>
         <div class="cf-linha"><span>Velocidade das animações</span>${seg('animHist', [['calmo', 'Calma'], ['normal', 'Normal'], ['rapido', 'Rápida']], cfg.animHist || 'normal')}</div>
@@ -5148,29 +5112,14 @@
       <section class="cf-sec"><h4>Tela</h4>
         ${chave('cenariovivo', 'Cenário vivo', cfg.cenarioVivo !== false, 'Fogo, névoa, poeira e folhas no fundo')}
         ${!noApp() && document.documentElement.requestFullscreen ? chave('telacheia', 'Tela cheia', !!document.fullscreenElement) : ''}
-        <button class="cf-link" data-c="telapc">Usar a mesa do celular neste computador</button>
+        ${toque_.matches ? `<div class="cf-linha"><span>Celular</span><div class="cf-seg">${[['pe', 'Em pé'], ['deitado', 'Deitado']].map(([v, r]) => `<button class="${(cfg.tela || 'pe') === v ? 'on' : ''}" data-c="${(cfg.tela || 'pe') === v ? 'nada' : 'tela'}">${r}</button>`).join('')}</div></div>` : ''}
       </section></div></div>
       <div class="cf-acoes baixo">
-        <button class="bt" data-c="opcoes">${ic('ajustes')} ${S && !S.historia ? 'Mudar as opções' : 'Voltar ao capítulo'}</button>
+        <button class="bt" data-c="opcoes">${ic('ajustes')} ${REDE.on ? 'Sair do duelo online' : S && !S.historia ? 'Mudar as opções' : 'Voltar ao capítulo'}</button>
         <button class="bt" data-c="coletanea">${ic('livro')} Voltar para a Coletânea</button>
       </div></div></div>`);
   }
-  function verMenu() {
-    if (hist()) return verMenuHist();
-    abrirCamada(`<div class="fundo-escuro"><div class="painel menu-painel"><h3>Menu</h3>
-      <button class="bt" data-c="fechar">${ic('play')} Continuar</button>
-      ${REDE.on ? '' : `<button class="bt" data-c="denovo">${ic('refazer')} Recomeçar o duelo</button>`}
-      ${S && eu() && eu().cartorio ? `<button class="bt" data-c="cartorio">${ic('amor')} Cartório (fusões)</button>` : ''}
-      ${S && S.nova && eu() ? `<button class="bt" data-c="extra">${ic('raio')} Baralho extra</button>` : ''}
-      ${mouse_.matches && innerWidth >= 1000 ? `<button class="bt" data-c="telapc">${ic('girar')} Mesa ${cfg.telaPc === 'pc' ? 'do computador' : 'do celular'}</button>` : `<button class="bt" data-c="tela">${ic('girar')} Celular ${cfg.tela === 'deitado' ? 'deitado' : 'em pé'}</button>`}
-      <button class="bt" data-c="som">${ic(cfg.som === false ? 'som-off' : 'som')} Sons ${cfg.som === false ? 'desligados' : 'ligados'}</button>
-      <button class="bt" data-c="musica">${ic(cfg.musica === false ? 'som-off' : 'som')} Música ${cfg.musica === false ? 'desligada' : 'ligada'}</button>
-      ${ehComputador() ? '' : `<button class="bt" data-c="tema">${ic(cfg.tema === 'claro' ? 'lua' : 'sol')} Tema ${cfg.tema === 'claro' ? 'escuro' : 'claro'}</button>`}
-      ${!noApp() && document.documentElement.requestFullscreen && !document.fullscreenElement ? `<button class="bt" data-c="telacheia">${ic('telacheia')} Tela cheia</button>` : ''}
-      ${S && S.jogadores.length > 2 && !pc() ? `<button class="bt" data-c="layout">${ic(cfg.layoutOps === 'grade' ? 'faixas' : 'colunas')} Adversários ${cfg.layoutOps === 'grade' ? 'em faixas' : 'lado a lado'}</button>` : ''}
-      <button class="bt" data-c="opcoes">${ic('ajustes')} ${REDE.on ? 'Sair do duelo online' : 'Mudar as opções'}</button>
-      <button class="bt" data-c="coletanea">${ic('livro')} Voltar para a Coletânea</button></div></div>`);
-  }
+  const verMenu = () => verMenuHist(); // v175: um menu só, em qualquer aparelho
 
   // v140: volumes do menu de configurações, aplicados enquanto arrasta
   camada.addEventListener('input', ev => {
@@ -5200,10 +5149,8 @@
       if (c === 'cartorio') verCartorio(eu());
       if (c === 'extra') verExtra(eu());
       if (c === 'campo') verCampo(J(+b.dataset.jog));
-      if (c === 'layout') { cfg.layoutOps = cfg.layoutOps === 'grade' ? 'faixas' : 'grade'; salvarCfg(); fecharCamada(); render(); }
       if (c === 'telacheia') { if (hist() && document.fullscreenElement) { document.exitFullscreen().catch(() => { }); fecharCamada(); return; } telaCheia(true); fecharCamada(); }
       if (c === 'tema') { trocarTema(); fecharCamada(); }
-      if (c === 'telapc') { cfg.telaPc = cfg.telaPc === 'pc' ? 'celular' : 'pc'; salvarCfg(); aplicarTema(); verMenu(); girarTela(); return; }
       if (c === 'tela') { cfg.tela = cfg.tela === 'deitado' ? 'pe' : 'deitado'; salvarCfg(); verMenu(); girarTela(); return; }
       if (c === 'cfg') { cfg[b.dataset.k] = b.dataset.v; salvarCfg(); verMenu(); return; }
       if (c === 'cenas') { cfg.cenasHist = cfg.cenasHist === false; salvarCfg(); verMenu(); return; }
@@ -5247,6 +5194,9 @@
       // clicar fora fecha; numa carta ou num botão, fecha e segue (a outra carta já abre no lugar)
       fecharFlut();
       if (!t.closest('.carta[data-uid], [data-acao], [data-btn], .slot[data-fila]')) return;
+    }
+    if (medalhaoAberto && S && !t.closest('.med-lugar, .leitor')) { // v175: tocar fora fecha o menu do medalhão
+      medalhaoAberto = false; render(); if (!t.closest('.carta[data-uid], [data-acao], [data-btn]')) return;
     }
     const btn = t.closest('[data-btn]');
     if (btn) { const b = ui.botoes[+btn.dataset.btn]; if (b && !b.off) { if (btn.classList.contains('op-solta')) apertar(btn, b.fn); else b.fn(); } return; }
@@ -5367,13 +5317,15 @@
 
   /* ================= tema ================= */
   // computador: mouse e janela larga (a mesa do computador, no estilo do Master Duel). Lá o tema é sempre o escuro.
-  function ehComputador() { return matchMedia('(pointer: fine)').matches && innerWidth >= 1000 && innerWidth > innerHeight * 1.15 && (cfg.telaPc === 'pc' || /[?&]historia\b/.test(location.search)); } // o Modo História é sempre a mesa do computador
+  function ehComputador() { return matchMedia('(pointer: fine)').matches && innerWidth >= 1000 && innerWidth > innerHeight * 1.15 ; }
   // computador com a mesa do celular (o padrão desde a v109): a mesa em pé no meio da tela, o cenário enche os lados
   function ehLargo() { return matchMedia('(pointer: fine)').matches && innerWidth > innerHeight * 1.15 && !ehComputador(); }
-  function temaClaro() { return cfg.tema === 'claro' && !ehComputador(); }
+  const naMesa = () => !!S && !mesa.hidden;
+  function temaClaro() { return cfg.tema === 'claro' && !ehComputador() && !naMesa(); } // a mesa é sempre escura; o tema claro é dos menus do celular
   function aplicarTema() {
     document.documentElement.dataset.tema = temaClaro() ? 'claro' : 'escuro';
-    document.documentElement.classList.toggle('pc', ehComputador());
+    document.documentElement.classList.toggle('pc', ehComputador() || naMesa());
+    document.documentElement.classList.toggle('cel', naMesa() && cel());
     document.documentElement.classList.toggle('largo', ehLargo());
     const m = document.querySelector('meta[name="theme-color"]');
     if (m) m.content = temaClaro() ? '#f4f1eb' : '#16181b';
@@ -5528,7 +5480,7 @@
   addEventListener('pointercancel', () => fimArrasto(true));
 
   let redim = null;
-  addEventListener('resize', () => { aplicarTema(); clearTimeout(redim); redim = setTimeout(() => { if (S && !mesa.hidden) desenhar(); }, 150); });
+  addEventListener('resize', () => { aplicarGiro(); aplicarTema(); clearTimeout(redim); redim = setTimeout(() => { if (S && !mesa.hidden) desenhar(); }, 150); });
 
   aplicarTema();
   // No celular, fora do app instalado: o primeiro toque na mesa entra em tela cheia (o navegador exige um toque).
@@ -5563,7 +5515,7 @@
     if (el && hist() && S.ui.sel && el.closest('.mao') && el.dataset.uid !== S.ui.sel) el = null;
     marcarHov(el);
     if (!el || !el.closest('.mao')) return;
-    const r = el.getBoundingClientRect(), x = (e.clientX - r.left) / r.width - .5, y = (e.clientY - r.top) / r.height - .5;
+    const r = el.getBoundingClientRect(), x = (ponto(e)[0] - r.left) / r.width - .5, y = (ponto(e)[1] - r.top) / r.height - .5;
     hovVars = `;--tx:${(x * 14).toFixed(1)}deg;--ty:${(-y * 10).toFixed(1)}deg;--hx:${(50 + x * 90).toFixed(0)}%`;
     el.style.setProperty('--tx', (x * 14).toFixed(1) + 'deg'); el.style.setProperty('--ty', (-y * 10).toFixed(1) + 'deg'); el.style.setProperty('--hx', (50 + x * 90).toFixed(0) + '%');
   }, { passive: true });
@@ -5592,7 +5544,7 @@
   function correnteDesenhar() {
     if (!corr.svg) { corr.svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg'); corr.svg.setAttribute('class', 'corrente-fio'); document.body.append(corr.svg); }
     const pts = [...corr.selos.values()].sort((a, b) => a.n - b.n).map(x => x.p);
-    corr.svg.setAttribute('viewBox', `0 0 ${innerWidth} ${innerHeight}`);
+    corr.svg.setAttribute('viewBox', `0 0 ${VW()} ${VH()}`);
     if (hist()) { corr.svg.innerHTML = ''; return; } // v130: no Master Duel não há linha entre as cartas da corrente (a carta grande com o número é que mostra o elo)
     corr.svg.innerHTML = pts.slice(1).map((p, i) => { const q = pts[i]; return `<line x1="${q[0]}" y1="${q[1]}" x2="${p[0]}" y2="${p[1]}"/>`; }).join('');
   }

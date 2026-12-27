@@ -4,14 +4,16 @@
 
 Leia antes: `CLAUDE.md` (leis e histórico de cada versão), `docs/PEDIDOS-CARLOS.md` (tudo o que ele pediu) e `docs/HISTORIA.md` (as campanhas).
 
+- **v175 (27/12/2026, `?v=239`, no site desde o mesmo dia, com o sim do Carlos):** um duelo só, em todo aparelho. O celular joga na mesma mesa e com as mesmas regras do computador, em pé, deitado e na sala online. Detalhes em "Feito na v175" no `CLAUDE.md`. Testado só em tela de celular simulada: falta um celular de verdade.
+- **v174 (27/12/2026, `?v=225`, publicada junto com a v175):** todo duelo no computador (1x1, online e história) na mesma mesa da de 3 e 4. Detalhes em "Feito na v174" no `CLAUDE.md`. Teste do online: `node ferramentas/online_teste.js 1 2 0 20 mistura`.
 - **v173 no site (26/12/2026, `?v=221`)**, com o sim do Carlos, junto com a v170, a v171 e a v172; o que mudou está em "Feito na v172" e "Feito na v173" no `CLAUDE.md`.
-- **v171 (26/12/2026, na branch `modo-historia`; publicar pede o sim do Carlos):** escudo que fica, textos e baralhos coerentes, Sincro e Casar pelo baralho extra, e os temas Ninja e Heroínas (`jogo/cartas-temas.js`) na mesa de 3 e 4 do computador. Teste: `node ferramentas/duelo_teste.js 1 4 60 nova ninja` (ou `heroi`). Detalhes no `CLAUDE.md`.
+- **v171 (26/12/2026, na branch `modo-historia`; publicar pede o sim do Carlos):** escudo que fica, textos e baralhos coerentes, Sincro e Casar pelo baralho extra, e os temas Ninja e Heroínas (`jogo/cartas-temas.js`) na mesa de 3 e 4 do computador. Teste: `node ferramentas/duelo_teste.js 1 4 60 ninja` (ou `heroi`). Detalhes no `CLAUDE.md`.
 - **v170 (26/12/2026, na branch `modo-historia`; o site ainda está na v169, e publicar pede o sim do Carlos):** ajustes da mesa de 3 e 4: menu, 8000 de Paciência, Sincro dos quatro, artes nítidas, rachaduras, selos, destaque da vez e tela do fim. Detalhes no `CLAUDE.md`.
-- **v169 (26/12/2026, no site desde o mesmo dia, com o sim do Carlos):** a mesa de 3 e 4 pessoas do computador também está no foco. As cartas só dela ficam em `jogo/cartas-mesa.js`; teste as regras com `node ferramentas/duelo_teste.js 1 4 60 nova familia` (ou `fantasia`, `musica`, `espaco`).
-- **Foco:** só o Modo História (Carlos x Virna, 1x1, no computador), na branch `modo-historia`. As outras mesas não mudam.
+- **v169 (26/12/2026, no site desde o mesmo dia, com o sim do Carlos):** a mesa de 3 e 4 pessoas do computador também está no foco. As cartas só dela ficam em `jogo/cartas-mesa.js`; teste as regras com `node ferramentas/duelo_teste.js 1 4 60 familia` (ou `fantasia`, `musica`, `espaco`).
+- **Foco:** o duelo, igual no computador e no celular (história, 1x1, 3 e 4 pessoas e online), na branch `modo-historia`.
 - **Modo História no site desde 25/12/2026.** O `main` (site) recebeu a `modo-historia`. O trabalho continua na `modo-historia`; levar versões novas para o `main` só com o sim do Carlos. Antes de publicar, teste numa cópia servida em subpasta (`/jogo-da-familia/`), com maiúsculas valendo e sem a pasta `sons-md`, e compare o celular em pé antes e depois. O botão "Marcar o resultado" só aparece no computador dele (localhost).
 - **Para testar:** `Jogar.bat` ou `python -m http.server 8767` na pasta do repositório, e `http://localhost:8767/jogo/`. Duelo entre robôs na tela: abra um capítulo e troque o endereço para `jogo/?historia&robo&assistir&semente=N`.
-- **Regras no terminal:** `node ferramentas/duelo_teste.js 3 2 1` tem que dar o digital `98917442`, e `node ferramentas/duelo_teste.js 2 4 1` o `cf547e06` (as mesas de sempre não podem mudar). `node ferramentas/historia_teste.js 300 Carlos espaco` (ou `Virna`, ou `fantasia`) roda as campanhas; o bem deve vencer de 42% a 64% (use 700 duelos ou mais por capítulo para equilibrar: com poucos, varia demais).
+- **Regras no terminal:** `node ferramentas/duelo_teste.js 1 4 60 mistura` roda duelos entre robôs. `node ferramentas/historia_teste.js 300 Carlos espaco` (ou `Virna`, ou `fantasia`) roda as campanhas; o bem deve vencer de 42% a 64% (use 700 duelos ou mais por capítulo para equilibrar: com poucos, varia demais).
 - **Funções de teste em localhost:** `__duelo()` (estado), `__render()`, `__carta(id, dono)`, `__dano(id, n)`, `__destruir`, `__cfg()`, `__som()`, `__tela`, `__CH`.
 - **Ao mudar arquivos:** aumente o `?v=` em `jogo/index.html` **e** em `historia/index.html` (as páginas da história carregam as cartas, as campanhas e os desenhos).
 - **Animações:** no `element.animate`, a curva das opções vale para a animação inteira. Se há um trecho parado no meio, ponha o `easing` em cada quadro (senão a figura começa a sumir antes da hora).
@@ -50,8 +52,8 @@ Usa o duelo da história (veja "v167" no `CLAUDE.md`). Falta o Carlos aprovar. I
 ## Prompt para o próximo agente
 
 > Continue o Modo História do Duelo em Família (JavaScript puro, sem build). Responda em português.
-> Leia `CLAUDE.md`, `docs/PEDIDOS-CARLOS.md` e `docs/CONTINUAR.md`. Siga as duas leis: só o Modo História 1x1 no computador muda, e nada se supõe sem pesquisar antes.
-> A cada mudança: `node --check`, testes de regras, conferir na tela em 1280x720 e 1536x864, aumentar o `?v=` nos dois `index.html`, atualizar os documentos, commit e push em `modo-historia`.
+> Leia `CLAUDE.md`, `docs/PEDIDOS-CARLOS.md` e `docs/CONTINUAR.md`. Há um duelo só, igual em todo aparelho, e nada se supõe sem pesquisar antes.
+> A cada mudança: `node --check`, testes de regras, conferir na tela em 1280x720, 1536x864 e 390x760 (celular em pé), aumentar o `?v=` nos dois `index.html`, atualizar os documentos, commit e push em `modo-historia`.
 
 ---
 

@@ -1,7 +1,7 @@
-/* Duelo em Família · temas novos (v171, 26/12/2026): só na mesa de 3 e 4 pessoas do computador.
+/* Duelo em Família · temas novos (v171, 26/12/2026): nos duelos fora da história (desde a v175, em qualquer aparelho).
    - ninja: a Vila Oculta do Cafezinho (clones, telhados e pergaminhos). Paródia do gênero, com roupas e símbolos nossos.
    - heroi: as Meninas Superestressadas (Virna, Milena e a gata Amora salvam a cidade antes do almoço). Idem.
-   O celular, o online, o 1x1 e o Modo História não usam nada daqui (MUNDOS_PC). Carregar antes de cartas-mesa.js.
+   O Modo História não usa nada daqui (MUNDOS_PC). Carregar antes de cartas-mesa.js.
    Pedidos das artes: PARTE 15 de acervo/PROMPTS-HISTORIA.txt. */
 (() => {
   window.MUNDOS_PC = { ninja: 'Vila Oculta do Cafezinho', heroi: 'Meninas Superestressadas' };

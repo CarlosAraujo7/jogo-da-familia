@@ -29,7 +29,7 @@ window.CapituloHistoria = function (T) {
   function htmlHab(P) {
     const D = P.duelista; if (!D) return '';
     const meu = !deles(P), q = D.usada ? 0 : Math.min(1, D.carga / D.custo), pronta = !D.usada && D.carga >= D.custo, pode = meu && !M.podeDuelista(P) && !S().ui.ocupado;
-    return `<button class="cap-hab ${meu ? 'meu' : 'deles'}${pronta ? ' pronta' : ''}${pode ? ' pode' : ''}${D.usada ? ' usada' : ''}" data-acao="duelista" data-quem="${P.id}" style="--q:${(q * 100).toFixed(1)}%" aria-label="Habilidade de duelista: ${esc(D.nome)}. ${estadoHab(P)}"><span class="ch-anel"><span class="ch-ic">${img(icone(D.id))}</span></span><span class="ch-tx"><b>${esc(D.nome)}</b><small>${pode ? 'Pronta: clique para usar' : estadoHab(P)}</small></span></button>`;
+    return `<button class="cap-hab ${meu ? 'meu' : 'deles'}${pronta ? ' pronta' : ''}${pode ? ' pode' : ''}${D.usada ? ' usada' : ''}" data-acao="duelista" data-quem="${P.id}" style="--q:${(q * 100).toFixed(1)}%" aria-label="Habilidade de duelista: ${esc(D.nome)}. ${estadoHab(P)}"><span class="ch-anel"><span class="ch-ic">${img(icone(D.id))}</span></span><span class="ch-tx"><b>${esc(D.nome)}</b><small>${pode ? `Pronta: ${matchMedia('(pointer: coarse)').matches ? 'toque' : 'clique'} para usar` : estadoHab(P)}</small></span></button>`;
   }
   // o que o ar faz com a força de todo mundo, escrito curto
   const contaTermo = n => n === 0 ? 'ATQ e DEF normais' : n > 0 ? `+${200 * n} ATQ, −${200 * n} DEF` : `−${-200 * n} ATQ, +${-200 * n} DEF`;

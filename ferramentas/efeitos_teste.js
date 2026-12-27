@@ -8,7 +8,7 @@ const M = globalThis.Motor, mundo = process.argv[2] || 'todos', so = process.arg
 const nada = () => new Promise(() => { });
 const cfg = { eu: 'Carlos', adversarios: 2, paciencia: 8000, baralho: 40, maoInicial: 5, compra: 1, limiteMao: 6, jogadas: 4, espacos: 8, invocacoes: 1, ritmo: 'normal', chegada: false, dado: false, apanhei: true, vitimismo: true, pacGrupo: true, mundo: 'familia', mundoRobos: 'familia' };
 let parado = true; // a partida de verdade fica parada no primeiro desenho
-const tela = { decidir: (P, t, l, r) => r(), nEspNovo: () => 5, salvarCfg() { }, estado() { }, fimDeJogo() { }, mostrarErro: e => { throw e; }, REDE: { on: false }, mesaNova: () => true, render: () => parado ? nada() : undefined };
+const tela = { decidir: (P, t, l, r) => r(), nEspNovo: () => 5, salvarCfg() { }, estado() { }, fimDeJogo() { }, mostrarErro: e => { throw e; }, REDE: { on: false }, render: () => parado ? nada() : undefined };
 M.ligar(tela, cfg); M.modoAuto(true);
 const nome = c => c.nome.length > 26 ? c.nome.slice(0, 25) + '…' : c.nome;
 const foto = S => { const o = {}; for (const P of S.jogadores) { const p = P.id ? 'R' + P.id : 'EU'; o[p + ' Paciência'] = P.paciencia; o[p + ' mão'] = P.mao.length; o[p + ' baralho'] = P.baralho.length; o[p + ' combustível'] = P.combustivel || 0;

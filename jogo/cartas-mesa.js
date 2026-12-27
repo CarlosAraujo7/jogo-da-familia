@@ -1,5 +1,5 @@
-/* Duelo em Família · cartas da mesa de 3 e 4 pessoas no computador (v169).
-   Só entram nessa mesa: o celular, o online, o 1x1 e o Modo História não usam nada daqui.
+/* Duelo em Família · cartas dos duelos fora da história (v169; desde a v175, em qualquer aparelho).
+   O Modo História não usa nada daqui.
    - Sincros de amigos (Carlos e Pedro), de primas (Virna e Milena) e de quem estiver por perto;
      "pede" são os nomes que os materiais precisam ter (um de cada). Com "juntos" (a Reunião do Grupo Chaves), os quatro
      precisam estar no campo, de qualquer estrela, e uma carta de dupla vale pelos dois.

@@ -1386,7 +1386,7 @@ html[data-giro="90"] .fim-lista { flex-direction: row; flex-wrap: wrap; justify-
 /* v74: com 4 mundos (Família, Fantasia, Música, Surpresa) a escolha cabe no celular em pé; as seções não alargam a tela */
 .ini-sec { min-width: 0; max-width: 100%; }
 .ini-sec summary { box-sizing: border-box; }
-.ini-quem .seg.grande.mundos button { min-width: 0; padding-left: 2px; padding-right: 2px; font-size: clamp(14px, 4.4vw, 18px); }
+.ini-quem .seg.grande.mundos button { min-width: 0; padding-left: 2px; padding-right: 2px; font-size: clamp(14px, calc(4.4 * var(--vw)), 18px); }
 .ini-quem .seg.grande.mundos button small { letter-spacing: .02em; font-size: 9.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 /* v76: com 5 mundos, a escolha quebra em duas linhas no celular em pé */
 .ini-corpo .seg.grande.mundos:has(> :nth-child(5)) { flex-wrap: wrap; gap: 2px; }
@@ -1593,7 +1593,7 @@ html.pc .ini-quem .pessoa b { font-size: 16px; }
 html.pc .inicio button { transition: filter .2s ease, transform .2s ease, background-color .2s ease; }
 html.pc .inicio button:not(:disabled):hover { filter: brightness(1.15); }
 html.pc .inicio .btn-grande:hover { transform: translateY(-2px); }
-html.pc .menu-painel { width: min(560px, 90vw); display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+html.pc .menu-painel { width: min(560px, calc(90 * var(--vw))); display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
 html.pc .menu-painel h3 { grid-column: 1 / -1; }
 html.pc .menu-painel .bt { transition: filter .2s ease, transform .2s ease; }
 html.pc .menu-painel .bt:hover { filter: brightness(1.15); transform: translateY(-1px); }
@@ -1610,7 +1610,7 @@ html.pc .menu-painel .bt { min-height: 48px; font-size: 15px; justify-content: f
     linear-gradient(180deg, rgba(255, 255, 255, .28), transparent 22%, transparent 78%, rgba(0, 0, 0, .3)),
     linear-gradient(90deg, transparent 0, color-mix(in srgb, var(--cor) 55%, #000) 9%, color-mix(in srgb, var(--cor) 88%, #000) 30%, color-mix(in srgb, var(--cor) 88%, #000) 70%, color-mix(in srgb, var(--cor) 55%, #000) 91%, transparent 100%);
   box-shadow: 0 0 0 0 transparent; border-top: 1px solid color-mix(in srgb, var(--cor) 60%, #fff); border-bottom: 1px solid color-mix(in srgb, var(--cor) 60%, #fff); opacity: .94; }
-.faixa .fx-brilho { position: absolute; top: -10%; bottom: -10%; left: 0; width: 22vw; background: linear-gradient(90deg, transparent, rgba(255, 255, 255, .55), transparent); mix-blend-mode: screen; }
+.faixa .fx-brilho { position: absolute; top: -10%; bottom: -10%; left: 0; width: calc(22 * var(--vw)); background: linear-gradient(90deg, transparent, rgba(255, 255, 255, .55), transparent); mix-blend-mode: screen; }
 .faixa b { position: relative; display: block; font: 400 38px/1 var(--impacto) !important; font-style: italic !important; letter-spacing: .06em !important; text-transform: uppercase; color: #fff !important;
   text-shadow: 0 2px 0 rgba(0, 0, 0, .35), 0 0 18px color-mix(in srgb, var(--cor) 80%, #fff) !important; }
 .faixa span { position: relative; display: block; margin-top: 5px; color: rgba(255, 255, 255, .86) !important; font: 700 13px/1.2 var(--cond) !important; letter-spacing: .14em !important; text-transform: uppercase; }
@@ -1624,17 +1624,17 @@ html.pc .menu-painel .bt { min-height: 48px; font-size: 15px; justify-content: f
 
 /* letreiro grande: DUELO!, VITÓRIA!, DERROTA, ATAQUE DIRETO */
 .letreiro { position: fixed; inset: 0; z-index: 140; display: flex; align-items: center; justify-content: center; pointer-events: none !important; overflow: hidden; }
-.letreiro .lt-luz { position: absolute; left: 0; right: 0; top: 50%; height: 34%; transform-origin: 50% 50%; margin-top: -17vh; height: 34vh;
+.letreiro .lt-luz { position: absolute; left: 0; right: 0; top: 50%; height: 34%; transform-origin: 50% 50%; margin-top: calc(-17 * var(--vh)); height: calc(34 * var(--vh));
   background: radial-gradient(ellipse 60% 50% at 50% 50%, color-mix(in srgb, var(--cor) 35%, transparent), transparent 70%),
     linear-gradient(180deg, transparent, rgba(10, 14, 30, .55) 30%, rgba(10, 14, 30, .55) 70%, transparent); }
-.letreiro b { position: relative; display: flex; font: 400 clamp(72px, 15vw, 220px)/1 var(--impacto); font-style: italic; text-transform: uppercase; letter-spacing: .02em; color: #fff; white-space: nowrap;
+.letreiro b { position: relative; display: flex; font: 400 clamp(72px, calc(15 * var(--vw)), 220px)/1 var(--impacto); font-style: italic; text-transform: uppercase; letter-spacing: .02em; color: #fff; white-space: nowrap;
   -webkit-text-stroke: 2px color-mix(in srgb, var(--cor) 50%, #fff);
   text-shadow: -4px 0 0 rgba(0, 220, 255, .55), 4px 0 0 rgba(255, 40, 90, .5), 0 0 30px color-mix(in srgb, var(--cor) 70%, transparent), 0 8px 0 rgba(0, 0, 0, .35); }
 .letreiro b span { display: inline-block; color: var(--cor); }
 .letreiro b .esp { width: .3em; }
-.letreiro.passa b { font-size: clamp(56px, 9vw, 140px); color: #fff; }
+.letreiro.passa b { font-size: clamp(56px, calc(9 * var(--vw)), 140px); color: #fff; }
 .letreiro.passa b span { color: #fff; }
-.letreiro.passa .lt-luz { height: 22vh; margin-top: -11vh; background: linear-gradient(180deg, transparent, rgba(255, 255, 255, .14) 40%, rgba(255, 255, 255, .14) 60%, transparent); }
+.letreiro.passa .lt-luz { height: calc(22 * var(--vh)); margin-top: calc(-11 * var(--vh)); background: linear-gradient(180deg, transparent, rgba(255, 255, 255, .14) 40%, rgba(255, 255, 255, .14) 60%, transparent); }
 
 /* mira do ataque: feixe ciano do atacante ao alvo e um anel que trava */
 .fx.mira-feixe { height: 8px; margin-top: -4px; transform-origin: 0 50%; z-index: 118; border-radius: 4px;
@@ -1695,7 +1695,7 @@ html.pc .menu-painel .bt { min-height: 48px; font-size: 15px; justify-content: f
 
 /* ================= v102: placares, medalhão da vez e força embaixo das cartas (computador) ================= */
 /* placar do adversário (duelo de 2): no canto de cima à direita, como no Master Duel */
-.mesa.pc .ops.n1 .op-cab { position: fixed; top: 50px; right: 18px; z-index: 40; width: min(340px, 22vw); box-sizing: border-box; flex-direction: row-reverse; gap: 12px;
+.mesa.pc .ops.n1 .op-cab { position: fixed; top: 50px; right: 18px; z-index: 40; width: min(340px, calc(22 * var(--vw))); box-sizing: border-box; flex-direction: row-reverse; gap: 12px;
   padding: 8px 10px 8px 16px; border-radius: 14px; background: linear-gradient(90deg, rgba(10, 8, 6, .55), rgba(20, 12, 10, .92)); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--cor) 55%, transparent), 0 8px 22px rgba(0, 0, 0, .5); }
 .mesa.pc .ops.n1 .op.davez .op-cab { box-shadow: inset 0 0 0 2px #ff4a62, 0 0 18px rgba(255, 60, 90, .45), 0 8px 22px rgba(0, 0, 0, .5); }
 .mesa.pc .ops.n1 .op-cab .av { width: 58px; height: 58px; flex: none; }
@@ -1931,7 +1931,7 @@ html.pc .c-nivel i { width: 5.6cqw; height: 5.6cqw; border-radius: 0; box-shadow
 .mesa.pc .med-op:hover:not(:disabled) { transform: translateY(-2px); filter: none; box-shadow: inset 0 0 0 1.5px #ffe08a, 0 0 16px 2px rgba(255, 210, 110, .35), 0 10px 20px rgba(0, 0, 0, .55); }
 
 /* "Quer responder?": uma mensagem só, no meio da mesa, em vez da coluna inteira */
-.mesa.pc.deitado .folha.resposta { left: 50%; top: 50%; right: auto; bottom: auto; translate: -50% -50%; transform: none; width: min(500px, 46vw); max-height: 72vh; border-radius: 18px; z-index: 120; animation: resp-entra .3s cubic-bezier(.2, .9, .3, 1.15); }
+.mesa.pc.deitado .folha.resposta { left: 50%; top: 50%; right: auto; bottom: auto; translate: -50% -50%; transform: none; width: min(500px, calc(46 * var(--vw))); max-height: calc(72 * var(--vh)); border-radius: 18px; z-index: 120; animation: resp-entra .3s cubic-bezier(.2, .9, .3, 1.15); }
 .mesa.pc.deitado .folha.resposta.ja { animation: none; }
 @keyframes resp-entra { from { opacity: 0; transform: scale(.9); } }
 .mesa.pc .folha.resposta .r-topo { padding: 14px 16px 8px; }
@@ -2006,12 +2006,12 @@ html.pc .ver-arte img { animation: ver-arte-img .32s cubic-bezier(.2, .85, .25, 
 
 /* ================= v115: menu do computador (tela de jogo, não de celular) ================= */
 html.pc .inicio { max-width: none; width: 100%; min-height: calc(100 * var(--vh)); margin: 0; padding: 0; display: block; }
-html.pc .inicio > .pcm { display: grid; grid-template-columns: clamp(280px, 22vw, 360px) minmax(0, 1fr); height: calc(100 * var(--vh)); overflow: hidden; }
+html.pc .inicio > .pcm { display: grid; grid-template-columns: clamp(280px, calc(22 * var(--vw)), 360px) minmax(0, 1fr); height: calc(100 * var(--vh)); overflow: hidden; }
 html.pc body:has(#inicio:not([hidden])) .campo-img { filter: blur(3px) brightness(.42) saturate(1.05); transform: scale(1.04); }
 .pcm-lado { display: flex; flex-direction: column; padding: 36px 22px 22px; background: linear-gradient(90deg, rgba(8, 6, 5, .9), rgba(8, 6, 5, .72)); box-shadow: inset -1px 0 0 rgba(243, 233, 218, .1), 24px 0 60px rgba(0, 0, 0, .35); }
 .pcm-marca { padding: 0 12px 26px; }
 .pcm-marca small { display: block; font-family: var(--cond); font-weight: 700; letter-spacing: .16em; text-transform: uppercase; font-size: 13px; color: #c9a35a; }
-.pcm-marca h1 { margin: 2px 0 0; font-family: var(--titulo); font-weight: 800; font-size: clamp(46px, 4.2vw, 64px); line-height: 1; letter-spacing: .02em; color: #f3e9da; text-shadow: 0 4px 24px rgba(0, 0, 0, .6); }
+.pcm-marca h1 { margin: 2px 0 0; font-family: var(--titulo); font-weight: 800; font-size: clamp(46px, calc(4.2 * var(--vw)), 64px); line-height: 1; letter-spacing: .02em; color: #f3e9da; text-shadow: 0 4px 24px rgba(0, 0, 0, .6); }
 .pcm-nav { display: flex; flex-direction: column; gap: 4px; }
 .pcm-nav button { display: flex; align-items: center; gap: 14px; text-align: left; padding: 12px 14px; border: 0; border-radius: 12px; background: transparent; color: #e9dfcf; cursor: pointer; position: relative; transition: background-color .18s ease, transform .18s ease; }
 .pcm-nav button .ic { width: 22px; height: 22px; flex: none; opacity: .75; }
@@ -2027,12 +2027,12 @@ html.pc body:has(#inicio:not([hidden])) .campo-img { filter: blur(3px) brightnes
 .pcm-tc { display: inline-flex; align-items: center; gap: 10px; border: 0; background: rgba(243, 233, 218, .07); color: #e9dfcf; border-radius: 10px; padding: 10px 12px; font-family: var(--cond); font-weight: 700; font-size: 15px; letter-spacing: .05em; text-transform: uppercase; cursor: pointer; }
 .pcm-tc .ic { width: 18px; height: 18px; }
 .pcm-tc:hover { background: rgba(243, 233, 218, .13); }
-.pcm-palco { overflow: auto; padding: clamp(28px, 4vh, 56px) clamp(28px, 4vw, 72px) 40px; display: flex; flex-direction: column; }
+.pcm-palco { overflow: auto; padding: clamp(28px, calc(4 * var(--vh)), 56px) clamp(28px, calc(4 * var(--vw)), 72px) 40px; display: flex; flex-direction: column; }
 .pcm-palco.entra { animation: pcmEntra .3s ease-out; } /* v170: só ao trocar de aba; antes entrava deslizando a cada clique e a página ganhava uma barra embaixo */
 @keyframes pcmEntra { from { opacity: 0; } }
 .pcm-cab { margin-bottom: 26px; }
 .pcm-cab small { font-family: var(--cond); font-weight: 700; letter-spacing: .16em; text-transform: uppercase; font-size: 13px; color: #c9a35a; }
-.pcm-cab h1 { margin: 4px 0 0; font-family: var(--titulo); font-weight: 800; font-size: clamp(30px, 2.8vw, 44px); color: #f3e9da; text-shadow: 0 3px 18px rgba(0, 0, 0, .6); }
+.pcm-cab h1 { margin: 4px 0 0; font-family: var(--titulo); font-weight: 800; font-size: clamp(30px, calc(2.8 * var(--vw)), 44px); color: #f3e9da; text-shadow: 0 3px 18px rgba(0, 0, 0, .6); }
 .pcm-cab p { margin: 8px 0 0; color: rgba(233, 223, 207, .7); font-size: 15px; }
 .pcm-duelo { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); gap: 20px; max-width: 1280px; align-items: start; }
 .pcm-col { display: flex; flex-direction: column; gap: 14px; }
@@ -2043,7 +2043,7 @@ html.pc body:has(#inicio:not([hidden])) .campo-img { filter: blur(3px) brightnes
 .pcm-bloco h2 { margin: 0 0 12px; font-family: var(--cond); font-weight: 700; font-size: 14px; letter-spacing: .14em; text-transform: uppercase; color: rgba(233, 223, 207, .62); }
 .pcm-quem { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
 .pcm-quem .pessoa { display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 18px 10px 14px; border-radius: 16px; border: 0; background: rgba(243, 233, 218, .05); color: #e9dfcf; cursor: pointer; box-shadow: inset 0 0 0 1px rgba(243, 233, 218, .08); transition: transform .2s ease, box-shadow .2s ease, background-color .2s ease; }
-.pcm-quem .pessoa .av { width: clamp(64px, min(7vw, 12vh), 130px); height: clamp(64px, min(7vw, 12vh), 130px); border-radius: 50%; overflow: hidden; display: grid; place-items: center; font-size: 34px; font-weight: 800; background: var(--cor); box-shadow: 0 0 0 3px rgba(0, 0, 0, .5), 0 0 0 5px color-mix(in srgb, var(--cor) 55%, transparent); }
+.pcm-quem .pessoa .av { width: clamp(64px, min(calc(7 * var(--vw)), calc(12 * var(--vh))), 130px); height: clamp(64px, min(calc(7 * var(--vw)), calc(12 * var(--vh))), 130px); border-radius: 50%; overflow: hidden; display: grid; place-items: center; font-size: 34px; font-weight: 800; background: var(--cor); box-shadow: 0 0 0 3px rgba(0, 0, 0, .5), 0 0 0 5px color-mix(in srgb, var(--cor) 55%, transparent); }
 .pcm-quem .pessoa .av img { width: 100%; height: 100%; object-fit: cover; }
 .pcm-quem .pessoa b { font-family: var(--cond); font-size: 22px; font-weight: 700; letter-spacing: .03em; }
 .pcm-quem .pessoa small { font-size: 12px; text-transform: uppercase; letter-spacing: .12em; color: rgba(233, 223, 207, .55); }
@@ -2119,7 +2119,7 @@ html.pc .tp-parente { --moldura: #9a5f34; --topo: 92, 46, 16; --tipo-txt: #7a452
 .corrente-selo.resolve i { animation: selo-resolve .45s ease-in-out 2; }
 @keyframes selo-gira { to { transform: rotate(360deg); } }
 @keyframes selo-resolve { 50% { box-shadow: 0 0 0 3px #fff3c8, 0 0 0 6px rgba(0, 0, 0, .55), 0 0 40px 14px rgba(255, 220, 120, .9); transform: scale(1.18); } }
-.corrente-fio { position: fixed; inset: 0; width: 100vw; height: 100vh; z-index: 139; pointer-events: none; }
+.corrente-fio { position: fixed; inset: 0; width: calc(100 * var(--vw)); height: calc(100 * var(--vh)); z-index: 139; pointer-events: none; }
 .corrente-fio line { stroke: #e0b45c; stroke-width: 5; stroke-dasharray: 10 6; stroke-linecap: round; filter: drop-shadow(0 0 6px rgba(255, 196, 80, .8)); animation: fio-corre .8s linear infinite; }
 @keyframes fio-corre { to { stroke-dashoffset: -32; } }
 .corrente-caco { position: fixed; z-index: 141; width: 10px; height: 5px; border-radius: 2px; background: #ffd77a; box-shadow: 0 0 8px #ffc04a; pointer-events: none; }
@@ -2174,10 +2174,10 @@ html.pc .tp-parente { --moldura: #9a5f34; --topo: 92, 46, 16; --tipo-txt: #7a452
 .reacao-pc { position: fixed; z-index: 400; pointer-events: none; display: flex; align-items: flex-end; gap: 10px; }
 .reacao-pc.meu { left: 22px; bottom: 26%; }
 .reacao-pc.deles { right: 22px; top: 14%; flex-direction: row-reverse; }
-.reacao-pc .rp-rosto { width: clamp(130px, 11vw, 190px); aspect-ratio: 1; border-radius: 16px; overflow: hidden; border: 3px solid #e8c06a; box-shadow: 0 10px 28px rgba(0, 0, 0, .6), 0 0 0 1px rgba(0, 0, 0, .6); background: #222; }
+.reacao-pc .rp-rosto { width: clamp(130px, calc(11 * var(--vw)), 190px); aspect-ratio: 1; border-radius: 16px; overflow: hidden; border: 3px solid #e8c06a; box-shadow: 0 10px 28px rgba(0, 0, 0, .6), 0 0 0 1px rgba(0, 0, 0, .6); background: #222; }
 .reacao-pc.deles .rp-rosto { border-color: #e2687a; }
 .reacao-pc .rp-rosto img { width: 100%; height: 100%; object-fit: cover; display: block; }
-.reacao-pc .rp-fala { position: relative; margin-bottom: 18px; max-width: 220px; padding: 10px 14px; border-radius: 14px; background: #fffaf0; color: #2a1d17; font: 700 clamp(15px, 1.15vw, 19px)/1.2 var(--texto, system-ui), sans-serif; box-shadow: 0 8px 20px rgba(0, 0, 0, .45); }
+.reacao-pc .rp-fala { position: relative; margin-bottom: 18px; max-width: 220px; padding: 10px 14px; border-radius: 14px; background: #fffaf0; color: #2a1d17; font: 700 clamp(15px, calc(1.15 * var(--vw)), 19px)/1.2 var(--texto, system-ui), sans-serif; box-shadow: 0 8px 20px rgba(0, 0, 0, .45); }
 .reacao-pc .rp-fala b { display: block; font-size: .7em; letter-spacing: .08em; text-transform: uppercase; color: #8a6a3a; margin-bottom: 2px; }
 .reacao-pc.meu .rp-fala::before, .reacao-pc.deles .rp-fala::before { content: ""; position: absolute; bottom: 12px; width: 0; height: 0; border: 9px solid transparent; }
 .reacao-pc.meu .rp-fala::before { left: -16px; border-right-color: #fffaf0; }
@@ -2260,7 +2260,7 @@ html.pc .tp-parente { --moldura: #9a5f34; --topo: 92, 46, 16; --tipo-txt: #7a452
 .fx.selo-tipo-hist small { font: 700 10px/1 var(--cond); letter-spacing: .12em; text-transform: uppercase; }
 .fx.aura-hist { z-index: 62; border-radius: 8px; box-shadow: 0 0 0 2px #ffe08a, 0 0 24px 8px rgba(255, 200, 80, .6); }
 .fx.holo-hist { z-index: 63; border-radius: 6px; background-size: cover; background-position: 50% 25%; mix-blend-mode: screen; filter: saturate(1.3) brightness(1.2) drop-shadow(0 0 10px rgba(120, 220, 255, .8)); }
-.fx.flash-hist { inset: 0; width: 100vw; height: 100vh; z-index: 120; background: #fff; }
+.fx.flash-hist { inset: 0; width: calc(100 * var(--vw)); height: calc(100 * var(--vh)); z-index: 120; background: #fff; }
 .fx.rastro-hist { z-index: 55; border-radius: 6px; box-shadow: 0 0 18px 4px var(--cor); background: color-mix(in srgb, var(--cor) 25%, transparent); }
 .fx.racha-hist { position: fixed; z-index: 251; overflow: visible; }
 .fx.racha-hist path { fill: none; stroke: #ffb04a; stroke-width: 1.6; vector-effect: non-scaling-stroke; filter: drop-shadow(0 0 3px #ff6a1a) drop-shadow(0 0 6px #ff3a1a); stroke-dasharray: 1; stroke-dashoffset: 1; animation: racha-corre .22s ease-out forwards; }
@@ -2270,11 +2270,11 @@ html.pc .tp-parente { --moldura: #9a5f34; --topo: 92, 46, 16; --tipo-txt: #7a452
   color: #ff2d2d; -webkit-text-stroke: 7px #1a0606; paint-order: stroke fill; text-shadow: 0 6px 14px rgba(0, 0, 0, .55); }
 .mesa.pc.hist [data-pac] span.pv-cai { color: #ff3a3a !important; text-shadow: 0 0 10px rgba(255, 40, 40, .6); transition: color .5s; }
 @keyframes pv-pisca { 50% { color: #fff; } }
-.fx.fim-hist { inset: 0; width: 100vw; height: 100vh; z-index: 119; background: radial-gradient(circle, rgba(0, 0, 0, .3), rgba(0, 0, 0, .9)); }
+.fx.fim-hist { inset: 0; width: calc(100 * var(--vw)); height: calc(100 * var(--vh)); z-index: 119; background: radial-gradient(circle, rgba(0, 0, 0, .3), rgba(0, 0, 0, .9)); }
 /* corrente: o tabuleiro escurece 30% quando um efeito responde a outro */
 .corrente-escuro { position: fixed; inset: 0; z-index: 138; pointer-events: none; background: rgba(0, 0, 0, .3); }
 /* a arte inteira (clicar na arte do painel) cabe na altura da tela */
-body:has(.mesa.hist) .ver-arte img { max-height: calc(100vh - 48px); width: auto; }
+body:has(.mesa.hist) .ver-arte img { max-height: calc(calc(100 * var(--vh)) - 48px); width: auto; }
 /* o indicador do turno fica na linha do meio, no começo do campo, sem quebrar em duas linhas */
 .mesa.pc.hist .hist-turno { left: var(--campo-esq, 400px); translate: 0 -50%; white-space: nowrap; width: max-content; padding: 5px 14px; flex-direction: row !important; align-items: center !important; }
 
@@ -2287,14 +2287,14 @@ body:has(.mesa.hist) .ver-arte img { max-height: calc(100vh - 48px); width: auto
 .mesa.pc.hist .centro .med-lugar { position: fixed; left: calc(var(--campo-dir, 1225px) + 22px); top: var(--linha-y, 50%); translate: 0 -50%; z-index: 30; }
 /* corrente como no Master Duel: as cartas da corrente grandes e inclinadas à direita, com o número do elo */
 .corr-hist { position: fixed; inset: 0; z-index: 150; pointer-events: none; }
-.corr-hist .ch-cartas { position: absolute; right: 9vw; top: 50%; translate: 0 -50%; width: 230px; height: 320px; }
+.corr-hist .ch-cartas { position: absolute; right: calc(9 * var(--vw)); top: 50%; translate: 0 -50%; width: 230px; height: 320px; }
 .corr-hist .ch-c { position: absolute; inset: 0; rotate: calc(8deg + var(--i) * 7deg); translate: calc(var(--i) * 60px) calc(var(--i) * 26px); filter: drop-shadow(0 18px 26px rgba(0, 0, 0, .6)); }
 .corr-hist .ch-c .carta { width: 230px !important; }
 .corr-hist .ch-n { position: absolute; right: -34px; bottom: -36px; font: 400 110px/1 var(--impacto, "Anton"), sans-serif; color: #bff6ff; -webkit-text-stroke: 3px #0d3a48; paint-order: stroke fill; text-shadow: 0 0 18px rgba(80, 220, 255, .55); }
 /* CORRENTE e RESOLVE como no Master Duel: letras brancas médias, sem faixa atrás; CORRENTE fica à esquerda das cartas */
 .letreiro.corr .lt-luz { display: none; }
-.letreiro.corr b { font-size: clamp(54px, 6.5vw, 104px); text-shadow: 0 0 14px rgba(160, 235, 255, .55), 0 4px 0 rgba(0, 0, 0, .45); }
-.corr-hist ~ .letreiro.corr { justify-content: flex-end; padding-right: calc(9vw + 350px); }
+.letreiro.corr b { font-size: clamp(54px, calc(6.5 * var(--vw)), 104px); text-shadow: 0 0 14px rgba(160, 235, 255, .55), 0 4px 0 rgba(0, 0, 0, .45); }
+.corr-hist ~ .letreiro.corr { justify-content: flex-end; padding-right: calc(calc(9 * var(--vw)) + 350px); }
 /* Sincro (Modo História): moldura branca, como no Yu-Gi-Oh, e os anéis verdes da invocação */
 .tp-sincro  { --moldura: #d9dde3; --topo: 70, 78, 90;  --tipo-txt: #3d4652; --fundo-c: linear-gradient(165deg, #f7f8fa, #c3c9d2); --painel: rgba(248, 249, 251, .95); }
 .fx.anel-sincro { z-index: 62; border-radius: 50%; border: 2px solid rgba(150, 255, 200, .9); box-shadow: 0 0 10px rgba(80, 240, 170, .55), inset 0 0 8px rgba(80, 240, 170, .4); }
@@ -2369,15 +2369,15 @@ body:has(.mesa.hist) .ver-arte img { max-height: calc(100vh - 48px); width: auto
 .destaque.dq-hist { display: flex; align-items: center; justify-content: center; gap: 34px; z-index: 150; cursor: pointer; }
 .destaque.dq-hist .dq-fundo { background: radial-gradient(ellipse at 45% 50%, rgba(0, 0, 0, .42), rgba(0, 0, 0, .7)); }
 .dq-hist .dqh-carta { position: relative; transform: perspective(1400px) rotateY(12deg); transform-origin: 50% 50%; filter: drop-shadow(0 30px 40px rgba(0, 0, 0, .7)) drop-shadow(0 0 18px color-mix(in srgb, var(--cor) 55%, transparent)); }
-.dq-hist .dqh-carta .z-zoom { --w: min(330px, calc((100vh - 220px) / 1.4)); }
-.dq-hist .dqh-quadro { position: relative; width: min(430px, 34vw); padding: 18px 22px 16px; border-radius: 10px; color: #f3ead8;
+.dq-hist .dqh-carta .z-zoom { --w: min(330px, calc((calc(100 * var(--vh)) - 220px) / 1.4)); }
+.dq-hist .dqh-quadro { position: relative; width: min(430px, calc(34 * var(--vw))); padding: 18px 22px 16px; border-radius: 10px; color: #f3ead8;
   background: linear-gradient(180deg, rgba(22, 20, 28, .96), rgba(12, 11, 16, .96)); border: 1.5px solid color-mix(in srgb, var(--cor) 70%, #000);
   box-shadow: 0 0 0 1px rgba(255, 255, 255, .05) inset, 0 20px 40px rgba(0, 0, 0, .6); }
 .dq-hist .dqh-quadro::before { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 5px; border-radius: 10px 10px 0 0; background: var(--cor); }
 .dq-hist .dqh-quem { display: inline-block; font: 700 13px/1 var(--titulo); letter-spacing: .06em; text-transform: uppercase; color: #fff; background: var(--corq); padding: 6px 10px; border-radius: 5px; margin-bottom: 10px; }
 .dq-hist .dqh-tipo { font-size: 12px; font-weight: 700; color: var(--cor); letter-spacing: .03em; margin-bottom: 4px; }
 .dq-hist .dqh-nome { font: 700 24px/1.1 var(--titulo); margin-bottom: 10px; }
-.dq-hist .dqh-texto { font-size: 15px; line-height: 1.45; color: #e2d9c6; max-height: 40vh; overflow: auto; }
+.dq-hist .dqh-texto { font-size: 15px; line-height: 1.45; color: #e2d9c6; max-height: calc(40 * var(--vh)); overflow: auto; }
 .dq-hist .dqh-texto i { display: block; margin-top: 8px; opacity: .7; }
 .dq-hist .dqh-extra { margin-top: 12px; padding-top: 10px; border-top: 1px solid rgba(255, 255, 255, .1); font-weight: 700; color: var(--cor); font-size: 14px; }
 .dq-hist .dqh-dica { margin-top: 12px; font-size: 11px; opacity: .5; }
@@ -2394,10 +2394,10 @@ body:has(.mesa.hist) .ver-arte img { max-height: calc(100vh - 48px); width: auto
 /* v124 · Modo História: Sincro que sai do baralho extra e desce pelos anéis, com a mesa escurecida */
 .sincro-escuro { position: fixed; inset: 0; z-index: 330; pointer-events: none; background: radial-gradient(ellipse at 50% 45%, rgba(10, 62, 42, .95), rgba(3, 24, 18, .97) 46%, rgba(0, 6, 6, .985) 100%); opacity: 0; }
 .sincro-escuro.mal { background: radial-gradient(ellipse at 50% 45%, rgba(38, 24, 74, .95), rgba(14, 10, 34, .97) 46%, rgba(3, 2, 10, .985) 100%); }
-.sincro-nome { position: fixed; left: 50%; top: 77.5vh; z-index: 339; pointer-events: none; text-align: center; color: #fff; white-space: nowrap; text-shadow: 0 2px 10px rgba(0, 0, 0, .8); }
-.sincro-nome i { display: block; font: normal clamp(16px, 2.7vh, 28px)/1 sans-serif; letter-spacing: .12em; color: #ffd257; }
-.sincro-nome b { display: block; margin: .12em 0 .1em; font: 400 clamp(30px, 6vh, 62px)/1.05 var(--impacto); letter-spacing: .01em; }
-.sincro-nome span { font: 700 clamp(11px, 1.7vh, 16px)/1 var(--texto, sans-serif); letter-spacing: .5em; margin-right: -.5em; text-transform: uppercase; color: #a9f5c8; }
+.sincro-nome { position: fixed; left: 50%; top: calc(77.5 * var(--vh)); z-index: 339; pointer-events: none; text-align: center; color: #fff; white-space: nowrap; text-shadow: 0 2px 10px rgba(0, 0, 0, .8); }
+.sincro-nome i { display: block; font: normal clamp(16px, calc(2.7 * var(--vh)), 28px)/1 sans-serif; letter-spacing: .12em; color: #ffd257; }
+.sincro-nome b { display: block; margin: .12em 0 .1em; font: 400 clamp(30px, calc(6 * var(--vh)), 62px)/1.05 var(--impacto); letter-spacing: .01em; }
+.sincro-nome span { font: 700 clamp(11px, calc(1.7 * var(--vh)), 16px)/1 var(--texto, sans-serif); letter-spacing: .5em; margin-right: -.5em; text-transform: uppercase; color: #a9f5c8; }
 .sincro-nome.mal span { color: #cdb6ff; }
 .sincro-carta { position: fixed; z-index: 338; pointer-events: none; }
 .sincro-carta > .carta { width: 100%; height: 100%; }
@@ -2419,12 +2419,12 @@ body:has(.mesa.hist) .ver-arte img { max-height: calc(100vh - 48px); width: auto
 .mesa.pc.hist .slot .carta.mirado .pos::before { content: "" !important; display: block !important; position: absolute; inset: -3px; z-index: 5; border-radius: 6cqw; pointer-events: none; }
 
 /* v126, Modo História: reação de corpo inteiro (no lugar do rosto quadrado) */
-.reacao-corpo { position: fixed; z-index: 400; pointer-events: none; height: 74vh; aspect-ratio: 9 / 16; }
-.reacao-corpo.meu { left: 1vw; bottom: -2vh; }
-.reacao-corpo.deles { right: 1vw; top: 3vh; height: 64vh; }
+.reacao-corpo { position: fixed; z-index: 400; pointer-events: none; height: calc(74 * var(--vh)); aspect-ratio: 9 / 16; }
+.reacao-corpo.meu { left: calc(1 * var(--vw)); bottom: calc(-2 * var(--vh)); }
+.reacao-corpo.deles { right: calc(1 * var(--vw)); top: calc(3 * var(--vh)); height: calc(64 * var(--vh)); }
 .reacao-corpo .rc-corpo { width: 100%; height: 100%; object-fit: contain; object-position: bottom; display: block; filter: drop-shadow(0 18px 26px rgba(0, 0, 0, .55)) drop-shadow(0 0 2px rgba(0, 0, 0, .6)); }
 .reacao-corpo.deles .rc-corpo { transform-origin: top; }
-.reacao-corpo .rc-fala { position: absolute; top: 9%; width: max-content; max-width: 250px; text-wrap: balance; padding: 10px 14px; border-radius: 14px; background: #fffaf0; color: #2a1d17; font: 700 clamp(16px, 1.2vw, 21px)/1.2 var(--texto, system-ui), sans-serif; box-shadow: 0 8px 20px rgba(0, 0, 0, .45); }
+.reacao-corpo .rc-fala { position: absolute; top: 9%; width: max-content; max-width: 250px; text-wrap: balance; padding: 10px 14px; border-radius: 14px; background: #fffaf0; color: #2a1d17; font: 700 clamp(16px, calc(1.2 * var(--vw)), 21px)/1.2 var(--texto, system-ui), sans-serif; box-shadow: 0 8px 20px rgba(0, 0, 0, .45); }
 .reacao-corpo.meu .rc-fala { left: 72%; }
 .reacao-corpo.deles .rc-fala { right: 72%; }
 .reacao-corpo .rc-fala b { display: block; font-size: .7em; letter-spacing: .08em; text-transform: uppercase; color: #8a6a3a; margin-bottom: 2px; }
@@ -2436,11 +2436,11 @@ body:has(.mesa.hist) .ver-arte img { max-height: calc(100vh - 48px); width: auto
 
 /* v126, Modo História: cena grande da história (cinema), antes, durante e depois do duelo */
 .cena-hist { position: fixed; inset: 0; z-index: 420; display: grid; place-items: center; background: rgba(6, 5, 10, .72); cursor: pointer; overflow: hidden; }
-.cena-hist .ch-faixa { position: absolute; left: 0; right: 0; top: 0; height: 9vh; background: #000; transform-origin: top; z-index: 3; }
+.cena-hist .ch-faixa { position: absolute; left: 0; right: 0; top: 0; height: calc(9 * var(--vh)); background: #000; transform-origin: top; z-index: 3; }
 .cena-hist .ch-faixa.baixo { top: auto; bottom: 0; transform-origin: bottom; }
-.cena-hist .ch-quadro { position: absolute; inset: 9vh 0; overflow: hidden; }
+.cena-hist .ch-quadro { position: absolute; inset: calc(9 * var(--vh)) 0; overflow: hidden; }
 .cena-hist .ch-quadro img { width: 100%; height: 100%; object-fit: cover; display: block; }
-.cena-hist .ch-corpos { position: absolute; inset: 9vh 4vw 9vh; z-index: 2; }
+.cena-hist .ch-corpos { position: absolute; inset: calc(9 * var(--vh)) calc(4 * var(--vw)) calc(9 * var(--vh)); z-index: 2; }
 .cena-hist .ch-corpo { position: absolute; bottom: 0; height: 100%; aspect-ratio: 9 / 16; object-fit: contain; object-position: bottom; filter: drop-shadow(0 20px 30px rgba(0, 0, 0, .6)); }
 .cena-hist .ch-corpo.esq { left: 6%; }
 .cena-hist .ch-corpo.dir { right: 6%; scale: -1 1; }
@@ -2448,12 +2448,12 @@ body:has(.mesa.hist) .ver-arte img { max-height: calc(100vh - 48px); width: auto
 .cena-hist .ch-corpo.busto { bottom: 3%; height: 82%; aspect-ratio: 3 / 4; border-radius: 16px; overflow: hidden; border: 3px solid #d9b56a; box-shadow: 0 0 0 1px rgba(0, 0, 0, .7), inset 0 0 0 1px rgba(255, 255, 255, .1), 0 26px 60px rgba(0, 0, 0, .7); filter: none; }
 .cena-hist .ch-corpo.busto img { width: 100%; height: 100%; object-fit: cover; display: block; }
 .cena-hist .ch-corpo.busto.esq { left: 9%; rotate: -2deg; } .cena-hist .ch-corpo.busto.dir { right: 9%; rotate: 2deg; }
-.cena-hist .ch-texto { position: absolute; left: 0; right: 0; bottom: 11vh; z-index: 4; text-align: center; color: #f6ecd4; text-shadow: 0 3px 12px rgba(0, 0, 0, .9), 0 0 2px #000; }
-.cena-hist .ch-texto b { display: block; font: 900 clamp(34px, 4.2vw, 72px)/1.05 "Cinzel", Georgia, serif; letter-spacing: .03em; }
-.cena-hist .ch-texto span { display: block; margin-top: 6px; font: 700 clamp(16px, 1.5vw, 24px)/1.2 var(--texto, system-ui), sans-serif; letter-spacing: .08em; text-transform: uppercase; color: #e8c06a; }
+.cena-hist .ch-texto { position: absolute; left: 0; right: 0; bottom: calc(11 * var(--vh)); z-index: 4; text-align: center; color: #f6ecd4; text-shadow: 0 3px 12px rgba(0, 0, 0, .9), 0 0 2px #000; }
+.cena-hist .ch-texto b { display: block; font: 900 clamp(34px, calc(4.2 * var(--vw)), 72px)/1.05 "Cinzel", Georgia, serif; letter-spacing: .03em; }
+.cena-hist .ch-texto span { display: block; margin-top: 6px; font: 700 clamp(16px, calc(1.5 * var(--vw)), 24px)/1.2 var(--texto, system-ui), sans-serif; letter-spacing: .08em; text-transform: uppercase; color: #e8c06a; }
 
 /* v127, Modo História: faixa de cada fase (Master Duel) na linha entre os campos */
-.mesa.hist .faixa-fase { position: fixed; z-index: 300; left: calc(var(--campo-esq, 30vw) - 40px); right: calc(100vw - var(--campo-dir, 70vw) - 40px); top: calc(var(--linha-y, 50vh) - 24px); height: 48px; display: grid; place-items: center; pointer-events: none;
+.mesa.hist .faixa-fase { position: fixed; z-index: 300; left: calc(var(--campo-esq, calc(30 * var(--vw))) - 40px); right: calc(calc(100 * var(--vw)) - var(--campo-dir, calc(70 * var(--vw))) - 40px); top: calc(var(--linha-y, calc(50 * var(--vh))) - 24px); height: 48px; display: grid; place-items: center; pointer-events: none;
   background: linear-gradient(90deg, transparent 0, var(--ff) 9%, var(--ff) 91%, transparent 100%); box-shadow: 0 0 0 1px rgba(255,255,255,.08) inset, 0 6px 18px rgba(0,0,0,.45); }
 .mesa.hist .faixa-fase.meu { --ff: rgba(38, 92, 190, .92); }
 .mesa.hist .faixa-fase.deles { --ff: rgba(170, 28, 52, .92); }
@@ -2474,8 +2474,8 @@ body:has(.mesa.hist) .ver-arte img { max-height: calc(100vh - 48px); width: auto
 .mesa.pc.hist .op-campo { margin-top: -30px; }
 .dq-hist .dqh-carta { transform: none !important; } /* v128: sem inclinar */
 /* v128: faixa da fase do tamanho da do Master Duel (no vídeo: ~10% da altura da tela e ~62% da largura) */
-.mesa.hist .faixa-fase { left: 19vw !important; right: 19vw !important; height: 9.6vh !important; top: calc(var(--linha-y, 50vh) - 4.8vh) !important; }
-.mesa.hist .faixa-fase b { font-size: 5.6vh !important; letter-spacing: .07em; }
+.mesa.hist .faixa-fase { left: calc(19 * var(--vw)) !important; right: calc(19 * var(--vw)) !important; height: calc(9.6 * var(--vh)) !important; top: calc(var(--linha-y, calc(50 * var(--vh))) - calc(4.8 * var(--vh))) !important; }
+.mesa.hist .faixa-fase b { font-size: calc(5.6 * var(--vh)) !important; letter-spacing: .07em; }
 /* v128: a placa do campo, como no Master Duel: uma laje firme e opaca embaixo das casas de cada um (não casas de vidro
    soltas no cenário), com a borda de fora acesa na cor de cada lado (azul o seu, vermelho o dele) */
 .mesa.pc.hist .meu-grade, .mesa.pc.hist .op-campo { position: relative; isolation: isolate; }
@@ -2505,20 +2505,20 @@ body:has(.mesa.hist) .corrente-selo i::before { border-style: solid !important; 
 /* v128: cena da história nítida (no tamanho em que foi gerada, numa moldura), com a própria imagem desfocada ao fundo,
    e a história contada em legendas embaixo */
 .cena-hist .ch-fundo { position: absolute; inset: -40px; background: center / cover no-repeat; filter: blur(28px) brightness(.45) saturate(1.2); z-index: 0; }
-.cena-hist .ch-quadro { inset: auto !important; position: relative !important; z-index: 1; width: min(1344px, 82vw, calc(64vh * 16 / 9)); aspect-ratio: 16 / 9; border-radius: 6px;
-  box-shadow: 0 0 0 2px #c9a35a, 0 0 0 6px rgba(20, 14, 6, .85), 0 0 0 7px rgba(201, 163, 90, .5), 0 30px 60px rgba(0, 0, 0, .7); margin-top: -8vh; }
+.cena-hist .ch-quadro { inset: auto !important; position: relative !important; z-index: 1; width: min(1344px, calc(82 * var(--vw)), calc(calc(64 * var(--vh)) * 16 / 9)); aspect-ratio: 16 / 9; border-radius: 6px;
+  box-shadow: 0 0 0 2px #c9a35a, 0 0 0 6px rgba(20, 14, 6, .85), 0 0 0 7px rgba(201, 163, 90, .5), 0 30px 60px rgba(0, 0, 0, .7); margin-top: calc(-8 * var(--vh)); }
 .cena-hist .ch-quadro img { object-fit: cover; image-rendering: auto; }
-.cena-hist .ch-texto { bottom: auto !important; top: 10.5vh; }
-.cena-hist .ch-texto b { font-size: clamp(26px, 3vw, 52px) !important; }
-.cena-hist .ch-legenda { position: absolute; left: 50%; bottom: 10.5vh; translate: -50% 0; z-index: 4; width: min(1100px, 80vw); text-align: center; color: #f6ecd4;
-  font: 500 clamp(18px, 1.68vw, 29px)/1.36 var(--serifa); text-wrap: balance; text-shadow: 0 2px 8px rgba(0, 0, 0, .95); }
-.cena-hist .ch-quadro { width: min(1344px, 82vw, calc(54vh * 16 / 9)) !important; margin-top: 7vh !important; }
-.cena-hist .ch-texto { top: 9.6vh !important; }
-.cena-hist .ch-legenda { bottom: 9.8vh; }
+.cena-hist .ch-texto { bottom: auto !important; top: calc(10.5 * var(--vh)); }
+.cena-hist .ch-texto b { font-size: clamp(26px, calc(3 * var(--vw)), 52px) !important; }
+.cena-hist .ch-legenda { position: absolute; left: 50%; bottom: calc(10.5 * var(--vh)); translate: -50% 0; z-index: 4; width: min(1100px, calc(80 * var(--vw))); text-align: center; color: #f6ecd4;
+  font: 500 clamp(18px, calc(1.68 * var(--vw)), 29px)/1.36 var(--serifa); text-wrap: balance; text-shadow: 0 2px 8px rgba(0, 0, 0, .95); }
+.cena-hist .ch-quadro { width: min(1344px, calc(82 * var(--vw)), calc(calc(54 * var(--vh)) * 16 / 9)) !important; margin-top: calc(7 * var(--vh)) !important; }
+.cena-hist .ch-texto { top: calc(9.6 * var(--vh)) !important; }
+.cena-hist .ch-legenda { bottom: calc(9.8 * var(--vh)); }
 /* v130: a troca de turno, como o TURN CHANGE do Master Duel: a faixa de lado a lado, mais alta, letras maiores */
-.mesa.hist .faixa-fase.vez { left: 0 !important; right: 0 !important; height: 12vh !important; top: calc(var(--linha-y, 50vh) - 6vh) !important; }
-.mesa.hist .faixa-fase.vez b { font-size: 7.4vh !important; }
-body:has(.mesa.hist) .reacao-corpo.deles { top: 15vh; height: 60vh; }
+.mesa.hist .faixa-fase.vez { left: 0 !important; right: 0 !important; height: calc(12 * var(--vh)) !important; top: calc(var(--linha-y, calc(50 * var(--vh))) - calc(6 * var(--vh))) !important; }
+.mesa.hist .faixa-fase.vez b { font-size: calc(7.4 * var(--vh)) !important; }
+body:has(.mesa.hist) .reacao-corpo.deles { top: calc(15 * var(--vh)); height: calc(60 * var(--vh)); }
 .pcm-tc.pcm-instalar { background: rgba(201, 163, 90, .22); color: #ffe7b0; margin-bottom: 8px; }
 /* v131: número do dano no ponto do golpe, como o do Master Duel (medido de perto: vermelho com contorno branco grosso) */
 .num-impacto { position: fixed; z-index: 336; pointer-events: none; font: 400 72px/1 "Anton", Impact, sans-serif; color: #e3121c; letter-spacing: .02em;
@@ -2526,41 +2526,41 @@ body:has(.mesa.hist) .reacao-corpo.deles { top: 15vh; height: 60vh; }
 
 /* v130: fim do duelo do Modo História como no Master Duel: por cima da mesa (sem tela preta), letras que se juntam,
    faixa com o motivo e os dois duelistas, placar com os números do duelo */
-.fim-md { position: fixed; inset: 0; z-index: 400; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1.6vh;
+.fim-md { position: fixed; inset: 0; z-index: 400; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: calc(1.6 * var(--vh));
   background: radial-gradient(ellipse at 50% 42%, rgba(8,10,20,.35), rgba(4,5,10,.78) 75%); color: #f3ecdd; font-family: inherit; }
-.fim-md .fm-titulo { margin: 0; font: 400 14vh/1 "Anton", Impact, sans-serif; letter-spacing: .04em; color: #fff;
+.fim-md .fm-titulo { margin: 0; font: 400 calc(14 * var(--vh))/1 "Anton", Impact, sans-serif; letter-spacing: .04em; color: #fff;
   -webkit-text-stroke: 2px color-mix(in srgb, var(--cor) 70%, #000); paint-order: stroke fill;
   text-shadow: 0 0 26px color-mix(in srgb, var(--cor) 60%, transparent), 0 6px 0 rgba(0,0,0,.55); }
 .fim-md .fm-titulo span { display: inline-block; }
 .fim-md .fm-titulo .esp { width: .3em; }
-.fim-md .fm-faixa { width: min(980px, 86vw); padding: 1vh 0 1.4vh; text-align: center;
+.fim-md .fm-faixa { width: min(980px, calc(86 * var(--vw))); padding: calc(1 * var(--vh)) 0 calc(1.4 * var(--vh)); text-align: center;
   background: linear-gradient(90deg, transparent, rgba(10,14,30,.92) 12%, rgba(10,14,30,.92) 88%, transparent);
   border-top: 1px solid color-mix(in srgb, var(--cor) 55%, transparent); border-bottom: 1px solid color-mix(in srgb, var(--cor) 55%, transparent); }
-.fim-md .fm-faixa p { margin: 0 0 1vh; font-size: 2.1vh; letter-spacing: .08em; color: #d9d2c2; }
-.fim-md .fm-jogs { display: flex; align-items: center; justify-content: center; gap: 5vw; }
-.fim-md .fm-jogs > em { font-style: normal; font-size: 3vh; color: #8a8576; }
+.fim-md .fm-faixa p { margin: 0 0 calc(1 * var(--vh)); font-size: calc(2.1 * var(--vh)); letter-spacing: .08em; color: #d9d2c2; }
+.fim-md .fm-jogs { display: flex; align-items: center; justify-content: center; gap: calc(5 * var(--vw)); }
+.fim-md .fm-jogs > em { font-style: normal; font-size: calc(3 * var(--vh)); color: #8a8576; }
 .fim-md .fm-j { position: relative; display: flex; align-items: center; gap: 12px; min-width: 220px; }
 .fim-md .fm-j:last-child { flex-direction: row-reverse; text-align: right; }
-.fim-md .fm-j .av { width: 6.4vh; height: 6.4vh; border-radius: 50%; overflow: hidden; border: 3px solid var(--cor); display: grid; place-items: center; background: #222; }
+.fim-md .fm-j .av { width: calc(6.4 * var(--vh)); height: calc(6.4 * var(--vh)); border-radius: 50%; overflow: hidden; border: 3px solid var(--cor); display: grid; place-items: center; background: #222; }
 .fim-md .fm-j .av img { width: 100%; height: 100%; object-fit: cover; }
-.fim-md .fm-j b { font-size: 2.8vh; }
-.fim-md .fm-j small { font-size: 1.9vh; color: #b9b2a2; }
+.fim-md .fm-j b { font-size: calc(2.8 * var(--vh)); }
+.fim-md .fm-j small { font-size: calc(1.9 * var(--vh)); color: #b9b2a2; }
 .fim-md .fm-j:not(.venceu) { opacity: .7; }
-.fim-md .fm-coroa { position: absolute; top: -2.6vh; left: 1.5vh; width: 3.6vh; height: 3.6vh; color: #ffd45a; }
-.fim-md .fm-j:last-child .fm-coroa { left: auto; right: 1.5vh; }
+.fim-md .fm-coroa { position: absolute; top: calc(-2.6 * var(--vh)); left: calc(1.5 * var(--vh)); width: calc(3.6 * var(--vh)); height: calc(3.6 * var(--vh)); color: #ffd45a; }
+.fim-md .fm-j:last-child .fm-coroa { left: auto; right: calc(1.5 * var(--vh)); }
 .fim-md .fm-coroa svg { width: 100%; height: 100%; }
-.fim-md .fm-placar { border-collapse: collapse; min-width: min(620px, 80vw); font-size: 2vh; background: rgba(8,10,20,.72); border-radius: 10px; overflow: hidden; }
-.fim-md .fm-placar th, .fim-md .fm-placar td { padding: .75vh 22px; }
-.fim-md .fm-placar thead th { font-size: 1.9vh; color: #c9a35a; letter-spacing: .06em; border-bottom: 1px solid rgba(201,163,90,.3); }
+.fim-md .fm-placar { border-collapse: collapse; min-width: min(620px, calc(80 * var(--vw))); font-size: calc(2 * var(--vh)); background: rgba(8,10,20,.72); border-radius: 10px; overflow: hidden; }
+.fim-md .fm-placar th, .fim-md .fm-placar td { padding: calc(.75 * var(--vh)) 22px; }
+.fim-md .fm-placar thead th { font-size: calc(1.9 * var(--vh)); color: #c9a35a; letter-spacing: .06em; border-bottom: 1px solid rgba(201,163,90,.3); }
 .fim-md .fm-placar tbody th { font-weight: 400; color: #b9b2a2; text-align: center; }
-.fim-md .fm-placar td { width: 120px; text-align: center; font-variant-numeric: tabular-nums; font-size: 2.3vh; }
+.fim-md .fm-placar td { width: 120px; text-align: center; font-variant-numeric: tabular-nums; font-size: calc(2.3 * var(--vh)); }
 .fim-md .fm-placar td.mais { color: #ffe08a; font-weight: 700; }
 .fim-md .fm-placar tbody tr + tr { border-top: 1px solid rgba(255,255,255,.06); }
-.fim-md .fm-rodape { margin: 0; color: #9a9384; font-size: 1.8vh; }
+.fim-md .fm-rodape { margin: 0; color: #9a9384; font-size: calc(1.8 * var(--vh)); }
 .fim-md .fm-bts { display: flex; gap: 14px; }
 
 /* v130: registro do duelo do Modo História, agrupado por turno */
-.painel.log-hist { width: min(620px, 60vw); max-height: 82vh; overflow-y: auto; padding: 18px 20px; text-align: left; }
+.painel.log-hist { width: min(620px, calc(60 * var(--vw))); max-height: calc(82 * var(--vh)); overflow-y: auto; padding: 18px 20px; text-align: left; }
 .painel.log-hist h3 { margin: 0 0 12px; text-align: center; }
 .log-hist .lh-turno { margin: 0 0 12px; border-radius: 10px; background: rgba(255,255,255,.035); overflow: hidden; }
 .log-hist .lh-turno header { display: flex; align-items: center; gap: 10px; padding: 7px 12px; background: linear-gradient(90deg, color-mix(in srgb, var(--cor, #888) 30%, transparent), transparent); border-left: 4px solid var(--cor, #888); }
@@ -2616,12 +2616,12 @@ body:has(.mesa.hist) .reacao-corpo.deles { top: 15vh; height: 60vh; }
 .mesa.pc.hist .op-campo .lado-bar .pilha, .mesa.pc.hist .op-campo .lado-bar .pilha > b, .mesa.pc.hist .op-campo .lado-bar .pilha > em { rotate: 0deg !important; }
 /* mais distância entre os dois campos (no MD as zonas extras do meio dão profundidade) e entre o seu campo e a mão */
 .mesa.pc.hist .op-campo { margin-bottom: 34px; }
-.mesa.pc.hist .meu-grade { margin-top: calc(34px + 3.4vh); margin-bottom: 18px; }
+.mesa.pc.hist .meu-grade { margin-top: calc(34px + calc(3.4 * var(--vh))); margin-bottom: 18px; }
 /* v142: o campo do adversário desce um pouco, para o perfil dele (no canto de cima) não cobrir o baralho extra */
-.mesa.pc.hist .op-campo { margin-top: calc(-30px + 4.6vh); }
+.mesa.pc.hist .op-campo { margin-top: calc(-30px + calc(4.6 * var(--vh))); }
 /* v142: espaço entre os campos como no Master Duel em tela cheia (133 px em 720 px de altura, com as zonas do meio); a dobra da inclinação fica no meio dele */
-.mesa.pc.hist .meu-grade { transform-origin: 50% calc(-25px - 1.7vh); }
-.mesa.pc.hist .op-campo { transform-origin: 50% calc(100% + 25px + 1.7vh); }
+.mesa.pc.hist .meu-grade { transform-origin: 50% calc(-25px - calc(1.7 * var(--vh))); }
+.mesa.pc.hist .op-campo { transform-origin: 50% calc(100% + 25px + calc(1.7 * var(--vh))); }
 /* v137: quadro do perfil com a Paciência: um canto cortado (o de dentro da tela) e o resto só levemente arredondado */
 .mesa.pc.hist .meu-info, .mesa.pc.hist .op-cab { border-radius: 6px 20px 6px 6px !important; corner-top-right-shape: bevel; }
 .mesa.pc.hist .op-cab { border-radius: 6px 6px 6px 20px !important; corner-top-right-shape: round; corner-bottom-left-shape: bevel; }
@@ -2649,10 +2649,10 @@ body:has(.mesa.hist) .reacao-corpo.deles { top: 15vh; height: 60vh; }
 /* v137: trinca na tela no ataque direto forte */
 .racha-tela { position: fixed; inset: 0; z-index: 320; pointer-events: none; filter: drop-shadow(0 1px 1px rgba(0,0,0,.5)); }
 /* v137: aviso na abertura narrada (o clique passa a frase; Esc pula) */
-.cena-hist .ch-aviso { position: absolute; left: 50%; bottom: 3.2vh; translate: -50% 0; z-index: 4; font: 600 13px/1 system-ui, sans-serif; letter-spacing: .06em; color: rgba(246, 236, 212, .6); text-shadow: 0 1px 3px #000; pointer-events: none; }
+.cena-hist .ch-aviso { position: absolute; left: 50%; bottom: calc(3.2 * var(--vh)); translate: -50% 0; z-index: 4; font: 600 13px/1 system-ui, sans-serif; letter-spacing: .06em; color: rgba(246, 236, 212, .6); text-shadow: 0 1px 3px #000; pointer-events: none; }
 
 /* v140: configurações do Modo História (só no computador), no jeito do menu do MD */
-html.pc .painel.menu-painel.cf-hist { display: block; width: min(600px, 92vw); max-height: 88vh; overflow-y: auto; padding: 20px 22px; text-align: left; }
+html.pc .painel.menu-painel.cf-hist { display: block; width: min(600px, calc(92 * var(--vw))); max-height: calc(88 * var(--vh)); overflow-y: auto; padding: 20px 22px; text-align: left; }
 .cf-hist h3 { text-align: center; margin: 0 0 14px; }
 .cf-hist .cf-acoes { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 14px; }
 .cf-hist .cf-acoes .bt.forte { grid-column: 1 / -1; justify-content: center; }
@@ -2743,23 +2743,23 @@ html.pc .painel.menu-painel.cf-hist { display: block; width: min(600px, 92vw); m
 
 /* v160 · Modo História: o nome do golpe. A faixa atravessa a tela com a arte de quem ataca (chefes, Sincros e golpe
    final); nos outros golpes, só o nome pequeno junto da carta. */
-.golpe-faixa { position: fixed; left: -3vw; right: -3vw; top: 50%; height: 34vh; margin-top: -23vh; z-index: 337; pointer-events: none; overflow: hidden; rotate: -3.5deg; border-block: 3px solid var(--gf-claro); box-shadow: 0 0 0 7px rgba(8, 8, 14, .82), 0 26px 60px rgba(0, 0, 0, .6); background: var(--gf-fundo); }
-.golpe-faixa.deles { rotate: 3.5deg; margin-top: -19vh; }
+.golpe-faixa { position: fixed; left: calc(-3 * var(--vw)); right: calc(-3 * var(--vw)); top: 50%; height: calc(34 * var(--vh)); margin-top: calc(-23 * var(--vh)); z-index: 337; pointer-events: none; overflow: hidden; rotate: -3.5deg; border-block: 3px solid var(--gf-claro); box-shadow: 0 0 0 7px rgba(8, 8, 14, .82), 0 26px 60px rgba(0, 0, 0, .6); background: var(--gf-fundo); }
+.golpe-faixa.deles { rotate: 3.5deg; margin-top: calc(-19 * var(--vh)); }
 .golpe-faixa i { position: absolute; inset: 0; }
 .golpe-faixa .gf-fundo { inset: -12%; background: center 26% / cover no-repeat; filter: blur(16px) brightness(.5) saturate(1.15); }
 .golpe-faixa .gf-cor { background: linear-gradient(100deg, transparent 20%, color-mix(in srgb, var(--gf-fundo) 88%, #000) 62%); }
 .golpe-faixa.deles .gf-cor { background: linear-gradient(260deg, transparent 20%, color-mix(in srgb, var(--gf-fundo) 88%, #000) 62%); }
 .golpe-faixa .gf-arte { position: absolute; left: 0; top: 0; width: 56%; height: 100%; object-fit: cover; -webkit-mask-image: linear-gradient(90deg, #000 68%, transparent); mask-image: linear-gradient(90deg, #000 68%, transparent); }
 .golpe-faixa.deles .gf-arte { left: auto; right: 0; -webkit-mask-image: linear-gradient(270deg, #000 68%, transparent); mask-image: linear-gradient(270deg, #000 68%, transparent); }
-.golpe-faixa .gf-txt { position: absolute; left: 47%; right: 5%; top: 50%; translate: 0 -50%; display: flex; flex-direction: column; gap: .5vh; color: #fff; }
+.golpe-faixa .gf-txt { position: absolute; left: 47%; right: 5%; top: 50%; translate: 0 -50%; display: flex; flex-direction: column; gap: calc(.5 * var(--vh)); color: #fff; }
 .golpe-faixa.deles .gf-txt { left: 6%; right: 49%; text-align: right; }
-.golpe-faixa .gf-txt small { font: 600 clamp(16px, 1.55vw, 27px)/1.2 var(--cond); letter-spacing: .02em; color: var(--gf-claro); text-shadow: 0 2px 6px rgba(0, 0, 0, .7); }
-.golpe-faixa .gf-txt b { font: 400 clamp(38px, 5vw, 96px)/.98 var(--impacto); font-style: italic; text-transform: uppercase; letter-spacing: .01em; text-wrap: balance; text-shadow: 0 4px 0 rgba(0, 0, 0, .5), 0 0 26px rgba(0, 0, 0, .5); }
-.golpe-nome { position: fixed; translate: -50% 0; z-index: 336; pointer-events: none !important; padding: 3px 16px 4px; white-space: nowrap; font: 400 clamp(17px, 1.5vw, 27px)/1.15 var(--impacto); font-style: italic; letter-spacing: .02em; color: #fff; background: linear-gradient(90deg, transparent, rgba(10, 10, 18, .86) 16%, rgba(10, 10, 18, .86) 84%, transparent); border-bottom: 2px solid var(--gf); text-shadow: 0 2px 0 rgba(0, 0, 0, .6); }
-.golpe-nome.aviso { translate: -50% 0; font-size: clamp(22px, 2.05vw, 38px); padding: 4px 22px 6px; z-index: 338; }
+.golpe-faixa .gf-txt small { font: 600 clamp(16px, calc(1.55 * var(--vw)), 27px)/1.2 var(--cond); letter-spacing: .02em; color: var(--gf-claro); text-shadow: 0 2px 6px rgba(0, 0, 0, .7); }
+.golpe-faixa .gf-txt b { font: 400 clamp(38px, calc(5 * var(--vw)), 96px)/.98 var(--impacto); font-style: italic; text-transform: uppercase; letter-spacing: .01em; text-wrap: balance; text-shadow: 0 4px 0 rgba(0, 0, 0, .5), 0 0 26px rgba(0, 0, 0, .5); }
+.golpe-nome { position: fixed; translate: -50% 0; z-index: 336; pointer-events: none !important; padding: 3px 16px 4px; white-space: nowrap; font: 400 clamp(17px, calc(1.5 * var(--vw)), 27px)/1.15 var(--impacto); font-style: italic; letter-spacing: .02em; color: #fff; background: linear-gradient(90deg, transparent, rgba(10, 10, 18, .86) 16%, rgba(10, 10, 18, .86) 84%, transparent); border-bottom: 2px solid var(--gf); text-shadow: 0 2px 0 rgba(0, 0, 0, .6); }
+.golpe-nome.aviso { translate: -50% 0; font-size: clamp(22px, calc(2.05 * var(--vw)), 38px); padding: 4px 22px 6px; z-index: 338; }
 /* v165: os avisos soltos do Modo História no tamanho e na letra do resto da mesa */
-body.hist-on .flut { font-family: var(--impacto) !important; font-style: italic; letter-spacing: .02em; font-size: clamp(20px, 1.6vw, 30px); -webkit-text-stroke: 4px #120d16; }
-body.hist-on .flut.info { font-size: clamp(18px, 1.45vw, 27px); color: #fbeecb; }
+body.hist-on .flut { font-family: var(--impacto) !important; font-style: italic; letter-spacing: .02em; font-size: clamp(20px, calc(1.6 * var(--vw)), 30px); -webkit-text-stroke: 4px #120d16; }
+body.hist-on .flut.info { font-size: clamp(18px, calc(1.45 * var(--vw)), 27px); color: #fbeecb; }
 
 /* v161 · Modo História: o número do elo na carta grande de quem respondeu */
 .dqh-elo { position: absolute; right: -26px; bottom: -34px; z-index: 5; display: flex; flex-direction: column; align-items: center; font: 400 112px/.9 var(--impacto); font-style: italic; color: #fff; -webkit-text-stroke: 9px #14323e; paint-order: stroke fill; }
@@ -2768,7 +2768,7 @@ body.hist-on .flut.info { font-size: clamp(18px, 1.45vw, 27px); color: #fbeecb; 
 .lugar-abre { position: fixed; z-index: 120; overflow: hidden; border-radius: 10px; pointer-events: none !important; box-shadow: inset 0 0 0 3px rgba(240, 214, 150, .8), inset 0 0 0 8px rgba(18, 12, 6, .55); }
 .lugar-abre i { position: absolute; inset: 0; background: center 38% / cover no-repeat; }
 .lugar-abre i::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, transparent 45%, rgba(10, 7, 3, .78)); }
-.lugar-abre b { position: absolute; left: 4%; right: 4%; bottom: 7%; font: 400 clamp(24px, 2.8vw, 52px)/1 var(--impacto); font-style: italic; color: #fff; text-align: center; text-wrap: balance; text-shadow: 0 3px 0 rgba(0, 0, 0, .6), 0 0 20px rgba(0, 0, 0, .7); }
+.lugar-abre b { position: absolute; left: 4%; right: 4%; bottom: 7%; font: 400 clamp(24px, calc(2.8 * var(--vw)), 52px)/1 var(--impacto); font-style: italic; color: #fff; text-align: center; text-wrap: balance; text-shadow: 0 3px 0 rgba(0, 0, 0, .6), 0 0 20px rgba(0, 0, 0, .7); }
 /* a entrada dos chefes: arte grande de um lado, nome e frase do outro */
 .chefe-entra { position: fixed; inset: 0; z-index: 337; overflow: hidden; background: #07060a; cursor: pointer; }
 .chefe-entra i { position: absolute; inset: 0; }
@@ -2782,10 +2782,10 @@ body.hist-on .flut.info { font-size: clamp(18px, 1.45vw, 27px); color: #fbeecb; 
 .chefe-entra .ce-arte img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 16%; display: block; }
 .chefe-entra .ce-txt { position: absolute; left: 58%; right: 4.5%; top: 50%; translate: 0 -50%; color: #fff; }
 .chefe-entra.deles .ce-txt { left: 4.5%; right: 61%; text-align: right; }
-.chefe-entra .ce-txt small { display: block; font: 600 clamp(17px, 1.75vw, 30px)/1.2 var(--cond); letter-spacing: .02em; color: var(--gf-claro); margin-bottom: .8vh; }
-.chefe-entra .ce-txt b { display: block; font: 400 clamp(64px, 9.4vw, 190px)/.92 var(--impacto); font-style: italic; text-transform: uppercase; text-shadow: 0 6px 0 rgba(0, 0, 0, .45); }
-.chefe-entra .ce-txt em { display: block; margin-top: .6vh; font: 400 clamp(26px, 3vw, 58px)/1.02 var(--impacto); color: var(--gf-claro); text-wrap: balance; text-shadow: 0 3px 0 rgba(0, 0, 0, .45); }
-.chefe-entra .ce-txt p { margin: 2.6vh 0 0; padding-top: 2vh; border-top: 2px solid var(--gf); font: italic 500 clamp(17px, 1.5vw, 28px)/1.35 'Crimson Pro', Georgia, serif; color: #f3ead8; text-wrap: pretty; }
+.chefe-entra .ce-txt small { display: block; font: 600 clamp(17px, calc(1.75 * var(--vw)), 30px)/1.2 var(--cond); letter-spacing: .02em; color: var(--gf-claro); margin-bottom: calc(.8 * var(--vh)); }
+.chefe-entra .ce-txt b { display: block; font: 400 clamp(64px, calc(9.4 * var(--vw)), 190px)/.92 var(--impacto); font-style: italic; text-transform: uppercase; text-shadow: 0 6px 0 rgba(0, 0, 0, .45); }
+.chefe-entra .ce-txt em { display: block; margin-top: calc(.6 * var(--vh)); font: 400 clamp(26px, calc(3 * var(--vw)), 58px)/1.02 var(--impacto); color: var(--gf-claro); text-wrap: balance; text-shadow: 0 3px 0 rgba(0, 0, 0, .45); }
+.chefe-entra .ce-txt p { margin: calc(2.6 * var(--vh)) 0 0; padding-top: calc(2 * var(--vh)); border-top: 2px solid var(--gf); font: italic 500 clamp(17px, calc(1.5 * var(--vw)), 28px)/1.35 'Crimson Pro', Georgia, serif; color: #f3ead8; text-wrap: pretty; }
 .alcapao { position: fixed; z-index: 240; pointer-events: none; border-radius: 4px; transform-origin: 50% 50%; background: linear-gradient(180deg, #000, #1a1120 85%, #2b1f33); box-shadow: 0 0 0 4px #3a2512, 0 0 0 6px #120a05, inset 0 14px 26px #000; }
 .mesa.pc.hist [data-pac] span.pv-sobe { color: #7fe0a4 !important; text-shadow: 0 0 10px rgba(90, 220, 140, .5); transition: color .5s; }
 .mesa.pc.hist .op-campo .pilha-extra small { top: auto; bottom: -18px; }
@@ -2823,7 +2823,7 @@ html:has(.mesa.hist:not([hidden])) .campo-img { will-change: transform; }
 .mesa.pc.hist .meu-grade .linha .slot, .mesa.pc.hist .op-campo .linha .slot { background: linear-gradient(160deg, rgba(var(--pl-fio), .085), rgba(0, 0, 0, .13)) !important;
   box-shadow: inset 0 0 0 1px rgba(var(--pl-fio), .2), inset 0 0 0 5px rgba(0, 0, 0, .18), inset 0 0 0 6px rgba(var(--pl-fio), .07) !important; }
 /* os dois painéis do mesmo tamanho, com o retrato em traje grande (ele muda de expressão durante o duelo) */
-.mesa.pc.hist .meu-info, .mesa.pc.hist .ops.n1 .op-cab { width: min(326px, 25vw); height: 92px; box-sizing: border-box; padding: 8px 16px 8px 8px; display: grid; grid-template-columns: 76px minmax(0, 1fr); column-gap: 13px; align-items: center;
+.mesa.pc.hist .meu-info, .mesa.pc.hist .ops.n1 .op-cab { width: min(326px, calc(25 * var(--vw))); height: 92px; box-sizing: border-box; padding: 8px 16px 8px 8px; display: grid; grid-template-columns: 76px minmax(0, 1fr); column-gap: 13px; align-items: center;
   background: linear-gradient(90deg, rgba(12, 15, 26, .95), rgba(10, 9, 12, .74)); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--cor) 55%, transparent), 0 8px 22px rgba(0, 0, 0, .5); }
 .mesa.pc.hist .meu-info { grid-template-rows: 1fr 1fr; grid-area: auto; } /* grid-area: no tremor da mesa o painel fixo pulava para a área dele na grade */
 .mesa.pc.hist .op::before, .mesa.pc.hist .op::after { display: none; } /* a vez do adversário já acende a moldura do painel dele; a linha solta no topo sobrava */
@@ -2841,7 +2841,7 @@ html:has(.mesa.hist:not([hidden])) .campo-img { will-change: transform; }
 .mesa.pc.hist .meu-info .pac .trilho, .mesa.pc.hist .ops.n1 .pac .trilho { order: 2; flex: 1; height: 7px; border-radius: 4px; }
 /* telas menores: o painel encolhe para não encostar no baralho extra */
 @media (max-width: 1640px) {
-  .mesa.pc.hist .meu-info, .mesa.pc.hist .ops.n1 .op-cab { width: 18.4vw; height: 78px; padding: 6px 12px 6px 6px; grid-template-columns: 66px minmax(0, 1fr); column-gap: 10px; }
+  .mesa.pc.hist .meu-info, .mesa.pc.hist .ops.n1 .op-cab { width: calc(18.4 * var(--vw)); height: 78px; padding: 6px 12px 6px 6px; grid-template-columns: 66px minmax(0, 1fr); column-gap: 10px; }
   .mesa.pc.hist .ops.n1 .op-cab { grid-template-columns: minmax(0, 1fr) 66px; padding: 6px 6px 6px 12px; }
   .mesa.pc.hist .meu-info .av, .mesa.pc.hist .ops.n1 .op-cab .av { width: 66px; height: 66px; }
   .mesa.pc.hist .meu-info > b, .mesa.pc.hist .ops.n1 .op-nome > b { font-size: 16px; }
@@ -2851,17 +2851,17 @@ html:has(.mesa.hist:not([hidden])) .campo-img { will-change: transform; }
   body:has(.mesa.pc.hist) .reacao-corpo.deles { top: 106px; }
 }
 /* a pose de corpo inteiro fica em pé em cima do painel (antes cobria a Paciência, que está caindo na mesma hora) */
-body:has(.mesa.pc.hist) .reacao-corpo.meu { height: 64vh; bottom: 112px; }
+body:has(.mesa.pc.hist) .reacao-corpo.meu { height: calc(64 * var(--vh)); bottom: 112px; }
 body:has(.mesa.pc.hist) .reacao-corpo.deles { top: 122px; }
 /* de quem é a vez: a moldura do painel acende e fica acesa */
 .mesa.pc.hist > .meu.davez .meu-info { box-shadow: inset 0 0 0 2px #7db4ff, 0 0 18px rgba(90, 150, 255, .42), 0 8px 22px rgba(0, 0, 0, .5); }
 .dados .dd-j .av .rosto-hist { width: 100%; height: 100%; object-fit: cover; }
 /* falas curtas junto do retrato */
-.fala-hist { position: fixed; z-index: 120; pointer-events: none; max-width: min(300px, 18vw); padding: 10px 15px 11px; border-radius: 13px; background: #fffaf0; color: #2a1d17; font: 700 17px/1.24 var(--texto, system-ui), sans-serif; box-shadow: 0 8px 20px rgba(0, 0, 0, .45); }
+.fala-hist { position: fixed; z-index: 120; pointer-events: none; max-width: min(300px, calc(18 * var(--vw))); padding: 10px 15px 11px; border-radius: 13px; background: #fffaf0; color: #2a1d17; font: 700 17px/1.24 var(--texto, system-ui), sans-serif; box-shadow: 0 8px 20px rgba(0, 0, 0, .45); }
 .fala-hist::after { content: ""; position: absolute; border: 9px solid transparent; }
 .fala-hist.meu::after { left: 24px; bottom: -16px; border-top-color: #fffaf0; }
 .fala-hist.deles::after { right: 26px; top: -16px; border-bottom-color: #fffaf0; }
-.fala-hist.deles { max-width: min(300px, 16.4vw); } /* não encosta no baralho extra dele */
+.fala-hist.deles { max-width: min(300px, calc(16.4 * var(--vw))); } /* não encosta no baralho extra dele */
 /* cara a cara, antes dos dados */
 .cara-hist { position: fixed; inset: 0; z-index: 430; overflow: hidden; cursor: pointer; background: rgba(6, 5, 10, .5); color: #f6ecd6; }
 .cara-hist .cc-lado { position: absolute; top: 0; bottom: 0; width: 53%; overflow: hidden; }
@@ -2870,32 +2870,32 @@ body:has(.mesa.pc.hist) .reacao-corpo.deles { top: 122px; }
 .cara-hist .cc-lado.bem { --f1: 38, 66, 116; --f2: 9, 14, 28; }
 .cara-hist .cc-lado.mal { --f1: 108, 32, 62; --f2: 22, 8, 18; }
 .cara-hist .cc-lado { background: linear-gradient(180deg, rgba(var(--f2), .8), rgba(var(--f1), .84) 62%, rgba(var(--f2), .94)); }
-.cara-hist .cc-luz { position: absolute; left: 50%; top: 44%; width: 90vh; height: 90vh; translate: -50% -50%; background: radial-gradient(circle, rgba(var(--f1), 1), rgba(var(--f1), 0) 66%); }
-.cara-hist .cc-arte { position: absolute; bottom: -9vh; height: 96vh; width: 74vh; }
-.cara-hist .cc-lado.esq .cc-arte { left: 40%; margin-left: -37vh; }
-.cara-hist .cc-lado.dir .cc-arte { right: 40%; margin-right: -37vh; }
+.cara-hist .cc-luz { position: absolute; left: 50%; top: 44%; width: calc(90 * var(--vh)); height: calc(90 * var(--vh)); translate: -50% -50%; background: radial-gradient(circle, rgba(var(--f1), 1), rgba(var(--f1), 0) 66%); }
+.cara-hist .cc-arte { position: absolute; bottom: calc(-9 * var(--vh)); height: calc(96 * var(--vh)); width: calc(74 * var(--vh)); }
+.cara-hist .cc-lado.esq .cc-arte { left: 40%; margin-left: calc(-37 * var(--vh)); }
+.cara-hist .cc-lado.dir .cc-arte { right: 40%; margin-right: calc(-37 * var(--vh)); }
 .cara-hist .cc-arte img { width: 100%; height: 100%; object-fit: contain; object-position: bottom; filter: drop-shadow(0 20px 30px rgba(0, 0, 0, .6)); }
 .cara-hist .cc-arte.espelha img { transform: scaleX(-1); }
-.cara-hist .cc-arte.carta-arte { bottom: 21vh; height: 60vh; width: 46vh; }
-.cara-hist .cc-lado.esq .cc-arte.carta-arte { margin-left: -23vh; }
-.cara-hist .cc-lado.dir .cc-arte.carta-arte { margin-right: -23vh; }
+.cara-hist .cc-arte.carta-arte { bottom: calc(21 * var(--vh)); height: calc(60 * var(--vh)); width: calc(46 * var(--vh)); }
+.cara-hist .cc-lado.esq .cc-arte.carta-arte { margin-left: calc(-23 * var(--vh)); }
+.cara-hist .cc-lado.dir .cc-arte.carta-arte { margin-right: calc(-23 * var(--vh)); }
 .cara-hist .cc-arte.carta-arte img { object-fit: cover; object-position: 50% 20%; border-radius: 14px; box-shadow: 0 0 0 3px #b99a5c, 0 0 0 8px rgba(0, 0, 0, .5); }
-.cara-hist .cc-nome { position: absolute; bottom: 0; left: 0; right: 0; padding: 15vh 5vw 5.4vh; background: linear-gradient(180deg, rgba(var(--f2), 0), rgba(var(--f2), .93) 62%); }
+.cara-hist .cc-nome { position: absolute; bottom: 0; left: 0; right: 0; padding: calc(15 * var(--vh)) calc(5 * var(--vw)) calc(5.4 * var(--vh)); background: linear-gradient(180deg, rgba(var(--f2), 0), rgba(var(--f2), .93) 62%); }
 .cara-hist .cc-lado.dir .cc-nome { text-align: right; }
-.cara-hist .cc-nome b { display: block; font: 800 clamp(38px, 7.4vh, 84px)/1 var(--f-tit, Cinzel, serif); letter-spacing: .02em; text-shadow: 0 4px 14px rgba(0, 0, 0, .8); }
-.cara-hist .cc-nome span { display: block; margin-top: .9vh; font: 600 clamp(19px, 3.1vh, 34px)/1.1 var(--f-tit, Cinzel, serif); color: #e8c98a; text-shadow: 0 2px 8px rgba(0, 0, 0, .8); }
-.cara-hist .cc-fala { position: absolute; bottom: calc(100vh - var(--y)); width: max-content; max-width: 24vw; margin: 0; padding: 1.6vh 2.2vh 1.7vh; border-radius: 1.8vh; background: #fffaf0; color: #2a1d17; font: 700 clamp(16px, 2.6vh, 34px)/1.24 var(--texto, system-ui), sans-serif; text-wrap: balance; box-shadow: 0 10px 26px rgba(0, 0, 0, .5); }
-.cara-hist .cc-fala.longa { font-size: clamp(15px, 2.25vh, 30px); }
-.cara-hist .cc-fala.esq { left: calc(21.2vw + var(--x)); transform-origin: 0 100%; }
-.cara-hist .cc-fala.dir { right: calc(21.2vw + var(--x)); transform-origin: 100% 100%; }
-.cara-hist .cc-fala::after { content: ""; position: absolute; bottom: 1.5vh; border: 1.1vh solid transparent; }
-.cara-hist .cc-fala.esq::after { right: 100%; border-right: 2vh solid #fffaf0; }
-.cara-hist .cc-fala.dir::after { left: 100%; border-left: 2vh solid #fffaf0; }
+.cara-hist .cc-nome b { display: block; font: 800 clamp(38px, calc(7.4 * var(--vh)), 84px)/1 var(--f-tit, Cinzel, serif); letter-spacing: .02em; text-shadow: 0 4px 14px rgba(0, 0, 0, .8); }
+.cara-hist .cc-nome span { display: block; margin-top: calc(.9 * var(--vh)); font: 600 clamp(19px, calc(3.1 * var(--vh)), 34px)/1.1 var(--f-tit, Cinzel, serif); color: #e8c98a; text-shadow: 0 2px 8px rgba(0, 0, 0, .8); }
+.cara-hist .cc-fala { position: absolute; bottom: calc(calc(100 * var(--vh)) - var(--y)); width: max-content; max-width: calc(24 * var(--vw)); margin: 0; padding: calc(1.6 * var(--vh)) calc(2.2 * var(--vh)) calc(1.7 * var(--vh)); border-radius: calc(1.8 * var(--vh)); background: #fffaf0; color: #2a1d17; font: 700 clamp(16px, calc(2.6 * var(--vh)), 34px)/1.24 var(--texto, system-ui), sans-serif; text-wrap: balance; box-shadow: 0 10px 26px rgba(0, 0, 0, .5); }
+.cara-hist .cc-fala.longa { font-size: clamp(15px, calc(2.25 * var(--vh)), 30px); }
+.cara-hist .cc-fala.esq { left: calc(calc(21.2 * var(--vw)) + var(--x)); transform-origin: 0 100%; }
+.cara-hist .cc-fala.dir { right: calc(calc(21.2 * var(--vw)) + var(--x)); transform-origin: 100% 100%; }
+.cara-hist .cc-fala::after { content: ""; position: absolute; bottom: calc(1.5 * var(--vh)); border: calc(1.1 * var(--vh)) solid transparent; }
+.cara-hist .cc-fala.esq::after { right: 100%; border-right: calc(2 * var(--vh)) solid #fffaf0; }
+.cara-hist .cc-fala.dir::after { left: 100%; border-left: calc(2 * var(--vh)) solid #fffaf0; }
 html:has(.cara-hist) .aviso-telacheia { opacity: 0 !important; }
 .cara-hist .cc-corte { position: absolute; inset: 0; transform-origin: 50% 0; background: linear-gradient(180deg, var(--metal, #f4dca2, #a07c40 45%, #e8c98a 75%, #7a5a2a)); clip-path: polygon(calc(53% - 3px) 0, calc(53% + 3px) 0, calc(47% + 3px) 100%, calc(47% - 3px) 100%); }
-.cara-hist .cc-titulo { position: absolute; left: 50%; top: 0; transform: translate(-50%, 0); padding: 2.4vh 3.4vw 2.2vh; text-align: center; white-space: nowrap; border-radius: 0 0 16px 16px; background: linear-gradient(180deg, var(--couro, #17120d, #0c0907)); box-shadow: 0 0 0 2px var(--fio, #b08a4a), 0 0 0 6px rgba(8, 6, 4, .75), 0 14px 34px rgba(0, 0, 0, .6); }
-.cara-hist .cc-titulo small { display: block; font: 700 clamp(14px, 2vh, 21px)/1 var(--cond), sans-serif; letter-spacing: .3em; text-transform: uppercase; color: #e8c98a; margin-bottom: 1vh; }
-.cara-hist .cc-titulo b { font: 800 clamp(24px, 4.2vh, 46px)/1.1 var(--f-tit, Cinzel, serif); text-shadow: 0 3px 10px #000; }
+.cara-hist .cc-titulo { position: absolute; left: 50%; top: 0; transform: translate(-50%, 0); padding: calc(2.4 * var(--vh)) calc(3.4 * var(--vw)) calc(2.2 * var(--vh)); text-align: center; white-space: nowrap; border-radius: 0 0 16px 16px; background: linear-gradient(180deg, var(--couro, #17120d, #0c0907)); box-shadow: 0 0 0 2px var(--fio, #b08a4a), 0 0 0 6px rgba(8, 6, 4, .75), 0 14px 34px rgba(0, 0, 0, .6); }
+.cara-hist .cc-titulo small { display: block; font: 700 clamp(14px, calc(2 * var(--vh)), 21px)/1 var(--cond), sans-serif; letter-spacing: .3em; text-transform: uppercase; color: #e8c98a; margin-bottom: calc(1 * var(--vh)); }
+.cara-hist .cc-titulo b { font: 800 clamp(24px, calc(4.2 * var(--vh)), 46px)/1.1 var(--f-tit, Cinzel, serif); text-shadow: 0 3px 10px #000; }
 /* clímax: Paciência no fim. Só o cenário escurece nas bordas; as cartas continuam claras */
 .climax-hist { position: fixed; inset: 0; z-index: -1; pointer-events: none; opacity: 0; transition: opacity 1.4s ease; }
 .climax-hist.on { opacity: 1; }
@@ -2921,7 +2921,7 @@ html:has(.mesa.pc.hist:not([hidden])) :is(button, a, label, input, [data-acao], 
 :is(.sobre.hist-pc .painel, .sobre.hist-pc .assistir-box, .sobre.hist-pc .fim-md, .mesa.pc.hist .folha:is(.resposta, .descarte, .solta)) .bt.forte { color: #281906 !important;
   background: linear-gradient(180deg, #f7e2ad, #d0a457 70%, #b98a3f) padding-box, linear-gradient(180deg, #fff3cf, #8a5f2a) border-box !important; }
 :is(.sobre.hist-pc .painel, .sobre.hist-pc .assistir-box, .sobre.hist-pc .fim-md, .mesa.pc.hist .folha:is(.resposta, .descarte, .solta)) .bt:hover:not(:disabled) { filter: brightness(1.13); }
-html.pc .sobre.hist-pc .painel.cf-hist { width: min(1060px, 94vw); padding: 24px 34px 26px; }
+html.pc .sobre.hist-pc .painel.cf-hist { width: min(1060px, calc(94 * var(--vw))); padding: 24px 34px 26px; }
 .sobre.hist-pc .cf-hist .cf-acoes { grid-template-columns: repeat(4, 1fr); gap: 12px; margin-bottom: 16px; }
 .sobre.hist-pc .cf-hist .cf-acoes .bt { margin: 0; padding: 0 12px; }
 .sobre.hist-pc .cf-hist .cf-acoes .bt.forte { grid-column: auto; }
@@ -2941,18 +2941,18 @@ html.pc .sobre.hist-pc .painel.cf-hist { width: min(1060px, 94vw); padding: 24px
 .sobre.hist-pc .cf-hist .cf-chave.on i::after { background: #fffaf0; }
 .sobre.hist-pc .cf-hist .cf-vol input { accent-color: #d0a557; }
 .sobre.hist-pc .cf-hist .cf-link { color: #cdb27a; }
-.sobre.hist-pc .painel.log-hist { width: min(760px, 66vw); }
+.sobre.hist-pc .painel.log-hist { width: min(760px, calc(66 * var(--vw))); }
 .sobre.hist-pc .log-hist .lh-turno { background: rgba(0, 0, 0, .24); box-shadow: inset 0 0 0 1px rgba(227, 201, 141, .12); }
 .sobre.hist-pc .log-hist .lh-turno header b { font: 700 15px/1.2 var(--f-tit, Cinzel, serif); }
-.sobre.hist-pc .painel:has(.grade-cartas) { width: min(980px, 84vw); max-height: 86vh; }
-.sobre.hist-pc .grade-cartas { --w: clamp(112px, 9.4vw, 158px); grid-template-columns: repeat(auto-fit, var(--w)); justify-content: center; gap: 18px 16px; }
-.sobre.hist-pc .grade-cartas .carta { --w: clamp(112px, 9.4vw, 158px); transition: transform .14s ease, filter .14s ease; }
+.sobre.hist-pc .painel:has(.grade-cartas) { width: min(980px, calc(84 * var(--vw))); max-height: calc(86 * var(--vh)); }
+.sobre.hist-pc .grade-cartas { --w: clamp(112px, calc(9.4 * var(--vw)), 158px); grid-template-columns: repeat(auto-fit, var(--w)); justify-content: center; gap: 18px 16px; }
+.sobre.hist-pc .grade-cartas .carta { --w: clamp(112px, calc(9.4 * var(--vw)), 158px); transition: transform .14s ease, filter .14s ease; }
 .sobre.hist-pc .grade-cartas > div { cursor: pointer; width: auto; }
 .sobre.hist-pc .grade-cartas > div:hover .carta { transform: translateY(-5px); filter: brightness(1.08) drop-shadow(0 8px 10px rgba(0, 0, 0, .5)); }
 .sobre.hist-pc .grade-cartas .cart-mat { font-size: 12.5px; line-height: 1.3; color: #d6c8a6; margin-top: 7px; }
 .sobre.hist-pc .dica-pq { text-align: center; font-size: 13.5px; line-height: 1.45; max-width: 74ch; margin: 0 auto 16px; }
 .sobre.hist-pc .grade-cartas + .dica-pq { margin: 16px auto 0; }
-.mesa.pc.hist .folha.descarte { padding: 18px 26px 20px; width: min(520px, 60vw); text-align: center; bottom: 31vh; } /* acima da mão: embaixo ela cobria as cartas do meio, que são as de escolher */
+.mesa.pc.hist .folha.descarte { padding: 18px 26px 20px; width: min(520px, calc(60 * var(--vw))); text-align: center; bottom: calc(31 * var(--vh)); } /* acima da mão: embaixo ela cobria as cartas do meio, que são as de escolher */
 .mesa.pc.hist .folha.descarte h3 { justify-content: center; font: 700 20px/1.2 var(--f-tit, Cinzel, serif); color: #f3e0b2; }
 .mesa.pc.hist .folha.descarte p { color: #cdbf9f; }
 .mesa.pc.hist .folha.resposta { padding: 8px 10px 14px; }
@@ -2972,16 +2972,16 @@ html.pc .z-zoom .c-texto { max-height: 47cqw; overflow: hidden; }
 .sobre.hist-pc .painel { border: 7px solid transparent; background-origin: border-box !important; padding: 20px 26px; scrollbar-color: rgba(201, 163, 90, .6) transparent; }
 .x-hist { all: unset; position: sticky; top: 0; z-index: 5; width: 34px; height: 34px; margin: 0 0 -34px auto; display: grid; place-items: center; border-radius: 8px; color: #e3c98d; background: rgba(0, 0, 0, .32); box-shadow: inset 0 0 0 1px rgba(227, 201, 141, .35); transition: background .15s, color .15s; }
 .x-hist svg { width: 18px; height: 18px; } .x-hist:hover, .x-hist:focus-visible { background: rgba(227, 201, 141, .2); color: #fff3d2; }
-.sobre.hist-pc .grade-cartas { --w: min(clamp(112px, 9.4vw, 158px), 19.5vh); } .sobre.hist-pc .grade-cartas .carta { --w: min(clamp(112px, 9.4vw, 158px), 19.5vh); }
+.sobre.hist-pc .grade-cartas { --w: min(clamp(112px, calc(9.4 * var(--vw)), 158px), calc(19.5 * var(--vh))); } .sobre.hist-pc .grade-cartas .carta { --w: min(clamp(112px, calc(9.4 * var(--vw)), 158px), calc(19.5 * var(--vh))); }
 @media (max-height: 760px) {
   html.pc .sobre.hist-pc .painel.cf-hist { padding: 12px 26px 14px; } .sobre.hist-pc .painel h3 { margin-bottom: 10px; font-size: 22px; } .sobre.hist-pc .cf-hist .cf-acoes { margin-bottom: 10px; } .sobre.hist-pc .cf-hist .cf-sec { margin-bottom: 8px; padding: 2px 18px 4px; }
-  .sobre.hist-pc .grade-cartas { gap: 10px 14px; } .sobre.hist-pc .dica-pq { margin-bottom: 10px; } .sobre.hist-pc .painel:has(.grade-cartas) { max-height: 93vh; }
+  .sobre.hist-pc .grade-cartas { gap: 10px 14px; } .sobre.hist-pc .dica-pq { margin-bottom: 10px; } .sobre.hist-pc .painel:has(.grade-cartas) { max-height: calc(93 * var(--vh)); }
 }
 /* a abertura narrada: a legenda sempre abaixo da cena, com espaço para três linhas */
-.cena-hist .ch-quadro { width: min(1344px, 82vw, calc(52vh * 16 / 9)) !important; margin-top: 3vh !important; }
-.cena-hist .ch-legenda { bottom: auto; top: 80vh; font-size: clamp(16px, min(1.45vw, 2.7vh), 24px); }
-.cena-hist .ch-texto { top: 8vh !important; }
-.cena-hist .ch-aviso { bottom: 2vh; }
+.cena-hist .ch-quadro { width: min(1344px, calc(82 * var(--vw)), calc(calc(52 * var(--vh)) * 16 / 9)) !important; margin-top: calc(3 * var(--vh)) !important; }
+.cena-hist .ch-legenda { bottom: auto; top: calc(80 * var(--vh)); font-size: clamp(16px, min(calc(1.45 * var(--vw)), calc(2.7 * var(--vh))), 24px); }
+.cena-hist .ch-texto { top: calc(8 * var(--vh)) !important; }
+.cena-hist .ch-aviso { bottom: calc(2 * var(--vh)); }
 /* v164: a cena montada (cenário e os dois), enquanto a pintada não existe */
 .cena-hist .montada > img:not(:first-child) { position: absolute; bottom: -9%; width: auto; height: 100%; object-fit: contain; filter: drop-shadow(0 10px 12px rgba(0, 0, 0, .55)); }
 .cena-hist .montada > .h { left: 13%; transform: scaleX(-1); } .cena-hist .montada > .v { right: 13%; }
@@ -2998,27 +2998,27 @@ html.pc .z-zoom .c-texto { max-height: 47cqw; overflow: hidden; }
 .dados.dd-hist .btn-grande { min-height: 52px; border: 2px solid transparent; border-radius: 9px; font: 700 19px/1 var(--f-tit, Cinzel, serif); letter-spacing: .02em; text-transform: none; color: #281906; box-shadow: 0 6px 16px rgba(0, 0, 0, .5);
   background: linear-gradient(180deg, #f0d08c, #c2934a) padding-box, linear-gradient(180deg, #fff0c4, #8a6630) border-box; }
 /* janela baixa (fora da tela cheia): o vão entre os campos cede altura para as cartas da mão aparecerem */
-.mesa.pc.hist .op-campo { margin-bottom: clamp(12px, calc(12.36vh - 72.8px), 34px); }
-.mesa.pc.hist .meu-grade { margin-bottom: clamp(8px, calc(5.62vh - 30.5px), 18px) !important; }
+.mesa.pc.hist .op-campo { margin-bottom: clamp(12px, calc(calc(12.36 * var(--vh)) - 72.8px), 34px); }
+.mesa.pc.hist .meu-grade { margin-bottom: clamp(8px, calc(calc(5.62 * var(--vh)) - 30.5px), 18px) !important; }
 /* quem perdeu continua com o rosto no perfil, sem cor (antes virava um quadrado com uma caveira) */
 .mesa.pc.hist .op.fora .av img, .mesa.pc.hist .meu-info.fora .av img { filter: grayscale(.85) brightness(.75); }
 /* "Quer responder?": até 3 cartas aparecem inteiras, sem rolar */
-.mesa.pc.hist.deitado .folha.resposta { max-height: min(88vh, 700px); }
+.mesa.pc.hist.deitado .folha.resposta { max-height: min(calc(88 * var(--vh)), 700px); }
 .mesa.pc.hist .folha.resposta .r-cands { scrollbar-width: thin; scrollbar-color: rgba(201, 163, 90, .6) transparent; }
 .mesa.pc.hist .folha.resposta .r-cand .txt span { -webkit-line-clamp: 8; }
 @media (max-height: 760px) { .mesa.pc.hist .folha.resposta .r-topo { padding: 8px 16px 6px; } .mesa.pc.hist .folha.resposta .r-cand { padding-top: 6px; padding-bottom: 6px; } .mesa.pc.hist .folha.resposta .r-cand > .carta { --w: 48px; } .mesa.pc.hist .folha.resposta .r-bts { padding: 8px 16px 8px; } }
 /* a cena do fim (os dois de corpo inteiro): o título abaixo da faixa preta, sem encostar nela */
-.cena-hist:has(.ch-corpos) .ch-texto { top: 11.5vh !important; }
+.cena-hist:has(.ch-corpos) .ch-texto { top: calc(11.5 * var(--vh)) !important; }
 /* a tela do fim: o rosto dos dois maior, nomes na letra do jogo e os botões da mesa */
-.hist-pc .fim-md { gap: 2.2vh; }
-.hist-pc .fim-md .fm-faixa { width: min(1080px, 88vw); padding: 1.6vh 0 2.4vh; }
-.hist-pc .fim-md .fm-faixa p { margin-bottom: 1.8vh; font: 600 clamp(15px, 2.2vh, 22px)/1.2 var(--cond); }
-.hist-pc .fim-md .fm-jogs { gap: 4vw; } .hist-pc .fim-md .fm-j { gap: 20px; min-width: 300px; }
-.hist-pc .fim-md .fm-j .av { width: 12.5vh; height: 12.5vh; border-width: 2px; border-radius: 12px; box-shadow: 0 0 0 4px rgba(0, 0, 0, .45), 0 10px 24px rgba(0, 0, 0, .5); }
-.hist-pc .fim-md .fm-j b { font: 700 clamp(22px, 4vh, 42px)/1 var(--f-tit, Cinzel, serif); }
+.hist-pc .fim-md { gap: calc(2.2 * var(--vh)); }
+.hist-pc .fim-md .fm-faixa { width: min(1080px, calc(88 * var(--vw))); padding: calc(1.6 * var(--vh)) 0 calc(2.4 * var(--vh)); }
+.hist-pc .fim-md .fm-faixa p { margin-bottom: calc(1.8 * var(--vh)); font: 600 clamp(15px, calc(2.2 * var(--vh)), 22px)/1.2 var(--cond); }
+.hist-pc .fim-md .fm-jogs { gap: calc(4 * var(--vw)); } .hist-pc .fim-md .fm-j { gap: 20px; min-width: 300px; }
+.hist-pc .fim-md .fm-j .av { width: calc(12.5 * var(--vh)); height: calc(12.5 * var(--vh)); border-width: 2px; border-radius: 12px; box-shadow: 0 0 0 4px rgba(0, 0, 0, .45), 0 10px 24px rgba(0, 0, 0, .5); }
+.hist-pc .fim-md .fm-j b { font: 700 clamp(22px, calc(4 * var(--vh)), 42px)/1 var(--f-tit, Cinzel, serif); }
 .hist-pc .fim-md .fm-j:not(.venceu) { opacity: 1; } .hist-pc .fim-md .fm-j:not(.venceu) .av img { filter: grayscale(.7) brightness(.8); } .hist-pc .fim-md .fm-j:not(.venceu) b { opacity: .65; }
-.hist-pc .fim-md .fm-coroa { top: -3.4vh; left: 4.2vh; width: 4.2vh; height: 4.2vh; } .hist-pc .fim-md .fm-j:last-child .fm-coroa { right: 4.2vh; }
-.hist-pc .fim-md .fm-rodape { font-size: clamp(14px, 2vh, 19px); color: #cdbf9f; }
+.hist-pc .fim-md .fm-coroa { top: calc(-3.4 * var(--vh)); left: calc(4.2 * var(--vh)); width: calc(4.2 * var(--vh)); height: calc(4.2 * var(--vh)); } .hist-pc .fim-md .fm-j:last-child .fm-coroa { right: calc(4.2 * var(--vh)); }
+.hist-pc .fim-md .fm-rodape { font-size: clamp(14px, calc(2 * var(--vh)), 19px); color: #cdbf9f; }
 .hist-pc .fim-md .fm-bts .bt { padding: 0 28px; width: auto; }
 /* menu do computador: legendas pequenas demais para ler */
 .pcm-palco .seg.grande button small { font-size: 12.5px; line-height: 1.2; }
@@ -3055,7 +3055,7 @@ html.pc .z-zoom .c-texto { max-height: 47cqw; overflow: hidden; }
 .cap-hab.usada { opacity: .62; }
 .mesa.pc.hist .ch-tx { padding: 5px 12px; border-radius: 8px; background: rgba(16, 12, 10, .72); min-width: 0; transition: background .16s ease-out; }
 .mesa.pc.hist .cap-hab:hover .ch-tx { background: rgba(48, 36, 24, .92); }
-.mesa.pc.hist .ch-tx b { display: block; max-width: max(148px, 11.5vw); text-wrap: balance; font: 700 14px/1.16 var(--f-tit, Cinzel, serif); text-shadow: 0 1px 3px #000; }
+.mesa.pc.hist .ch-tx b { display: block; max-width: max(148px, calc(11.5 * var(--vw))); text-wrap: balance; font: 700 14px/1.16 var(--f-tit, Cinzel, serif); text-shadow: 0 1px 3px #000; }
 .mesa.pc.hist .ch-tx small { display: block; margin-top: 2px; font: 600 13px/1.15 var(--cond); color: #cfc0a0; white-space: nowrap; }
 .mesa.pc.hist .cap-hab.pode .ch-tx { box-shadow: inset 0 0 0 1.5px #f0b645; }
 .mesa.pc.hist .cap-hab.pronta .ch-tx small { color: #ffd987; }
@@ -3074,14 +3074,14 @@ html.pc .z-zoom .c-texto { max-height: 47cqw; overflow: hidden; }
 .mesa.pc.hist .cap-comb b { font: 400 19px/1 var(--impacto); color: #9dffc4; text-shadow: 0 2px 3px #000; }
 
 /* o termostato, na linha entre os campos */
-.mesa.pc.hist .cap-termo { position: fixed; z-index: 9; left: calc((var(--campo-esq, 400px) + var(--campo-dir, 1100px)) / 2); top: var(--linha-y, 50%); translate: -50% -50%; display: flex; align-items: center; gap: 8px; height: clamp(46px, 6.6vh, 62px); padding: 0 8px; border-radius: 14px; background: linear-gradient(180deg, #eef3f8, #c3ccd7); box-shadow: inset 0 2px 0 #fff, inset 0 -3px 0 rgba(60, 74, 94, .4), 0 0 0 2px #2b3442, 0 8px 22px rgba(0, 0, 0, .5); }
+.mesa.pc.hist .cap-termo { position: fixed; z-index: 9; left: calc((var(--campo-esq, 400px) + var(--campo-dir, 1100px)) / 2); top: var(--linha-y, 50%); translate: -50% -50%; display: flex; align-items: center; gap: 8px; height: clamp(46px, calc(6.6 * var(--vh)), 62px); padding: 0 8px; border-radius: 14px; background: linear-gradient(180deg, #eef3f8, #c3ccd7); box-shadow: inset 0 2px 0 #fff, inset 0 -3px 0 rgba(60, 74, 94, .4), 0 0 0 2px #2b3442, 0 8px 22px rgba(0, 0, 0, .5); }
 .cap-termo button { width: 38px; height: 38px; border: 0; border-radius: 10px; padding: 4px; cursor: pointer; background: linear-gradient(180deg, #fff, #d5dde7); box-shadow: 0 2px 0 #7f8b9c, 0 0 0 1px #5b6778; transition: transform .1s ease-out, filter .16s ease-out; }
 .cap-termo button img { width: 100%; height: 100%; object-fit: contain; display: block; }
 .cap-termo button:hover:not(:disabled) { filter: brightness(1.06); }
 .cap-termo button:active:not(:disabled) { transform: translateY(2px); }
 .cap-termo button:disabled { cursor: default; opacity: .45; }
 .ct-mostra { display: grid; grid-template-columns: auto auto; align-items: center; column-gap: 10px; padding: 3px 12px; height: calc(100% - 14px); border-radius: 8px; background: #1b2a22; color: #b9f7c4; box-shadow: inset 0 0 0 2px #0d1511, inset 0 6px 12px rgba(0, 0, 0, .5); }
-.ct-mostra b { grid-row: 1 / 3; font: 400 clamp(26px, 4vh, 36px)/1 var(--impacto); }
+.ct-mostra b { grid-row: 1 / 3; font: 400 clamp(26px, calc(4 * var(--vh)), 36px)/1 var(--impacto); }
 .ct-mostra sup { font-size: .55em; vertical-align: top; position: relative; top: .15em; }
 .ct-nivel { display: flex; gap: 3px; align-self: end; }
 .ct-nivel i { width: 18px; height: 6px; border-radius: 3px; background: rgba(185, 247, 196, .18); }
@@ -3107,30 +3107,30 @@ html.pc .z-zoom .c-texto { max-height: 47cqw; overflow: hidden; }
 .cap-escuro.on { opacity: 1; }
 
 /* a faixa que anuncia o acontecimento */
-.cap-faixa { position: fixed; left: 0; right: 0; top: 50%; translate: 0 -54%; height: clamp(150px, 24vh, 270px); z-index: 337; cursor: pointer; }
+.cap-faixa { position: fixed; left: 0; right: 0; top: 50%; translate: 0 -54%; height: clamp(150px, calc(24 * var(--vh)), 270px); z-index: 337; cursor: pointer; }
 .cap-faixa > i { position: absolute; inset: 0; background: linear-gradient(90deg, var(--faixa-cap, rgba(16, 10, 6, .3), rgba(28, 18, 11, .97) 22%, rgba(28, 18, 11, .97) 78%, rgba(16, 10, 6, .3))); border-block: 2px solid var(--fio, #d9ac57); box-shadow: 0 0 0 5px rgba(8, 5, 3, .55), 0 22px 60px rgba(0, 0, 0, .6); }
-.cap-faixa .cf-obj { position: absolute; left: 25%; top: 50%; width: 21vh; height: 27vh; translate: -50% -52%; display: grid; place-items: center; }
+.cap-faixa .cf-obj { position: absolute; left: 25%; top: 50%; width: calc(21 * var(--vh)); height: calc(27 * var(--vh)); translate: -50% -52%; display: grid; place-items: center; }
 .cap-faixa .cf-obj img { max-width: 100%; max-height: 100%; filter: drop-shadow(0 10px 14px rgba(0, 0, 0, .6)); }
 .cap-faixa .cf-tx { position: absolute; left: 34%; right: 14%; top: 50%; translate: 0 -50%; color: #fff; }
-.cap-faixa small { display: block; font: 600 clamp(14px, 2vh, 21px)/1.2 var(--cond); color: #e8c680; }
-.cap-faixa b { display: block; font: 700 clamp(27px, 4.7vh, 52px)/1.08 var(--f-tit, Cinzel, serif); color: #ffe9bd; text-shadow: 0 3px 8px #000; text-wrap: balance; }
-.cap-faixa p { margin: .7vh 0 0; font: 500 clamp(18px, 2.7vh, 29px)/1.28 var(--cond); color: #f1e7d4; text-wrap: pretty; max-width: 46em; }
+.cap-faixa small { display: block; font: 600 clamp(14px, calc(2 * var(--vh)), 21px)/1.2 var(--cond); color: #e8c680; }
+.cap-faixa b { display: block; font: 700 clamp(27px, calc(4.7 * var(--vh)), 52px)/1.08 var(--f-tit, Cinzel, serif); color: #ffe9bd; text-shadow: 0 3px 8px #000; text-wrap: balance; }
+.cap-faixa p { margin: calc(.7 * var(--vh)) 0 0; font: 500 clamp(18px, calc(2.7 * var(--vh)), 29px)/1.28 var(--cond); color: #f1e7d4; text-wrap: pretty; max-width: 46em; }
 
 /* o corte da habilidade: a pessoa inteira na frente da faixa */
-.cap-corte { --cc: #2d62ad; --cc2: #0f2446; --cl: #a9cfff; position: fixed; left: 0; right: 0; bottom: 14vh; height: 46vh; z-index: 337; cursor: pointer; }
+.cap-corte { --cc: #2d62ad; --cc2: #0f2446; --cl: #a9cfff; position: fixed; left: 0; right: 0; bottom: calc(14 * var(--vh)); height: calc(46 * var(--vh)); z-index: 337; cursor: pointer; }
 .cap-corte.mal { --cc: #8a2350; --cc2: #2a0b20; --cl: #ffb3c8; }
 .cap-corte > i { position: absolute; inset: 0; background: linear-gradient(96deg, var(--cc) 0%, color-mix(in srgb, var(--cc) 60%, var(--cc2)) 40%, var(--cc2) 100%); border-block: 3px solid var(--cl); box-shadow: 0 0 0 7px rgba(6, 6, 12, .7), 0 26px 70px rgba(0, 0, 0, .65); }
 .cap-corte.deles > i { background: linear-gradient(264deg, var(--cc) 0%, color-mix(in srgb, var(--cc) 60%, var(--cc2)) 40%, var(--cc2) 100%); }
-.cc-corpo { position: absolute; left: 6%; bottom: 0; height: 80vh; width: auto; max-width: 44vw; object-fit: contain; object-position: 50% 100%; clip-path: inset(-20% -20% 0 -20%); filter: drop-shadow(0 12px 18px rgba(0, 0, 0, .55)); }
+.cc-corpo { position: absolute; left: 6%; bottom: 0; height: calc(80 * var(--vh)); width: auto; max-width: calc(44 * var(--vw)); object-fit: contain; object-position: 50% 100%; clip-path: inset(-20% -20% 0 -20%); filter: drop-shadow(0 12px 18px rgba(0, 0, 0, .55)); }
 .cap-corte.deles .cc-corpo { left: auto; right: 6%; }
 .cc-tx { position: absolute; left: 47%; right: 5%; top: 50%; translate: 0 -50%; color: #fff; }
 .cap-corte.deles .cc-tx { left: 5%; right: 47%; text-align: right; }
-.cc-tx small { display: block; font: 600 clamp(15px, 2.2vh, 23px)/1.2 var(--cond); color: var(--cl); }
-.cc-tx b { display: block; margin: .4vh 0 1.4vh; font: 700 clamp(34px, 7.2vh, 78px)/1.02 var(--f-tit, Cinzel, serif); text-wrap: balance; text-shadow: 0 4px 14px rgba(0, 0, 0, .6); }
-.cc-tx em { display: block; font: italic 500 clamp(20px, 3.5vh, 38px)/1.25 'Crimson Pro', Georgia, serif; color: #fff4df; text-wrap: balance; }
+.cc-tx small { display: block; font: 600 clamp(15px, calc(2.2 * var(--vh)), 23px)/1.2 var(--cond); color: var(--cl); }
+.cc-tx b { display: block; margin: calc(.4 * var(--vh)) 0 calc(1.4 * var(--vh)); font: 700 clamp(34px, calc(7.2 * var(--vh)), 78px)/1.02 var(--f-tit, Cinzel, serif); text-wrap: balance; text-shadow: 0 4px 14px rgba(0, 0, 0, .6); }
+.cc-tx em { display: block; font: italic 500 clamp(20px, calc(3.5 * var(--vh)), 38px)/1.25 'Crimson Pro', Georgia, serif; color: #fff4df; text-wrap: balance; }
 
 /* janelas: o capítulo, a habilidade e a carta para escolher */
-html.pc .sobre.hist-pc .painel.cap-jan { width: min(820px, 92vw); }
+html.pc .sobre.hist-pc .painel.cap-jan { width: min(820px, calc(92 * var(--vw))); }
 .cap-jan section { background: rgba(0, 0, 0, .24); border-radius: 8px; box-shadow: inset 0 0 0 1px rgba(227, 201, 141, .16); padding: 14px 18px; margin-bottom: 12px; text-align: left; }
 .cap-jan h4 { margin: 0 0 4px; font: 700 17px/1.2 var(--f-tit, Cinzel, serif); color: #f0d9a4; letter-spacing: .01em; text-transform: none; }
 .cap-jan p { margin: 0; font: 500 18px/1.35 var(--cond); color: #efe6d2; }
@@ -3141,11 +3141,11 @@ html.pc .sobre.hist-pc .painel.cap-jan { width: min(820px, 92vw); }
 .cj-est li i { font-style: normal; color: rgba(227, 201, 141, .5); font-size: 19px; } .cj-est li.feito i { color: #ffcf5e; } .cj-est li small { margin-left: auto; } .cj-est li.feito small { color: #ffd987; }
 .cap-jan .cj-habs { background: none; box-shadow: none; padding: 0; margin: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
 .cj-habs > div { display: flex; flex-direction: row !important; align-items: flex-start !important; gap: 14px; padding: 14px 16px; border-radius: 8px; background: rgba(38, 66, 112, .28); box-shadow: inset 0 0 0 1px rgba(125, 180, 255, .34); } .cj-habs > .deles { background: rgba(112, 34, 58, .28); box-shadow: inset 0 0 0 1px rgba(255, 125, 146, .34); }
-html.pc .sobre.hist-pc .painel.cj-hab { width: min(520px, 92vw); text-align: center; } .cj-hab .ch-anel { width: 104px; height: 104px; margin: 0 auto 12px; } .cj-hab .ch-ic { width: 84px; height: 84px; } .cj-hab .ch-ic img { max-width: 56px; max-height: 58px; }
+html.pc .sobre.hist-pc .painel.cj-hab { width: min(520px, calc(92 * var(--vw))); text-align: center; } .cj-hab .ch-anel { width: 104px; height: 104px; margin: 0 auto 12px; } .cj-hab .ch-ic { width: 84px; height: 84px; } .cj-hab .ch-ic img { max-width: 56px; max-height: 58px; }
 .sobre.hist-pc .cj-hab h3 { margin: 4px 0 8px; } .cj-hab em { display: block; margin: 10px 0 16px; font: 600 15px/1.3 var(--cond); font-style: normal; color: #cbb88f; } .sobre.hist-pc .cj-hab .bt { justify-content: center; font-size: 18px; }
-html.pc .sobre.hist-pc .painel.cap-escolha { width: auto; max-width: 96vw; text-align: center; } .cap-escolha > small { font: 600 16px/1.2 var(--cond); color: #dcc79b; }
-.cap-escolha .ce-lista { --w: min(250px, 25vw, 41vh); display: flex; gap: 22px; justify-content: center; padding: 6px 4px 8px; }
-.cap-escolha .ce-lista.muitas { --w: min(230px, 38vh, calc((92vw - 14px * var(--n)) / var(--n))); gap: 12px; }
+html.pc .sobre.hist-pc .painel.cap-escolha { width: auto; max-width: calc(96 * var(--vw)); text-align: center; } .cap-escolha > small { font: 600 16px/1.2 var(--cond); color: #dcc79b; }
+.cap-escolha .ce-lista { --w: min(250px, calc(25 * var(--vw)), calc(41 * var(--vh))); display: flex; gap: 22px; justify-content: center; padding: 6px 4px 8px; }
+.cap-escolha .ce-lista.muitas { --w: min(230px, calc(38 * var(--vh)), calc((calc(92 * var(--vw)) - 14px * var(--n)) / var(--n))); gap: 12px; }
 .cap-escolha .ce-lista.muitas button:is(:hover, :focus-visible) { transform: translateY(-14px) scale(1.12); z-index: 3; }
 .cap-escolha .ce-lista button { position: relative; border: 0; padding: 0; background: none; cursor: pointer; border-radius: 12px; transition: transform .18s ease-out, filter .18s ease-out; }
 .cap-escolha .ce-lista button:is(:hover, :focus-visible) { transform: translateY(-8px); filter: brightness(1.08) drop-shadow(0 0 14px rgba(255, 207, 94, .7)); outline: none; }
@@ -3155,7 +3155,7 @@ html.pc .sobre.hist-pc .painel.cap-escolha { width: auto; max-width: 96vw; text-
   .ch-anel { width: 50px; height: 50px; } .ch-ic { width: 40px; height: 40px; } .ch-ic img { max-width: 26px; max-height: 28px; }
   .cap-jan section { padding: 10px 16px; margin-bottom: 8px; } .cap-jan :is(p, .cj-est li) { font-size: 16px; } .cj-est li { padding: 3px 0; }
 }
-.mesa.pc.hist .dica.escolha { max-width: min(620px, 60vw); padding: 10px 16px 10px 12px; }
+.mesa.pc.hist .dica.escolha { max-width: min(620px, calc(60 * var(--vw))); padding: 10px 16px 10px 12px; }
 .mesa.pc.hist .dica.escolha .dica-tx b { font-size: 19px; }
 .mesa.pc.hist .dica.escolha .dica-tx small { font: 600 15px/1.2 var(--cond); opacity: .82; }
 .mesa.pc.hist .dica.escolha button { font: 700 15px/1 var(--cond); padding: 9px 16px; margin-left: 10px; }
@@ -3169,8 +3169,8 @@ body[data-mundo-h="espaco"] { --texto: "Barlow", "Barlow Condensed"; --fala: 1; 
   --faixa-cap: rgba(8, 13, 17, .3), rgba(17, 25, 32, .97) 22%, rgba(17, 25, 32, .97) 78%, rgba(8, 13, 17, .3);
   --cantos: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='64' height='64' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='b' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%23dde8ee'/%3E%3Cstop offset='.42' stop-color='%238197a5'/%3E%3Cstop offset='1' stop-color='%2331414c'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cg transform='rotate(0 32 32)'%3E%3Cpath d='M2 60 V13 L13 2 H60 L52 11 H18 L11 18 V52 Z' fill='%230a1015' opacity='.55' transform='translate(1.5 2)'/%3E%3Cpath d='M2 60 V13 L13 2 H60 L52 11 H18 L11 18 V52 Z' fill='url(%23b)' stroke='%23111a20' stroke-width='1.6' stroke-linejoin='round'/%3E%3Cpath d='M5 50 V14.4 L14.4 5 H50' fill='none' stroke='%23f6fcff' stroke-width='1.1' opacity='.6'/%3E%3Cpath d='M15 27 V20.5 L20.5 15 H27' fill='none' stroke='%230f171d' stroke-width='6' stroke-linecap='round' stroke-linejoin='round'/%3E%3Cpath d='M15 27 V20.5 L20.5 15 H27' fill='none' stroke='%23ffbf6b' stroke-width='2.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3Cpath d='M15 25 V20.5 L20.5 15 H25' fill='none' stroke='%23fff1d2' stroke-width='1' stroke-linecap='round' stroke-linejoin='round'/%3E%3Ccircle cx='6.6' cy='42' r='1.7' fill='%231d2932'/%3E%3Ccircle cx='42' cy='6.6' r='1.7' fill='%231d2932'/%3E%3C/g%3E%3C/svg%3E") left top / 46px 46px no-repeat, url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='64' height='64' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='b' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%23dde8ee'/%3E%3Cstop offset='.42' stop-color='%238197a5'/%3E%3Cstop offset='1' stop-color='%2331414c'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cg transform='rotate(90 32 32)'%3E%3Cpath d='M2 60 V13 L13 2 H60 L52 11 H18 L11 18 V52 Z' fill='%230a1015' opacity='.55' transform='translate(1.5 2)'/%3E%3Cpath d='M2 60 V13 L13 2 H60 L52 11 H18 L11 18 V52 Z' fill='url(%23b)' stroke='%23111a20' stroke-width='1.6' stroke-linejoin='round'/%3E%3Cpath d='M5 50 V14.4 L14.4 5 H50' fill='none' stroke='%23f6fcff' stroke-width='1.1' opacity='.6'/%3E%3Cpath d='M15 27 V20.5 L20.5 15 H27' fill='none' stroke='%230f171d' stroke-width='6' stroke-linecap='round' stroke-linejoin='round'/%3E%3Cpath d='M15 27 V20.5 L20.5 15 H27' fill='none' stroke='%23ffbf6b' stroke-width='2.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3Cpath d='M15 25 V20.5 L20.5 15 H25' fill='none' stroke='%23fff1d2' stroke-width='1' stroke-linecap='round' stroke-linejoin='round'/%3E%3Ccircle cx='6.6' cy='42' r='1.7' fill='%231d2932'/%3E%3Ccircle cx='42' cy='6.6' r='1.7' fill='%231d2932'/%3E%3C/g%3E%3C/svg%3E") right top / 46px 46px no-repeat, url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='64' height='64' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='b' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%23dde8ee'/%3E%3Cstop offset='.42' stop-color='%238197a5'/%3E%3Cstop offset='1' stop-color='%2331414c'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cg transform='rotate(180 32 32)'%3E%3Cpath d='M2 60 V13 L13 2 H60 L52 11 H18 L11 18 V52 Z' fill='%230a1015' opacity='.55' transform='translate(1.5 2)'/%3E%3Cpath d='M2 60 V13 L13 2 H60 L52 11 H18 L11 18 V52 Z' fill='url(%23b)' stroke='%23111a20' stroke-width='1.6' stroke-linejoin='round'/%3E%3Cpath d='M5 50 V14.4 L14.4 5 H50' fill='none' stroke='%23f6fcff' stroke-width='1.1' opacity='.6'/%3E%3Cpath d='M15 27 V20.5 L20.5 15 H27' fill='none' stroke='%230f171d' stroke-width='6' stroke-linecap='round' stroke-linejoin='round'/%3E%3Cpath d='M15 27 V20.5 L20.5 15 H27' fill='none' stroke='%23ffbf6b' stroke-width='2.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3Cpath d='M15 25 V20.5 L20.5 15 H25' fill='none' stroke='%23fff1d2' stroke-width='1' stroke-linecap='round' stroke-linejoin='round'/%3E%3Ccircle cx='6.6' cy='42' r='1.7' fill='%231d2932'/%3E%3Ccircle cx='42' cy='6.6' r='1.7' fill='%231d2932'/%3E%3C/g%3E%3C/svg%3E") right bottom / 46px 46px no-repeat, url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='64' height='64' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='b' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%23dde8ee'/%3E%3Cstop offset='.42' stop-color='%238197a5'/%3E%3Cstop offset='1' stop-color='%2331414c'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cg transform='rotate(270 32 32)'%3E%3Cpath d='M2 60 V13 L13 2 H60 L52 11 H18 L11 18 V52 Z' fill='%230a1015' opacity='.55' transform='translate(1.5 2)'/%3E%3Cpath d='M2 60 V13 L13 2 H60 L52 11 H18 L11 18 V52 Z' fill='url(%23b)' stroke='%23111a20' stroke-width='1.6' stroke-linejoin='round'/%3E%3Cpath d='M5 50 V14.4 L14.4 5 H50' fill='none' stroke='%23f6fcff' stroke-width='1.1' opacity='.6'/%3E%3Cpath d='M15 27 V20.5 L20.5 15 H27' fill='none' stroke='%230f171d' stroke-width='6' stroke-linecap='round' stroke-linejoin='round'/%3E%3Cpath d='M15 27 V20.5 L20.5 15 H27' fill='none' stroke='%23ffbf6b' stroke-width='2.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3Cpath d='M15 25 V20.5 L20.5 15 H25' fill='none' stroke='%23fff1d2' stroke-width='1' stroke-linecap='round' stroke-linejoin='round'/%3E%3Ccircle cx='6.6' cy='42' r='1.7' fill='%231d2932'/%3E%3Ccircle cx='42' cy='6.6' r='1.7' fill='%231d2932'/%3E%3C/g%3E%3C/svg%3E") left bottom / 46px 46px no-repeat; }
 .fala-hist { font-size: calc(17px * var(--fala, 1)); }
-.reacao-corpo .rc-fala { font-size: calc(clamp(16px, 1.2vw, 21px) * var(--fala, 1)); }
-.cara-hist .cc-fala { font-size: calc(clamp(16px, 2.6vh, 34px) * var(--fala, 1)); } .cara-hist .cc-fala.longa { font-size: calc(clamp(15px, 2.25vh, 30px) * var(--fala, 1)); }
+.reacao-corpo .rc-fala { font-size: calc(clamp(16px, calc(1.2 * var(--vw)), 21px) * var(--fala, 1)); }
+.cara-hist .cc-fala { font-size: calc(clamp(16px, calc(2.6 * var(--vh)), 34px) * var(--fala, 1)); } .cara-hist .cc-fala.longa { font-size: calc(clamp(15px, calc(2.25 * var(--vh)), 30px) * var(--fala, 1)); }
 .fala-hist b, .reacao-corpo .rc-fala b { font-family: var(--cond); }
 .mesa.pc.hist .pilha-extra small { font-family: var(--cond); font-weight: 700; }
 body[data-mundo-h="espaco"] :is(.sobre.hist-pc .painel h3, .cap-jan h4, .cf-hist .cf-sec h4, .dados.dd-hist h2, .cap-faixa b, .mesa.pc.hist .folha.descarte h3) { color: #e9f1f5; }
@@ -3184,7 +3184,7 @@ body[data-mundo-h="espaco"] .mesa.pc.hist .hist-turno { background: linear-gradi
 
 /* ===== v166 · Modo História: o que está valendo em cada carta do campo, e a janela de escolher o efeito ===== */
 .mesa.pc.hist .slot .marcas-h { position: absolute; left: 0; right: 0; top: -3%; z-index: 9; display: flex; justify-content: center; gap: 3px; pointer-events: none; }
-.mesa.pc.hist .slot .marcas-h i { position: relative; display: grid; place-items: center; width: clamp(21px, 3.3vh, 32px); height: clamp(21px, 3.3vh, 32px); border-radius: 50%; background: #2a1c10; border: 1.5px solid #d9b26a; color: #ffe6b0; box-shadow: 0 2px 5px rgba(0, 0, 0, .6); }
+.mesa.pc.hist .slot .marcas-h i { position: relative; display: grid; place-items: center; width: clamp(21px, calc(3.3 * var(--vh)), 32px); height: clamp(21px, calc(3.3 * var(--vh)), 32px); border-radius: 50%; background: #2a1c10; border: 1.5px solid #d9b26a; color: #ffe6b0; box-shadow: 0 2px 5px rgba(0, 0, 0, .6); }
 .mesa.pc.hist .slot .marcas-h i.mau { background: #3a1016; border-color: #e0806a; color: #ffd0c0; }
 .mesa.pc.hist .slot .marcas-h .ic { width: 66%; height: 66%; stroke-width: 2.4; }
 .mesa.pc.hist .slot .marcas-h b { position: absolute; right: -5px; bottom: -4px; min-width: 15px; padding: 0 3px; border-radius: 8px; background: #d9b26a; color: #22150a; font: 800 12px/15px var(--cond); text-align: center; }
@@ -3193,8 +3193,8 @@ body[data-mundo-h="espaco"] .mesa.pc.hist .hist-turno { background: linear-gradi
 .fm-marcas span.mau { background: rgba(224, 110, 84, .16); border-left-color: #e0806a; }
 .fm-marcas .ic { flex: none; width: 17px; height: 17px; margin-top: 1px; }
 .cap-opcoes .co-meio { display: flex; align-items: center; gap: 26px; padding: 8px 6px; text-align: left; }
-.cap-opcoes .co-carta { --w: min(210px, 34vh); flex: none; pointer-events: none; }
-.cap-opcoes .co-lista { display: grid; gap: 12px; width: min(430px, 44vw); }
+.cap-opcoes .co-carta { --w: min(210px, calc(34 * var(--vh))); flex: none; pointer-events: none; }
+.cap-opcoes .co-lista { display: grid; gap: 12px; width: min(430px, calc(44 * var(--vw))); }
 .cap-opcoes .co-lista button { display: flex; text-align: left; align-items: center; gap: 14px; padding: 12px 16px; border-radius: 9px; border: 1px solid rgba(217, 178, 106, .45); background: linear-gradient(#3a2a1a, #2a1c10); color: #f6e7c8; cursor: pointer; transition: transform .16s ease-out, border-color .16s, background .16s; }
 .cap-opcoes .co-lista button:is(:hover, :focus-visible) { transform: translateX(6px); border-color: #ffd98a; background: linear-gradient(#4d3822, #362414); outline: none; }
 .cap-opcoes .co-lista .ce-ic { flex: none; width: 52px; height: 52px; display: grid; place-items: center; } .cap-opcoes .co-lista .ce-ic img { max-width: 100%; max-height: 100%; }
@@ -3204,7 +3204,7 @@ body[data-mundo-h="espaco"] .cena-hist .ch-legenda { font-family: var(--texto), 
 
 /* ================= v167 · mesa de 3 e 4 pessoas no computador, com o duelo do Modo História (.mesa.pc.hist.m4) =================
    Três campos inteiros em cima, cada um na sua placa, com o painel do dono; o seu embaixo, do tamanho do Master Duel. */
-.mesa.pc.hist:where(.m4), :where(body[data-mundo-h="familia"]) .sobre.hist-pc { --pl-a: #4d3a2c; --pl-b: #33261d; --pl-c: #1e1611; --pl-fio: 255, 232, 200; }
+:where(body[data-mundo-h="familia"]) .mesa.pc.hist, :where(body[data-mundo-h="familia"]) .sobre.hist-pc { --pl-a: #4d3a2c; --pl-b: #33261d; --pl-c: #1e1611; --pl-fio: 255, 232, 200; }
 .mesa.pc.hist.m4 > .ops { padding: 0 16px 0 16px !important; column-gap: 20px; justify-items: center; margin-top: 8px; }
 .mesa.pc.hist.m4 .op { width: 100%; padding: 0; display: flex; flex-direction: column; align-items: center; gap: 0; background: none !important; box-shadow: none !important; }
 .mesa.pc.hist.m4 .op-info { width: calc(var(--ow) * 7.95 + 46px); height: 58px; display: flex; flex-direction: row; align-items: center; gap: 10px; }
@@ -3235,9 +3235,9 @@ body[data-mundo-h="espaco"] .cena-hist .ch-legenda { font-family: var(--texto), 
 .mesa.pc.hist.m4 .op.alvo { background: none !important; cursor: pointer; }
 .mesa.pc.hist.m4 .op.alvo .op-campo::before { box-shadow: 0 0 0 2px #ffd77a, 0 0 0 5px rgba(0, 0, 0, .38), 0 20px 44px rgba(0, 0, 0, .6); }
 .mesa.pc.hist.m4 .meu-info .selo, .mesa.pc.hist.m4 .op-nome .selo { font: 700 11px/1 var(--cond); letter-spacing: .03em; }
-.hist-pc .fim-4 .fm-jogs { gap: 3vw; align-items: flex-start; }
-.hist-pc .fim-4 .fm-j, .hist-pc .fim-4 .fm-j:last-child { flex-direction: column; text-align: center; gap: 1.2vh; min-width: 0; width: 15vw; }
-.hist-pc .fim-4 .fm-j b { font-size: clamp(18px, 3vh, 32px); } .hist-pc .fim-4 .fm-j small { font: 600 clamp(14px, 2vh, 19px)/1 var(--cond); color: #cdbf9f; }
+.hist-pc .fim-4 .fm-jogs { gap: calc(3 * var(--vw)); align-items: flex-start; }
+.hist-pc .fim-4 .fm-j, .hist-pc .fim-4 .fm-j:last-child { flex-direction: column; text-align: center; gap: calc(1.2 * var(--vh)); min-width: 0; width: calc(15 * var(--vw)); }
+.hist-pc .fim-4 .fm-j b { font-size: clamp(18px, calc(3 * var(--vh)), 32px); } .hist-pc .fim-4 .fm-j small { font: 600 clamp(14px, calc(2 * var(--vh)), 19px)/1 var(--cond); color: #cdbf9f; }
 .hist-pc .fim-4 .fm-coroa, .hist-pc .fim-4 .fm-j:last-child .fm-coroa { left: 50%; right: auto; translate: -50% 0; }
 .mesa.pc.hist.m4 > .j-topo { height: 0; min-height: 0; padding: 0; margin: 0; overflow: hidden; }
 .mesa.pc.hist.m4 > .meu { align-self: end !important; } .mesa.pc.hist.m4 .meu-grade { align-self: end !important; margin-bottom: 14px !important; }
@@ -3248,15 +3248,15 @@ body[data-mundo-h="espaco"] .cena-hist .ch-legenda { font-family: var(--texto), 
 .sobre.hist-pc .painel:has(> .fechar-x, > .x-fechar) h3, .sobre.hist-pc .painel:not(.menu-painel) h3 { padding: 0 42px; }
 .mesa.pc.hist.m4 .meu-info.fora .av img, .mesa.pc.hist.m4 .op.fora .av img { filter: grayscale(1) brightness(.75); }
 .sobre.hist-pc .fundo-escuro.assistir { background: rgba(8, 6, 5, .72); }
-.sobre.hist-pc .assistir-box { max-width: none; width: min(560px, 80vw); box-sizing: border-box; padding: 30px 34px 28px; background: linear-gradient(180deg, rgba(38, 26, 20, .97), rgba(18, 12, 10, .97)); border-radius: 12px; box-shadow: inset 0 0 0 1px rgba(217, 184, 120, .55), inset 0 0 0 6px rgba(0, 0, 0, .3), 0 24px 60px rgba(0, 0, 0, .7); }
+.sobre.hist-pc .assistir-box { max-width: none; width: min(560px, calc(80 * var(--vw))); box-sizing: border-box; padding: 30px 34px 28px; background: linear-gradient(180deg, rgba(38, 26, 20, .97), rgba(18, 12, 10, .97)); border-radius: 12px; box-shadow: inset 0 0 0 1px rgba(217, 184, 120, .55), inset 0 0 0 6px rgba(0, 0, 0, .3), 0 24px 60px rgba(0, 0, 0, .7); }
 .sobre.hist-pc .assistir-box h2 { font: 700 32px/1.15 var(--f-tit, Cinzel, serif); color: #ff8d7e; margin-bottom: 10px; }
 .sobre.hist-pc .assistir-box p { font-size: 17px; margin-bottom: 22px; }
 .sobre.hist-pc .assistir-box .zoom-bts { flex-direction: row; justify-content: center; gap: 14px; }
 .sobre.hist-pc .assistir-box .zoom-bts { display: flex; width: auto; max-width: none; } .sobre.hist-pc .assistir-box .bt { flex: none; width: auto; padding: 0 26px; }
 .mesa.pc.hist.m4 > .bt-placar { position: fixed; z-index: 40; left: 50%; bottom: 26px; translate: -50% 0; margin: 0; padding: 14px 30px; border-radius: 8px; border: 1.5px solid #d9b878; background: linear-gradient(180deg, #3a2a20, #1d1410); color: #f3e0b2; font: 700 17px/1 var(--cond); letter-spacing: .03em; cursor: pointer; pointer-events: auto; }
 .mesa.pc.hist.m4 > .bt-placar:hover { filter: brightness(1.2); }
-.mesa.pc.hist.m4 .centro .med-lugar { left: min(calc(var(--campo-dir, 1225px) + 150px), calc(100vw - 134px)); }
-.reacao-pc.m4.deles { z-index: 60; } .reacao-pc.m4.deles .rp-rosto { width: clamp(96px, 7.4vw, 142px); border-radius: 12px; } .reacao-pc.m4.deles .rp-fala { margin-bottom: 10px; padding: 8px 12px; font-size: clamp(14px, 1vw, 17px); }
+.mesa.pc.hist.m4 .centro .med-lugar { left: min(calc(var(--campo-dir, 1225px) + 150px), calc(calc(100 * var(--vw)) - 134px)); }
+.reacao-pc.m4.deles { z-index: 60; } .reacao-pc.m4.deles .rp-rosto { width: clamp(96px, calc(7.4 * var(--vw)), 142px); border-radius: 12px; } .reacao-pc.m4.deles .rp-fala { margin-bottom: 10px; padding: 8px 12px; font-size: clamp(14px, calc(1 * var(--vw)), 17px); }
 
 /* ===== v169 · pedidos da mesa de 4 (26/12/2026) ===== */
 /* a ligação do Equipamento: um cordão firme, sem pontilhado; e nenhum outro tracejado no duelo novo */
@@ -3294,29 +3294,29 @@ body.hist-on .corrente-fio line { stroke-dasharray: none; animation: none; }
 .mesa.pc.hist.m4 .meu-info > b { display: flex; align-items: center; gap: 7px; flex-wrap: wrap; }
 /* fim do duelo */
 .sobre.hist-pc .fim-4 { background: radial-gradient(ellipse 60% 80% at 24% 46%, color-mix(in srgb, var(--dono) 34%, transparent), transparent 70%), linear-gradient(rgba(11, 8, 7, .86), rgba(11, 8, 7, .94)); }
-.fim-4 .f4 { width: min(1240px, 90vw); display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 3vh 4.4vw; align-items: center; }
-.fim-4 .f4-quadro { margin: 0; width: min(46vh, 30vw); }
-.fim-4 .f4-foto { aspect-ratio: 1; overflow: hidden; border: 1.5vh solid #6b4a24; border-image: linear-gradient(135deg, #e8c987, #7d5727 35%, #c79c55 60%, #573a17) 1; box-shadow: 0 0 0 1px #2a1a0a, inset 0 0 0 1px rgba(0, 0, 0, .6), 0 24px 50px rgba(0, 0, 0, .65); background: #23262b; }
+.fim-4 .f4 { width: min(1240px, calc(90 * var(--vw))); display: grid; grid-template-columns: auto minmax(0, 1fr); gap: calc(3 * var(--vh)) calc(4.4 * var(--vw)); align-items: center; }
+.fim-4 .f4-quadro { margin: 0; width: min(calc(46 * var(--vh)), calc(30 * var(--vw))); }
+.fim-4 .f4-foto { aspect-ratio: 1; overflow: hidden; border: calc(1.5 * var(--vh)) solid #6b4a24; border-image: linear-gradient(135deg, #e8c987, #7d5727 35%, #c79c55 60%, #573a17) 1; box-shadow: 0 0 0 1px #2a1a0a, inset 0 0 0 1px rgba(0, 0, 0, .6), 0 24px 50px rgba(0, 0, 0, .65); background: #23262b; }
 .fim-4 .f4-foto img { width: 100%; height: 100%; object-fit: cover; display: block; }
-.fim-4 .f4-quadro figcaption { position: relative; margin: -2.2vh auto 0; width: 74%; padding: 1.2vh 10px 1.3vh; text-align: center; color: #2b1b05; background: linear-gradient(180deg, #f1d79c, #c79c55); border-radius: 4px; box-shadow: 0 8px 18px rgba(0, 0, 0, .5), inset 0 0 0 1px rgba(90, 56, 14, .55); }
-.fim-4 .f4-quadro small { display: block; font: 700 clamp(12px, 1.6vh, 16px)/1 var(--cond); letter-spacing: .04em; }
-.fim-4 .f4-quadro b { display: block; margin-top: .5vh; font: 800 clamp(22px, 3.8vh, 40px)/1 var(--f-tit, Cinzel, serif); }
+.fim-4 .f4-quadro figcaption { position: relative; margin: calc(-2.2 * var(--vh)) auto 0; width: 74%; padding: calc(1.2 * var(--vh)) 10px calc(1.3 * var(--vh)); text-align: center; color: #2b1b05; background: linear-gradient(180deg, #f1d79c, #c79c55); border-radius: 4px; box-shadow: 0 8px 18px rgba(0, 0, 0, .5), inset 0 0 0 1px rgba(90, 56, 14, .55); }
+.fim-4 .f4-quadro small { display: block; font: 700 clamp(12px, calc(1.6 * var(--vh)), 16px)/1 var(--cond); letter-spacing: .04em; }
+.fim-4 .f4-quadro b { display: block; margin-top: calc(.5 * var(--vh)); font: 800 clamp(22px, calc(3.8 * var(--vh)), 40px)/1 var(--f-tit, Cinzel, serif); }
 .fim-4 .f4-lado { min-width: 0; }
-.fim-md.fim-4 .fm-titulo { font-size: clamp(64px, 14vh, 150px); line-height: .95; text-align: left; }
-.fim-4 .f4-frase { margin: 1vh 0 2vh; font: 500 clamp(17px, 2.5vh, 26px)/1.25 var(--texto, Georgia, serif); color: #eadfca; }
-.fim-4 .f4-ordem { list-style: none; margin: 0; padding: 0; display: grid; gap: .8vh; }
-.fim-4 .f4-ordem li { display: flex; align-items: center; gap: 16px; padding: .7vh 18px .7vh 12px; border-radius: 8px; background: rgba(255, 240, 215, .07); }
+.fim-md.fim-4 .fm-titulo { font-size: clamp(64px, calc(14 * var(--vh)), 150px); line-height: .95; text-align: left; }
+.fim-4 .f4-frase { margin: calc(1 * var(--vh)) 0 calc(2 * var(--vh)); font: 500 clamp(17px, calc(2.5 * var(--vh)), 26px)/1.25 var(--texto, Georgia, serif); color: #eadfca; }
+.fim-4 .f4-ordem { list-style: none; margin: 0; padding: 0; display: grid; gap: calc(.8 * var(--vh)); }
+.fim-4 .f4-ordem li { display: flex; align-items: center; gap: 16px; padding: calc(.7 * var(--vh)) 18px calc(.7 * var(--vh)) 12px; border-radius: 8px; background: rgba(255, 240, 215, .07); }
 .fim-4 .f4-ordem li.venceu { background: linear-gradient(90deg, color-mix(in srgb, var(--cor) 55%, transparent), rgba(255, 240, 215, .07)); }
-.fim-4 .f4-ordem em { width: 1.7em; font: 400 clamp(20px, 3.2vh, 34px)/1 var(--impacto, Anton), sans-serif; color: #cdb48a; text-align: center; } .fim-4 .f4-ordem .venceu em { color: #ffe08a; }
-.fim-4 .f4-ordem .av { flex: none; width: 6.4vh; height: 6.4vh; border-radius: 8px; overflow: hidden; box-shadow: 0 0 0 2px var(--cor); display: grid; place-items: center; background: #222; }
+.fim-4 .f4-ordem em { width: 1.7em; font: 400 clamp(20px, calc(3.2 * var(--vh)), 34px)/1 var(--impacto, Anton), sans-serif; color: #cdb48a; text-align: center; } .fim-4 .f4-ordem .venceu em { color: #ffe08a; }
+.fim-4 .f4-ordem .av { flex: none; width: calc(6.4 * var(--vh)); height: calc(6.4 * var(--vh)); border-radius: 8px; overflow: hidden; box-shadow: 0 0 0 2px var(--cor); display: grid; place-items: center; background: #222; }
 .fim-4 .av img { width: 100%; height: 100%; object-fit: cover; }
-.fim-4 .f4-ordem div { min-width: 0; flex: 1; } .fim-4 .f4-ordem b { display: block; font: 700 clamp(17px, 2.6vh, 28px)/1.1 var(--f-tit, Cinzel, serif); color: #f7ecd7; }
-.fim-4 .f4-ordem small { font: 500 clamp(14px, 1.9vh, 19px)/1.2 var(--cond); color: #cfc0a4; } .fim-4 .f4-ordem .f4-coroa { width: 3.4vh; height: 3.4vh; color: #ffd45a; }
+.fim-4 .f4-ordem div { min-width: 0; flex: 1; } .fim-4 .f4-ordem b { display: block; font: 700 clamp(17px, calc(2.6 * var(--vh)), 28px)/1.1 var(--f-tit, Cinzel, serif); color: #f7ecd7; }
+.fim-4 .f4-ordem small { font: 500 clamp(14px, calc(1.9 * var(--vh)), 19px)/1.2 var(--cond); color: #cfc0a4; } .fim-4 .f4-ordem .f4-coroa { width: calc(3.4 * var(--vh)); height: calc(3.4 * var(--vh)); color: #ffd45a; }
 .fim-4 .f4-dest { grid-column: 1 / -1; display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 16px; }
-.fim-4 .f4-dest > div { display: flex; align-items: center; gap: 14px; padding: 1.3vh 16px; border-radius: 8px; background: rgba(0, 0, 0, .38); box-shadow: inset 0 0 0 1px rgba(217, 184, 120, .32); }
-.fim-4 .f4-dest .av { flex: none; width: 6vh; height: 6vh; border-radius: 50%; overflow: hidden; box-shadow: 0 0 0 2px var(--cor); display: grid; place-items: center; }
-.fim-4 .f4-dest p { margin: 0; min-width: 0; } .fim-4 .f4-dest small { display: block; font: 700 clamp(13px, 1.7vh, 17px)/1 var(--cond); color: #e9c46a; }
-.fim-4 .f4-dest b { display: block; margin: .4vh 0 .2vh; font: 700 clamp(16px, 2.3vh, 24px)/1.1 var(--f-tit, Cinzel, serif); } .fim-4 .f4-dest i { font: 500 clamp(13px, 1.8vh, 18px)/1.2 var(--cond); font-style: normal; color: #d8cab0; }
+.fim-4 .f4-dest > div { display: flex; align-items: center; gap: 14px; padding: calc(1.3 * var(--vh)) 16px; border-radius: 8px; background: rgba(0, 0, 0, .38); box-shadow: inset 0 0 0 1px rgba(217, 184, 120, .32); }
+.fim-4 .f4-dest .av { flex: none; width: calc(6 * var(--vh)); height: calc(6 * var(--vh)); border-radius: 50%; overflow: hidden; box-shadow: 0 0 0 2px var(--cor); display: grid; place-items: center; }
+.fim-4 .f4-dest p { margin: 0; min-width: 0; } .fim-4 .f4-dest small { display: block; font: 700 clamp(13px, calc(1.7 * var(--vh)), 17px)/1 var(--cond); color: #e9c46a; }
+.fim-4 .f4-dest b { display: block; margin: calc(.4 * var(--vh)) 0 calc(.2 * var(--vh)); font: 700 clamp(16px, calc(2.3 * var(--vh)), 24px)/1.1 var(--f-tit, Cinzel, serif); } .fim-4 .f4-dest i { font: 500 clamp(13px, calc(1.8 * var(--vh)), 18px)/1.2 var(--cond); font-style: normal; color: #d8cab0; }
 .fim-4 .f4-pe { grid-column: 1 / -1; display: flex; align-items: center; justify-content: space-between; } .fim-4 .f4-pe .fm-rodape { margin: 0; }
 .mesa.pc.hist.m4 .selos { display: inline-flex; gap: 6px; }
 .mesa.pc.hist.m4 .meu-info .selos { position: absolute; left: 0; bottom: calc(100% + 6px); white-space: nowrap; } /* em cima do painel: não empurra o nome nem a Paciência */
@@ -3353,10 +3353,10 @@ body.hist-on .corrente-fio line { stroke-dasharray: none; animation: none; }
 .fm-cita span { font-size: 13px; line-height: 1.25; color: #cbd3e6; }
 .fm-cita b { display: block; font-size: 14px; color: #fff; }
 /* v171 · entrada dos chefes: a arte no tamanho dela, sem esticar */
-.chefe-entra .ce-arte, .chefe-entra .ce-corte { width: calc(min(63%, 80vh) + 3%); left: -3%; }
+.chefe-entra .ce-arte, .chefe-entra .ce-corte { width: calc(min(63%, calc(80 * var(--vh))) + 3%); left: -3%; }
 .chefe-entra.deles .ce-arte, .chefe-entra.deles .ce-corte { left: auto; right: -3%; }
-.chefe-entra .ce-txt { left: calc(min(63%, 80vh) + 1%); }
-.chefe-entra.deles .ce-txt { left: 4.5%; right: calc(min(63%, 80vh) + 1%); }
+.chefe-entra .ce-txt { left: calc(min(63%, calc(80 * var(--vh))) + 1%); }
+.chefe-entra.deles .ce-txt { left: 4.5%; right: calc(min(63%, calc(80 * var(--vh))) + 1%); }
 .mesa.pc.hist ~ * .acoes-flut.quebra, .acoes-flut.quebra { flex-wrap: wrap; justify-content: center; row-gap: 8px; }
 .acoes-flut.quebra .af { flex: 0 0 118px; }
 
@@ -3364,14 +3364,14 @@ body.hist-on .corrente-fio line { stroke-dasharray: none; animation: none; }
 .mesa.pc.hist .pilha-extra.pronta::before { content: ""; position: absolute; inset: -3px; z-index: 5; pointer-events: none; border-radius: 6px;
   --c1: rgba(255, 214, 110, .95); --c2: rgba(255, 180, 50, .55); --c3: rgba(255, 150, 30, .25); animation: chama-hist 1.7s ease-in-out infinite; }
 .mesa.pc.hist .pilha-extra.pronta small { color: #ffd873; }
-.sobre.hist-pc .painel.xt { width: min(1180px, 94vw); height: min(780px, 92vh); max-height: 92vh; display: flex; flex-direction: column; overflow: hidden; }
-.xt-corpo { flex: 1; min-height: 0; display: grid; grid-template-columns: 1fr clamp(290px, 27vw, 350px); gap: 26px; }
+.sobre.hist-pc .painel.xt { width: min(1180px, calc(94 * var(--vw))); height: min(780px, calc(92 * var(--vh))); max-height: calc(92 * var(--vh)); display: flex; flex-direction: column; overflow: hidden; }
+.xt-corpo { flex: 1; min-height: 0; display: grid; grid-template-columns: 1fr clamp(290px, calc(27 * var(--vw)), 350px); gap: 26px; }
 .xt-lista { overflow-y: auto; padding: 4px 10px 12px 4px; }
 .xt h4 { margin: 4px 0 12px; font: 700 16px/1.2 var(--f-tit, Cinzel, serif); color: #f3e0b2; display: flex; justify-content: space-between; align-items: baseline; }
 .xt h4 i { font: 700 13px/1 var(--cond); color: #ffd873; }
 .xt-grade + h4 { margin-top: 26px; }
-.xt-grade { --w: clamp(96px, 8.4vw, 132px); display: grid; grid-template-columns: repeat(auto-fill, var(--w)); gap: 16px 16px; }
-.xt-grade .carta { --w: clamp(96px, 8.4vw, 132px); }
+.xt-grade { --w: clamp(96px, calc(8.4 * var(--vw)), 132px); display: grid; grid-template-columns: repeat(auto-fill, var(--w)); gap: 16px 16px; }
+.xt-grade .carta { --w: clamp(96px, calc(8.4 * var(--vw)), 132px); }
 .xt button.xt-c, .xt button.xt-m { all: unset; box-sizing: border-box; position: relative; cursor: pointer; display: block; }
 .xt button.xt-c, .xt-ficha .fm-mini { cursor: zoom-in; }
 .xt-c > small { display: block; margin-top: 8px; font: 600 12.5px/1.3 var(--texto, system-ui), sans-serif; color: #d6c8a6; text-align: center; }
@@ -3384,10 +3384,10 @@ body.hist-on .corrente-fio line { stroke-dasharray: none; animation: none; }
 .xt button:focus-visible { outline: 2px solid #ffe6a6; outline-offset: 3px; border-radius: 6px; }
 .xt-n { position: absolute; right: -6px; top: -8px; z-index: 6; padding: 4px 7px; border-radius: 9px; background: #1c130b; color: #ffe6a6; font: 700 12px/1 var(--cond); box-shadow: 0 0 0 1.5px #b98b46; }
 .xt-det { display: flex; flex-direction: column; min-height: 0; gap: 14px; }
-.xt-ficha { --lw: clamp(290px, 27vw, 350px); flex: 1; min-height: 0; display: flex; } .xt-ficha > * { flex: 1; min-width: 0; }
+.xt-ficha { --lw: clamp(290px, calc(27 * var(--vw)), 350px); flex: 1; min-height: 0; display: flex; } .xt-ficha > * { flex: 1; min-width: 0; }
 .xt-falta { margin: 0; padding: 12px 14px; border-radius: 8px; background: rgba(0, 0, 0, .3); color: #e2d3ae; font-size: 14.5px; line-height: 1.4; }
 .xt-quem h4 { margin-bottom: 9px; }
-.xt-mats { --cw: calc((clamp(290px, 27vw, 350px) - 40px) / 5); display: grid; grid-template-columns: repeat(5, var(--cw)); gap: 10px; margin-bottom: 12px; }
+.xt-mats { --cw: calc((clamp(290px, calc(27 * var(--vw)), 350px) - 40px) / 5); display: grid; grid-template-columns: repeat(5, var(--cw)); gap: 10px; margin-bottom: 12px; }
 .xt-mats .carta { --w: 54px; }
 .xt-m > small { display: block; margin-top: 5px; max-width: 60px; text-align: center; font: 600 11.5px/1.2 var(--texto, system-ui), sans-serif; color: #d6c8a6; overflow: hidden; text-overflow: ellipsis; }
 .xt-m.vai .carta { box-shadow: 0 0 0 2.5px #ffd66e, 0 0 10px 2px rgba(255, 180, 50, .5); } .xt-m.vai > small { color: #ffd873; }
@@ -3410,9 +3410,9 @@ body.hist-on .corrente-fio line { stroke-dasharray: none; animation: none; }
 /* campos dos adversários na mesa de 3 e 4: casas mais estreitas, cartas maiores e inteiras */
 .mesa.pc.hist.m4 .op-campo .linha .slot { width: calc(var(--sw) * 1.42); }
 /* o campo do adversário aberto */
-.sobre.hist-pc .painel.cp { --cw: min(calc((94vw - 150px) / 7.4), calc((92vh - 210px) / 3.06)); width: auto; max-width: 96vw; max-height: 96vh; padding: 16px 22px 18px; box-sizing: border-box; }
+.sobre.hist-pc .painel.cp { --cw: min(calc((calc(94 * var(--vw)) - 150px) / 7.4), calc((calc(92 * var(--vh)) - 210px) / 3.06)); width: auto; max-width: calc(96 * var(--vw)); max-height: calc(96 * var(--vh)); padding: 16px 22px 18px; box-sizing: border-box; }
 .cp header { display: flex; align-items: center; gap: 14px; margin-bottom: 14px; text-align: left; padding-right: 44px; }
-.cp header > div { flex: 1; } .sobre.hist-pc .painel.cp h3 { margin: 0; padding: 0; text-align: left; } .cp header p { margin: 3px 0 0; font: 600 16px/1.2 var(--texto, var(--cond)); color: #e2d3b0; }
+.cp header > div { flex: 1; } .sobre.hist-pc .painel.cp h3 { margin: 0; padding: 0; text-align: left; justify-content: flex-start; } .cp header p { margin: 3px 0 0; font: 600 16px/1.2 var(--texto, var(--cond)); color: #e2d3b0; }
 .cp header .av { width: 54px; height: 54px; border-radius: 8px; overflow: hidden; box-shadow: 0 0 0 2px var(--cor); display: grid; place-items: center; } .cp header .av img { width: 100%; height: 100%; object-fit: cover; }
 .cp button.cp-seta { all: unset; box-sizing: border-box; width: 44px; height: 44px; display: grid; place-items: center; border-radius: 8px; cursor: pointer; font: 700 30px/1 var(--cond); color: #f3e0b2; background: rgba(255, 255, 255, .08); } .cp button.cp-seta:is(:hover, :focus-visible) { background: var(--cor); }
 .cp-campo { display: grid; gap: 12px; padding: 12px; border-radius: 8px; background: rgba(0, 0, 0, .28); box-shadow: inset 0 0 0 1.5px var(--cor); }
@@ -3426,8 +3426,8 @@ button.cp-c:is(:hover, :focus-visible) .carta { filter: brightness(1.12); }
 /* o balão de fala com o rosto de quem fala */
 .fala-hist.com-rosto { display: flex; align-items: flex-end; gap: 14px; max-width: none; padding: 0; background: none; box-shadow: none; }
 .fala-hist.com-rosto::after { display: none; }
-.fala-hist .fh-rosto { flex: none; width: clamp(92px, 6.6vw, 128px); aspect-ratio: 1; object-fit: cover; border-radius: 12px; border: 3px solid var(--cor, #d9b26a); box-shadow: 0 10px 26px rgba(0, 0, 0, .6); background: #221a14; box-sizing: border-box; }
-.fala-hist.com-rosto .fh-txt { position: relative; max-width: min(250px, 17vw); margin-bottom: 12px; padding: 10px 15px 11px; border-radius: 13px; background: #fffaf0; box-shadow: 0 8px 20px rgba(0, 0, 0, .45); }
+.fala-hist .fh-rosto { flex: none; width: clamp(92px, calc(6.6 * var(--vw)), 128px); aspect-ratio: 1; object-fit: cover; border-radius: 12px; border: 3px solid var(--cor, #d9b26a); box-shadow: 0 10px 26px rgba(0, 0, 0, .6); background: #221a14; box-sizing: border-box; }
+.fala-hist.com-rosto .fh-txt { position: relative; max-width: min(250px, calc(17 * var(--vw))); margin-bottom: 12px; padding: 10px 15px 11px; border-radius: 13px; background: #fffaf0; box-shadow: 0 8px 20px rgba(0, 0, 0, .45); }
 .fala-hist.com-rosto .fh-txt::before { content: ""; position: absolute; bottom: 14px; left: -17px; border: 9px solid transparent; border-right-color: #fffaf0; }
 .fala-hist.com-rosto.deles:not(.m4) { flex-direction: row-reverse; align-items: flex-start; } .fala-hist.com-rosto.deles:not(.m4) .fh-txt { margin: 12px 0 0; }
 .fala-hist.com-rosto.deles:not(.m4) .fh-txt::before { left: auto; right: -17px; bottom: auto; top: 14px; border-right-color: transparent; border-left-color: #fffaf0; }
@@ -3438,3 +3438,221 @@ button.cp-c:is(:hover, :focus-visible) .carta { filter: brightness(1.12); }
 .fala-hist.com-rosto.meu { flex-direction: row; flex: none; width: auto; height: auto; min-height: 0; } /* a classe .meu do campo empilhava o rosto e a fala */
 #camada:has(> .sobre.hist-pc .painel) { z-index: 345; } /* janela aberta fica por cima dos efeitos da mesa */
 .fala-hist.m4 { z-index: 99; } /* na mesa de 3 e 4, a fala fica atrás da carta grande que alguém ativou */
+
+/* v174 · sala do online no computador: diz qual mesa vai valer */
+.sala-mesa { display: flex; align-items: center; gap: 12px; margin: 14px 0 4px; padding: 11px 14px; border-radius: 12px; background: var(--vidro); color: var(--txt2); font-size: 14px; line-height: 1.4; }
+.sala-mesa .ic { flex: none; width: 22px; height: 22px; } .sala-mesa b { color: var(--txt); } .sala-mesa.nova .ic { color: #e9c46a; }
+/* v174 · online na mesa nova: "Fulano está decidindo…" fica na linha entre os campos (em cima ele tampava a mão do adversário) e parado */
+.mesa.pc.hist .espera-rede { top: var(--linha-y, 45%); transform: translate(-50%, -50%); animation: none; padding: 7px 18px 7px 7px; font-size: 16px; } .mesa.pc.hist .espera-rede .av { width: 32px; height: 32px; }
+.mesa.pc.hist.m4 .espera-rede { top: calc(var(--linha-y, 45%) + 56px); }
+.fim-4 .f4-pe .fm-bts { align-items: center; } .fim-4 .f4-pe .fim-espera { width: auto; margin: 0 6px 0 0; font-size: 15px; }
+/* v174: ampliar o campo do adversário também com um adversário só (história, 1x1 e online) */
+.mesa.pc.hist .ops.n1 .op-exp { display: grid; place-items: center; position: absolute; left: 12px; top: 6px; width: 28px; height: 28px; padding: 0; border: 0; border-radius: 6px; background: rgba(255, 255, 255, .1); color: #f3e0b2; opacity: 1; cursor: pointer; transition: background .15s; }
+.mesa.pc.hist .ops.n1 .op-exp .ic { width: 15px; height: 15px; }
+.mesa.pc.hist .ops.n1 .op-exp:is(:hover, :focus-visible) { background: var(--cor); color: #fff; }
+.mesa.pc.hist .ops.n1 .op-cab .cap-comb { left: 52px; }
+
+/* =====================================================================================================
+   v175 · a mesa atual em pé (celular). É a mesma mesa do computador (.mesa.pc.hist), com outro arranjo:
+   .mesa.cel guarda só posição e tamanho; cores, molduras e efeitos vêm das regras de cima.
+   As medidas (--c-*) saem de tamanhosCel(), no jogo.js.
+   ===================================================================================================== */
+html.cel { --incl-hist: .01deg; }
+.mesa.pc.hist.cel { display: block; padding: 0; height: calc(100 * var(--vh)); max-width: none; }
+.mesa.pc.hist.cel > .ops, .mesa.pc.hist.cel > .ops.n1, .mesa.pc.hist.cel.m4 > .ops { position: absolute; left: 0; right: 0; top: var(--c-topo); display: block; justify-items: normal; margin: 0 !important; padding: 0 !important; }
+.mesa.pc.hist.cel .op, .mesa.pc.hist.cel > .ops.n1 .op, .mesa.pc.hist.cel.m4 .op { display: block; width: auto; min-width: 0; padding: 0 !important; margin: 0; position: relative; }
+.mesa.pc.hist.cel .op-campo, .mesa.pc.hist.cel .op-campo.pc-campo.md, .mesa.pc.hist.cel .meu-grade.md { display: grid; grid-template-columns: auto !important; justify-content: center; justify-items: center; gap: 4px !important; margin: 0 auto !important; width: max-content; }
+.mesa.pc.hist.cel > .meu:not(.hist-turno, .cap-hab) { display: contents; }
+.mesa.pc.hist.cel .meu-grade.md { position: absolute; left: 50%; translate: -50% 0; top: var(--c-meu); }
+.mesa.pc.hist.cel .meu-grade::before, .mesa.pc.hist.cel .op-campo::before { inset: -5px !important; border-radius: 8px; }
+.mesa.pc.hist.cel .op-campo::after { display: none !important; }
+.mesa.pc.hist.cel .linha { gap: 4px !important; }
+.mesa.pc.hist.cel .meu-grade .linha .slot { width: var(--c-cw) !important; height: var(--c-rh) !important; }
+.mesa.pc.hist.cel .op-campo .linha .slot { width: var(--c-ocw) !important; height: var(--c-oh) !important; }
+.mesa.pc.hist.cel .meu-grade .linha .slot > .carta { --w: var(--fw); }
+.mesa.pc.hist.cel .op-campo .linha .slot > .carta { --w: var(--ow); }
+/* em defesa a carta deita: cabe inteira na largura da casa */
+.mesa.pc.hist.cel .meu-grade .linha .slot.def > .carta { --w: min(var(--fw), calc((var(--c-cw) - 2px) / 1.4)) !important; }
+.mesa.pc.hist.cel .op-campo .linha .slot.def > .carta { --w: min(var(--ow), calc((var(--c-ocw) - 2px) / 1.4)) !important; }
+/* as pilhas saem dos lados do campo e vão para a linha do painel de cada um */
+.mesa.pc.hist.cel .lado, .mesa.pc.hist.cel .lado > * { margin: 0 !important; translate: none !important; }
+.mesa.pc.hist.cel .lado.vazio { display: none; }
+.mesa.pc.hist.cel .lado { position: absolute; --sw: 32px !important; --gs: 34px !important; width: 36px !important; height: 46px; display: grid; place-items: center; }
+.mesa.pc.hist.cel .lado .pilha, .mesa.pc.hist.cel .lado .gel { --sw: 32px !important; --gs: 34px !important; font-size: 10px; }
+.mesa.pc.hist.cel :is(.meu-grade, .op-campo) .lado :is(.pilha, .pilha-extra) { translate: none !important; }
+.mesa.pc.hist.cel .pilha-extra small { display: none; }
+
+/* contra 1: o painel dele em cima, com as pilhas ao lado e a mão espiando no topo */
+.mesa.pc.hist.cel .ops.n1 .op-info { height: 0; }
+.mesa.pc.hist.cel .ops.n1 .op-pilhas { position: fixed; top: 0; left: 50%; }
+.mesa.pc.hist.cel .ops.n1 .op-mao .carta.mini { --w: 30px; margin-top: -26px; }
+.mesa.pc.hist.cel .ops.n1 .op-mao .carta + .carta { margin-left: -8px; }
+.mesa.pc.hist.cel .ops.n1 .op-cab, .mesa.pc.hist.cel .meu-info { position: fixed; left: 6px; right: auto; bottom: auto; width: calc(100 * var(--vw) - 182px); height: 50px; margin: 0 !important; padding: 4px 8px 4px 4px; display: grid; grid-template-columns: 42px minmax(0, 1fr); grid-template-rows: auto; column-gap: 8px; align-items: center; flex-direction: row; box-sizing: border-box; }
+.mesa.pc.hist.cel .ops.n1 .op-cab { top: 20px; }
+.mesa.pc.hist.cel .meu-info { top: var(--c-info); width: calc(100 * var(--vw) - 134px); grid-template-rows: 1fr 1fr; column-gap: 8px; }
+.mesa.pc.hist.cel .ops.n1 .op-cab .av { grid-column: 1; }
+.mesa.pc.hist.cel .ops.n1 .op-cab .op-nome { grid-column: 2; text-align: left; padding-right: 30px; }
+.mesa.pc.hist.cel .ops.n1 .op-cab .av, .mesa.pc.hist.cel .meu-info .av { width: 42px; height: 42px; font-size: 18px; }
+.mesa.pc.hist.cel .ops.n1 .op-nome > b, .mesa.pc.hist.cel .meu-info > b { font-size: 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; justify-content: flex-start; }
+.mesa.pc.hist.cel .ops.n1 .pac span, .mesa.pc.hist.cel .meu-info .pac span { font-size: 21px !important; }
+.mesa.pc.hist.cel .pac span::before { font-size: 10px !important; vertical-align: 3px !important; }
+.mesa.pc.hist.cel .ops.n1 .pac .trilho, .mesa.pc.hist.cel .meu-info .pac .trilho { height: 5px; }
+.mesa.pc.hist.cel .ops.n1 .op-exp { left: auto; right: 6px; top: 50%; translate: 0 -50%; width: 32px; height: 32px; }
+.mesa.pc.hist.cel .ops.n1 .op-campo .lado { top: -54px; right: calc((var(--c-cw) * 5 + 16px - 100 * var(--vw)) / 2 + var(--p) + 54px); }
+.mesa.pc.hist.cel .ops.n1 .op-campo .lado-extra { --p: 80px; }
+.mesa.pc.hist.cel .ops.n1 .op-campo .lado-bar { --p: 40px; }
+.mesa.pc.hist.cel .ops.n1 .op-campo .lado-gel { --p: 0px; }
+.mesa.pc.hist.cel .meu-grade .lado { top: calc(var(--c-info) - var(--c-meu) + 2px); right: calc((var(--c-cw) * 5 + 16px - 100 * var(--vw)) / 2 + var(--p) + 6px); }
+.mesa.pc.hist.cel .meu-grade .lado-extra { --p: 82px; }
+.mesa.pc.hist.cel .meu-grade .lado-bar { --p: 41px; }
+.mesa.pc.hist.cel .meu-grade .lado-gel { --p: 0px; }
+
+/* contra 2 ou 3: cada adversário é uma faixa, com o painel à esquerda e o campo à direita */
+.mesa.pc.hist.cel.m4 .op { width: 100%; height: calc(var(--c-oh) * 1.66 + 15px); }
+.mesa.pc.hist.cel.m4 .op-info, .mesa.pc.hist.cel.m4 > .ops .op:first-child .op-info { position: absolute; left: 6px; top: -3px; bottom: 8px; width: 90px; height: auto; padding: 0; display: block; }
+.mesa.pc.hist.cel.m4 .op-cab { height: 100%; width: 100%; padding: 4px; grid-template-columns: 30px minmax(0, 1fr); grid-template-rows: 30px auto; column-gap: 5px; row-gap: 2px; align-content: start; align-items: center; }
+.mesa.pc.hist.cel.m4 .op-cab .av { width: 28px; height: 28px; font-size: 14px; }
+.mesa.pc.hist.cel.m4 .op-nome { display: contents; }
+.mesa.pc.hist.cel.m4 .op-nome > b { font-size: 11.5px; letter-spacing: 0; }
+.mesa.pc.hist.cel.m4 .op-nome .selos { position: absolute; left: 3px; bottom: 100%; translate: 0 6px; z-index: 5; display: flex; gap: 3px; }
+.mesa.pc.hist.cel.m4 .op-nome .selo { font-size: 9px; padding: 2px 5px; }
+.mesa.pc.hist.cel.m4 .op-nome .pac { grid-column: 1 / 3; margin: 0; flex-wrap: wrap; gap: 2px; }
+.mesa.pc.hist.cel.m4 .op-nome .pac span { font-size: 19px !important; }
+.mesa.pc.hist.cel.m4 .op-nome .pac .trilho { flex: 1 0 100%; height: 4px; }
+.mesa.pc.hist.cel.m4 .op-exp { position: absolute; right: 3px; bottom: 3px; width: 28px; height: 28px; }
+.mesa.pc.hist.cel.m4 .op-pilhas { display: none; }
+.mesa.pc.hist.cel.m4 .op-campo { position: absolute; right: 7px; top: 0; margin: 0 !important; }
+.mesa.pc.hist.cel.m4 .op-campo .l-f .slot { height: calc(var(--c-oh) * .66) !important; }
+.mesa.pc.hist.cel.m4 .op-campo .l-f .slot > .carta { --w: calc(var(--ow) * .66) !important; }
+.mesa.pc.hist.cel.m4 .op-campo .lado { left: calc(6px + var(--p) - 100 * var(--vw) + var(--c-ocw) * 5 + 23px); bottom: 7px; width: 26px !important; height: 30px; --sw: 20px !important; --gs: 24px !important; }
+.mesa.pc.hist.cel.m4 .op-campo .lado .pilha, .mesa.pc.hist.cel.m4 .op-campo .lado .gel { --sw: 20px !important; --gs: 24px !important; font-size: 8px; }
+.mesa.pc.hist.cel.m4 .op-campo .lado-bar { --p: 3px; }
+.mesa.pc.hist.cel.m4 .op-campo .lado-gel { --p: 30px; }
+
+/* a linha do meio: de quem é a vez à esquerda, o medalhão da fase à direita */
+.mesa.pc.hist.cel > .centro { display: contents; }
+.mesa.pc.hist.cel .hist-turno, .mesa.pc.hist.cel.m4 .hist-turno { left: 8px; translate: 0 -50%; top: var(--linha-y); padding: 4px 12px; gap: 7px; }
+.mesa.pc.hist.cel.m4 .hist-turno { padding: 3px 12px 3px 4px; } .mesa.pc.hist.cel.m4 .hist-turno .ht-av { width: 28px; height: 28px; }
+.mesa.pc.hist.cel .hist-turno small, .mesa.pc.hist.cel.m4 .hist-turno small { font-size: 10px; } .mesa.pc.hist.cel .hist-turno b, .mesa.pc.hist.cel.m4 .hist-turno b { font-size: 16px; }
+.mesa.pc.hist.cel .hist-turno span { font-size: 13px; } .mesa.pc.hist.cel.m4 .hist-turno span { font-size: 15px; }
+.mesa.pc.hist.cel .centro .med-lugar, .mesa.pc.hist.cel.m4 .centro .med-lugar { left: auto; right: 8px; top: var(--linha-y); }
+.mesa.pc.hist.cel .med-in, .mesa.pc.hist.cel .med-in.meu, .mesa.pc.hist.cel .med-in.deles, .mesa.pc.hist.cel .med-in.batalha { width: 66px !important; height: 66px !important; }
+.mesa.pc.hist.cel .med-in small { font-size: 8px; } .mesa.pc.hist.cel .med-in b { font-size: 13px; max-width: 58px; }
+.mesa.pc.hist.cel .centro .ativando { position: fixed; left: 50%; top: 46%; }
+
+/* a sua mão, embaixo */
+.mesa.pc.hist.cel > .mao { position: absolute; left: 0; right: 0; bottom: 0; height: var(--c-mao) !important; padding: 0; }
+.mesa.pc.hist.cel .mao .carta.sel .pos { translate: 0 calc(var(--mw) * -.42) !important; scale: 1.12 !important; }
+.mesa.pc.hist.cel .mao .carta.hov:not(.sel) .pos { translate: 0 -12px !important; scale: 1.06 !important; }
+
+/* botões: o menu no canto de cima; o registro do duelo fica dentro dele */
+.mesa.pc.hist.cel .md-engr { left: auto; right: 6px; top: 22px; width: 44px; height: 44px; }
+.mesa.pc.hist.cel.m4 .md-engr { left: auto; right: 82px; top: var(--linha-y); translate: 0 -50%; width: 38px; height: 38px; }
+.mesa.pc.hist.cel .md-dock { display: none; }
+
+/* ---------- v175 · celular: janelas, falas e animações do tamanho da tela em pé ---------- */
+html.cel .dados.dd-hist .dd-caixa { width: min(460px, calc(94 * var(--vw))); padding: 20px 18px; }
+html.cel .dados.dd-hist h2 { font-size: 23px; }
+
+/* a carta tocada: um cartão com o texto inteiro, do lado da tela oposto ao da carta */
+.mesa.pc.hist.cel > .leitor { left: 8px; right: 8px; top: var(--lt-top, 74px); width: auto; z-index: 160; transform: translateY(-14px); }
+.mesa.pc.hist.cel > .leitor.aberto { transform: none; }
+.mesa.pc.hist.cel > .leitor > .leitor-c { width: 100%; height: auto; max-height: var(--lh); }
+html.cel .leitor .ficha-md { height: auto; max-height: var(--lh); display: grid; grid-template-columns: 112px minmax(0, 1fr); grid-template-rows: auto auto minmax(0, 1fr); --lw: 250px; }
+html.cel .leitor .ficha-md .fm-topo { grid-column: 1 / 3; padding: 6px 10px; } html.cel .leitor .ficha-md .fm-topo b { font-size: 16px; } html.cel .leitor .ficha-md .fm-topo .c-attr { width: 24px; height: 24px; }
+html.cel .leitor .ficha-md .fm-meio { grid-column: 1; grid-row: 2 / 4; flex-direction: column; gap: 6px; padding: 8px 0 8px 10px; }
+html.cel .leitor .ficha-md .fm-mini { width: 100px; } html.cel .leitor .ficha-md .fm-carta { --w: 100px; }
+html.cel .leitor .ficha-md .fm-st { flex-direction: row; flex-wrap: wrap; gap: 3px 8px; padding: 0; } html.cel .leitor .ficha-md .fm-st .ic { width: 16px; height: 16px; padding: 2px; } html.cel .leitor .ficha-md .fm-st span { gap: 3px; } html.cel .leitor .ficha-md .fm-st b, html.cel .leitor .ficha-md .fm-st .fm-sub b { font-size: 14px; }
+html.cel .leitor .ficha-md .fm-tipo { grid-column: 2; padding: 6px 10px; font-size: 12.5px; background: none; border: 0; border-bottom: 1px solid rgba(255, 230, 170, .22); }
+html.cel .leitor .ficha-md .fm-texto { grid-column: 2; padding: 8px 10px 12px; font-size: 14px; line-height: 1.38; min-height: 0; overflow: auto; }
+
+/* menus em cima da carta e avisos */
+html.cel .acoes-flut { gap: 10px; } html.cel .acoes-flut.quebra .af { flex: 0 0 104px; } html.cel .acoes-flut .af:has(small) { width: 104px; }
+.mesa.pc.hist.cel .med-menu { bottom: calc(100% + 6px); }
+.mesa.pc.hist.cel .dica.escolha, .mesa.pc.hist.cel.m4 .dica.escolha { position: fixed; left: 50%; top: var(--linha-y); bottom: auto; transform: none; translate: -50% -50%; width: max-content; max-width: calc(96 * var(--vw)); padding: 6px 10px 6px 7px; z-index: 125; animation: none; }
+.mesa.pc.hist.cel .dica.escolha .dica-tx b { font-size: 15px; } .mesa.pc.hist.cel .dica.escolha .dica-tx small { font-size: 12px; } .mesa.pc.hist.cel .dica.escolha button { margin-left: 2px; padding: 10px 12px; }
+.mesa.pc.hist.cel .folha.descarte { width: calc(94 * var(--vw)); left: 50%; bottom: calc(var(--c-mao) + 40px); padding: 14px 16px; box-sizing: border-box; }
+.mesa.pc.hist.cel.deitado .folha.resposta { width: calc(94 * var(--vw)); max-height: calc(78 * var(--vh)); }
+.mesa.pc.hist.cel .folha.resposta .r-bts { flex-wrap: wrap; gap: 8px; }
+
+/* carta ativada, corrente e letreiros */
+html.cel .destaque.dq-hist { flex-direction: column; gap: 14px; }
+html.cel .dq-hist .dqh-carta { transform: none; } html.cel .dq-hist .dqh-carta .z-zoom { --w: min(calc(56 * var(--vw)), calc(42 * var(--vh) / 1.4)); }
+html.cel .dq-hist .dqh-quadro { width: calc(90 * var(--vw)); box-sizing: border-box; padding: 12px 14px; } html.cel .dq-hist .dqh-nome { font-size: 19px; margin-bottom: 6px; } html.cel .dq-hist .dqh-texto { font-size: 14px; line-height: 1.36; max-height: calc(24 * var(--vh)); }
+html.cel .dqh-elo { font-size: 78px; right: -20px; bottom: -20px; }
+html.cel .corr-hist .ch-cartas { right: auto; left: 50%; translate: -58% -50%; width: 160px; height: 224px; } html.cel .corr-hist .ch-c .carta { width: 160px !important; --w: 160px !important; }
+html.cel .corr-hist .ch-c { translate: calc(var(--i) * 34px) calc(var(--i) * 18px); } html.cel .corr-hist .ch-n { font-size: 76px; right: -20px; bottom: -22px; }
+html.cel .corr-hist ~ .letreiro.corr { justify-content: center; align-items: flex-start; padding: calc(16 * var(--vh)) 0 0; }
+html.cel .letreiro b { font-size: calc(15.5 * var(--vw)); } html.cel .letreiro.passa b { font-size: calc(12 * var(--vw)); } html.cel .letreiro.corr b { font-size: 46px; }
+.mesa.hist.cel .faixa-fase, .mesa.hist.cel .faixa-fase.vez { left: 0 !important; right: 0 !important; height: 54px !important; top: calc(var(--linha-y) - 27px) !important; } .mesa.hist.cel .faixa-fase b { font-size: 26px !important; white-space: nowrap; } .mesa.hist.cel .faixa-fase.vez b { font-size: 36px !important; }
+html.cel .num-hist { font-size: 42px; } html.cel .num-impacto { font-size: 58px; }
+html.cel .golpe-faixa .gf-txt small { font-size: 14px; } html.cel .golpe-faixa .gf-txt b { font-size: 28px; } html.cel .golpe-faixa { height: calc(24 * var(--vh)); margin-top: calc(-14 * var(--vh)); }
+html.cel .chefe-entra .ce-txt small { font-size: 14px; } html.cel .chefe-entra .ce-txt b { font-size: 36px; } html.cel .chefe-entra .ce-txt em { font-size: 21px; } html.cel .chefe-entra .ce-txt p { font-size: 15px; }
+
+/* falas e reações: menores, sem cobrir o campo inteiro */
+html.cel .fala-hist, html.cel .fala-hist.deles { max-width: calc(62 * var(--vw)); font-size: 14px; } html.cel .fala-hist.com-rosto { gap: 11px; } html.cel .fala-hist .fh-rosto { width: 66px; } html.cel .fala-hist.com-rosto .fh-txt { max-width: calc(46 * var(--vw)); padding: 7px 11px 8px; margin-bottom: 6px; }
+html.cel .reacao-pc { gap: 8px; } html.cel .reacao-pc.meu { left: 10px; bottom: calc(var(--c-mao, 110px) + 66px); } html.cel .reacao-pc.deles { right: 10px; top: 84px; }
+html.cel .reacao-pc .rp-rosto, html.cel .reacao-pc.m4.deles .rp-rosto { width: 92px; border-width: 2px; border-radius: 12px; } html.cel .reacao-pc .rp-fala, html.cel .reacao-pc.m4.deles .rp-fala { max-width: calc(48 * var(--vw)); padding: 7px 11px; margin-bottom: 8px; font-size: 14px; }
+body:has(.mesa.pc.hist.cel) .reacao-corpo.meu { height: calc(38 * var(--vh)); left: 0; bottom: 170px; } body:has(.mesa.pc.hist.cel) .reacao-corpo.deles { height: calc(38 * var(--vh)); right: 0; top: 84px; } html.cel .reacao-corpo .rc-fala { font-size: 14px; max-width: calc(44 * var(--vw)); }
+
+/* janelas */
+html.cel .sobre.hist-pc .painel, html.pc.cel .sobre.hist-pc .painel.cf-hist, html.cel .sobre.hist-pc .painel.log-hist, html.pc.cel .sobre.hist-pc .painel.cj-hab { width: calc(95 * var(--vw)); max-width: calc(95 * var(--vw)); max-height: calc(92 * var(--vh)); padding: 16px 14px; box-sizing: border-box; overflow-y: auto; }
+html.cel .sobre.hist-pc .cf-hist .cf-acoes { grid-template-columns: 1fr 1fr; gap: 8px; } html.cel .cf-hist .cf-cols { grid-template-columns: minmax(0, 1fr); gap: 0; } html.cel .sobre.hist-pc .cf-hist .cf-acoes .bt { font-size: 14px; white-space: normal; padding: 6px 8px; } html.cel .cf-hist .cf-vol input { flex: 1 1 60px; min-width: 0; }
+html.cel .sobre.hist-pc .painel.xt { height: calc(92 * var(--vh)); overflow: hidden; } html.cel .xt-corpo { grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 1fr) auto; gap: 10px; }
+html.cel .xt-grade, html.cel .xt-grade .carta { --w: calc((95 * var(--vw) - 88px) / 3); } html.cel .xt-grade { gap: 14px 10px; } html.cel .xt-c > small { font-size: 11px; }
+html.cel .xt-ficha { display: none; } html.cel .xt-det { gap: 8px; } html.cel .xt-mats { --cw: 52px; margin-bottom: 8px; }
+html.cel .sobre.hist-pc .painel.cp { --cw: calc((95 * var(--vw) - 78px) / 7.1); padding: 14px 10px; } html.cel .cp-l { gap: 4px; } html.cel .cp-campo { padding: 7px; gap: 6px; } html.cel .cp-casa { height: calc(var(--cw) * 1.4 + 26px); } html.cel .cp-casa > small { font-size: 13px; } html.cel .cp header { gap: 9px; } html.cel .cp header .av { width: 42px; height: 42px; } html.cel .cp button.cp-seta { width: 36px; }
+html.cel .cap-escolha .ce-lista, html.cel .cap-escolha .ce-lista.muitas { --w: calc(27 * var(--vw)); gap: 8px; flex-wrap: wrap; }
+
+/* fim do duelo */
+html.cel .sobre.hist-pc:has(.fim-4) .fim-md { overflow-y: auto; justify-content: safe center; }
+html.cel .fim-4 .f4 { width: calc(92 * var(--vw)); grid-template-columns: minmax(0, 1fr); gap: 14px; justify-items: center; } html.cel .fim-4 .f4-lado { width: 100%; }
+html.cel .fim-4 .f4-quadro { width: min(calc(46 * var(--vw)), calc(24 * var(--vh))); } html.cel .fim-4 .f4-foto { border-width: 9px; } html.cel .fim-md.fim-4 .fm-titulo { font-size: calc(14 * var(--vw)); text-align: center; justify-content: center; } html.cel .fim-4 .f4-frase { text-align: center; font-size: 16px; margin: 6px 0 10px; }
+html.cel .fim-4 .f4-ordem .av { width: 40px; height: 40px; } html.cel .fim-4 .f4-dest { grid-auto-flow: row; width: 100%; gap: 6px; } html.cel .fim-4 .f4-dest > div { padding: 7px 12px; } html.cel .fim-4 .f4-dest .av { width: 36px; height: 36px; }
+html.cel .fim-4 .f4-pe { flex-direction: column; gap: 10px; width: 100%; } html.cel .fim-md .fm-bts { flex-wrap: wrap; justify-content: center; } html.cel .hist-pc .fim-md .fm-bts .bt { padding: 0 18px; }
+
+/* menu do celular: os oito baralhos em duas linhas */
+html:not(.pc) .seg.mundos.muitos { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 3px; }
+html:not(.pc) .seg.mundos.muitos button { font-size: 17px; padding: 8px 2px; min-width: 0; }
+
+html.cel .dq-hist .dqh-quadro { flex: none; } html.cel .dq-hist .dqh-carta { flex: none; }
+.mesa.pc.hist.cel.m4 .op .slot .forca-md { font-size: 12.5px; } .mesa.pc.hist.cel .slot .forca-md { white-space: nowrap; }
+/* o fim da mesa de 3 e 4 inteiro numa tela em pé */
+html.cel .fim-4 .f4 { gap: 9px; } html.cel .fim-4 .f4-quadro { width: min(calc(36 * var(--vw)), calc(18 * var(--vh))); } html.cel .fim-4 .f4-foto { border-width: 7px; } html.cel .fim-4 .f4-quadro b { font-size: 19px; } html.cel .fim-md.fim-4 .fm-titulo { font-size: calc(12 * var(--vw)); } html.cel .fim-4 .f4-frase { margin: 2px 0 6px; }
+html.cel .fim-4 .f4-ordem { gap: 5px; } html.cel .fim-4 .f4-ordem li { padding: 4px 12px 4px 8px; gap: 11px; } html.cel .fim-4 .f4-dest > div { padding: 5px 12px; gap: 11px; } html.cel .fim-4 .f4-dest .av { width: 32px; height: 32px; } html.cel .fim-4 .f4-dest b { display: inline; margin: 0 6px 0 0; }
+
+/* ---------- v175 · celular: o que é do capítulo ---------- */
+/* acontecimento: no meio da linha, entre o turno e o medalhão */
+.mesa.pc.hist.cel .cap-ev { left: 118px; right: 80px; max-width: none; padding: 3px 10px 3px 3px; gap: 7px; }
+.mesa.pc.hist.cel .ce-ic { width: 36px; height: 36px; } .mesa.pc.hist.cel .ce-ic img { max-width: 24px; max-height: 26px; }
+.mesa.pc.hist.cel .ce-tx b { font-size: 12.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .mesa.pc.hist.cel .ce-tx small { font-size: 12px; margin-top: 2px; } .mesa.pc.hist.cel .ce-tx em { display: none; }
+.mesa.pc.hist.cel .hist-turno { max-width: 104px; }
+/* habilidade: o anel dentro do painel de cada um; o nome e o texto abrem no toque */
+.mesa.pc.hist.cel .cap-hab { z-index: 32; } .mesa.pc.hist.cel .cap-hab .ch-tx { display: none; }
+.mesa.pc.hist.cel .cap-hab.meu { left: calc(100 * var(--vw) - 177px); top: calc(var(--c-info) + 4px); bottom: auto; }
+.mesa.pc.hist.cel .cap-hab.deles { left: calc(100 * var(--vw) - 253px); right: auto; top: 27px; }
+.mesa.pc.hist.cel .cap-hab .ch-anel { width: 42px; height: 42px; } .mesa.pc.hist.cel .cap-hab .ch-ic { width: 33px; height: 33px; } .mesa.pc.hist.cel .cap-hab .ch-ic img { max-width: 22px; max-height: 24px; }
+.mesa.pc.hist.cel .cap-hab.deles .ch-anel { width: 36px; height: 36px; } .mesa.pc.hist.cel .cap-hab.deles .ch-ic { width: 28px; height: 28px; }
+.mesa.pc.hist.cel:has(> .cap-hab) .op-cab .pac .trilho { display: none !important; } .mesa.pc.hist.cel:has(> .cap-hab) .meu-info .pac { padding-right: 48px; }
+.mesa.pc.hist.cel:has(> .cap-hab) .pac span::before { content: none; }
+/* termostato da nave */
+.mesa.pc.hist.cel .cap-termo { left: 120px; right: 80px; translate: 0 -50%; height: 42px; padding: 0 5px; gap: 5px; justify-content: space-between; } .mesa.pc.hist.cel .cap-termo button { width: 32px; height: 32px; flex: none; }
+.mesa.pc.hist.cel .ct-mostra { flex: 1; padding: 2px 7px; column-gap: 6px; height: 34px; justify-content: center; } .mesa.pc.hist.cel .ct-mostra b { font-size: 22px; grid-row: auto; } .mesa.pc.hist.cel .ct-mostra small, .mesa.pc.hist.cel .ct-dono small { display: none; } .mesa.pc.hist.cel .ct-nivel { align-self: center; } .mesa.pc.hist.cel .ct-nivel i { width: 6px; }
+.mesa.pc.hist.cel .ct-dono { padding: 0; } .mesa.pc.hist.cel .ct-dono img { width: 30px; height: 30px; }
+.mesa.pc.hist.cel:has(> .cap-termo) .cap-ev { left: 76px; right: auto; padding: 2px; border-radius: 50%; } .mesa.pc.hist.cel:has(> .cap-termo) .ce-tx { display: none; }
+.mesa.pc.hist.cel:has(> .cap-termo) .hist-turno :is(small, b) { display: none; } .mesa.pc.hist.cel:has(> .cap-termo) .hist-turno { padding: 6px 9px; }
+.mesa.pc.hist.cel .cap-comb, .mesa.pc.hist.cel .op-cab .cap-comb { left: 122px; right: auto; top: 4px; gap: 2px; } .mesa.pc.hist.cel .cap-comb img { height: 16px; } .mesa.pc.hist.cel .cap-comb b { font-size: 14px; }
+/* faixa do acontecimento e corte da habilidade */
+html.cel .cap-faixa { height: auto; min-height: 150px; padding: 14px 0; } html.cel .cap-faixa .cf-obj { left: 17%; width: 96px; height: 110px; } html.cel .cap-faixa .cf-tx { position: relative; left: 34%; right: auto; width: 62%; top: 0; translate: none; } html.cel .cap-faixa b { font-size: 24px; } html.cel .cap-faixa p { font-size: 16px; } html.cel .cap-faixa small { font-size: 13px; }
+html.cel .cap-corte { height: calc(34 * var(--vh)); bottom: calc(30 * var(--vh)); } html.cel .cc-corpo { left: -4%; height: calc(46 * var(--vh)); max-width: 56%; } html.cel .cap-corte.deles .cc-corpo { right: -4%; } html.cel .cc-tx { left: 45%; right: 4%; } html.cel .cap-corte.deles .cc-tx { left: 4%; right: 45%; } html.cel .cc-tx b { font-size: 26px; } html.cel .cc-tx em { font-size: 17px; }
+html.cel .cap-jan .cj-habs { grid-template-columns: minmax(0, 1fr); }
+/* cara a cara antes dos dados */
+html.cel .cara-hist .cc-nome { padding: calc(12 * var(--vh)) 12px calc(4 * var(--vh)); } html.cel .cara-hist .cc-nome b { font-size: calc(8 * var(--vw)); } html.cel .cara-hist .cc-nome span { font-size: 15px; } html.cel .cara-hist .cc-lado.esq .cc-nome { padding-right: 15%; } html.cel .cara-hist .cc-lado.dir .cc-nome { padding-left: 15%; }
+html.cel .cara-hist .cc-titulo { white-space: normal; width: calc(84 * var(--vw)); box-sizing: border-box; padding: 14px 12px; } html.cel .cara-hist .cc-titulo b { font-size: 22px; }
+html.cel .cara-hist .cc-fala, html.cel .cara-hist .cc-fala.longa { max-width: calc(66 * var(--vw)); font-size: 16px; padding: 10px 14px; border-radius: 13px; } html.cel .cara-hist .cc-fala.esq { left: 12px; bottom: calc(25 * var(--vh)); } html.cel .cara-hist .cc-fala.dir { right: 12px; bottom: calc(42 * var(--vh)); }
+html.cel .cara-hist .cc-fala::after { border-width: 9px !important; border-color: transparent transparent #fffaf0 !important; bottom: 100% !important; top: auto; } html.cel .cara-hist .cc-fala.esq::after { right: auto; left: 26px; } html.cel .cara-hist .cc-fala.dir::after { left: auto; right: 26px; }
+/* cenas do meio e do fim, na largura da tela */
+html.cel .cena-hist .ch-quadro { width: calc(100 * var(--vw)) !important; border-radius: 0; } html.cel .cena-hist .ch-legenda { top: calc(66 * var(--vh)); width: calc(90 * var(--vw)); font-size: 18px; } html.cel .cena-hist .ch-texto { top: calc(17 * var(--vh)) !important; padding: 0 14px; } html.cel .cena-hist .ch-texto b { font-size: 30px !important; }
+html.cel .hist-pc .fim-md .fm-jogs { gap: 14px; } html.cel .hist-pc .fim-md .fm-j { min-width: 0; gap: 10px; flex-direction: column; text-align: center; } html.cel .hist-pc .fim-md .fm-j .av { width: 92px; height: 92px; } html.cel .hist-pc .fim-md .fm-j b { font-size: 21px; } html.cel .hist-pc .fim-md:not(.fim-4) .fm-titulo { font-size: calc(18 * var(--vw)); }
+/* nome da Sincro: em duas linhas, sem passar da borda (v175) */
+html.cel .sincro-nome { width: calc(92 * var(--vw)); white-space: normal; top: calc(72 * var(--vh)); } html.cel .sincro-nome b { font-size: 32px; line-height: 1.1; text-wrap: balance; }

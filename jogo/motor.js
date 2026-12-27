@@ -71,10 +71,8 @@
   const REDE = new Proxy({}, { get: (_, k) => (tela.REDE || {})[k], set: (_, k, v) => { if (tela.REDE) tela.REDE[k] = v; return true; } });
 
   const NOMES = ['Carlos', 'Virna', 'Pedro', 'Milena'];
-  // Paciência do começo: com 3 ou 4 jogadores, um pouco menos (a partida em grupo não se arrasta)
-  // v170: na mesa de 3 ou 4 do computador todo mundo começa com a Paciência inteira (8000 no padrão)
-  const mesaDeQuatro = (n, o) => n > 2 && o === cfg && o.modo !== 'online' && !globalThis.HISTORIA_DUELO && !!(tela.mesaNova && tela.mesaNova());
-  const pacInicial = (n, o = cfg) => Math.max(2000, o.paciencia - (o.pacGrupo && !mesaDeQuatro(n, o) ? 500 * Math.max(0, n - 2) : 0));
+  // v170: todo mundo começa com a Paciência inteira (8000 no padrão), de 2 a 4 pessoas
+  const pacInicial = (n, o = cfg) => Math.max(2000, o.paciencia);
   const GATILHO = { ataque: 'quando te atacarem', invocacao: 'quando alguém invocar', ativacao: 'quando alguém ativar uma carta', livre: 'a qualquer momento',
     // v166 (Modo História): gatilhos das cartas novas
     dano: 'quando você perder Paciência', destruido: 'quando um Personagem seu for para o Cemitério', cura: 'quando o adversário recuperar Paciência', compra: 'quando o adversário comprar por efeito', fimTurno: 'no fim do turno do adversário' };
@@ -242,7 +240,7 @@
   // v142 (Modo História): a Batalha pode ser travada (Toque de Recolher) ou encerrada no meio (Hora da Janta!)
   const travaBatalha = P => !S || !S.nova ? '' : P.semBatalha === S.turno ? 'Toque de recolher' : S.fimBatalha === S.turno ? 'A batalha acabou' : '';
   const nEsp = () => (S && S.esp) || nEspNovo();
-  const temJogada = () => !cfg.jogadas || (S && S.nova) || S.jogadas < cfg.jogadas; // v169: a mesa de 3 e 4 no computador não tem limite de jogadas, como no Modo História
+  const temJogada = () => !cfg.jogadas || (S && S.nova) || S.jogadas < cfg.jogadas; // sem limite de jogadas
   /* Chamado (Invocação Especial): o Personagem cujo texto cita alguém entra da mão, sem sacrifício e sem
      gastar a Invocação Normal, se esse alguém estiver para cima no seu campo. Um Chamado por turno; gasta 1 jogada. */
   const chamaNomes = c => c.tipo !== 'parente' ? [] : [...new Set([].concat(c.chama || [], ...habs(c).filter(h => h.fx === 'casal').map(h => h.nomes || [])))];
@@ -398,10 +396,10 @@
     P.paciencia -= n;
     if (!S.maiorDano || n > S.maiorDano.n) S.maiorDano = { n, id: P.id, nome: P.nome };
     est(P, 'sofrido', n);
-    if (S.jogadores.length > 2) { // v170: na mesa de 3 ou 4, guarda de quem veio o golpe (para o fim do duelo)
+    if (S.jogadores.length > 2 || (S.nova && !S.historia)) { // v170: fora da história, guarda de quem veio o golpe (para o fim do duelo)
       const q = como === 'custo' || como === 'lugar' ? null : como === 'batalha' ? (S.briga || []).find(id => id !== P.id) : S.causador;
       P.tirou = q != null && q !== P.id ? q : null;
-      if (P.tirou != null) { const o = J(q); est(o, 'causado', n); if (!o.golpeMax || n > o.golpeMax.n) o.golpeMax = { n, em: P.id }; }
+      if (P.tirou != null) { const o = J(q); if (S.jogadores.length > 2) est(o, 'causado', n); if (!o.golpeMax || n > o.golpeMax.n) o.golpeMax = { n, em: P.id }; }
     }
     if (P.duelista && !P.duelista.usada) carregarDuelista(P, n);
     if (S.jogadores.length === 2) { const o = S.jogadores.find(x => x !== P); est(o, 'causado', n); if (!o.maiorGolpe || n > o.maiorGolpe) o.maiorGolpe = n; }
@@ -2259,7 +2257,8 @@
       const ms = AUTO && typeof location !== 'undefined' && /[?&]semente=(\d+)/.exec(location.search); if (ms) semente = +ms[1] >>> 0;
       nomes = [cfg.eu, ...NOMES.filter(n => n !== cfg.eu).slice(0, cfg.adversarios)];
     }
-    const esp = nEspNovo();
+    // v175: o modelo antigo acabou. Todo duelo usa as regras atuais, em qualquer aparelho (computador, celular, online e história)
+    const nova = true, esp = nEspNovo();
     S = {
       esp,
       jogadores: nomes.map((nome, id) => ({ id, nome, paciencia: pacInicial(nomes.length), baralho: [], mao: [], monstros: Array(esp).fill(null), fundo: Array(esp).fill(null), cemiterio: [], fora: false, atacadoPor: new Set(), palpite: null, silencio: -1 })),
@@ -2267,19 +2266,18 @@
       log: [], ui: { botoes: [] }, fim: false, nDec: 0, pacInicio: pacInicial(nomes.length),
       humanos: new Set(on ? on.humanos.map(n => nomes.indexOf(n)) : [0]),
       historia: HIST || null, termo: null,
-      // v167: a mesa de 3 ou 4 no computador joga com as regras e o ritmo do duelo do Modo História (o celular e o online seguem como sempre)
-      nova: !!HIST || ((!on || on.nova) && nomes.length > 2 && !!(tela.mesaNova && tela.mesaNova())),
+      nova,
     };
     // cada um joga com o baralho do seu mundo (no online, quem criou a sala escolhe para as pessoas e para os robôs)
-    // v171: os temas novos (MUNDOS_PC) só existem na mesa de 3 ou 4 do computador
+    // v171: os temas novos (MUNDOS_PC) só existem fora da história
     const vale = m => !!MUNDOS[m] && prontoM(m) && (!(globalThis.MUNDOS_PC || {})[m] || (S.nova && !HIST));
     const prontos = Object.keys(MUNDOS).filter(vale);
-    // v172: 'mistura' (cartas de todos os mundos) também só na mesa de 3 ou 4 do computador
-    const mundoDe = P => { const m = S.humanos.has(P.id) ? cfg.mundo : cfg.mundoRobos; if (m === 'mistura' && S.nova && !HIST && globalThis.baralhoMistura) return m; return m === 'surpresa' ? prontos[Math.floor(Math.random() * prontos.length)] : (vale(m) ? m : 'familia'); };
+    // v172: 'mistura' (cartas de todos os mundos) também só fora da história
+    const mundoDe = P => { const m = S.humanos.has(P.id) ? cfg.mundo : cfg.mundoRobos; if (m === 'mistura' && S.nova && !HIST && globalThis.baralhoMistura) return m; return m === 'surpresa' ? prontos[Math.floor(sorte() * prontos.length)] : (vale(m) ? m : 'familia'); };
     // v166: "Duelar de novo" joga o mesmo capítulo com outro sorteio de cartas
     const vez = HIST ? (HIST.vezes = (HIST.vezes || 0) + 1) - 2 : -1, sorteado = HIST && (vez >= 0 && HIST.outros && HIST.outros.length ? HIST.outros[vez % HIST.outros.length] : HIST.baralhos);
     if (HIST) for (const P of S.jogadores) { P.attr = 'familia'; P.mundo = HIST.mundo || 'fantasia'; P.lado = HIST.lados[P.nome]; P.baralho = embaralhar(sorteado[P.nome].filter(id => CARTAS[id]).map(id => novaCarta(id, P.id))); }
-    else for (const P of S.jogadores) { const mm = mundoDe(P); let L = comSorte(() => mm === 'mistura' ? baralhoMistura(cfg.baralho) : baralhoDoMundo(mm, cfg.baralho)); if (mm === 'mistura') P.extraIds = L.extra; else if (S.nova && globalThis.comDuplas) L = comDuplas(L, L.mundo || 'familia'); P.attr = L.attr; P.mundo = L.mundo || 'familia'; P.baralho = embaralhar(L.map(id => novaCarta(id, P.id))); }
+    else for (const P of S.jogadores) { const mm = mundoDe(P); let L = comSorte(() => mm === 'mistura' ? baralhoMistura(cfg.baralho) : baralhoDoMundo(mm, cfg.baralho)); if (mm === 'mistura') P.extraIds = L.extra; else if (S.nova && globalThis.comDuplas) { const L0 = L; L = comSorte(() => comDuplas(L0, L0.mundo || 'familia')); } P.attr = L.attr; P.mundo = L.mundo || 'familia'; P.baralho = embaralhar(L.map(id => novaCarta(id, P.id))); }
     // v151: no Modo História, a 2ª cópia (4ª, ...) de uma carta com fotoB usa a segunda versão da arte (pedido de 19/12: artes mais variadas dos 4)
     if (HIST) for (const P of S.jogadores) { const n = {}; for (const c of P.baralho) if (c.fotoB) c.arteB = ((n[c.id] = (n[c.id] || 0) + 1) % 2 === 0); }
     log(S.historia && S.historia.titulo ? `${S.historia.capitulo ? S.historia.capitulo + ': ' : ''}${S.historia.titulo}.` : S.jogadores.map(P => `${P.nome}: ${MUNDOS[P.mundo] || 'Mistura'}`).join(' · ') + '.');

@@ -35,7 +35,7 @@ Fase atual: **juntar histórias, pessoas e fotos** na Coletânea. As cartas vêm
 
 ## Mesa de teste (jogo)
 
-- `jogo/` (GitHub Pages): protótipo do duelo no celular em pé, contra robôs. `cartas.js` tem as cartas da família; `motor.js` tem as regras (estado, ações, efeitos, robôs e turno), sem nada de tela; `jogo.js` tem a tela (desenho, animações, sons e toques). O motor pede tudo o que é visual à `tela` (`Motor.ligar` no jogo.js).
+- `jogo/` (GitHub Pages): o duelo, no computador e no celular, contra robôs ou online. `cartas.js` tem as cartas da família; `motor.js` tem as regras (estado, ações, efeitos, robôs e turno), sem nada de tela; `jogo.js` tem a tela (desenho, animações, sons e toques). O motor pede tudo o que é visual à `tela` (`Motor.ligar` no jogo.js).
 - Teste das regras no terminal: `node ferramentas/duelo_teste.js <semente> <jogadores> <partidas>` roda partidas inteiras entre robôs. No navegador (localhost), `?robo&semente=N` repete a mesma partida.
 - Cada carta liga a sua arte pelo campo `foto` (o nome do arquivo, sem extensão). As **artes** das cartas (os desenhos do Gemini) ficam no site, em `jogo/artes/`: o Carlos liberou (17/12/2026). As **fotos** originais continuam fora do repositório.
 - Depois de baixar artes novas, rode `python -I ferramentas/artes_jogo.py`: ele copia, reduzidas, só as artes que as cartas usam e atualiza `jogo/artes/lista.js`. Toda arte nova pede uma carta em `cartas.js`.
@@ -55,10 +55,10 @@ Fase atual: **juntar histórias, pessoas e fotos** na Coletânea. As cartas vêm
 **Lista completa de tudo o que o Carlos pediu: `docs/PEDIDOS-CARLOS.md`.** Leia antes de começar, faça sem perguntar de volta e marque o que terminar.
 
 **Leis (20/12/2026):**
-1. **Agora só se mexe no Modo História, Carlos x Virna, 1x1, no computador.** Tudo novo fica atrás de `hist()` (JS) / `.mesa.hist` (CSS). Em 26/12/2026 ele pediu também a **mesa de 3 e 4 pessoas no computador**, igual ao duelo da história (`quatro()` no JS, `.mesa.pc.hist.m4` no CSS). As outras mesas (celular, online e 1x1 de sempre) não mudam.
+1. **Agora só se mexe no Modo História, Carlos x Virna, 1x1, no computador.** Tudo novo fica atrás de `hist()` (JS) / `.mesa.hist` (CSS). Em 26/12/2026 ele pediu também a **mesa de 3 e 4 pessoas no computador**, igual ao duelo da história (`quatro()` no JS, `.mesa.pc.hist.m4` no CSS). Em 27/12/2026 ele pediu para levar tudo a **todos os duelos** e, no mesmo dia, que o duelo antigo deixe de existir **em qualquer aparelho**: "é pra ser sempre o atual e com as regras atuais, independente". **Esta lei acabou para o duelo: há uma mesa só, e toda mudança vale para computador e celular.**
 2. **Não supor nada: pesquisar antes.** Antes de dizer "no Master Duel é assim", olhar as imagens e o vídeo que o Carlos mandou (`C:\Users\vinic\Videos\2026-12-19 12-34-28.mp4`, o mod em `C:\Users\vinic\OneDrive\Documentos\Yugioh`) ou buscar. Exemplo do erro: no Master Duel o campo do adversário **não** fica menor nem mais longe; os dois campos têm praticamente o mesmo tamanho.
 
-Regras fixas: o celular em pé está perfeito e não se mexe (no computador, tudo atrás de `pc()` / `html.pc` / `.mesa.pc`); nunca reverter sem perguntar; testar 1x1 (e 4 jogadores quando mexer fora do Modo História).
+Regras fixas: nunca reverter sem perguntar; testar 1x1 e 4 jogadores, no computador e no celular (em pé e deitado). Os menus do celular continuam os dele.
 
 Feito na v116 (20/12/2026): bordas de ação no estilo Master Duel (dourado = dá para ativar, azul forte = dá para invocar ou agir, azul fraco = Truque/Indireta que só dá para baixar, sem borda = sem ação), correndo como fluxo de energia (errado: o Carlos quer chama parada, corrigido na v117); carta da mão sobe com o mouse; painel da carta à esquerda (nome, carta pequena com nível/ATQ/DEF, faixa do tipo, texto); pouso em um movimento só, sem riscos de luz; rostos de reação de Carlos e Virna (dor, vitória, susto) com balão; cenário do Trono em 2K.
 
@@ -294,6 +294,24 @@ Feito na v173 (26/12/2026, `?v=221`), sons da mesa de 3 e 4 do computador (achad
 Feito em 26/12/2026 (`?v=223`), a pedido do Carlos: o Modo História e a mesa de 3 e 4 do computador tocam **sempre e só** os sons do Master Duel (`jogo/sons-md/`, lista `MD_SONS`, um arquivo por ação), inclusive vitória, derrota e a contagem da Paciência. O código não usa mais a pasta `jogo/sons/`. Sem a `sons-md` (no site), toca o som sintetizado (`SINT`).
 
 Feito em 26/12/2026 (`?v=224`), correção da v172: na mesa de 3 e 4, as cartas dos adversários voltaram a aparecer **inteiras** (nome, moldura e texto), no voo e no campo; esconder o texto tinha sido ideia minha, e o Carlos viu como defeito. No baralho extra, clicar numa carta abre ela inteira e, ao fechar, a janela volta no mesmo ponto; **só o botão** faz a Sincro ou o Casamento (sem dois cliques).
+
+Feito na v174 (27/12/2026, `?v=225`), pelo pedido do Carlos ("os modos de duelo estão diferentes entre si... atualize tudo"): **todo duelo no computador usa a mesma mesa**, de 2 a 4 pessoas, contra robô, online ou na história.
+- `S.nova` vale em qualquer duelo no computador (`tela.mesaNova`), e não só com 3 ou 4. `quatro()` continua sendo só a mesa com mais de 2 pessoas (`.m4`); **`semCap()`** é a mesa nova fora da história, de 2 a 4: use ele para o que não é do capítulo (fim do duelo `fim4`, roupa normal nas reações, cenário).
+- 1x1 contra o robô: 8 baralhos (com Mistura, Ninja e Heroínas), Sincros e Fusões pelo baralho extra, sem limite de jogadas, fim com retrato e destaques.
+- Online: a sala joga na mesa nova só quando **todos** estão no computador e na mesma versão do jogo (`REDE.mesas`, `salaNova`, `on.nova`); com um celular na sala, vale a mesa clássica para todos, porque as regras têm que ser iguais em todos os aparelhos. A sala avisa qual mesa é. Quem cria a sala no computador agora escolhe os baralhos.
+- Online: tudo o que é sorteio de regra usa `sorte()`/`comSorte()`, nunca `Math.random`. O baralho "Surpresa" dava um baralho diferente em cada aparelho e o duelo saía de sincronia (defeito antigo, corrigido). Teste: `node ferramentas/online_teste.js [semente] [pessoas] [robôs] [partidas] [mundo]`.
+- História: botão de zoom no campo do adversário e Esc cancela a escolha de alvo, como na mesa de 4.
+- Carta da Sincro que ficava presa na tela para quem trocava de aba no meio da animação: com a aba escondida os quadros param e o duelo segue; efeito que cria coisas no meio do passo precisa conferir se já acabou (`acabou` em `efeitos-historia.js`).
+- Regras das mesas clássicas (celular e sala mista) iguais às de antes, com os mesmos digitais.
+
+Feito na v175 (27/12/2026, `?v=239`), pelo pedido do Carlos ("entrando pelo celular fica o modelo antigo de duelo, mas ele não é pra existir mais"): **um duelo só, em todo aparelho.** Onde as notas acima dizem "só no computador" ou "o celular não muda", isso acabou.
+- Regras: `S.nova` é sempre verdadeiro. Saíram as opções de espaços, jogadas por turno, Paciência no grupo e tipo de mesa. Celular tem Mistura, Ninja, Heroínas, Sincros, Fusões pelo baralho extra e 8000 de Paciência.
+- Tela: a mesa é sempre `.mesa.pc.hist`. `cel()` diz se a tela é estreita; aí entra o arranjo em pé (`.mesa.cel`, `html.cel`, medidas em `tamanhosCel()`): adversário em cima, linha do meio, seu campo, seu painel com as pilhas e a mão. Com 3 ou 4 pessoas, cada adversário é uma faixa. **Ao criar janela ou efeito novo, confira também em 390 x 760.**
+- Celular deitado (`cfg.tela`): usa a mesa larga do computador; `ajustarTela()` muda a largura da página para 1280 só durante o duelo.
+- Medidas de tela: use `VW()`/`VH()` no JS e `calc(N * var(--vw))` no CSS, nunca `innerWidth` nem `vw` puro (a página pode estar girada). Texto solto na mesa passa por `cabeX(d)`, para não sair pela borda.
+- Online: celular e computador jogam na mesma sala. Todos precisam estar na mesma versão (`?v=` do jogo.js); a sala avisa quem precisa recarregar.
+- **Não teste a sala online com `?robo`:** o robô gasta o sorteio da partida só no aparelho dele, e os dois se desencontram (uma pessoa não gasta). Para conferir a sala, jogue por cliques nas duas abas, ou use o `online_teste.js`, que já desconta isso.
+- Testes sem o modo antigo: `node ferramentas/duelo_teste.js [semente] [jogadores] [partidas] [mundo]`. Os digitais `98917442` e `cf547e06` não valem mais.
 
 **Cenas da história (20/12/2026):** cenas animadas da própria história (não de cenário), na abertura de cada capítulo e maiores no meio do duelo. **Nelas aparecem só o Carlos e a Virna**: nunca Pedro, Milena nem outra pessoa. Prompts em `acervo/PROMPTS-CENAS.txt`.
 Pendente (lista completa em `docs/PEDIDOS-CARLOS.md`):

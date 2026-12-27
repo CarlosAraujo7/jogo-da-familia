@@ -8,8 +8,15 @@ Para o agente que for trabalhar:
 - Ao terminar, mude o status aqui e no `CLAUDE.md`.
 - Pergunte só se uma regra fixa (abaixo) impedir, ou se dois pedidos se contradisserem.
 
-Os pedidos de regra, efeito e mesa feitos para o celular ou para 4 jogadores contam também para o Modo História, sempre que fizerem sentido no 1x1 do computador.
+Os pedidos de regra, efeito e mesa feitos para o celular ou para 4 jogadores contam para todos os duelos: desde 27/12 há um duelo só.
 Nomes: neste arquivo, só Carlos, Virna, Pedro e Milena aparecem com o nome real; os outros usam os apelidos das cartas. No jogo, o `jogo/nomes.js` mostra os nomes liberados em 24/12/2026.
+
+## Todos os modos de duelo iguais (pedido de 27/12/2026, v174)
+
+- [x] 1x1 contra o robô com a mesa, as regras, os baralhos e o fim da mesa de 4.
+- [x] Online com 2 pessoas (e com 3 ou 4) na mesma mesa, quando todos estão no computador.
+- [x] Modo História com o que faltava (zoom do campo do adversário, Esc na escolha de alvo).
+- [x] O duelo antigo não existe mais em aparelho nenhum (27/12): "é pra ser sempre o atual e com as regras atuais, independente". O celular, em pé e deitado, e a sala online com celular usam a mesa e as regras atuais. Feito na v175 (`?v=239`); falta testar num celular de verdade e o Carlos aprovar.
 
 ## Mesa de 3 e 4 pessoas no computador (pedidos de 26/12/2026, v169)
 
@@ -73,13 +80,13 @@ Feito na v172 (`?v=220`), publicada no site em 26/12/2026 com o sim do Carlos, j
 
 ## Leis e regras fixas
 
-- **Lei 1 (20/12):** só se mexe no **Modo História, Carlos x Virna, 1x1, no computador**. Tudo novo fica atrás de `hist()` (JS) ou `.mesa.hist` (CSS). As outras mesas (o celular, os 4 jogadores e a mesa de sempre) não mudam.
+- **Lei 1 (20/12):** só se mexe no **Modo História, Carlos x Virna, 1x1, no computador**. Tudo novo fica atrás de `hist()` (JS) ou `.mesa.hist` (CSS). As outras mesas (o celular, os 4 jogadores e a mesa de sempre) não mudam. (Acabou em 27/12: há um duelo só, em todo aparelho.)
 - **Lei 2 (20/12):** não supor nada, pesquisar antes. Fontes:
   - o vídeo `C:\Users\vinic\Videos\2026-12-19 12-34-28.mp4`;
   - o mod do Master Duel em `C:\Users\vinic\OneDrive\Documentos\Yugioh`;
   - os prints que o Carlos mandar;
   - busca na internet.
-- O celular em pé está perfeito: não se mexe.
+- O celular em pé está perfeito: não se mexe. (Mudou em 27/12: o duelo do celular é o atual.)
 - Nunca reverter sem perguntar qual versão.
 - A pasta `acervo/` fica como está, fora do Git (20/12).
 - Repositório público:

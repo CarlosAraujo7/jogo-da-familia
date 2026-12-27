@@ -109,6 +109,7 @@ window.EfeitosHistoria = function (T) {
       return d;
     });
     if (som.sincroAneis) som.sincroAneis(SAI / 1000);
+    let acabou = false; // com a aba escondida os quadros param e o duelo segue: na volta, a carta não pode nascer depois da limpeza
     let nova = null, nome = null, nasceu = false, vai = false, sorte = false;
     const t0 = { v: performance.now() };
     // pontos de luz que passam por você (o fundo anda para a frente; acelera quando os anéis saem)
@@ -145,6 +146,7 @@ window.EfeitosHistoria = function (T) {
     const segura = setTimeout(() => acaba(), VAI + 1500);
     try {
       PART.itens.push({ passo(cx, dt, agora) {
+        if (acabou && !nasceu) return false;
         const t = agora - t0.v;
         if (t >= NASCE - ms(330) && !sorte && som.sincroNasce) { sorte = true; som.sincroNasce(); }
         if (t >= NASCE && !nasceu) nascer();
@@ -213,6 +215,7 @@ window.EfeitosHistoria = function (T) {
       partRodar();
       await fim;
     } finally {
+      acabou = true;
       clearTimeout(segura);
       removeEventListener('pointerdown', pular, true);
       cartas.forEach(c => c.remove());

@@ -1,7 +1,7 @@
 /* Duelo em Família · baralhos que fazem sentido (v171).
    Depois de sortear, confere o que cada carta pede (buscar alguém, chamar um parceiro, "com a Virna no campo", fortalecer
    um tipo...) e garante que isso exista no próprio baralho. O que falta entra no lugar das cartas mais soltas; o que não tem
-   como ser atendido sai. Usado na mesa de 3 e 4 pessoas do computador e no Modo História; as outras mesas não passam por aqui.
+   como ser atendido sai. Usado em todos os duelos.
    Carregar depois das cartas. No terminal: node ferramentas/baralhos_teste.js */
 (() => {
   const PAPEL = { Carlos: 'O Dono da Casa', Virna: 'Grande Amor', Pedro: 'O Hóspede', Milena: 'Prima' }, QUATRO = Object.keys(PAPEL);
