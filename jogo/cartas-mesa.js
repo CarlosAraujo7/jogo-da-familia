@@ -1,5 +1,5 @@
 /* Duelo em Família · cartas dos duelos fora da história (v169; desde a v175, em qualquer aparelho).
-   O Modo História não usa nada daqui.
+   O Modo História não usa nada daqui (mas as cartas dele entram nos baralhos daqui: veja cartasDaHistoria).
    - Sincros de amigos (Carlos e Pedro), de primas (Virna e Milena) e de quem estiver por perto;
      "pede" são os nomes que os materiais precisam ter (um de cada). Com "juntos" (a Reunião do Grupo Chaves), os quatro
      precisam estar no campo, de qualquer estrela, e uma carta de dupla vale pelos dois.
@@ -62,7 +62,7 @@
       L[k] = id;
     }
     // v171: e o que cada carta pede (quem ela busca, chama ou fortalece) precisa estar no baralho
-    const B = window.Baralhos, pool = window.DECKS[mundo] ? window.DECKS[mundo].map(x => x[0]) : Object.keys(CARTAS).filter(id => !CARTAS[id].mundo);
+    const B = window.Baralhos, pool = window.DECKS[mundo] ? [...window.DECKS[mundo].map(x => x[0]), ...window.cartasDaHistoria(mundo)] : Object.keys(CARTAS).filter(id => !CARTAS[id].mundo);
     const N = B ? B.arrumar([...L.filter(x => doPar.has(x)), ...L.filter(x => !doPar.has(x))], pool, { fixas: L.filter(x => doPar.has(x)).length, mesa: true }) : L;
     N.attr = lista.attr; N.mundo = lista.mundo;
     return N;
@@ -80,7 +80,7 @@
     const n = tamanho || 40, r = Math.random, B = window.Baralhos, C = window.CARTAS;
     const mix = L => { L = [...L]; for (let i = L.length - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [L[i], L[j]] = [L[j], L[i]]; } return L; };
     const pronto = m => !window.mundoPronto || window.mundoPronto(m), mundo = id => C[id].mundo === 'mesa' ? 'familia' : C[id].mundo || 'familia';
-    const todas = Object.keys(C).filter(id => !C[id].historia && !C[id].ficha && pronto(mundo(id)));
+    const daHist = new Set(window.cartasDaHistoria()), todas = Object.keys(C).filter(id => (!C[id].historia || daHist.has(id)) && !C[id].ficha && pronto(mundo(id)));
     const sai = [], tem = id => sai.includes(id);
     for (const p of ['Carlos', 'Virna', 'Pedro', 'Milena']) for (const [nivel, q] of [[4, 2], [3, 1]]) {
       const usados = new Set();

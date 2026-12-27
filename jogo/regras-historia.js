@@ -2,14 +2,14 @@
    O Carlos pediu cartas com efeitos variados mesmo, e não só "anulo o ataque e destruo o monstro". Aqui fica o que cada efeito faz
    (FX), quando ele não pode ser usado (CONDICAO) e o que o robô sabe dele (BOT: usar na vez dele, responder, em quem mirar).
    Os gatilhos, as cartas contínuas, as fichas e as marcas (preso, bomba, isca, férias...) ficam no motor.js.
-   Carregar depois do motor.js. Nada daqui vale nas outras mesas: nenhuma carta delas usa estes efeitos. */
+   Carregar depois do motor.js. Desde a v177 as cartas da história também entram nos outros duelos, com 2 a 4 pessoas. */
 (() => {
   'use strict';
   const M = globalThis.Motor; if (!M || !M.BOT) return;
   const { FX, CONDICAO, BOT, atk, def, dano, curar, comprar, destruir, tirar, paraCemiterio, noCampo, log, flutuar, elDe, elJog, render, espera, chamadoFx, momento, usarHab,
     adversarios, vivos, humano, decidir, escolherAlvo, embaralhar, sorte, alvosPossiveis, valorMonstro, novaFicha, limparMarcas, botAlvo, som, CANCELA, habs } = M;
   const S = new Proxy({}, { get: (_, k) => M.S[k], set: (_, k, v) => { M.S[k] = v; return true; } });
-  const J = i => M.S.jogadores[i], adv = P => adversarios(P).reduce((a, b) => b.paciencia > a.paciencia ? b : a); // v167: com mais gente na mesa, quem está na frente
+  const J = i => M.S.jogadores[i], adv = (P, E) => E && E.de && E.de !== P && !E.de.fora ? E.de : adversarios(P).reduce((a, b) => b.paciencia > a.paciencia ? b : a, adversarios(P)[0]); // com mais gente na mesa: quem causou a resposta; senão, quem tem mais Paciência
   const N = (e, padrao) => e.carta.n || padrao;
   const noEspaco = () => !!M.S.historia && M.S.historia.mundo === 'espaco';
 
@@ -54,7 +54,9 @@
   }
   const noCemiterio = P => P.cemiterio.filter(c => c.tipo === 'parente' && !c.fusao && !c.sincro);
   // "neste turno" vale para o turno do adversário que está correndo; na sua vez, vale para o próximo dele
-  const turnoDele = P => (S.vez === P.id ? S.turno + 1 : S.turno);
+  const turnoDele = (P, X) => (S.vez === P.id ? M.proximaVez(X) : S.turno);
+  // o turno em que acaba o próximo turno do P (se ele estiver jogando, este mesmo)
+  const fimDaVez = P => (S.vez === P.id ? S.turno : M.proximaVez(P));
   const ev = e => e.evento || {};
   const mudaAtq = (c, n) => { c.buffAtk = (c.buffAtk || 0) + n; aviso(elDe(c), `${n < 0 ? '−' : '+'}${Math.abs(n)} ATQ`, n < 0 ? 'dano' : 'cura'); };
 
@@ -154,12 +156,12 @@
       c.fixo = { atk: ((c.fixo && c.fixo.atk) || 0) + A - atk(c), def: ((c.fixo && c.fixo.def) || 0) + D - def(c) }; log(`${c.nome} ficou igualzinho a ${a.nome}: ATQ ${atk(c)}, DEF ${def(c)}.`); aviso(elDe(c), 'Igualzinho!', 'cura'); await render();
     },
     temperar: async e => { const c = e.carta.fonte; if (!c || !noCampo(c)) return; c.fixo = { atk: ((c.fixo && c.fixo.atk) || 0) + N(e, 400), def: (c.fixo && c.fixo.def) || 0 }; log(`${c.nome} ganhou ${N(e, 400)} de ATQ de vez.`); aviso(elDe(c), `+${N(e, 400)} ATQ de vez`, 'cura'); await render(); },
-    atropelar: async e => { const c = ev(e).caiu; if (c) await dano(adv(e.jogador), Math.max(100, Math.floor(c.atk / 2))); },
+    atropelar: async e => { const c = ev(e).caiu; if (c) await dano(S.jogadores.length > 2 && c.dono !== e.jogador.id && !J(c.dono).fora ? J(c.dono) : adv(e.jogador), Math.max(100, Math.floor(c.atk / 2))); },
     // ---------- marcas ----------
-    bomba: async e => { const c = e.alvo; if (!noCampo(c)) return; c.bomba = { em: S.vez === c.dono ? S.turno : S.turno + 1, n: N(e, 500) }; log(`${noEspaco() ? 'A panela' : 'O barril'} ficou no colo de ${c.nome}: estoura no fim do próximo turno de ${J(c.dono).nome}.`); aviso(elDe(c), noEspaco() ? 'Vai estourar!' : 'Pavio aceso!', 'dano'); await render(); },
+    bomba: async e => { const c = e.alvo; if (!noCampo(c)) return; c.bomba = { em: fimDaVez(J(c.dono)), n: N(e, 500), mundo: e.carta.mundo }; log(`${e.carta.mundo === 'espaco' ? 'A panela' : 'O barril'} ficou no colo de ${c.nome}: estoura no fim do próximo turno de ${J(c.dono).nome}.`); aviso(elDe(c), e.carta.mundo === 'espaco' ? 'Vai estourar!' : 'Pavio aceso!', 'dano'); await render(); },
     esquecer: async e => { const c = e.alvo; if (!noCampo(c)) return; c.esqueceu = true; log(`${c.nome} esqueceu o que ia fazer: fica sem efeito.`); if (N(e, 0)) mudaAtq(c, -N(e, 0)); aviso(elDe(c), 'Esqueceu!', 'dano'); await render(); },
     provocar: async e => {
-      const c = e.alvo, t = turnoDele(e.jogador); if (!noCampo(c)) return; c.isca = t; c.defAte = { n: N(e, 800), ate: t };
+      const c = e.alvo; if (!noCampo(c)) return; const t = S.jogadores.length > 2 ? M.proximaVez(e.jogador) - 1 : S.vez === e.jogador.id ? S.turno + 1 : S.turno; c.isca = t; c.defAte = { n: N(e, 800), ate: t };
       const E = ev(e); if (E.tipo === 'ataque' && E.alvoJogador === e.jogador && E.alvo !== c) { E.alvo = c; log(`O ataque mudou de rumo: agora é em ${c.nome}.`); }
       log(`${c.nome} chamou a briga para si (+${N(e, 800)} de DEF).`); aviso(elDe(c), 'Vem em mim!', 'info'); await render();
     },
@@ -171,9 +173,9 @@
       const c = e.alvo; if (!noCampo(c)) return; const X = J(c.dono);
       if (c.ficha) { log(`${c.nome} foi e não voltou.`); paraCemiterio(c); await render(); return; }
       tirar(c); limparMarcas(c); Object.assign(c, { moita: false, defesa: false, buffAtk: 0, volta: null });
-      (M.S.ferias = M.S.ferias || []).push({ c, turno: S.turno + (S.vez === X.id ? 2 : 3) }); log(`${c.nome} saiu de férias e volta daqui a pouco.`); await render();
+      (M.S.ferias = M.S.ferias || []).push({ c, turno: M.proximaVez(X) + (S.vez === X.id ? 0 : S.jogadores.length) }); log(`${c.nome} saiu de férias e volta daqui a pouco.`); await render();
     },
-    calar: async e => { const X = adv(e.jogador); X.calado = turnoDele(e.jogador); log(`${X.nome} não pode usar Truques ${X.calado === S.turno ? 'neste turno' : 'no próximo turno'}.`); aviso(elJog(X), 'Silêncio!', 'info'); await render(); },
+    calar: async e => { const X = adv(e.jogador, ev(e)); X.calado = turnoDele(e.jogador, X); log(`${X.nome} não pode usar Truques ${X.calado === S.turno ? 'neste turno' : 'no próximo turno'}.`); aviso(elJog(X), 'Silêncio!', 'info'); await render(); },
     // ---------- fichas ----------
     fichas: async e => {
       const P = e.jogador; let n = 0; for (let k = 0; k < N(e, 2) && vaga(P) >= 0; k++) { await entra(P, novaFicha(e.carta.qualFicha, P.id), { defesa: true, quieto: k > 0, semResposta: true }); n++; }
@@ -205,7 +207,7 @@
       const c = novaFicha('bau', P.id); await entra(P, c, { defesa: true, log: 'O baú abriu a boca: era um Personagem!', semResposta: true }); if (E.tipo === 'ataque') E.alvo = c;
     },
     prender: async e => {
-      const E = ev(e), a = E.atacante || e.alvo; if (E.tipo === 'ataque') E.anulado = true; if (!noCampo(a)) return; a.preso = S.turno + (S.vez === a.dono ? 2 : 1);
+      const E = ev(e), a = E.atacante || e.alvo; if (E.tipo === 'ataque') E.anulado = true; if (!noCampo(a)) return; a.preso = M.proximaVez(J(a.dono));
       log(`${a.nome} ficou preso: não ataca, não muda de posição e não usa efeito até o fim do próximo turno dele.`); aviso(elDe(a), 'Preso!', 'info'); await render();
     },
     devolverAtacante: async e => { const E = ev(e); E.anulado = true; if (E.atacante) await FX.devolverInvocado({ ...e, evento: { carta: E.atacante } }); },
@@ -226,15 +228,15 @@
     // ---------- respostas a outras coisas ----------
     tambemCompro: async e => comprar(e.jogador, Math.min(3, ev(e).n || 1), false, true),
     xarope: async e => { const E = ev(e); log('Trocaram o xarope: o que era cura virou dano.'); if (E.jogador && !E.jogador.fora) await dano(E.jogador, 2 * E.n); },
-    troco: async e => { const n = Math.min(N(e, 1500), ev(e).n || 0); if (n) await dano(adv(e.jogador), n); },
+    troco: async e => { const n = Math.min(N(e, 1500), ev(e).n || 0); if (n) await dano(adv(e.jogador, ev(e)), n); },
     cofrinho: async e => { const n = Math.floor((ev(e).n || 0) / 2); if (n) await curar(e.jogador, n); if (!e.jogador.fora) await comprar(e.jogador, 1, false, true); },
     voltaJa: async e => {
       const P = e.jogador, c = (ev(e).cartas || []).filter(x => P.cemiterio.includes(x) && !x.ficha).sort((a, b) => b.atk - a.atk)[0]; if (!c || vaga(P) < 0) return nada(P, 'Não deu tempo de voltar.');
-      await entra(P, c, { log: `${c.nome} pediu só mais cinco minutinhos e voltou.` }); c.quebraFim = S.vez === P.id ? S.turno : S.turno + 1;
+      await entra(P, c, { log: `${c.nome} pediu só mais cinco minutinhos e voltou.` }); c.quebraFim = fimDaVez(P);
     },
     cansar: async e => {
       const X = ev(e).de || adv(e.jogador), L = X.monstros.filter(m => m && m.atacouEm === S.turno); if (!L.length) return;
-      for (const m of L) { m.defesa = true; m.preso = S.turno + 2; aviso(elDe(m), 'Cansou!', 'info'); } log(`${L.map(m => m.nome).join(', ')} cansou de tanto atacar: não faz nada no próximo turno.`); som.posicao(); await render();
+      for (const m of L) { m.defesa = true; m.preso = M.proximaVez(X); aviso(elDe(m), 'Cansou!', 'info'); } log(`${L.map(m => m.nome).join(', ')} cansou de tanto atacar: não faz nada no próximo turno.`); som.posicao(); await render();
     },
     apagaTudo: async e => {
       const L = vivos().flatMap(X => X.monstros.filter(m => m && !m.moita && !m.ficha)); if (!L.length) return;
@@ -242,7 +244,7 @@
     },
     // na vez do outro, o seu mais forte dá um golpe
     contraAtaque: async e => {
-      const P = e.jogador, X = adv(P), a = maisForte(deFrente(P).filter(m => !(m.preso >= S.turno))); if (!a || X.fora) return nada(P, 'Ninguém para sair da emboscada.');
+      const P = e.jogador, X = adv(P, ev(e)), a = maisForte(deFrente(P).filter(m => !(m.preso >= S.turno))); if (!a || X.fora) return nada(P, 'Ninguém para sair da emboscada.');
       const L = X.monstros.filter(Boolean), b = L.filter(m => valorMonstro(m) < atk(a)), alvo = L.length ? (b.length ? maisForte(b) : null) : null; if (L.length && !alvo) return nada(P, `${a.nome} olhou o campo e preferiu esperar.`);
       const era = a.defesa; a.defesa = false; await render(); log(`${a.nome} saiu da emboscada e atacou ${alvo ? (alvo.moita ? 'um Personagem virado' : alvo.nome) : X.nome + ' direto'}.`);
       await M.golpearHist(P, a, X, alvo, {}); if (noCampo(a)) a.defesa = era; await render();
@@ -271,6 +273,8 @@
       const P = e.jogador; if (!P.mao.length) return; const c = await escolhe(P, [...P.mao], e.carta, 'Escolha 1 carta para descartar', pior(P)); paraCemiterio(c); som.cemiterio(); log(`${P.nome} descartou ${c.nome}.`); await render();
       if (!noCampo(e.alvo)) return; if (M.tela.passoFx) await M.tela.passoFx('meteoro', { P, alvo: e.alvo }); await destruir(e.alvo);
     },
+    // v178: puxa a Plateia (só na campanha da banda; nos outros duelos a carta usa o que está em foraDaHistoria)
+    plateia: async e => { await M.puxarPlateia(e.jogador, N(e, 1)); },
     curarPorDano: async e => curar(e.jogador, N(e, 500)),
   });
 
@@ -320,7 +324,7 @@
     imitar: P => (temAdv(P) ? '' : 'Não tem quem imitar'),
     fichas: P => (vaga(P) >= 0 ? '' : 'Campo cheio'),
     maisUm: P => (P.mao.some(c => c.tipo === 'parente') ? '' : 'Ninguém na mão para invocar'),
-    calar: P => (adv(P).calado >= turnoDele(P) ? 'Já está em silêncio' : ''),
+    calar: (P, c, E) => (adv(P, E).calado >= turnoDele(P, adv(P, E)) ? 'Já está em silêncio' : ''),
     descartaDestroi: P => (P.mao.length ? '' : 'Precisa de 1 carta para descartar'),
     copiaPirata: P => (vaga(P) >= 0 ? '' : 'Campo cheio'),
     entraNaFrente: (P, c) => (vaga(P) >= 0 && P.mao.some(m => m.tipo === 'parente' && (m.nivel || 4) <= (c.nivelMax || 4)) ? '' : 'Ninguém na mão para entrar'),

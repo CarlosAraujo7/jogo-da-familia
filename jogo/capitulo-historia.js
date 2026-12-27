@@ -39,9 +39,17 @@ window.CapituloHistoria = function (T) {
     const bt = d => { const porque = M.podeTermo(eu(), d), ok = !porque && livre; return `<button data-acao="termo" data-d="${d}"${ok ? '' : ' disabled'} aria-label="${d > 0 ? 'Esquentar' : 'Esfriar'} 1 nível${porque ? ': ' + esc(porque) : ''}" title="${esc(porque || (d > 0 ? 'Esquentar 1 nível' : 'Esfriar 1 nível'))}">${img(d > 0 ? 'chama' : 'floco')}</button>`; };
     return `<div class="cap-termo ${minha ? 'comigo' : D ? 'com-ele' : ''}" data-n="${K.n}">${bt(-1)}<div class="ct-mostra"><b>${M.graus()}<sup>°</sup></b><span class="ct-nivel">${[-2, -1, 0, 1, 2].map(i => `<i${i === K.n ? ' class="on"' : ''}></i>`).join('')}</span><small>${contaTermo(K.n)}</small></div>${bt(1)}<span class="ct-dono">${D ? T.retrato(D) || '' : img('controle')}<small>${D ? 'com o controle' : 'ninguém pegou'}</small></span></div>`;
   }
+  // v178, a campanha da Música: a plateia na linha entre os campos. O seu lado é o da esquerda; 3 passos enchem um lado
+  const comQuem = n => n === 0 ? 'A plateia está dividida' : n > 0 ? (n >= M.PLATEIA.max ? 'A plateia está toda com você' : `Com você: ${n} de ${M.PLATEIA.max}`) : (-n >= M.PLATEIA.max ? `Toda com ${esc(outro(eu()).nome)}` : `Com ${esc(outro(eu()).nome)}: ${-n} de ${M.PLATEIA.max}`);
+  function htmlPlateia() {
+    if (!S().plateia) return '';
+    const n = M.plateia(eu()), max = M.PLATEIA.max, E = eu(), O = outro(E);
+    const passos = Array.from({ length: max * 2 + 1 }, (_, i) => { const k = max - i, on = k > 0 ? n >= k : k < 0 ? n <= k : n === 0; return `<i class="${k > 0 ? 'meu' : k < 0 ? 'dele' : 'meio'}${on ? ' on' : ''}${k === n ? ' aqui' : ''}"></i>`; }).join('');
+    return `<button class="cap-plat ${n > 0 ? 'comigo' : n < 0 ? 'com-ele' : ''}" data-acao="capitulo" data-n="${n}" aria-label="${comQuem(n)}. Ver como funciona"><span class="cp-rosto meu">${T.retrato(E) || ''}</span><span class="cp-meio"><span class="cp-trilho">${passos}<span class="cp-gente" style="--p:${(max - n) / (max * 2) * 100}%">${img('plateia')}</span></span><small>${comQuem(n)}</small></span><span class="cp-rosto dele">${T.retrato(O) || ''}</span></button>`;
+  }
   function html() {
     const s = S(); if (!s.historia) return '';
-    return (s.evento ? htmlEvento(s.evento) : '') + s.jogadores.map(htmlHab).join('') + htmlTermo();
+    return (s.evento ? htmlEvento(s.evento) : '') + s.jogadores.map(htmlHab).join('') + htmlTermo() + htmlPlateia();
   }
   // depois de cada desenho da mesa: casas na mira, combustível nos painéis, escuro e temperatura
   const TELA = {};
@@ -94,7 +102,8 @@ window.CapituloHistoria = function (T) {
   /* ===== janelas ===== */
   // quanto falta de cada objetivo: [quanto já fez, quanto precisa] ou o texto de como está agora
   const ANDA = { sincro: (e) => [e.sincros, 1], direto: e => [e.diretos, 2], golpeao: (e, P) => [Math.min(2500, P.maiorGolpe || 0), 2500], chefe: e => [e.setes, 1], habilidade: e => [e.duelista, 1], desvio: e => [e.desvios, 2],
-    folga: (e, P) => `agora você tem ${P.paciencia}`, rapido: () => `rodada ${S().volta} de 7`, controle: (e, P) => S().termo && S().termo.dono === P.id ? 'está com você' : 'está com o outro lado', graus23: () => `agora está em ${M.graus()} graus` };
+    folga: (e, P) => `agora você tem ${P.paciencia}`, rapido: () => `rodada ${S().volta} de 7`, controle: (e, P) => S().termo && S().termo.dono === P.id ? 'está com você' : 'está com o outro lado', graus23: () => `agora está em ${M.graus()} graus`,
+    bis: e => [e.bis, 1], truques: e => [e.truques, 6], plateia: (e, P) => { const n = M.plateia(P); return n > 0 ? 'está do seu lado' : n < 0 ? 'está com o outro lado' : 'está dividida'; } };
   function anda(id) { const P = eu(), f = ANDA[id]; if (!f) return ''; const r = f((S().est || {})[P.id] || {}, P); if (typeof r === 'string') return r; const n = r[0] || 0; return n >= r[1] ? 'feito' : `${n} de ${r[1]}`; }
   function verCapitulo() {
     const s = S(), H = s.historia, E = s.evento, O = H.objetivos || [], I = H.objetivosId || [];
@@ -102,6 +111,7 @@ window.CapituloHistoria = function (T) {
     T.abrirCamada(`<div class="fundo-escuro"><div class="painel cap-jan"><h3>${esc(H.titulo || H.capitulo || 'O capítulo')}</h3>
       ${E ? `<section class="cj-ev"><span class="ce-ic">${img(icone(E.fx))}</span><div><h4>${esc(E.nome)}</h4><p>${esc(E.texto)}</p><small>A cada ${E.cada} turnos. Acontece ${falta(E)}.</small></div></section>` : ''}
       ${s.termo ? `<section class="cj-ev"><span class="ce-ic">${img('controle')}</span><div><h4>O ar-condicionado</h4><p>Cada nível de calor dá 200 de ATQ e tira 200 de DEF de todo mundo; no frio é o contrário. Quem está com o controle muda 1 nível por turno, e quem perde Paciência em batalha perde o controle.</p><small>${M.graus()} graus: ${contaTermo(s.termo.n)}</small></div></section>` : ''}
+      ${s.plateia ? `<section class="cj-ev"><span class="ce-ic">${img('plateia')}</span><div><h4>A plateia</h4><p>Cada Truque que você usa puxa a plateia 1 passo para o seu lado, e tirar Paciência do outro em batalha também. Se ela estiver toda com você no começo do seu turno, pede bis: 1 Truque do seu Cemitério volta para a mão (ou você compra 1 carta), e ela volta para o meio.</p><small>${comQuem(M.plateia(eu()))}</small></div></section>` : ''}
       ${O.length ? `<section class="cj-est"><h4>Estrelas do capítulo</h4><ul>${O.map((t, i) => { const a = i ? anda(I[i - 1]) : ''; return `<li class="${a === 'feito' ? 'feito' : ''}"><i>★</i><span>${esc(t)}</span><small>${esc(a)}</small></li>`; }).join('')}</ul></section>` : ''}
       <section class="cj-habs">${s.jogadores.filter(P => P.duelista).map(P => `<div class="${deles(P) ? 'deles' : 'meu'}"><span class="ce-ic">${img(icone(P.duelista.id))}</span><div><small>${esc(P.nome)} · ${estadoHab(P)}</small><h4>${esc(P.duelista.nome)}</h4><p>${esc(P.duelista.texto)}</p></div></div>`).join('')}</section></div></div>`);
   }
@@ -346,7 +356,7 @@ window.CapituloHistoria = function (T) {
   // o corte: a pessoa inteira entra na frente da faixa, com o nome da habilidade e a frase dela
   // olha: para que lado a arte está virada (−1 esquerda, 1 direita); quem entra olha sempre para o texto
   async function corte(P, D) {
-    const d = document.createElement('div'), meu = !deles(P), corpo = T.corpo(P, 'ataque'), s = meu ? -1 : 1, olha = /carlos-(bem|mal)|virna-mal/.test(corpo) && !/espaco-carlos/.test(corpo) ? -1 : /espaco-carlos/.test(corpo) ? 0 : /espaco-virna/.test(corpo) ? -1 : 1; d.className = `cap-corte ${meu ? 'meu' : 'deles'} ${P.lado}`;
+    const d = document.createElement('div'), meu = !deles(P), corpo = T.corpo(P, 'ataque'), s = meu ? -1 : 1, olha = /carlos-(bem|mal)|virna-mal/.test(corpo) && !/(espaco|musica)-/.test(corpo) ? -1 : /espaco-carlos/.test(corpo) ? 0 : /espaco-virna|musica-/.test(corpo) ? -1 : 1; d.className = `cap-corte ${meu ? 'meu' : 'deles'} ${P.lado}`;
     d.innerHTML = `<i></i>${corpo ? `<img class="cc-corpo" src="${corpo}" alt=""${olha === s ? ' style="scale: -1 1"' : ''}>` : ''}<div class="cc-tx"><small>Habilidade de duelista</small><b>${esc(D.nome)}</b><em>${esc(D.fala)}</em></div>`; document.body.append(d); som('golpeFaixa', P.lado === 'mal' ? 'trevas' : 'luz');
     const curva = 'cubic-bezier(.15,.8,.25,1)', f = d.querySelector('i'), c = d.querySelector('.cc-corpo'), x = d.querySelector('.cc-tx');
     f.animate([{ clipPath: meu ? 'inset(0 100% 0 0)' : 'inset(0 0 0 100%)' }, { clipPath: 'inset(0 0 0 0)' }], { duration: 300, easing: curva, fill: 'both' });
@@ -390,8 +400,27 @@ window.CapituloHistoria = function (T) {
     const U = linha().U, e = mesa.querySelector('.cap-termo .ct-dono'), r = e && e.getBoundingClientRect(), c = r && { x: r.left + r.width / 2, y: r.top + r.height / 2 }, A = de ? painel(de) : c, B = painel(P); if (!A || !B) return;
     som('golpeSolta', 'voo'); await voa('controle', A, B, { D: 460, l0: U * .5, l1: U * .5, giro: 7, arco: .2, brilho: OURO }); som('bip'); const a = B; cena(ms(420), (cx, t, u) => { soma(cx); luz(cx, a.x, a.y, U * (.6 + u), OURO, .45 * (1 - u)); });
   }
+  /* ===== a plateia (campanha da Música) ===== */
+  const ondePlateia = () => { const e = mesa.querySelector('.cap-plat .cp-gente'), r = e && e.getBoundingClientRect(); return r && { x: r.left + r.width / 2, y: r.top + r.height / 2, w: r.width, el: e }; };
+  // anda até a casa nova, com quem puxou torcendo
+  async function plateiaFx(antes, n, P) {
+    if (!T.hist() || T.auto()) return;
+    const a = ondePlateia(); if (!a) return;
+    const k = P0 => (P0.id === 0 ? 1 : -1), max = M.PLATEIA.max, pos = v => (max - v * k(eu())) / (max * 2) * 100, m = M.plateia(P), U = linha().U;
+    som(m >= max ? 'torcida' : 'marcar');
+    a.el.animate([{ left: pos(antes) + '%' }, { left: pos(n) + '%' }], { duration: ms(420), easing: 'cubic-bezier(.3,.7,.3,1)', fill: 'both' }); await espera(ms(260));
+    const b = ondePlateia(); if (b) gotas(b.x, b.y - U * .2, U * .7, 'nota', m >= max ? 12 : 4, .7); await espera(ms(m >= max ? 420 : 120));
+  }
+  // "Mais um! Mais um!": a plateia inteira pula e o bis chega na mão
+  async function bisFx(P) {
+    if (!T.hist() || T.auto()) return;
+    await T.livre(); const L = linha(), l = L.U * 3.2, D = ms(1500); som('torcida');
+    mostra('plateia', D, t => ({ x: L.x, y: L.y + L.U * .7 - Math.abs(Math.sin(t / ms(150))) * L.U * .34, l: l * eo(t / ms(220)), antes: cx => { soma(cx); luz(cx, L.x, L.y, l * .8, OURO, .4 * some(t, D, ms(260))); } }), 220);
+    cena(D, (cx, t) => letra(cx, 'MAIS UM!', L.x, L.y - L.U * 1.15, L.U * .72 * mix(1.5, 1, eo(t / ms(200))), -.03, '#ffe27a', '#4a1430', Math.min(1, t / ms(120)) * some(t, D, ms(240)), 'Anton,Impact,sans-serif'));
+    await espera(ms(780)); const a = mao(P); if (a) await rio(L, a, PAL.divino, { D: 400, w: L.U, peca: 'nota', n: 10 }); await espera(ms(200));
+  }
   // fora do duelo (voltou ao menu ou recomeçou): tira o que ficou preso na tela
   const limpar = () => { for (const k in TELA) { TELA[k].remove(); delete TELA[k]; } };
 
-  return { html, depois, clique, desviar, verCapitulo, verHab, escolherCarta, escolherOpcao, eventoFx, duelistaFx, duelistaPronto, termoFx, controleFx, limpar, EV, HB, icone: D => img(icone(D.id)) };
+  return { html, depois, clique, desviar, verCapitulo, verHab, escolherCarta, escolherOpcao, eventoFx, duelistaFx, duelistaPronto, termoFx, controleFx, plateiaFx, bisFx, limpar, EV, HB, kit: { mostra, linha, some, voa, chuva, arcos, casa, cartasDe, emBando, vivos, outro, som, mg }, icone: D => img(icone(D.id)) };
 };

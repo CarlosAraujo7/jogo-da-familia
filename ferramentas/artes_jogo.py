@@ -36,7 +36,7 @@ def chave(stem):
 
 
 def usadas():
-    js = ''.join((RAIZ / 'jogo' / f).read_text(encoding='utf-8') for f in ('cartas.js', 'cartas-historia.js', 'cartas-historia-espaco.js', 'cartas-mesa.js') if (RAIZ / 'jogo' / f).exists())
+    js = ''.join((RAIZ / 'jogo' / f).read_text(encoding='utf-8') for f in ('cartas.js', 'cartas-historia.js', 'cartas-historia-espaco.js', 'cartas-historia-musica.js', 'cartas-mesa.js') if (RAIZ / 'jogo' / f).exists())
     nomes = set()
     for campo in re.findall(r"foto(?:B|H)?: (\[[^\]]*\]|'[^']*')", js):
         nomes.update(chave(n) for n in re.findall(r"'([^']+)'", campo))
@@ -77,7 +77,7 @@ def chefes():
 
 def temas():
     """v171: os temas novos (jogo/cartas-temas.js) montam o nome da arte no código; quem responde é o node: [todas, as de tela cheia]."""
-    js = ("globalThis.window=globalThis;for(const f of ['cartas','cartas-historia','cartas-historia-espaco','cartas-temas'])require('./jogo/'+f+'.js');"
+    js = ("globalThis.window=globalThis;for(const f of ['cartas','cartas-historia','cartas-historia-espaco','cartas-historia-musica','cartas-temas'])require('./jogo/'+f+'.js');"
           "const m=c=>MUNDOS_PC[c.mundo],T=[...Object.values(CARTAS),...Object.values(FICHAS),...Object.values(SINCROS)].filter(m).map(c=>c.foto);"
           "console.log(JSON.stringify([T,Object.keys(GOLPES_TEMAS).filter(i=>GOLPES_TEMAS[i].chefe).map(i=>(CARTAS[i]||SINCROS[i]).foto)]))")
     t, g = json.loads(subprocess.run(['node', '-e', js], cwd=RAIZ, capture_output=True, text=True, encoding='utf-8', check=True).stdout)
@@ -206,7 +206,7 @@ def campos():
     # v126: Carlos e Virna de corpo inteiro (corpo-<quem>-<bem|mal>-<jeito>), gerados em fundo verde: tira o verde
     import numpy as np
     for arq in arquivos():
-        m = re.match(r'(corpo-(?:espaco-)?[a-z]+-(?:bem|mal)-[a-z]+)\.(png|jpe?g)$', arq.name)
+        m = re.match(r'(corpo-(?:espaco-|musica-)?[a-z]+-(?:bem|mal)-[a-z]+)\.(png|jpe?g)$', arq.name)
         if not arq.is_file() or not m:
             continue
         alvo = RE / (m.group(1) + '.webp')
@@ -344,6 +344,27 @@ ROSTOS = {
     'espaco-virna-mal-dor': ('corpo-espaco-virna-mal-dor', 490, 345, 265),
     'espaco-virna-mal-susto': ('corpo-espaco-virna-mal-susto', 408, 325, 280),
     'espaco-virna-mal-vitoria': ('corpo-espaco-virna-mal-vitoria', 385, 220, 280),
+    # campanha da música (27/12/2026), também medidos na arte inteira
+    'musica-carlos-bem-calma': ('ficha-musica-carlos', 432, 181, 220),
+    'musica-carlos-mal-calma': ('ficha-musica-carlos-mal', 430, 208, 220),
+    'musica-virna-bem-calma': ('ficha-musica-virna', 441, 169, 236),
+    'musica-virna-mal-calma': ('ficha-musica-virna-mal', 438, 192, 230),
+    'musica-carlos-bem-ataque': ('corpo-musica-carlos-bem-ataque', 441, 253, 250),
+    'musica-carlos-bem-dor': ('corpo-musica-carlos-bem-dor', 514, 235, 265),
+    'musica-carlos-bem-susto': ('corpo-musica-carlos-bem-susto', 414, 240, 260),
+    'musica-carlos-bem-vitoria': ('corpo-musica-carlos-bem-vitoria', 408, 245, 280),
+    'musica-carlos-mal-ataque': ('corpo-musica-carlos-mal-ataque', 427, 356, 235),
+    'musica-carlos-mal-dor': ('corpo-musica-carlos-mal-dor', 324, 303, 250),
+    'musica-carlos-mal-susto': ('corpo-musica-carlos-mal-susto', 400, 255, 265),
+    'musica-carlos-mal-vitoria': ('corpo-musica-carlos-mal-vitoria', 390, 316, 255),
+    'musica-virna-bem-ataque': ('corpo-musica-virna-bem-ataque', 469, 321, 255),
+    'musica-virna-bem-dor': ('corpo-musica-virna-bem-dor', 461, 242, 275),
+    'musica-virna-bem-susto': ('corpo-musica-virna-bem-susto', 408, 242, 275),
+    'musica-virna-bem-vitoria': ('corpo-musica-virna-bem-vitoria', 377, 211, 275),
+    'musica-virna-mal-ataque': ('corpo-musica-virna-mal-ataque', 442, 311, 255),
+    'musica-virna-mal-dor': ('corpo-musica-virna-mal-dor', 269, 277, 265),
+    'musica-virna-mal-susto': ('corpo-musica-virna-mal-susto', 408, 277, 265),
+    'musica-virna-mal-vitoria': ('corpo-musica-virna-mal-vitoria', 382, 271, 265),
 }
 
 
@@ -367,7 +388,7 @@ def rostos():
     L = 184
     for nome, (origem, x, y, lado) in ROSTOS.items():
         f = RE / (origem + '.webp')
-        inteira = origem.startswith(('corpo-espaco-', 'ficha-'))
+        inteira = origem.startswith(('corpo-espaco-', 'corpo-musica-', 'ficha-'))
         if inteira or not f.exists():
             f = next((a for a in arquivos() if a.stem == origem), None)
         if not f:

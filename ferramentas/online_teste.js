@@ -1,14 +1,15 @@
 /* Teste do duelo online no terminal, sem navegador nem internet: cada pessoa roda o seu próprio motor (como cada aparelho
    faz) e só as decisões passam de um para o outro. A cada decisão, os aparelhos têm que estar iguais: Paciência, cartas,
    campo e o próximo sorteio. As pessoas jogam cartas ao acaso, para passar por mais regras que o robô.
-   Uso: node ferramentas/online_teste.js [semente] [pessoas] [robôs] [partidas] [mundo] */
+   Uso: node ferramentas/online_teste.js [semente] [pessoas] [robôs] [partidas] [mundo]
+   Modo História na sala (v176): node ferramentas/online_teste.js 1 2 0 36 historia:fantasia (cada partida é um capítulo, nas duas versões) */
 'use strict';
 const path = require('path'), fs = require('fs'), vm = require('vm');
 const [semente0, pessoas, robos, partidas] = [2, 3, 4, 5].map((i, k) => +(process.argv[i] || [1, 2, 0, 20][k]));
-const MUNDO = process.argv[6] || 'familia';
+const MUNDO = process.argv[6] || 'familia', HISTORIA = /^historia:/.test(MUNDO) ? MUNDO.slice(9) : null;
 const raiz = path.join(__dirname, '..', 'jogo'), NOMES = ['Carlos', 'Virna', 'Pedro', 'Milena'].slice(0, pessoas + robos);
 const REGRAS = { paciencia: 8000, baralho: 40, maoInicial: 5, compra: 1, limiteMao: 6, jogadas: 4, espacos: 8, invocacoes: 1, chegada: true, dado: false, fimBaralho: 'reembaralhar', apanhei: true, vitimismo: true, pacGrupo: true, mundo: MUNDO, mundoRobos: MUNDO, tempo: 15 };
-const FONTES = ['artes/lista.js', 'cartas.js', 'cartas-historia.js', 'cartas-historia-espaco.js', 'cartas-temas.js', 'cartas-mesa.js', 'baralhos.js', 'motor.js', 'regras-historia.js'].map(f => {
+const FONTES = ['artes/lista.js', 'cartas.js', 'cartas-historia.js', 'cartas-historia-espaco.js', 'cartas-historia-musica.js', 'cartas-temas.js', 'cartas-mesa.js', 'baralhos.js', 'motor.js', 'regras-historia.js', ...(HISTORIA ? fs.readdirSync(path.join(raiz, '../historia')).filter(f => /^campanha.*\.js$/.test(f)).sort((x, y) => x.length - y.length).map(f => '../historia/' + f) : [])].map(f => {
   let t = fs.readFileSync(path.join(raiz, f), 'utf8');
   // só aqui: deixa ler e devolver a sorte da partida (a escolha de uma pessoa não gasta sorteio)
   if (f === 'motor.js') { const a = 'get seq() { return seq; }'; if (!t.includes(a)) throw Error('motor.js mudou: ajuste este teste'); t = t.replace(a, a + ', get semente() { return semente; }, set semente(v) { semente = v; }'); }
@@ -41,10 +42,18 @@ function jogadaAoAcaso(M, P, r) {
     if (S.batalha && !M.podeAtacar(P, c)) { const a = M.alvosDeAtaque(P, c), T = [...[...a.uids].map(u => S.todas.get(u)), ...[...a.jogs].map(j => S.jogadores[j])]; if (T.length) { const t = um(T), at = { a: 'atacar', c, alvoJ: t.uid ? S.jogadores[t.dono] : t, alvoC: t.uid ? t : null }; L.push(at, at, at, at); } }
   }
   for (const F of M.extraPronto(P)) { const C = M.combosExtra(P, F); if (C.length) { const x = { a: F.sincro ? 'sincro' : 'casar', c: F, mats: um([...C]) }; L.push(x, x, x); } }
+  // v176: o que é do capítulo também passa pela rede (habilidade, controle do ar, desviar da casa marcada)
+  if (P.duelista && !M.podeDuelista(P)) { const D = P.duelista, T = D.alvo ? M.alvosPossiveis(P, D.alvo, D) : [undefined]; if (T.length) L.push({ a: 'duelista', alvo: um(T) }); }
+  if (S.termo) for (const d of [-1, 1]) if (!M.podeTermo(P, d)) L.push({ a: 'termo', d });
   if (!L.length || r() < .06) return S.batalha ? { a: 'encerrar' } : (S.batalha = true, jogadaAoAcaso(M, P, r));
   return um(L);
 }
 
+// v176: o capítulo desta partida (os 9 em ordem, primeiro com o Carlos no bem, depois com a Virna)
+function capituloDe(semente) {
+  const g = A[0].g, C = Object.values(g.CAMPANHAS).find(K => K.id === HISTORIA || K.mundo === HISTORIA), L = Object.keys(C.capitulos), i = semente - semente0;
+  return JSON.parse(JSON.stringify(g.montarDuelo(C, { cap: L[i % L.length], bem: Math.floor(i / L.length) % 2 ? 'Virna' : 'Carlos', semente: 's' + semente })));
+}
 function partida(semente) {
   const fila = new Map(), espera = new Map(), usos = {}; let nDecs = 0;
   const publica = (n, m) => { fila.set(n, m); (espera.get(n) || []).forEach(f => f(m)); espera.delete(n); };
@@ -76,7 +85,7 @@ function partida(semente) {
       nEspNovo: () => 5, REDE: { on: true }, fimDeJogo: () => ok(M.S), mostrarErro: falha,
       turnoHumano: async P => { for (let q = 0; q < 60 && !P.fora && !S().fim; q++) { const c = await decidir(P, 'cmd', () => q > 45 ? { a: 'encerrar' } : jogadaAoAcaso(M, P, r)); if (c.a === 'encerrar') break; await M.rodar(P, c); } },
     }, { ...REGRAS, modo: 'online' });
-    M.novoJogo({ semente, regras: REGRAS, nomes: NOMES, humanos: NOMES.slice(0, pessoas), eu: NOMES[k] });
+    M.novoJogo({ semente, regras: REGRAS, nomes: NOMES, humanos: NOMES.slice(0, pessoas), eu: NOMES[k], historia: HISTORIA ? { ...capituloDe(semente), eu: NOMES[k] } : null });
   }));
   let t; const limite = new Promise((_, f) => { t = setTimeout(() => f(Error('travou: ninguém decide há 15 s')), 15000); });
   return Promise.race([Promise.all(fins), limite]).finally(() => clearTimeout(t)).then(F => {

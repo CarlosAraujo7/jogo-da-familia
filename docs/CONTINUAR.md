@@ -4,10 +4,11 @@
 
 Leia antes: `CLAUDE.md` (leis e histórico de cada versão), `docs/PEDIDOS-CARLOS.md` (tudo o que ele pediu) e `docs/HISTORIA.md` (as campanhas).
 
+- **v176 a v178 (27/12/2026, `?v=243`, no site desde 27/12/2026, com o sim do Carlos):** dados só com o criador da sala, história online (Carlos x Virna), regras conferidas, cartas das campanhas em todos os duelos e a campanha 3, "Só Mais Uma". Detalhes em "Feito na v176 a v178" no `CLAUDE.md`. Falta testar a sala da história em dois aparelhos de verdade.
 - **v175 (27/12/2026, `?v=239`, no site desde o mesmo dia, com o sim do Carlos):** um duelo só, em todo aparelho. O celular joga na mesma mesa e com as mesmas regras do computador, em pé, deitado e na sala online. Detalhes em "Feito na v175" no `CLAUDE.md`. Testado só em tela de celular simulada: falta um celular de verdade.
 - **v174 (27/12/2026, `?v=225`, publicada junto com a v175):** todo duelo no computador (1x1, online e história) na mesma mesa da de 3 e 4. Detalhes em "Feito na v174" no `CLAUDE.md`. Teste do online: `node ferramentas/online_teste.js 1 2 0 20 mistura`.
 - **v173 no site (26/12/2026, `?v=221`)**, com o sim do Carlos, junto com a v170, a v171 e a v172; o que mudou está em "Feito na v172" e "Feito na v173" no `CLAUDE.md`.
-- **v171 (26/12/2026, na branch `modo-historia`; publicar pede o sim do Carlos):** escudo que fica, textos e baralhos coerentes, Sincro e Casar pelo baralho extra, e os temas Ninja e Heroínas (`jogo/cartas-temas.js`) na mesa de 3 e 4 do computador. Teste: `node ferramentas/duelo_teste.js 1 4 60 ninja` (ou `heroi`). Detalhes no `CLAUDE.md`.
+- **v171 (26/12/2026, no site desde 27/12/2026, com o sim do Carlos):** escudo que fica, textos e baralhos coerentes, Sincro e Casar pelo baralho extra, e os temas Ninja e Heroínas (`jogo/cartas-temas.js`) na mesa de 3 e 4 do computador. Teste: `node ferramentas/duelo_teste.js 1 4 60 ninja` (ou `heroi`). Detalhes no `CLAUDE.md`.
 - **v170 (26/12/2026, na branch `modo-historia`; o site ainda está na v169, e publicar pede o sim do Carlos):** ajustes da mesa de 3 e 4: menu, 8000 de Paciência, Sincro dos quatro, artes nítidas, rachaduras, selos, destaque da vez e tela do fim. Detalhes no `CLAUDE.md`.
 - **v169 (26/12/2026, no site desde o mesmo dia, com o sim do Carlos):** a mesa de 3 e 4 pessoas do computador também está no foco. As cartas só dela ficam em `jogo/cartas-mesa.js`; teste as regras com `node ferramentas/duelo_teste.js 1 4 60 familia` (ou `fantasia`, `musica`, `espaco`).
 - **Foco:** o duelo, igual no computador e no celular (história, 1x1, 3 e 4 pessoas e online), na branch `modo-historia`.
@@ -37,12 +38,13 @@ Leia antes: `CLAUDE.md` (leis e histórico de cada versão), `docs/PEDIDOS-CARLO
 | `jogo/cenas-novas.js` | cena de cada carta da v166, golpes das pessoas novas, moeda, dado, barril, pedágio |
 | `jogo/imersao-historia.js`, `jogo/falas-historia.js` | rostos que reagem, falas, cara a cara, cenário vivo, clímax |
 | `jogo/capitulo-historia.js` | acontecimento, habilidade, termostato, estrelas na tela |
-| `historia/campanha.js`, `historia/campanha-espaco.js` | textos, caminhos, baralhos e regras de cada capítulo |
+| `jogo/musica-historia.js` | acontecimentos, habilidades, golpes e cenas da campanha da Música |
+| `historia/campanha.js`, `historia/campanha-espaco.js`, `historia/campanha-musica.js` | textos, caminhos, baralhos e regras de cada capítulo |
 
 ### O que falta
 1. **Vídeos das cenas da nave** (18, um por capítulo e versão), se o Carlos quiser: a linha "Animação" de cada cena está na PARTE 11 de `acervo/PROMPTS-HISTORIA.txt`. As artes definitivas das duas campanhas estão prontas (26/12/2026).
 2. **O Carlos aprovar** a história do espaço, os nomes dos golpes e as falas, que foram inventados.
-3. **Terceira campanha** (Música): proposta em `docs/HISTORIA.md`, esperando o Carlos aprovar. As 36 cartas e artes desse mundo já existem em `jogo/cartas.js`.
+3. **O Carlos aprovar** a campanha da Música (nomes, falas e história foram inventados). Vídeos das cenas dela ainda não existem.
 4. Os itens abertos (`- [ ]`) de `docs/PEDIDOS-CARLOS.md`.
 
 ### Mesa de 3 e 4 pessoas no computador (v167, 26/12/2026)

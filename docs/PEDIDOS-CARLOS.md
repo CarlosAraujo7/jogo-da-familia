@@ -350,3 +350,9 @@ Não mexer, a não ser que o Carlos libere.
 - [x] Modo História no site (25/12, com o sim dele): publicado com as duas campanhas. Aparece no menu do computador; o celular continua como estava.
 - [x] Mesa de 4 pessoas igual ao duelo do Modo História (26/12): no computador, a mesa de 3 e 4 usa o campo, os golpes, as cenas de cada carta, os sons, as janelas, a corrente e as regras do duelo da história, com fim próprio (a ordem de quem saiu). Feito na v167 (`?v=208`); falta o Carlos aprovar. O duelo online e o celular continuam como estavam.
 - [x] Rostos de reação dos quatro com roupa normal na mesa de 3 e 4 (26/12, com o sim dele): 12 rostos (dor, vitória e susto) gerados no Gemini. Feito na v168 (`?v=209`); falta o Carlos aprovar.
+- [x] Dados no online (27/12): só o criador da sala clica, e a animação aparece para todos. Feito na v176.
+- [x] Textos que mudavam de formato ao passar o mouse entre as histórias (27/12). Feito na v176.
+- [x] Modo História online, Carlos contra a Virna de verdade (27/12). Feito na v176; falta testar com dois aparelhos.
+- [x] Conferir se as regras batem com as cartas (27/12): `ferramentas/regras_teste.js`, 70 contas certas. Feito na v177.
+- [x] Mais histórias no Modo História (27/12): campanha 3, "Só Mais Uma", com 9 capítulos, 6 finais, a regra da Plateia e artes próprias. Feito na v178; falta o Carlos aprovar a história, os nomes e as falas, que foram inventados.
+- [x] **Regra fixa** (27/12): toda carta nova, inclusive da história, vai também para os duelos online e contra robôs. Feito na v177.

@@ -155,7 +155,7 @@ window.CAMPANHAS = {
         ],
         falas: { bem: 'Um só: esse contrato vence hoje.', mal: 'Aluguel em dia, dragão na garagem. Algum problema?' },
         duelo: { evento: { fx: 'boleto', nome: 'O Boleto Venceu', ico: '🧾', cada: 5, texto: 'O Tio Zenê passa cobrando: cada um perde 100 de Paciência por carta na mão.' }, objetivos: ['habilidade', 'golpeao'], tema: { bem: { estilo: 'Contra o gigante: segura o golpe e vira o jogo.', poe: ['histEspelho', 'histPressa', 'histFerias'], tira: [] },
-          mal: { estilo: 'Montado no dragão: força bruta.', poe: ['histRitual', 'histKarolyanne'], tira: [] } }, reforco: { bem: ['fantGoodEnd', 'histBencao', 'histPortal'], mal: ['fantContaDragao'] }, regra: 'O mal começa com o Dragão e o Ritual da Senha na mão (dá para chamar o Dragão sem sacrifício). O bem começa com o Good End no campo, 1000 de Paciência a mais e, na mão, a Espada Longa de Família e o Portal de Volta para Casa, que devolve até o Dragão. O Espelho da Torre está no baralho.', paciencia: { bem: 1000 }, campoInicial: { bem: ['fantGoodEnd'] }, maoInicial: { mal: ['fantZeneDragao', 'histRitual'], bem: ['fantEspada', 'histPortal'] } },
+          mal: { estilo: 'Montado no dragão: força bruta.', poe: ['histRitual', 'histKarolyanne'], tira: [] } }, reforco: { bem: ['fantGoodEnd', 'histBencao', 'histPortal'], mal: ['fantContaDragao'] }, regra: 'O mal começa com o Dragão e o Ritual da Senha na mão (dá para chamar o Dragão sem sacrifício). O bem começa com o Good End no campo, 500 de Paciência a mais e, na mão, a Espada Longa de Família e o Portal de Volta para Casa, que devolve até o Dragão. O Espelho da Torre está no baralho.', paciencia: { bem: 500 }, campoInicial: { bem: ['fantGoodEnd'] }, maoInicial: { mal: ['fantZeneDragao', 'histRitual'], bem: ['fantEspada', 'histPortal'] } },
         bem: { texto: 'A espada acerta o boleto, e não o dragão: o contrato rasga e o Tio Zenê fica livre. {vilao} cai das costas dele e corre para a torre, a pé.', vai: 'torreSombria', ganha: { bem: ['fantGoodEnd'] } },
         mal: { texto: 'O dragão pousa na Torre do Sábio com {vilao}. O ritual começa e o céu de Russas fica cinza de tela de carregamento.', vai: 'coroacao', ganha: { mal: ['fantSenhaWifi'] } },
       },
@@ -251,6 +251,7 @@ window.montarDuelo = function (C, { cap, bem, eu = bem, ganhos = {}, perdeu = 'b
   if (d.combustivel) H.combustivel = d.combustivel;
   if (d.evento) H.evento = d.evento;
   if (C.habilidades) H.habilidades = { bem: C.habilidades.bem[bem], mal: C.habilidades.mal[mal] };
+  if (C.plateia) H.plateia = d.plateia || {}; // campanha 3: { n: quantos passos, lado: com quem a plateia começa }
   if (d.termostato) H.termostato = { n: (d.termostato.n || 0) * (mal === 'Carlos' ? 1 : -1), lado: d.termostato.lado || null };
   return H;
 };
@@ -267,6 +268,9 @@ window.OBJETIVOS = {
   habilidade: { texto: 'Use a sua habilidade de duelista', ok: r => (r.est.duelista || 0) >= 1 },
   controle: { texto: 'Termine com o controle na mão', ok: r => !!r.controle },
   graus23: { texto: 'Termine o duelo com o ar em 23 graus', ok: r => r.termo === 0 },
+  bis: { texto: 'Ganhe 2 bis da plateia', ok: r => (r.est.bis || 0) >= 2 },
+  plateia: { texto: 'Termine com a plateia do seu lado', ok: r => (r.plateia || 0) > 0 },
+  truques: { texto: 'Ative 6 Truques', ok: r => (r.est.truques || 0) >= 6 },
   desvio: { texto: 'Desvie 2 vezes dos meteoros', ok: r => (r.est.desvios || 0) >= 2 },
 };
 window.estrelasDe = function (C, cap, r) {

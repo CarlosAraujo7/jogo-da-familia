@@ -3,7 +3,7 @@
 'use strict';
 const path = require('path'); globalThis.window = globalThis;
 const raiz = path.join(__dirname, '..', 'jogo');
-for (const f of ['artes/lista.js', 'cartas.js', 'cartas-historia.js', 'cartas-historia-espaco.js', 'cartas-temas.js', 'cartas-mesa.js', 'motor.js', 'regras-historia.js']) { try { require(path.join(raiz, f)); } catch (e) { if (e.code !== 'MODULE_NOT_FOUND') throw e; } }
+for (const f of ['artes/lista.js', 'cartas.js', 'cartas-historia.js', 'cartas-historia-espaco.js', 'cartas-historia-musica.js', 'cartas-temas.js', 'cartas-mesa.js', 'motor.js', 'regras-historia.js']) { try { require(path.join(raiz, f)); } catch (e) { if (e.code !== 'MODULE_NOT_FOUND') throw e; } }
 const M = globalThis.Motor, mundo = process.argv[2] || 'todos', so = process.argv[3] || '';
 const nada = () => new Promise(() => { });
 const cfg = { eu: 'Carlos', adversarios: 2, paciencia: 8000, baralho: 40, maoInicial: 5, compra: 1, limiteMao: 6, jogadas: 4, espacos: 8, invocacoes: 1, ritmo: 'normal', chegada: false, dado: false, apanhei: true, vitimismo: true, pacGrupo: true, mundo: 'familia', mundoRobos: 'familia' };
@@ -47,7 +47,7 @@ async function testa(id) {
     tela.decidir = (X, t, l, r) => t === 'resposta' ? { carta: c, jogador: P, alvo: c.alvo ? M.botAlvo(P, c) || M.alvosPossiveis(P, c.alvo, c)[0] : undefined } : r();
     if (g === 'invocacao') { const r = await M.perguntar({ tipo: 'invocacao', de: R1, carta: x, especial: true }); if (r) await M.corrente(r); }
     else if (g === 'ativacao') { const t = poe(R1, 'artigoAceito', 'mao'); await M.ativarDaMao(R1, t); }
-    else if (g === 'dano') await M.dano(P, 1000, 'batalha'); else if (g === 'cura') await M.curar(R1, 1000); else if (g === 'compra') await M.comprar(R1, 2, false, true);
+    else if (g === 'dano') await M.dano(P, 1000, 'batalha'); else if (g === 'cura') await M.curar(R1, 1000); else if (g === 'compra') await M.comprar(R1, 2);
     else if (g === 'destruido') { S.emBatalha = true; await M.destruir(P.monstros[1]); S.emBatalha = false; } else if (g === 'fimTurno') { R1.monstros[0].atacouEm = S.turno; M.momento('fimTurno', { de: R1 }); }
     await M.soltarMomentos(); tela.decidir = (X, t, l, r) => r(); return { antes: a, nao: c.moita ? 'não abriu' : '' }; });
   return out;

@@ -48,7 +48,7 @@
     histMuralha: [[ATQ, 'O dano desta batalha vira Paciência para você.'], 'O golpe bate na muralha.'],
     histSilencio: [['Rápido', 'O adversário não pode usar Truques no próximo turno dele (ou no resto deste, se for a vez dele).']],
     rodizio: [['Fica no campo', 'Em todo turno seu: compre 1 carta e perca 300 de Paciência. O Caíque ganha 500 de ATQ.'], 'Pode trazer mais! A conta chega, mas comer ele sabe.'],
-    histCaraCoroa: [['Ao ativar', 'Jogue a moeda.'], ['Cara', 'O Personagem mais forte do adversário vai para o Cemitério.'], ['Coroa', 'Você perde 500 de Paciência.']],
+    histCaraCoroa: [['Ao ativar', 'Jogue a moeda.'], ['Cara', 'O Personagem mais forte do adversário vai para o Cemitério. Se não tiver ninguém, ele perde 1000 de Paciência.'], ['Coroa', 'Você perde 500 de Paciência.']],
     histDado: [[ATQ, 'Role 1 dado.'], ['1', 'Nada acontece.'], ['2 ou 3', 'O atacante perde metade do ATQ.'], ['4 ou 5', 'O ataque para.'], ['6', 'O ataque para, e metade do golpe volta nele.']],
     histErrou: [[ATQ, 'O golpe vai para outro Personagem do próprio adversário. Se ele só tiver esse, o ataque para.']],
     naveRota: [[ATQ, 'O golpe vai para outro Personagem do próprio adversário. Se ele só tiver esse, o ataque para.']],
@@ -74,5 +74,45 @@
     const RN = N.length ? new RegExp(`(^|[^\\p{L}])(${N.map(x => limpa(x).replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|')})(?!\\p{L})`, 'gu') : null;
     const realce = s => { let h = limpa(s).replace(/([+−-]?\d+(?: ou \d+)?(?: (?:cartas?|Personagens?|turnos?|estrelas?|Truques?|fichas?|de (?:ATQ e DEF|ATQ|DEF|Paciência|Combustível)|graus|nível|níveis))?)(?!\d|;)/g, '<b class="tn">$1</b>'); if (RN) h = h.replace(RN, '$1<b class="tc">$2</b>'); return h; };
     return T.partes.map(p => `<span class="tp">${p.q ? `<b class="tq">${limpa(p.q)}</b> ` : ''}${realce(p.x)}</span>`).join('') + (T.graca.length ? `<i class="tg">${limpa(T.graca.join(' '))}</i>` : '');
+  };
+  /* v177 · com 3 ou 4 pessoas na mesa, "o adversário" precisa dizer quem é: um à sua escolha, cada um deles, ou quem está com
+     mais Paciência (é nele que caem os efeitos sem alvo). Muda só a carta daquele duelo, nunca a original. */
+  const NA_FRENTE = new Set(['espiarMao', 'amigoSecreto', 'calar', 'dividir', 'caraCoroa']), CADA = new Set(['danoTodos', 'flechas', 'cobranca', 'cem', 'ondaCalor', 'hiperespaco', 'descartarAdv']);
+  function paraMesa(t, h) {
+    if (!t || !/advers|dos dois lados|os dois compram|dá para o outro/i.test(t)) return t;
+    const frente = 'o adversário com mais Paciência', fx = [h.fx, ...[].concat(h.mais || []).map(x => x.fx)];
+    const T = [
+      [/Cada um escolhe 1 carta da própria mão e dá para o outro\. Depois, os dois compram 1 carta/, `Você e ${frente} escolhem 1 carta da própria mão e trocam. Depois, os dois compram 1 carta`],
+      [/No próximo turno do adversário, ninguém dele ataca/, 'No próximo turno de cada adversário, ninguém dele ataca'],
+      [/No turno do adversário, ele só pode atacar esse/, 'Até a sua próxima vez, quem atacar você só pode atacar esse'],
+      [/o adversário só pode atacar /, 'quem atacar você só pode atacar '],
+      [/o adversário não pode responder/, 'ninguém pode responder'],
+      [/dos dois lados/g, 'de todo mundo'], [/no seu e no do adversário/, 'no de qualquer pessoa'],
+      [/no fim do turno do adversário/i, 'No fim do turno de um adversário'],
+      [/\bna vez do adversário/g, 'na vez dos outros'],
+      [/por (\d) turnos (dele|do adversário)/, 'por $1 turnos dos adversários'],
+      [/([Qq])uando (o|um) adversário/g, '$1uando um adversário'],
+      [/ou mais dele ataca/, 'ou mais dos adversários ataca'],
+      [/ perca? Paciência: o adversário perde/i, ' perder Paciência: quem causou perde'],
+      [/([Oo])s Personagens do adversário/g, '$1s Personagens dos adversários'],
+      [/fila de trás do adversário/g, 'fila de trás dos adversários'],
+      [/Cemitério do adversário/g, 'Cemitério dos adversários'],
+      [/[Oo] Personagem mais forte do adversário/g, m => m[0] + (NA_FRENTE.has(h.fx) ? ` Personagem mais forte d${frente}` : ' Personagem mais forte dos adversários')],
+      [/do Personagem mais forte do adversário/g, 'do Personagem mais forte dos adversários'],
+      [/\bPersonagem((?: para cima| de nível 4 ou menos)?) do adversário/g, 'Personagem$1 de um adversário'],
+    ];
+    for (const [a, b] of T) t = t.replace(a, b);
+    if (fx.includes('atropelar')) return t.replace(/O adversário perde a metade/, 'O dono de quem caiu perde a metade').replace('do ATQ de quem caiu', 'do ATQ dele');
+    if (fx.includes('troco')) return t.replace(/o adversário perde a mesma/i, 'quem causou perde a mesma');
+    if (fx.some(f => NA_FRENTE.has(f))) return t.replace(/([Oo]) adversário(?! com)/g, (m, o) => o + frente.slice(1)).replace(/\bdo adversário(?! com)/g, 'd' + frente);
+    if (fx.some(f => CADA.has(f))) t = t.replace(/\bO adversário/g, 'Cada adversário').replace(/\bo adversário/g, 'cada adversário').replace(/carta na mão dele/, 'carta na própria mão');
+    else if (h.alvo === 'jogadorAdv') t = t.replace(/\bO adversário/g, '1 adversário à sua escolha').replace(/\bo adversário/g, '1 adversário à sua escolha');
+    return t;
+  }
+  window.textoMesa = c => {
+    if (c.efeito) c.efeito = paraMesa(c.efeito, c);
+    if (c.resumo) c.resumo = c.resumo.map(r => ({ q: paraMesa(r.q, c), x: paraMesa(r.x, c) }));
+    for (const k of ['hab', 'habHist']) if (c[k]) { const L = [].concat(c[k]).map(h => (h.texto ? { ...h, texto: paraMesa(h.texto, h) } : h)); c[k] = Array.isArray(c[k]) ? L : L[0]; }
+    return c;
   };
 })();

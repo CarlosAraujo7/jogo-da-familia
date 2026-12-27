@@ -3,7 +3,7 @@
 'use strict';
 const path = require('path'), R = f => { try { require(path.join(__dirname, '..', f)); } catch (e) { if (e.code !== 'MODULE_NOT_FOUND') throw e; } };
 globalThis.window = globalThis;
-['artes/lista.js', 'cartas.js', 'cartas-historia.js', 'cartas-historia-espaco.js', 'cartas-temas.js', 'cartas-mesa.js', 'baralhos.js'].forEach(f => R('jogo/' + f));
+['artes/lista.js', 'cartas.js', 'cartas-historia.js', 'cartas-historia-espaco.js', 'cartas-historia-musica.js', 'cartas-temas.js', 'cartas-mesa.js', 'baralhos.js'].forEach(f => R('jogo/' + f));
 const sorteado = globalThis.montarBaralho, n = +(process.argv[2] || 60);
 const soma = (T, F) => { for (const f of F) { const k = `${CARTAS[f.id].nome} (${f.o}: tem ${f.tem})`; T[k] = (T[k] || 0) + 1; } };
 const mostra = (rot, a, b, T) => console.log(`${rot}: ${(a / n).toFixed(1)} pedidos sem resposta por baralho antes, ${(b / n).toFixed(1)} depois${b ? '\n   ' + Object.entries(T).sort((x, y) => y[1] - x[1]).slice(0, 8).map(x => `${x[1]}x ${x[0]}`).join('\n   ') : ''}`);
@@ -21,5 +21,5 @@ for (const m of Object.keys(MUNDOS)) {
   }
   console.log(`Mistura: ${(b / n).toFixed(2)} pedidos sem resposta por baralho; ${(ext / n).toFixed(0)} no baralho extra; mundo com menos cartas: ${pior}; média por mundo: ${Object.entries(M).map(([w, q]) => w + ' ' + q.toFixed(0)).join(', ')}`, T);
 }
-R('historia/campanha.js'); R('historia/campanha-espaco.js');
+R('historia/campanha.js'); R('historia/campanha-espaco.js'); R('historia/campanha-musica.js');
 for (const [id, K] of Object.entries(CAMPANHAS)) for (const lado of ['bem', 'mal']) for (const eu of ['Carlos', 'Virna']) { let a = 0, t = 0; const T = {}; for (const cap of Object.keys(K.capitulos)) for (let k = 0; k < 6; k++) { const L = K.montar(lado, eu, cap, [], 's' + k).todas, F = Baralhos.falhas(L, { rival: eu === 'Carlos' ? 'Virna' : 'Carlos' }); a += F.length; t++; soma(T, F); } console.log(`${id} ${lado} ${eu}: ${(a / t).toFixed(1)} por baralho · ${Object.entries(T).sort((x, y) => y[1] - x[1]).slice(0, 5).map(x => `${x[1]}/${t} ${x[0]}`).join(' · ')}`); }

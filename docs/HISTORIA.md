@@ -76,20 +76,59 @@ Finais: A Ponte de Comando       → bem: Vinte e Três Graus · mal: A Virada d
 | Carlos do mal (Almirante da Fornalha) | Onda de Calor: o adversário perde 400 por nível de calor |
 | Virna do mal (Imperatriz do Zero Absoluto) | Nevasca: no próximo turno, ninguém do adversário ataca |
 
-## Proposta para a terceira campanha: "Só Mais Uma" (música) — esperando o Carlos aprovar
+## A terceira campanha: "Só Mais Uma" (música)
 
-A banda da família vai fazer o último show da turnê, e só cabe mais uma música. O lado do bem quer tocar a música certa e ir para casa. O lado do mal tomou o microfone: o **Carlos** maestro quer uma suíte de quatro horas com nota de rodapé, e a **Virna** diva não deixa o show acabar, bis atrás de bis.
+A banda da família vai fazer o último show da turnê, e o alvará só deixa tocar mais uma música. O lado do bem quer tocar a música certa e ir para casa. O lado do mal tomou o microfone: o **Carlos** maestro quer uma suíte de quatro horas com nota de rodapé, e a **Virna** diva não deixa o show acabar, bis atrás de bis.
 
-- **Regra própria, a Plateia:** um medidor no meio da mesa. Cada Truque ativado e cada golpe que acerta puxa a plateia um passo para o seu lado. Quem começa o turno com ela toda do seu lado ganha um **bis**: escolhe 1 Truque do próprio Cemitério e põe na mão, e a plateia volta para o meio.
-- **Caminho (4 capítulos por campanha, 9 no total, 6 finais):** 1 Ensaio na Garagem → 2 A Passagem de Som ou A Van da Turnê → 3 O Camarim, O Bar da Tia Rosely ou A Gravadora do Good End → 4 O Palco Principal, Acabou a Luz ou A Reunião de Condomínio.
-- **Acontecimentos:** o vizinho bate na parede, o Paulo chega atrasado com o cabo, a plateia pede "Toca Raul!", acaba a luz, o síndico aparece de roupão.
-- **O que já existe:** 36 cartas do mundo Música com arte (`jogo/cartas.js`). Faltariam as fichas dos dois vilões, os cenários e umas 20 cartas novas.
+```
+1 Ensaio na Garagem
+├─ bem → 2 A Passagem de Som
+│        ├─ bem → 3 O Camarim ─────────────────┬─ bem → 4 O Palco Principal
+│        │                                      └─ mal → 4 Acabou a Luz
+│        └─ mal → 3 O Bar da Tia Rosely ───────┬─ bem → 4 O Palco Principal
+│                                               └─ mal → 4 A Reunião de Condomínio
+└─ mal → 2 A Van da Turnê
+         ├─ bem → 3 O Bar da Tia Rosely
+         └─ mal → 3 A Gravadora do Good End ───┬─ bem → 4 Acabou a Luz
+                                                └─ mal → 4 A Reunião de Condomínio
+
+Finais: O Palco Principal        → bem: A Música Certa · mal: A Suíte de Quatro Horas (Carlos) ou O Décimo Primeiro Bis (Virna)
+        Acabou a Luz             → bem: Mil Lanternas · mal: O Show no Escuro
+        A Reunião de Condomínio  → bem: Aprovado por Unanimidade · mal: O Prédio Inteiro Canta
+```
+
+**A Plateia** é a regra desta campanha: um medidor na linha do meio. Cada Truque ativado e cada golpe que tira Paciência puxa a plateia 1 passo (são 3 para cada lado). Quem começa o turno com ela toda do seu lado ganha um **bis**: escolhe 1 Truque do próprio Cemitério e põe na mão, e ela volta para o meio. Nos outros duelos as cartas da campanha funcionam sem o medidor.
+
+| Capítulo | Acontecimento |
+| --- | --- |
+| Ensaio na Garagem | O Vizinho Bate na Parede: o Personagem mais forte em ataque de cada lado vai para a defesa |
+| A Passagem de Som | O Paulo Achou o Cabo: o último Truque do Cemitério de cada um volta para a mão |
+| A Van da Turnê | A Van Fez a Curva: cada um passa 1 carta sorteada da mão para o outro |
+| O Camarim | O Retoque da Maquiagem: cada lado recupera 200 por Personagem para cima |
+| O Bar da Tia Rosely | A Comanda Chegou: cada lado perde 150 por Personagem no campo |
+| A Gravadora do Good End | Assina Aqui, Por Favor: cada um escolhe 1 das 3 cartas do topo do baralho |
+| O Palco Principal | Alguém Gritou "Toca Raul!": a plateia anda 2 passos para quem tem menos Paciência |
+| Acabou a Luz | Apagou de Novo: todos os Personagens viram para baixo |
+| A Reunião de Condomínio | O Síndico de Roupão: quem está com a plateia perde 300 por passo |
+
+| Duelista | Habilidade |
+| --- | --- |
+| Carlos do bem (Tecladista Erudito) | Direto no Refrão: recupera 1 Truque do Cemitério e puxa a plateia |
+| Virna do bem (Voz Principal) | Agora Só Vocês!: puxa a plateia 2 passos e recupera 800 |
+| Carlos do mal (Maestro da Suíte sem Fim) | Pausa para Explicação: no próximo turno o adversário não usa Truques |
+| Virna do mal (Diva do Bis Eterno) | Eu Ouvi "Mais Uma"?: 1 Personagem ataca duas vezes |
+
+## Jogar a história online (v176)
+
+- Entrada: "Jogar online, Carlos e Virna" na capa do Modo História, ou a aba Online do menu do jogo. Quem cria a sala escolhe a campanha e o lado de cada um; o outro entra pelo código da sala.
+- Quem criou a sala conduz as páginas (capítulo, resultado, mapa); a outra tela acompanha. O progresso online fica guardado separado do jogo contra o robô (`<chave>-online`).
+- As regras são as mesmas; todos precisam da mesma versão do jogo. Teste: `node ferramentas/online_teste.js 1 2 0 20 historia:musica`.
 
 ## Como o duelo da história funciona (feito em 19/12/2026)
 
 - **Tela própria:** `historia/index.html` é a tela inicial do modo história (capa, escolha dos lados, capítulos, resultado e finais). Lá dentro, o duelo é a mesa de sempre (`jogo/`).
 - **O caminho:** o botão "Duelar" monta o duelo do capítulo, guarda em `sessionStorage` (`duelo-historia-duelo`) e abre `jogo/?historia`. A mesa lê isso, joga Carlos contra Virna e, no fim, grava quem venceu (`duelo-historia-resultado`) e mostra "Continuar a história". A campanha lê o resultado e segue pelo caminho do vencedor.
-- **Quem joga:** você escolhe com quem joga (Carlos ou Virna); o outro lado é o robô. Ainda falta duelar os dois de verdade (online ou no mesmo aparelho).
+- **Quem joga:** você escolhe com quem joga (Carlos ou Virna); o outro lado é o robô ou, na sala online, a outra pessoa.
 - **Regras do 1x1** (em `CAMPANHAS.fantasia.regras`): **sem limite de jogadas**, 1 Invocação Normal por turno (como no Yu-Gi-Oh), 8000 de Paciência, mão de 5, compra 1, limite de 7 na mão, 5 casas. As regras da mesa normal continuam guardadas como estavam.
 - **Cada capítulo** muda o duelo: Paciência a mais para um lado, cartas que já começam no campo ou na mão, cartas a mais no baralho e o cenário da mesa (`cenario`).
 - **O motor** só muda quando o duelo vem da história (`globalThis.HISTORIA_DUELO`): `prepararCapitulo()` em `jogo/motor.js` aplica o capítulo; a faixa com o nome do capítulo aparece antes do "Duelo!".
@@ -156,6 +195,6 @@ Os prompts para o Gemini estão em `acervo/PROMPTS-HISTORIA.txt` (fora do Git): 
 
 1. **O Carlos revisa** a história, os caminhos, os finais e as cartas novas (lembrar: saúde, vícios e brigas são contexto, não piada).
 2. **Gerar as artes** no Gemini (fichas do mal primeiro) e os cenários dos capítulos.
-3. **Duelo de verdade entre os dois:** online (a sala que já existe, com as regras e os baralhos da história) ou no mesmo aparelho.
+3. ~~**Duelo de verdade entre os dois:** online.~~ Feito na v176.
 4. ~~**Efeitos de história na mesa:** fala dos personagens no começo e no fim do duelo, entrada especial dos chefes.~~ Feito na v161.
-5. **Mais campanhas:** a do Espaço entrou na v164, com artes provisórias (os pedidos definitivos estão na PARTE 11 de `acervo/PROMPTS-HISTORIA.txt`). A de Música vem depois.
+5. **Mais campanhas:** a do Espaço entrou na v164, com artes provisórias (os pedidos definitivos estão na PARTE 11 de `acervo/PROMPTS-HISTORIA.txt`). A da Música entrou na v178, já com artes definitivas (PARTE 16).

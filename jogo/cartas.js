@@ -304,13 +304,27 @@ window.DECKS = {
   ],
 };
 
+/* v177 · toda carta feita para o Modo História também entra nos outros duelos (pedido do Carlos, 27/12/2026): basta ela ter
+   historia: true e um mundo. Só entra quando a arte dela já está no jogo. Ficha não é carta de baralho. */
+window.cartasDaHistoria = mundo => Object.keys(CARTAS).filter(id => { const c = CARTAS[id]; return c.historia && !c.ficha && (!mundo || c.mundo === mundo) && (!window.ARTES_SITE || [].concat(c.foto).some(f => ARTES_SITE.includes(f))); });
+window.grupoDaCarta = id => { const c = CARTAS[id]; return c.tipo === 'parente' ? (c.nivel >= 5 ? 'alto' : 'baixo') : c.tipo === 'truque' && c.sub === 'lugar' ? 'lugar' : c.tipo; };
+
 /* O baralho de um jogador: do mundo escolhido (coleção pronta) ou o sorteado da Família. */
 window.baralhoDoMundo = function (mundo, tamanho) {
   const D = window.DECKS[mundo];
   if (!D) return montarBaralho(tamanho);
-  const todas = D.flatMap(([id, n]) => Array(n).fill(id));
-  for (let i = todas.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [todas[i], todas[j]] = [todas[j], todas[i]]; }
-  const lista = todas.slice(0, tamanho || 40);
+  const mistura = L => { for (let i = L.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [L[i], L[j]] = [L[j], L[i]]; } return L; };
+  const todas = mistura(D.flatMap(([id, n]) => Array(n).fill(id))), novas = mistura(cartasDaHistoria(mundo)), total = tamanho || 40;
+  let lista = todas.slice(0, total);
+  if (novas.length) { // v177: a proporção de cada tipo é a da coleção; de cada tipo, umas 4 em 10 são das cartas da história
+    lista = []; const grupos = ['baixo', 'alto', 'truque', 'lugar', 'indireta'];
+    for (const g of grupos) {
+      const A = todas.filter(id => grupoDaCarta(id) === g), B = novas.filter(id => grupoDaCarta(id) === g), q = Math.round(total * A.length / todas.length), b = Math.min(B.length, Math.round(q * .4));
+      lista.push(...A.slice(0, q - b), ...B.slice(0, b));
+    }
+    for (const id of todas) { if (lista.length >= total) break; if (lista.filter(x => x === id).length < todas.filter(x => x === id).length) lista.push(id); }
+    lista = mistura(lista).slice(0, total);
+  }
   // o atributo do baralho é o que mais aparece entre os Personagens
   const cont = {};
   for (const id of lista) if (CARTAS[id].tipo === 'parente') cont[CARTAS[id].attr] = (cont[CARTAS[id].attr] || 0) + 1;

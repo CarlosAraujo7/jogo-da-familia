@@ -164,7 +164,7 @@ Object.assign(window.CARTAS, {
   histSilencio: { mundo: 'fantasia', historia: true, nome: 'Silêncio na Biblioteca!', tipo: 'truque', sub: 'rapida', gatilho: 'ativacao', arte: '🤫', foto: 'carta-historia-silencio', fx: 'calar',
     efeito: 'Rápido: o adversário não pode usar Truques no próximo turno dele (ou no resto deste, se for a vez dele).', sabor: 'Psiu. PSIU!' },
   histCaraCoroa: { mundo: 'fantasia', historia: true, nome: 'Cara ou Coroa', tipo: 'truque', sub: 'normal', arte: '🪙', foto: 'carta-historia-cara-coroa', fx: 'caraCoroa', n: 500,
-    efeito: 'Jogue a moeda. Cara: o Personagem mais forte do adversário vai para o Cemitério. Coroa: você perde 500 de Paciência.', sabor: 'A moeda é do Tio Zenê. Ele quer de volta.' },
+    efeito: 'Jogue a moeda. Cara: o Personagem mais forte do adversário vai para o Cemitério (se não tiver ninguém, ele perde 1000 de Paciência). Coroa: você perde 500 de Paciência.', sabor: 'A moeda é do Tio Zenê. Ele quer de volta.' },
   histDivide: { mundo: 'fantasia', historia: true, nome: 'Divide a Conta!', tipo: 'truque', sub: 'normal', arte: '🧾', foto: 'carta-historia-divide-conta', fx: 'dividir', n: 1500,
     efeito: 'Só se você tiver menos Paciência: o adversário perde a metade da diferença (até 1500) e você recupera o mesmo tanto.', sabor: 'Quem pediu a entrada que pague a entrada.' },
   histTrazMais: { mundo: 'fantasia', historia: true, nome: 'Traz Mais Um!', tipo: 'truque', sub: 'normal', arte: '🪑', foto: 'carta-historia-traz-mais', fx: 'maisUm',

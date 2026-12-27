@@ -313,6 +313,16 @@ Feito na v175 (27/12/2026, `?v=239`), pelo pedido do Carlos ("entrando pelo celu
 - **Não teste a sala online com `?robo`:** o robô gasta o sorteio da partida só no aparelho dele, e os dois se desencontram (uma pessoa não gasta). Para conferir a sala, jogue por cliques nas duas abas, ou use o `online_teste.js`, que já desconta isso.
 - Testes sem o modo antigo: `node ferramentas/duelo_teste.js [semente] [jogadores] [partidas] [mundo]`. Os digitais `98917442` e `cf547e06` não valem mais.
 
+Feito na v176 a v178 (27/12/2026, `?v=243`), pelo pedido do Carlos (dados, cartazes, história online, regras, mais histórias e cartas novas em todos os duelos):
+- **Online:** só quem criou a sala rola os dados; todos veem a mesma animação.
+- **Cartazes das campanhas:** a largura não muda mais com o mouse (era o que quebrava os textos).
+- **História online, Carlos x Virna:** quem cria a sala conduz as páginas e o outro acompanha; o progresso fica separado do jogo contra o robô. Detalhes em `docs/HISTORIA.md`.
+- **Regra do Carlos: carta nova vai para todos os duelos**, inclusive online e contra robôs. As cartas das campanhas entram nos baralhos normais do seu mundo (cerca de 40%) e na Mistura (`cartasDaHistoria` no motor.js). Carta com efeito que depende da campanha (o termostato, por exemplo) leva `foraDaHistoria`, com o que ela faz nos outros duelos; `textoMesa` ajusta o texto quando há mais de 2 pessoas.
+- **Regras conferidas com o texto:** `node ferramentas/regras_teste.js` (70 contas). Corrigidos efeitos que supunham só 2 jogadores. Baralho refeito com o Cemitério deixa Sincro e Fusão no Cemitério, e `reviver` não traz Sincro. O robô passa para o ataque quem está em defesa quando há alvo que valha a pena.
+- **Campanha 3, "Só Mais Uma" (música):** `historia/campanha-musica.js`, `jogo/cartas-historia-musica.js` (32 cartas, 1 ficha e 4 Sincros), `jogo/musica-historia.js` (acontecimentos, habilidades, golpes e cenas) e `jogo/golpes/desenhos-musica.js`. Regra própria: a Plateia (`S.plateia`). Artes do Gemini na PARTE 16 de `acervo/PROMPTS-HISTORIA.txt`; fila com `acervo/pacote16.py`.
+- **Tablet e janela baixa:** confira também em 1024 x 768 e 1280 x 608. Com menos de 1200 px as laterais da mesa encolhem (`HUD`), e o termostato e a Plateia nunca ficam atrás da placa do turno.
+- Para rodar o equilíbrio depressa, um processo por capítulo em paralelo (300 a 500 duelos cada). Medido: música de 48% a 68% para o bem; na nave, a Cantina subiu para 44% a 51%.
+
 **Cenas da história (20/12/2026):** cenas animadas da própria história (não de cenário), na abertura de cada capítulo e maiores no meio do duelo. **Nelas aparecem só o Carlos e a Virna**: nunca Pedro, Milena nem outra pessoa. Prompts em `acervo/PROMPTS-CENAS.txt`.
 Pendente (lista completa em `docs/PEDIDOS-CARLOS.md`):
 - A especificação pedia giro no meio do voo para a carta baixada; ficou sem giro, porque ele pediu isso direto.

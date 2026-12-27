@@ -52,6 +52,7 @@
   // links do próprio site também passam por aqui
   addEventListener('click', ev => {
     if (ev.defaultPrevented || ev.button !== 0 || ev.ctrlKey || ev.metaKey || ev.shiftKey || ev.altKey) return;
+    if (/[?&]sala\b/.test(location.search) && !deCima) return; // v176: dentro da sala online, quem cuida dos links é a própria página
     const a = ev.target.closest && ev.target.closest('a[href]');
     if (!a || a.target === '_blank' || a.hasAttribute('download')) return;
     const abs = new URL(a.getAttribute('href'), location.href);

@@ -10,13 +10,18 @@
   const PC = matchMedia('(min-width: 1000px) and (pointer: fine)').matches;
   const cv = window.CAMPOS_V || 1, ev = window.CENAS_V || 1;
   let C, E, G; // a campanha aberta, o andamento dela, a galeria dela
+  /* v176 · na sala online (../jogo abre esta página num quadro, com ?sala): SALA fala com a mesa. Quem criou a sala conduz, e cada
+     página que ele abre aparece também no outro aparelho (CONV = o convidado, que só acompanha). O andamento tem chave própria. */
+  const SALA = /[?&]sala\b/.test(location.search) && window.parent !== window ? window.parent.__campanha : null, CONV = !!SALA && !SALA.host;
+  const chaveDe = K => K.chave + (SALA ? '-online' : '');
+  const mostrou = (pag, mais = {}) => { if (SALA && !CONV) SALA.mostrar({ pag, id: C && C.id, E, ...mais }); };
 
   /* ---------- guardar e ler ---------- */
   const ler = (k, padrao) => { try { return JSON.parse(localStorage.getItem(k) || 'null') || padrao; } catch (e) { return padrao; } };
-  const salvar = () => localStorage.setItem(C.chave, JSON.stringify(E));
+  const salvar = () => localStorage.setItem(chaveDe(C), JSON.stringify(E));
   // v166: o sorteio do baralho. A página mostra o baralho deste sorteio, o duelo usa o mesmo, e cada "Duelar" já deixa pronto o próximo
   const novoSorteio = () => Math.random().toString(36).slice(2, 10);
-  const andamento = K => { const e = ler(K.chave, null); if (e) { e.ganhos = e.ganhos || { bem: [], mal: [] }; e.trilha = e.trilha || []; e.eu = e.eu || e.bem; if (e.cap && !K.capitulos[e.cap]) e.cap = K.inicio; } return e; };
+  const andamento = K => { const e = ler(chaveDe(K), null); if (e) { if (SALA) e.eu = SALA.eu; e.ganhos = e.ganhos || { bem: [], mal: [] }; e.trilha = e.trilha || []; e.eu = e.eu || e.bem; if (e.cap && !K.capitulos[e.cap]) e.cap = K.inicio; } return e; };
   function galeriaDe(K) {
     const g = Object.assign({ est: {}, obj: {}, cenas: [], finais: [] }, ler(K.chave + '-galeria', {})), e = andamento(K);
     // quem já jogava antes da galeria existir não perde o que viu
@@ -66,7 +71,11 @@
   const corpoImg = (quem, lado, K = C, cls = '') => { const a = corpoDe(quem, lado, 'ataque', K); return `<img class="${cls}${a && OLHA_DIREITA.has(a) ? ' dir' : ''}" src="${a ? `../jogo/reacoes/${a}.webp` : retrato(lado, quem, K)}" alt="">`; };
   const estrelas = (n, de = 3) => Array.from({ length: de }, (_, i) => `<span class="est ${i < n ? 'on' : ''}">★</span>`).join('');
   const total = (g, K) => Object.values(g.est).reduce((a, b) => a + b, 0) + ' / ' + Object.keys(K.capitulos).length * 3;
-  const on = (k, f) => { const b = app.querySelector(`[data-ir="${k}"]`); if (b) b.onclick = f; };
+  // o convidado só abre o que é dele (mapa, galeria e baralhos); o resto é de quem conduz
+  const on = (k, f) => { const b = app.querySelector(`[data-ir="${k}"]`); if (!b) return; if (CONV && !['mapa', 'galeria', 'baralhos'].includes(k)) { b.remove(); return; } b.onclick = f; };
+  const oOutro = SALA ? 'online' : 'robô';
+  const online = cls => SALA ? '' : `<a class="${cls}" href="../jogo/?online=historia">Jogar online</a>`;
+  const praMesa = SALA ? (CONV ? 'Sair da sala' : 'Voltar para a sala') : 'Ir para a mesa de sempre';
 
   /* ---------- a cena do capítulo: a pintada (com vídeo, se tiver) ou, enquanto ela não existe, a montada com o cenário e os dois ---------- */
   function cenaHtml(cap, bem, { fim = false, video = true, cls = '' } = {}) {
@@ -112,7 +121,7 @@
   /* ================= escolher a campanha ================= */
   function campanhas() {
     const N = ['Campanha 1', 'Campanha 2', 'Campanha 3'];
-    app.innerHTML = `<section class="campanhas"><div class="topo"><span>Modo História</span><a href="../jogo/">Ir para a mesa de sempre</a></div>
+    app.innerHTML = `<section class="campanhas"><div class="topo"><span>Modo História</span><nav>${online('')}<a href="../jogo/">${praMesa}</a></nav></div>
       ${TODAS.map((K, i) => {
         const e = andamento(K), g = galeriaDe(K), bem = e ? e.bem : (i % 2 ? 'Virna' : 'Carlos');
         const onde = e && e.fim ? 'Terminada' : e && e.cap ? `Capítulo ${K.capitulos[e.cap].n} de 4` : 'Ainda não começou';
@@ -121,7 +130,8 @@
           <div class="tx"><div class="num">${N[i] || ''}</div><h2>${esc(K.titulo)}</h2><p>${esc(K.resumo)}</p>
           <div class="pe"><span>${esc(onde)}</span><span><b>★</b> ${total(g, K)}</span><span>${new Set(g.finais.map(x => x.replace(/-[cv]$/, ''))).size} de ${Object.keys(K.finais).length} finais</span></div></div></button>`;
       }).join('')}</section>`;
-    app.querySelectorAll('[data-c]').forEach(b => b.onclick = () => { usar(b.dataset.c); capa(); });
+    app.querySelectorAll('[data-c]').forEach(b => b.onclick = () => { if (CONV) return; usar(b.dataset.c); capa(); });
+    mostrou('campanhas');
   }
 
   /* ================= capa ================= */
@@ -145,7 +155,8 @@
           <button data-ir="mapa"><span class="ic">${ico('mapa')}</span><span>Mapa e estrelas<small>★ ${total(G, C)} · ${nFins} finais</small></span></button>
           <button data-ir="galeria"><span class="ic">${ico('galeria')}</span><span>Galeria<small>As cenas que você já viu</small></span></button>
           ${TODAS.length > 1 ? `<button data-ir="campanhas"><span class="ic">${ico('trocar')}</span><span>Trocar de campanha<small>${TODAS.filter(K => K !== C).map(K => esc(K.titulo)).join(' · ')}</small></span></button>` : ''}
-          <a class="fino" href="../jogo/"><span class="ic">${ico('sair')}</span><span>Ir para a mesa de sempre</span></a>
+          ${SALA ? '' : `<a class="fino" href="../jogo/?online=historia"><span class="ic">${ico('trocar')}</span><span>Jogar online, Carlos e Virna</span></a>`}
+          <a class="fino" href="../jogo/"><span class="ic">${ico('sair')}</span><span>${praMesa}</span></a>
         </nav>
         <div class="progresso entra">${barra}<span>${E && E.fim ? 'Campanha terminada' : tem ? `Capítulo ${nCap} de ${etapas}` : 'Campanha nova'}${E && tem ? ` · ${esc(E.eu)} joga do lado ${E.eu === E.bem ? 'do Bem' : 'do Mal'}` : ''}</span></div></div>
     </section>`;
@@ -181,6 +192,7 @@
     poeira = requestAnimationFrame(passo);
   }
   function capa() {
+    mostrou('capa');
     if (PC) return capaPC();
     fundoDe(cenarioUrl(C.capa));
     app.innerHTML = `<section class="capa entra"><div>
@@ -191,7 +203,7 @@
       <p>${esc(C.resumo)}</p>
       <div class="acoes" style="justify-content:center;margin-top:26px">
         ${E && (E.cap || E.fim) ? `<button class="bt forte" data-ir="continuar">Continuar · ${esc(E.fim ? 'ver o final' : 'Capítulo ' + C.capitulos[E.cap].n)}</button><button class="bt" data-ir="nova">Começar de novo</button>` : `<button class="bt forte" data-ir="nova">Começar a campanha</button>`}
-        ${TODAS.length > 1 ? '<button class="bt fino" data-ir="campanhas">Trocar de campanha</button>' : ''}<a class="bt fino" href="../jogo/">Ir para a mesa de sempre</a>
+        ${TODAS.length > 1 ? '<button class="bt fino" data-ir="campanhas">Trocar de campanha</button>' : ''}${online('bt fino')}<a class="bt fino" href="../jogo/">${praMesa}</a>
       </div></div></section>`;
     botoesCapa(); on('campanhas', campanhas);
   }
@@ -257,13 +269,15 @@
 
   /* ================= quem fica de cada lado ================= */
   function escolha(bem = 'Carlos', eu = 'Carlos') {
+    if (SALA) eu = SALA.eu;
+    mostrou('escolha', { bem });
     const mal = outro(bem);
     fundoDe(cenarioUrl(C.capa));
     const hab = (lado, nome) => { const h = C.habilidades && C.habilidades[lado][nome]; return h ? `<small class="l-hab"><b>${desenhoDe(h.id, h.ico)} ${esc(h.nome)}</b>${esc(h.texto)}</small>` : ''; };
-    const painel = (lado, nome) => `<div class="lado ${lado}"><img src="${retrato(lado, nome)}" alt=""><div class="l-tx"><div class="tit">${nomeLado(lado)} · <span class="robo">${nome === eu ? 'você' : 'robô'}</span></div><b>${esc(C.papeis[lado][nome])}</b><small>${esc(C.lema[lado])}</small>${hab(lado, nome)}</div></div>`;
+    const painel = (lado, nome) => `<div class="lado ${lado}"><img src="${retrato(lado, nome)}" alt=""><div class="l-tx"><div class="tit">${nomeLado(lado)} · <span class="robo">${nome === eu ? 'você' : oOutro}</span></div><b>${esc(C.papeis[lado][nome])}</b><small>${esc(C.lema[lado])}</small>${hab(lado, nome)}</div></div>`;
     app.innerHTML = `<div class="sub">${esc(C.titulo)}</div><h1 class="tit-lados">Quem fica de que lado?</h1>
       <div class="cx entra escolha"><div class="lados">${painel('bem', bem)}<div class="troca"><button class="bt" data-ir="trocar" title="Trocar os lados" aria-label="Trocar os lados">${ico('trocar')}</button></div>${painel('mal', mal)}</div>
-        <div class="eu">Você joga com <button class="${eu === 'Carlos' ? 'on' : ''}" data-eu="Carlos">Carlos</button><button class="${eu === 'Virna' ? 'on' : ''}" data-eu="Virna">Virna</button><span style="opacity:.7">· o outro lado é do robô</span></div>
+        ${SALA ? '' : `<div class="eu">Você joga com <button class="${eu === 'Carlos' ? 'on' : ''}" data-eu="Carlos">Carlos</button><button class="${eu === 'Virna' ? 'on' : ''}" data-eu="Virna">Virna</button><span style="opacity:.7">· o outro lado é do robô</span></div>`}
         <p class="regra">Cada capítulo é um duelo 1×1 <b>sem limite de jogadas</b> (só 1 Invocação Normal por turno, como no Yu-Gi-Oh). Quem vence decide para onde a história vai, e cada vitória põe cartas novas no baralho daquele lado.${C.regraNova ? ` <b>${esc(C.regraNova.titulo)}:</b> ${esc(C.regraNova.texto)}` : ''}</p>
         <div class="acoes" style="justify-content:center"><button class="bt forte" data-ir="comecar">Começar</button><button class="bt fino" data-ir="capa">Voltar</button></div></div>`;
     on('trocar', () => escolha(mal, eu));
@@ -289,16 +303,17 @@
     const K = C.capitulos[E.cap], bem = E.bem, mal = outro(bem);
     fundoDe(temCenario(K.cenario) ? cenarioUrl(K.cenario) : ARTE(K.arte));
     marca(G.cenas, `${E.cap}-${versao()}`); salvarG();
-    const duelista = (lado, nome) => { const h = C.habilidades && C.habilidades[lado][nome], b = baralho(lado); return `<div class="duelista ${lado}">${rosto(lado, nome)}<span><b>${esc(C.papeis[lado][nome])}</b><small>${nomeLado(lado)} · ${nome === E.eu ? 'você' : 'robô'}</small>${b.estilo ? `<i class="estilo">${esc(b.estilo)}</i>` : ''}${h ? `<span class="hab" title="Uma vez por duelo. Carrega quando você perde 2000 de Paciência.">${desenhoDe(h.id, h.ico)} <b>${esc(h.nome)}:</b> ${esc(h.texto)}</span>` : ''}</span></div>`; };
+    const duelista = (lado, nome) => { const h = C.habilidades && C.habilidades[lado][nome], b = baralho(lado); return `<div class="duelista ${lado}">${rosto(lado, nome)}<span><b>${esc(C.papeis[lado][nome])}</b><small>${nomeLado(lado)} · ${nome === E.eu ? 'você' : oOutro}</small>${b.estilo ? `<i class="estilo">${esc(b.estilo)}</i>` : ''}${h ? `<span class="hab" title="Uma vez por duelo. Carrega quando você perde 2000 de Paciência.">${desenhoDe(h.id, h.ico)} <b>${esc(h.nome)}${/[?!]"?$/.test(h.nome) ? "" : ":"}</b> ${esc(h.texto)}</span>` : ''}</span></div>`; };
     const cena = cenaHtml(E.cap, bem);
     app.innerHTML = `${trilha()}<div class="cx cap entra${cena ? ' com-cena' : ''}"><div class="lado-cena">${cena || `<img class="arte" src="${ARTE(K.arte)}" alt="">`}${fatos(K)}</div>
       <div><div class="sub">Capítulo ${K.n}${K.final ? ' · o último duelo' : ''}</div><h2>${txt(K.titulo)}</h2>
         ${K.abertura.map(p => `<p>${txt(p)}</p>`).join('')}
         <div class="duelistas cheio">${duelista('bem', bem)}${duelista('mal', mal)}</div>
-        <div class="acoes"><button class="bt forte" data-ir="duelar">${ico('jogar')} Duelar</button><button class="bt fino" data-ir="baralhos">${ico('cartas')} Ver os baralhos</button><button class="bt fino" data-ir="capa">Sair</button>${/^(localhost|127\.0\.0\.1)$/.test(location.hostname) ? '<button class="bt fino teste" data-ir="teste" title="Pula o duelo, para testar a história">Marcar o resultado</button>' : ''}</div>
+        <div class="acoes"><button class="bt forte" data-ir="duelar">${ico('jogar')} Duelar</button><button class="bt fino" data-ir="baralhos">${ico('cartas')} Ver os baralhos</button><button class="bt fino" data-ir="capa">Sair</button>${/^(localhost|127\.0\.0\.1)$/.test(location.hostname) && !CONV ? '<button class="bt fino teste" data-ir="teste" title="Pula o duelo, para testar a história">Marcar o resultado</button>' : ''}</div>
       </div></div>`;
     on('teste', () => { const d = janela('marcar', `<div class="q"><div class="topo"><div><div class="sub">Para testar a história</div><h2>Quem venceu este duelo?</h2></div><button class="bt fino" data-x>Fechar</button></div><div class="acoes"><button class="bt" data-v="bem">${esc(bem)} (o Bem)</button><button class="bt" data-v="mal">${esc(mal)} (o Mal)</button></div></div>`); d.querySelectorAll('[data-v]').forEach(b => b.onclick = () => { d.remove(); venceu(b.dataset.v); }); });
     on('duelar', duelar); on('capa', capa);
+    mostrou('capitulo');
     on('baralhos', () => verBaralhos(K));
     scrollTo({ top: 0, behavior: 'smooth' });
   }
@@ -306,6 +321,7 @@
   function duelar() {
     const K = C.capitulos[E.cap], quando = Date.now(), ult = E.trilha[E.trilha.length - 1], mal = outro(E.bem);
     const perdeu = ult ? (ult.venceu === 'bem' ? 'mal' : 'bem') : 'bem';
+    if (SALA && !SALA.pode) { avisar('A outra pessoa não está na sala. Volte para a sala e espere ela entrar.'); return; }
     const doDuelo = E.semente; E.duelo = quando; E.semente = novoSorteio(); salvar();
     const H = { ...montarDuelo(C, { cap: E.cap, bem: E.bem, eu: E.eu, ganhos: E.ganhos, perdeu, semente: doDuelo }), quando, campanha: C.id,
       titulo: txt(K.titulo),
@@ -314,6 +330,7 @@
       papeis: { [E.bem]: C.papeis.bem[E.bem], [mal]: C.papeis.mal[mal] }, falas: { bem: K.falas ? marcas(K.falas.bem) : '', mal: K.falas ? marcas(K.falas.mal) : '' },
       retratos: { [E.bem]: C.retratos.bem[E.bem], [mal]: C.retratos.mal[mal] },
       objetivos: ['Vença o duelo', ...(K.duelo.objetivos || []).map(o => OBJETIVOS[o].texto)], objetivosId: K.duelo.objetivos || [] };
+    if (SALA) { mostrou('capitulo'); SALA.duelar(H); return; } // a mesa manda o duelo para os dois aparelhos
     sessionStorage.setItem('duelo-historia-duelo', JSON.stringify(H));
     sessionStorage.removeItem('duelo-historia-resultado');
     document.body.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 350, fill: 'forwards' }).onfinish = () => { (window.irPara ? irPara('../jogo/?historia') : (location.href = '../jogo/?historia')); };
@@ -329,7 +346,7 @@
       if (meu) { G.est[cap] = Math.max(G.est[cap] || 0, feitos.length); G.obj[cap] = [...new Set([...(G.obj[cap] || []), ...feitos])]; salvarG(); }
       placar = `<div class="placar-est"><div class="es">${estrelas(feitos.length, 1 + (K.duelo.objetivos || []).length)}</div><ul>${linhasObj(cap, feitos)}</ul></div>`;
     }
-    E.trilha.push({ cap, venceu: lado }); E.duelo = null;
+    E.trilha.push({ cap, venceu: lado }); E.duelo = null; if (SALA) contado = E.trilha.length;
     if (S.fim) { E.cap = null; E.fim = S.fim; salvar(); return final(placar); }
     const ganhou = (S.ganha || {})[lado] || [];
     E.ganhos[lado].push(...ganhou);
@@ -340,6 +357,7 @@
       <div class="acoes"><button class="bt forte" data-ir="prox">Próximo capítulo: ${txt(C.capitulos[S.vai].titulo)}</button><button class="bt fino" data-ir="mapa">Ver o mapa</button></div></div>`;
     fundoDe(temCenario(K.cenario) ? cenarioUrl(K.cenario) : ARTE(K.arte));
     on('prox', capitulo); on('mapa', mapa);
+    mostrou('venceu', { lado });
   }
   function final(placar = '') {
     const F = C.finais[E.fim], ultimo = E.trilha[E.trilha.length - 1];
@@ -351,7 +369,55 @@
     on('denovo', () => comecar(E.bem, E.eu));
     on('trocar', () => escolha(outro(E.bem), E.eu));
     on('campanhas', campanhas); on('mapa', mapa); on('capa', capa);
+    mostrou('final');
   }
+
+  /* ================= na sala online ================= */
+  function avisar(t) { const d = document.createElement('div'); d.className = 'aviso-sala'; d.textContent = t; document.body.append(d); setTimeout(() => d.remove(), 4200); }
+  // as estrelas de um duelo que já passou, sem abrir a página dele (o outro aparelho andou na frente)
+  function creditar(x) {
+    const K = TODAS.find(k => k.id === x.campanha), c = K && K.capitulos[x.cap]; if (!c || x.venceu !== SALA.eu) return;
+    const g = galeriaDe(K), f = ['vencer', ...(c.duelo.objetivos || []).filter(o => OBJETIVOS[o].ok(x.r))];
+    g.est[x.cap] = Math.max(g.est[x.cap] || 0, f.length); g.obj[x.cap] = [...new Set([...(g.obj[x.cap] || []), ...f])];
+    localStorage.setItem(K.chave + '-galeria', JSON.stringify(g));
+  }
+  // o convidado abre a página que chegou
+  let contado = 0; // quantos duelos já têm a página do resultado aberta aqui (com as estrelas de quem está neste aparelho)
+  function acompanhar(m) {
+    if (/^(venceu|final)$/.test(m.pag) && m.E && contado === m.E.trilha.length) return;
+    const pag = { campanhas, capa, escolha: () => escolha(m.bem), capitulo, venceu: () => paginaVenceu(m.lado), final: () => final() }[m.pag];
+    if (!pag) return;
+    document.querySelectorAll('.mapa, .ver-cena').forEach(d => d.remove());
+    if (m.E && m.id) { const K = TODAS.find(k => k.id === m.id); if (K) localStorage.setItem(chaveDe(K), JSON.stringify(m.E)); }
+    if (m.id) usar(m.id); if (!m.E) E = null;
+    pag();
+  }
+  // a página do resultado, a partir do andamento já contado
+  function paginaVenceu(lado) {
+    const t = E.trilha.pop(); E.ganhos[lado].splice(E.ganhos[lado].length - ((C.capitulos[t.cap][lado].ganha || {})[lado] || []).length);
+    E.cap = t.cap; venceu(lado);
+  }
+  function naSala() {
+    document.documentElement.classList.add('na-sala');
+    // o link "Ir para a mesa" vira a volta para a sala (a página não pode trocar: a conexão mora na de cima)
+    addEventListener('click', ev => { const a = ev.target.closest('a[href="../jogo/"]'); if (a) { ev.preventDefault(); ev.stopImmediatePropagation(); SALA.sair(); } }, true);
+    const R = SALA.resultados(), m = SALA.estado, ult = R.pop();
+    R.forEach(creditar);
+    usar((ult && ult.campanha) || (m && m.id) || localStorage.getItem(QUAL) || TODAS[0].id);
+    SALA.escutar(acompanhar);
+    const conta = ult && E && E.cap === ult.cap && (CONV || E.duelo === ult.quando);
+    if (CONV) {
+      const adiante = m && m.E && E && m.E.trilha.length > E.trilha.length && m.pag !== 'venceu' && m.pag !== 'final'; // quem conduz já passou da página do resultado
+      if (conta && !adiante) return venceu(ult.lado, ult.r);
+      if (ult) creditar(ult);
+      if (m) return acompanhar(m);
+      app.innerHTML = '<div class="cx entra"><h2>Esperando a história começar…</h2></div>'; return;
+    }
+    if (conta) return venceu(ult.lado, ult.r);
+    if (m && m.pag === 'capitulo' && E && E.cap) return capitulo();
+    return campanhas();
+  }
+  if (SALA) { naSala(); return; }
 
   /* ================= começo: abre a campanha certa e, se voltou da mesa, aplica o resultado ================= */
   const res = JSON.parse(sessionStorage.getItem('duelo-historia-resultado') || 'null');

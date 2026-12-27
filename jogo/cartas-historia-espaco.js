@@ -148,3 +148,14 @@ Object.assign(window.SINCROS, {
   H('espPlacido', { quando: 'rapido', gatilho: 'ataque', fx: 'anularAtaque', texto: 'Efeito rápido (1 vez por turno, na vez do adversário): quando ele atacar, entra o comercial e o ataque para no meio.' });
   H('espGoodEnd', { quando: 'rapido', gatilho: 'livre', fx: 'buff', alvo: 'parenteMeu', n: 500, texto: 'Efeito rápido (1 vez por turno, na vez do adversário): em resposta a qualquer jogada dele, 1 Personagem seu ganha 500 de ATQ até o fim do turno.' });
 })();
+/* v177 · fora da campanha da nave não existe termostato: nos outros duelos, estas cartas fazem outra coisa com a mesma graça */
+(() => {
+  const F = (id, x) => { CARTAS[id].foraDaHistoria = x; };
+  F('naveCarlosFornalha', { hab: [{ quando: 'entrar', fx: 'buffTodos', n: 500, texto: 'Ao entrar: segurou o botão do calor. Todos os seus Personagens ganham 500 de ATQ até o fim do turno.' }, { quando: 'ativar', fx: 'acordar', texto: 'Uma vez por turno: ninguém dorme com esse calor. Todos os Personagens do adversário ficam de cara para cima, em ataque.' }] });
+  F('naveVirnaZero', { hab: [{ quando: 'entrar', fx: 'enfraquecerTodos', n: 500, texto: 'Ao entrar: segurou o botão do frio. Os Personagens do adversário perdem 500 de ATQ até o fim do turno.' }, { quando: 'ativar', fx: 'congelar', alvo: 'parenteAdv', texto: 'Uma vez por turno: 1 Personagem do adversário congela e vira para baixo, em defesa.' }] });
+  F('naveCarlosCasaco', { hab: [{ quando: 'entrar', fx: 'curar', n: 600, texto: 'Ao entrar: "tá frio aqui, hein?". Fechou o casaco: recupere 600 de Paciência.' }] });
+  F('naveVirnaLeque', { hab: [{ quando: 'entrar', fx: 'enfraquecer', n: 600, alvo: 'parenteAdv', texto: 'Ao entrar: "tá um forno isso aqui!". A ventania do leque tira 600 de ATQ de 1 Personagem do adversário até o fim do turno.' }] });
+  F('naveVinteTres', { fx: 'curar', n: 1000, mais: null, efeito: 'Todo mundo concordou com a temperatura: recupere 1000 de Paciência. Dá para usar quando te atacarem.' });
+  F('naveNoMaximo', { fx: 'buff', n: 700, alvo: 'parenteMeu', mais: { fx: 'comprar', n: 1 }, efeito: '1 Personagem seu ganha 700 de ATQ até o fim do turno. Compre 1 carta.' });
+  F('espBrigaAr', { fx: 'anularAtaque', mais: null, efeito: 'Quando o adversário atacar você: todo mundo parou para discutir. O ataque para.' });
+})();

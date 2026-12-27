@@ -131,7 +131,7 @@
   // no duelo online, as regras do anfitrião não ficam guardadas no seu celular
   function salvarCfg() {
     const H = globalThis.HISTORIA_DUELO; // no Modo História as regras do capítulo não ficam guardadas
-    localStorage.setItem('duelo-cfg', JSON.stringify(REDE.on && REDE.cfgAntes ? { ...cfg, ...REDE.cfgAntes } : H && H.cfgAntes ? { ...cfg, ...H.cfgAntes } : cfg));
+    localStorage.setItem('duelo-cfg', JSON.stringify(REDE.cfgAntes ? { ...cfg, ...REDE.cfgAntes, ...(REDE.histAntes || {}) } : H && H.cfgAntes ? { ...cfg, ...H.cfgAntes } : cfg));
   }
   const OPCOES = {
     eu: ['Quem é você?', NOMES.map(n => [n, n])],
@@ -218,7 +218,7 @@
       return;
     }
     inicio.innerHTML = `
-      <header class="ini-topo"><img src="icones/icone-192.png?v=5" alt=""><div><small>${online ? 'Duelo online' : 'Mesa de teste'}</small><h1>Duelo</h1></div></header><button class="ini-linha" data-aba="historia" style="width:100%;margin-bottom:14px">${ic('livro')}<span><b>Modo História</b><small>Carlos x Virna: fantasia e espaço</small></span>${ic('fim', 'seta-sec')}</button>
+      <header class="ini-topo"><img src="icones/icone-192.png?v=5" alt=""><div><small>${online ? 'Duelo online' : 'Mesa de teste'}</small><h1>Duelo</h1></div></header><button class="ini-linha" data-aba="historia" style="width:100%;margin-bottom:14px">${ic('livro')}<span><b>Modo História</b><small>Carlos x Virna: fantasia, espaço e música</small></span>${ic('fim', 'seta-sec')}</button>
       ${modos}
       ${online ? htmlOnline() : `<section class="ini-quem">
         <h2>Quem é você?</h2>
@@ -253,7 +253,7 @@
     const nav = [
       ['duelo', 'play', 'Duelar', 'contra robôs, neste computador'],
       ['online', 'familia', 'Duelo online', 'cada um no seu aparelho'],
-      ['historia', 'livro', 'Modo História', 'Carlos x Virna: fantasia e espaço'],
+      ['historia', 'livro', 'Modo História', 'Carlos x Virna: fantasia, espaço e música'],
       ['cartas', 'olho', 'Cartas', 'ver todas as cartas'],
       ['regras', 'lista', 'Regras', 'Paciência, mão, baralho…'],
       ['som', 'som', 'Som e ritmo', cfg.som === false ? 'sem som' : 'sons e músicas'],
@@ -316,19 +316,21 @@
       const d = s.assentos[n], meu = d === REDE.eu, robo = !d && nomes.includes(n);
       return `<button class="pessoa ${meu ? 'on' : d ? 'ocupado' : robo ? 'robo' : 'livre'}" data-assento="${n}" style="--cor:${COR[n]}" ${d && !meu ? 'disabled' : ''}><span class="av">${av(n)}</span><b>${n}</b><small>${meu ? 'você' : d ? 'chegou' : robo ? 'robô' : 'livre'}</small></button>`;
     };
-    const falta = nomes.length < 2 ? 'Precisa de pelo menos 2 jogadores' : s.semLugar ? `Falta ${s.semLugar > 1 ? s.semLugar + ' pessoas escolherem' : 'alguém escolher'} o lugar` : (s.antigos || []).length ? `Falta ${s.antigos.join(' e ')} atualizar o jogo` : '';
+    const H = !!s.historia, faltaH = H && !podeHistoria(s) ? (s.assentos.Pedro || s.assentos.Milena ? 'A história é só entre Carlos e Virna' : !s.assentos.Carlos && !s.assentos.Virna ? 'Falta escolher quem é Carlos e quem é Virna' : s.assentos.Carlos ? 'Falta a Virna entrar na sala' : 'Falta o Carlos entrar na sala') : '';
+    const falta = faltaH ? faltaH : nomes.length < 2 ? 'Precisa de pelo menos 2 jogadores' : s.semLugar ? `Falta ${s.semLugar > 1 ? s.semLugar + ' pessoas escolherem' : 'alguém escolher'} o lugar` : (s.antigos || []).length ? `Falta ${s.antigos.join(' e ')} atualizar o jogo` : '';
     return `<section class="ini-quem sala">
       <div class="sala-cod"><div><small>Código da sala</small><b>${esc(s.codigo)}</b></div><button class="bt" data-acao="convidar">${REDE.aviso || 'Convidar'}</button></div>
+      ${REDE.host ? `<h2>O que vocês vão jogar?</h2><div class="seg grande sala-tipo">${[[0, 'Duelo', 'de 2 a 4 pessoas'], [1, 'Modo História', 'Carlos contra Virna']].map(([v, r, x]) => `<button class="${H === !!v ? 'on' : ''}" data-salahist="${v}"><b>${r}</b><small>${x}</small></button>`).join('')}</div>` : H ? `<p class="sala-mesa">${ic('livro')}<span><b>Vai ser o Modo História:</b> Carlos contra Virna, capítulo por capítulo.</span></p>` : ''}
       <h2>Toque no seu nome</h2>
       <div class="quem">${NOMES.map(lugar).join('')}</div>
       <p class="sala-nota">${s.pessoas} ${s.pessoas > 1 ? 'pessoas' : 'pessoa'} na sala${s.jogando ? ' · o duelo está rolando' : ''}</p>
-      ${REDE.host && livres.length ? `<h2>Robôs nos lugares livres</h2><div class="seg grande">${Array.from({ length: livres.length + 1 }, (_, k) => `<button class="${(s.robos || 0) === k ? 'on' : ''}" data-robos="${k}">${k}</button>`).join('')}</div>` : ''}
+      ${REDE.host && !H && livres.length ? `<h2>Robôs nos lugares livres</h2><div class="seg grande">${Array.from({ length: livres.length + 1 }, (_, k) => `<button class="${(s.robos || 0) === k ? 'on' : ''}" data-robos="${k}">${k}</button>`).join('')}</div>` : ''}
       ${(s.antigos || []).length ? `<p class="sala-mesa">${ic('info')}<span><b>${esc(s.antigos.join(' e '))} ${s.antigos.length > 1 ? 'estão' : 'está'} com uma versão antiga do jogo.</b> É só recarregar a página e entrar de novo na sala.</span></p>` : ''}
-      ${REDE.host ? `<h2>Baralho das pessoas</h2>${htmlMundo('mundo')}${s.robos ? `<h2>Baralho dos robôs</h2>${htmlMundo('mundoRobos')}` : ''}` : ''}
+      ${REDE.host && !H ? `<h2>Baralho das pessoas</h2>${htmlMundo('mundo')}${s.robos ? `<h2>Baralho dos robôs</h2>${htmlMundo('mundoRobos')}` : ''}` : ''}
       ${erro}
     </section>
     <div class="comecar">${REDE.host
-      ? `<button class="btn-grande" data-acao="comecar-sala" ${falta || s.jogando ? 'disabled' : ''}>${ic('play')} Começar duelo</button><p>${esc(falta || `${nomes.length} jogadores · ${resumoRegras(cfg, nomes.length)}`)}</p>`
+      ? `<button class="btn-grande" data-acao="comecar-sala" ${falta || s.jogando ? 'disabled' : ''}>${ic(H ? 'livro' : 'play')} ${H ? 'Abrir o Modo História' : 'Começar duelo'}</button><p>${esc(falta || (H ? 'Cada um no seu aparelho. Quem criou a sala conduz a história.' : `${nomes.length} jogadores · ${resumoRegras(cfg, nomes.length)}`))}</p>`
       : `<div class="sala-espera">${s.jogando ? 'O duelo já começou sem você.' : 'Esperando quem criou a sala começar…'}</div>`}
       <button class="link sair-sala" data-acao="sair-sala">Sair da sala</button></div>`;
   }
@@ -350,7 +352,9 @@
     if (a0 === 'entrar-sala') { entrarSala(($('#cod-sala') || {}).value); return; }
     if (a0 === 'sair-sala') { sairSala(); REDE.erro = ''; telaInicio(); return; }
     if (a0 === 'convidar') { convidar(); return; }
-    if (a0 === 'comecar-sala') { comecarSala(); return; }
+    if (a0 === 'comecar-sala') { if (cfg.salaHist && podeHistoria(REDE.sala)) abrirCampanha(); else if (!cfg.salaHist) comecarSala(); return; }
+    const sh = ev.target.closest('[data-salahist]');
+    if (sh && REDE.host) { cfg.salaHist = +sh.dataset.salahist; if (cfg.salaHist) REDE.sala.robos = 0; salvarCfg(); telaInicio(); return; }
     const as = ev.target.closest('[data-assento]');
     if (as && REDE.sala) {
       const n = as.dataset.assento;
@@ -614,10 +618,10 @@
     const L = [], t = S.turno, dono = J(c.dono), dele = c.dono === EU ? 'seu próximo turno' : `próximo turno de ${dono.nome}`, mostra = (i, x, mau, n) => L.push({ i, x, mau, n });
     if (c.tipo !== 'parente') { if (c.resta) mostra('ampulheta', `Sai do campo daqui a ${c.resta} turno${c.resta > 1 ? 's' : ''} do adversário.`, false, c.resta); return L; }
     if (c.escudo) mostra('escudo', 'Com escudo: o próximo ataque contra ela para, e o escudo se desfaz.', false);
-    if (c.preso >= t) mostra('cadeado', `Presa até o fim do ${c.preso > t + 1 || (c.preso > t && S.vez === c.dono) ? dele : 'turno'}: não ataca, não muda de posição e não usa efeito.`, true);
-    if (c.bomba) mostra('bomba', `${S.historia && S.historia.mundo === 'espaco' ? 'Panela no colo' : 'Pavio aceso'}: vai para o Cemitério no fim ${c.bomba.em <= t ? 'deste turno' : `do ${dele}`}, e ${c.dono === EU ? 'você perde' : dono.nome + ' perde'} ${c.bomba.n}.`, true);
-    if (c.quebraFim >= t) mostra('ampulheta', `Vai para o Cemitério no fim ${c.quebraFim > t ? 'do próximo turno' : 'deste turno'}.`, true);
-    if (c.isca === t || habs(c).some(h => h.quando === 'sempre' && h.fx === 'provoca')) mostra('alvo', 'Chama a briga: o adversário só pode atacar esta carta.', false);
+    if (c.preso >= t) mostra('cadeado', `Presa até o fim do ${c.preso > t ? dele : 'turno'}: não ataca, não muda de posição e não usa efeito.`, true);
+    if (c.bomba) mostra('bomba', `${c.bomba.mundo === 'espaco' ? 'Panela no colo' : 'Pavio aceso'}: vai para o Cemitério no fim ${c.bomba.em <= t ? 'deste turno' : `do ${dele}`}, e ${c.dono === EU ? 'você perde' : dono.nome + ' perde'} ${c.bomba.n}.`, true);
+    if (c.quebraFim >= t) mostra('ampulheta', `Vai para o Cemitério no fim ${c.quebraFim > t ? `do ${dele}` : 'deste turno'}.`, true);
+    if (c.isca >= t || habs(c).some(h => h.quando === 'sempre' && h.fx === 'provoca')) mostra('alvo', 'Chama a briga: o adversário só pode atacar esta carta.', false);
     if (c.meia) mostra('metade', 'Entrou com metade do ATQ e da DEF.', true);
     if (c.esqueceu) mostra('vazio', 'Esqueceu: fica sem efeito enquanto estiver no campo.', true);
     if (c.vinculo && S.todas.get(c.vinculo) && noCampo(S.todas.get(c.vinculo))) mostra('amor', `Amarrada a ${S.todas.get(c.vinculo).nome}: se uma cair, a outra cai junto.`, true);
@@ -1074,7 +1078,7 @@
      o campo no meio e a mão embaixo, saindo da borda da tela */
   // v175: texto solto, centrado no seu ponto, nunca passa da borda da tela (no celular em pé, a carta da ponta fica colada nela)
   function cabeX(d) { const m = Math.min(VW() / 2, d.offsetWidth * .54 + 6), x = parseFloat(d.style.left); if (!isNaN(x)) d.style.left = Math.max(m, Math.min(VW() - m, x)) + 'px'; }
-  const HUD = () => pc() ? Math.round(Math.min(300, Math.max(230, VW() * .15))) : 168;
+  const HUD = () => pc() ? Math.round(VW() < 1200 ? Math.max(136, 230 - (1200 - VW()) * .54) : Math.min(300, Math.max(230, VW() * .15))) : 168; // v178: em tablet as laterais encolhem, para a mesa caber
   const DIR = () => pc() ? HUD() : Math.round(Math.min(200, Math.max(150, VW() * .1)));
   const maoCol = () => Math.min(130, Math.max(96, VW() * .14));
   const larguraCol = () => cel() ? VW() + 20 : pc() ? VW() - HUD() - DIR() - 32 - 44 : deitado() ? Math.min(VW() - HUD() - maoCol() - 36, 640) : Math.min(VW(), 520, VW() > VH() * .6 ? VH() * .45 : 520);
@@ -1300,7 +1304,7 @@
     nova.animate([{ opacity: 0, transform: 'scale(1.08)' }, { opacity: 1, transform: 'none' }], { duration: 900, easing: 'ease-out' })
       .finished.then(() => { while (campoEl.children.length > 1) campoEl.firstElementChild.remove(); }, () => {});
   }
-  const CENARIO_LUGAR = { fantTaverna: 'historia-taverna', fantMasmorra: 'historia-masmorra', espPonte: 'espaco-ponte', espEstacao: 'espaco-cantina' };
+  const CENARIO_LUGAR = { fantTaverna: 'historia-taverna', fantMasmorra: 'historia-masmorra', espPonte: 'espaco-ponte', espEstacao: 'espaco-cantina', musPalco: 'musica-palco', musGaragem: 'musica-garagem' };
   function atualizarCampo() {
     if (!S || mesa.hidden) { trocarCampo(campoPadrao(), null); if (IM) IM.ambiente(''); return; }
     // v161, Modo História: o Lugar da história também troca o cenário (a Taverna leva o duelo para a taverna)
@@ -3359,12 +3363,14 @@
   const CH = MH && window.CapituloHistoria ? window.CapituloHistoria({ GH, MH, M: Motor, PART, rgba, R, VW, VH, mesa, esc, S: () => S, eu: () => EU, cfg: () => cfg, som: () => som, el: elDe, elJog, hist, livre, camada: () => camada, abrirCamada, fecharCamada, acao, comando, escolherAlvo, CANCELA, htmlCarta,
     auto: () => AUTO && !/[?&]assistir\b/.test(location.search), retrato: P => IM && IM.retrato(P),
     corpo: (P, jeito) => { const m = (S.historia && S.historia.mundo) || 'fantasia', a = `corpo-${m === 'fantasia' ? '' : m + '-'}${P.nome.toLowerCase()}-${P.lado === 'mal' ? 'mal' : 'bem'}-${jeito}`; return (window.CORPOS || []).includes(a) ? `reacoes/${a}.webp?v=${window.CORPOS_V || 1}` : ''; } }) : null;
-  if (location.hostname === 'localhost') { window.__CH = CH; window.__IM = IM; } // só para testes locais
+  if (location.hostname === 'localhost') { window.__CH = CH; window.__IM = IM; window.__MH = MH; window.__GH = GH; } // só para testes locais
   // v164 · a campanha do espaço: golpes, cenas e lugares dela entram nas mesmas tabelas
   if (MH && window.EspacoHistoria) window.EspacoHistoria({ GH, MH, IM, rgba, VW, VH, S: () => S, mesa, el: elDe, voando, som: () => som });
   // v166 · as cartas novas: a cena de cada uma, o golpe de cada pessoa nova e o que a mesa mostra no meio da jogada (moeda, dado, bomba, taxa...)
   if (MH && window.CenasNovas) { const N = window.CenasNovas({ rival, GH, MH, rgba, VW, VH, S: () => S, eu: () => EU, mesa, el: elDe, voando, som: () => som, html: htmlCarta }); for (const k in N) tela[k] = async (...a) => hist() ? N[k](...a) : undefined; }
-  if (CH) for (const k of ['eventoFx', 'duelistaFx', 'duelistaPronto', 'termoFx', 'controleFx']) tela[k] = CH[k];
+  // v178 · a campanha da Música: acontecimentos, habilidades, golpes e cenas
+  if (CH && window.MusicaHistoria) window.MusicaHistoria({ GH, MH, CH, M: Motor, rgba, VW, VH, el: elDe });
+  if (CH) for (const k of ['eventoFx', 'duelistaFx', 'duelistaPronto', 'termoFx', 'controleFx', 'plateiaFx', 'bisFx']) tela[k] = CH[k];
   if (CH) tela.escolherCarta = (L, c, titulo) => hist() ? CH.escolherCarta(L, c, titulo) : L[0];
   if (CH) tela.escolherOpcao = (ops, c) => hist() ? CH.escolherOpcao(ops, c) : ops[0];
   async function magiaFx(e) { if (!hist() || !MH) return false; await livre(); if (IM && e.carta.tipo === 'indireta') IM.ev.indireta(e.jogador); return MH.magia(e); }
@@ -4168,7 +4174,7 @@
       if (REDE.on) mandar({ t: 'd', n, de: P.id, tipo, v: ser(v), h });
       return v;
     }
-    const aviso = setTimeout(() => { if (S && !S.fim && tipo !== 'cmd') { S.ui.esperaRede = P.id; render(); } }, 450);
+    const aviso = setTimeout(() => { if (S && !S.fim && tipo !== 'cmd' && tipo !== 'dados') { S.ui.esperaRede = P.id; render(); } }, 450);
     const m = await receber(n, P.id);
     clearTimeout(aviso);
     if (S.ui.esperaRede != null) { S.ui.esperaRede = null; render(); }
@@ -4261,7 +4267,7 @@
     s.pessoas = REDE.conns.size + 1;
     s.semLugar = [...REDE.conns.keys()].filter(id => !comLugar.has(id)).length;
     s.robos = Math.min(s.robos || 0, NOMES.filter(n => !s.assentos[n]).length);
-    s.regras = regrasDe(cfg);
+    s.regras = regrasDe(cfg); s.historia = !!cfg.salaHist;
     s.antigos = antigos(s); s.versao = minhaMesa();
     s.jogando = REDE.jogo && S && !S.fim;
     for (const c of REDE.conns.values()) if (c.open) c.send({ t: 'sala', sala: s });
@@ -4284,10 +4290,17 @@
     REDE.conns.delete(conn.peer); REDE.mesas.delete(conn.peer);
     const nome = NOMES.find(n => REDE.sala && REDE.sala.assentos[n] === conn.peer);
     if (nome) delete REDE.sala.assentos[nome];
+    // v176: a história é só dos dois: se um sai, o duelo para aqui (a janela aberta segura a mesa) e a campanha fica guardada
+    if (REDE.on && S && !S.fim && nome && S.historia) {
+      abrirCamada(`<div class="fundo-escuro"><div class="painel"><h3>${esc(nome)} saiu da sala</h3><p style="color:var(--txt2);font-size:14px">O duelo parou aqui e este capítulo não conta. A campanha ficou guardada: abra a sala de novo e continuem de onde pararam.</p>
+        <button class="bt forte" data-c="salahist">Abrir a sala de novo</button></div></div>`, false);
+      return;
+    }
     if (REDE.on && S && !S.fim && nome) {
       const P = S.jogadores.find(x => x.nome === nome);
       if (P && S.humanos.has(P.id)) { const m = { t: 'saiu', id: P.id }; mandar(m); chegouJogo(m); }
     }
+    if (nome && REDE.quadro) voltarSala(`${nome} saiu da sala. A campanha ficou guardada: é só entrar de novo e continuar.`);
     mandarSala(); telaInicioSeSala();
   }
   const telaInicioSeSala = () => { if (mesa.hidden && location.hash !== '#cartas') telaInicio(); };
@@ -4319,16 +4332,19 @@
   function convidadoRecebe(m) {
     if (!m || typeof m !== 'object') return;
     if (m.t === 'sala') { REDE.sala = m.sala; telaInicioSeSala(); }
+    else if (m.t === 'campanha') chegouCampanha(m.estado);
     else if (m.t === 'comecar') comecarOnline(m);
     else if (m.t === 'fechou') caiuSala();
     else chegouJogo(m);
   }
   function caiuSala() {
     if (!REDE.peer) return;
-    const jogando = REDE.on && S && !S.fim && !mesa.hidden;
+    const jogando = REDE.on && S && !S.fim && !mesa.hidden, naHist = !!REDE.quadro || (REDE.on && !!S && !!S.historia);
+    fecharCampanha();
     sairSala();
+    if (naHist && !jogando) { REDE.erro = 'A sala fechou. A campanha ficou guardada neste aparelho.'; fecharCamada(); telaInicio(); return; }
     if (jogando) {
-      abrirCamada(`<div class="fundo-escuro"><div class="painel"><h3>A sala caiu</h3><p style="color:var(--txt2);font-size:13px">Quem criou a sala saiu ou perdeu a conexão. O duelo parou aqui.</p>
+      abrirCamada(`<div class="fundo-escuro"><div class="painel"><h3>A sala caiu</h3><p style="color:var(--txt2);font-size:13px">Quem criou a sala saiu ou perdeu a conexão. O duelo parou aqui.${S.historia ? ' A campanha ficou guardada neste aparelho.' : ''}</p>
         <button class="bt forte" data-c="opcoes">Voltar para o começo</button></div></div>`, false);
     } else { REDE.erro = 'A sala fechou.'; telaInicioSeSala(); }
   }
@@ -4336,19 +4352,62 @@
     try { if (REDE.host) mandar({ t: 'fechou' }); } catch (e) {}
     try { if (REDE.conn) REDE.conn.close(); } catch (e) {}
     try { if (REDE.peer) REDE.peer.destroy(); } catch (e) {}
-    Object.assign(REDE, { on: false, host: false, jogo: false, peer: null, conn: null, eu: '', codigo: '', sala: null, esperando: null, pendente: null, estado: '' });
+    Object.assign(REDE, { on: false, host: false, jogo: false, estadoHist: null, resHist: [], peer: null, conn: null, eu: '', codigo: '', sala: null, esperando: null, pendente: null, estado: '' });
     REDE.conns.clear(); REDE.mesas.clear(); REDE.buf.clear(); REDE.saiu.clear();
     if (/^#sala-/.test(location.hash)) history.replaceState(null, '', location.pathname + location.search);
   }
   addEventListener('pagehide', () => { if (REDE.peer) sairSala(); });
 
+  /* v176 · Modo História na sala: Carlos contra Virna de verdade. As páginas da campanha (../historia/?sala) abrem num quadro por
+     cima da mesa, porque trocar de página derrubaria a conexão. Quem criou a sala conduz (lados, capítulos, "Duelar"); o outro
+     aparelho mostra a mesma página. O andamento fica guardado nos dois, separado das campanhas contra o robô.
+     A página fala com a mesa por window.parent.__campanha. */
+  const podeHistoria = s => !!s && !s.robos && s.assentos.Carlos && s.assentos.Virna && !s.assentos.Pedro && !s.assentos.Milena;
+  const minhaPessoa = () => REDE.sala && NOMES.find(n => REDE.sala.assentos[n] === REDE.eu);
+  function abrirCampanha() {
+    if (REDE.quadro || !REDE.sala) return;
+    const q = document.createElement('div'), f = document.createElement('iframe');
+    q.className = 'quadro-hist'; f.allow = 'autoplay; fullscreen'; f.src = '../historia/?sala'; q.append(f);
+    if (!REDE.host) { // a barra fica fora da página, para não cobrir nada dela
+      const b = document.createElement('div'); b.className = 'qh-barra';
+      b.innerHTML = `<span><b>${minhaPessoa() === 'Carlos' ? 'Virna' : 'Carlos'}</b> conduz a história. Você acompanha daqui.</span><button>Sair da sala</button>`;
+      b.querySelector('button').onclick = () => window.__campanha.sair(); q.append(b);
+    }
+    REDE.quadro = q; document.body.append(q);
+    f.addEventListener('load', () => { try { f.contentWindow.focus(); } catch (e) { } });
+  }
+  function fecharCampanha() { if (REDE.quadro) { REDE.quadro.remove(); REDE.quadro = null; REDE.naCampanha = null; } }
+  // volta à tela da sala, com a conexão de pé
+  function voltarSala(erro = '') {
+    fecharCampanha(); fecharCamada();
+    if (REDE.histAntes) { Object.assign(cfg, REDE.histAntes); REDE.histAntes = null; }
+    REDE.estadoHist = null; REDE.resHist = []; REDE.erro = erro; telaInicio();
+  }
+  function chegouCampanha(estado) {
+    if (!estado) { if (REDE.quadro || (S && S.historia && S.fim)) voltarSala(); REDE.estadoHist = null; return; }
+    REDE.estadoHist = estado;
+    if (REDE.naCampanha) REDE.naCampanha(estado);
+    else if (!REDE.quadro && (mesa.hidden || !S || !S.historia)) abrirCampanha(); // no fim do duelo, quem abre é o botão "Continuar a história"
+  }
+  window.__campanha = {
+    get host() { return REDE.host; }, get eu() { return minhaPessoa(); }, get estado() { return REDE.estadoHist; },
+    // os duelos que acabaram e a página ainda não contou
+    resultados: () => { const L = REDE.resHist || []; REDE.resHist = []; return L; },
+    get pode() { return REDE.host && podeHistoria(REDE.sala) && !antigos(REDE.sala).length; },
+    escutar: f => { REDE.naCampanha = f; },
+    mostrar: estado => { if (!REDE.host) return; REDE.estadoHist = JSON.parse(JSON.stringify(estado)); mandar({ t: 'campanha', estado: REDE.estadoHist }); },
+    duelar: H => { if (!REDE.host || !podeHistoria(REDE.sala) || antigos(REDE.sala).length) return false; comecarSala(H); return true; },
+    sair: () => { if (REDE.host) { mandar({ t: 'campanha', estado: null }); voltarSala(); } else { fecharCampanha(); sairSala(); REDE.erro = ''; telaInicio(); } },
+  };
+
   // o anfitrião começa: todos recebem a mesma semente, as regras dele e quem senta onde
-  function comecarSala() {
+  function comecarSala(H = null) {
     const s = REDE.sala;
     if (!REDE.host || !s) return;
     const nomes = salaJogadores(s);
     if (nomes.length < 2 || s.semLugar || antigos(s).length) return;
-    const m = { t: 'comecar', versao: minhaMesa(), semente: (Math.random() * 2 ** 32) >>> 0, regras: regrasDe(cfg), nomes, humanos: nomes.filter(n => s.assentos[n]), donos: { ...s.assentos } };
+    const m = { t: 'comecar', versao: minhaMesa(), semente: (Math.random() * 2 ** 32) >>> 0, regras: regrasDe(cfg), nomes, humanos: nomes.filter(n => s.assentos[n]), donos: { ...s.assentos }, dono: REDE.eu };
+    if (H) m.historia = JSON.parse(JSON.stringify(H));
     mandar(m);
     comecarOnline(m);
   }
@@ -4362,9 +4421,13 @@
     REDE.pendente = null;
     Object.assign(REDE, { on: true, jogo: true, esperando: null, dessinc: 0 });
     REDE.buf.clear(); REDE.saiu.clear();
+    // quem rola os dados: quem criou a sala (se ele não estiver jogando, a primeira pessoa da mesa)
+    REDE.rola = Math.max(0, m.nomes.findIndex(n => m.donos[n] === m.dono)); if (m.donos[m.nomes[REDE.rola]] !== m.dono) REDE.rola = m.nomes.indexOf(m.humanos[0]);
+    fecharCampanha();
     fecharCamada();
     telaCheia();
-    novoJogo({ semente: m.semente, regras: m.regras, nomes: m.nomes, humanos: m.humanos, eu: meu });
+    t0Duelo = performance.now(); if (m.historia) cenasVistas.clear();
+    novoJogo({ semente: m.semente, regras: m.regras, nomes: m.nomes, humanos: m.humanos, eu: meu, historia: m.historia ? { ...m.historia, eu: meu } : null });
     fila.forEach(chegouJogo);
     if (REDE.host) mandarSala();
   }
@@ -4532,7 +4595,7 @@
   /* v130: fim do duelo no Modo História, medido no vídeo do Master Duel (346 a 355 s): um respiro depois do golpe final,
      as letras de VITÓRIA ou DERROTA se juntam em cima da mesa (sem tela preta), uma faixa com o motivo, os dois
      duelistas com a coroa no vencedor e, por fim, o placar com os números do duelo e os botões */
-  const t0Duelo = performance.now();
+  let t0Duelo = performance.now();
   /* v137: no Modo História, quem perde tem o campo desfeito e as cartas da mão quebradas uma a uma (o motor chama
      antes de mandar tudo ao Cemitério); só então vêm a faixa, a cena e a VITÓRIA */
   /* v169: quem perde vê o campo e a mão se desfazerem juntos, numa onda só, do jeito do golpe que acabou com o duelo
@@ -4580,7 +4643,7 @@
       <h2 class="fm-titulo">${[...titulo].map(ch => ch === ' ' ? '<span class="esp"> </span>' : `<span>${ch}</span>`).join('')}</h2>
       <div class="fm-faixa"><p>${motivo}</p><div class="fm-jogs">${lado(A)}<em>×</em>${lado(B)}</div></div>
       <p class="fm-rodape">${S.volta} rodada${S.volta > 1 ? 's' : ''} · ${min} min · ${esc(S.historia.titulo || '')}</p>
-      <div class="fm-bts"><button class="bt forte" data-c="historia">Continuar a história</button><button class="bt" data-c="denovo">Duelar de novo</button></div>
+      <div class="fm-bts"><button class="bt forte" data-c="historia">Continuar a história</button>${REDE.on ? '' : '<button class="bt" data-c="denovo">Duelar de novo</button>'}</div>
     </div>`, false);
     const f = document.querySelector('.fim-md');
     if (!f) return;
@@ -4671,18 +4734,21 @@
   async function rolarDados() {
     await cenaAbertura();
     if (hist() && IM) await IM.apresentar();
+    // v176: na sala online, só quem criou a sala rola; a rolada chega aos outros aparelhos e todos veem os mesmos dados
+    const rola = REDE.on ? J(REDE.rola) : eu(), rolaEu = rola.id === EU;
     const d = document.createElement('div');
     d.className = 'dados';
     if (hist()) { d.classList.add('dd-hist'); const e = getComputedStyle(mesa); for (const v of ['--pl-a', '--pl-b', '--pl-c', '--pl-fio']) d.style.setProperty(v, e.getPropertyValue(v)); } // v162: a caixa dos dados na moldura da mesa
-    d.innerHTML = `<div class="dd-caixa"><h2>Quem começa?</h2><p>Cada um rola um dado. Quem tirar mais começa.</p>
+    d.innerHTML = `<div class="dd-caixa"><h2>Quem começa?</h2><p>Um dado para cada um. Quem tirar mais começa.</p>
       <div class="dd-lista">${S.jogadores.map(P => `<div class="dd-j" data-j="${P.id}" style="--cor:${COR[P.nome]}"><span class="av">${IM && IM.retrato(P) || av(P.nome)}</span><b>${P.id === EU ? 'Você' : esc(P.nome)}</b><div class="dado"></div></div>`).join('')}</div>
-      <button class="btn-grande" data-rolar>Rolar o dado</button></div>`;
+      ${rolaEu ? `<button class="btn-grande" data-rolar>${REDE.on ? 'Rolar os dados' : 'Rolar o dado'}</button>` : `<div class="dd-espera">${esc(rola.nome)} vai rolar os dados…</div>`}</div>`;
     d.querySelectorAll('.dado').forEach(el => faceDado(el, 1 + Math.floor(Math.random() * 6)));
     camada.append(d);
     d.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 250 });
     const bt = d.querySelector('[data-rolar]'), txt = d.querySelector('p');
-    await new Promise(res => { bt.onclick = res; setTimeout(res, 9000); });
-    bt.disabled = true; bt.style.visibility = 'hidden';
+    const clicou = () => new Promise(res => { const f = () => res(1); if (bt) bt.onclick = f; setTimeout(f, 9000); });
+    if (REDE.on) await decidir(rola, 'dados', clicou, () => 1); else await clicou();
+    if (bt) { bt.disabled = true; bt.style.visibility = 'hidden'; } else d.querySelector('.dd-espera').style.visibility = 'hidden';
     let quem = [...S.jogadores];
     const linha = P => d.querySelector(`.dd-j[data-j="${P.id}"]`);
     for (;;) {
@@ -4719,8 +4785,9 @@
     const v = vivos(), V = v.length === 1 ? v[0] : null;
     const venci = V && V.id === EU;
     cenaFim(V);
-    if (S.historia && V) sessionStorage.setItem('duelo-historia-resultado', JSON.stringify({ cap: S.historia.cap, venceu: V.nome, lado: V.lado, quando: S.historia.quando, campanha: S.historia.campanha,
-      r: { paciencia: eu().paciencia, rodadas: S.volta, est: { ...((S.est || {})[EU] || {}) }, golpe: eu().maiorGolpe || 0, termo: S.termo ? S.termo.n : null, controle: !!S.termo && S.termo.dono === EU } })); // v163: o resumo conta as estrelas do capítulo
+    const resHist = S.historia && V && ({ cap: S.historia.cap, venceu: V.nome, lado: V.lado, quando: S.historia.quando, campanha: S.historia.campanha,
+      r: { paciencia: eu().paciencia, rodadas: S.volta, est: { ...((S.est || {})[EU] || {}) }, golpe: eu().maiorGolpe || 0, termo: S.termo ? S.termo.n : null, plateia: Motor.plateia(eu()), controle: !!S.termo && S.termo.dono === EU } }); // v163: o resumo conta as estrelas do capítulo
+    if (resHist) { if (REDE.on) (REDE.resHist = REDE.resHist || []).push(resHist); else sessionStorage.setItem('duelo-historia-resultado', JSON.stringify(resHist)); }
     (venci ? som.vitoria : som.derrota)();
     const saidas = S.saidas || [];
     const ordem = [...(V ? [V] : [...v].sort((a, b) => b.paciencia - a.paciencia)), ...saidas.slice().reverse().map(s => J(s.id))].filter((x, i, a) => x && a.indexOf(x) === i);
@@ -5162,10 +5229,11 @@
       if (c === 'registro') { verLog(); return; }
       if (c === 'som') { cfg.som = cfg.som === false; salvarCfg(); verMenu(); if (cfg.som) som.abrir(); }
       if (c === 'musica') { cfg.musica = cfg.musica === false; salvarCfg(); verMenu(); if (cfg.musica) { const q = mundoDaMusica(); if (q) som.musica.tocar(q); } else som.musica.parar(); }
-      if (c === 'historia') { irPara('../historia/'); return; }
+      if (c === 'historia') { if (REDE.on && REDE.peer) { fecharCamada(); abrirCampanha(); } else irPara('../historia/'); return; }
       if (c === 'denovo') { if (!S.historia) sessionStorage.setItem('duelo-auto', '1'); else sessionStorage.removeItem('duelo-historia-resultado'); location.reload(); }
-      if (c === 'opcoes' && S && S.historia) { irPara('../historia/'); return; }
+      if (c === 'opcoes' && S && S.historia && !REDE.on) { irPara('../historia/'); return; }
       if (c === 'opcoes') { if (REDE.peer) sairSala(); sessionStorage.removeItem('duelo-auto'); location.reload(); }
+      if (c === 'salahist') { if (REDE.peer) sairSala(); irPara('../jogo/?online=historia'); return; }
       if (c === 'revanche') { fecharCamada(); comecarSala(); }
       if (c === 'coletanea') irPara('../coletanea/');
       return;
@@ -5491,6 +5559,7 @@
   lerArtes().then(() => {
     const link = /^#sala-([A-Za-z]{4})$/.exec(location.hash);
     if (link) { cfg.modo = 'online'; telaInicio(); entrarSala(link[1]); }
+    else if (/[?&]online=historia\b/.test(location.search)) { cfg.modo = 'online'; cfg.salaHist = 1; abaPc = 'online'; telaInicio(); }
     else if (/[?&]historia\b/.test(location.search) && sessionStorage.getItem('duelo-historia-duelo')) { globalThis.HISTORIA_DUELO = JSON.parse(sessionStorage.getItem('duelo-historia-duelo')); novoJogo(); }
     else if (sessionStorage.getItem('duelo-auto')) { sessionStorage.removeItem('duelo-auto'); novoJogo(); }
     else if (location.hash === '#cartas') galeria();

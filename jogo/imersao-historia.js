@@ -36,6 +36,16 @@ window.ImersaoHistoria = function (T) {
     'espaco-comando': { nevoa: ['206,84,74', 4, 60, 98, .09], luz: [[15, 26, 12, 60, .04, '255,120,96', .08], [85, 26, 12, 60, -.04, '255,120,96', .08]], po: ['255,190,170', 12, .24] },
     'espaco-buraco': { nevoa: ['255,176,96', 6, 38, 58, .12], cai: ['rocha', 6, .8], po: ['255,214,160', 24, .38] },
     'espaco-posse': { luz: [[6, 8, 10, 70, -.05, '255,226,180', .11], [18, 14, 10, 70, -.02, '255,226,180', .1], [82, 14, 10, 70, .02, '255,226,180', .1]], cai: ['petala', 6, .85], po: ['255,236,200', 20, .34] },
+    // v178: a turnê da banda
+    'musica-garagem': { po: ['255,220,170', 16, .28], luz: [[50, 0, 16, 70, 0, '255,214,150', .09]] },
+    'musica-passagem': { luz: [[28, 0, 10, 74, -.14, '255,206,140', .1], [72, 0, 10, 74, .14, '190,176,255', .09]], po: ['255,226,190', 18, .28] },
+    'musica-van': { po: ['255,232,196', 14, .24], nuvens: 2 },
+    'musica-camarim': { luz: [[50, 4, 18, 60, 0, '255,220,170', .1]], po: ['255,226,206', 16, .3] },
+    'musica-bar': { luz: [[30, 0, 9, 66, -.05, '255,190,110', .1], [70, 0, 9, 66, .05, '255,190,110', .1]], nevoa: ['220,190,160', 4, 58, 94, .08], po: ['255,214,150', 18, .3] },
+    'musica-gravadora': { luz: [[24, 0, 10, 60, -.06, '255,226,180', .08], [76, 0, 10, 60, .06, '255,226,180', .08]], po: ['255,236,206', 14, .24] },
+    'musica-palco': { luz: [[20, 0, 11, 84, -.22, '255,196,120', .13], [40, 0, 10, 84, -.08, '226,150,255', .11], [60, 0, 10, 84, .08, '255,150,170', .11], [80, 0, 11, 84, .22, '255,196,120', .13]], nevoa: ['216,196,236', 6, 66, 98, .12], cai: ['papel', 7, .8], po: ['255,230,196', 22, .34] },
+    'musica-apagao': { nevoa: ['120,132,170', 5, 60, 98, .1], po: ['200,214,250', 16, .28], luz: [[50, 10, 14, 80, .1, '255,240,190', .1]] },
+    'musica-condominio': { po: ['255,226,180', 16, .28], luz: [[18, 0, 10, 70, -.08, '255,216,150', .09], [82, 0, 10, 70, .08, '255,216,150', .09]] },
   };
   const FOGO = {
     lareira: { n: 11, halo: .3, raio: 3.4, luz: '255,150,56', miolo: '255,214,120', ponta: '255,120,34', vel: .62, forca: .42 },
@@ -225,7 +235,7 @@ window.ImersaoHistoria = function (T) {
   /* ================= cara a cara ================= */
   /* Antes dos dados: os dois entram em traje, cada um do seu lado da mesa, com o papel e uma fala do capítulo. Um clique pula. */
   // por pose: a borda do balão a partir do meio da figura e a altura da base dele, em vh (acima do braço, do cetro ou da gata), e quem já está desenhado olhando para a direita
-  const BALAO = { 'carlos-bem': [9.2, 33], 'carlos-mal': [7, 22.6], 'virna-bem': [11.2, 21.4], 'virna-mal': [4.6, 20.6], 'espaco-carlos-bem': [9.8, 25], 'espaco-carlos-mal': [9.8, 25], 'espaco-virna-bem': [11.6, 22.8], 'espaco-virna-mal': [11.6, 22.8], carta: [27, 44] }, OLHA_DIREITA = new Set(['virna-bem']);
+  const BALAO = { 'carlos-bem': [9.2, 33], 'carlos-mal': [7, 22.6], 'virna-bem': [11.2, 21.4], 'virna-mal': [4.6, 20.6], 'espaco-carlos-bem': [9.8, 25], 'espaco-carlos-mal': [9.8, 25], 'espaco-virna-bem': [11.6, 22.8], 'espaco-virna-mal': [11.6, 22.8], 'musica-carlos-bem': [10, 26], 'musica-carlos-mal': [10, 26], 'musica-virna-bem': [10.6, 24], 'musica-virna-mal': [10.6, 24], carta: [27, 44] }, OLHA_DIREITA = new Set(['virna-bem']);
   let apresentado = null;
   async function apresentar() {
     const S = T.S(), h = S && S.historia; if (!h || !ligado('apresentaHist') || apresentado === S) return; apresentado = S;

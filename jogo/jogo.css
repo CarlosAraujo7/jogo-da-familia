@@ -2284,7 +2284,7 @@ body:has(.mesa.hist) .ver-arte img { max-height: calc(calc(100 * var(--vh)) - 48
 /* sombra na mesa embaixo da carta que está pousando */
 .sombra-voo { position: fixed; z-index: 299; pointer-events: none; border-radius: 8px; background: rgba(0, 0, 0, .7); filter: blur(10px); }
 /* o medalhão de jogadas/fase mais para a esquerda, logo depois do campo, na linha entre os dois lados */
-.mesa.pc.hist .centro .med-lugar { position: fixed; left: calc(var(--campo-dir, 1225px) + 22px); top: var(--linha-y, 50%); translate: 0 -50%; z-index: 30; }
+.mesa.pc.hist .centro .med-lugar { position: fixed; left: min(calc(var(--campo-dir, 1225px) + 22px), calc(100 * var(--vw) - 128px)); top: var(--linha-y, 50%); translate: 0 -50%; z-index: 30; }
 /* corrente como no Master Duel: as cartas da corrente grandes e inclinadas à direita, com o número do elo */
 .corr-hist { position: fixed; inset: 0; z-index: 150; pointer-events: none; }
 .corr-hist .ch-cartas { position: absolute; right: calc(9 * var(--vw)); top: 50%; translate: 0 -50%; width: 230px; height: 320px; }
@@ -3018,7 +3018,7 @@ html.pc .z-zoom .c-texto { max-height: 47cqw; overflow: hidden; }
 .hist-pc .fim-md .fm-j b { font: 700 clamp(22px, calc(4 * var(--vh)), 42px)/1 var(--f-tit, Cinzel, serif); }
 .hist-pc .fim-md .fm-j:not(.venceu) { opacity: 1; } .hist-pc .fim-md .fm-j:not(.venceu) .av img { filter: grayscale(.7) brightness(.8); } .hist-pc .fim-md .fm-j:not(.venceu) b { opacity: .65; }
 .hist-pc .fim-md .fm-coroa { top: calc(-3.4 * var(--vh)); left: calc(4.2 * var(--vh)); width: calc(4.2 * var(--vh)); height: calc(4.2 * var(--vh)); } .hist-pc .fim-md .fm-j:last-child .fm-coroa { right: calc(4.2 * var(--vh)); }
-.hist-pc .fim-md .fm-rodape { font-size: clamp(14px, calc(2 * var(--vh)), 19px); color: #cdbf9f; }
+.hist-pc .fim-md .fm-rodape { font-size: clamp(14px, calc(2 * var(--vh)), 19px); color: #cdbf9f; padding: 5px 16px; border-radius: 9px; background: rgba(10, 8, 12, .8); }
 .hist-pc .fim-md .fm-bts .bt { padding: 0 28px; width: auto; }
 /* menu do computador: legendas pequenas demais para ler */
 .pcm-palco .seg.grande button small { font-size: 12.5px; line-height: 1.2; }
@@ -3055,6 +3055,7 @@ html.pc .z-zoom .c-texto { max-height: 47cqw; overflow: hidden; }
 .cap-hab.usada { opacity: .62; }
 .mesa.pc.hist .ch-tx { padding: 5px 12px; border-radius: 8px; background: rgba(16, 12, 10, .72); min-width: 0; transition: background .16s ease-out; }
 .mesa.pc.hist .cap-hab:hover .ch-tx { background: rgba(48, 36, 24, .92); }
+@media (max-width: 1120px) { .mesa.pc.hist:not(.cel) .cap-hab .ch-tx, .mesa.pc.hist:not(.cel) .cap-ev .ce-tx { display: none; } } /* v178: no tablet o texto cobria a pilha do extra; o botão abre o texto */
 .mesa.pc.hist .ch-tx b { display: block; max-width: max(148px, calc(11.5 * var(--vw))); text-wrap: balance; font: 700 14px/1.16 var(--f-tit, Cinzel, serif); text-shadow: 0 1px 3px #000; }
 .mesa.pc.hist .ch-tx small { display: block; margin-top: 2px; font: 600 13px/1.15 var(--cond); color: #cfc0a0; white-space: nowrap; }
 .mesa.pc.hist .cap-hab.pode .ch-tx { box-shadow: inset 0 0 0 1.5px #f0b645; }
@@ -3074,7 +3075,7 @@ html.pc .z-zoom .c-texto { max-height: 47cqw; overflow: hidden; }
 .mesa.pc.hist .cap-comb b { font: 400 19px/1 var(--impacto); color: #9dffc4; text-shadow: 0 2px 3px #000; }
 
 /* o termostato, na linha entre os campos */
-.mesa.pc.hist .cap-termo { position: fixed; z-index: 9; left: calc((var(--campo-esq, 400px) + var(--campo-dir, 1100px)) / 2); top: var(--linha-y, 50%); translate: -50% -50%; display: flex; align-items: center; gap: 8px; height: clamp(46px, calc(6.6 * var(--vh)), 62px); padding: 0 8px; border-radius: 14px; background: linear-gradient(180deg, #eef3f8, #c3ccd7); box-shadow: inset 0 2px 0 #fff, inset 0 -3px 0 rgba(60, 74, 94, .4), 0 0 0 2px #2b3442, 0 8px 22px rgba(0, 0, 0, .5); }
+.mesa.pc.hist .cap-termo { position: fixed; z-index: 9; left: max((var(--campo-esq, 400px) + var(--campo-dir, 1100px)) / 2, var(--campo-esq, 400px) + 336px); /* em janela baixa, a placa do turno cobria o botão de esfriar */ top: var(--linha-y, 50%); translate: -50% -50%; display: flex; align-items: center; gap: 8px; height: clamp(46px, calc(6.6 * var(--vh)), 62px); padding: 0 8px; border-radius: 14px; background: linear-gradient(180deg, #eef3f8, #c3ccd7); box-shadow: inset 0 2px 0 #fff, inset 0 -3px 0 rgba(60, 74, 94, .4), 0 0 0 2px #2b3442, 0 8px 22px rgba(0, 0, 0, .5); }
 .cap-termo button { width: 38px; height: 38px; border: 0; border-radius: 10px; padding: 4px; cursor: pointer; background: linear-gradient(180deg, #fff, #d5dde7); box-shadow: 0 2px 0 #7f8b9c, 0 0 0 1px #5b6778; transition: transform .1s ease-out, filter .16s ease-out; }
 .cap-termo button img { width: 100%; height: 100%; object-fit: contain; display: block; }
 .cap-termo button:hover:not(:disabled) { filter: brightness(1.06); }
@@ -3205,7 +3206,7 @@ body[data-mundo-h="espaco"] .cena-hist .ch-legenda { font-family: var(--texto), 
 /* ================= v167 · mesa de 3 e 4 pessoas no computador, com o duelo do Modo História (.mesa.pc.hist.m4) =================
    Três campos inteiros em cima, cada um na sua placa, com o painel do dono; o seu embaixo, do tamanho do Master Duel. */
 :where(body[data-mundo-h="familia"]) .mesa.pc.hist, :where(body[data-mundo-h="familia"]) .sobre.hist-pc { --pl-a: #4d3a2c; --pl-b: #33261d; --pl-c: #1e1611; --pl-fio: 255, 232, 200; }
-.mesa.pc.hist.m4 > .ops { padding: 0 16px 0 16px !important; column-gap: 20px; justify-items: center; margin-top: 8px; }
+.mesa.pc.hist.m4 > .ops { column-gap: 20px; justify-items: center; margin-top: 8px; max-width: calc(100 * var(--vw) - 32px); box-sizing: border-box; padding: 0 !important; }
 .mesa.pc.hist.m4 .op { width: 100%; padding: 0; display: flex; flex-direction: column; align-items: center; gap: 0; background: none !important; box-shadow: none !important; }
 .mesa.pc.hist.m4 .op-info { width: calc(var(--ow) * 7.95 + 46px); height: 58px; display: flex; flex-direction: row; align-items: center; gap: 10px; }
 .mesa.pc.hist.m4 > .ops .op:first-child .op-info { padding-left: 46px; box-sizing: border-box; } /* o botão do menu fica no canto */
@@ -3459,7 +3460,7 @@ button.cp-c:is(:hover, :focus-visible) .carta { filter: brightness(1.12); }
    ===================================================================================================== */
 html.cel { --incl-hist: .01deg; }
 .mesa.pc.hist.cel { display: block; padding: 0; height: calc(100 * var(--vh)); max-width: none; }
-.mesa.pc.hist.cel > .ops, .mesa.pc.hist.cel > .ops.n1, .mesa.pc.hist.cel.m4 > .ops { position: absolute; left: 0; right: 0; top: var(--c-topo); display: block; justify-items: normal; margin: 0 !important; padding: 0 !important; }
+.mesa.pc.hist.cel > .ops, .mesa.pc.hist.cel > .ops.n1, .mesa.pc.hist.cel.m4 > .ops { max-width: none; position: absolute; left: 0; right: 0; top: var(--c-topo); display: block; justify-items: normal; margin: 0 !important; padding: 0 !important; }
 .mesa.pc.hist.cel .op, .mesa.pc.hist.cel > .ops.n1 .op, .mesa.pc.hist.cel.m4 .op { display: block; width: auto; min-width: 0; padding: 0 !important; margin: 0; position: relative; }
 .mesa.pc.hist.cel .op-campo, .mesa.pc.hist.cel .op-campo.pc-campo.md, .mesa.pc.hist.cel .meu-grade.md { display: grid; grid-template-columns: auto !important; justify-content: center; justify-items: center; gap: 4px !important; margin: 0 auto !important; width: max-content; }
 .mesa.pc.hist.cel > .meu:not(.hist-turno, .cap-hab) { display: contents; }
@@ -3636,7 +3637,7 @@ html.cel .fim-4 .f4-ordem { gap: 5px; } html.cel .fim-4 .f4-ordem li { padding: 
 .mesa.pc.hist.cel:has(> .cap-hab) .op-cab .pac .trilho { display: none !important; } .mesa.pc.hist.cel:has(> .cap-hab) .meu-info .pac { padding-right: 48px; }
 .mesa.pc.hist.cel:has(> .cap-hab) .pac span::before { content: none; }
 /* termostato da nave */
-.mesa.pc.hist.cel .cap-termo { left: 120px; right: 80px; translate: 0 -50%; height: 42px; padding: 0 5px; gap: 5px; justify-content: space-between; } .mesa.pc.hist.cel .cap-termo button { width: 32px; height: 32px; flex: none; }
+.mesa.pc.hist.cel .cap-termo { left: 114px; right: 82px; translate: 0 -50%; height: 42px; padding: 0 5px; gap: 5px; justify-content: space-between; } .mesa.pc.hist.cel .cap-termo button { width: 32px; height: 32px; flex: none; }
 .mesa.pc.hist.cel .ct-mostra { flex: 1; padding: 2px 7px; column-gap: 6px; height: 34px; justify-content: center; } .mesa.pc.hist.cel .ct-mostra b { font-size: 22px; grid-row: auto; } .mesa.pc.hist.cel .ct-mostra small, .mesa.pc.hist.cel .ct-dono small { display: none; } .mesa.pc.hist.cel .ct-nivel { align-self: center; } .mesa.pc.hist.cel .ct-nivel i { width: 6px; }
 .mesa.pc.hist.cel .ct-dono { padding: 0; } .mesa.pc.hist.cel .ct-dono img { width: 30px; height: 30px; }
 .mesa.pc.hist.cel:has(> .cap-termo) .cap-ev { left: 76px; right: auto; padding: 2px; border-radius: 50%; } .mesa.pc.hist.cel:has(> .cap-termo) .ce-tx { display: none; }
@@ -3656,3 +3657,41 @@ html.cel .cena-hist .ch-quadro { width: calc(100 * var(--vw)) !important; border
 html.cel .hist-pc .fim-md .fm-jogs { gap: 14px; } html.cel .hist-pc .fim-md .fm-j { min-width: 0; gap: 10px; flex-direction: column; text-align: center; } html.cel .hist-pc .fim-md .fm-j .av { width: 92px; height: 92px; } html.cel .hist-pc .fim-md .fm-j b { font-size: 21px; } html.cel .hist-pc .fim-md:not(.fim-4) .fm-titulo { font-size: calc(18 * var(--vw)); }
 /* nome da Sincro: em duas linhas, sem passar da borda (v175) */
 html.cel .sincro-nome { width: calc(92 * var(--vw)); white-space: normal; top: calc(72 * var(--vh)); } html.cel .sincro-nome b { font-size: 32px; line-height: 1.1; text-wrap: balance; }
+/* v176: dados só de quem criou a sala, e a campanha num quadro por cima da mesa */
+.dd-espera { min-height: 52px; display: grid; place-items: center; font: 600 17px/1.2 var(--cond); color: var(--txt2); }
+.quadro-hist { position: fixed; inset: 0; z-index: 2000; display: flex; flex-direction: column; background: #0b0a09; }
+.quadro-hist iframe { flex: 1; min-height: 0; width: 100%; border: 0; display: block; }
+.qh-barra { flex: none; display: flex; align-items: center; justify-content: center; gap: 16px; padding: 7px 14px; background: #14110e; color: #e9dcc2; font: 600 15px/1.25 var(--cond); }
+.qh-barra b { color: #e9c46a; } .qh-barra button { flex: none; border: 0; border-radius: 8px; padding: 7px 14px; background: rgba(255, 255, 255, .12); color: inherit; font: inherit; cursor: pointer; }
+.comecar .btn-grande:disabled { opacity: .45; cursor: default; }
+
+/* ================= v178 · a campanha da Música: a plateia e o metal deste mundo ================= */
+.mesa.pc.hist .cap-plat { position: fixed; z-index: 9; --larg: min(clamp(320px, calc(22 * var(--vw) + 120px), 420px), var(--campo-dir, 1100px) - var(--campo-esq, 400px) - 140px); width: var(--larg); left: max((var(--campo-esq, 400px) + var(--campo-dir, 1100px) - var(--larg)) / 2, var(--campo-esq, 400px) + 136px); top: var(--linha-y, 50%); translate: 0 -50%; display: flex; align-items: center; gap: 12px; height: clamp(46px, calc(6.8 * var(--vh)), 64px); padding: 0 8px; border: 0; border-radius: 16px; cursor: pointer; color: #f6ead6;
+  background: linear-gradient(180deg, #3a2440, #1b1022); box-shadow: inset 0 0 0 2px rgba(224, 178, 96, .55), inset 0 0 0 5px rgba(0, 0, 0, .35), 0 8px 22px rgba(0, 0, 0, .5); }
+.mesa.pc.hist .cap-plat:focus-visible { outline: 2px solid #ffd77a; outline-offset: 3px; }
+.cp-rosto img { width: 40px; height: 40px; border-radius: 10px; object-fit: cover; display: block; box-shadow: 0 0 0 2px #2f7de0; } .cp-rosto.dele img { box-shadow: 0 0 0 2px #d63e57; }
+.cp-meio { display: grid; gap: 4px; flex: 1; min-width: 0; }
+.cp-trilho { position: relative; display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; padding: 0 0 1px; }
+.cp-trilho i { height: 9px; border-radius: 5px; background: rgba(255, 255, 255, .14); transition: background .3s ease-out; }
+.cp-trilho i.meu.on { background: #4f9bf0; } .cp-trilho i.dele.on { background: #ec5a70; } .cp-trilho i.meio.on { background: #e0b260; }
+.cp-gente { position: absolute; top: 50%; left: calc(100% / 14 + var(--p) * 6 / 7); width: 46px; height: 30px; translate: -50% -72%; pointer-events: none; }
+.cp-gente img { width: 100%; height: 100%; object-fit: contain; filter: drop-shadow(0 2px 2px rgba(0, 0, 0, .7)); }
+.cap-plat small { font: 700 14px/1 var(--cond); text-align: center; white-space: nowrap; color: #f3dfb8; }
+.mesa.pc.hist.cel .cap-plat { left: 120px; right: 80px; width: auto; translate: 0 -50%; height: 42px; padding: 0 6px; gap: 7px; } .mesa.pc.hist.cel .cp-meio { flex: 1; width: auto; min-width: 0; } .mesa.pc.hist.cel .cp-rosto img { width: 28px; height: 28px; border-radius: 7px; }
+.mesa.pc.hist.cel .cp-gente { width: 34px; height: 22px; } .mesa.pc.hist.cel .cap-plat small { font-size: 12px; overflow: hidden; text-overflow: ellipsis; } .mesa.pc.hist.cel .cp-trilho { gap: 2px; } .mesa.pc.hist.cel .cp-trilho i { height: 7px; }
+.mesa.pc.hist.cel:has(> .cap-plat) .cap-ev { left: 76px; right: auto; padding: 2px; border-radius: 50%; } .mesa.pc.hist.cel:has(> .cap-plat) .ce-tx { display: none; }
+.mesa.pc.hist.cel:has(> .cap-plat) .hist-turno :is(small, b) { display: none; } .mesa.pc.hist.cel:has(> .cap-plat) .hist-turno { padding: 6px 9px; }
+:is(.mesa.pc.hist, .sobre.hist-pc)[data-lugar="musica-garagem"] { --pl-a: #4a4038; --pl-b: #302923; --pl-c: #1c1814; --pl-fio: 255, 230, 196; }
+:is(.mesa.pc.hist, .sobre.hist-pc)[data-lugar="musica-passagem"] { --pl-a: #43344e; --pl-b: #2b2133; --pl-c: #19131f; --pl-fio: 240, 222, 255; }
+:is(.mesa.pc.hist, .sobre.hist-pc)[data-lugar="musica-van"] { --pl-a: #3b4a4a; --pl-b: #273232; --pl-c: #161e1e; --pl-fio: 236, 246, 226; }
+:is(.mesa.pc.hist, .sobre.hist-pc)[data-lugar="musica-camarim"] { --pl-a: #553440; --pl-b: #38222a; --pl-c: #201318; --pl-fio: 255, 224, 226; }
+:is(.mesa.pc.hist, .sobre.hist-pc)[data-lugar="musica-bar"] { --pl-a: #4f3a26; --pl-b: #34261a; --pl-c: #1e160f; --pl-fio: 255, 230, 190; }
+:is(.mesa.pc.hist, .sobre.hist-pc)[data-lugar="musica-gravadora"] { --pl-a: #3c3b46; --pl-b: #27262e; --pl-c: #16161b; --pl-fio: 255, 238, 206; }
+:is(.mesa.pc.hist, .sobre.hist-pc)[data-lugar="musica-palco"] { --pl-a: #46305e; --pl-b: #2d1f3d; --pl-c: #1a1224; --pl-fio: 250, 224, 255; }
+:is(.mesa.pc.hist, .sobre.hist-pc)[data-lugar="musica-apagao"] { --pl-a: #2c3448; --pl-b: #1c2130; --pl-c: #10131d; --pl-fio: 214, 226, 255; }
+:is(.mesa.pc.hist, .sobre.hist-pc)[data-lugar="musica-condominio"] { --pl-a: #46463c; --pl-b: #2e2e27; --pl-c: #1a1a16; --pl-fio: 255, 240, 206; }
+body[data-mundo-h="musica"] { font-synthesis-weight: none; --texto: "Barlow", "Barlow Condensed"; --fala: 1; --f-tit: "Anton", "Barlow Condensed", sans-serif;
+  --couro: #3a2440, #180e1f; --faixa: rgba(52, 30, 58, .95), rgba(24, 14, 30, .8); --faixa-cap: rgba(20, 10, 26, .3), rgba(44, 24, 52, .97) 22%, rgba(44, 24, 52, .97) 78%, rgba(20, 10, 26, .3); }
+body[data-mundo-h="musica"] :is(.sobre.hist-pc .painel h3, .cap-jan h4, .cf-hist .cf-sec h4, .dados.dd-hist h2, .cap-faixa b, .mesa.pc.hist .folha.descarte h3) { font-weight: 400; letter-spacing: .015em; }
+body[data-mundo-h="musica"] .cena-hist .ch-texto b { font-family: var(--f-tit); font-weight: 400; letter-spacing: .01em; }
+body[data-mundo-h="musica"] .cena-hist .ch-legenda { font-family: var(--texto), sans-serif; }
