@@ -291,6 +291,8 @@ Feito na v173 (26/12/2026, `?v=221`), sons da mesa de 3 e 4 do computador (achad
 - "Fulano começa" tocava o som da sua vez; agora só a faixa da vez toca, com o som certo. No site, a vez dos robôs e as fases não têm mais silêncio.
 - Som igual repetido quase junto (dano nos três, mão dos quatro) toca uma vez só (`tocouEm`). Quem sai do duelo e o Casamento têm som próprio (`fora`, `fusao`).
 
+Feito em 26/12/2026 (`?v=223`), a pedido do Carlos: o Modo História e a mesa de 3 e 4 do computador tocam **sempre e só** os sons do Master Duel (`jogo/sons-md/`, lista `MD_SONS`, um arquivo por ação), inclusive vitória, derrota e a contagem da Paciência. O código não usa mais a pasta `jogo/sons/`. Sem a `sons-md` (no site), toca o som sintetizado (`SINT`).
+
 **Cenas da história (20/12/2026):** cenas animadas da própria história (não de cenário), na abertura de cada capítulo e maiores no meio do duelo. **Nelas aparecem só o Carlos e a Virna**: nunca Pedro, Milena nem outra pessoa. Prompts em `acervo/PROMPTS-CENAS.txt`.
 Pendente (lista completa em `docs/PEDIDOS-CARLOS.md`):
 - A especificação pedia giro no meio do voo para a carta baixada; ficou sem giro, porque ele pediu isso direto.

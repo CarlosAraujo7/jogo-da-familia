@@ -1604,37 +1604,33 @@
     const toca = fn => (...a) => { const c = pronto(); if (c) fn(c, c.currentTime + .005, ...a); };
     const ultimo = {};
     const outro = (q, n) => { let i = Math.floor(Math.random() * n); if (n > 1 && i === ultimo[q]) i = (i + 1 + Math.floor(Math.random() * (n - 1))) % n; return (ultimo[q] = i); };
-    /* Modo História: sons gravados de verdade (pacotes CC0 do Kenney e do OpenGameArt, em jogo/sons/; créditos
-       em jogo/sons/CREDITOS.txt). Os do Master Duel são da Konami e não podem ir para um repositório público.
-       Cada som tem algumas variações, sorteadas sem repetir a anterior; enquanto não carregou, toca o sintetizado. */
-    const AMOSTRAS = { pouso: 4, voo: 4, compra: 5, virar: 2, chacoalho: 2, choque: 5, quebra: 5, estrondo: 2, carga: 3, acerto: 2, golpe: 3, hit: 3, cacos: 3,
-      batalha: 1, magia: 2, chamado: 2, armadilha: 1, cemiterio: 1, cura: 1, sacrificio: 1, marcar: 1, vez: 1, clique: 1, fechar: 1, abrir: 1, investida: 2, posicao: 1, dado: 4, menu: 2, ler: 2, elo: 1 };
+    /* v174: Modo História e mesa de 3 e 4 no computador tocam os sons do próprio Master Duel, tirados do jogo instalado
+       para jogo/sons-md/. São da Konami: a pasta fica só no computador do Carlos, fora do Git. Onde ela não existe
+       (no site), toca o som feito aqui mesmo (SINT). Cada ação tem um som só. */
     const BUF = {};
-    let carregando = false;
-    /* v127: no computador do Carlos, os sons do próprio Master Duel (tirados do jogo instalado para jogo/sons-md/,
-       fora do Git: o repositório é público). Sem essa pasta (no site), ficam os sons de sempre. */
+    let carregando = null;
     const MD_SONS = {
-      pouso: ['SE_LAND_NORMAL', 'SE_LAND_NORMAL_MIDDLE'], pousoForte: ['SE_LAND_NORMAL_HIGH'], baixada: ['SE_LAND_MT_SET'],
-      voo: ['SE_CARD_MOVE_01', 'SE_CARD_MOVE_02', 'SE_CARD_MOVE_03', 'SE_CARD_MOVE_04'],
-      compra: ['SE_CARD_DRAW_01', 'SE_CARD_DRAW_02', 'SE_CARD_DRAW_03', 'SE_CARD_DRAW_04'],
-      virar: ['SE_CARD_CE_IN'], chacoalho: ['SE_CARD_DECK_CHECK'],
-      choque: ['SE_ATTACK_A_EARTH_DEFAULT_02', 'SE_ATTACK_A_LIGHT_DEFAULT_02', 'SE_ATTACK_A_DARK_DEFAULT_02', 'SE_ATTACK_A_FIRE_DEFAULT_02', 'SE_ATTACK_A_WIND_DEFAULT_02'],
-      quebra: ['SE_CARDBREAK_01', 'SE_CARDBREAK_02'], estrondo: ['SE_CARD_FINISH_BREAK_01', 'SE_CARD_FINISH_BREAK_02', 'SE_CARD_FINISH_BREAK_03'],
-      carga: ['SE_DUEL_CHAIN_NUMEFF_01', 'SE_DUEL_CHAIN_NUMEFF_02', 'SE_DUEL_CHAIN_NUMEFF_03'],
-      acerto: ['SE_ATTACK_A_EARTH_SPECIAL_02', 'SE_ATTACK_A_LIGHT_SPECIAL_02'], golpe: ['SE_COST_DAMAGE'], hit: ['SE_ATTACK_GUARD'],
-      cacos: ['SE_CARD_ST_BREAK'], batalha: ['SE_PHASE_BATTLE'], magia: ['SE_DUEL_ACTIVE_POSSIBLE'], chamado: ['SE_SMN_CMN_CARD_01', 'SE_SMN_CMN_CARD_02'],
-      armadilha: ['SE_DUELCHAIN_STACK01'], cemiterio: ['SE_CEMETERY_CARD'], cura: ['SE_LP_RECOVERY_PLAYER'], sacrificio: ['SE_CARD_RELEASE'],
-      marcar: ['SE_DUEL_SELECT'], vez: ['SE_NEXT_TURN_PLAYER'], vezDeles: ['SE_NEXT_TURN_RIVAL'], clique: ['SE_DUEL_DECIDE'], fechar: ['SE_CARDEXPAND_CLOSE'],
-      abrir: ['SE_CARDEXPAND_DISPLAY'], investida: ['SE_DISP_ATTACK'], direto: ['SE_DIRECT_ATTACK_PLAYER'], diretoDeles: ['SE_DIRECT_ATTACK_RIVAL'],
-      posicao: ['SE_DISP_DEFENS'], dado: ['SE_DICE_ROLL'], dadoFim: ['SE_DICE_DECIDE'], menu: ['SE_MENU_SELECT_01'], ler: ['SE_CARDVIEW_01'],
-      elo: ['SE_DUELCHAIN_STACK01'], resolve: ['SE_DUELCHAIN_RESOLVE01'], contar: ['SE_LP_COUNT'], sincroMat: ['SE_SUMMON_SYNC_MATERIAL'], sincroAneis: ['SE_SMN_SYNCHRO_01_04'], sincroNasce: ['SE_SMN_SYNCHRO_05'], pousoSincro: ['SE_LAND_SYNCHRO_MIDDLE'], pousoSincroForte: ['SE_LAND_SYNCHRO_HIGH'], fusao: ['SE_SMN_FUSION_02'],
-      fase_compra: ['SE_PHASE_DRAW'], fase_apoio: ['SE_PHASE_STANDBY'], fase_principal1: ['SE_PHASE_MAIN1'], fase_batalha: ['SE_PHASE_BATTLE'], fase_principal2: ['SE_PHASE_MAIN2'], fase_fim: ['SE_PHASE_END'],
-      faseDeles_compra: ['SE_PHASE_OPP_DRAW'], faseDeles_apoio: ['SE_PHASE_OPP_STANDBY'], faseDeles_principal1: ['SE_PHASE_OPP_MAIN1'], faseDeles_batalha: ['SE_PHASE_OPP_BATTLE'], faseDeles_principal2: ['SE_PHASE_OPP_MAIN2'], faseDeles_fim: ['SE_PHASE_OPP_END'],
-      ...Object.fromEntries(Object.entries({ fogo: 'FIRE', luz: 'LIGHT', terra: 'EARTH', arcano: 'WATER', vento: 'WIND', trevas: 'DARK', divino: 'DIVINE', gelo: 'WATER' }).flatMap(([e, E]) => [[`atk_${e}_1`, [`SE_ATTACK_A_${E}_DEFAULT_01`]], [`atk_${e}_2`, [`SE_ATTACK_A_${E}_DEFAULT_02`]], [`atkF_${e}_1`, [`SE_ATTACK_A_${E}_SPECIAL_01`]], [`atkF_${e}_2`, [`SE_ATTACK_A_${E}_SPECIAL_02`]], [`faixa_${e}`, [`SE_MONSTER_CUTIN_${E}`]]])),
-      vitoria: ['SE_DUEL_WIN'], derrota: ['SE_DUEL_LOSE'], inicio: ['SE_DUEL_START'],
+      pouso: 'SE_LAND_NORMAL', pousoForte: 'SE_LAND_NORMAL_HIGH', baixada: 'SE_LAND_MT_SET',
+      voo: 'SE_CARD_MOVE_01',
+      compra: 'SE_CARD_DRAW_01',
+      virar: 'SE_CARD_CE_IN', chacoalho: 'SE_CARD_DECK_CHECK',
+      choque: 'SE_ATTACK_A_EARTH_DEFAULT_02',
+      quebra: 'SE_CARDBREAK_01', estrondo: 'SE_CARD_FINISH_BREAK_01',
+      carga: 'SE_DUEL_CHAIN_NUMEFF_01',
+      acerto: 'SE_ATTACK_A_EARTH_SPECIAL_02', golpe: 'SE_COST_DAMAGE', 
+      cacos: 'SE_CARD_ST_BREAK', batalha: 'SE_PHASE_BATTLE', magia: 'SE_DUEL_ACTIVE_POSSIBLE', chamado: 'SE_SMN_CMN_CARD_01',
+      armadilha: 'SE_DUELCHAIN_STACK01', cemiterio: 'SE_CEMETERY_CARD', cura: 'SE_LP_RECOVERY_PLAYER', sacrificio: 'SE_CARD_RELEASE',
+      marcar: 'SE_DUEL_SELECT', vez: 'SE_NEXT_TURN_PLAYER', vezDeles: 'SE_NEXT_TURN_RIVAL', clique: 'SE_DUEL_DECIDE', fechar: 'SE_CARDEXPAND_CLOSE',
+      abrir: 'SE_CARDEXPAND_DISPLAY', investida: 'SE_DISP_ATTACK', 
+      posicao: 'SE_DISP_DEFENS', dado: 'SE_DICE_ROLL', dadoFim: 'SE_DICE_DECIDE', menu: 'SE_MENU_SELECT_01', 
+      elo: 'SE_DUELCHAIN_STACK01', contar: 'SE_LP_COUNT', sincroMat: 'SE_SUMMON_SYNC_MATERIAL', sincroAneis: 'SE_SMN_SYNCHRO_01_04', sincroNasce: 'SE_SMN_SYNCHRO_05', pousoSincro: 'SE_LAND_SYNCHRO_MIDDLE', pousoSincroForte: 'SE_LAND_SYNCHRO_HIGH', fusao: 'SE_SMN_FUSION_02',
+      fase_compra: 'SE_PHASE_DRAW', fase_apoio: 'SE_PHASE_STANDBY', fase_principal1: 'SE_PHASE_MAIN1', fase_batalha: 'SE_PHASE_BATTLE', fase_principal2: 'SE_PHASE_MAIN2', fase_fim: 'SE_PHASE_END',
+      faseDeles_compra: 'SE_PHASE_OPP_DRAW', faseDeles_apoio: 'SE_PHASE_OPP_STANDBY', faseDeles_principal1: 'SE_PHASE_OPP_MAIN1', faseDeles_batalha: 'SE_PHASE_OPP_BATTLE', faseDeles_principal2: 'SE_PHASE_OPP_MAIN2', faseDeles_fim: 'SE_PHASE_OPP_END',
+      ...Object.fromEntries(Object.entries({ fogo: 'FIRE', luz: 'LIGHT', terra: 'EARTH', arcano: 'WATER', vento: 'WIND', trevas: 'DARK', divino: 'DIVINE', gelo: 'WATER' }).flatMap(([e, E]) => [[`atk_${e}_1`, `SE_ATTACK_A_${E}_DEFAULT_01`], [`atk_${e}_2`, `SE_ATTACK_A_${E}_DEFAULT_02`], [`atkF_${e}_1`, `SE_ATTACK_A_${E}_SPECIAL_01`], [`atkF_${e}_2`, `SE_ATTACK_A_${E}_SPECIAL_02`], [`faixa_${e}`, `SE_MONSTER_CUTIN_${E}`]])),
+      vitoria: 'SE_DUEL_WIN', derrota: 'SE_DUEL_LOSE', inicio: 'SE_DUEL_START',
       // v161: as magias (magias-historia.js): ATQ que sobe e desce, vento, buraco, lâminas, volta do Cemitério, anulação...
-      mg_forca: ['SE_BUFF_ATTACK'], mg_fraco: ['SE_DEBUFF_ATTACK'], mg_troca: ['SE_BUFF_CHANGE'], mg_buraco: ['SE_EV_BLACKHOLE'], mg_vento: ['SE_EV_CYCLONE'], mg_facas: ['SE_EV_THOUSANDKNIVES'], mg_espadas: ['SE_EV_GOFUKEN'], mg_volta: ['SE_EV_MONSTER_REBORN'],
-      mg_anula: ['SE_EFFECT_INVALID'], mg_barra: ['SE_ATTACK_GUARD'], mg_some: ['SE_CARD_EXCLUSION'], mg_sai: ['SE_CEMETARY_GOOUT'], mg_muro: ['SE_LAND_ADVANCE_HIGH'], mg_ritual: ['SE_SMN_RITUAL_03'], mg_abre: ['SE_STRUCTURE_CARD_OPEN'], mg_brilho: ['SE_SYS_VERIFY_KIRAKIRA_01'],
+      mg_forca: 'SE_BUFF_ATTACK', mg_fraco: 'SE_DEBUFF_ATTACK', mg_troca: 'SE_BUFF_CHANGE', mg_buraco: 'SE_EV_BLACKHOLE', mg_vento: 'SE_EV_CYCLONE', mg_facas: 'SE_EV_THOUSANDKNIVES', mg_espadas: 'SE_EV_GOFUKEN', mg_volta: 'SE_EV_MONSTER_REBORN',
+      mg_anula: 'SE_EFFECT_INVALID', mg_barra: 'SE_ATTACK_GUARD', mg_some: 'SE_CARD_EXCLUSION', mg_sai: 'SE_CEMETARY_GOOUT', mg_muro: 'SE_LAND_ADVANCE_HIGH', mg_ritual: 'SE_SMN_RITUAL_03', mg_abre: 'SE_STRUCTURE_CARD_OPEN', mg_brilho: 'SE_SYS_VERIFY_KIRAKIRA_01',
     };
     let SONS_MD = false;
     // v136: cada som do Master Duel é medido ao carregar (volume médio da parte mais alta, em 300 ms, e o pico),
@@ -1648,22 +1644,15 @@
       for (let i = 0; i < n; i++) { soma += d[i] * d[i]; if (i >= jan) soma -= d[i - jan] * d[i - jan]; if (i >= jan - 1) mx = Math.max(mx, soma / jan); }
       MEDIDA.set(buf, { rms: 10 * Math.log10(mx + 1e-12), pk: 20 * Math.log10(pk + 1e-9) });
     }
-    // a posição de cada arquivo é fixa (a ordem de chegada variava), e cada ação toca sempre o primeiro: um som só por ação
-    const carregar = (c, url, nome, i = 0) => fetch(url).then(r => r.ok ? r.arrayBuffer() : Promise.reject()).then(b => c.decodeAudioData(b)).then(buf => { medir(buf); (BUF[nome] = BUF[nome] || [])[i] = buf; return true; });
+    const carregar = (c, nome) => fetch('sons-md/' + MD_SONS[nome] + '.ogg').then(r => r.ok ? r.arrayBuffer() : Promise.reject()).then(b => c.decodeAudioData(b)).then(buf => { medir(buf); BUF[nome] = buf; });
     // devolve a promessa de tudo carregado (v173: na mesa de 3 e 4 não há abertura, e o duelo começava com os sons sintetizados)
     function carregarAmostras(c) {
-      return carregando = carregando || carregar(c, 'sons-md/SE_LAND_NORMAL.ogg', 'pouso').then(() => {
+      return carregando = carregando || carregar(c, 'pouso').then(() => {
         SONS_MD = true;
-        return Promise.all(Object.entries(MD_SONS).map(([nome, L]) => nome === 'pouso' ? 0 : carregar(c, 'sons-md/' + L[0] + '.ogg', nome, 0).catch(() => { })));
-      }, () => antigas(c));
+        return Promise.all(Object.keys(MD_SONS).map(nome => nome === 'pouso' ? 0 : carregar(c, nome).catch(() => { })));
+      }, () => { }); // sem a pasta: ficam os sintetizados
     }
-    function antigas(c) {
-      return Promise.all(Object.entries(AMOSTRAS).flatMap(([nome, n]) => Array.from({ length: n }, (_, i) => {
-        const arq = nome + '-' + (['choque', 'quebra', 'estrondo', 'carga', 'acerto'].includes(nome) ? i : i + 1);
-        return fetch('sons/' + arq + '.ogg?v=2').then(r => r.ok ? r.arrayBuffer() : Promise.reject()).then(b => c.decodeAudioData(b)).then(buf => { (BUF[nome] = BUF[nome] || []).push(buf); }).catch(() => { });
-      })));
-    }
-    // toca uma variação gravada; devolve false se ainda não tem (aí quem chamou toca o sintetizado)
+    // toca um som do MD; devolve false se ainda não tem (aí quem chamou toca o sintetizado)
     // v128: os sons do Master Duel já vêm mixados (com o eco deles): saem limpos, sem filtro, sem eco a mais,
     // sem mudar o tom, só com um limitador que segura os picos quando vários tocam juntos (era isso que estourava)
     let limpa = null;
@@ -1677,30 +1666,25 @@
       return (limpa = g);
     }
     // v136: volume de cada ação (em dB, já nivelado): interface baixinha, mesa no meio, golpes acima. Nada passa de -3 dB no pico.
-    const NIVEL = { menu: -37, clique: -36, marcar: -36, abrir: -36, fechar: -38, ler: -36, compra: -34, voo: -35, chacoalho: -34,
+    const NIVEL = { menu: -37, clique: -36, marcar: -36, abrir: -36, fechar: -38, compra: -34, voo: -35, chacoalho: -34,
       baixada: -31, pouso: -29, pousoForte: -26, virar: -31, posicao: -31, cemiterio: -32, sacrificio: -30, cura: -31, contar: -34,
-      magia: -29, armadilha: -29, chamado: -29, elo: -30, resolve: -30, carga: -30, sincroMat: -31, sincroAneis: -28, sincroNasce: -25, pousoSincro: -27, pousoSincroForte: -25, fusao: -26,
-      investida: -27, choque: -25, acerto: -26, golpe: -26, hit: -27, quebra: -26, cacos: -28, estrondo: -23, direto: -25, diretoDeles: -25,
+      magia: -29, armadilha: -29, chamado: -29, elo: -30, carga: -30, sincroMat: -31, sincroAneis: -28, sincroNasce: -25, pousoSincro: -27, pousoSincroForte: -25, fusao: -26,
+      investida: -27, choque: -25, acerto: -26, golpe: -26, quebra: -26, cacos: -28, estrondo: -23, 
       batalha: -30, vez: -30, vezDeles: -30, dado: -30, dadoFim: -31, vitoria: -24, derrota: -24, inicio: -28,
       mg_forca: -31, mg_fraco: -31, mg_troca: -31, mg_buraco: -28, mg_vento: -28, mg_facas: -28, mg_espadas: -28, mg_volta: -28, mg_anula: -28, mg_barra: -27, mg_some: -30, mg_sai: -31, mg_muro: -27, mg_ritual: -29, mg_abre: -32, mg_brilho: -33 };
     const tocouEm = {};
-    function amostra(c, t, nome, vol = .8, ritmo = 1, desde = 0, ate = 0) { // desde: começa no meio do som (s), entrando macio; ate: some até esse tempo (s)
-      const L = BUF[nome]; if (!L || !L.length) return false;
+    function amostra(c, t, nome, desde = 0, ate = 0) { // desde: começa no meio do som (s), entrando macio; ate: some até esse tempo (s)
+      const buf = BUF[nome]; if (!buf) return false;
       // v173: o mesmo som repetido quase junto (dano nos três adversários, a mão inicial dos quatro) toca uma vez só: somado, ele estourava
       if (t - (tocouEm[nome] ?? -9) < (nome === 'golpe' || nome === 'cura' ? .3 : .06) && t >= tocouEm[nome]) return true;
       tocouEm[nome] = t;
       const s = c.createBufferSource(), g = c.createGain();
-      if (SONS_MD) {
-        const buf = L.find(Boolean); if (!buf) return false;
-        const m = MEDIDA.get(buf) || { rms: -20, pk: -3 }, alvo = NIVEL[nome] ?? (/^atkF.*2$/.test(nome) ? -23 : /^atk.*2$/.test(nome) ? -25 : /^fase/.test(nome) ? -31 : -30);
-        s.buffer = buf; s.playbackRate.value = 1;
-        g.gain.value = Math.min(Math.pow(10, (alvo - m.rms) / 20), Math.pow(10, (-3 - m.pk) / 20));
-      } else {
-        s.buffer = L[outro('a-' + nome, L.length)]; s.playbackRate.value = ritmo * (.96 + Math.random() * .08); g.gain.value = vol;
-      }
+      const m = MEDIDA.get(buf) || { rms: -20, pk: -3 }, alvo = NIVEL[nome] ?? (/^atkF.*2$/.test(nome) ? -23 : /^atk.*2$/.test(nome) ? -25 : /^fase/.test(nome) ? -31 : -30);
+      s.buffer = buf;
+      g.gain.value = Math.min(Math.pow(10, (alvo - m.rms) / 20), Math.pow(10, (-3 - m.pk) / 20));
       const v = g.gain.value;
       if (desde > 0) { g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(v, t + .05); }
-      s.connect(g).connect(SONS_MD ? saidaLimpa(c) : saida(c)); s.start(t, desde);
+      s.connect(g).connect(saidaLimpa(c)); s.start(t, desde);
       if (ate > .5) { g.gain.setValueAtTime(v, t + ate - .4); g.gain.linearRampToValueAtTime(0, t + ate); s.stop(t + ate + .05); }
       return true;
     }
@@ -1782,74 +1766,40 @@
       chacoalho: toca((c, t, n = 1) => { const v = Math.min(1, .55 + n * .15); for (let i = 0; i < 9; i++) { const tt = t + i * .032 + Math.random() * .02; estalo(c, tt, .01, 'highpass', 2600 + Math.random() * 1500, .22 * v); estalo(c, tt, .02, 'bandpass', 1500 + Math.random() * 800, .14 * v); } }),
       rolar: toca((c, t, dur = .5) => { let tt = 0, g = .06; for (let i = 0; tt < dur && i < 14; i++) { const v = .32 * Math.pow(.8, i); estalo(c, t + tt, .012, 'highpass', 3000 + Math.random() * 1200, v); estalo(c, t + tt, .02, 'bandpass', 1700 + Math.random() * 600, v * .8); tt += g; g *= 1.18; } }),
     };
-    // o que cada som do Modo História toca (as camadas sintetizadas que ficam dão o peso que a gravação não tem)
-    const SINT = { ...SONS };
+    // o que cada ação toca no Modo História e na mesa de 3 e 4; sem os sons do MD, o sintetizado de mesmo nome
+    const SINT = { ...SONS, menu: SONS.marcar, clique: SONS.marcar, elo: SONS.virar };
     const G = (k, fn) => { SONS[k] = gravado(fn, SINT[k]); };
-    // cada coisa com o seu som (20/12): abrir/ler carta = um toque curto de carta; menu e botões = cliques de interface
-    G('abrir', (c, t) => amostra(c, t, 'ler', .55));
-    G('menu', (c, t) => amostra(c, t, 'menu', .5));
-    G('elo', (c, t) => amostra(c, t, 'elo', .6));
-    G('fechar', (c, t) => amostra(c, t, 'fechar', .35));
-    G('compra', (c, t) => amostra(c, t, 'compra', SONS_MD ? 1.8 : .8)); // v128: a compra do Master Duel é baixinha: sobe para dar para ouvir
-    G('voo', (c, t) => amostra(c, t, 'voo', .6));
-    G('baque', (c, t, peso = 1) => amostra(c, t, 'pouso', .7 + peso * .1)); // cada som já vem em camadas (estalo + grave + eco), sem somar outro
-    G('estrondo', (c, t) => amostra(c, t, 'estrondo', .9));
-    G('acerto', (c, t) => amostra(c, t, 'acerto', .7));
-    G('golpe', (c, t, forte) => amostra(c, t, 'golpe', forte ? .85 : .65));
-    G('marcar', (c, t) => amostra(c, t, 'marcar', .6));
-    G('cemiterio', (c, t, n = 1) => { for (let i = 0; i < Math.min(n, 3); i++) if (!amostra(c, t + i * .1, 'cemiterio', .5)) return false; });
-    G('virar', (c, t) => amostra(c, t, 'virar', .65));
-    G('posicao', (c, t) => amostra(c, t, 'posicao', .7, .9));
-    G('magia', (c, t) => amostra(c, t, 'magia', .7));
-    G('armadilha', (c, t) => amostra(c, t, 'armadilha', .75));
-    G('chamado', (c, t) => amostra(c, t, 'chamado', .75));
-    G('batalha', (c, t) => amostra(c, t, 'batalha', .55));
-    G('carga', (c, t, forca = 1) => amostra(c, t, 'carga', .55 + forca * .1, 1.05 - forca * .05));
-    G('investida', (c, t) => amostra(c, t, 'investida', .8));
-    G('choque', (c, t, forte) => amostra(c, t, 'choque', forte ? .95 : .8));
-    G('quebra', (c, t) => amostra(c, t, 'quebra', .85));
-    G('bloqueio', (c, t) => amostra(c, t, 'choque', .65, 1.15));
-    G('cura', (c, t) => amostra(c, t, 'cura', .6));
-    G('vez', (c, t) => amostra(c, t, 'vez', .55));
-    G('chacoalho', (c, t) => amostra(c, t, 'chacoalho', .7));
-    G('sacrificio', (c, t) => amostra(c, t, 'sacrificio', .6));
-    G('desfaz', (c, t) => amostra(c, t, 'cacos', .55));
-    G('clique', (c, t) => amostra(c, t, 'clique', .5));
-    // dados: a primeira batida na mesa toca um dado de verdade rolando (as batidas menores e o rolar já estão nele)
-    // v127: com os sons do Master Duel, cada momento toca o som dele (o pouso forte, a vez de cada um, a fase)
-    const M = (nome, vol = .8) => (c, t) => SONS_MD ? amostra(c, t, nome, vol) : false;
-    // v136: carta virada, Truque e Indireta baixam com o som de baixar do MD (baixinho); Personagem pousa sempre com o
-    // mesmo som; só o muito forte (nível 7 ou mais, ou ATQ 2800 ou mais) usa o pouso pesado
-    G('baque', (c, t, peso = 1) => SONS_MD ? amostra(c, t, peso === 0 && BUF.baixada ? 'baixada' : peso >= 3 && BUF.pousoForte ? 'pousoForte' : 'pouso') : amostra(c, t, 'pouso', .7 + peso * .1));
-    G('abrir', (c, t) => amostra(c, t, SONS_MD ? 'abrir' : 'ler', .55));
-    // v173: no site (sem os sons do MD) a vez dos robôs e as fases ficavam mudas
-    SONS.faseMD = gravado((c, t, k, meu) => SONS_MD ? amostra(c, t, (meu ? 'fase_' : 'faseDeles_') + k, .75) : amostra(c, t, k === 'batalha' ? 'batalha' : 'posicao', k === 'batalha' ? .55 : .35), null);
-    SONS.vezMD = gravado((c, t, meu) => SONS_MD ? amostra(c, t, meu ? 'vez' : 'vezDeles', .75) : amostra(c, t, 'vez', meu ? .55 : .35), null);
-    // quem sai do duelo e o Casamento ainda usavam os sons da mesa antiga
-    G('fora', (c, t) => amostra(c, t, 'estrondo', .8));
-    SONS.fusao = gravado((c, t) => SONS_MD ? amostra(c, t, 'fusao') : amostra(c, t, 'magia', .75), () => SINT.magia());
+    for (const k of ['menu', 'elo', 'fechar', 'compra', 'voo', 'estrondo', 'acerto', 'golpe', 'marcar', 'virar', 'posicao', 'magia', 'armadilha', 'chamado', 'batalha', 'carga',
+      'investida', 'choque', 'quebra', 'cura', 'vez', 'chacoalho', 'sacrificio', 'clique', 'abrir', 'vitoria', 'derrota']) G(k, (c, t) => amostra(c, t, k));
+    G('bloqueio', (c, t) => amostra(c, t, 'choque'));
+    G('desfaz', (c, t) => amostra(c, t, 'cacos'));
+    G('fora', (c, t) => amostra(c, t, 'estrondo'));
+    G('cemiterio', (c, t, n = 1) => { for (let i = 0; i < Math.min(n, 3); i++) if (!amostra(c, t + i * .1, 'cemiterio')) return false; });
+    // v136: carta virada, Truque e Indireta baixam com o som de baixar; só o Personagem muito forte (nível 7 ou mais,
+    // ou ATQ 2800 ou mais) usa o pouso pesado
+    G('baque', (c, t, peso = 1) => amostra(c, t, peso === 0 ? 'baixada' : peso >= 3 ? 'pousoForte' : 'pouso'));
+    SONS.faseMD = gravado((c, t, k, meu) => amostra(c, t, (meu ? 'fase_' : 'faseDeles_') + k), k => k === 'batalha' ? SINT.batalha() : SINT.posicao());
+    SONS.vezMD = gravado((c, t, meu) => amostra(c, t, meu ? 'vez' : 'vezDeles'), () => SINT.vez());
+    SONS.fusao = gravado((c, t) => amostra(c, t, 'fusao'), () => SINT.magia());
     let contou = -9;
-    G('contagem', (c, t) => { if (t - contou < .4) return true; contou = t; return false; }); // vários perdendo Paciência juntos: uma contagem só
+    G('contagem', (c, t) => { if (t - contou < .4) return true; contou = t; return amostra(c, t, 'contar', 0, .95); }); // vários perdendo Paciência juntos: uma contagem só
+    // v173: o duelo espera os sons (no máximo 2,5 s)
     SONS.preparar = () => { const c = pronto(); return c && hist() ? Promise.race([carregarAmostras(c), new Promise(r => setTimeout(r, 2500))]) : null; };
-    
-    SONS.md = gravado((c, t, nome, vol = .8) => amostra(c, t, nome, vol), null);
-    // v157: início do duelo (SE_DUEL_START no MD); sem os sons do MD, um estrondo e o choque juntos
-    SONS.inicio = gravado((c, t) => SONS_MD ? amostra(c, t, 'inicio', .9) : (amostra(c, t, 'estrondo', .8), amostra(c, t, 'choque', .9)), () => SINT.choque(true));
+    SONS.inicio = gravado((c, t) => amostra(c, t, 'inicio'), () => SINT.choque(true));
     // v160: a Sincro com os sons dela no tempo certo. O som dos anéis tem o auge 1,6 s depois do começo: ele entra já
     // adiantado para o auge cair quando o primeiro anel sai; o do estouro tem o auge em 0,4 s e toca um pouco antes
-    SONS.sincroAneis = gravado((c, t, auge = 1.18) => SONS_MD ? (amostra(c, t, 'sincroMat'), amostra(c, t, 'sincroAneis', .8, 1, Math.max(0, 1.6 - auge))) : (amostra(c, t, 'magia', .6), amostra(c, t + Math.max(0, auge - .5), 'carga', .5)), () => SINT.chamado());
-    SONS.sincroNasce = gravado((c, t) => SONS_MD ? amostra(c, t, 'sincroNasce') : amostra(c, t + .3, 'estrondo', .7), () => SINT.magia());
+    SONS.sincroAneis = gravado((c, t, auge = 1.18) => { const a = amostra(c, t, 'sincroMat'), b = amostra(c, t, 'sincroAneis', Math.max(0, 1.6 - auge)); return a || b; }, () => SINT.chamado());
+    SONS.sincroNasce = gravado((c, t) => amostra(c, t, 'sincroNasce'), () => SINT.magia());
     // v160: golpes por elemento: a carga (sobe até a batida) e a batida; o golpe forte usa a versão pesada; a faixa, o som dela
-    SONS.golpeCarga = gravado((c, t, e, forte) => SONS_MD ? amostra(c, t, `atk${forte ? 'F' : ''}_${e}_1`) : amostra(c, t, 'carga', forte ? .5 : .35), () => SINT.carga(.2));
-    SONS.golpeSolta = gravado((c, t, nome) => SONS_MD ? true : amostra(c, t, nome === 'baque' ? 'pouso' : nome, .6), nome => SINT[nome] && SINT[nome]()); // no MD a carga já emenda na batida
-    SONS.golpeBate = gravado((c, t, e, forte) => SONS_MD ? amostra(c, t, `atk${forte ? 'F' : ''}_${e}_2`) : amostra(c, t, forte ? 'estrondo' : 'choque', forte ? .9 : .85), (e, forte) => SINT.choque(forte));
-    SONS.golpeFaixa = gravado((c, t, e) => SONS_MD ? amostra(c, t, 'faixa_' + e) : amostra(c, t, 'investida', .7), () => SINT.investida());
-    SONS.pousoSincro = gravado((c, t, forte) => SONS_MD ? amostra(c, t, forte ? 'pousoSincroForte' : 'pousoSincro') : amostra(c, t, 'pouso', 1), () => SINT.baque(3));
-    // v161: sons das magias. Sem os do Master Duel (no site), o som de sempre mais parecido. Os muito longos somem antes do fim.
+    SONS.golpeCarga = gravado((c, t, e, forte) => amostra(c, t, `atk${forte ? 'F' : ''}_${e}_1`), () => SINT.carga(.2));
+    SONS.golpeSolta = gravado(() => SONS_MD, nome => SINT[nome] && SINT[nome]()); // no MD a carga já emenda na batida
+    SONS.golpeBate = gravado((c, t, e, forte) => amostra(c, t, `atk${forte ? 'F' : ''}_${e}_2`), (e, forte) => SINT.choque(forte));
+    SONS.golpeFaixa = gravado((c, t, e) => amostra(c, t, 'faixa_' + e), () => SINT.investida());
+    SONS.pousoSincro = gravado((c, t, forte) => amostra(c, t, forte ? 'pousoSincroForte' : 'pousoSincro'), () => SINT.baque(3));
+    // v161: sons das magias. Os muito longos somem antes do fim.
     const MG_ATE = { buraco: 1.9, vento: 1.7, volta: 2.6, facas: 1.5, ritual: 1.9, forca: 1.6, fraco: 1.6, troca: 1.7 };
-    const MG_CC = { forca: ['cura', .45], fraco: ['fechar', .5], troca: ['posicao', .6], buraco: ['carga', .6], vento: ['investida', .7], facas: ['investida', .6], espadas: ['choque', .6], volta: ['chamado', .65], anula: ['cacos', .65], barra: ['hit', .75], some: ['voo', .55], sai: ['chamado', .45], muro: ['estrondo', .7], ritual: ['carga', .6], abre: ['ler', .55], brilho: ['cura', .35] };
-    SONS.mg = gravado((c, t, nome, desde = 0) => SONS_MD ? amostra(c, t, 'mg_' + nome, .8, 1, desde, MG_ATE[nome] || 0) : MG_CC[nome] ? amostra(c, t, ...MG_CC[nome]) : false, () => SINT.magia());
-    SONS.dadoFim = gravado((c, t) => SONS_MD ? amostra(c, t, 'dadoFim', .8, 1, .33) : amostra(c, t, 'marcar', .6), () => SINT.marcar());
+    SONS.mg = gravado((c, t, nome, desde = 0) => amostra(c, t, 'mg_' + nome, desde, MG_ATE[nome] || 0), () => SINT.magia());
+    SONS.dadoFim = gravado((c, t) => amostra(c, t, 'dadoFim', .33), () => SINT.marcar());
     // os que ninguém gravou são feitos aqui: sino de bronze, ferro batendo, água, carimbo e mordida (volume medido junto dos gravados: -23 a -28 dB)
     SONS.sino = toca((c, t, f = 392, v = 1) => { v *= .56; [[.5, .034, 2.4], [1, .05, 1.9], [1.19, .034, 1.3], [1.5, .022, .9], [2, .034, 1], [2.74, .016, .5], [3.76, .011, .3]].forEach(([k, a, d]) => tom(c, t, d, f * k, f * k * .999, a * v)); estalo(c, t, .03, 'bandpass', f * 6, .1 * v); });
     SONS.ferro = toca((c, t, v = 1) => { v *= .72; [[430, .06, .5], [631, .05, .42], [902, .045, .34], [1187, .035, .26], [1720, .025, .2], [2467, .016, .14]].forEach(([f, a, d]) => tom(c, t, d, f, f * .994, a * v, 'triangle')); estalo(c, t, .05, 'bandpass', 2300, .3 * v); estalo(c, t, .16, 'lowpass', 240, .5 * v); });
@@ -1862,7 +1812,7 @@
     SONS.quedinha = toca((c, t, v = 1) => { estalo(c, t, .07, 'lowpass', 230, .2 * v); estalo(c, t, .02, 'bandpass', 1150, .08 * v); estalo(c, t + .055, .03, 'bandpass', 640, .04 * v); });
     SONS.ronco = toca((c, t, v = .5) => { estalo(c, t, .75, 'lowpass', 120, .7 * v); for (let i = 0; i < 9; i++) estalo(c, t + .04 + i * .07 + Math.random() * .03, .09, 'lowpass', 170 + Math.random() * 120, (.36 - i * .026) * v); });
     SONS.mordida = toca((c, t) => { estalo(c, t, .12, 'lowpass', 260, .7); for (let i = 0; i < 6; i++) estalo(c, t + .015 + i * .024 + Math.random() * .012, .03, 'bandpass', 900 + Math.random() * 1700, .3 - i * .035); estalo(c, t + .02, .05, 'bandpass', 420, .4); });
-    G('dado', (c, t, f = 1) => { if (!BUF.dado) return false; if (f >= 1) amostra(c, t, 'dado', .85); });
+    G('dado', (c, t, f = 1) => { if (!BUF.dado) return false; if (f >= 1) amostra(c, t, 'dado'); });
     G('rolar', () => { if (!BUF.dado) return false; });
     return SONS;
   })();
