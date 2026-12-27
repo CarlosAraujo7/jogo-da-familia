@@ -293,6 +293,8 @@ Feito na v173 (26/12/2026, `?v=221`), sons da mesa de 3 e 4 do computador (achad
 
 Feito em 26/12/2026 (`?v=223`), a pedido do Carlos: o Modo História e a mesa de 3 e 4 do computador tocam **sempre e só** os sons do Master Duel (`jogo/sons-md/`, lista `MD_SONS`, um arquivo por ação), inclusive vitória, derrota e a contagem da Paciência. O código não usa mais a pasta `jogo/sons/`. Sem a `sons-md` (no site), toca o som sintetizado (`SINT`).
 
+Feito em 26/12/2026 (`?v=224`), correção da v172: na mesa de 3 e 4, as cartas dos adversários voltaram a aparecer **inteiras** (nome, moldura e texto), no voo e no campo; esconder o texto tinha sido ideia minha, e o Carlos viu como defeito. No baralho extra, clicar numa carta abre ela inteira e, ao fechar, a janela volta no mesmo ponto; **só o botão** faz a Sincro ou o Casamento (sem dois cliques).
+
 **Cenas da história (20/12/2026):** cenas animadas da própria história (não de cenário), na abertura de cada capítulo e maiores no meio do duelo. **Nelas aparecem só o Carlos e a Virna**: nunca Pedro, Milena nem outra pessoa. Prompts em `acervo/PROMPTS-CENAS.txt`.
 Pendente (lista completa em `docs/PEDIDOS-CARLOS.md`):
 - A especificação pedia giro no meio do voo para a carta baixada; ficou sem giro, porque ele pediu isso direto.

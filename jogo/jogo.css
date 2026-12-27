@@ -3373,6 +3373,7 @@ body.hist-on .corrente-fio line { stroke-dasharray: none; animation: none; }
 .xt-grade { --w: clamp(96px, 8.4vw, 132px); display: grid; grid-template-columns: repeat(auto-fill, var(--w)); gap: 16px 16px; }
 .xt-grade .carta { --w: clamp(96px, 8.4vw, 132px); }
 .xt button.xt-c, .xt button.xt-m { all: unset; box-sizing: border-box; position: relative; cursor: pointer; display: block; }
+.xt button.xt-c, .xt-ficha .fm-mini { cursor: zoom-in; }
 .xt-c > small { display: block; margin-top: 8px; font: 600 12.5px/1.3 var(--texto, system-ui), sans-serif; color: #d6c8a6; text-align: center; }
 .xt-c .carta, .xt-m .carta { pointer-events: none; border-radius: 6px; transition: box-shadow .14s ease; }
 .xt-c:hover .carta, .xt-m:hover .carta { filter: brightness(1.1); }
@@ -3406,9 +3407,8 @@ body.hist-on .corrente-fio line { stroke-dasharray: none; animation: none; }
 .pcm-vel h2 { margin: 0 0 8px; font: 700 18px/1.2 var(--cond); color: #f3e9da; }
 .pcm-vel p { display: flex; gap: 12px; align-items: baseline; margin: 0 0 8px; font-size: 15px; line-height: 1.4; color: rgba(233, 223, 207, .85); }
 .pcm-vel p > b { flex: none; width: 20px; font: 400 22px/1 var(--impacto); color: #ffd36b; } .pcm-vel strong { color: #ffe7b0; }
-/* campos dos adversários na mesa de 3 e 4: casas mais estreitas, cartas maiores e só com a arte (o texto não dava para ler) */
+/* campos dos adversários na mesa de 3 e 4: casas mais estreitas, cartas maiores e inteiras */
 .mesa.pc.hist.m4 .op-campo .linha .slot { width: calc(var(--sw) * 1.42); }
-.mesa.pc.hist.m4 .op-campo .slot .carta :is(.c-base, .c-topo, em.c-attr) { display: none; }
 /* o campo do adversário aberto */
 .sobre.hist-pc .painel.cp { --cw: min(calc((94vw - 150px) / 7.4), calc((92vh - 210px) / 3.06)); width: auto; max-width: 96vw; max-height: 96vh; padding: 16px 22px 18px; box-sizing: border-box; }
 .cp header { display: flex; align-items: center; gap: 14px; margin-bottom: 14px; text-align: left; padding-right: 44px; }
@@ -3434,10 +3434,6 @@ button.cp-c:is(:hover, :focus-visible) .carta { filter: brightness(1.12); }
 .pcm-quem .pessoa { justify-content: center; }
 .mesa.pc.hist.m4 .op .slot .forca-md { font-size: max(15px, calc(var(--ow) * .255)); }
 .chefe-entra .ce-txt b { padding-top: .1em; } /* o acento da maiúscula não encosta na linha de cima */
-/* as cópias que voam, atacam ou caem seguem a carta do campo: só a arte. A Sincro sai inteira do meio da tela e o texto se apaga no caminho */
-.mesa-m4 .voo-op:not(.voo-sobre) :is(.c-base, .c-topo, em.c-attr) { display: none; }
-.mesa-m4 .voo-sobre :is(.c-base, .c-topo, em.c-attr) { animation: textoSai .3s .12s ease-out forwards; }
-@keyframes textoSai { to { opacity: 0; } }
 .dqh-texto .tq { color: #ffd36b; } /* v172: o "Ao ativar" em amarelo também no quadro da ativação */
 .fala-hist.com-rosto.meu { flex-direction: row; flex: none; width: auto; height: auto; min-height: 0; } /* a classe .meu do campo empilhava o rosto e a fala */
 #camada:has(> .sobre.hist-pc .painel) { z-index: 345; } /* janela aberta fica por cima dos efeitos da mesa */

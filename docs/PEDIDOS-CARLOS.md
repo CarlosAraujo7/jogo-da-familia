@@ -27,6 +27,11 @@ Nomes: neste arquivo, só Carlos, Virna, Pedro e Milena aparecem com o nome real
 - [x] "Tem mais gente na mesa" só quando ainda há mais gente viva.
 - [x] Menu suspenso da carta sem piscar nem fechar sozinho.
 
+### Pedidos depois da v173 (26/12/2026)
+- [x] Só os sons do Master Duel no código (`?v=223`).
+- [x] Carta em campo mostrando só a arte: voltou a aparecer inteira (`?v=224`).
+- [x] Baralho extra: sem invocar com dois cliques; clicar na carta abre ela inteira (`?v=224`).
+
 ### Pedidos da v173 (26/12/2026)
 - [x] Sons errados na mesa de 4. Feito na v173 (`?v=221`); publicada no site em 26/12/2026, com o sim do Carlos.
 

@@ -4873,7 +4873,7 @@
   function fecharZoom() {
     // carta aberta a partir do Cemitério ou do campo ampliado: tocar fora volta para lá (sem botão "Voltar")
     const fe = camada.querySelector('.fundo-escuro[data-volta]');
-    if (fe && S) { const P = J(+fe.dataset.jog); if (fe.dataset.volta === 'campo') verCampo(P); else verCemiterio(P); return; }
+    if (fe && S) { const P = J(+fe.dataset.jog); if (fe.dataset.volta === 'extra' && voltaExtra) voltaExtra(); else if (fe.dataset.volta === 'campo') verCampo(P); else verCemiterio(P); return; }
     const d = camada.querySelector('.sobre'), z = d && d.querySelector('.z-zoom');
     if (!z || d.saindo) { fecharCamada(); return; }
     d.saindo = true;
@@ -5008,7 +5008,9 @@
       <div class="grade-cartas">${todas.map(c => `<div data-ver="${c.uid}">${htmlCarta(c, { solta: true })}<small class="cart-mat">${local(c) === 'cartorio' ? c.materiais.map(L => esc(L.join(' ou '))).join(' + ') : 'Casados: no campo'}</small></div>`).join('')}</div></div></div>`);
   }
   // o baralho extra do Modo História: as Sincros que você pode fazer
-  function verExtra(P) {
+  // clicar numa carta abre ela inteira; ao fechar, a janela volta no mesmo ponto (volta: a carta, quem vai e a rolagem)
+  let voltaExtra = null;
+  function verExtra(P, volta) {
     if (P.id !== EU) { flutuar(mesa.querySelector(`[data-acao="extra"][data-jog="${P.id}"]`), `${(P.extra || []).length + (P.cartorio || []).length} no baralho extra`, 'info'); return; }
     const todas = [...S.todas.values()].filter(c => (c.sincro || c.fusao) && ((P.extra || []).includes(c) || (P.cartorio || []).includes(c) || (c.casa || c.dono) === P.id));
     const disp = c => (P.extra || []).includes(c) || (P.cartorio || []).includes(c), livre = S.vez === EU && !S.ui.ocupado && !S.fim, prontas = livre ? extraPronto(P) : [];
@@ -5031,7 +5033,11 @@
       nitidez();
     };
     const soma = M => M.reduce((n, m) => n + atk(m), 0), faz = () => { if (!C.some(mesmo)) return false; const X = F, M = [...sel]; fecharCamada(); acao(() => comando({ a: X.sincro ? 'sincro' : 'casar', c: X, mats: M })); return true; };
-    let cl = ['', 0]; const duplo = k => { const t = performance.now(), d = cl[0] === k && t - cl[1] < 450; cl = d ? ['', 0] : [k, t]; return d; }; // dois cliques na carta já fazem
+    const amplia = c => { // só o botão faz a Sincro ou o Casamento: clicar na carta é para ler
+      const v = { uid: F.uid, sel: [...sel], rola: cx.querySelector('.xt-lista').scrollTop };
+      voltaExtra = () => verExtra(P, v);
+      abrirCamada(`<div class="fundo-escuro" data-volta="extra" data-jog="${P.id}">${htmlCarta(c, { cls: 'z-zoom', solta: true })}</div>`);
+    };
     const abre = uid => {
       F = S.todas.get(uid); C = prontas.includes(F) ? combosExtra(P, F) : []; sel = C.length ? [...[...C].sort((a, b) => soma(a) - soma(b))[0]] : []; // v172: já vem marcada a combinação mais fraca; dá para trocar
       cx.querySelectorAll('[data-xt]').forEach(b => b.classList.toggle('on', b.dataset.xt === uid));
@@ -5040,11 +5046,13 @@
     };
     cx.addEventListener('click', ev => {
       const o = ev.target.closest('[data-xt]'), m = ev.target.closest('[data-xm]'), f = ev.target.closest('[data-xf]');
-      if (o) { if (duplo(o.dataset.xt) && F && F.uid === o.dataset.xt && faz()) return; som.menu(); return abre(o.dataset.xt); }
-      if (m) { const c = S.todas.get(m.dataset.xm); if (duplo(m.dataset.xm)) { if (!sel.includes(c)) { sel = [...sel, c]; while (sel.length > 1 && !cabe(sel)) sel.shift(); } if (faz()) return; } som.menu(); if (sel.includes(c)) sel = sel.filter(x => x !== c); else { sel = [...sel, c]; while (sel.length > 1 && !cabe(sel)) sel.shift(); } return rodape(); }
+      if (o) { ev.stopPropagation(); abre(o.dataset.xt); return amplia(F); }
+      if (ev.target.closest('.fm-mini')) { ev.stopPropagation(); return amplia(F); }
+      if (m) { const c = S.todas.get(m.dataset.xm); som.menu(); if (sel.includes(c)) sel = sel.filter(x => x !== c); else { sel = [...sel, c]; while (sel.length > 1 && !cabe(sel)) sel.shift(); } return rodape(); }
       if (f) faz();
     });
-    abre(G[0].c.uid);
+    abre(volta && G.some(g => g.c.uid === volta.uid) ? volta.uid : G[0].c.uid);
+    if (volta) { cx.querySelector('.xt-lista').scrollTop = volta.rola; if (F.uid === volta.uid && volta.sel.length && cabe(volta.sel)) { sel = volta.sel; rodape(); } }
   }
   function verCemiterio(P) {
     abrirCamada(`<div class="fundo-escuro"><div class="painel"><h3>${ic('cemiterio')} ${P.id === EU ? 'Seu Cemitério' : 'Cemitério de ' + esc(P.nome)} (${P.cemiterio.length})</h3>
