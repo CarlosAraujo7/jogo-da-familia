@@ -28,7 +28,7 @@ Nomes: neste arquivo, só Carlos, Virna, Pedro e Milena aparecem com o nome real
 - [x] Menu suspenso da carta sem piscar nem fechar sozinho.
 
 ### Pedidos da v173 (26/12/2026)
-- [x] Sons errados na mesa de 4. Feito na v173 (`?v=221`); falta o Carlos ouvir e dizer se publica.
+- [x] Sons errados na mesa de 4. Feito na v173 (`?v=221`); publicada no site em 26/12/2026, com o sim do Carlos.
 
 ### Pedidos da v172 (26/12/2026)
 - [x] Menu sem os cantos vazando.
