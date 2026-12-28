@@ -8,7 +8,7 @@
    Cartas: os ids de jogo/cartas.js (mundo Fantasia) e de jogo/cartas-historia.js (as novas do 1x1). */
 window.CAMPANHAS = {
   fantasia: {
-    id: 'fantasia', mundo: 'fantasia', chave: 'duelo-historia', capa: 'castelo', // v162: mais de uma campanha
+    id: 'fantasia', comeca: 1400, mundo: 'fantasia', chave: 'duelo-historia', capa: 'castelo', // v162: mais de uma campanha
     lema: { bem: 'Vai atrás da senha para devolver a internet ao reino.', mal: 'Roubou a senha e quer governar Russas inteira.' },
     titulo: 'A Senha Perdida do Reino',
     subtitulo: 'Uma campanha de fantasia medieval em Russas',
@@ -105,8 +105,8 @@ window.CAMPANHAS = {
           'A Esfinge cansa das respostas e decide: quem vencer o duelo na ponte passa primeiro.',
         ],
         falas: { bem: 'Só falta a do namoro. Já te alcanço!', mal: 'Fica aí respondendo pergunta. Eu já estou passando.' },
-        duelo: { evento: { fx: 'esfinge', nome: 'A Esfinge Quer Saber', ico: '❓', cada: 3, texto: '"E a faculdade?" Quem tem mais Paciência perde 300, e o outro aproveita e compra 1 carta.' }, objetivos: ['rapido', 'folga'], tema: { bem: { estilo: 'Responder com calma: defesa e Personagens que voltam para a mão.', poe: ['fantGataMae', 'histMuralha', 'histErrou'], tira: [] },
-          mal: { estilo: 'Pergunta atrás de pergunta: trava as invocações.', poe: ['fantEsfinge', 'histCatraca', 'histBibiaInquisidora', 'histPedagio'], tira: [] } }, reforco: { bem: ['fantGataMae', 'fantReforcos'], mal: ['fantBibia', 'fantEsfinge'] }, regra: 'A Pergunta da Esfinge começa na mão dos dois.', maoInicial: { bem: ['fantEsfinge'], mal: ['fantEsfinge'] } },
+        duelo: { comeca: 0, evento: { fx: 'esfinge', nome: 'A Esfinge Quer Saber', ico: '❓', cada: 3, texto: '"E a faculdade?" Quem tem mais Paciência perde 300, e o outro aproveita e compra 1 carta.' }, objetivos: ['rapido', 'folga'], tema: { bem: { estilo: 'Responder com calma: defesa e Personagens que voltam para a mão.', poe: ['fantGataMae', 'histMuralha', 'histErrou'], tira: [] },
+          mal: { estilo: 'Pergunta atrás de pergunta: trava as invocações.', poe: ['fantEsfinge', 'histCatraca', 'histBibiaInquisidora', 'histPedagio'], tira: [] } }, reforco: { bem: ['fantGataMae', 'fantReforcos'], mal: ['fantBibia', 'fantEsfinge'] }, regra: 'A Pergunta da Esfinge começa na mão dos dois, e a Tia Bibia, a Grande Inquisidora, na mão do vilão.', maoInicial: { bem: ['fantEsfinge'], mal: ['fantEsfinge', 'histBibiaInquisidora'] } },
         bem: { texto: '{Heroi} responde a última pergunta com tanta segurança que a Esfinge sai da frente. Do outro lado, a trilha de migalhas de {vilao} leva direto ao covil do Tio Zenê.', vai: 'covil', ganha: { bem: ['fantGataMae'] } },
         mal: { texto: '{Vilao} atravessa enquanto {heroi} explica, pela terceira vez, que o namoro está ótimo. Quando a ponte libera, só sobrou poeira e marcas de casco de lhama na estrada.', vai: 'estrada', ganha: { mal: ['fantBibia'] } },
       },
@@ -118,7 +118,7 @@ window.CAMPANHAS = {
           'Lá embaixo está {Vilao}, tentando ler a senha na luz de uma vela.',
         ],
         falas: { bem: 'Terceiro chute. A porta já sabia que ia perder.', mal: 'Saiu da cela? Tudo bem, ela também tranca por fora.' },
-        duelo: { evento: { fx: 'ronda', nome: 'A Ronda do Heitor', ico: '🔦', cada: 3, texto: 'O Heitor passa com a tocha: todo Personagem virado aparece, de cara para cima, em defesa.' }, objetivos: ['sincro', 'folga'], tema: { bem: { estilo: 'Fuga da cela: traz de volta quem caiu.', poe: ['histOracao', 'histTelhado', 'histCincoMinutos', 'fantGrandeAmor'], tira: ['fantEscudo'] },
+        duelo: { comeca: 800, evento: { fx: 'ronda', nome: 'A Ronda do Heitor', ico: '🔦', cada: 3, texto: 'O Heitor passa com a tocha: todo Personagem virado aparece, de cara para cima, em defesa.' }, objetivos: ['sincro', 'folga'], tema: { bem: { estilo: 'Fuga da cela: traz de volta quem caiu.', poe: ['histOracao', 'histTelhado', 'histCincoMinutos', 'fantGrandeAmor'], tira: ['fantEscudo'] },
           mal: { estilo: 'Carcereiros: tranca o ataque e a Batalha.', poe: ['histCela', 'histToque', 'histGuardas', 'histCabeca'], tira: [] } }, reforco: { bem: ['fantMilenaLhama', 'histMilenaBatedora'], mal: ['fantMasmorra'] }, regra: 'O bem começa com 500 de Paciência a mais (descansou na cela). A Masmorra começa no campo do mal.', paciencia: { bem: 500 }, campoInicial: { mal: ['fantMasmorra'] } },
         bem: { texto: '{Heroi} escapa pela janelinha da cela. {vilao} percebe tarde, pega o que dá e sai correndo pela estrada do sul.', vai: 'estrada', ganha: { bem: ['fantMilenaLhama'] } },
         mal: { texto: '{Vilao} termina de ler a senha. Com ela, faz uma proposta que ninguém em Russas recusa: paga um ano do aluguel do Tio Zenê, o Dragão. O dragão agora trabalha para o mal.', vai: 'dragao', ganha: { mal: ['fantZeneDragao'] } },
@@ -142,7 +142,7 @@ window.CAMPANHAS = {
           'A carruagem não para, as lhamas não param, e a torre fica do outro lado da confusão. Quem segurar as lhamas ganha a carona.',
         ],
         falas: { bem: 'E a lhama não tem paciência. Vamos ver quem para primeiro.', mal: 'Sai da frente, que essa carruagem não tem freio!' },
-        duelo: { evento: { fx: 'solavanco', nome: 'Buraco na Estrada', ico: '🕳️', cada: 3, texto: 'A carroça pula: cada um deixa cair 1 carta da mão e acha outra no baralho.' }, objetivos: ['direto', 'sincro'], tema: { bem: { estilo: 'A manada: muitos Personagens no campo de uma vez.', poe: ['histNinhada', 'histMilenaCarroceira', 'histJordelia', 'histAbraco'], tira: ['fantPergaminho', 'fantEscudo', 'histPortal'] },
+        duelo: { comeca: 700, evento: { fx: 'solavanco', nome: 'Buraco na Estrada', ico: '🕳️', cada: 3, texto: 'A carroça pula: cada um deixa cair 1 carta da mão e acha outra no baralho.' }, objetivos: ['direto', 'sincro'], tema: { bem: { estilo: 'A manada: muitos Personagens no campo de uma vez.', poe: ['histNinhada', 'histMilenaCarroceira', 'histJordelia', 'histAbraco'], tira: ['fantPergaminho', 'fantEscudo', 'histPortal'] },
           mal: { estilo: 'Atropelo: derruba quem vem para cima.', poe: ['fantCarruagem', 'histDesafio', 'histGuardaCoroa', 'histChiquinho', 'fantHeitor', 'fantBolaFogo'], tira: ['histPergaminhoSenha'] } }, reforco: { bem: ['fantMilenaDomadora', 'fantLhama'], mal: ['fantCarruagem', 'histGuardaCoroa'] }, regra: 'Lhamas de Guerra no baralho dos dois, e quem perdeu o último duelo já começa com uma na mão, além das 5 cartas.', extra: { bem: ['fantLhama'], mal: ['fantLhama'] }, maoInicial: { quemPerde: ['fantLhama'] } },
         bem: { texto: '{Heroi} monta na lhama mais brava da manada e chega à Torre do Sábio antes do pôr do sol. {vilao} chega logo atrás, coberto de poeira e muito irritado.', vai: 'torre', ganha: { bem: ['fantMilenaDomadora'] } },
         mal: { texto: '{Vilao} rouba a carruagem inteira, lhamas incluídas, e se tranca na Torre do Sábio para começar o ritual.', vai: 'torreSombria', ganha: { mal: ['fantCarruagem'] } },
@@ -154,7 +154,7 @@ window.CAMPANHAS = {
           '{Heroi} sobe sozinho a Colina da Guilda para enfrentar os dois. O Good End, Grão-Mestre da Guilda, empresta a última espada que sobrou.',
         ],
         falas: { bem: 'Um só: esse contrato vence hoje.', mal: 'Aluguel em dia, dragão na garagem. Algum problema?' },
-        duelo: { evento: { fx: 'boleto', nome: 'O Boleto Venceu', ico: '🧾', cada: 5, texto: 'O Tio Zenê passa cobrando: cada um perde 100 de Paciência por carta na mão.' }, objetivos: ['habilidade', 'golpeao'], tema: { bem: { estilo: 'Contra o gigante: segura o golpe e vira o jogo.', poe: ['histEspelho', 'histPressa', 'histFerias'], tira: [] },
+        duelo: { comeca: 2800, evento: { fx: 'boleto', nome: 'O Boleto Venceu', ico: '🧾', cada: 5, texto: 'O Tio Zenê passa cobrando: cada um perde 100 de Paciência por carta na mão.' }, objetivos: ['habilidade', 'golpeao'], tema: { bem: { estilo: 'Contra o gigante: segura o golpe e vira o jogo.', poe: ['histEspelho', 'histPressa', 'histFerias'], tira: [] },
           mal: { estilo: 'Montado no dragão: força bruta.', poe: ['histRitual', 'histKarolyanne'], tira: [] } }, reforco: { bem: ['fantGoodEnd', 'histBencao', 'histPortal'], mal: ['fantContaDragao'] }, regra: 'O mal começa com o Dragão e o Ritual da Senha na mão (dá para chamar o Dragão sem sacrifício). O bem começa com o Good End no campo, 500 de Paciência a mais e, na mão, a Espada Longa de Família e o Portal de Volta para Casa, que devolve até o Dragão. O Espelho da Torre está no baralho.', paciencia: { bem: 500 }, campoInicial: { bem: ['fantGoodEnd'] }, maoInicial: { mal: ['fantZeneDragao', 'histRitual'], bem: ['fantEspada', 'histPortal'] } },
         bem: { texto: 'A espada acerta o boleto, e não o dragão: o contrato rasga e o Tio Zenê fica livre. {vilao} cai das costas dele e corre para a torre, a pé.', vai: 'torreSombria', ganha: { bem: ['fantGoodEnd'] } },
         mal: { texto: 'O dragão pousa na Torre do Sábio com {vilao}. O ritual começa e o céu de Russas fica cinza de tela de carregamento.', vai: 'coroacao', ganha: { mal: ['fantSenhaWifi'] } },
@@ -179,7 +179,7 @@ window.CAMPANHAS = {
         ],
         falas: { bem: 'Eu e o meu baralho. Já é gente demais.', mal: 'Veio só você? Que pena. Eu tinha separado cadeira para todo mundo.' },
         duelo: { evento: { fx: 'escuro', nome: 'As Velas se Apagam', ico: '🕯️', cada: 3, texto: 'Neste turno ninguém enxerga para responder: nem Indireta, nem Truque Rápido, nem efeito rápido.' }, objetivos: ['sincro', 'golpeao'], tema: { bem: { estilo: 'Sozinho: protege e resiste.', poe: ['histFamilia', 'histMexeu', 'histVelas'], tira: [] },
-          mal: { estilo: 'Os homens do Heitor: quanto mais gente, mais forte.', poe: ['fantHeitor', 'histGuardaCoroa', 'histCavaleiroNegro', 'histHeitorFiscal'], tira: [] } }, reforco: { bem: ['histOracao', 'histMuralha'], mal: ['fantHeitor', 'histRugido'] }, regra: 'Duelo normal: os dois começam iguais.' },
+          mal: { estilo: 'Os homens do Heitor: quanto mais gente, mais forte.', poe: ['fantHeitor', 'histGuardaCoroa', 'histCavaleiroNegro', 'histHeitorFiscal'], tira: [] } }, reforco: { bem: ['histOracao', 'histMuralha'], mal: ['fantHeitor', 'histRugido'] }, regra: 'Duelo normal, sem vantagem do lugar.' },
         bem: { fim: 'suado' },
         mal: { fim: 'offline' },
       },
@@ -240,18 +240,23 @@ window.CAMPANHAS.fantasia.montar = window.montarBaralho;
    bem = quem está do lado do bem (Carlos ou Virna); perdeu = o lado que perdeu o capítulo anterior.
    duelo.termostato (campanha 2): n = quantos níveis a temperatura já começa puxada para o gosto de quem está do lado do mal
    (o Carlos esquenta, a Virna esfria); lado = quem começa com o controle (sem lado: o controle começa sem dono). */
-window.montarDuelo = function (C, { cap, bem, eu = bem, ganhos = {}, perdeu = 'bem', semente = null }) {
+window.montarDuelo = function (C, { cap, bem, eu = bem, ganhos = {}, perdeu = 'bem', semente = null, bonus = [] }) {
   const K = C.capitulos[cap], d = K.duelo, mal = bem === 'Carlos' ? 'Virna' : 'Carlos', mao = { bem: [], mal: [] };
   for (const [k, L] of Object.entries(d.maoInicial || {})) mao[k === 'quemPerde' ? perdeu : k].push(...L);
+  // v179: o vilão sempre começa, e quem começa não pode atacar no 1º turno: por isso ele ganha um pouco de Paciência (medido no historia_teste)
+  const paciencia = { bem: 0, mal: 0, ...(d.paciencia || {}) }; paciencia.mal += (d.comeca != null ? d.comeca : C.comeca || 0);
+  // v179: a escolha da casa do caminho (jornada.js) e a relíquia da era anterior
+  for (const b of bonus) for (const l of ['bem', 'mal']) if (b.quem === 'todos' || b.quem === l || (b.quem === 'perdeu') === (l === perdeu) && /perdeu|venceu/.test(b.quem)) { if (b.pac) paciencia[l] += b.pac; if (b.mao) mao[l].push(b.mao); }
   const doSorteio = k => { const x = semente == null ? null : `${semente}${k ? '|de novo ' + k : ''}`; return { [bem]: C.montar('bem', bem, cap, ganhos.bem, x).todas, [mal]: C.montar('mal', mal, cap, ganhos.mal, x).todas }; };
   const H = { cap, titulo: K.titulo, capitulo: `Capítulo ${K.n}`, eu, mundo: C.mundo || 'fantasia', cenario: K.cenario || 'castelo',
     lados: { [bem]: 'bem', [mal]: 'mal' },
     baralhos: doSorteio(0), outros: [doSorteio(1), doSorteio(2), doSorteio(3)], // outros: os baralhos do "Duelar de novo" (cada vez, um sorteio)
-    paciencia: d.paciencia || {}, mao, campo: d.campoInicial || {}, regras: C.regras };
+    paciencia, mao, campo: d.campoInicial || {}, regras: C.regras };
   if (d.combustivel) H.combustivel = d.combustivel;
   if (d.evento) H.evento = d.evento;
   if (C.habilidades) H.habilidades = { bem: C.habilidades.bem[bem], mal: C.habilidades.mal[mal] };
   if (C.plateia) H.plateia = d.plateia || {}; // campanha 3: { n: quantos passos, lado: com quem a plateia começa }
+  if (C.sinal) H.sinal = d.sinal || {}; // campanha 4: { bem, mal }: com quantas luzes cada lado começa
   if (d.termostato) H.termostato = { n: (d.termostato.n || 0) * (mal === 'Carlos' ? 1 : -1), lado: d.termostato.lado || null };
   return H;
 };
@@ -270,6 +275,8 @@ window.OBJETIVOS = {
   graus23: { texto: 'Termine o duelo com o ar em 23 graus', ok: r => r.termo === 0 },
   bis: { texto: 'Ganhe 2 bis da plateia', ok: r => (r.est.bis || 0) >= 2 },
   plateia: { texto: 'Termine com a plateia do seu lado', ok: r => (r.plateia || 0) > 0 },
+  reforco: { texto: 'Chame o reforço 2 vezes (as 3 luzes do Sinal)', ok: r => (r.est.reforcos || 0) >= 2 },
+  apagado: { texto: 'Vença com o adversário sem nenhuma luz acesa', ok: r => r.sinalDele === 0 },
   truques: { texto: 'Ative 6 Truques', ok: r => (r.est.truques || 0) >= 6 },
   desvio: { texto: 'Desvie 2 vezes dos meteoros', ok: r => (r.est.desvios || 0) >= 2 },
 };

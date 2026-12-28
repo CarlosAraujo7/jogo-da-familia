@@ -59,6 +59,17 @@
     if (abs.origin !== location.origin || (abs.pathname === location.pathname && abs.search === location.search && abs.hash)) return;
     if ((!deCima && cima) || (deCima && fino && document.fullscreenElement)) { ev.preventDefault(); window.irPara(abs.href); }
   }, true);
+  /* v181 · o botão direito do mouse volta, como no Master Duel: fecha a janela de cima, cancela a escolha ou, sem nada aberto,
+     vai para a tela anterior (window.voltarTela, de cada página). Vale o mesmo que o Esc. No toque longo do celular não faz nada. */
+  let ultimo = 'mouse';
+  addEventListener('pointerdown', ev => { ultimo = ev.pointerType; }, true);
+  addEventListener('contextmenu', ev => {
+    if (ev.target.closest && ev.target.closest('input[type="text"], input:not([type]), textarea')) return;
+    ev.preventDefault();
+    if ((ev.pointerType || ultimo) !== 'mouse') return;
+    const livre = document.body.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true }));
+    if (livre && window.voltarTela) window.voltarTela();
+  });
   // dentro do quadro: um clique quando a casca saiu da tela cheia volta para ela
   if (!deCima && cima) {
     window.__dentroDaCasca = true;

@@ -7,7 +7,7 @@
    {C:texto|V:texto} = muda conforme quem está do lado do mal (C = o Carlos esquenta tudo; V = a Virna congela tudo).
    Cartas: jogo/cartas.js (mundo Espaço) e jogo/cartas-historia-espaco.js. O termostato está no jogo/motor.js (TERMO). */
 window.CAMPANHAS.espaco = {
-  id: 'espaco', mundo: 'espaco', chave: 'duelo-historia-espaco', capa: 'espaco-ponte',
+  id: 'espaco', comeca: 300, mundo: 'espaco', chave: 'duelo-historia-espaco', capa: 'espaco-ponte',
   titulo: 'O Controle do Ar-Condicionado',
   subtitulo: 'Uma campanha de ficção científica na Nave Família',
   resumo: 'A Nave Família está a três meses do planeta Nova Russas, e o computador de bordo só obedece a uma coisa: o controle do ar-condicionado. Quem ficar com ele manda na nave. E na temperatura.',
@@ -146,7 +146,7 @@ window.CAMPANHAS.espaco = {
         '{vilao} chegou antes e ofereceu sachê vitalício em troca da frota inteira. {heroi} desembarca da excursão com um sachê só, mas é do sabor certo. A Gata Mãe abre um olho e manda resolverem ali, na frente dela, sem barulho.',
       ],
       falas: { bem: 'Majestade, eu trouxe o de salmão.', mal: 'Um sachê? Eu trouxe uma caixa.' },
-      duelo: { evento: { fx: 'colo', nome: 'A Gata Mãe Procura Colo', ico: '🐾', cada: 3, texto: 'Quem tem um Personagem de Bicho de cara para cima no campo compra 1 carta. Quem não tem leva uma patada: perde 300 de Paciência.' }, objetivos: ['folga', 'sincro'], termostato: { n: 1, lado: 'mal' },
+      duelo: { comeca: 0, evento: { fx: 'colo', nome: 'A Gata Mãe Procura Colo', ico: '🐾', cada: 3, texto: 'Quem tem um Personagem de Bicho de cara para cima no campo compra 1 carta. Quem não tem leva uma patada: perde 300 de Paciência.' }, objetivos: ['folga', 'sincro'], termostato: { n: 1, lado: 'mal' },
         tema: { bem: { estilo: 'Diplomacia: abraça, cura e chama os bichos.', poe: ['espAmora', 'espGataMae', 'espRacao'], tira: ['espPonte', 'espRejane', 'espTraje'] },
           mal: { estilo: 'A frota dos gatos: empurra tudo da mesa.', poe: ['espAmora', 'espGataMae', 'espRaio'], tira: ['espVenancio', 'espLucymar'] } },
         reforco: { bem: ['naveReentrada', 'espGataMae', 'espCarlotinho'], mal: ['espAmora'] }, paciencia: { bem: 500 }, regra: 'O ar começa 1 nível puxado para o lado do mal, que está com o controle. O bem começa com 500 de Paciência a mais: ninguém briga alto perto da Imperatriz.' },
@@ -161,7 +161,7 @@ window.CAMPANHAS.espaco = {
         'A tripulação inteira chega atrás de {heroi}. O Paulo Solares vem junto, com a caixa de ferramentas e dois anos de atraso: "Eu arrumo. Mas alguém tem que tirar o controle da mão {C:dele|V:dela}."',
       ],
       falas: { bem: 'Tripulação, ninguém encosta no painel. Esse duelo é meu.', mal: 'Só falta apertar o "sim". Um dedo!' },
-      duelo: { evento: { fx: 'computador', nome: 'O Computador de Bordo Pergunta', ico: '🖥️', cada: 3, texto: '"Confirma?" O ar anda 1 nível para o gosto de quem estiver com o controle.' }, objetivos: ['controle', 'golpeao'], termostato: { n: 1, lado: 'mal' },
+      duelo: { comeca: 0, evento: { fx: 'computador', nome: 'O Computador de Bordo Pergunta', ico: '🖥️', cada: 3, texto: '"Confirma?" O ar anda 1 nível para o gosto de quem estiver com o controle.' }, objetivos: ['controle', 'golpeao'], termostato: { n: 1, lado: 'mal' },
         tema: { bem: { estilo: 'Todo mundo a postos: Sincros e Combustível.', poe: ['navePostos', 'naveVinteTres', 'espPaulo'], tira: ['espRejane', 'espRacao', 'espRaio'] },
           mal: { estilo: 'O dedo no botão: temperatura no extremo.', poe: ['naveNoMaximo', 'naveSinal', 'naveChoque'], tira: ['espCaique', 'espLucymar'] } },
         reforco: { bem: [], mal: ['espAlienAr', 'espAlienAr', 'espRaio', 'naveNoMaximo'] }, paciencia: { mal: 1000 }, regra: 'O ar começa 1 nível puxado para o lado do mal, com o controle ligado no painel e 1000 de Paciência a mais. O bem chamou reforço: o Paulo Solares entrou no baralho.' },
@@ -189,7 +189,7 @@ window.CAMPANHAS.espaco = {
         'A porta do auditório abre. É {heroi}, com a tripulação inteira atrás, enrolada em {C:toalha molhada|V:cobertor}. "Questão de ordem! Antes da posse, tem um duelo na pauta."',
       ],
       falas: { bem: 'Pode guardar o discurso. A pauta mudou.', mal: 'Depois do discurso. Eu ensaiei três meses.' },
-      duelo: { evento: { fx: 'hino', nome: 'O Hino de Nova Russas', ico: '🎺', cada: 3, texto: 'Todo mundo de pé: todos os Personagens vão para o ataque, de cara para cima.' }, objetivos: ['habilidade', 'graus23'], termostato: { n: 2, lado: 'mal' },
+      duelo: { comeca: 1000, evento: { fx: 'hino', nome: 'O Hino de Nova Russas', ico: '🎺', cada: 3, texto: 'Todo mundo de pé: todos os Personagens vão para o ataque, de cara para cima.' }, objetivos: ['habilidade', 'graus23'], termostato: { n: 2, lado: 'mal' },
         tema: { bem: { estilo: 'A última chance: volta do Cemitério.', poe: ['naveReentrada', 'naveVinteTres', 'navePostos'], tira: ['espRejane', 'espPlacido', 'espTraje'] },
           mal: { estilo: 'A cerimônia: a frota inteira do seu lado.', poe: ['espGataMae', 'naveMotim', 'espGoodEnd'], tira: ['espBibia', 'espCaique'] } },
         reforco: { bem: ['navePilhas', 'espEscudo'], mal: ['espZene'] }, campoInicial: { mal: ['espGoodEnd'], bem: ['espPedroReator'] }, maoInicial: { bem: ['naveVinteTres'] }, regra: 'O ar já começa no extremo do lado do mal, que está com o controle e com o Almirante Good End no campo. O bem entra com a tripulação: Pedro e o Reator no campo, e Vinte e Três Graus! na mão.' },

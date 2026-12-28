@@ -20,8 +20,8 @@
     if (!aviso) {
       aviso = document.createElement('div');
       aviso.className = 'aviso-telacheia';
-      aviso.textContent = 'Clique em qualquer lugar para voltar à tela cheia';
-      aviso.style.cssText = 'position:fixed;left:50%;top:14px;translate:-50% 0;z-index:99999;padding:8px 16px;border-radius:6px;background:rgba(10,12,16,.82);color:#e9e3d2;font:600 14px/1.3 system-ui,sans-serif;border:1px solid rgba(232,192,106,.5);pointer-events:none';
+      aviso.textContent = 'Clique para jogar em tela cheia';
+      aviso.style.cssText = 'position:fixed;left:50%;' + (/\/historia\//.test(location.pathname) ? 'bottom:16px;' : 'top:14px;') + 'translate:-50% 0;z-index:99999;padding:8px 16px;border-radius:6px;background:rgba(10,12,16,.82);color:#e9e3d2;font:600 14px/1.3 system-ui,sans-serif;border:1px solid rgba(232,192,106,.5);pointer-events:none';
       document.body.append(aviso);
     }
     aviso.hidden = false; clearTimeout(some); some = setTimeout(() => { aviso.hidden = true; }, 5000); // o aviso sai sozinho para não cobrir a página; o clique continua valendo

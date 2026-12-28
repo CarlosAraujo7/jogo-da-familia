@@ -3,7 +3,7 @@
 'use strict';
 const path = require('path'); globalThis.window = globalThis;
 const raiz = path.join(__dirname, '..', 'jogo');
-for (const f of ['artes/lista.js', 'cartas.js', 'cartas-historia.js', 'cartas-historia-espaco.js', 'cartas-historia-musica.js', 'cartas-temas.js', 'cartas-mesa.js', 'baralhos.js', 'texto-cartas.js', 'motor.js', 'regras-historia.js']) require(path.join(raiz, f));
+for (const f of ['artes/lista.js', 'cartas.js', 'cartas-historia.js', 'cartas-historia-espaco.js', 'cartas-historia-musica.js', 'cartas-temas.js', 'cartas-historia-heroi.js', 'cartas-historia-ninja.js', 'cartas-mesa.js', 'baralhos.js', 'texto-cartas.js', 'motor.js', 'regras-historia.js']) require(path.join(raiz, f));
 const M = globalThis.Motor, nada = () => new Promise(() => { });
 const cfg = { eu: 'Carlos', adversarios: 3, paciencia: 8000, baralho: 40, maoInicial: 5, compra: 1, limiteMao: 6, invocacoes: 1, ritmo: 'normal', chegada: false, dado: false, apanhei: false, vitimismo: false, mundo: 'familia', mundoRobos: 'familia' };
 let parado = true;

@@ -323,6 +323,32 @@ Feito na v176 a v178 (27/12/2026, `?v=243`), pelo pedido do Carlos (dados, carta
 - **Tablet e janela baixa:** confira também em 1024 x 768 e 1280 x 608. Com menos de 1200 px as laterais da mesa encolhem (`HUD`), e o termostato e a Plateia nunca ficam atrás da placa do turno.
 - Para rodar o equilíbrio depressa, um processo por capítulo em paralelo (300 a 500 duelos cada). Medido: música de 48% a 68% para o bem; na nave, a Cantina subiu para 44% a 51%.
 
+Feito na v179 (27/12/2026, `?v=244`), pelo pedido do Carlos (interface coerente, cenas sem piscar, reações, resposta, derrota e as histórias ligadas):
+- **Uma jornada só, "O Domingo das Três Relíquias"** (`historia/jornada.js`, `historia/historia.js` refeito, `historia/tabuleiro.css`): título, quem é quem, tabuleiro com os dois peões, paradas com escolha entre os capítulos, passagens entre Reino, Nave e Turnê, e epílogo. Detalhes em `docs/HISTORIA.md`. Os textos são inventados: falta ele aprovar.
+- **Cenas:** um tocador só (`tocar`), com duas camadas e a imagem decodificada antes de aparecer; um clique passa uma frase. Uma cortina cobre a troca de página (`#cortina`).
+- **Sem dados na história:** o vilão sempre começa (`abrirHistoria`).
+- **Reações** em `jogo/baloes.js`: ficam na margem ao lado do campo, uma por pessoa, e cada tipo de balão tem o seu formato (dor, ataque, susto, vitória, pensamento, fala). Nada de reação nova por fora dele.
+- **Hora de responder** em `jogo/resposta.js`: bandeja embaixo, com a mesa escurecida e a jogada do adversário acesa. Setas trocam a carta, Enter ativa, Esc deixa passar.
+- **Derrota:** o campo se apaga e vira cinza (`campoCai`); a trinca na tela saiu, e as rachaduras são no máximo 3 casas.
+- **Servidor local:** `ferramentas/servidor.py` (usado pelo `Jogar.bat`). O `http.server` do Python recusava imagens quando o jogo pedia muitas de uma vez.
+
+Feito na v180 (27/12/2026, `?v=245`), pelo pedido do Carlos (menu do capítulo com defeito, histórias corridas e automáticas, mais histórias "meio que Legend of Zelda"):
+- **Automático:** as cenas passam sozinhas no tempo de ler, com Pausar e Pular (um clique só adianta); depois do duelo e da parada o caminho segue sozinho (`sozinho` em `historia/historia.js`). O relógio usa `requestAnimationFrame`: em painel escondido a cena para, e isso não é defeito.
+- **A jornada virou "A Lenda do Domingo"**, sem número fixo de eras: em cada uma os dois ressurgem. Era nova entra em `historia/jornada.js` (`ordem`, `mundos`, `lugar`, `casas`, `passagens`).
+- **4ª era, "O Último Pudim" (mundo `heroi`)**, com a regra do Sinal no Céu (`S.sinal`), 34 cartas e 4 Sincros, que também entram em todos os duelos. Detalhes em `docs/HISTORIA.md`.
+- **Artes da PARTE 18 no jogo desde a noite de 27/12 (`?v=246`):** cartas, Sincros, 30 cenas, 16 poses, rostos, 8 cenários e o tabuleiro do Reino. Os 5 tabuleiros pintados estão no jogo desde 28/12 (`?v=249`).
+
+Feito na v181 (28/12/2026, `?v=248`), pelas considerações do Carlos (vale em todo duelo e aparelho, salvo onde diz):
+- **Todo efeito que junta alguma coisa tem um medidor à vista** (`jogo/medidores.js`: Combustível e Crescendo): quanto há, quanto falta e para que serve. **Regra dele: não criar recurso novo sem medidor.** A 5ª era não tem regra própria por isso.
+- **Botão direito volta uma tela** (`historia/casca.js` + `window.voltarTela`). "Voltar ao menu" no lugar de "Alterar opções". A engrenagem não cobre mais o perfil na mesa de 4. Ampliar o campo do adversário só existe com mais de 2 pessoas.
+- **A Coletânea saiu do menu**, e a página inicial do site abre direto o jogo. Só o acesso saiu: a pasta `coletanea/`, a planilha e o Drive continuam.
+- **Baralho extra:** animação ao abrir, e os materiais da Sincro ou da Fusão se escolhem clicando nos Personagens destacados no campo.
+- **Cartas e baralhos** (`jogo/colecao.js`): busca, filtros e seções, desenhando só o que aparece na tela.
+- **20 baralhos prontos** (`jogo/decks.js`, `DECKS_PRONTOS`): por pessoa, por estilo e por atributo. Cada pessoa escolhe o seu, inclusive na sala online; os robôs podem jogar "cada um com o seu". Baralho novo: conferir com `node ferramentas/decks_teste.js` e `node ferramentas/online_teste.js 1 2 0 20 decks`.
+- **5ª era, "O Bule Sem Fundo" (mundo `ninja`, a Vila do Cafezinho):** `historia/campanha-ninja.js`, `jogo/cartas-historia-ninja.js` (24 cartas e 4 Sincros, também em todos os duelos), `jogo/ninja-historia.js`, `jogo/golpes/desenhos-ninja.js`. Os acontecimentos reaproveitam contas que já existiam (`EVENTOS`, no fim do bloco no `motor.js`). Artes da PARTE 19 no jogo desde 28/12 (`?v=249`): cartas, Sincros, 30 cenas, 16 poses, rostos, 8 cenários e o tabuleiro.
+- O nome da cena vem do id do capítulo (`cena-<id>-<c|v>`): **id de capítulo não pode se repetir entre campanhas**.
+- A página do capítulo diz quanto de Paciência o lado do mal ganha por jogar primeiro.
+
 **Cenas da história (20/12/2026):** cenas animadas da própria história (não de cenário), na abertura de cada capítulo e maiores no meio do duelo. **Nelas aparecem só o Carlos e a Virna**: nunca Pedro, Milena nem outra pessoa. Prompts em `acervo/PROMPTS-CENAS.txt`.
 Pendente (lista completa em `docs/PEDIDOS-CARLOS.md`):
 - A especificação pedia giro no meio do voo para a carta baixada; ficou sem giro, porque ele pediu isso direto.

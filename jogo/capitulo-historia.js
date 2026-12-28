@@ -54,12 +54,14 @@ window.CapituloHistoria = function (T) {
   // depois de cada desenho da mesa: casas na mira, combustível nos painéis, escuro e temperatura
   const TELA = {};
   const fixo = (cls, onde) => { let e = TELA[cls]; if (!e || !e.isConnected) { e = TELA[cls] = document.createElement('div'); e.className = cls; e.setAttribute('aria-hidden', 'true'); (onde || document.body).append(e); } return e; };
+  // v180, Russópolis: as 3 luzes do Sinal, no painel de cada um
+  const luzes = P => `<span class="cap-sinal ${(P.sinal || 0) >= M.SINAL.max ? 'cheio' : ''}" title="O Sinal no Céu: ${P.sinal || 0} de ${M.SINAL.max} luzes"><small>Sinal</small>${Array.from({ length: M.SINAL.max }, (_, i) => `<i class="${i < (P.sinal || 0) ? 'on' : ''}"></i>`).join('')}</span>`;
   function depois() {
     const s = S(); if (!s || !s.historia) return;
+    if (s.sinal) for (const P of s.jogadores) { const pac = mesa.querySelector(`[data-pac="${P.id}"]`), pn = pac && pac.closest('.meu-info, .op-cab'), e = pn && pn.querySelector('.cap-sinal'); if (e) e.outerHTML = luzes(P); else if (pn) pn.insertAdjacentHTML('beforeend', luzes(P)); }
     for (const P of s.jogadores) {
       const L = M.marcadas(P), f = L.length && fila(P, 'monstros');
       if (f) { const C = f.el.querySelectorAll('.slot'); for (const k of L) if (C[k]) { C[k].classList.add('na-mira'); if (M.faltaEvento() <= 1) C[k].classList.add('ja'); C[k].insertAdjacentHTML('beforeend', `<span class="mira-met" aria-hidden="true">${img('meteoro')}</span>`); } }
-      if (P.combustivel || s.historia.combustivel) { const pac = mesa.querySelector(`[data-pac="${P.id}"]`), pn = pac && pac.closest('.meu-info, .op-cab'); if (pn && !pn.querySelector('.cap-comb')) pn.insertAdjacentHTML('beforeend', `<span class="cap-comb" title="Combustível: ${P.combustivel || 0}">${img('tubo')}<b>${P.combustivel || 0}</b></span>`); }
     }
     fixo('cap-escuro').classList.toggle('on', s.escuro === s.turno && !s.fim);
     if (s.termo) { const b = fixo('clima-borda'); if (b.dataset.n !== String(s.termo.n)) { b.dataset.n = s.termo.n; gelo(b); } }
@@ -103,7 +105,8 @@ window.CapituloHistoria = function (T) {
   // quanto falta de cada objetivo: [quanto já fez, quanto precisa] ou o texto de como está agora
   const ANDA = { sincro: (e) => [e.sincros, 1], direto: e => [e.diretos, 2], golpeao: (e, P) => [Math.min(2500, P.maiorGolpe || 0), 2500], chefe: e => [e.setes, 1], habilidade: e => [e.duelista, 1], desvio: e => [e.desvios, 2],
     folga: (e, P) => `agora você tem ${P.paciencia}`, rapido: () => `rodada ${S().volta} de 7`, controle: (e, P) => S().termo && S().termo.dono === P.id ? 'está com você' : 'está com o outro lado', graus23: () => `agora está em ${M.graus()} graus`,
-    bis: e => [e.bis, 1], truques: e => [e.truques, 6], plateia: (e, P) => { const n = M.plateia(P); return n > 0 ? 'está do seu lado' : n < 0 ? 'está com o outro lado' : 'está dividida'; } };
+    bis: e => [e.bis, 1], truques: e => [e.truques, 6], plateia: (e, P) => { const n = M.plateia(P); return n > 0 ? 'está do seu lado' : n < 0 ? 'está com o outro lado' : 'está dividida'; },
+    reforco: e => [e.reforcos, 2], apagado: () => { const n = outro(eu()).sinal || 0; return n ? `o outro lado tem ${n} de ${M.SINAL.max}` : 'o outro lado está apagado'; } };
   function anda(id) { const P = eu(), f = ANDA[id]; if (!f) return ''; const r = f((S().est || {})[P.id] || {}, P); if (typeof r === 'string') return r; const n = r[0] || 0; return n >= r[1] ? 'feito' : `${n} de ${r[1]}`; }
   function verCapitulo() {
     const s = S(), H = s.historia, E = s.evento, O = H.objetivos || [], I = H.objetivosId || [];
@@ -112,6 +115,7 @@ window.CapituloHistoria = function (T) {
       ${E ? `<section class="cj-ev"><span class="ce-ic">${img(icone(E.fx))}</span><div><h4>${esc(E.nome)}</h4><p>${esc(E.texto)}</p><small>A cada ${E.cada} turnos. Acontece ${falta(E)}.</small></div></section>` : ''}
       ${s.termo ? `<section class="cj-ev"><span class="ce-ic">${img('controle')}</span><div><h4>O ar-condicionado</h4><p>Cada nível de calor dá 200 de ATQ e tira 200 de DEF de todo mundo; no frio é o contrário. Quem está com o controle muda 1 nível por turno, e quem perde Paciência em batalha perde o controle.</p><small>${M.graus()} graus: ${contaTermo(s.termo.n)}</small></div></section>` : ''}
       ${s.plateia ? `<section class="cj-ev"><span class="ce-ic">${img('plateia')}</span><div><h4>A plateia</h4><p>Cada Truque que você usa puxa a plateia 1 passo para o seu lado, e tirar Paciência do outro em batalha também. Se ela estiver toda com você no começo do seu turno, pede bis: 1 Truque do seu Cemitério volta para a mão (ou você compra 1 carta), e ela volta para o meio.</p><small>${comQuem(M.plateia(eu()))}</small></div></section>` : ''}
+      ${s.sinal ? `<section class="cj-ev"><span class="ce-ic">${img('holofote')}</span><div><h4>O Sinal no Céu</h4><p>Acende 1 luz quando um Personagem seu é destruído e quando você perde Paciência em batalha. Quem começa o turno com as ${M.SINAL.max} acesas compra 1 carta, e os seus Personagens ganham ${M.SINAL.atk} de ATQ até o fim do turno. Depois as luzes se apagam.</p><small>Você: ${eu().sinal || 0} de ${M.SINAL.max}. ${esc(outro(eu()).nome)}: ${outro(eu()).sinal || 0} de ${M.SINAL.max}.</small></div></section>` : ''}
       ${O.length ? `<section class="cj-est"><h4>Estrelas do capítulo</h4><ul>${O.map((t, i) => { const a = i ? anda(I[i - 1]) : ''; return `<li class="${a === 'feito' ? 'feito' : ''}"><i>★</i><span>${esc(t)}</span><small>${esc(a)}</small></li>`; }).join('')}</ul></section>` : ''}
       <section class="cj-habs">${s.jogadores.filter(P => P.duelista).map(P => `<div class="${deles(P) ? 'deles' : 'meu'}"><span class="ce-ic">${img(icone(P.duelista.id))}</span><div><small>${esc(P.nome)} · ${estadoHab(P)}</small><h4>${esc(P.duelista.nome)}</h4><p>${esc(P.duelista.texto)}</p></div></div>`).join('')}</section></div></div>`);
   }
@@ -356,7 +360,7 @@ window.CapituloHistoria = function (T) {
   // o corte: a pessoa inteira entra na frente da faixa, com o nome da habilidade e a frase dela
   // olha: para que lado a arte está virada (−1 esquerda, 1 direita); quem entra olha sempre para o texto
   async function corte(P, D) {
-    const d = document.createElement('div'), meu = !deles(P), corpo = T.corpo(P, 'ataque'), s = meu ? -1 : 1, olha = /carlos-(bem|mal)|virna-mal/.test(corpo) && !/(espaco|musica)-/.test(corpo) ? -1 : /espaco-carlos/.test(corpo) ? 0 : /espaco-virna|musica-/.test(corpo) ? -1 : 1; d.className = `cap-corte ${meu ? 'meu' : 'deles'} ${P.lado}`;
+    const d = document.createElement('div'), meu = !deles(P), corpo = T.corpo(P, 'ataque'), s = meu ? -1 : 1, olha = /carlos-(bem|mal)|virna-mal/.test(corpo) && !/(espaco|musica|heroi|ninja)-/.test(corpo) ? -1 : /espaco-carlos/.test(corpo) ? 0 : /espaco-virna|musica-|heroi-|ninja-/.test(corpo) ? -1 : 1; d.className = `cap-corte ${meu ? 'meu' : 'deles'} ${P.lado}`;
     d.innerHTML = `<i></i>${corpo ? `<img class="cc-corpo" src="${corpo}" alt=""${olha === s ? ' style="scale: -1 1"' : ''}>` : ''}<div class="cc-tx"><small>Habilidade de duelista</small><b>${esc(D.nome)}</b><em>${esc(D.fala)}</em></div>`; document.body.append(d); som('golpeFaixa', P.lado === 'mal' ? 'trevas' : 'luz');
     const curva = 'cubic-bezier(.15,.8,.25,1)', f = d.querySelector('i'), c = d.querySelector('.cc-corpo'), x = d.querySelector('.cc-tx');
     f.animate([{ clipPath: meu ? 'inset(0 100% 0 0)' : 'inset(0 0 0 100%)' }, { clipPath: 'inset(0 0 0 0)' }], { duration: 300, easing: curva, fill: 'both' });
@@ -419,8 +423,24 @@ window.CapituloHistoria = function (T) {
     cena(D, (cx, t) => letra(cx, 'MAIS UM!', L.x, L.y - L.U * 1.15, L.U * .72 * mix(1.5, 1, eo(t / ms(200))), -.03, '#ffe27a', '#4a1430', Math.min(1, t / ms(120)) * some(t, D, ms(240)), 'Anton,Impact,sans-serif'));
     await espera(ms(780)); const a = mao(P); if (a) await rio(L, a, PAL.divino, { D: 400, w: L.U, peca: 'nota', n: 10 }); await espera(ms(200));
   }
+  /* ===== o Sinal no Céu (campanha de Russópolis) ===== */
+  async function sinalFx(P, antes, n) {
+    if (!T.hist() || T.auto()) return;
+    depois(); const L = [...mesa.querySelectorAll(`[data-pac="${P.id}"]`)].map(x => x.closest('.meu-info, .op-cab')).filter(Boolean).map(x => x.querySelector('.cap-sinal'))[0]; if (!L) return;
+    som(n >= M.SINAL.max ? 'sino' : 'clique');
+    [...L.querySelectorAll('i')].slice(antes, n).forEach(i => i.animate([{ scale: .4, opacity: .3 }, { scale: 1.7, opacity: 1, offset: .4 }, { scale: 1, opacity: 1 }], { duration: ms(460), easing: 'ease-out' }));
+    await espera(ms(n >= M.SINAL.max ? 420 : 200));
+  }
+  // as 3 luzes juntas: o holofote desenha o molde de pudim no alto, e a ajuda chega
+  async function reforcoFx(P) {
+    if (!T.hist() || T.auto()) return;
+    await T.livre(); const L = linha(), D = ms(1650), r = L.U * 1.35, b = painel(P) || L, x = L.x, y = L.y - L.U * .3; som('sino'); mg('ritual');
+    mostra('holofote', D, t => ({ x: mix(b.x, L.x, .45), y: mix(b.y, L.y, .55), l: L.U * 1.3 * eo(t / ms(200)), vira: b.x > L.x }), 220);
+    cena(D, (cx, t) => { const a = lim((t - ms(200)) / ms(220)) * some(t, D, ms(300)); if (a <= 0) return; soma(cx); luz(cx, x, y, r * 1.8, '#ffe2a0', .42 * a); tinta(cx); cx.globalAlpha = .85 * a; cx.fillStyle = '#ffeebf'; cx.beginPath(); cx.arc(x, y, r, 0, 7); cx.fill(); cx.globalAlpha = 1; objeto(cx, arte('pudim'), x, y, r * 1.2, 0, a); letra(cx, 'REFORÇO!', x, y + r * 1.35, L.U * .72, -.03, '#ffe27a', '#4a2410', a, 'Bangers,Anton,Impact,sans-serif'); });
+    await espera(ms(1050)); const a = mao(P); if (a) await rio({ x, y }, a, PAL.divino, { D: 380, w: L.U, peca: 'papel', n: 10 }); await espera(ms(160));
+  }
   // fora do duelo (voltou ao menu ou recomeçou): tira o que ficou preso na tela
   const limpar = () => { for (const k in TELA) { TELA[k].remove(); delete TELA[k]; } };
 
-  return { html, depois, clique, desviar, verCapitulo, verHab, escolherCarta, escolherOpcao, eventoFx, duelistaFx, duelistaPronto, termoFx, controleFx, plateiaFx, bisFx, limpar, EV, HB, kit: { mostra, linha, some, voa, chuva, arcos, casa, cartasDe, emBando, vivos, outro, som, mg }, icone: D => img(icone(D.id)) };
+  return { img, html, depois, clique, desviar, verCapitulo, verHab, escolherCarta, escolherOpcao, eventoFx, duelistaFx, duelistaPronto, termoFx, controleFx, plateiaFx, bisFx, sinalFx, reforcoFx, limpar, EV, HB, kit: { mostra, linha, some, voa, chuva, arcos, casa, cartasDe, emBando, vivos, outro, som, mg }, icone: D => img(icone(D.id)) };
 };

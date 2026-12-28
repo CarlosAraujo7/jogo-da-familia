@@ -4,6 +4,9 @@
 
 Leia antes: `CLAUDE.md` (leis e histórico de cada versão), `docs/PEDIDOS-CARLOS.md` (tudo o que ele pediu) e `docs/HISTORIA.md` (as campanhas).
 
+- **v181 (28/12/2026, `?v=248`, no site desde 28/12/2026, na `?v=249`, com o sim do Carlos):** medidores, botão direito volta, baralho extra pelo campo, aba Cartas e baralhos, 20 baralhos prontos, Coletânea fora do menu e a 5ª era. Detalhes no `CLAUDE.md`. As artes da PARTE 19 e os tabuleiros pintados entraram em 28/12 (`?v=249`).
+- **v180 (27/12/2026, `?v=245`, no site desde 28/12/2026, na `?v=249`, com o sim do Carlos):** cenas e caminho automáticos, painel do capítulo refeito e a 4ª era, "O Último Pudim". Detalhes em "Feito na v180" no `CLAUDE.md`. As artes da PARTE 18 já estão no jogo (`?v=246`).
+- **v179 (27/12/2026, `?v=244`, no site desde 28/12/2026, na `?v=249`, com o sim do Carlos):** a jornada num tabuleiro só, cenas sem piscar, vilão começa, reações e balões novos, bandeja de resposta e derrota sem rabiscos. Detalhes em "Feito na v179" no `CLAUDE.md`. Faltam as artes da PARTE 17 (o Chrome não estava conectado).
 - **v176 a v178 (27/12/2026, `?v=243`, no site desde 27/12/2026, com o sim do Carlos):** dados só com o criador da sala, história online (Carlos x Virna), regras conferidas, cartas das campanhas em todos os duelos e a campanha 3, "Só Mais Uma". Detalhes em "Feito na v176 a v178" no `CLAUDE.md`. Falta testar a sala da história em dois aparelhos de verdade.
 - **v175 (27/12/2026, `?v=239`, no site desde o mesmo dia, com o sim do Carlos):** um duelo só, em todo aparelho. O celular joga na mesma mesa e com as mesmas regras do computador, em pé, deitado e na sala online. Detalhes em "Feito na v175" no `CLAUDE.md`. Testado só em tela de celular simulada: falta um celular de verdade.
 - **v174 (27/12/2026, `?v=225`, publicada junto com a v175):** todo duelo no computador (1x1, online e história) na mesma mesa da de 3 e 4. Detalhes em "Feito na v174" no `CLAUDE.md`. Teste do online: `node ferramentas/online_teste.js 1 2 0 20 mistura`.
@@ -13,7 +16,7 @@ Leia antes: `CLAUDE.md` (leis e histórico de cada versão), `docs/PEDIDOS-CARLO
 - **v169 (26/12/2026, no site desde o mesmo dia, com o sim do Carlos):** a mesa de 3 e 4 pessoas do computador também está no foco. As cartas só dela ficam em `jogo/cartas-mesa.js`; teste as regras com `node ferramentas/duelo_teste.js 1 4 60 familia` (ou `fantasia`, `musica`, `espaco`).
 - **Foco:** o duelo, igual no computador e no celular (história, 1x1, 3 e 4 pessoas e online), na branch `modo-historia`.
 - **Modo História no site desde 25/12/2026.** O `main` (site) recebeu a `modo-historia`. O trabalho continua na `modo-historia`; levar versões novas para o `main` só com o sim do Carlos. Antes de publicar, teste numa cópia servida em subpasta (`/jogo-da-familia/`), com maiúsculas valendo e sem a pasta `sons-md`, e compare o celular em pé antes e depois. O botão "Marcar o resultado" só aparece no computador dele (localhost).
-- **Para testar:** `Jogar.bat` ou `python -m http.server 8767` na pasta do repositório, e `http://localhost:8767/jogo/`. Duelo entre robôs na tela: abra um capítulo e troque o endereço para `jogo/?historia&robo&assistir&semente=N`.
+- **Para testar:** `Jogar.bat` ou `python ferramentas/servidor.py` na pasta do repositório (o `http.server` comum recusa imagens quando o jogo pede muitas de uma vez), e `http://localhost:8767/jogo/`. Duelo entre robôs na tela: abra um capítulo e troque o endereço para `jogo/?historia&robo&assistir&semente=N`.
 - **Regras no terminal:** `node ferramentas/duelo_teste.js 1 4 60 mistura` roda duelos entre robôs. `node ferramentas/historia_teste.js 300 Carlos espaco` (ou `Virna`, ou `fantasia`) roda as campanhas; o bem deve vencer de 42% a 64% (use 700 duelos ou mais por capítulo para equilibrar: com poucos, varia demais).
 - **Funções de teste em localhost:** `__duelo()` (estado), `__render()`, `__carta(id, dono)`, `__dano(id, n)`, `__destruir`, `__cfg()`, `__som()`, `__tela`, `__CH`.
 - **Ao mudar arquivos:** aumente o `?v=` em `jogo/index.html` **e** em `historia/index.html` (as páginas da história carregam as cartas, as campanhas e os desenhos).
@@ -39,7 +42,8 @@ Leia antes: `CLAUDE.md` (leis e histórico de cada versão), `docs/PEDIDOS-CARLO
 | `jogo/imersao-historia.js`, `jogo/falas-historia.js` | rostos que reagem, falas, cara a cara, cenário vivo, clímax |
 | `jogo/capitulo-historia.js` | acontecimento, habilidade, termostato, estrelas na tela |
 | `jogo/musica-historia.js` | acontecimentos, habilidades, golpes e cenas da campanha da Música |
-| `historia/campanha.js`, `historia/campanha-espaco.js`, `historia/campanha-musica.js` | textos, caminhos, baralhos e regras de cada capítulo |
+| `jogo/heroi-historia.js` | acontecimentos, habilidades, golpes e cenas de "O Último Pudim" |
+| `historia/campanha.js`, `historia/campanha-espaco.js`, `historia/campanha-musica.js`, `historia/campanha-heroi.js` | textos, caminhos, baralhos e regras de cada capítulo |
 
 ### O que falta
 1. **Vídeos das cenas da nave** (18, um por capítulo e versão), se o Carlos quiser: a linha "Animação" de cada cena está na PARTE 11 de `acervo/PROMPTS-HISTORIA.txt`. As artes definitivas das duas campanhas estão prontas (26/12/2026).

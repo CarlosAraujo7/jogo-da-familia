@@ -1,0 +1,20 @@
+/* Objetos da campanha da Vila do Cafezinho (v181): bule, xícara, sacola, lanterna, folha de prova, ponte e onda de café.
+   Mesmo traço de desenhos.js. Se existir a versão pintada em jogo/golpes/<nome>.webp (lista.js), ela entra no lugar. */
+(() => {
+  'use strict';
+  const { D, S, G, p, som, luz, ci, el, T } = window.GOLPES_KIT;
+  const risco = (d, l = 4, c = '#3f220a', o = .6) => `<path d="${d}" fill="none" stroke="${c}" stroke-width="${l}" opacity="${o}"/>`;
+  const FE = G('nfe', [[0, '#7c8794'], [.5, '#465058'], [1, '#22282e']], 1), LO = G('nlo', [[0, '#fffdf4'], [.6, '#efe3cc'], [1, '#c2a981']], 1), VE = G('nve', [[0, '#f08a5a'], [.5, '#c9432c'], [1, '#7a1d14']], 1), CF = G('ncf', [[0, '#b27a48'], [.5, '#74431f'], [1, '#3d200c']], 1), PA = G('npa', [[0, '#e2bd84'], [1, '#a4743a']], 1);
+  // bule de ferro, com a alça por cima
+  D.bule = () => S(320, 290, FE + p('M84 112C84 24 226 24 226 112', 'none', T, 24) + risco('M84 112C84 24 226 24 226 112', 11, '#8a5a2c', 1) + p('M236 170c26-4 34-34 54-52l22 14c-22 26-28 74-74 84z', 'url(#nfe)', T, 8) + p('M40 178c0-46 46-74 114-74s114 28 114 74c0 54-40 96-72 100h-84c-32-4-72-46-72-100z', 'url(#nfe)', T, 9)
+    + p('M96 112c6-22 110-22 116 0z', '#5b6670', T, 6) + ci(154, 88, 13, '#c9a35a', T, 6) + risco('M50 170c40 14 168 14 208 0', 5, '#c9a35a', .9) + luz('M70 150c14-18 34-26 56-29', 9, .55));
+  // xícara com pires e café até a borda
+  D.xicarinha = () => S(280, 230, LO + CF + el(128, 196, 112, 22, 'url(#nlo)', T, 8) + p('M204 88c54-12 62 62-14 66', 'none', T, 24) + risco('M204 88c54-12 62 62-14 66', 10, '#efe3cc', 1) + p('M36 66h184c0 66-30 122-66 124h-52c-36-2-66-58-66-124z', 'url(#nlo)', T, 8) + el(128, 66, 92, 24, 'url(#nlo)', T, 7) + el(128, 68, 76, 17, 'url(#ncf)', '#3d200c', 3) + risco('M52 112c44 14 108 14 152 0', 6, '#4a6f8c', .8) + luz('M58 98c4 24 12 44 24 58', 8, .8));
+  D.sacola = () => S(230, 270, PA + p('M74 92c0-90 82-90 82 0', 'none', T, 20) + risco('M74 92c0-90 82-90 82 0', 8, '#7a4c1e', 1) + p('M28 84h174l16 172H12z', 'url(#npa)', T, 8) + p('M28 84h174l3 30H25z', '#8f6330', T, 4) + ci(115, 180, 34, '#c9432c', T, 5) + el(115, 180, 13, 19, '#ffe9c4', 'none', 0) + risco('M115 164c-7 10 7 20 0 32', 4, '#8a2a1c', 1) + luz('M42 124l-8 112', 7, .4));
+  D.lanterninha = () => S(210, 310, VE + risco('M105 6v36', 8, T, 1) + p('M64 40h82v24H64zM64 236h82v24H64z', '#33241a', T, 6) + p('M62 64h86c46 34 46 138 0 172H62c-46-34-46-138 0-172z', 'url(#nve)', T, 8) + risco('M36 106h138M26 150h158M36 194h138', 4, '#5e140d', .7) + el(105, 150, 34, 58, '#ffd68a', 'none', 0) + risco('M105 262v40M93 262v30M117 262v30', 5, '#c9a35a', 1) + luz('M52 100c-10 30-10 66 0 98', 7, .4));
+  D.provinha = () => S(230, 300, LO + p('M16 14h198v272H16z', 'url(#nlo)', T, 8) + risco('M40 52h92M40 96h150M40 124h150M40 152h110M40 196h150M40 224h130', 6, '#6b5238', .75) + ci(176, 54, 25, 'none', '#c9432c', 6) + risco('M164 54l10 10 18-22', 7, '#c9432c', 1));
+  // um pedaço da ponte de corda
+  D.ponteta = () => S(420, 170, PA + risco('M6 34C130 86 290 86 414 34', 14, T, 1) + risco('M6 34C130 86 290 86 414 34', 6, '#d8b98a', 1) + [0, 1, 2, 3, 4, 5, 6].filter(i => i !== 4).map(i => { const x = 34 + i * 53, y = 112 + Math.sin((i + .5) / 7 * Math.PI) * 24; return risco(`M${x + 18} ${y}V${34 + Math.sin((i + .5) / 7 * Math.PI) * 38}`, 5, '#8a6a3c', 1) + p(`M${x} ${y}h40v26h-40z`, 'url(#npa)', T, 6); }).join(''));
+  D.ondacafe = () => S(360, 230, CF + p('M8 216C24 90 96 14 186 18c62 4 104 44 96 92-6 32-46 42-64 18 6-26-22-38-44-20-34 30-6 86 60 88 46 2 84-6 118-26v46z', 'url(#ncf)', T, 9) + risco('M46 206c12-80 58-138 128-146M88 210c4-50 26-92 60-114', 8, '#e7c397', .8) + ci(300, 60, 11, '#8a5429', T, 5) + ci(326, 98, 7, '#8a5429', T, 4));
+  Object.assign(window.ICONE_CAP, { chaleira: 'bule', neblina: 'lanterninha', balanco: 'ponteta', prova: 'provinha', pechincha: 'sacola', banho: 'xicarinha', correnteza: 'ondacafe', cuspida: 'lhama', sinotemplo: 'sino', borra: 'xicarinha', serve: 'bule', vigilia: 'pergaminho', devolve: 'xicarinha' });
+})();

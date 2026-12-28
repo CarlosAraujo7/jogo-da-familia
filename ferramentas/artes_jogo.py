@@ -36,7 +36,7 @@ def chave(stem):
 
 
 def usadas():
-    js = ''.join((RAIZ / 'jogo' / f).read_text(encoding='utf-8') for f in ('cartas.js', 'cartas-historia.js', 'cartas-historia-espaco.js', 'cartas-historia-musica.js', 'cartas-mesa.js') if (RAIZ / 'jogo' / f).exists())
+    js = ''.join((RAIZ / 'jogo' / f).read_text(encoding='utf-8') for f in ('cartas.js', 'cartas-historia.js', 'cartas-historia-espaco.js', 'cartas-historia-musica.js', 'cartas-temas.js', 'cartas-historia-heroi.js', 'cartas-historia-ninja.js', 'cartas-mesa.js') if (RAIZ / 'jogo' / f).exists())
     nomes = set()
     for campo in re.findall(r"foto(?:B|H)?: (\[[^\]]*\]|'[^']*')", js):
         nomes.update(chave(n) for n in re.findall(r"'([^']+)'", campo))
@@ -77,9 +77,9 @@ def chefes():
 
 def temas():
     """v171: os temas novos (jogo/cartas-temas.js) montam o nome da arte no código; quem responde é o node: [todas, as de tela cheia]."""
-    js = ("globalThis.window=globalThis;for(const f of ['cartas','cartas-historia','cartas-historia-espaco','cartas-historia-musica','cartas-temas'])require('./jogo/'+f+'.js');"
-          "const m=c=>MUNDOS_PC[c.mundo],T=[...Object.values(CARTAS),...Object.values(FICHAS),...Object.values(SINCROS)].filter(m).map(c=>c.foto);"
-          "console.log(JSON.stringify([T,Object.keys(GOLPES_TEMAS).filter(i=>GOLPES_TEMAS[i].chefe).map(i=>(CARTAS[i]||SINCROS[i]).foto)]))")
+    js = ("globalThis.window=globalThis;for(const f of ['cartas','cartas-historia','cartas-historia-espaco','cartas-historia-musica','cartas-temas','cartas-historia-heroi','cartas-historia-ninja'])require('./jogo/'+f+'.js');"
+          "const m=c=>MUNDOS_PC[c.mundo],T=[...Object.values(CARTAS),...Object.values(FICHAS),...Object.values(SINCROS)].filter(m).flatMap(c=>c.foto);"
+          "console.log(JSON.stringify([T,Object.keys(GOLPES_TEMAS).filter(i=>GOLPES_TEMAS[i].chefe).flatMap(i=>(CARTAS[i]||SINCROS[i]).foto)]))")
     t, g = json.loads(subprocess.run(['node', '-e', js], cwd=RAIZ, capture_output=True, text=True, encoding='utf-8', check=True).stdout)
     return set(t), set(g)
 
@@ -206,19 +206,22 @@ def campos():
     # v126: Carlos e Virna de corpo inteiro (corpo-<quem>-<bem|mal>-<jeito>), gerados em fundo verde: tira o verde
     import numpy as np
     for arq in arquivos():
-        m = re.match(r'(corpo-(?:espaco-|musica-)?[a-z]+-(?:bem|mal)-[a-z]+)\.(png|jpe?g)$', arq.name)
+        m = re.match(r'(corpo-(?:espaco-|musica-|heroi-|ninja-)?[a-z]+-(?:bem|mal)-[a-z]+)\.(png|jpe?g)$', arq.name)
         if not arq.is_file() or not m:
             continue
         alvo = RE / (m.group(1) + '.webp')
         if alvo.exists() and alvo.stat().st_mtime >= arq.stat().st_mtime:
             continue
-        a = np.asarray(Image.open(arq).convert('RGB')).astype(np.float32)
-        r, g, b = a[..., 0], a[..., 1], a[..., 2]
-        verde = g - np.maximum(r, b)
-        alfa = np.clip(1 - (verde - 18) / 50, 0, 1)
-        g2 = np.where(alfa < 1, np.minimum(g, np.maximum(r, b) + 6), g)  # tira o verde que vaza nas bordas
-        rgba = np.dstack([r, g2, b, alfa * 255]).astype(np.uint8)
-        img = Image.fromarray(rgba, 'RGBA')
+        if m.group(1).startswith(('corpo-heroi-', 'corpo-ninja-')):  # a capa do vilão é verde: só sai o verde do fundo
+            img = sem_fundo(Image.open(arq))
+        else:
+            a = np.asarray(Image.open(arq).convert('RGB')).astype(np.float32)
+            r, g, b = a[..., 0], a[..., 1], a[..., 2]
+            verde = g - np.maximum(r, b)
+            alfa = np.clip(1 - (verde - 18) / 50, 0, 1)
+            g2 = np.where(alfa < 1, np.minimum(g, np.maximum(r, b) + 6), g)  # tira o verde que vaza nas bordas
+            rgba = np.dstack([r, g2, b, alfa * 255]).astype(np.uint8)
+            img = Image.fromarray(rgba, 'RGBA')
         caixa = img.getchannel('A').point(lambda v: 255 if v > 40 else 0).getbbox()
         if caixa:
             img = img.crop(caixa)
@@ -365,6 +368,47 @@ ROSTOS = {
     'musica-virna-mal-dor': ('corpo-musica-virna-mal-dor', 269, 277, 265),
     'musica-virna-mal-susto': ('corpo-musica-virna-mal-susto', 408, 277, 265),
     'musica-virna-mal-vitoria': ('corpo-musica-virna-mal-vitoria', 382, 271, 265),
+    # O Último Pudim (27/12/2026)
+    'heroi-carlos-bem-calma': ('ficha-heroi-carlos', 432, 190, 235),
+    'heroi-carlos-mal-calma': ('ficha-heroi-carlos-mal', 440, 190, 250),
+    'heroi-virna-bem-calma': ('ficha-heroi-virna', 420, 180, 230),
+    'heroi-virna-mal-calma': ('ficha-heroi-virna-mal', 460, 218, 260),
+    'heroi-carlos-bem-ataque': ('corpo-heroi-carlos-bem-ataque', 430, 315, 250),
+    'heroi-carlos-bem-dor': ('corpo-heroi-carlos-bem-dor', 332, 311, 265),
+    'heroi-carlos-bem-susto': ('corpo-heroi-carlos-bem-susto', 372, 385, 265),
+    'heroi-carlos-bem-vitoria': ('corpo-heroi-carlos-bem-vitoria', 402, 325, 265),
+    'heroi-carlos-mal-ataque': ('corpo-heroi-carlos-mal-ataque', 398, 372, 240),
+    'heroi-carlos-mal-dor': ('corpo-heroi-carlos-mal-dor', 308, 372, 260),
+    'heroi-carlos-mal-susto': ('corpo-heroi-carlos-mal-susto', 386, 345, 260),
+    'heroi-carlos-mal-vitoria': ('corpo-heroi-carlos-mal-vitoria', 394, 295, 265),
+    'heroi-virna-bem-ataque': ('corpo-heroi-virna-bem-ataque', 405, 262, 270),
+    'heroi-virna-bem-dor': ('corpo-heroi-virna-bem-dor', 305, 305, 290),
+    'heroi-virna-bem-susto': ('corpo-heroi-virna-bem-susto', 380, 290, 280),
+    'heroi-virna-bem-vitoria': ('corpo-heroi-virna-bem-vitoria', 378, 232, 280),
+    'heroi-virna-mal-ataque': ('corpo-heroi-virna-mal-ataque', 405, 295, 290),
+    'heroi-virna-mal-dor': ('corpo-heroi-virna-mal-dor', 385, 285, 300),
+    'heroi-virna-mal-susto': ('corpo-heroi-virna-mal-susto', 386, 318, 300),
+    'heroi-virna-mal-vitoria': ('corpo-heroi-virna-mal-vitoria', 408, 295, 300),
+    'ninja-carlos-bem-calma': ('ficha-ninja-carlos', 437, 207, 245),
+    'ninja-carlos-mal-calma': ('ficha-ninja-carlos-mal', 432, 207, 245),
+    'ninja-virna-bem-calma': ('ficha-ninja-virna', 425, 195, 235),
+    'ninja-virna-mal-calma': ('ficha-ninja-virna-mal', 437, 195, 235),
+    'ninja-carlos-bem-ataque': ('corpo-ninja-carlos-bem-ataque', 432, 321, 250),
+    'ninja-carlos-bem-dor': ('corpo-ninja-carlos-bem-dor', 292, 311, 260),
+    'ninja-carlos-bem-susto': ('corpo-ninja-carlos-bem-susto', 366, 337, 245),
+    'ninja-carlos-bem-vitoria': ('corpo-ninja-carlos-bem-vitoria', 402, 231, 275),
+    'ninja-carlos-mal-ataque': ('corpo-ninja-carlos-mal-ataque', 422, 321, 245),
+    'ninja-carlos-mal-dor': ('corpo-ninja-carlos-mal-dor', 479, 382, 225),
+    'ninja-carlos-mal-susto': ('corpo-ninja-carlos-mal-susto', 398, 345, 235),
+    'ninja-carlos-mal-vitoria': ('corpo-ninja-carlos-mal-vitoria', 392, 237, 275),
+    'ninja-virna-bem-ataque': ('corpo-ninja-virna-bem-ataque', 412, 285, 260),
+    'ninja-virna-bem-dor': ('corpo-ninja-virna-bem-dor', 439, 251, 285),
+    'ninja-virna-bem-susto': ('corpo-ninja-virna-bem-susto', 396, 301, 260),
+    'ninja-virna-bem-vitoria': ('corpo-ninja-virna-bem-vitoria', 386, 251, 285),
+    'ninja-virna-mal-ataque': ('corpo-ninja-virna-mal-ataque', 467, 291, 260),
+    'ninja-virna-mal-dor': ('corpo-ninja-virna-mal-dor', 430, 281, 290),
+    'ninja-virna-mal-susto': ('corpo-ninja-virna-mal-susto', 396, 311, 255),
+    'ninja-virna-mal-vitoria': ('corpo-ninja-virna-mal-vitoria', 392, 251, 290),
 }
 
 
@@ -388,7 +432,7 @@ def rostos():
     L = 184
     for nome, (origem, x, y, lado) in ROSTOS.items():
         f = RE / (origem + '.webp')
-        inteira = origem.startswith(('corpo-espaco-', 'corpo-musica-', 'ficha-'))
+        inteira = origem.startswith(('corpo-espaco-', 'corpo-musica-', 'corpo-heroi-', 'corpo-ninja-', 'ficha-'))
         if inteira or not f.exists():
             f = next((a for a in arquivos() if a.stem == origem), None)
         if not f:

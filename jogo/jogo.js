@@ -45,6 +45,7 @@
     lua: '<path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5Z"/>',
     play: '<path d="M7 4.5v15l12-7.5Z"/>',
     refazer: '<path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/>',
+    sair: '<path d="M10 4H5v16h5M14 8l4 4-4 4M18 12H9"/>',
     ajustes: '<path d="M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M1 14h6M9 8h6M17 16h6"/>',
     livro: '<path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V3H6.5A2.5 2.5 0 0 0 4 5.5Z"/><path d="M4 19.5A2.5 2.5 0 0 0 6.5 22H20v-5"/>',
     trofeu: '<path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0Z"/><path d="M17 5h3v2a3 3 0 0 1-3 3M7 5H4v2a3 3 0 0 0 3 3"/>',
@@ -170,11 +171,10 @@
       <button data-passo="${k}" data-d="-1" aria-label="Menos">‹</button><b>${esc(o[1])}${o[2] ? `<i>${esc(o[2])}</i>` : ''}</b><button data-passo="${k}" data-d="1" aria-label="Mais">›</button>
     </div></div>`;
   }
-  // escolha do mundo do baralho (Família, Fantasia ou Surpresa)
-  const mundosDe = k => { const L = OPCOES[k][1]; if (!window.MUNDOS_PC) return L; const curto = { ninja: 'Ninja', heroi: 'Heroínas' }; return [['mistura', 'Mistura'], ...L.slice(0, -1), ...Object.keys(MUNDOS_PC).filter(prontoM).map(m => [m, curto[m]]), L[L.length - 1]]; };
-  const mundoAtual = k => { const L = mundosDe(k); return L.some(([v]) => v === cfg[k]) ? cfg[k] : 'familia'; }; // tema que não existe nesta mesa: joga com a Família
-  const nomeMundo = k => (mundosDe(k).find(([v]) => v === mundoAtual(k)) || ['', ''])[1];
-  const htmlMundo = k => `<div class="seg grande mundos${mundosDe(k).length > 5 ? ' muitos' : ''}">${mundosDe(k).map(([v, r]) => `<button class="${mundoAtual(k) === v ? 'on' : ''}" data-k="${k}" data-v='${JSON.stringify(v)}'>${r}<small>${v === 'mistura' ? 'todas as cartas' : v === 'familia' ? 'cartas reais' : v === 'fantasia' ? (ehComputador() ? 'reino e dragão' : 'Reinos de Fantasia') : v === 'musica' ? 'turnê da banda' : v === 'espaco' ? 'a nave' : v === 'ninja' ? 'a vila oculta' : v === 'heroi' ? 'capa e café' : 'sorteia'}</small></button>`).join('')}</div>`;
+  // v181: o baralho de cada um é escolhido numa janela (jogo/colecao.js): prontos por pessoa, estilo e atributo, sorteados e de um mundo só
+  const mundoAtual = k => CO.existe(cfg[k], k === 'mundoRobos') ? cfg[k] : 'mistura';
+  const nomeMundo = k => CO.nome(mundoAtual(k));
+  const htmlMundo = (k, extra) => CO.cartao(k, mundoAtual(k), extra);
   function htmlChave(k) {
     const [rot, ops, nota] = OPCOES[k];
     const binario = ops.length === 2 && ops[0][0] === true;
@@ -218,7 +218,7 @@
       return;
     }
     inicio.innerHTML = `
-      <header class="ini-topo"><img src="icones/icone-192.png?v=5" alt=""><div><small>${online ? 'Duelo online' : 'Mesa de teste'}</small><h1>Duelo</h1></div></header><button class="ini-linha" data-aba="historia" style="width:100%;margin-bottom:14px">${ic('livro')}<span><b>Modo História</b><small>Carlos x Virna: fantasia, espaço e música</small></span>${ic('fim', 'seta-sec')}</button>
+      <header class="ini-topo"><img src="icones/icone-192.png?v=5" alt=""><div><small>${online ? 'Duelo online' : 'Mesa de teste'}</small><h1>Duelo</h1></div></header><button class="ini-linha" data-aba="historia" style="width:100%;margin-bottom:14px">${ic('livro')}<span><b>Modo História</b><small>Carlos x Virna, uma era depois da outra</small></span>${ic('fim', 'seta-sec')}</button>
       ${modos}
       ${online ? htmlOnline() : `<section class="ini-quem">
         <h2>Quem é você?</h2>
@@ -241,10 +241,9 @@
         ${sec('tabuleiro', 'Tabuleiro', nomeTabuleiro(cfg.tabuleiro), `<p class="ini-nota">Um Lugar com cenário próprio troca o tabuleiro durante o duelo.</p><div class="tab-esc">${['auto', ...ordemTabuleiros()].map(id =>
           `<button class="${String(cfg.tabuleiro || 'auto') === id ? 'on' : ''}" data-k="tabuleiro" data-v='${JSON.stringify(id)}'><i style="background-image:url('${urlMini(id === 'auto' ? (temaClaro() && CAMPOS.has('mesa-dia') ? 'mesa-dia' : 'mesa') : id)}')"></i><small>${esc(nomeTabuleiro(id))}</small></button>`).join('')}</div>`)}
         ${sec('fotos', 'Fotos de perfil', 'Uma foto para cada jogador, guardada neste celular', `<div class="fotos-perfil">${NOMES.map(n => `<button class="foto-p" data-foto="${esc(n)}" style="--cor:${COR[n]}"><span class="av">${av(n)}</span><small>${FOTOS[n] ? 'trocar' : 'pôr a sua'}</small></button>`).join('')}</div>`)}
-        <button class="ini-linha" data-acao="galeria">${ic('olho')}<span><b>Ver todas as cartas</b><small>${Object.values(CARTAS).filter(c => !c.mundo).length} da família, ${Object.values(CARTAS).filter(c => c.mundo === 'fantasia').length} da Fantasia e ${Object.keys(window.FUSOES || {}).length} fusões</small></span>${ic('fim', 'seta-sec')}</button>
+        <button class="ini-linha" data-acao="galeria">${ic('olho')}<span><b>Cartas e baralhos</b><small>Todas as cartas e os baralhos prontos</small></span>${ic('fim', 'seta-sec')}</button>
       </nav>
-      ${htmlInstalar()}
-      <a class="link" href="../coletanea/">Voltar para a Coletânea</a>`;
+      ${htmlInstalar()}`;
   }
   /* Computador: menu de jogo em tela cheia. Uma coluna à esquerda com as seções (como o menu de um jogo)
      e o palco à direita com o que a seção escolhida mostra. O celular continua com a tela de sempre. */
@@ -253,8 +252,8 @@
     const nav = [
       ['duelo', 'play', 'Duelar', 'contra robôs, neste computador'],
       ['online', 'familia', 'Duelo online', 'cada um no seu aparelho'],
-      ['historia', 'livro', 'Modo História', 'Carlos x Virna: fantasia, espaço e música'],
-      ['cartas', 'olho', 'Cartas', 'ver todas as cartas'],
+      ['historia', 'livro', 'Modo História', 'Carlos x Virna'],
+      ['cartas', 'olho', 'Cartas e baralhos', 'ver, buscar e escolher'],
       ['regras', 'lista', 'Regras', 'Paciência, mão, baralho…'],
       ['som', 'som', 'Som e ritmo', cfg.som === false ? 'sem som' : 'sons e músicas'],
       ['tabuleiro', 'pino', 'Tabuleiro', nomeTabuleiro(cfg.tabuleiro)],
@@ -270,7 +269,7 @@
         <div class="pcm-col">
           ${bloco('Contra quantos?', `<div class="seg grande">${OPCOES.adversarios[1].map(([v, r, s2]) => `<button class="${cfg.adversarios === v ? 'on' : ''}" data-k="adversarios" data-v="${v}">${r}<small>${s2}</small></button>`).join('')}</div>`)}
           ${bloco('Seu baralho', htmlMundo('mundo'))}
-          ${bloco('Baralho dos robôs', htmlMundo('mundoRobos'))}
+          ${bloco(cfg.adversarios > 1 ? 'Baralho dos robôs' : 'Baralho do robô', htmlMundo('mundoRobos'))}
           <div class="pcm-comecar"><button class="btn-grande" data-acao="comecar">${ic('play')} Começar duelo</button><p>${esc(resumo)}</p></div>
         </div>
       </div>`;
@@ -292,7 +291,7 @@
       <aside class="pcm-lado">
         <header class="pcm-marca"><small>${online ? 'Duelo online' : 'Mesa de teste'}</small><h1>Duelo</h1></header>
         <nav class="pcm-nav">${nav.map(([id, i, t, sub]) => `<button class="${aba === id ? 'on' : ''}" data-aba="${id}"${REDE.sala && id === 'duelo' ? ' disabled' : ''}>${ic(i)}<span><b>${t}</b><small>${esc(sub)}</small></span></button>`).join('')}</nav>
-        <footer class="pcm-pe">${pedidoInstalar && !noApp() ? `<button class="pcm-tc pcm-instalar" data-acao="instalar">${ic('baixar')} Instalar o jogo no computador</button>` : ''}${document.documentElement.requestFullscreen ? `<button class="pcm-tc" data-acao="telacheia">${ic('telacheia')} ${document.fullscreenElement ? 'Sair da tela cheia' : 'Tela cheia'}</button>` : ''}<a class="link" href="../coletanea/">Voltar para a Coletânea</a></footer>
+        <footer class="pcm-pe">${pedidoInstalar && !noApp() ? `<button class="pcm-tc pcm-instalar" data-acao="instalar">${ic('baixar')} Instalar o jogo no computador</button>` : ''}${document.documentElement.requestFullscreen ? `<button class="pcm-tc" data-acao="telacheia">${ic('telacheia')} ${document.fullscreenElement ? 'Sair da tela cheia' : 'Tela cheia'}</button>` : ''}</footer>
       </aside>
       <section class="pcm-palco" data-aba="${aba}">${palco}</section>
     </div>`;
@@ -314,7 +313,7 @@
     const nomes = salaJogadores(s), livres = NOMES.filter(n => !s.assentos[n]);
     const lugar = n => {
       const d = s.assentos[n], meu = d === REDE.eu, robo = !d && nomes.includes(n);
-      return `<button class="pessoa ${meu ? 'on' : d ? 'ocupado' : robo ? 'robo' : 'livre'}" data-assento="${n}" style="--cor:${COR[n]}" ${d && !meu ? 'disabled' : ''}><span class="av">${av(n)}</span><b>${n}</b><small>${meu ? 'você' : d ? 'chegou' : robo ? 'robô' : 'livre'}</small></button>`;
+      return `<button class="pessoa ${meu ? 'on' : d ? 'ocupado' : robo ? 'robo' : 'livre'}" data-assento="${n}" style="--cor:${COR[n]}" ${d && !meu ? 'disabled' : ''}><span class="av">${av(n)}</span><b>${n}</b><small>${meu ? 'você' : d ? 'chegou' : robo ? 'robô' : 'livre'}</small>${d && !s.historia && s.decks && s.decks[n] ? `<em>${esc(CO.nome(s.decks[n]))}</em>` : ''}</button>`;
     };
     const H = !!s.historia, faltaH = H && !podeHistoria(s) ? (s.assentos.Pedro || s.assentos.Milena ? 'A história é só entre Carlos e Virna' : !s.assentos.Carlos && !s.assentos.Virna ? 'Falta escolher quem é Carlos e quem é Virna' : s.assentos.Carlos ? 'Falta a Virna entrar na sala' : 'Falta o Carlos entrar na sala') : '';
     const falta = faltaH ? faltaH : nomes.length < 2 ? 'Precisa de pelo menos 2 jogadores' : s.semLugar ? `Falta ${s.semLugar > 1 ? s.semLugar + ' pessoas escolherem' : 'alguém escolher'} o lugar` : (s.antigos || []).length ? `Falta ${s.antigos.join(' e ')} atualizar o jogo` : '';
@@ -326,7 +325,7 @@
       <p class="sala-nota">${s.pessoas} ${s.pessoas > 1 ? 'pessoas' : 'pessoa'} na sala${s.jogando ? ' · o duelo está rolando' : ''}</p>
       ${REDE.host && !H && livres.length ? `<h2>Robôs nos lugares livres</h2><div class="seg grande">${Array.from({ length: livres.length + 1 }, (_, k) => `<button class="${(s.robos || 0) === k ? 'on' : ''}" data-robos="${k}">${k}</button>`).join('')}</div>` : ''}
       ${(s.antigos || []).length ? `<p class="sala-mesa">${ic('info')}<span><b>${esc(s.antigos.join(' e '))} ${s.antigos.length > 1 ? 'estão' : 'está'} com uma versão antiga do jogo.</b> É só recarregar a página e entrar de novo na sala.</span></p>` : ''}
-      ${REDE.host && !H ? `<h2>Baralho das pessoas</h2>${htmlMundo('mundo')}${s.robos ? `<h2>Baralho dos robôs</h2>${htmlMundo('mundoRobos')}` : ''}` : ''}
+      ${!H ? `<h2>Seu baralho</h2>${htmlMundo('mundo')}${REDE.host && s.robos ? `<h2>Baralho dos robôs</h2>${htmlMundo('mundoRobos')}` : ''}` : ''}
       ${erro}
     </section>
     <div class="comecar">${REDE.host
@@ -336,6 +335,7 @@
   }
   inicio.addEventListener('keydown', ev => { if (ev.key === 'Enter' && ev.target.id === 'cod-sala') entrarSala(ev.target.value); });
   inicio.addEventListener('click', ev => {
+    if (CO.clique(ev)) return;
     const ab = ev.target.closest('[data-aba]');
     if (ab && ab.tagName === 'BUTTON') {
       const id = ab.dataset.aba;
@@ -370,16 +370,14 @@
       cfg[k] = L[(Math.max(0, i) + +p.dataset.d + L.length) % L.length][0];
       salvarCfg(); aplicarTema(); telaInicio(); return;
     }
+    const qb = ev.target.closest('[data-escolhe]');
+    if (qb) { trocarBaralho(qb.dataset.escolhe); return; }
     const chip = ev.target.closest('[data-k]');
     if (chip) { cfg[chip.dataset.k] = JSON.parse(chip.dataset.v); salvarCfg(); aplicarTema(); telaInicio(); return; }
     if (ev.target.closest('[data-acao="galeria"]')) { location.hash = 'cartas'; return; }
     if (ev.target.closest('[data-acao="voltar"]')) { location.hash = ''; return; }
     const fp = ev.target.closest('[data-foto]');
     if (fp) { escolherFoto(fp.dataset.foto); return; }
-    const gf = ev.target.closest('[data-filtro]');
-    if (gf) { filtroGal = gf.dataset.filtro; galeria(); return; }
-    const gc = ev.target.closest('[data-gal]');
-    if (gc) { verCartaGal(gc.dataset.gal); return; }
     if (ev.target.closest('[data-acao="artes"]')) { $('#arquivo-artes').click(); return; }
     if (ev.target.closest('[data-acao="limpar-artes"]')) { limparArtes().then(telaInicio); return; }
     if (ev.target.closest('[data-acao="instalar"]') && pedidoInstalar) { pedidoInstalar.prompt(); pedidoInstalar.userChoice.finally(() => { pedidoInstalar = null; telaInicio(); }); return; }
@@ -511,48 +509,15 @@
     if (L.length) { await importarArtes(L); telaInicio(); }
   });
 
-  /* ================= galeria: todas as cartas, para revisar ================= */
-  let filtroGal = 'todas';
-  const FILTROS = [
-    ['todas', 'Todas', () => true],
-    ['parente', 'Personagens', c => c.tipo === 'parente' && !c.fusao],
-    ['fusao', 'Fusões', c => c.fusao],
-    ['familia', 'Mundo Família', c => !c.mundo && !c.fusao],
-    ['fantasia', 'Mundo Fantasia', c => c.mundo === 'fantasia'],
-    ['musica', 'Mundo Música', c => c.mundo === 'musica'],
-    ['espaco', 'Mundo Espaço', c => c.mundo === 'espaco'],
-    ['ninja', 'Tema Ninja', c => c.mundo === 'ninja'], ['heroi', 'Tema Heroínas', c => c.mundo === 'heroi'],
-    ['truque', 'Truques', c => c.tipo === 'truque' && c.sub !== 'lugar'],
-    ['lugar', 'Lugares', c => c.sub === 'lugar'],
-    ['equip', 'Equipamentos', c => c.sub === 'equip'],
-    ['tema', 'Truques de atributo', c => c.fx === 'buffAttr'],
-    ['indireta', 'Indiretas', c => c.tipo === 'indireta'],
-    ['semarte', 'Sem arte', c => !arteDe(c)],
-    ['efeito', 'Com efeito', c => !!c.hab],
-    ['foto', 'Precisa foto', c => c.precisaFoto],
-    ...Object.entries(ATRIBUTOS).map(([k, r]) => [k, r, c => c.attr === k || c.alvoAttr === k]),
-  ];
-  // a galeria mostra as cartas do baralho e também as fusões (que ficam no Cartório, fora do baralho)
-  const catalogo = () => ({ ...CARTAS, ...Object.fromEntries(Object.entries(window.FUSOES || {}).map(([k, v]) => [k, { ...v, fusao: true }])) });
-  const cartaGal = id => ({ uid: 'g-' + id, id, ...catalogo()[id], dono: 0, buffAtk: 0 });
-  function galeria() {
-    mesa.hidden = true; inicio.hidden = false;
-    const CARTAS = catalogo();
-    const f = (FILTROS.find(x => x[0] === filtroGal) || FILTROS[0])[2];
-    const ids = Object.keys(CARTAS).filter(id => f(CARTAS[id]));
-    inicio.innerHTML = `
-      <div class="gal-topo"><button class="bt" data-acao="voltar">‹ Voltar</button><h1><small>Mesa de teste</small>Todas as cartas</h1></div>
-      <div class="gal-filtros">${FILTROS.map(([k, r, fn]) => `<button class="${filtroGal === k ? 'on' : ''}" data-filtro="${k}">${r} <i>${Object.values(CARTAS).filter(fn).length}</i></button>`).join('')}</div>
-      <p class="nota">${ids.length} carta${ids.length === 1 ? '' : 's'}. Toque numa carta para ver o texto inteiro.</p>
-      <div class="galeria">${ids.map(id => { const c = CARTAS[id]; return `<div class="gal-item" data-gal="${id}">${htmlCarta(cartaGal(id), { solta: true })}
-        <small>${c.precisaFoto ? '<b class="sel-foto">precisa foto</b>' : ''}${!arteDe(c) ? '<b class="sel-arte">sem arte</b>' : ''}<span>${esc(arteDe(c) || fotosDe(c)[0] || '—')}</span></small></div>`; }).join('')}</div>`;
-    scrollTo(0, 0);
-  }
-  function verCartaGal(id) {
-    const c = catalogo()[id];
-    abrirCamada(`<div class="fundo-escuro">${htmlCarta(cartaGal(id), { cls: 'z-zoom', solta: true })}
-      <div class="gal-info">Código <b>${esc(id)}</b> · arte ${fotosDe(c).length ? fotosDe(c).map(f => `<b>${esc(f)}</b>${temArte(f) ? ' ✓' : ''}`).join(' ou ') : '<b>nenhuma ainda</b>'}${c.precisaFoto ? ' · precisa de uma foto da história' : ''}</div>
-</div>`);
+  /* ================= a coleção: cartas e baralhos (jogo/colecao.js) ================= */
+  const CO = Colecao({ esc, ic, inicio, arteDe: c => arteDe(c), urlArte: (f, g) => urlArte(f, g), htmlCarta: (c, o) => htmlCarta(c, o), cfg: () => cfg,
+    texto: c => textoDe(c, true), ampliar: c => abrirCamada(`<div class="fundo-escuro">${htmlCarta(c, { cls: 'z-zoom', solta: true })}<div class="amp-texto">${textoDe(c, true)}</div></div>`),
+    usar: id => { porBaralho('mundo', id); abaPc = REDE.sala ? 'online' : 'duelo'; location.hash = ''; } });
+  function galeria() { mesa.hidden = true; inicio.hidden = false; CO.tela(); }
+  function porBaralho(k, id) { cfg[k] = id; salvarCfg(); if (k === 'mundo') dizerBaralho(); }
+  async function trocarBaralho(k) {
+    const id = await CO.escolher(k === 'mundo' ? 'Seu baralho' : 'Baralho dos robôs', mundoAtual(k), { robos: k === 'mundoRobos' });
+    if (id) { porBaralho(k, id); telaInicioSeSala(); }
   }
   addEventListener('hashchange', () => {
     const link = /^#sala-([A-Za-z]{4})$/.exec(location.hash);
@@ -571,12 +536,12 @@
   function tipoDe(c) {
     return c.ficha ? `Ficha · ${ATRIBUTOS[c.attr] || ''}` : c.fusao ? `Fusão · ${ATRIBUTOS[c.attr] || ''} · ${c.papel}` : c.sincro ? `Sincro · ${ATRIBUTOS[c.attr] || ''} · ${c.juntos ? c.pede.join(' + ') : `${c.pede ? c.pede.join(' + ') : '2'} de ${c.nivel} estrela${c.nivel > 1 ? 's' : ''}`}` : c.tipo === 'parente' ? `${c.especial ? '★ ' : ''}Personagem${c.especial ? ' Especial' : habs(c).length ? ' de Efeito' : ''} · ${ATRIBUTOS[c.attr] || ''} · ${c.papel}` : c.sub === 'lugar' ? `Lugar · ${ATRIBUTOS[c.alvoAttr] || 'todos'}` : c.sub === 'equip' ? 'Truque de Equipamento' : `${c.tipo === 'truque' ? 'Truque' : 'Indireta'} ${c.sub === 'continua' && c.tipo === 'indireta' ? 'Contínua' : SUB[c.sub]}`;
   }
-  function textoDe(c) {
+  function textoDe(c, separado) {
     const chama = chamaNomes(c);
     // v166: quem tem até 4 estrelas já entra sem sacrifício; para ele, o que a Invocação Especial poupa é a invocação do turno
     const regraChamado = chama.length ? `<b class="c-chamado">Invocação Especial: com ${esc(chama[0])} no seu campo, ${(c.nivel || 0) >= 5 ? 'entra da mão sem sacrifício e' : 'pode entrar da mão'} sem gastar a invocação do turno.</b> ` : '';
     const regraFusao = c.fusao ? `<b class="c-chamado">${c.uniao ? 'Fusão' : 'Casamento'}: ${c.materiais.map(L => esc(L[0])).join(' + ')}. Não ataca no turno em que entra.</b> ` : '';
-    if (S && hist() && window.textoHtml && (c.efeito || c.resumo || habs(c).length)) return regraFusao + regraChamado + textoHtml(c, habs(c)) + (c.sabor ? `<i>${esc(c.sabor)}</i>` : ''); // v171: quando, o que faz e a graça, separados
+    if ((separado || (S && hist())) && window.textoHtml && (c.efeito || c.resumo || habs(c).length)) return regraFusao + regraChamado + textoHtml(c, habs(c)) + (c.sabor ? ` <i>${esc(c.sabor)}</i>` : ''); // v171: quando, o que faz e a graça, separados
     const texto = regraFusao + regraChamado + (c.efeito ? esc(c.efeito) : habs(c).length ? habs(c).map(h => esc(h.texto)).join(' ') : c.ficha ? '<b>Ficha.</b> Serve de sacrifício e some quando sai do campo. Não entra em Sincro.' : c.esqueceu ? '<b>Sem efeito.</b>' : '<b>Personagem Normal.</b>') + (c.gatilho ? '' : '') + (c.sabor ? `<i>${esc(c.sabor)}</i>` : '');
     return texto;
   }
@@ -592,7 +557,7 @@
       <div class="fm-topo"><b>${esc(c.nome)}</b>${c.attr && ICONES[c.attr] ? `<em class="c-attr at-${c.attr}">${ic(c.attr)}</em>` : ''}</div>
       <div class="fm-meio"><div class="fm-mini">${htmlCarta(c, { cls: 'fm-carta', solta: true })}</div>${st}</div>
       <div class="fm-tipo">[${esc(tipoDe(c)).replace(/ · /g, '/')}]${hist() && !p ? (v => `<span class="fm-vel" title="${VELOCIDADE[v][1]}">Velocidade ${v}: ${VELOCIDADE[v][0]}</span>`)(c.tipo === 'indireta' ? (c.gatilho === 'ativacao' ? 3 : 2) : c.sub === 'rapida' ? 2 : 1) : ''}</div>
-      ${marcasDe(c).length ? `<div class="fm-marcas">${marcasDe(c).map(m => `<span class="${m.mau ? 'mau' : ''}">${ic(m.i)}${esc(m.x)}</span>`).join('')}</div>` : ''}<div class="fm-texto">${textoDe(c)}${forcaDe(c)}${citadas(c)}</div>
+      ${marcasDe(c).length ? `<div class="fm-marcas">${marcasDe(c).map(m => `<span class="${m.mau ? 'mau' : ''}">${ic(m.i)}${esc(m.x)}</span>`).join('')}</div>` : ''}<div class="fm-texto">${textoDe(c)}${MD && S ? MD.explica(c) : ''}${forcaDe(c)}${citadas(c)}</div>
     </div>`;
   }
   // v171: de onde vem o ATQ que mudou (quem está dando o bônus)
@@ -672,6 +637,7 @@
     const ui = S ? S.ui : {};
     if (!o.solta) {
       if (ui.escolha && ui.escolha.uids && ui.escolha.uids.has(c.uid)) cls.push('alvo');
+      if (ui.escolha && ui.escolha.vai && ui.escolha.vai.has(c.uid)) cls.push('vai');
       if (ui.sel === c.uid) cls.push('sel');
       if (ui.descarte && ui.descarte.sel.has(c.uid)) cls.push('marcada');
       if (ui.mira && ui.mira.a === c.uid) cls.push('mirando');
@@ -788,7 +754,7 @@
     if (ui.escolha && ui.escolha.jogs && ui.escolha.jogs.has(P.id)) cls.push('alvo');
     return `<div class="${cls.join(' ')}" data-jog="${P.id}" style="--cor:${COR[P.nome]}">
       <div class="op-info"><div class="op-cab"><span class="av">${IM && IM.retrato(P) || (P.fora && !semCap() ? ic('caveira') : av(P.nome))}${c === P && !quatro() ? ic('coroa', 'coroa-av') : ''}</span>
-        <div class="op-nome"><b>${esc(P.nome)}${quatro() ? selosMesa(P) : !P.fora && apanhou(P) && vivos().length > 2 ? `<span class="selo">${ic('escudo')}Já apanhou</span>` : ''}${P.fora && cfg.palpiteiro ? '<span class="selo">Palpiteiro</span>' : ''}</b>${htmlPac(P)}</div><button class="op-exp" data-acao="expandir" data-jog="${P.id}" aria-label="Ampliar o campo de ${esc(P.nome)}">${ic('expandir')}</button></div>
+        <div class="op-nome"><b>${esc(P.nome)}${quatro() ? selosMesa(P) : !P.fora && apanhou(P) && vivos().length > 2 ? `<span class="selo">${ic('escudo')}Já apanhou</span>` : ''}${P.fora && cfg.palpiteiro ? '<span class="selo">Palpiteiro</span>' : ''}</b>${htmlPac(P)}</div>${quatro() ? `<button class="op-exp" data-acao="expandir" data-jog="${P.id}" aria-label="Ampliar o campo de ${esc(P.nome)}">${ic('expandir')}</button>` : ''}</div>
       <div class="op-pilhas">
         <div class="op-mao">${P.mao.map(x => htmlCarta(x, { virada: true, cls: 'mini' })).join('')}</div>
         ${pc() ? '' : htmlBaralho(P) + htmlGel(P)}
@@ -927,21 +893,11 @@
     if (ui.escolha) {
       // aviso de escolha: a carta que pediu (toque nela para reler), o que fazer e o Cancelar
       const ec = ui.escolha.carta && (ui.escolha.carta.fonte || ui.escolha.carta), ea = ec && arteDe(ec);
-      const H = hist(), v = TOQUE(), como = ui.escolha.jogs.size ? `${v} no ${H ? 'painel dele' : 'nome dele na mesa'}` : `${v} na carta que brilha`;
+      const H = hist(), v = TOQUE(), como = ui.escolha.como || (ui.escolha.jogs.size ? `${v} no ${H ? 'painel dele' : 'nome dele na mesa'}` : `${v} na carta que brilha`);
       const tit = H ? ui.escolha.titulo.replace(/ de um adversário/, ' do adversário') : ui.escolha.titulo, des = H && ec && !ea && CH ? CH.icone(ec) : ''; // v163: a habilidade de duelista não é carta, mostra o desenho dela
       h += `<div class="dica escolha">${ec ? `<span class="dica-carta" data-reler="${ec.uid}">${ea ? `<img src="${urlArte(ea, false)}" alt="">` : des}</span>` : ''}<span class="dica-tx"><b>${esc(tit)}</b><small>${ec ? esc(ec.nome) + ' · ' : ''}${como}</small></span>${ui.escolha.cancelavel !== false ? '<button data-acao="cancelar">Cancelar</button>' : ''}</div>`;
     }
-    if (ui.resposta && !ui.escolha) {
-      const r = ui.resposta, rest = r.ms ? Math.max(0, r.ms - (Date.now() - r.t0)) : 0;
-      // a carta que provocou a pergunta, o que está acontecendo, e as suas cartas que podem responder
-      const ori = r.origem, um = r.cand.length === 1;
-      h += `<div class="folha resposta">
-        <div class="r-topo"><span class="r-icone">${ic('raio')}</span><div><b>Quer responder?</b><small>${r.cand.length} carta${um ? '' : 's'} sua${um ? '' : 's'} pode${um ? '' : 'm'} entrar agora</small></div></div>
-        ${r.ms ? `<div class="tempo"><i style="animation-duration:${rest}ms"></i></div>` : ''}
-        <div class="r-evento">${ori ? `<div class="r-ori">${htmlCarta(ori, { solta: true, virada: false })}</div>` : ''}<p>${esc(r.texto)}</p></div>
-        <div class="r-cands">${r.cand.map(c => `<div class="r-cand">${htmlCarta(c, { solta: true })}<div class="txt"><b>${esc(c.nome)}</b><span>${esc(c.tipo === 'parente' ? fonteRapida(c).efeito : c.efeito)}</span></div>${botao(ic('raio') + ' Ativar', () => r.ativar(c), { cls: 'forte especial' })}</div>`).join('')}</div>
-        <div class="r-bts">${botao('Deixar passar', () => r.passar(), { cls: 'forte' })}${botao('Não perguntar neste turno', () => r.silenciar(), { cls: 'fino' })}</div>
-      </div>`;
+    if (ui.resposta) { /* v179: a hora de responder é a bandeja do resposta.js, fora do desenho da mesa */
     } else if (ui.descarte) {
       const d = ui.descarte;
       const pontos = Array.from({ length: d.n }, (_, i) => `<i class="${i < d.sel.size ? 'on' : ''}"></i>`).join('');
@@ -1259,7 +1215,8 @@
     elos();
     lerCarta(leitorUid);
     if (hist()) manterFlut(); else if (pc()) posFlut();
-    if (hist()) { for (const c of S.todas.values()) c.escudo ? escVistos.add(c.uid) : escVistos.delete(c.uid); linhaHist(); nitidez(); rachasHist(); if (CH) CH.depois(); }
+    RSP.foco();
+    if (hist()) { for (const c of S.todas.values()) c.escudo ? escVistos.add(c.uid) : escVistos.delete(c.uid); linhaHist(); nitidez(); rachasHist(); if (CH) CH.depois(); if (MD) MD.depois(); }
     // o aviso de escolha fica na faixa do meio (Atacar / Passar a vez): em cima ele cobria a barra do adversário
     const dq = mesa.querySelector('.dica.escolha'), ce = mesa.querySelector('.centro');
     if (dq && ce && !mesa.classList.contains('deitado')) { const r = ce.getBoundingClientRect(), m = mesa.getBoundingClientRect(); dq.style.top = (r.top + r.height / 2 - (getComputedStyle(mesa).transform !== 'none' ? m.top : 0)) + 'px'; dq.classList.add('no-meio'); }
@@ -1358,6 +1315,8 @@
       fantasia: { esc: [62, 64, 65, 67, 69, 71, 72], acordes: [0, 6, 5, 6], bpm: 62, sino: 'triangle', pad: 'triangle', luz: 1100, harpa: true }, // Ré dórico, harpa
       musica:   { esc: [65, 67, 69, 70, 72, 74, 76], acordes: [0, 2, 1, 4], bpm: 74, sino: 'sine', pad: 'sine', luz: 1800, setima: true }, // Fá maior com sétimas, piano elétrico
       espaco:   { esc: [57, 60, 62, 64, 67, 69, 72], acordes: [0, 3, 1, 4], bpm: 52, sino: 'sine', pad: 'sine', luz: 900, longe: true },  // Lá menor pentatônico, flutuando
+      ninja:    { esc: [62, 64, 67, 69, 71, 74, 76], acordes: [0, 3, 1, 4], bpm: 66, sino: 'triangle', pad: 'sine', luz: 1300, harpa: true }, // Ré maior pentatônico, vila na serra
+      heroi:    { esc: [60, 62, 63, 65, 67, 68, 70], acordes: [0, 5, 2, 6], bpm: 76, sino: 'triangle', pad: 'triangle', luz: 1400 }, // Dó menor, cidade à noite
     };
     let mus = null;
     const musica = {
@@ -1420,6 +1379,8 @@
       fantasia: { tom: 50, modo: [0, 2, 3, 5, 7, 9, 10], prog: [0, 6, 5, 4], bpm: 84, arp: 'triangle', lead: 'triangle', corte: 1100 }, // Ré dórico, épico
       musica:   { tom: 53, modo: [0, 2, 4, 5, 7, 9, 10], prog: [0, 3, 5, 4], bpm: 104, arp: 'sawtooth', lead: 'square', corte: 1800 },  // Fá mixolídio, turnê
       espaco:   { tom: 52, modo: [0, 2, 3, 5, 7, 8, 10], prog: [0, 5, 3, 6], bpm: 80, arp: 'sine', lead: 'sine', corte: 900, longe: true }, // Mi menor, flutuando
+      ninja:    { tom: 50, modo: [0, 2, 3, 5, 7, 9, 10], prog: [0, 3, 6, 4], bpm: 98, arp: 'triangle', lead: 'triangle', corte: 1500 },  // Ré dórico, passo leve
+      heroi:    { tom: 48, modo: [0, 2, 3, 5, 7, 8, 10], prog: [0, 5, 2, 6], bpm: 112, arp: 'sawtooth', lead: 'square', corte: 1500 },  // Dó menor, perseguição
     };
     /* v115: várias músicas. Cada mundo toca uma sequência de "canções" (andamento, progressão, levada e tema
        diferentes); a cada 24 compassos passa para a próxima, sem parar a trilha. */
@@ -2934,13 +2895,10 @@
         }
         ordemRacha[P.id] = o.map(i => ({ i, v: Math.floor(Math.random() * 3), giro: Math.random() < .5 }));
       }
-      // o desgaste sobe por igual: todas as casas chegam à rachadura leve antes de alguma passar para a média, e assim por diante
-      const n = Math.round(d * casas.length * 2.4);
+      // v179: no máximo três casas quebradas, uma a cada quarto da Paciência perdida (com todas rachadas, o campo de quem perdia virava um rabisco)
+      const n = P.fora || S.fim || P.paciencia <= 0 ? 0 : Math.min(3, Math.floor(d * 4 + .001));
       casas.forEach(el => { el.removeAttribute('data-racha'); el.removeAttribute('data-rv'); el.classList.remove('racha-giro'); });
-      ordemRacha[P.id].forEach((R, k) => {
-        const el = casas[R.i], forca = Math.min(3, Math.floor(n / casas.length) + (k < n % casas.length ? 1 : 0)); if (!el || !forca) return;
-        el.dataset.racha = forca; el.dataset.rv = R.v; if (R.giro) el.classList.add('racha-giro');
-      });
+      ordemRacha[P.id].slice(0, n).forEach(R => { const el = casas[R.i]; if (!el) return; el.dataset.racha = 3; el.dataset.rv = R.v; if (R.giro) el.classList.add('racha-giro'); });
     }
   }
   function linhaHist() {
@@ -3358,11 +3316,15 @@
     // a carta de verdade fica escondida enquanto a cópia dela age na cena (mesmo se a mesa se redesenhar no meio) e reaparece na hora em que a cópia sai
     voando: { add: (uid, dura = 1600) => voando.set(String(uid), performance.now() + dura), delete: uid => { voando.delete(String(uid)); const e = elDe({ uid }); if (e) e.getAnimations().forEach(a => { const k = a.effect.getKeyframes(); if (k.length && k.every(q => q.opacity === '0')) a.cancel(); }); } } }) : null;
   // v161 · imersão: cenário vivo, retratos em traje, falas, apresentação cara a cara e clímax
-  IM = GH && window.ImersaoHistoria ? window.ImersaoHistoria({ rival, VW, VH, foto: P => fotoDe(P.nome), GH, PART, R, hist, esc, elJog, campoEl, cfg: () => cfg, S: () => S, eu: () => EU, som: () => som, urlArte: f => urlArte(f, true) }) : null;
+  const BAL = window.BaloesDuelo({ VW, VH, elJog, campoDe, cel, quatro, S: () => S, eu: () => EU, cor: P => COR[P.nome] || '#d9b26a' }); // v179: balões e reações
+  const limparReacoes = () => BAL.limpar();
+  IM = GH && window.ImersaoHistoria ? window.ImersaoHistoria({ BAL, rival, VW, VH, foto: P => fotoDe(P.nome), GH, PART, R, hist, esc, elJog, campoEl, cfg: () => cfg, S: () => S, eu: () => EU, som: () => som, urlArte: f => urlArte(f, true) }) : null;
   /* v163 · o capítulo na mesa (capitulo-historia.js): o acontecimento do lugar, a habilidade de duelista e o termostato */
   const CH = MH && window.CapituloHistoria ? window.CapituloHistoria({ GH, MH, M: Motor, PART, rgba, R, VW, VH, mesa, esc, S: () => S, eu: () => EU, cfg: () => cfg, som: () => som, el: elDe, elJog, hist, livre, camada: () => camada, abrirCamada, fecharCamada, acao, comando, escolherAlvo, CANCELA, htmlCarta,
     auto: () => AUTO && !/[?&]assistir\b/.test(location.search), retrato: P => IM && IM.retrato(P),
     corpo: (P, jeito) => { const m = (S.historia && S.historia.mundo) || 'fantasia', a = `corpo-${m === 'fantasia' ? '' : m + '-'}${P.nome.toLowerCase()}-${P.lado === 'mal' ? 'mal' : 'bem'}-${jeito}`; return (window.CORPOS || []).includes(a) ? `reacoes/${a}.webp?v=${window.CORPOS_V || 1}` : ''; } }) : null;
+  // v181 · o que se junta e se gasta no duelo (Combustível, Truques do turno), com a explicação
+  const MD = CH && window.Medidores ? window.Medidores({ M: Motor, mesa, esc, img: CH.img, ic, S: () => S, eu: () => EU, som: n => som[n] && som[n](), abrirCamada, htmlCarta }) : null;
   if (location.hostname === 'localhost') { window.__CH = CH; window.__IM = IM; window.__MH = MH; window.__GH = GH; } // só para testes locais
   // v164 · a campanha do espaço: golpes, cenas e lugares dela entram nas mesmas tabelas
   if (MH && window.EspacoHistoria) window.EspacoHistoria({ GH, MH, IM, rgba, VW, VH, S: () => S, mesa, el: elDe, voando, som: () => som });
@@ -3370,7 +3332,9 @@
   if (MH && window.CenasNovas) { const N = window.CenasNovas({ rival, GH, MH, rgba, VW, VH, S: () => S, eu: () => EU, mesa, el: elDe, voando, som: () => som, html: htmlCarta }); for (const k in N) tela[k] = async (...a) => hist() ? N[k](...a) : undefined; }
   // v178 · a campanha da Música: acontecimentos, habilidades, golpes e cenas
   if (CH && window.MusicaHistoria) window.MusicaHistoria({ GH, MH, CH, M: Motor, rgba, VW, VH, el: elDe });
-  if (CH) for (const k of ['eventoFx', 'duelistaFx', 'duelistaPronto', 'termoFx', 'controleFx', 'plateiaFx', 'bisFx']) tela[k] = CH[k];
+  if (CH && window.NinjaHistoria) window.NinjaHistoria({ GH, MH, CH, M: Motor, rgba, VW, VH, el: elDe });
+  if (CH && window.HeroiHistoria) window.HeroiHistoria({ GH, MH, CH, M: Motor, rgba, VW, VH, el: elDe });
+  if (CH) for (const k of ['eventoFx', 'duelistaFx', 'duelistaPronto', 'termoFx', 'controleFx', 'plateiaFx', 'bisFx', 'sinalFx', 'reforcoFx']) tela[k] = CH[k];
   if (CH) tela.escolherCarta = (L, c, titulo) => hist() ? CH.escolherCarta(L, c, titulo) : L[0];
   if (CH) tela.escolherOpcao = (ops, c) => hist() ? CH.escolherOpcao(ops, c) : ops[0];
   async function magiaFx(e) { if (!hist() || !MH) return false; await livre(); if (IM && e.carta.tipo === 'indireta') IM.ev.indireta(e.jogador); return MH.magia(e); }
@@ -3485,7 +3449,7 @@
         if (res === 'empate' && !bateu) avisoHist([x1 + dx / 2, y1 + dy / 2], 'Empate!', '#ffe2a0');
         bateu = true;
         if (atk(a) >= 2500 && !segura) impulsoHist(X, Y, aw, atk(a) >= 4000, cor);
-        if (direto) { const rc = alvoFx.getBoundingClientRect(); cupulaHist(rc.left + rc.width / 2, rc.top + rc.height / 2, Math.min(170, Math.max(rc.height * 1.6, 110)), GH.PAL[G.e].forte, letal); golpeDiretoHist(alvoEl, alvoFx, ux, uy, forca); if (pesado) rachaTela(rc.left + rc.width / 2, rc.top + rc.height / 2, letal); }
+        if (direto) { const rc = alvoFx.getBoundingClientRect(); cupulaHist(rc.left + rc.width / 2, rc.top + rc.height / 2, Math.min(170, Math.max(rc.height * 1.6, 110)), GH.PAL[G.e].forte, letal); golpeDiretoHist(alvoEl, alvoFx, ux, uy, forca); }
         else alvoEl.animate([{ transform: 'none' }, { transform: `translate(${ux * (segura ? 7 : 22) * mult}px,${uy * (segura ? 7 : 22) * mult}px) rotate(${ux * (segura ? 1 : 6)}deg)`, offset: .3 }, { transform: 'none' }], { duration: 487, easing: 'cubic-bezier(.2,.8,.3,1)' });
         // tremor do tamanho da diferença de força (o atacante contra o alvo ou contra o ataque direto)
         const dif = Math.abs(atk(a) - (alvoC && alvoC.tipo === 'parente' ? (alvoC.defesa ? def(alvoC) : atk(alvoC)) : 0));
@@ -3593,22 +3557,6 @@
   // e a metade da mesa dele fica vermelha por um instante
   /* v137: ataque direto forte: o vidro da tela trinca onde o golpe caiu (linhas escuras e finas saindo do ponto),
      fica um instante e some devagar. Sem piscar e sem luz. */
-  function rachaTela(x, y, forte) {
-    const NS = 'http://www.w3.org/2000/svg', sv = document.createElementNS(NS, 'svg');
-    sv.setAttribute('class', 'racha-tela'); sv.setAttribute('width', VW()); sv.setAttribute('height', VH());
-    const n = forte ? 11 : 7, R = Math.min(VW(), VH()) * (forte ? .34 : .22);
-    let d = '';
-    for (let i = 0; i < n; i++) {
-      let a = i / n * Math.PI * 2 + Math.random() * .4, px = x, py = y; d += `M${x} ${y}`;
-      const passos = 5 + Math.floor(Math.random() * 3);
-      for (let k = 0; k < passos; k++) { a += (Math.random() - .5) * .5; const l = R / passos * (.6 + Math.random() * .8); px += Math.cos(a) * l; py += Math.sin(a) * l; d += ` L${px.toFixed(1)} ${py.toFixed(1)}`; }
-    }
-    for (let k = 1; k <= 2; k++) { const r = R * .18 * k; let first = true; for (let i = 0; i <= n; i++) { const a = i / n * Math.PI * 2, rr = r * (.8 + Math.random() * .4); d += `${first ? 'M' : 'L'}${(x + Math.cos(a) * rr).toFixed(1)} ${(y + Math.sin(a) * rr).toFixed(1)}`; first = false; } }
-    sv.innerHTML = `<path d="${d}" fill="none" stroke="rgba(0,0,0,.7)" stroke-width="3" stroke-linejoin="round"/><path d="${d}" fill="none" stroke="rgba(255,255,255,.35)" stroke-width="1" stroke-linejoin="round" transform="translate(1 1)"/>`;
-    document.body.append(sv);
-    sv.animate([{ opacity: 0, clipPath: `circle(0px at ${x}px ${y}px)` }, { opacity: 1, clipPath: `circle(${R * 1.3}px at ${x}px ${y}px)`, offset: .12 }, { opacity: 1, offset: .6 }, { opacity: 0 }],
-      { duration: forte ? 2200 : 1500, easing: 'ease-out', fill: 'forwards' }).finished.then(() => sv.remove(), () => sv.remove());
-  }
   function golpeDiretoHist(area, cab, ux, uy, forca) {
     if (cab) {
       cab.animate([{ translate: '0 0', scale: '1' }, { translate: `${ux * 14}px ${uy * 14}px`, scale: '1.08', offset: .2 }, { translate: `${-ux * 8}px ${-uy * 6}px`, offset: .45 }, { translate: `${ux * 4}px ${uy * 3}px`, offset: .7 }, { translate: '0 0', scale: '1' }], { duration: 539, easing: 'ease-out', composite: 'add' });
@@ -3630,31 +3578,8 @@
     const jeito = GH && (GH.jeitoDe(c) || { jeito: 'queima', E: 'fogo', lado: 1 }), placa = el.parentElement && el.parentElement.querySelector('.forca-md');
     if (placa) placa.style.visibility = 'hidden';
     if (jeito && GH.desfazer(el, c, jeito)) { almaHist(r, c, jeito.jeito === 'nada' ? 0 : 480); return jeito.jeito; }
-    const cx = .4 + Math.random() * .2, cy = .4 + Math.random() * .2;
-    // rachaduras
-    const borda = [[0, 0], [.35, 0], [.7, 0], [1, 0], [1, .35], [1, .7], [1, 1], [.65, 1], [.3, 1], [0, 1], [0, .65], [0, .3]].map(([a, b]) => [Math.min(1, Math.max(0, a + (Math.random() - .5) * .12)), Math.min(1, Math.max(0, b + (Math.random() - .5) * .12))]);
-    const sv = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
-    sv.setAttribute('class', 'fx racha-hist'); sv.setAttribute('viewBox', '0 0 100 140'); sv.setAttribute('preserveAspectRatio', 'none');
-    sv.style.cssText = `left:${r.left}px;top:${r.top}px;width:${r.width}px;height:${r.height}px`;
-    sv.innerHTML = borda.filter((_, i) => i % 2 === 0).map(([a, b]) => { const mx = (cx + a) / 2 * 100 + (Math.random() - .5) * 10, my = (cy + b) / 2 * 140 + (Math.random() - .5) * 12; return `<path d="M${cx * 100} ${cy * 140} L${mx.toFixed(1)} ${my.toFixed(1)} L${a * 100} ${b * 140}" pathLength="1"/>`; }).join('');
-    camada.append(sv);
-    sv.animate([{ opacity: 1 }, { opacity: 1, offset: .7 }, { opacity: 0 }], { duration: 452 }).finished.then(() => sv.remove(), () => sv.remove());
-    // cacos (triângulos do centro até a borda)
-    setTimeout(() => {
-      el.style.visibility = 'hidden';
-      for (let i = 0; i < borda.length; i++) {
-        const p = borda[i], q = borda[(i + 1) % borda.length];
-        const g = el.cloneNode(true);
-        g.removeAttribute('data-uid'); g.classList.remove('hov', 'sel', 'ativavel', 'aro-azul', 'aro-azul-fraco', 'pode', 'alvo', 'mirado');
-        g.style.cssText = `position:fixed;left:0;top:0;margin:0;--w:${w}px;width:${w}px;height:${h}px;z-index:250;pointer-events:none;transform-origin:0 0;visibility:visible;clip-path:polygon(${cx * 100}% ${cy * 100}%,${p[0] * 100}% ${p[1] * 100}%,${q[0] * 100}% ${q[1] * 100}%)`;
-        mesa.append(g);
-        const mx = ((p[0] + q[0]) / 2 - cx), my = ((p[1] + q[1]) / 2 - cy), dist = 40 + Math.random() * 40, rot = (Math.random() - .5) * 70;
-        const sx = r.width / w, sy = r.height / h;
-        g.animate([{ transform: `translate(${r.left}px,${r.top}px) scale(${sx},${sy})`, opacity: 1, filter: 'brightness(1.3)' },
-          { transform: `translate(${r.left + mx * dist * 2}px,${r.top + my * dist * 2 + 40}px) scale(${sx},${sy}) rotate(${rot}deg)`, opacity: 0, filter: 'brightness(.8)' }],
-        { duration: 418 + Math.random() * 160, easing: 'cubic-bezier(.2,.6,.4,1)', fill: 'forwards' }).finished.then(() => g.remove(), () => g.remove());
-      }
-    }, 230);
+    // v179: sem o efeito próprio, a carta escurece e some (antes eram riscos laranja e cacos)
+    el.animate([{ opacity: 1, filter: 'none' }, { opacity: 0, filter: 'brightness(.3)', scale: '.94' }], { duration: 420, easing: 'ease-in', fill: 'forwards' });
     almaHist(r, c, 420);
   }
   // a alma: uma luz que sobe e cai em arco até o Cemitério do dono
@@ -3720,69 +3645,15 @@
   };
   FALAS.ataque = ['Vai! Pode ir!', 'Ataca agora!', 'Segura essa!', 'Lá vai!'];
   FALAS.confiante = ['Pode vir.', 'Hoje é meu.', 'Vamos ver quem manda.', 'Prepara o lenço.'];
-  let reacaoAte = 0, reacaoUlt = '';
-  /* v126, Modo História: o Carlos e a Virna de corpo inteiro (jogo/reacoes/corpo-<quem>-<bem|mal>-<jeito>.webp,
-     lista em reacoes/corpos.js), grandes, entrando pelo lado de quem reage, cada jeito com o seu movimento. */
-  function reacaoCorpo(P, jeito, quem, fica) {
-    const lado = P.lado === 'mal' ? 'mal' : 'bem';
-    const mundo = (S.historia && S.historia.mundo) || 'fantasia', arte = `corpo-${mundo === 'fantasia' ? '' : mundo + '-'}${quem}-${lado}-${jeito}`; // cada história tem as suas roupas
-    if (!window.CORPOS || !CORPOS.includes(arte)) return false;
-    document.querySelectorAll('.reacao-pc,.reacao-corpo').forEach(e => e.remove());
-    const meu = P.id === EU, lista = FALAS[jeito], fala = IM && IM.fraseGrande(P, jeito) || lista[Math.floor(Math.random() * lista.length)];
-    const d = document.createElement('div');
-    d.className = `reacao-corpo ${meu ? 'meu' : 'deles'} r-${jeito}`;
-    d.innerHTML = `<img class="rc-corpo" src="reacoes/${arte}.webp?v=${window.CORPOS_V || 1}" alt=""><div class="rc-fala"><b>${esc(P.nome.split(/[ ,]/)[0])}</b>${esc(fala)}</div>`;
-    document.body.append(d); if (IM && IM.justa) IM.justa(d.querySelector('.rc-fala'));
-    const fora = meu ? '-115%' : '115%', s = meu ? 1 : -1; // s: para o meio da tela
-    const img = d.querySelector('.rc-corpo'), bal = d.querySelector('.rc-fala');
-    // a curva vai em cada trecho: nas opções ela vale para a animação inteira, e a pose começava a sair antes da metade do tempo
-    const curva = 'cubic-bezier(.2,.8,.3,1)', entra = jeito === 'vitoria' ? [{ transform: 'translateY(110%)', opacity: 0, easing: curva }, { transform: 'translateY(-3%)', opacity: 1, offset: .1, easing: 'ease-out' }, { transform: 'none', opacity: 1, offset: .15 }]
-      : [{ transform: `translateX(${fora})`, opacity: 0, easing: curva }, { transform: `translateX(${s * 2}%)`, opacity: 1, offset: jeito === 'dor' ? .07 : .1, easing: 'ease-out' }, { transform: 'none', opacity: 1, offset: .15 }];
-    d.animate([...entra, { transform: 'none', opacity: 1, offset: 1 - 280 / fica, easing: 'cubic-bezier(.5,0,.9,.5)' }, { transform: `translateX(${fora})`, opacity: 0 }], { duration: fica }).finished.then(() => d.remove(), () => d.remove());
-    const t0 = fica * .1;
-    if (jeito === 'dor') img.animate([{ transform: 'none' }, { transform: `translateX(${-s * 7}%) rotate(${-s * 7}deg)`, offset: .25 }, { transform: `translateX(${-s * 4}%) rotate(${-s * 3}deg)`, offset: .45 }, { transform: `translateX(${-s * 6}%) rotate(${-s * 5}deg)`, offset: .6 }, { transform: 'none' }], { duration: 700, delay: t0, easing: 'ease-out' });
-    if (jeito === 'vitoria') img.animate([{ transform: 'none' }, { transform: 'translateY(-7%)', offset: .3 }, { transform: 'none', offset: .55 }, { transform: 'translateY(-4%)', offset: .75 }, { transform: 'none' }], { duration: 900, delay: t0 + 120, easing: 'ease-in-out' });
-    if (jeito === 'susto') img.animate([{ transform: 'none' }, { transform: `translate(${-s * 9}%, -5%) scale(.96)`, offset: .3 }, { transform: `translateX(${-s * 6}%)`, offset: .6 }, { transform: `translateX(${-s * 7}%) rotate(${s}deg)`, offset: .75 }, { transform: 'none' }], { duration: 800, delay: t0, easing: 'ease-out' });
-    if (jeito === 'ataque') img.animate([{ transform: 'none' }, { transform: `translateX(${-s * 4}%)`, offset: .3 }, { transform: `translateX(${s * 10}%) scale(1.04)`, offset: .55 }, { transform: 'none' }], { duration: 750, delay: t0, easing: 'cubic-bezier(.3,0,.2,1)' });
-    bal.animate([{ opacity: 0, transform: 'scale(.6)' }, { opacity: 1, transform: 'scale(1.05)', offset: .6 }, { opacity: 1, transform: 'none' }], { duration: 320, delay: t0 + 150, fill: 'backwards', easing: 'ease-out' });
-    return true;
-  }
+  /* v179: a reação ficou menor, mora na margem ao lado do campo e tem um balão para cada assunto (jogo/baloes.js). O corpo inteiro só aparece nos
+     momentos grandes: golpe forte e a comemoração de quem bateu. Uma por vez, com um respiro entre elas; a dor passa na frente. */
+  let reacaoAte = 0;
+  const TIPO_BALAO = { dor: 'dor', susto: 'susto', vitoria: 'vitoria', ataque: 'ataque', confiante: 'pensa' };
   function reacao(P, jeito) {
-    if (!pc() || !P) return;
-    const quem = (P.nome || '').split(/[ ,]/)[0].toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
-    if (hist()) {
-      const agora = performance.now();
-      if (!quatro() && agora < reacaoAte && reacaoUlt !== 'dor' && jeito !== 'dor') return;
-      if (S.historia && reacaoCorpo(P, jeito, quem, 3100)) { reacaoAte = agora + 3200; reacaoUlt = jeito; return; }
-    }
-    if (!window.REACOES || !FALAS[jeito] || jeito === 'ataque' || jeito === 'confiante') return;
-    let arte = `${quem}-${jeito}`;
-    if (!REACOES.includes(arte)) arte = jeito === 'susto' && REACOES.includes(`${quem}-dor`) ? `${quem}-dor` : '';
-    // v164: na história, o rosto do quadro é o do papel de cada um naquele mundo (a capitã, e não a rainha da fantasia)
-    // v168: na mesa de 3 ou 4, a roupa é a de todo dia (casa-<quem>-<jeito>); no mundo da fantasia fica a fantasia
-    if (semCap() && cfg.mundo !== 'fantasia' && REACOES.includes(`casa-${quem}-${jeito}`)) arte = `casa-${quem}-${jeito}`;
-    const src = hist() && S.historia && IM && IM.arteRosto(P, jeito) || (arte ? `reacoes/${arte}.jpg?v=${window.CAMPOS_V || 1}` : '');
-    if (!src) return;
-    const agora = performance.now();
-    // v169: na mesa de 3 ou 4 cada pessoa tem o seu quadro, num canto só dela: o de um não corta o do outro, e ninguém recomeça no meio
-    if (quatro()) { if (document.querySelector(`.reacao-pc[data-de="${P.id}"]`) || document.querySelectorAll('.reacao-pc').length > 1) return; }
-    else if (agora < reacaoAte && reacaoUlt !== 'dor' && jeito !== 'dor') return; // uma de cada vez; a dor fura a fila
-    const fica = hist() ? 3100 : 2500; // Modo História: o rosto e a fala ficam mais tempo, para dar para ver
-    reacaoAte = agora + fica + 100; reacaoUlt = jeito;
-    if (!quatro()) document.querySelectorAll('.reacao-pc').forEach(e => e.remove());
-    const meu = P.id === EU, lista = FALAS[jeito], fala = IM && IM.fraseGrande(P, jeito) || lista[Math.floor(Math.random() * lista.length)];
-    const d = document.createElement('div');
-    d.className = `reacao-pc ${meu ? 'meu' : 'deles'} r-${jeito}${quatro() ? ' m4' : ''}`;
-    d.dataset.de = P.id;
-    d.innerHTML = `<div class="rp-rosto"><img src="${src}" alt=""></div><div class="rp-fala"><b>${esc(P.nome.split(/[ ,]/)[0])}</b>${esc(fala)}</div>`;
-    document.body.append(d);
-    let de = meu ? '-120%' : '120%';
-    // v167: na mesa de 3 ou 4 o quadro sai de baixo do campo de quem reagiu (à direita ele parecia sempre da mesma pessoa)
-    const c4 = !meu && quatro() && campoDe(P.id);
-    if (c4) { const b = c4.getBoundingClientRect(); d.style.right = 'auto'; d.style.bottom = 'auto'; d.style.left = Math.max(12, Math.min(VW() - d.offsetWidth - 12, (b.left + b.right) / 2 - d.offsetWidth / 2)) + 'px'; d.style.top = b.bottom + 14 + 'px'; de = '0'; }
-    d.animate(hist() ? [{ transform: `translateX(${de}) scale(.9)`, opacity: 0, easing: 'cubic-bezier(.2,.8,.3,1)' }, { transform: 'none', opacity: 1, offset: .12 }, { transform: 'none', opacity: 1, offset: 1 - 280 / fica, easing: 'cubic-bezier(.5,0,.9,.5)' }, { transform: `translateX(${de})`, opacity: 0 }]
-      : [{ transform: `translateX(${de}) scale(.9)`, opacity: 0 }, { transform: 'translateX(0) scale(1.04)', opacity: 1, offset: .12 }, { transform: 'none', opacity: 1, offset: .2 }, { transform: 'none', opacity: 1, offset: .85 }, { transform: `translateX(${de})`, opacity: 0 }], { duration: fica, easing: hist() ? 'linear' : 'cubic-bezier(.2,.8,.3,1)' }).finished.then(() => d.remove(), () => d.remove());
-    if (jeito === 'dor') d.querySelector('.rp-rosto').animate([{ transform: 'translateX(0)' }, { transform: 'translateX(-6px) rotate(-3deg)' }, { transform: 'translateX(5px) rotate(2deg)' }, { transform: 'translateX(-3px)' }, { transform: 'none' }], { duration: 420, delay: 260 });
+    if (!P || !FALAS[jeito] || !S || S.fim) return;
+    const agora = performance.now(); if (agora < reacaoAte && jeito !== 'dor') return;
+    const lista = FALAS[jeito], txt = IM && IM.fraseGrande(P, jeito) || lista[Math.floor(Math.random() * lista.length)], a = S.historia && (jeito === 'dor' || jeito === 'vitoria') && corpoDe(P, jeito);
+    if (BAL.reagir(P, { tipo: TIPO_BALAO[jeito], txt, rosto: IM ? IM.rostoDe(P, jeito) : '', corpo: a ? `reacoes/${a}.webp?v=${window.CORPOS_V || 1}` : '', peso: jeito === 'dor' ? 2 : 1 })) reacaoAte = agora + 2600;
   }
 
   async function entradaEpica(c) {
@@ -3994,9 +3865,9 @@
     mesa.querySelectorAll('.dica.escolha').forEach(d => { d.style.pointerEvents = 'none'; d.animate([{ opacity: 1 }, { opacity: 0, translate: '0 -8px' }], { duration: 160, easing: 'ease-in', fill: 'forwards' }).finished.then(() => d.remove(), () => d.remove()); });
     mesa.querySelectorAll('.carta.alvo').forEach(c => c.classList.remove('alvo'));
   }
-  function escolher(titulo, { uids, jogs, cancelavel = true, carta = null } = {}) {
+  function escolher(titulo, { uids, jogs, cancelavel = true, carta = null, vai = null, como = '' } = {}) {
     return new Promise(res => {
-      S.ui.escolha = { titulo, uids: uids || new Set(), jogs: jogs || new Set(), cancelavel, carta, res: v => { S.ui.escolha = null; if (hist()) fecharEscolha(); res(v); } };
+      S.ui.escolha = { titulo, uids: uids || new Set(), jogs: jogs || new Set(), cancelavel, carta, vai, como, res: v => { S.ui.escolha = null; if (hist()) fecharEscolha(); res(v); } };
       render();
     });
   }
@@ -4091,26 +3962,27 @@
     return L;
   }
 
+  const RSP = window.RespostaDuelo({ htmlCarta, esc, eu: () => EU, efeito: c => (c.tipo === 'parente' ? fonteRapida(c).efeito : c.efeito) || '' });
   function perguntarHumano(P, ev, cand) {
     return new Promise(res => {
       const ms = cfg.tempo * 1000;
-      const r = { texto: descEvento(ev), cand, ms, t0: Date.now(), origem: ev.atacante || ev.carta || (ev.elo && ev.elo.carta) || (ev.cartas && ev.cartas[0]) || null };
+      const r = { texto: descEvento(ev), cand, ms, origem: ev.atacante || ev.carta || (ev.elo && ev.elo.carta) || (ev.cartas && ev.cartas[0]) || null, alvo: (ev.alvo && ev.alvo.uid && ev.alvo) || (ev.elo && ev.elo.alvo && ev.elo.alvo.uid && ev.elo.alvo) || null };
       let timer = null;
       const liga = resto => { clearTimeout(timer); if (ms) timer = setTimeout(() => fim(null), resto); };
-      function fim(v) { clearTimeout(timer); S.ui.resposta = null; render(); res(v); }
+      function fim(v) { if (S.ui.resposta !== r) return; clearTimeout(timer); S.ui.resposta = null; RSP.fechar(); render(); res(v); }
       r.passar = () => fim(null);
       r.silenciar = () => fim({ silenciar: true });
       r.ativar = async c => {
-        clearTimeout(timer);
+        clearTimeout(timer); RSP.esperar(true);
         const alvo = await escolherAlvo(P, fonteRapida(c)); // v147: no efeito rápido de Personagem, o alvo é o do efeito
-        if (alvo === CANCELA) { r.t0 = Date.now(); r.ms = ms ? Math.max(4000, ms / 2) : 0; liga(r.ms); render(); return; }
+        if (alvo === CANCELA) { const resto = ms ? Math.max(4000, ms / 2) : 0; liga(resto); RSP.esperar(false, resto); render(); return; }
         fim({ carta: c, jogador: P, alvo });
       };
       S.ui.resposta = r;
       S.ui.sel = null;
-      liga(ms);
-      if (navigator.vibrate) navigator.vibrate([40, 60, 40]);
-      som.armadilha();
+      fecharFlut(); limparReacoes();
+      // a jogada do adversário termina de aparecer antes de a mesa parar para perguntar
+      setTimeout(() => { if (S.ui.resposta !== r) return; if (navigator.vibrate) navigator.vibrate(30); som.magia(); RSP.abrir(r); liga(ms); }, 260);
       render();
     });
   }
@@ -4135,7 +4007,7 @@
      numeradas na ordem em que acontecem (S.nDec): quem decide manda; os outros esperam aquele número chegar.
      As cartas viajam pelo uid e os jogadores pelo id. Transporte: PeerJS, no broker público;
      o anfitrião (id "duelofamilia-" + código) repassa tudo para todos (estrela). */
-  const REDE = { on: false, host: false, jogo: false, peer: null, mesas: new Map(), mesaDita: '', conns: new Map(), conn: null, eu: '', codigo: '', sala: null, buf: new Map(), saiu: new Set(), esperando: null, pendente: null, erro: '', estado: '', dessinc: 0, cfgAntes: null };
+  const REDE = { on: false, host: false, jogo: false, peer: null, mesas: new Map(), mesaDita: '', baralhos: new Map(), conns: new Map(), conn: null, eu: '', codigo: '', sala: null, buf: new Map(), saiu: new Set(), esperando: null, pendente: null, erro: '', estado: '', dessinc: 0, cfgAntes: null };
   if (location.hostname === 'localhost') window.__rede = REDE; // só para testes locais
   const PREFIXO = 'duelofamilia-';
   const REGRAS = ['mundo', 'mundoRobos', 'paciencia', 'invocacoes', 'maoInicial', 'compra', 'limiteMao', 'baralho', 'fimBaralho', 'chegada', 'dado', 'apanhei', 'vitimismo', 'tempo'];
@@ -4260,6 +4132,9 @@
   const minhaMesa = () => 'v' + VERSAO;
   const antigos = s => NOMES.filter(n => s.assentos[n] && s.assentos[n] !== REDE.eu && REDE.mesas.get(s.assentos[n]) !== minhaMesa());
   function dizerMesa() { const m = minhaMesa(); if (REDE.host || !REDE.conn || !REDE.conn.open || REDE.mesaDita === m) return; REDE.mesaDita = m; REDE.conn.send({ t: 'mesa', mesa: m }); }
+  // v181: na sala, cada pessoa joga com o baralho dela; quem criou a sala guarda a escolha de cada um e manda junto com o começo
+  function dizerBaralho() { if (REDE.sala && !REDE.host && REDE.conn && REDE.conn.open) REDE.conn.send({ t: 'baralho', id: mundoAtual('mundo') }); }
+  const baralhoDe = (s, n) => s.assentos[n] === REDE.eu ? mundoAtual('mundo') : REDE.baralhos.get(s.assentos[n]) || 'mistura';
   function mandarSala() {
     const s = REDE.sala;
     if (!REDE.host || !s) return;
@@ -4268,6 +4143,7 @@
     s.semLugar = [...REDE.conns.keys()].filter(id => !comLugar.has(id)).length;
     s.robos = Math.min(s.robos || 0, NOMES.filter(n => !s.assentos[n]).length);
     s.regras = regrasDe(cfg); s.historia = !!cfg.salaHist;
+    s.decks = Object.fromEntries(NOMES.filter(n => s.assentos[n]).map(n => [n, baralhoDe(s, n)]));
     s.antigos = antigos(s); s.versao = minhaMesa();
     s.jogando = REDE.jogo && S && !S.fim;
     for (const c of REDE.conns.values()) if (c.open) c.send({ t: 'sala', sala: s });
@@ -4282,12 +4158,13 @@
   function hostRecebe(conn, m) {
     if (!m || typeof m !== 'object') return;
     if (m.t === 'mesa') { REDE.mesas.set(conn.peer, String(m.mesa || '')); mandarSala(); telaInicioSeSala(); return; }
+    if (m.t === 'baralho') { if (CO.existe(m.id)) REDE.baralhos.set(conn.peer, m.id); mandarSala(); telaInicioSeSala(); return; }
     if (m.t === 'assento') { pegarAssento(conn.peer, NOMES.includes(m.nome) ? m.nome : null); mandarSala(); telaInicioSeSala(); return; }
     if (m.t === 'd') { for (const c of REDE.conns.values()) if (c !== conn && c.open) c.send(m); chegouJogo(m); }
   }
   function hostPerdeu(conn) {
     if (!REDE.conns.has(conn.peer)) return;
-    REDE.conns.delete(conn.peer); REDE.mesas.delete(conn.peer);
+    REDE.conns.delete(conn.peer); REDE.mesas.delete(conn.peer); REDE.baralhos.delete(conn.peer);
     const nome = NOMES.find(n => REDE.sala && REDE.sala.assentos[n] === conn.peer);
     if (nome) delete REDE.sala.assentos[nome];
     // v176: a história é só dos dois: se um sai, o duelo para aqui (a janela aberta segura a mesa) e a campanha fica guardada
@@ -4325,6 +4202,7 @@
       conn.on('data', convidadoRecebe);
       conn.on('close', caiuSala);
       REDE.mesaDita = null; dizerMesa();
+      conn.send({ t: 'baralho', id: mundoAtual('mundo') });
       conn.send({ t: 'assento', nome: cfg.eu }); // já tenta o seu lugar de costume
     } catch (e) { if (p) p.destroy(); REDE.estado = ''; REDE.erro = msgErro(e); }
     telaInicio();
@@ -4353,7 +4231,7 @@
     try { if (REDE.conn) REDE.conn.close(); } catch (e) {}
     try { if (REDE.peer) REDE.peer.destroy(); } catch (e) {}
     Object.assign(REDE, { on: false, host: false, jogo: false, estadoHist: null, resHist: [], peer: null, conn: null, eu: '', codigo: '', sala: null, esperando: null, pendente: null, estado: '' });
-    REDE.conns.clear(); REDE.mesas.clear(); REDE.buf.clear(); REDE.saiu.clear();
+    REDE.conns.clear(); REDE.mesas.clear(); REDE.baralhos.clear(); REDE.buf.clear(); REDE.saiu.clear();
     if (/^#sala-/.test(location.hash)) history.replaceState(null, '', location.pathname + location.search);
   }
   addEventListener('pagehide', () => { if (REDE.peer) sairSala(); });
@@ -4406,7 +4284,7 @@
     if (!REDE.host || !s) return;
     const nomes = salaJogadores(s);
     if (nomes.length < 2 || s.semLugar || antigos(s).length) return;
-    const m = { t: 'comecar', versao: minhaMesa(), semente: (Math.random() * 2 ** 32) >>> 0, regras: regrasDe(cfg), nomes, humanos: nomes.filter(n => s.assentos[n]), donos: { ...s.assentos }, dono: REDE.eu };
+    const m = { t: 'comecar', versao: minhaMesa(), semente: (Math.random() * 2 ** 32) >>> 0, regras: regrasDe(cfg), nomes, humanos: nomes.filter(n => s.assentos[n]), donos: { ...s.assentos }, dono: REDE.eu, decks: Object.fromEntries(nomes.filter(n => s.assentos[n]).map(n => [n, baralhoDe(s, n)])) };
     if (H) m.historia = JSON.parse(JSON.stringify(H));
     mandar(m);
     comecarOnline(m);
@@ -4426,8 +4304,8 @@
     fecharCampanha();
     fecharCamada();
     telaCheia();
-    t0Duelo = performance.now(); if (m.historia) cenasVistas.clear();
-    novoJogo({ semente: m.semente, regras: m.regras, nomes: m.nomes, humanos: m.humanos, eu: meu, historia: m.historia ? { ...m.historia, eu: meu } : null });
+    t0Duelo = performance.now(); if (m.historia) { cenasVistas.clear(); porCortina(m.historia); }
+    novoJogo({ semente: m.semente, regras: m.regras, nomes: m.nomes, humanos: m.humanos, eu: meu, decks: m.decks, historia: m.historia ? { ...m.historia, eu: meu } : null });
     fila.forEach(chegouJogo);
     if (REDE.host) mandarSala();
   }
@@ -4488,65 +4366,29 @@
   /* v126, Modo História: cenas grandes da história no meio do duelo (antes, durante e depois).
      cena: imagem 16:9 de jogo/cenas (CENAS, de cenas/lista.js) ou o corpo inteiro de quem está na cena. */
   const cenasVistas = new Set();
-  // segura: no fim, o fundo escuro fica até a tela seguinte cobrir a mesa (sem isso, ela aparecia clara por um instante)
-  function cenaHist({ img, monta = null, corpos = [], titulo = '', texto = '', ms = 4200, legendas = [], segura = false }) {
-    if (!hist()) return Promise.resolve();
+  /* v179: refeita. A cena é uma máquina de três estados (entra, fica, sai) e só o CSS anima: um clique, Esc ou Enter leva sempre para "sai", uma vez só.
+     Antes, cada clique pausava e recomeçava as animações, e a cena piscava. A história de cada capítulo é contada na página da história; aqui ficam
+     só os momentos do duelo (Paciência pela metade, por um fio e o fim), com os dois de corpo inteiro.
+     segura: no fim, o fundo escuro fica até a tela seguinte cobrir a mesa. */
+  async function cenaHist({ corpos = [], titulo = '', texto = '', ms = 3000, segura = false }) {
+    if (!hist() || !corpos.length) return;
     document.querySelectorAll('.cena-hist').forEach(e => e.remove());
-    // a reação que ainda estava na tela sai (senão a mesma pessoa aparecia repetida, apagada, atrás da cena)
-    document.querySelectorAll('.reacao-corpo,.reacao-pc,.fala-hist').forEach(e => { const x = () => e.remove(); e.animate({ opacity: 0 }, { duration: 160, fill: 'forwards' }).finished.then(x, x); });
-    const d = document.createElement('div');
-    d.className = 'cena-hist' + (img || monta ? ' com-img' : '');
-    const src = img ? `cenas/${img}.jpg?v=${window.CENAS_V || 1}` : monta ? urlCampo(monta.cenario) : '';
-    d.innerHTML = `<i class="ch-faixa"></i><i class="ch-faixa baixo"></i>${img ? `<div class="ch-fundo" style="background-image:url('${src}')"></div><div class="ch-quadro"><img src="${src}" alt=""></div>` : monta ? `<div class="ch-fundo" style="background-image:url('${src}')"></div><div class="ch-quadro montada"><img src="${src}" alt="">${monta.corpos.map((a, i) => a ? `<img class="${i ? 'v' : 'h'}" src="reacoes/${a}.webp?v=${window.CORPOS_V || 1}" alt="">` : '').join('')}</div>` : ''}<div class="ch-corpos">${corpos.map(c => c.busto ? `<div class="ch-corpo busto ${c.lado}"><img src="reacoes/${c.busto}.webp?v=${window.CAMPOS_V || 1}" alt=""></div>` : `<img class="ch-corpo ${c.lado}" src="reacoes/${c.arte}.webp?v=${window.CORPOS_V || 1}" alt="">`).join('')}</div><div class="ch-texto">${titulo ? `<b>${esc(titulo)}</b>` : ''}${texto ? `<span>${esc(texto)}</span>` : ''}</div>`;
-    document.body.append(d);
-    const R_ = R();
-    const dur = ms * Math.min(R_, 1.2);
-    d.animate([{ opacity: 0 }, { opacity: 1, offset: .08 }, { opacity: 1, offset: .9 }, { opacity: segura ? 1 : 0 }], { duration: dur, fill: 'forwards' });
-    d.querySelectorAll('.ch-faixa').forEach((f, i) => f.animate([{ transform: `scaleY(0)` }, { transform: 'none', offset: .1 }, { transform: 'none', offset: .9 }, { transform: 'scaleY(0)' }], { duration: dur, fill: 'forwards', easing: 'ease-in-out' }));
-    // v128: sem zoom na imagem (ampliar a cena de 1344 px deixava borrado); ela entra parada e nítida
-    const q = d.querySelector('.ch-quadro'); if (q) q.animate([{ opacity: 0, transform: 'translateY(14px)' }, { opacity: 1, transform: 'none' }], { duration: 600, easing: 'cubic-bezier(.2,.8,.3,1)', fill: 'backwards' });
-    // a história contada em legendas, uma frase por vez, por baixo da imagem
-    /* v137: o Carlos clicava na abertura narrada e ela sumia sem explicar. Agora o clique só passa para a próxima
-       frase (na última, fecha), e um aviso embaixo diz isso; Esc pula a abertura inteira. */
-    let proxFrase = null;
-    if (legendas.length) {
-      const lg = document.createElement('div'); lg.className = 'ch-legenda'; d.append(lg);
-      const av = document.createElement('div'); av.className = 'ch-aviso'; av.textContent = toque_.matches ? 'Toque para continuar' : 'Clique para continuar · Esc para pular'; d.append(av);
-      const cada = (dur - 900) / legendas.length;
-      let i = -1, tm = null;
-      proxFrase = () => {
-        if (!d.isConnected) return false;
-        i++; if (i >= legendas.length) return false;
-        clearTimeout(tm);
-        lg.innerHTML = legendas[i];
-        lg.getAnimations().forEach(x => x.cancel());
-        lg.animate([{ opacity: 0, transform: 'translateY(8px)' }, { opacity: 1, transform: 'none', offset: .12 }, { opacity: 1, offset: .9 }, { opacity: 0 }], { duration: cada, fill: 'both' });
-        tm = setTimeout(() => { if (i < legendas.length - 1) proxFrase(); }, cada);
-        return true;
-      };
-      setTimeout(proxFrase, 500);
-    }
-    d.querySelectorAll('.ch-corpo').forEach((c, i) => c.animate([{ transform: `translateX(${c.classList.contains('dir') ? 40 : -40}%)`, opacity: 0, easing: 'cubic-bezier(.2,.8,.3,1)' }, { transform: 'none', opacity: 1, offset: .14 }, { transform: 'none', opacity: 1, offset: .92 }, { transform: 'none', opacity: segura ? 1 : 0 }], { duration: dur, delay: i * 140, fill: 'both' }));
-    const tx = d.querySelector('.ch-texto'); tx.animate([{ opacity: 0, transform: 'translateY(18px)' }, { opacity: 1, transform: 'none', offset: .16 }, { opacity: 1, transform: 'none', offset: .92 }, { opacity: segura ? 1 : 0, transform: 'none' }], { duration: dur, fill: 'both' });
+    limparReacoes();
+    const d = document.createElement('div'); d.className = 'cena-hist';
+    d.innerHTML = `<i class="ch-faixa"></i><i class="ch-faixa baixo"></i><div class="ch-corpos">${corpos.map(c => c.busto ? `<div class="ch-corpo busto ${c.lado}"><img src="reacoes/${c.busto}.webp?v=${window.CAMPOS_V || 1}" alt=""></div>` : `<div class="ch-corpo ${c.lado}"><img src="reacoes/${c.arte}.webp?v=${window.CORPOS_V || 1}" alt=""></div>`).join('')}</div><div class="ch-texto">${titulo ? `<b>${esc(titulo)}</b>` : ''}${texto ? `<span>${esc(texto)}</span>` : ''}</div>`;
+    // a cena só aparece com as figuras já prontas para desenhar
+    await Promise.race([Promise.all([...d.querySelectorAll('img')].map(i => i.decode ? i.decode().catch(() => { }) : 0)), new Promise(r => setTimeout(r, 900))]);
+    document.body.append(d); void d.offsetWidth; d.classList.add('entrou');
     try { som.vez(); } catch (e) { }
-    return new Promise(res => {
-      let t = null;
-      const fim = () => {
-        clearTimeout(t); removeEventListener('keydown', tecla);
-        if (segura) { d.style.pointerEvents = 'none'; d.querySelectorAll('.ch-corpos, .ch-texto').forEach(x => x.animate({ opacity: 0 }, { duration: 140, fill: 'forwards' })); d.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 300, delay: 140, fill: 'both' }); setTimeout(() => d.remove(), 460); } else d.remove();
-        res();
+    await new Promise(res => {
+      let saiu = false;
+      const sair = () => {
+        if (saiu) return; saiu = true; clearTimeout(t); removeEventListener('keydown', tecla, true);
+        if (segura) { d.classList.add('segura'); res(); setTimeout(() => d.classList.add('sai'), 160); setTimeout(() => d.remove(), 620); }
+        else { d.classList.add('sai'); setTimeout(() => { d.remove(); res(); }, 280); }
       };
-      const tecla = e => { if (e.key === 'Escape') fim(); };
-      addEventListener('keydown', tecla);
-      t = setTimeout(fim, dur);
-      d.addEventListener('click', () => {
-        if (proxFrase && proxFrase()) {
-          // a cena fica até a última frase ser lida
-          clearTimeout(t); d.getAnimations({ subtree: true }).forEach(x => { const g = x.effect && x.effect.target; if (g && !g.classList.contains('ch-legenda') && x.currentTime > 400) x.pause(); }); t = setTimeout(fim, Math.max(3500, dur / Math.max(1, legendas.length)));
-          return;
-        }
-        fim();
-      }); // sem frases (ou na última): um clique fecha
+      const tecla = e => { if (['Escape', 'Enter', ' '].includes(e.key)) { e.preventDefault(); e.stopImmediatePropagation(); sair(); } };
+      const t = setTimeout(sair, ms * Math.min(R(), 1.2)); addEventListener('keydown', tecla, true); d.addEventListener('click', sair);
     });
   }
   const quemE = P => (P.nome || '').split(/[ ,]/)[0].toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
@@ -4557,19 +4399,17 @@
     const m = (S.historia && S.historia.mundo) || 'fantasia', busto = `busto-${m}-${quemE(P)}-${P.lado === 'mal' ? 'mal' : 'bem'}-${jeito}`;
     return (window.BUSTOS || []).includes(busto) ? { busto, lado } : null;
   };
-  async function cenaAbertura() {
-    if (hist() && GH && !GH.quente) { GH.quente = true; GH.aquecer(S.historia && S.historia.mundo || 'fantasia'); }
-    if (!hist() || !S.historia || cenasVistas.has('abertura')) return;
-    cenasVistas.add('abertura');
-    const H = S.historia, heroi = S.jogadores.find(P => P.lado === 'bem');
-    const id = `cena-${H.cap}-${heroi && /^carlos/i.test(heroi.nome) ? 'c' : 'v'}`;
-    // v164: enquanto a cena pintada não existe, a abertura usa o cenário do capítulo com os dois de corpo inteiro
-    const img = window.CENAS && CENAS.includes(id) ? id : null, vilao = S.jogadores.find(P => P !== heroi), monta = !img && H.cenario && heroi && vilao && CAMPOS_PC.has(H.cenario) ? { cenario: H.cenario, corpos: [corpoDe(heroi, 'ataque'), corpoDe(vilao, 'ataque')] } : null;
-    if (!img && !monta) return;
-    const leg = (H.abertura || []).filter(Boolean);
-    // cada frase fica o tempo de ser lida (cerca de 14 letras por segundo, entre 3,5 e 7 s)
-    const ms = Math.max(5200, leg.reduce((t, f) => t + Math.max(3500, Math.min(7000, f.length * 70)), 1200));
-    if (cfg.aberturaHist !== false) await cenaHist({ img, monta, titulo: H.titulo || '', texto: H.capitulo || '', ms, legendas: leg });
+  /* v179: no Modo História não há dados: quem começa é sempre o vilão. A mesa fica atrás da cortina (index.html) até os dois aparecerem cara a cara */
+  const cortina = () => document.getElementById('cortina');
+  function porCortina(H) { // o título do capítulo, enquanto a mesa se arruma atrás
+    let c = cortina(); if (!c) { c = document.createElement('div'); c.id = 'cortina'; document.body.append(c); }
+    document.body.dataset.mundoH = H.mundo || 'fantasia'; c.innerHTML = `<div><small>${esc(H.capitulo || '')}</small><b>${esc(H.titulo || '')}</b></div>`;
+  }
+  function abrirCortina() { const c = cortina(); if (!c || c.classList.contains('sai')) return; c.classList.add('sai'); setTimeout(() => c.remove(), 520); }
+  async function abrirHistoria() {
+    if (GH && !GH.quente) { GH.quente = true; GH.aquecer(S.historia.mundo || 'fantasia'); }
+    if (IM) await IM.apresentar(abrirCortina);
+    abrirCortina();
   }
   // a Paciência passou da metade ou ficou por um fio: a cena do momento, com quem está sofrendo de corpo inteiro
   let cenaPendente = null;
@@ -4600,14 +4440,35 @@
      antes de mandar tudo ao Cemitério); só então vêm a faixa, a cena e a VITÓRIA */
   /* v169: quem perde vê o campo e a mão se desfazerem juntos, numa onda só, do jeito do golpe que acabou com o duelo
      (queima, congela, vira pétalas, some na sombra, desmorona). Antes cada carta trincava e se partia em triângulos, uma por uma. */
+  // v179: o campo de quem perdeu se apaga devagar, e dele sobem cinzas e brasas (na cor do último golpe). Sem trincas nem riscos
+  function campoCai(g, E) {
+    const alvo = g.querySelector('.linha') && g; if (!alvo) return;
+    g.querySelectorAll('.slot[data-racha]').forEach(x => { x.removeAttribute('data-racha'); x.removeAttribute('data-rv'); });
+    alvo.classList.add('campo-caiu');
+    const r = g.getBoundingClientRect(), c = document.createElement('canvas'), q = Math.min(2, devicePixelRatio || 1), cor = { gelo: ['214,238,250', '150,196,224'], trevas: ['150,120,176', '70,52,92'], luz: ['255,232,176', '232,190,110'], divino: ['255,232,176', '232,190,110'], arcano: ['178,160,226', '96,80,150'], agua: ['176,214,232', '96,140,170'] }[E] || ['255,176,92', '196,84,40'];
+    c.className = 'cinzas'; c.width = VW() * q; c.height = VH() * q; document.body.append(c);
+    const cx = c.getContext('2d'), N = Math.min(150, Math.round(r.width / 5)), D = 2600, t0 = performance.now();
+    const P = Array.from({ length: N }, (_, i) => ({ x: r.left + Math.random() * r.width, y: r.top + r.height * (.15 + Math.random() * .85), at: Math.random() * .45, vida: .4 + Math.random() * .15, s: 60 + Math.random() * 130, v: (Math.random() - .5) * 60, t: 1.4 + Math.random() * 3, f: Math.random() * 6, brasa: i % 3 === 0 }));
+    const passo = agora => {
+      const u = (agora - t0) / D; if (u >= 1) return c.remove();
+      cx.setTransform(q, 0, 0, q, 0, 0); cx.clearRect(0, 0, VW(), VH());
+      for (const p of P) {
+        const k = (u - p.at) / p.vida; if (k <= 0 || k >= 1) continue;
+        const x = p.x + p.v * k + Math.sin(p.f + k * 5) * 9, y = p.y - p.s * k, a = Math.sin(Math.PI * Math.min(1, k * 1.1)) * (p.brasa ? .9 : .6);
+        cx.globalAlpha = a; cx.fillStyle = p.brasa ? `rgb(${k < .5 ? cor[0] : cor[1]})` : 'rgb(120,112,104)'; cx.save(); cx.translate(x, y); cx.rotate(p.f + k * 4); cx.beginPath(); if (p.brasa) cx.arc(0, 0, p.t * (1 - k * .5), 0, 7); else cx.ellipse(0, 0, p.t * 1.5, p.t * .7, 0, 0, 7); cx.fill(); cx.restore();
+      }
+      requestAnimationFrame(passo);
+    };
+    requestAnimationFrame(passo);
+  }
   async function quebraFinal(perd) {
     if (!hist() || !perd) return;
     const g = campoDe(perd.id), campo = g ? [...g.querySelectorAll('.linha .carta')] : [];
     const mao = [...mesa.querySelectorAll(perd.id === EU ? '.mao .carta' : `.op[data-jog="${perd.id}"] .op-mao .carta`)];
     const els = [...campo, ...mao].filter(e => e.getBoundingClientRect().width);
-    if (!els.length) return;
     const E = GH && GH.ultimoE || 'fogo', jeito = { gelo: 'congela', trevas: 'some', luz: 'petalas', divino: 'petalas', terra: 'desmorona', arcano: 'some', vento: 'varre' }[E] || 'queima';
-    fecharFlut();
+    fecharFlut(); limparReacoes();
+    if (g) campoCai(g, E);
     try { som.quebra && som.quebra(); } catch (e) { }
     // a onda sai do meio do campo e termina na mão
     const c0 = g ? g.getBoundingClientRect() : { left: VW() / 2, width: 0 }, X = c0.left + c0.width / 2, passo = campo.length ? 260 : 0;
@@ -4679,7 +4540,7 @@
   }
   const quadro4 = (P, jeito) => { const q = semAcento4(P.nome), a = [cfg.mundo === 'fantasia' ? `${q}-${jeito}` : `casa-${q}-${jeito}`, `${q}-${jeito}`].find(x => (window.REACOES || []).includes(x)); return a ? `<img src="reacoes/${a}.jpg?v=${window.CAMPOS_V || 1}" alt="">` : perfil(P, jeito); };
   const semAcento4 = n => n.split(/[ ,]/)[0].toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
-  const botoesFim = () => !REDE.on ? '<button class="bt forte" data-c="denovo">Jogar de novo</button><button class="bt" data-c="opcoes">Mudar as opções</button>'
+  const botoesFim = () => !REDE.on ? '<button class="bt forte" data-c="denovo">Jogar de novo</button><button class="bt" data-c="opcoes">Voltar ao menu</button>'
     : REDE.host ? '<button class="bt forte" data-c="revanche">Revanche</button><button class="bt" data-c="opcoes">Sair da sala</button>'
     : '<p class="fim-espera">Quem criou a sala pode pedir revanche.</p><button class="bt" data-c="opcoes">Sair da sala</button>';
   async function fim4(V, venci, ordem, saidas) {
@@ -4732,8 +4593,6 @@
     if (corpos.length) cenaHist({ corpos, titulo: `${V.nome.split(/[ ,]/)[0]} venceu!`, texto: S.historia && S.historia.titulo || '', ms: 4200 });
   }
   async function rolarDados() {
-    await cenaAbertura();
-    if (hist() && IM) await IM.apresentar();
     // v176: na sala online, só quem criou a sala rola; a rolada chega aos outros aparelhos e todos veem os mesmos dados
     const rola = REDE.on ? J(REDE.rola) : eu(), rolaEu = rola.id === EU;
     const d = document.createElement('div');
@@ -4786,7 +4645,7 @@
     const venci = V && V.id === EU;
     cenaFim(V);
     const resHist = S.historia && V && ({ cap: S.historia.cap, venceu: V.nome, lado: V.lado, quando: S.historia.quando, campanha: S.historia.campanha,
-      r: { paciencia: eu().paciencia, rodadas: S.volta, est: { ...((S.est || {})[EU] || {}) }, golpe: eu().maiorGolpe || 0, termo: S.termo ? S.termo.n : null, plateia: Motor.plateia(eu()), controle: !!S.termo && S.termo.dono === EU } }); // v163: o resumo conta as estrelas do capítulo
+      r: { paciencia: eu().paciencia, rodadas: S.volta, est: { ...((S.est || {})[EU] || {}) }, golpe: eu().maiorGolpe || 0, termo: S.termo ? S.termo.n : null, plateia: Motor.plateia(eu()), sinalDele: S.sinal ? (S.jogadores.find(p => p.id !== EU) || {}).sinal || 0 : null, controle: !!S.termo && S.termo.dono === EU } }); // v163: o resumo conta as estrelas do capítulo
     if (resHist) { if (REDE.on) (REDE.resHist = REDE.resHist || []).push(resHist); else sessionStorage.setItem('duelo-historia-resultado', JSON.stringify(resHist)); }
     (venci ? som.vitoria : som.derrota)();
     const saidas = S.saidas || [];
@@ -4833,7 +4692,7 @@
 
   function mostrarErro(e) {
     abrirCamada(`<div class="fundo-escuro"><div class="painel"><h3>Ops, deu um erro</h3><p style="color:var(--txt2);font-size:13px">${esc(e && e.message || e)}</p>
-      ${REDE.on ? '' : '<button class="bt forte" data-c="denovo">Recomeçar</button>'}<button class="bt" data-c="opcoes">${REDE.on ? 'Sair da sala' : 'Opções'}</button></div></div>`, false);
+      ${REDE.on ? '' : '<button class="bt forte" data-c="denovo">Recomeçar</button>'}<button class="bt" data-c="opcoes">${REDE.on ? 'Sair da sala' : 'Voltar ao menu'}</button></div></div>`, false);
   }
 
   /* ================= sobreposições ================= */
@@ -4890,7 +4749,7 @@
     z.animate([
       { transform: de, opacity: r0 ? 1 : 0 },
       { transform: 'none', opacity: 1 }], { duration: 500, easing: 'cubic-bezier(.3,.65,.25,1)' });
-    d.querySelectorAll('.zoom-acoes, .zoom-bts, .gal-info').forEach((b, k) => b.animate([{ opacity: 0, transform: 'translateY(14px)' }, { opacity: 1, transform: 'none' }], { duration: 200, delay: 120 + k * 40, easing: 'ease-out', fill: 'backwards' }));
+    d.querySelectorAll('.zoom-acoes, .zoom-bts').forEach((b, k) => b.animate([{ opacity: 0, transform: 'translateY(14px)' }, { opacity: 1, transform: 'none' }], { duration: 200, delay: 120 + k * 40, easing: 'ease-out', fill: 'backwards' }));
   }
   // fechar a carta ampliada: ela volta voando para o lugar de onde veio
   // o botão afunda e volta antes da ação acontecer (senão ele some antes de dar para ver o toque)
@@ -4918,7 +4777,7 @@
     const alvo = d.fonte && S ? elDe(S.todas.get(d.fonte)) : d.fonteEl;
     const rAlvo = alvo && alvo.isConnected ? rectOrigem(alvo) : d.origem;
     const para = rAlvo && rAlvo.width ? deOndeVem(z, rAlvo) : 'translateY(30px) scale(.7)';
-    d.querySelectorAll('.zoom-acoes, .zoom-bts, .gal-info').forEach(b => b.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 140, fill: 'forwards' }));
+    d.querySelectorAll('.zoom-acoes, .zoom-bts').forEach(b => b.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 140, fill: 'forwards' }));
     const fim = () => { if (alvo) alvo.style.visibility = ''; if (d.fonteEl) d.fonteEl.style.visibility = ''; d.remove(); };
     const escuro = d.querySelector('.z-escuro');
     if (escuro) escuro.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 420, fill: 'forwards' });
@@ -5024,12 +4883,23 @@
   };
   addEventListener('keydown', ev => {
     if (ev.key !== 'Escape') return;
-    // v162: no computador, Esc fecha a arte, a carta aberta ou a janela que estiver por cima; sem nenhuma delas, solta a carta escolhida
-    const arte = document.querySelector('.ver-arte'); if (arte && pc()) { arte.remove(); return; }
-    if (pc() && camada.querySelector('.sobre[data-fecha="1"]:not(.flut)')) { fecharZoom(); return; }
-    if (hist() && S.ui && S.ui.escolha && mesa.querySelector('.dica.escolha [data-acao="cancelar"]')) { S.ui.escolha.res(null); return; } // v167
-    fecharFlut();
+    // v162: Esc fecha a arte, a carta aberta ou a janela que estiver por cima; sem nenhuma delas, solta o que estava escolhido.
+    // v181: o botão direito do mouse faz o mesmo (casca.js). preventDefault avisa que havia o que fechar
+    const feito = () => ev.preventDefault();
+    const arte = document.querySelector('.ver-arte'); if (arte && pc()) { arte.remove(); return feito(); }
+    if (pc() && camada.querySelector('.sobre[data-fecha="1"]:not(.flut)')) { fecharZoom(); return feito(); }
+    if (!S || mesa.hidden) return;
+    if (hist() && S.ui && S.ui.escolha && mesa.querySelector('.dica.escolha [data-acao="cancelar"]')) { S.ui.escolha.res(null); return feito(); } // v167
+    if (S.ui && S.ui.solta) { S.ui.solta = null; render(); return feito(); }
+    if (medalhaoAberto) { medalhaoAberto = false; som.fechar(); render(); return feito(); }
+    if (fecharFlut()) feito();
   });
+  // v181: no menu, voltar é sair da galeria ou ir para a primeira aba
+  window.voltarTela = () => {
+    if (inicio.hidden) return;
+    if (location.hash === '#cartas') { if (!CO.volta()) location.hash = ''; }
+    else if (ehComputador() && !REDE.sala && abaPc !== 'duelo') { abaPc = 'duelo'; if (cfg.modo === 'online') { cfg.modo = 'robos'; salvarCfg(); } telaInicio(); }
+  };
 
   // o Cartório: as fusões que você pode fazer (as que estão no campo aparecem como "casados")
   function verCartorio(P) {
@@ -5050,40 +4920,70 @@
     const G = grupo(todas), rank = g => prontas.some(F => F.id === g.c.id) && !g.onde ? 0 : g.onde ? 2 : 1;
     G.forEach(g => { if (!rank(g)) g.c = prontas.find(F => F.id === g.c.id); }); G.sort((a, b) => rank(a) - rank(b) || b.c.nivel - a.c.nivel);
     const pede = c => c.sincro ? c.juntos ? `${c.pede.join(' + ')} no campo, de qualquer estrela` : `${c.pede ? c.pede.join(' + ') + ',' : '2 Personagens'} de ${c.nivel} estrela${c.nivel > 1 ? 's' : ''}` : c.materiais.map(L => L.join(' ou ')).join(' + ');
-    const quem = (c, C) => C.length === 1 ? `Com ${C[0].map(nomeCurto).join(' + ')}` : 'Escolha quem vai';
-    const cartao = g => { const r = rank(g); return `<button class="xt-c${r ? r === 2 ? ' ja-saiu' : ' falta' : ' pronta'}" data-xt="${g.c.uid}">${htmlCarta(g.c, { solta: true })}${g.n > 1 ? `<i class="xt-n">${g.n}x</i>` : ''}<small>${esc(!r ? quem(g.c, combosExtra(P, g.c)) : r === 2 ? (g.onde === 'cemiterio' ? 'No Cemitério: não volta' : 'Já está no campo') : pede(g.c))}</small></button>`; };
+    const cartao = g => { const r = rank(g); return `<button class="xt-c${r ? r === 2 ? ' ja-saiu' : ' falta' : ' pronta'}" data-xt="${g.c.uid}">${htmlCarta(g.c, { solta: true })}${g.n > 1 ? `<i class="xt-n">${g.n}x</i>` : ''}<small>${esc(r === 2 ? (g.onde === 'cemiterio' ? 'No Cemitério: não volta' : 'Já está no campo') : pede(g.c))}</small></button>`; };
     const bloco = (tit, r) => { const L = G.filter(g => rank(g) === r); return L.length ? `<h4>${tit}</h4><div class="xt-grade">${L.map(cartao).join('')}</div>` : ''; };
     if (!G.length) return abrirCamada(`<div class="fundo-escuro"><div class="painel"><h3>Baralho extra</h3><p class="dica-pq">Vazio.</p></div></div>`);
     abrirCamada(`<div class="fundo-escuro"><div class="painel xt"><h3>${ic('raio')} Baralho extra</h3><div class="xt-corpo"><div class="xt-lista">${bloco('Dá para fazer agora', 0)}${bloco(prontas.length ? 'Ainda falta gente' : 'O que você tem', 1)}${bloco('Já saíram', 2)}</div><aside class="xt-det"></aside></div></div></div>`);
-    const cx = camada.querySelector('.xt'), det = cx.querySelector('.xt-det'); let F = null, C = [], sel = [];
-    const mesmo = L => L.length === sel.length && L.every(m => sel.includes(m)), cabe = L => C.some(M => L.every(m => M.includes(m)));
-    const rodape = () => { // quem vai: com uma combinação só, já vem marcada; com mais, a pessoa escolhe
-      const r = det.querySelector('.xt-quem'); if (!r) return; const cand = P.monstros.filter(m => m && C.some(M => M.includes(m))), ok = C.some(mesmo), n = [...new Set(C.map(M => M.length))];
-      r.innerHTML = `<h4>${C.length > 1 ? `Escolha quem vai <i>${sel.length} de ${n.length === 1 ? n[0] : Math.min(...n) + ' a ' + Math.max(...n)}</i>` : 'Quem vai'}</h4><div class="xt-mats">${cand.map(m => `<button class="xt-m${sel.includes(m) ? ' vai' : sel.length && !cabe([...sel, m]) ? ' nao' : ''}" data-xm="${m.uid}" aria-pressed="${sel.includes(m)}">${htmlCarta(m, { solta: true })}<small>${esc(nomeCurto(m))}<br>${atk(m)}/${def(m)}</small></button>`).join('')}</div>
-        <button class="bt forte" data-xf ${ok ? '' : 'disabled'}>${F.sincro ? 'Fazer Sincro' : F.uniao ? 'Juntar' : 'Casar'}</button>`;
-      nitidez();
-    };
-    const soma = M => M.reduce((n, m) => n + atk(m), 0), faz = () => { if (!C.some(mesmo)) return false; const X = F, M = [...sel]; fecharCamada(); acao(() => comando({ a: X.sincro ? 'sincro' : 'casar', c: X, mats: M })); return true; };
-    const amplia = c => { // só o botão faz a Sincro ou o Casamento: clicar na carta é para ler
-      const v = { uid: F.uid, sel: [...sel], rola: cx.querySelector('.xt-lista').scrollTop };
+    const cx = camada.querySelector('.xt'), det = cx.querySelector('.xt-det'); let F = null;
+    const verbo = c => c.sincro ? 'Fazer Sincro' : c.uniao ? 'Juntar' : 'Casar';
+    const amplia = c => {
+      const v = { uid: F.uid, rola: cx.querySelector('.xt-lista').scrollTop };
       voltaExtra = () => verExtra(P, v);
       abrirCamada(`<div class="fundo-escuro" data-volta="extra" data-jog="${P.id}">${htmlCarta(c, { cls: 'z-zoom', solta: true })}</div>`);
     };
-    const abre = uid => {
-      F = S.todas.get(uid); C = prontas.includes(F) ? combosExtra(P, F) : []; sel = C.length ? [...[...C].sort((a, b) => soma(a) - soma(b))[0]] : []; // v172: já vem marcada a combinação mais fraca; dá para trocar
+    // v181: um clique mostra a carta inteira ao lado, com o botão embaixo; quem vai é escolhido no campo
+    const abre = (uid, nova) => {
+      F = S.todas.get(uid); const pode = prontas.includes(F);
       cx.querySelectorAll('[data-xt]').forEach(b => b.classList.toggle('on', b.dataset.xt === uid));
-      det.innerHTML = `<div class="xt-ficha">${fichaPc(F)}</div>${C.length ? '<div class="xt-quem"></div>' : `<p class="xt-falta">${esc(!disp(F) ? local(F) === 'cemiterio' ? 'Foi para o Cemitério: não volta.' : 'Já está no campo.' : livre && !S.batalha ? podeExtra(P, F) : `Precisa de ${pede(F)}. ${S.batalha ? 'Só fora da batalha.' : 'Só na sua vez.'}`)}</p>`}`;
-      caberFicha(det); rodape(); nitidez();
+      det.innerHTML = `<div class="xt-grande">${htmlCarta(F, { solta: true, cls: 'xt-inteira' })}</div>${pode ? `<p class="xt-pede">${esc(pede(F))}</p><button class="bt forte" data-xf>${ic('raio')} ${verbo(F)}</button>` : `<p class="xt-falta">${esc(!disp(F) ? local(F) === 'cemiterio' ? 'Foi para o Cemitério: não volta.' : 'Já está no campo.' : livre && !S.batalha ? podeExtra(P, F) : `Precisa de ${pede(F)}. ${S.batalha ? 'Só fora da batalha.' : 'Só na sua vez.'}`)}</p>`}`;
+      if (nova) det.querySelector('.xt-grande').animate([{ opacity: 0, transform: 'translateY(10px)' }, { opacity: 1, transform: 'none' }], { duration: 170, easing: 'ease-out' });
+      nitidez();
     };
     cx.addEventListener('click', ev => {
-      const o = ev.target.closest('[data-xt]'), m = ev.target.closest('[data-xm]'), f = ev.target.closest('[data-xf]');
-      if (o) { ev.stopPropagation(); abre(o.dataset.xt); return amplia(F); }
-      if (ev.target.closest('.fm-mini')) { ev.stopPropagation(); return amplia(F); }
-      if (m) { const c = S.todas.get(m.dataset.xm); som.menu(); if (sel.includes(c)) sel = sel.filter(x => x !== c); else { sel = [...sel, c]; while (sel.length > 1 && !cabe(sel)) sel.shift(); } return rodape(); }
-      if (f) faz();
+      const o = ev.target.closest('[data-xt]');
+      if (o) { ev.stopPropagation(); som.menu(); if (F && F.uid === o.dataset.xt) return amplia(F); return abre(o.dataset.xt, true); }
+      if (ev.target.closest('.xt-grande')) { ev.stopPropagation(); return amplia(F); }
+      if (ev.target.closest('[data-xf]')) { ev.stopPropagation(); fazerExtra(P, F, { uid: F.uid, rola: cx.querySelector('.xt-lista').scrollTop }); }
     });
     abre(volta && G.some(g => g.c.uid === volta.uid) ? volta.uid : G[0].c.uid);
-    if (volta) { cx.querySelector('.xt-lista').scrollTop = volta.rola; if (F.uid === volta.uid && volta.sel.length && cabe(volta.sel)) { sel = volta.sel; rodape(); } }
+    if (volta) cx.querySelector('.xt-lista').scrollTop = volta.rola; else abreExtraFx(P, cx);
+  }
+  // v181: as cartas saem da pilha do baralho extra e se espalham na janela, uma atrás da outra
+  function abreExtraFx(P, cx) {
+    const pilha = mesa.querySelector(`[data-acao="extra"][data-jog="${P.id}"] .pilha-verso`), p = pilha && pilha.getBoundingClientRect();
+    cx.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 160, easing: 'ease-out' });
+    if (!p || !p.width) return;
+    som.compra();
+    const topo = cx.querySelector('.xt-lista').getBoundingClientRect(), curva = 'cubic-bezier(.2,.75,.25,1)', sobre = cx.closest('.sobre');
+    [...cx.querySelectorAll('.xt-c .carta')].forEach((e, i) => {
+      const r = e.getBoundingClientRect(), D = 360, atraso = Math.min(i, 17) * 26;
+      if (r.top > topo.bottom) return;
+      e.animate([{ opacity: 0 }, { opacity: 0, offset: .999 }, { opacity: 1 }], { duration: D + atraso, fill: 'backwards' });
+      if (r.bottom > topo.bottom + 4) return; // a fileira cortada pela borda só aparece
+      // quem voa é uma cópia por cima da janela: a moldura não corta a carta no caminho
+      const k = e.cloneNode(true), f = document.createElement('div');
+      f.style.cssText = `position:fixed;left:${r.left}px;top:${r.top}px;width:${r.width}px;height:${r.height}px;z-index:5;pointer-events:none;--w:${r.width}px`;
+      k.style.setProperty('--w', r.width + 'px'); f.append(k); sobre.append(f);
+      f.animate([{ transform: `translate(${p.left + p.width / 2 - r.left - r.width / 2}px,${p.top + p.height / 2 - r.top - r.height / 2}px) scale(${p.width / r.width})`, opacity: 0, easing: curva }, { opacity: 1, offset: .2, easing: curva }, { transform: 'none', opacity: 1 }], { duration: D, delay: atraso, fill: 'both' }).finished.then(() => f.remove(), () => f.remove());
+    });
+    cx.querySelectorAll('.xt-c > small, .xt-lista h4').forEach(e => e.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 220, delay: 240, fill: 'backwards' }));
+  }
+  /* v181 (pedido do Carlos): quem vai para a Sincro, o Casamento ou a Dupla se escolhe no campo, clicando nos Personagens que
+     acendem. Só acende quem ainda combina com os já escolhidos; clicar de novo num escolhido solta ele. Cancelar volta à janela. */
+  function fazerExtra(P, F, volta) {
+    const C = combosExtra(P, F); if (!C.length) return;
+    fecharCamada();
+    acao(async () => {
+      let sel = [];
+      const n = [...new Set(C.map(M => M.length))], quantos = n.length === 1 ? `${n[0]}` : `${Math.min(...n)} a ${Math.max(...n)}`;
+      while (!C.some(M => M.length === sel.length && M.every(m => sel.includes(m)))) {
+        const cabe = P.monstros.filter(m => m && !sel.includes(m) && C.some(M => M.includes(m) && sel.every(x => M.includes(x))));
+        const v = await escolher(`${F.sincro ? 'Sincro' : F.uniao ? 'Juntar' : 'Casamento'}: escolha quem vai (${sel.length} de ${quantos})`, { uids: new Set([...cabe, ...sel].map(m => m.uid)), vai: new Set(sel.map(m => m.uid)), carta: F, como: `${TOQUE()} nos Personagens acesos no seu campo` });
+        if (!v) { setTimeout(() => { if (!S.fim && !S.ui.ocupado) verExtra(P, volta); }, 60); return; }
+        const m = S.todas.get(v.uid); som.menu(); sel = sel.includes(m) ? sel.filter(x => x !== m) : [...sel, m];
+      }
+      comando({ a: F.sincro ? 'sincro' : 'casar', c: F, mats: sel });
+    });
   }
   function verCemiterio(P) {
     abrirCamada(`<div class="fundo-escuro"><div class="painel"><h3>${ic('cemiterio')} ${P.id === EU ? 'Seu Cemitério' : 'Cemitério de ' + esc(P.nome)} (${P.cemiterio.length})</h3>
@@ -5166,7 +5066,6 @@
         <div class="cf-linha"><span>Velocidade das animações</span>${seg('animHist', [['calmo', 'Calma'], ['normal', 'Normal'], ['rapido', 'Rápida']], cfg.animHist || 'normal')}</div>
         ${S && !S.historia ? '' : chave('cenas', 'Cenas da história no meio do duelo', cfg.cenasHist !== false, 'Na metade da Paciência e por um fio')}
         ${chave('faixagolpes', 'Faixa dos golpes especiais', cfg.faixaGolpes !== false, 'Entrada dos chefes, Sincros e golpe final')}
-        ${S && !S.historia ? '' : chave('abertura', 'Abertura narrada do capítulo', cfg.aberturaHist !== false, 'Antes dos dados')}
         ${S && !S.historia ? '' : chave('apresenta', 'Apresentação cara a cara', cfg.apresentaHist !== false, 'Os dois se encaram antes dos dados')}
         ${chave('falas', 'Falas dos duelistas', cfg.falasHist !== false, 'Balões curtos junto do retrato')}
       </section>
@@ -5182,8 +5081,7 @@
         ${toque_.matches ? `<div class="cf-linha"><span>Celular</span><div class="cf-seg">${[['pe', 'Em pé'], ['deitado', 'Deitado']].map(([v, r]) => `<button class="${(cfg.tela || 'pe') === v ? 'on' : ''}" data-c="${(cfg.tela || 'pe') === v ? 'nada' : 'tela'}">${r}</button>`).join('')}</div></div>` : ''}
       </section></div></div>
       <div class="cf-acoes baixo">
-        <button class="bt" data-c="opcoes">${ic('ajustes')} ${REDE.on ? 'Sair do duelo online' : S && !S.historia ? 'Mudar as opções' : 'Voltar ao capítulo'}</button>
-        <button class="bt" data-c="coletanea">${ic('livro')} Voltar para a Coletânea</button>
+        <button class="bt" data-c="opcoes">${ic('sair')} Voltar ao menu</button>${S && S.historia && !REDE.on ? `<button class="bt" data-c="historia">${ic('livro')} Voltar ao capítulo</button>` : ''}
       </div></div></div>`);
   }
   const verMenu = () => verMenuHist(); // v175: um menu só, em qualquer aparelho
@@ -5222,20 +5120,18 @@
       if (c === 'cfg') { cfg[b.dataset.k] = b.dataset.v; salvarCfg(); verMenu(); return; }
       if (c === 'cenas') { cfg.cenasHist = cfg.cenasHist === false; salvarCfg(); verMenu(); return; }
       if (c === 'faixagolpes') { cfg.faixaGolpes = cfg.faixaGolpes === false; salvarCfg(); verMenu(); return; }
-      if (c === 'abertura') { cfg.aberturaHist = cfg.aberturaHist === false; salvarCfg(); verMenu(); return; }
       if (c === 'apresenta') { cfg.apresentaHist = cfg.apresentaHist === false; salvarCfg(); verMenu(); return; }
       if (c === 'falas') { cfg.falasHist = cfg.falasHist === false; salvarCfg(); verMenu(); return; }
       if (c === 'cenariovivo') { cfg.cenarioVivo = cfg.cenarioVivo === false; if (IM && cfg.cenarioVivo) IM.nivelMax(); salvarCfg(); atualizarCampo(); verMenu(); return; }
       if (c === 'registro') { verLog(); return; }
       if (c === 'som') { cfg.som = cfg.som === false; salvarCfg(); verMenu(); if (cfg.som) som.abrir(); }
       if (c === 'musica') { cfg.musica = cfg.musica === false; salvarCfg(); verMenu(); if (cfg.musica) { const q = mundoDaMusica(); if (q) som.musica.tocar(q); } else som.musica.parar(); }
-      if (c === 'historia') { if (REDE.on && REDE.peer) { fecharCamada(); abrirCampanha(); } else irPara('../historia/'); return; }
+      if (c === 'historia') { if (REDE.on && REDE.peer) { fecharCamada(); abrirCampanha(); } else irPara('../historia/?volta'); return; }
       if (c === 'denovo') { if (!S.historia) sessionStorage.setItem('duelo-auto', '1'); else sessionStorage.removeItem('duelo-historia-resultado'); location.reload(); }
-      if (c === 'opcoes' && S && S.historia && !REDE.on) { irPara('../historia/'); return; }
+      if (c === 'opcoes' && S && S.historia && !REDE.on) { irPara('../jogo/'); return; } // v181: "Voltar ao menu" é sempre o menu do jogo; o capítulo tem o próprio botão
       if (c === 'opcoes') { if (REDE.peer) sairSala(); sessionStorage.removeItem('duelo-auto'); location.reload(); }
       if (c === 'salahist') { if (REDE.peer) sairSala(); irPara('../jogo/?online=historia'); return; }
       if (c === 'revanche') { fecharCamada(); comecarSala(); }
-      if (c === 'coletanea') irPara('../coletanea/');
       return;
     }
     if (sobre && sobre.dataset.fecha && ev.target.classList.contains('fundo-escuro')) { fecharZoom(); return; }
@@ -5307,6 +5203,7 @@
       if (a === 'menu') return verMenu();
       if (a === 'medalhao') { if (S.vez === EU && S.fase === 'principal') { medalhaoAberto = !medalhaoAberto; (hist() ? som.menu : som.abrir)(); render(); } return; }
       if (a === 'log') return verLog();
+      if (a === 'medidor' && MD) return MD.ver(ac.dataset.qual, +ac.dataset.quem);
       if (CH && hist() && CH.clique(a, ac)) return;
       if (a === 'tema') { trocarTema(); return; }
       if (a === 'expandir') return verCampo(J(+ac.dataset.jog));
@@ -5560,7 +5457,7 @@
     const link = /^#sala-([A-Za-z]{4})$/.exec(location.hash);
     if (link) { cfg.modo = 'online'; telaInicio(); entrarSala(link[1]); }
     else if (/[?&]online=historia\b/.test(location.search)) { cfg.modo = 'online'; cfg.salaHist = 1; abaPc = 'online'; telaInicio(); }
-    else if (/[?&]historia\b/.test(location.search) && sessionStorage.getItem('duelo-historia-duelo')) { globalThis.HISTORIA_DUELO = JSON.parse(sessionStorage.getItem('duelo-historia-duelo')); novoJogo(); }
+    else if (/[?&]historia\b/.test(location.search) && sessionStorage.getItem('duelo-historia-duelo')) { const H = globalThis.HISTORIA_DUELO = JSON.parse(sessionStorage.getItem('duelo-historia-duelo')); porCortina(H); novoJogo(); }
     else if (sessionStorage.getItem('duelo-auto')) { sessionStorage.removeItem('duelo-auto'); novoJogo(); }
     else if (location.hash === '#cartas') galeria();
     else telaInicio();
@@ -5724,7 +5621,7 @@
 
   Object.assign(tela, {
     correnteElo, correnteResolve, correnteParte, correnteFim, reacao, cenaPaciencia, faixaFase, magiaFx, habFx, d20Fx, chefeFx, segurarPac,
-    acabou, animarAtaque, baixadaFx, casarFx, sincroFx, quebraFinal, invocouFx: (P, c) => { if (IM && hist()) IM.ev.invoca(P, c); }, saiuFx: P => { if (IM && hist()) IM.ev.saiu(P); }, chamadoFx, comando, confronto, contar, corDaVez, decidir, desfazerFx, destaque, elAlvo, elDe, elJog, elos, entradaEpica, escolher, escolherAlvo, espera, estilhacar, faixa, fimDeJogo, flutuar, frente, fx, golpe, letreiro, livre, mostrarErro, nEspNovo, numero, perguntarHumano, pouso, preCarregar, querAssistir, raioFx, regrasDe, render, revelarCompra, rolarDados, sacrificioFx, salvarCfg, seloFx, tremer, turnoHumano,
+    acabou, animarAtaque, baixadaFx, casarFx, sincroFx, quebraFinal, abrirHistoria, invocouFx: (P, c) => { if (IM && hist()) IM.ev.invoca(P, c); }, saiuFx: P => { if (IM && hist()) IM.ev.saiu(P); }, chamadoFx, comando, confronto, contar, corDaVez, decidir, desfazerFx, destaque, elAlvo, elDe, elJog, elos, entradaEpica, escolher, escolherAlvo, espera, estilhacar, faixa, fimDeJogo, flutuar, frente, fx, golpe, letreiro, livre, mostrarErro, nEspNovo, numero, perguntarHumano, pouso, preCarregar, querAssistir, raioFx, regrasDe, render, revelarCompra, rolarDados, sacrificioFx, salvarCfg, seloFx, tremer, turnoHumano,
     som, REDE,
     estado: (s, e, c) => { S = s; EU = e; cfg = c; },
     mostrarLog: () => { const lg = mesa.querySelector('.j-log'); if (lg) lg.textContent = S.log[S.log.length - 1] || ''; },

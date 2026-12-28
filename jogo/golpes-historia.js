@@ -90,7 +90,9 @@ window.GolpesHistoria = function (T) {
   // a altura do rosto na arte de cada um (% de cima para baixo), para a faixa mostrar o rosto e não a barriga
   const ROSTO = { histCarlosGuardiao: 22, histVirnaSantuario: 24, histCarlosProibido: 16, histVirnaCoroa: 27, fantCarlosMago: 15, fantCarlosRede: 46, fantPedroPaladino: 19, fantPedroArtifice: 21, histPedroSentinela: 28, fantPedroSono: 33,
     histMilenaBatedora: 23, fantMilenaLhama: 18, fantLhama: 26, fantGataMae: 20, fantCarlotinho: 31, fantZeneDragao: 32, fantRosely: 23, fantBibia: 35, fantRejane: 37, fantHeitor: 20, fantPaulo: 30, fantGoodEnd: 21, fantPlacido: 18, fantVenancio: 58, histGuardaCoroa: 35,
-    histVenancioCobrador: 23, sincBemDupla: 28, sincBemCoral: 21, sincBemTaverna: 29, sincBemSoneca: 36, sincMalExercito: 44, sincMalConselho: 26, sincMalFofoca: 35, sincMalMadrugada: 33 };
+    histVenancioCobrador: 23, sincBemDupla: 28, sincBemCoral: 21, sincBemTaverna: 29, sincBemSoneca: 36, sincMalExercito: 44, sincMalConselho: 26, sincMalFofoca: 35, sincMalMadrugada: 33,
+    cidCarlosCalda: 19, cidVirnaMadame: 21, cidCarlosPlano: 25, cidZeneCofre: 48, cidVenancioDuble: 37, cidAmoraSuspeita: 25, cidCarlosCapitao: 31, cidVirnaGuardia: 17, cidCarlosBicicleta: 25, cidPedroMetro: 34, cidMilenaLhamamovel: 25,
+    cidVirnaEtiqueta: 17, cidVirnaRadio: 27, sincCidDupla: 31, sincCidMerenda: 25, sincCidRobozao: 39, sincCidSindicato: 33 };
   // onde a arte precisa ficar numa janela que mostra só uma parte (v) da altura dela, com o rosto no meio
   const rosto = (c, v = .24) => Math.round(lim(((ROSTO[c.id] || 25) / 100 - v / 2) / (1 - v)) * 100);
   Object.assign(GOLPES, window.GOLPES_TEMAS || {}); // v171

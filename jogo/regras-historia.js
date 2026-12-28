@@ -275,6 +275,8 @@
     },
     // v178: puxa a Plateia (só na campanha da banda; nos outros duelos a carta usa o que está em foraDaHistoria)
     plateia: async e => { await M.puxarPlateia(e.jogador, N(e, 1)); },
+    // v180: acende o Sinal no Céu (só na campanha de Russópolis; nos outros duelos vale o foraDaHistoria)
+    sinal: async e => { await M.acenderSinal(e.jogador, N(e, 1)); },
     curarPorDano: async e => curar(e.jogador, N(e, 500)),
   });
 
@@ -344,6 +346,7 @@
   const forteAdv = (P, n) => alvosPossiveis(P, 'parenteAdv').some(m => atk(m) >= n);
   const vaiAtacar = P => !M.semAtaque() && !M.travaBatalha(P), prontos = P => deFrente(P).filter(m => !m.defesa && !m.atacou && !(m.preso >= S.turno));
   Object.assign(BOT.usar, {
+    sinal: P => (P.sinal || 0) < 3 || sorte() < .3,
     escudar: P => deFrente(P).some(m => !m.escudo && atk(m) >= 1500) && sorte() < .6,
     espiarTopo: () => true, encomenda: P => P.paciencia > 3500, bazar: () => true, recuperarTruque: () => true, grupo: P => deFrente(P).length >= 2 || sorte() < .5,
     amigoSecreto: P => sorte() < .6, espiarMao: P => adv(P).mao.length >= 2, faxina: P => adv(P).fundo.filter(Boolean).length >= 2 && adv(P).fundo.filter(Boolean).length > P.fundo.filter(Boolean).length,

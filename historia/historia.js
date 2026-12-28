@@ -1,5 +1,5 @@
-/* Duelo em Família · Modo História: as páginas (escolha da campanha, capa, lados, capítulo, mapa, galeria e finais).
-   As campanhas ficam em campanha.js e campanha-espaco.js; o duelo acontece em ../jogo/?historia e volta para cá com o resultado.
+/* Duelo em Família · Modo História: a entrada, quem é quem, o tabuleiro da jornada, as cenas e a galeria (v179).
+   As campanhas ficam em campanha.js, campanha-espaco.js e campanha-musica.js, e o que liga uma à outra, em jornada.js; o duelo acontece em ../jogo/?historia e volta para cá com o resultado.
    Guardado no navegador: a campanha em andamento (C.chave), as estrelas e a galeria (C.chave + '-galeria', que não zeram
    quando se começa de novo) e qual campanha está aberta (duelo-historia-campanha). */
 (() => {
@@ -7,7 +7,6 @@
   // campanha com emObras só aparece no navegador de quem está montando (localStorage 'duelo-dev')
   const TODAS = Object.values(window.CAMPANHAS).filter(K => !K.emObras || localStorage.getItem('duelo-dev')), QUAL = 'duelo-historia-campanha';
   const SITE = new Set(window.ARTES_SITE || []), LARGOS = new Set(window.CAMPOS_PC || []), CORPOS = new Set(window.CORPOS || []), CENAS = new Set(window.CENAS || []), VIDEOS = new Set(window.CENAS_VIDEO || []);
-  const PC = matchMedia('(min-width: 1000px) and (pointer: fine)').matches;
   const cv = window.CAMPOS_V || 1, ev = window.CENAS_V || 1;
   let C, E, G; // a campanha aberta, o andamento dela, a galeria dela
   /* v176 · na sala online (../jogo abre esta página num quadro, com ?sala): SALA fala com a mesa. Quem criou a sala conduz, e cada
@@ -58,6 +57,7 @@
     return String(s).replace(/\{C:([^|{}]*)\|V:([^{}]*)\}/g, (_, c, v) => (mal === 'Carlos' ? c : v))
       .replace(/\{heroi\}/g, bem).replace(/\{vilao\}/g, mal).replace(/\{Heroi\}/g, C.papeis.bem[bem]).replace(/\{Vilao\}/g, C.papeis.mal[mal]);
   }
+  const papelDe = (nome, lado, comArtigo) => { const v = nome === 'Virna', p = lado === 'bem' ? (v ? 'Heroína' : 'Herói') : v ? 'Vilã' : 'Vilão'; return comArtigo ? `${v ? 'a' : 'o'} ${p.toLowerCase()}` : p; };
   const ladoDe = nome => nome === E.bem ? 'bem' : 'mal';
   const quemDe = lado => lado === 'bem' ? E.bem : outro(E.bem);
   const versao = (bem = E ? E.bem : 'Carlos') => bem === 'Carlos' ? 'c' : 'v';
@@ -68,26 +68,19 @@
   const corpoDe = (quem, lado, j = 'ataque', K = C) => { const n = x => `corpo-${K.mundo === 'fantasia' ? '' : K.mundo + '-'}${quem.toLowerCase()}-${lado}-${x}`; return [j, 'ataque'].map(n).find(x => CORPOS.has(x)) || null; };
   // quem já olha para a direita no desenho não precisa ser espelhado quando fica à esquerda
   const OLHA_DIREITA = new Set(['corpo-virna-bem-ataque']);
-  const corpoImg = (quem, lado, K = C, cls = '') => { const a = corpoDe(quem, lado, 'ataque', K); return `<img class="${cls}${a && OLHA_DIREITA.has(a) ? ' dir' : ''}" src="${a ? `../jogo/reacoes/${a}.webp` : retrato(lado, quem, K)}" alt="">`; };
+  const corpoImg = (quem, lado, K = C, cls = '') => { const a = corpoDe(quem, lado, 'ataque', K); return `<img class="${cls}${!a ? ' dir da-carta' : OLHA_DIREITA.has(a) ? ' dir' : ''}" src="${a ? `../jogo/reacoes/${a}.webp` : retrato(lado, quem, K)}" alt="">`; };
   const estrelas = (n, de = 3) => Array.from({ length: de }, (_, i) => `<span class="est ${i < n ? 'on' : ''}">★</span>`).join('');
-  const total = (g, K) => Object.values(g.est).reduce((a, b) => a + b, 0) + ' / ' + Object.keys(K.capitulos).length * 3;
   // o convidado só abre o que é dele (mapa, galeria e baralhos); o resto é de quem conduz
-  const on = (k, f) => { const b = app.querySelector(`[data-ir="${k}"]`); if (!b) return; if (CONV && !['mapa', 'galeria', 'baralhos'].includes(k)) { b.remove(); return; } b.onclick = f; };
+  const on = (k, f) => { const b = app.querySelector(`[data-ir="${k}"]`); if (!b) return; if (CONV && !['galeria', 'baralhos', 'volta'].includes(k)) { b.remove(); return; } b.onclick = f; };
   const oOutro = SALA ? 'online' : 'robô';
   const online = cls => SALA ? '' : `<a class="${cls}" href="../jogo/?online=historia">Jogar online</a>`;
   const praMesa = SALA ? (CONV ? 'Sair da sala' : 'Voltar para a sala') : 'Ir para a mesa de sempre';
 
-  /* ---------- a cena do capítulo: a pintada (com vídeo, se tiver) ou, enquanto ela não existe, a montada com o cenário e os dois ---------- */
-  function cenaHtml(cap, bem, { fim = false, video = true, cls = '' } = {}) {
-    const K = fim ? C.finais[cap] : C.capitulos[cap], v = versao(bem), n = `cena-${fim ? 'fim-' : ''}${cap}-${v}`;
-    if (CENAS.has(n)) {
-      const vid = video && VIDEOS.has(n);
-      return `<div class="cena-cap ${cls}${vid ? ' com-video' : ''}">${vid ? `<video src="../jogo/cenas/${n}.mp4?v=${ev}" poster="../jogo/cenas/${n}.jpg?v=${ev}" autoplay muted loop playsinline></video>` : `<img src="../jogo/cenas/${n}.jpg?v=${ev}" alt="">`}</div>`;
-    }
-    const cen = fim ? K.cenario || Object.values(C.capitulos).filter(x => x.bem.fim === cap || x.mal.fim === cap).map(x => x.cenario)[0] : K.cenario;
-    if (!cen || !temCenario(cen)) return '';
-    return `<div class="cena-cap montada ${cls}"><div class="bg" style="background-image:url('${cenarioUrl(cen)}')"></div>${corpoImg(bem, 'bem', C, 'h')}${corpoImg(outro(bem), 'mal', C, 'v')}</div>`;
-  }
+  // v163: o desenho de cada acontecimento e habilidade (o mesmo da mesa, em jogo/golpes), no lugar dos emojis
+  const desenho = (nome, reserva = '') => { const u = (window.GOLPES_ART || []).includes(nome) ? `../jogo/golpes/${nome}.webp?v=${window.GOLPES_V || 1}` : (window.GOLPES_SVG || {})[nome]; return u ? `<img class="des" src="${u}" alt="">` : reserva; };
+  const desenhoDe = (x, reserva) => desenho((window.ICONE_CAP || {})[x], reserva);
+  const cortina = document.getElementById('cortina');
+  const fecharTudo = () => document.querySelectorAll('.mapa').forEach(d => d.remove());
 
   /* ---------- o baralho de um lado neste capítulo ---------- */
   const baralho = (lado, cap = E.cap) => C.montar(lado, quemDe(lado), cap, E.ganhos[lado] || [], E.semente); // v143: o mesmo para a página e o teste
@@ -118,132 +111,343 @@
     mostra(d.querySelector('li.nova') || d.querySelector('[data-carta]'));
   }
 
-  /* ================= escolher a campanha ================= */
-  function campanhas() {
-    const N = ['Campanha 1', 'Campanha 2', 'Campanha 3'];
-    app.innerHTML = `<section class="campanhas"><div class="topo"><span>Modo História</span><nav>${online('')}<a href="../jogo/">${praMesa}</a></nav></div>
-      ${TODAS.map((K, i) => {
-        const e = andamento(K), g = galeriaDe(K), bem = e ? e.bem : (i % 2 ? 'Virna' : 'Carlos');
-        const onde = e && e.fim ? 'Terminada' : e && e.cap ? `Capítulo ${K.capitulos[e.cap].n} de 4` : 'Ainda não começou';
-        return `<button class="cartaz" data-c="${K.id}" data-mundo="${K.mundo}"><div class="bg" style="background-image:url('${cenarioUrl(K.capa)}')"></div>
-          <div class="duo">${corpoImg(bem, 'bem', K)}${corpoImg(outro(bem), 'mal', K)}</div>
-          <div class="tx"><div class="num">${N[i] || ''}</div><h2>${esc(K.titulo)}</h2><p>${esc(K.resumo)}</p>
-          <div class="pe"><span>${esc(onde)}</span><span><b>★</b> ${total(g, K)}</span><span>${new Set(g.finais.map(x => x.replace(/-[cv]$/, ''))).size} de ${Object.keys(K.finais).length} finais</span></div></div></button>`;
-      }).join('')}</section>`;
-    app.querySelectorAll('[data-c]').forEach(b => b.onclick = () => { if (CONV) return; usar(b.dataset.c); capa(); });
-    mostrou('campanhas');
-  }
-
-  /* ================= capa ================= */
-  let poeira = null;
-  // v151: a capa do computador, como a tela inicial de um jogo (cena em tela cheia, os dois se encarando e o menu)
-  function capaPC() {
-    const bem = E ? E.bem : 'Carlos', mal = outro(bem);
-    const capCena = E && E.cap ? E.cap : (E && E.fim ? null : C.inicio);
-    // o cenário do capítulo, sem gente (os dois aparecem de corpo inteiro na frente)
-    const bg = cenarioUrl((capCena && C.capitulos[capCena].cenario) || C.capa);
-    const feitos = E ? E.trilha.length : 0, etapas = 4;
-    const barra = Array.from({ length: etapas }, (_, i) => `<i class="${E && E.trilha[i] ? E.trilha[i].venceu : (E && E.cap && i === feitos ? 'agora' : '')}"></i>`).join('');
-    const nCap = E && E.cap ? C.capitulos[E.cap].n : 0, tem = E && (E.cap || E.fim), nFins = Object.keys(C.finais).length;
-    app.innerHTML = `<section class="capa-pc"><div class="bg" style="background-image:url('${bg}')"></div><div class="vinheta"></div><canvas class="po"></canvas>
-      <div class="chao"></div>
-      <div class="duo"><div class="p bem">${corpoImg(bem, 'bem')}<span class="nome">${esc(C.papeis.bem[bem])}</span></div><div class="x">×</div><div class="p mal">${corpoImg(mal, 'mal')}<span class="nome">${esc(C.papeis.mal[mal])}</span></div></div>
-      <div class="esq"><div class="selo entra">Duelo em Família · Modo História</div><h1 class="entra">${esc(C.titulo)}</h1><div class="sub2 entra">${esc(C.resumo)}</div>
-        <nav>
-          ${tem ? `<button class="forte" data-ir="continuar"><span class="ic">${ico('jogar')}</span><span>Continuar<small>${E.fim ? 'Ver o final: ' + txt(C.finais[E.fim].titulo) : 'Capítulo ' + nCap + ' · ' + txt(C.capitulos[E.cap].titulo)}</small></span></button>` : `<button class="forte" data-ir="nova"><span class="ic">${ico('jogar')}</span><span>Começar a campanha<small>Capítulo 1 · ${txt(C.capitulos[C.inicio].titulo)}</small></span></button>`}
-          ${tem ? `<button data-ir="nova"><span class="ic">${ico('novo')}</span><span>Começar de novo<small>As estrelas e a galeria ficam</small></span></button>` : ''}
-          <button data-ir="mapa"><span class="ic">${ico('mapa')}</span><span>Mapa e estrelas<small>★ ${total(G, C)} · ${nFins} finais</small></span></button>
-          <button data-ir="galeria"><span class="ic">${ico('galeria')}</span><span>Galeria<small>As cenas que você já viu</small></span></button>
-          ${TODAS.length > 1 ? `<button data-ir="campanhas"><span class="ic">${ico('trocar')}</span><span>Trocar de campanha<small>${TODAS.filter(K => K !== C).map(K => esc(K.titulo)).join(' · ')}</small></span></button>` : ''}
-          ${SALA ? '' : `<a class="fino" href="../jogo/?online=historia"><span class="ic">${ico('trocar')}</span><span>Jogar online, Carlos e Virna</span></a>`}
-          <a class="fino" href="../jogo/"><span class="ic">${ico('sair')}</span><span>${praMesa}</span></a>
-        </nav>
-        <div class="progresso entra">${barra}<span>${E && E.fim ? 'Campanha terminada' : tem ? `Capítulo ${nCap} de ${etapas}` : 'Campanha nova'}${E && tem ? ` · ${esc(E.eu)} joga do lado ${E.eu === E.bem ? 'do Bem' : 'do Mal'}` : ''}</span></div></div>
-    </section>`;
-    botoesCapa(); on('mapa', mapa); on('galeria', galeria); on('campanhas', campanhas);
-    ligarPoeira(app.querySelector('canvas.po'));
-  }
-  function botoesCapa() {
-    on('nova', () => escolha(E ? E.bem : 'Carlos', E ? E.eu : 'Carlos'));
-    on('continuar', () => E.fim ? final() : capitulo());
-  }
-  // poeira e brasas subindo devagar (na nave, estrelas paradas passando devagar para o lado), sem piscar
-  function ligarPoeira(tela) {
-    if (poeira) cancelAnimationFrame(poeira);
-    const cx = tela.getContext('2d'), dpr = Math.min(2, devicePixelRatio || 1), nave = C.mundo === 'espaco';
-    const tam = () => { tela.width = innerWidth * dpr; tela.height = innerHeight * dpr; };
-    tam(); addEventListener('resize', tam);
-    const P = Array.from({ length: nave ? 46 : 70 }, () => ({ x: Math.random(), y: Math.random(), r: .6 + Math.random() * 2.2, v: .004 + Math.random() * .012, d: Math.random() * 6.28, q: Math.random() < .35 }));
-    let t0 = performance.now();
-    const passo = agora => {
-      if (!tela.isConnected) { poeira = null; removeEventListener('resize', tam); return; }
-      const dt = Math.min(.05, (agora - t0) / 1000); t0 = agora;
-      cx.clearRect(0, 0, tela.width, tela.height);
-      for (const p of P) {
-        if (nave) { p.x -= p.v * dt * 1.6; p.y += Math.sin(p.d += dt * .3) * .00015; if (p.x < -.02) { p.x = 1.02; p.y = Math.random(); } }
-        else { p.y -= p.v * dt * 6; p.d += dt * .4; p.x += Math.sin(p.d) * .0004; if (p.y < -.02) { p.y = 1.02; p.x = Math.random(); } }
-        const x = p.x * tela.width, y = p.y * tela.height, r = p.r * dpr * (p.q ? 1.4 : 1), a = nave ? .7 : Math.min(1, (1 - p.y) * 3) * Math.min(1, p.y * 4);
-        const g = cx.createRadialGradient(x, y, 0, x, y, r * 3);
-        g.addColorStop(0, nave ? `rgba(215,228,236,${(p.q ? .45 : .26) * a})` : p.q ? `rgba(255,190,110,${.7 * a})` : `rgba(240,225,200,${.35 * a})`); g.addColorStop(1, 'rgba(0,0,0,0)');
-        cx.fillStyle = g; cx.fillRect(x - r * 3, y - r * 3, r * 6, r * 6);
-      }
-      poeira = requestAnimationFrame(passo);
-    };
-    poeira = requestAnimationFrame(passo);
-  }
-  function capa() {
-    mostrou('capa');
-    if (PC) return capaPC();
-    fundoDe(cenarioUrl(C.capa));
-    app.innerHTML = `<section class="capa entra"><div>
-      <div class="selo">Duelo em Família · Modo História</div>
-      <h1>${esc(C.titulo)}</h1>
-      <div class="sub">${esc(C.subtitulo)}</div>
-      <div class="vs"><img class="a" src="${ARTE(C.retratos.bem.Carlos)}" alt=""><b>×</b><img class="b" src="${ARTE(C.retratos.bem.Virna)}" alt=""></div>
-      <p>${esc(C.resumo)}</p>
-      <div class="acoes" style="justify-content:center;margin-top:26px">
-        ${E && (E.cap || E.fim) ? `<button class="bt forte" data-ir="continuar">Continuar · ${esc(E.fim ? 'ver o final' : 'Capítulo ' + C.capitulos[E.cap].n)}</button><button class="bt" data-ir="nova">Começar de novo</button>` : `<button class="bt forte" data-ir="nova">Começar a campanha</button>`}
-        ${TODAS.length > 1 ? '<button class="bt fino" data-ir="campanhas">Trocar de campanha</button>' : ''}${online('bt fino')}<a class="bt fino" href="../jogo/">${praMesa}</a>
-      </div></div></section>`;
-    botoesCapa(); on('campanhas', campanhas);
-  }
-
-  /* ================= mapa da campanha =================
-     Os capítulos por etapa, os caminhos do bem (azul) e do mal (vermelho), o que já foi jogado, as estrelas e os finais. */
+  // v181: botão direito do mouse sem janela aberta (casca.js) = o "Voltar" da tela
+  window.voltarTela = () => { if (cenaViva) return; const b = app.querySelector('[data-ir="titulo"]') || app.querySelector('.tit a[href="../jogo/"]'); if (b) b.click(); };
   function janela(cls, html) {
     const d = document.createElement('div'); d.className = 'mapa ' + cls; d.innerHTML = html; document.body.append(d);
-    const tecla = e => { if (e.key === 'Escape' && !document.querySelector('.ver-cena')) fechar(); };
+    const tecla = e => { if (e.key === 'Escape' && !cenaViva && d === [...document.querySelectorAll('.mapa')].pop()) { e.preventDefault(); fechar(); } };
     const fechar = () => { d.remove(); removeEventListener('keydown', tecla); };
     d.addEventListener('click', e => { if (e.target === d || e.target.closest('[data-x]')) fechar(); });
     addEventListener('keydown', tecla);
     return d;
   }
-  function mapa() {
-    const caps = Object.entries(C.capitulos), etapas = [1, 2, 3, 4].map(n => caps.filter(([, K]) => K.n === n));
-    const foi = new Map((E ? E.trilha : []).map(t => [t.cap, t.venceu]));
-    const no = (k, K) => `<div class="no ${foi.has(k) ? 'foi ' + foi.get(k) : ''} ${E && E.cap === k ? 'agora' : ''}" data-no="${k}"><img src="${ARTE(K.arte)}" alt=""><span><b>${txt(K.titulo)}</b><small>${foi.has(k) ? (foi.get(k) === 'bem' ? 'O Bem venceu' : 'O Mal venceu') : E && E.cap === k ? 'Você está aqui' : 'Capítulo ' + K.n}</small><span class="ests">${estrelas(G.est[k] || 0)}</span></span></div>`;
-    const viu = new Set(G.finais.map(x => x.replace(/-[cv]$/, '')));
-    const fins = Object.entries(C.finais).map(([k, F]) => `<div class="no final ${E && E.fim === k ? 'foi agora' : viu.has(k) ? 'foi' : ''}" data-no="fim-${k}"><img src="${ARTE(F.arte)}" alt=""><span><b>${txt(F.titulo)}</b></span></div>`).join('');
-    const d = janela('', `<div class="q"><div class="topo"><div><div class="sub">${esc(C.titulo)} · ★ ${total(G, C)}</div><h2>Mapa da campanha</h2></div><button class="bt fino" data-x>Fechar</button></div>
-      <div class="cols"><svg></svg>${etapas.map((L, i) => `<div class="col"><h4>Capítulo ${i + 1}</h4>${L.map(([k, K]) => no(k, K)).join('')}</div>`).join('')}<div class="col"><h4>Finais</h4>${fins}</div></div>
-      <div class="leg"><span style="--c:var(--bem)">Se o Bem vencer</span><span style="--c:var(--mal)">Se o Mal vencer</span><span style="--c:var(--ouro2)">Caminho que você fez</span></div></div>`);
-    // as linhas entre os capítulos
-    requestAnimationFrame(() => {
-      const cols = d.querySelector('.cols'), svg = d.querySelector('svg'), b0 = cols.getBoundingClientRect(), z = b0.width / cols.offsetWidth || 1; // z: a janela cresce em tela grande
-      const pt = (k, esq) => { const r = d.querySelector(`[data-no="${k}"]`).getBoundingClientRect(); return [((esq ? r.left : r.right) - b0.left) / z, (r.top - b0.top + r.height / 2) / z]; };
-      const ouro = getComputedStyle(document.documentElement).getPropertyValue('--ouro2').trim();
-      let h = '';
-      for (const [k, K] of caps) for (const lado of ['bem', 'mal']) {
-        const S = K[lado], alvo = S.fim ? `fim-${S.fim}` : S.vai;
-        const [x1, y1] = pt(k, false), [x2, y2] = pt(alvo, true), mx = (x1 + x2) / 2, dy = lado === 'bem' ? -4 : 4, fez = foi.get(k) === lado;
-        h += `<path d="M${x1},${y1 + dy} C${mx},${y1 + dy} ${mx},${y2 + dy} ${x2},${y2 + dy}" fill="none" stroke="${fez ? ouro : lado === 'bem' ? '#4a9bff' : '#ff4a55'}" stroke-width="${fez ? 3.5 : 2}" stroke-opacity="${fez ? 1 : .45}"/>`;
+  /* ================= a jornada (v179) =================
+     As campanhas são uma lenda só, uma era depois da outra (textos em jornada.js), e sempre cabe mais uma: a ordem é JO.ordem, e nada aqui
+     conta com um número certo de eras. A relíquia de cada era é de quem venceu o último duelo dela. */
+  const JO = window.JORNADA, chaveJ = 'duelo-jornada' + (SALA ? '-online' : '');
+  // v181: a Paciência que o lado do mal ganha por jogar primeiro aparece escrita (antes só se via no duelo)
+  const compensa = d => { const n = d.comeca != null ? d.comeca : C.comeca || 0; return n > 0 ? ` O mal joga primeiro, sem atacar no 1º turno: por isso ganha ${n} de Paciência.` : ''; };
+  const MUNDOS = JO.ordem.map(id => TODAS.find(K => K.id === id)).filter(Boolean);
+  const reliquia = K => { const e = andamento(K), t = e && e.fim && e.trilha[e.trilha.length - 1]; return t ? { lado: t.venceu, quem: t.venceu === 'bem' ? e.bem : outro(e.bem) } : null; };
+  const contas = () => { const r = { Carlos: 0, Virna: 0 }; for (const K of MUNDOS) { const x = reliquia(K); if (x) r[x.quem]++; } return r; };
+  const faltam = () => MUNDOS.filter(K => !reliquia(K));
+  const seguinte = () => { const i = MUNDOS.indexOf(C); return MUNDOS.slice(i + 1).find(K => !reliquia(K)) || faltam()[0] || null; };
+  const viu = () => ler(chaveJ, { vistos: [] }), marcarVisto = x => { const j = viu(); marca(j.vistos, x); localStorage.setItem(chaveJ, JSON.stringify(j)); };
+  const nomeM = K => (JO.mundos[K.id] || {}).nome || K.titulo, relM = K => JO.mundos[K.id].reliquia;
+  const seloReliquia = K => { const x = reliquia(K), m = JO.mundos[K.id]; return `<span class="reliq ${x ? 'tem' : ''}">${desenho(m.des, '★')}<span><b>${esc(m.reliquia)}</b><small>${x ? `com ${x.quem}` : 'em disputa'}</small></span></span>`; };
+
+  /* ================= as cenas =================
+     Um tocador só: uma folha preta com duas camadas de imagem que se cruzam e uma legenda. A imagem é decodificada antes de entrar (sem piscar).
+     v180: a cena corre sozinha, no tempo de ler cada frase (a barrinha embaixo mostra quanto falta), e fecha no fim. Clique, Enter, espaço ou
+     seta adiantam uma frase; "Pausar" (ou P) segura; Esc ou "Pular" sai. Com a aba escondida, o tempo para.
+     quadro = { img, video } (pintada) ou { bg, corpos, rostos, fenda, cair, era } (montada) + { titulo, texto }; chave = quando a imagem é a mesma do anterior */
+  let cenaViva = null;
+  const pronta = u => u ? new Promise(ok => { const i = new Image(), t = setTimeout(ok, 2500); i.onload = () => (i.decode ? i.decode().catch(() => { }) : Promise.resolve()).then(() => { clearTimeout(t); ok(); }); i.onerror = () => { clearTimeout(t); ok(); }; i.src = u; }) : Promise.resolve();
+  const urlDe = q => [q.img, q.bg && cenarioUrl(q.bg), q.fenda && cenarioUrl(q.fenda)].filter(Boolean);
+  function figuras(q) {
+    const K = q.mundo ? TODAS.find(x => x.id === q.mundo) || C : C, bem = E ? E.bem : 'Carlos', um = (l, j) => { const quem = l === 'bem' ? bem : outro(bem), a = corpoDe(quem, l, j, K); return a ? `<img class="fig ${l}${OLHA_DIREITA.has(a) ? ' dir' : ''}" src="../jogo/reacoes/${a}.webp?v=${cv}" alt="">` : q.corpos ? `<img class="fig ${l} dir da-carta" src="${retrato(l, quem, K)}" alt="">` : ''; };
+    if (q.cair) return `<div class="caindo">${um('bem', 'susto')}${um('mal', 'susto')}</div>`;
+    if (q.corpos) return `<div class="corpos">${um('bem', q.corpos[0])}${um('mal', q.corpos[1])}</div>`;
+    if (q.rostos) return `<div class="quadros">${['Carlos', 'Virna'].map((n, i) => `<figure><img src="../jogo/reacoes/casa-${n.toLowerCase()}-${q.rostos[i]}.jpg?v=${cv}" alt=""><figcaption>${n}</figcaption></figure>`).join('')}</div>`;
+    return '';
+  }
+  // o rasgo: um contorno irregular de cima a baixo, por onde se vê o outro mundo
+  const rasgo = larg => { const L = [], R = []; for (let i = 0; i <= 12; i++) { const y = i / 12 * 100, m = 50 + Math.sin(i * 2.1) * 5 + (i % 2 ? 3 : -3), w = larg * Math.sin(Math.PI * (.12 + .76 * i / 12)) * (i % 2 ? 1 : .72); L.push(`${(m - w).toFixed(1)}% ${y.toFixed(1)}%`); R.unshift(`${(m + w).toFixed(1)}% ${y.toFixed(1)}%`); } return `polygon(${[...L, ...R].join(',')})`; };
+  const LER = t => Math.max(3400, 1500 + t.length * 52); // ms na tela para uma frase com tantas letras
+  function tocar(quadros) {
+    if (cenaViva) cenaViva.fechar(true);
+    return new Promise(res => {
+      const d = document.createElement('div'); d.className = 'fita'; d.tabIndex = -1;
+      d.innerHTML = `<div class="ft-tela"></div><div class="ft-leg"><h2></h2><p></p></div><div class="ft-pe"><span class="ft-pontos">${quadros.map(() => '<i></i>').join('')}</span><span class="ft-dica">Clique para adiantar</span><span class="ft-bts"><button class="ft-pausa" aria-pressed="false">Pausar</button><button class="ft-pular">Pular</button></span></div>`;
+      document.body.append(d);
+      const tela = d.querySelector('.ft-tela'), leg = d.querySelector('.ft-leg'), P = [...d.querySelectorAll('.ft-pontos i')], bP = d.querySelector('.ft-pausa'); let i = -1, livre = false, acabou = false, chave = null, parada = false, foi = 0, dura = 0, antes = 0, rel = 0;
+      const enche = (n, p) => P[n].style.setProperty('--p', p);
+      // o relógio da frase: conta só com a cena à vista e sem pausa
+      const anda = agora => { if (acabou) return; rel = requestAnimationFrame(anda); const dt = Math.min(120, agora - (antes || agora)); antes = agora; if (!livre || parada || document.hidden) return; foi += dt; enche(i, Math.min(1, foi / dura)); if (foi >= dura) vai(i + 1); };
+      const pausa = () => { parada = !parada; bP.textContent = parada ? 'Continuar' : 'Pausar'; bP.setAttribute('aria-pressed', parada); const v = d.querySelector('.ft-cam:last-child video'); if (v) parada ? v.pause() : v.play().catch(() => { }); };
+      const fechar = (ja = false) => { if (acabou) return; acabou = true; if (cenaViva === V) cenaViva = null; removeEventListener('keydown', tecla, true); cancelAnimationFrame(rel); d.classList.add('sai'); if (ja) d.remove(); else setTimeout(() => d.remove(), 520); if (!ja) res(); };
+      const V = cenaViva = { fechar };
+      async function vai(n) {
+        if (n >= quadros.length) return fechar();
+        livre = false; const q = quadros[n]; i = n; leg.classList.remove('on'); d.classList.toggle('com-era', !!q.era);
+        const k = q.chave || q.img || JSON.stringify([q.bg, q.corpos, q.rostos, q.fenda, q.era]);
+        await Promise.all([...urlDe(q).map(pronta), new Promise(r => setTimeout(r, n ? 240 : 0))]); if (acabou) return;
+        if (k !== chave) {
+          chave = k; const c = document.createElement('div'); c.className = `ft-cam${q.era ? ' era-' + q.era : ''}${q.fenda ? ' tem-fenda' : ''}`;
+          c.innerHTML = q.img ? `<img class="borrao" src="${q.img}" alt=""><img class="inteira" src="${q.img}" alt="">${q.video ? `<video class="inteira" src="${q.video}" muted loop playsinline preload="auto"></video>` : ''}` : `<div class="bg" style="background-image:url('${cenarioUrl(q.bg)}')"></div>${q.fenda ? `<div class="rasgo"><div class="fenda"><div style="background-image:url('${cenarioUrl(q.fenda)}')"></div></div></div>` : ''}${figuras(q)}`;
+          await Promise.all([...c.querySelectorAll('img')].map(x => x.decode ? x.decode().catch(() => { }) : 0)); if (acabou) return;
+          tela.append(c); void c.offsetWidth; c.classList.add('on'); setTimeout(() => { [...tela.children].forEach(x => { if (x !== c && x.compareDocumentPosition(c) & 4) x.remove(); }); }, 900);
+          const f = c.querySelector('.fenda'); if (f) f.animate([{ clipPath: rasgo(0) }, { clipPath: rasgo(20) }], { duration: 1500, delay: 350, easing: 'cubic-bezier(.3,0,.2,1)', fill: 'both' });
+          const v = c.querySelector('video'); if (v) { v.addEventListener('playing', () => v.classList.add('on'), { once: true }); v.play().catch(() => { }); }
+        }
+        leg.querySelector('h2').textContent = q.titulo || ''; leg.querySelector('h2').hidden = !q.titulo; leg.querySelector('p').textContent = q.texto; leg.classList.add('on');
+        P.forEach((x, j) => enche(j, j < n ? 1 : 0)); foi = 0; dura = LER((q.titulo || '') + q.texto) + (q.fenda || q.cair ? 900 : 0); livre = true;
       }
-      svg.innerHTML = h;
+      const passa = () => { if (livre && !acabou) vai(i + 1); };
+      const tecla = e => { if (acabou) return; if (e.key === 'Escape' && !e.isTrusted) e.preventDefault(); /* botão direito: não pula a cena */ else if (e.key === 'Escape') fechar(); else if (e.target.closest && e.target.closest('.ft-bts') && /^(Enter| )$/.test(e.key)) return; else if (/^p$/i.test(e.key)) pausa(); else if (/^(Enter| |ArrowRight)$/.test(e.key)) { if (!e.repeat) passa(); } else return; e.preventDefault(); e.stopImmediatePropagation(); };
+      d.addEventListener('click', e => { if (e.target.closest('.ft-pular')) fechar(); else if (e.target.closest('.ft-pausa')) pausa(); else if (parada) pausa(); else passa(); }); addEventListener('keydown', tecla, true); d.focus({ preventScroll: true }); requestAnimationFrame(() => d.classList.add('on')); vai(0); rel = requestAnimationFrame(anda);
     });
+  }
+  const escrever = L => L.map(q => ({ ...q, titulo: q.titulo && marcas(q.titulo), texto: marcas(q.texto) }));
+  // a cena de um capítulo ou de um final: a mesma pintura, uma frase depois da outra
+  function quadrosDe(k, bem, fim) {
+    const K = fim ? C.finais[k] : C.capitulos[k], n = `cena-${fim ? 'fim-' : ''}${k}-${versao(bem)}`, T = fim ? [K.texto] : K.abertura, cen = K.cenario || (Object.values(C.capitulos).find(x => x.bem.fim === k || x.mal.fim === k) || {}).cenario || C.capa;
+    const base = CENAS.has(n) ? { img: `../jogo/cenas/${n}.jpg?v=${ev}`, video: VIDEOS.has(n) ? `../jogo/cenas/${n}.mp4?v=${ev}` : '' } : { bg: cen, corpos: ['ataque', 'ataque'] };
+    return escrever(T.map((t, i) => ({ ...base, titulo: i ? '' : K.titulo, texto: t })));
+  }
+  const cenas = {
+    prologo: () => tocar(escrever(JO.prologo)),
+    capitulo: k => { marca(G.cenas, `${k}-${versao()}`); salvarG(); return tocar(quadrosDe(k, E.bem)); },
+    // o que mudou depois do duelo: quem venceu comemora, quem perdeu sente, e a história segue
+    resultado: () => { const t = E.trilha[E.trilha.length - 1], K = C.capitulos[t.cap], b = t.venceu === 'bem'; return tocar(escrever([{ bg: K.cenario, corpos: b ? ['vitoria', 'dor'] : ['dor', 'vitoria'], titulo: `${quemDe(t.venceu)} venceu`, texto: K[t.venceu].texto }])); },
+    final: k => { marca(G.finais, `${k}-${versao()}`); salvarG(); return tocar(quadrosDe(k, E.bem, true)); },
+    passagem: () => { const p = JO.passagens[C.id], r = reliquia(C); return p && r ? tocar(escrever(p[r.lado])) : Promise.resolve(); }, // da era que acabou para a seguinte
+    // o fim por enquanto: quem ficou com mais relíquias manda no domingo, e o tabuleiro mostra uma casa em branco (a próxima era)
+    epilogo: () => {
+      const n = contas(), g = n.Carlos > n.Virna ? 'Carlos' : 'Virna', p = outro(g), X = JO.epilogo, q = n[g] === n[p] ? X.empate : n[p] ? X.maioria : X.todas, R = ['Carlos', 'Virna'].map(x => n[g] === n[p] ? 'susto' : x === g ? 'vitoria' : 'dor');
+      const f = s => s.replace(/\{ganhou\}/g, g).replace(/\{perdeu\}/g, p).replace(/\{mais\}/g, n[g]).replace(/\{menos\}/g, n[p]).replace(/\{eras\}/g, MUNDOS.length);
+      return tocar(escrever([X.volta, { bg: 'varanda', rostos: R, titulo: f(q.titulo), texto: f(q.texto) }, ...X.fecho]));
+    },
+  };
+  // toca aqui e, na sala, também no outro aparelho
+  const cena = (qual, k) => { mostrou('cena', { qual, k }); return cenas[qual](k); };
+
+  /* ================= a entrada: sempre a mesma tela, com um botão grande que diz o que vai acontecer ================= */
+  let poeira = null;
+  function ligarPoeira(tela) {
+    if (poeira) cancelAnimationFrame(poeira);
+    const cx = tela.getContext('2d'), dpr = Math.min(2, devicePixelRatio || 1), tam = () => { tela.width = innerWidth * dpr; tela.height = innerHeight * dpr; }; tam(); addEventListener('resize', tam);
+    const P = Array.from({ length: 46 }, () => ({ x: Math.random(), y: Math.random(), r: .6 + Math.random() * 1.8, v: .004 + Math.random() * .01, d: Math.random() * 6.28 })); let t0 = performance.now();
+    const passo = agora => {
+      if (!tela.isConnected) { poeira = null; removeEventListener('resize', tam); return; }
+      const dt = Math.min(.05, (agora - t0) / 1000); t0 = agora; cx.clearRect(0, 0, tela.width, tela.height);
+      for (const p of P) { p.y -= p.v * dt * 5; p.d += dt * .4; p.x += Math.sin(p.d) * .0003; if (p.y < -.02) { p.y = 1.02; p.x = Math.random(); } cx.fillStyle = `rgba(240,225,200,${.3 * Math.min(1, (1 - p.y) * 3) * Math.min(1, p.y * 4)})`; cx.beginPath(); cx.arc(p.x * tela.width, p.y * tela.height, p.r * dpr, 0, 7); cx.fill(); }
+      poeira = requestAnimationFrame(passo);
+    };
+    poeira = requestAnimationFrame(passo);
+  }
+  function titulo() {
+    fecharTudo();
+    const comecou = MUNDOS.some(K => andamento(K)), acabou = !faltam().length, bem = E ? E.bem : 'Carlos', K = E && E.cap && C.capitulos[E.cap], n = contas();
+    const forte = !comecou ? ['Começar a história', 'Primeiro, quem fica do lado do bem e quem fica do lado do mal'] : acabou ? ['Rever o fim desta lenda', n.Carlos === n.Virna ? `Empate: ${n.Carlos} relíquias para cada um` : `${n.Carlos > n.Virna ? 'Carlos' : 'Virna'} está na frente: ${Math.max(n.Carlos, n.Virna)} a ${Math.min(n.Carlos, n.Virna)}`]
+      : K ? ['Continuar', `${nomeM(C)} · Capítulo ${K.n}: ${txt(K.titulo)}`] : E && E.fim ? ['Continuar', seguinte() ? `A caminho de: ${nomeM(seguinte())}` : ''] : ['Continuar', `${nomeM(C)} · escolher os lados`];
+    app.innerHTML = `<section class="tit"><div class="tit-bg" style="background-image:url('${cenarioUrl(K ? K.cenario : C.capa)}')"></div><canvas></canvas>
+      <div class="tit-duo">${corpoImg(bem, 'bem', C, 'bem')}${corpoImg(outro(bem), 'mal', C, 'mal')}</div>
+      <div class="tit-tx"><div class="sub">Modo História · Carlos contra Virna</div><h1>${esc(JO.titulo)}</h1><p>${esc(JO.resumo)}</p>
+        <div class="tit-rel">${MUNDOS.map(seloReliquia).join('')}</div>
+        <button class="bt forte" data-ir="principal">${ico('jogar')}<span>${esc(forte[0])}<small>${forte[1]}</small></span></button>
+        <nav>${online('bt fino')}<button class="bt fino" data-ir="galeria">${ico('galeria')} Galeria</button>${comecou ? `<button class="bt fino" data-ir="zerar">${ico('novo')} Começar do zero</button>` : ''}<a class="bt fino" href="../jogo/">${ico('sair')} ${SALA ? praMesa : 'Voltar para o menu'}</a></nav></div></section>`;
+    ligarPoeira(app.querySelector('canvas'));
+    on('principal', () => acabou ? fimDaJornada() : E ? tabuleiro(E.casa ? 'casa' : E.fim ? 'fim' : 'cap') : escolha());
+    on('galeria', galeria); on('zerar', zerar);
+    mostrou('titulo');
+  }
+  function zerar() {
+    const d = janela('marcar', `<div class="q"><h2>Começar do zero?</h2><p>Todas as eras voltam ao começo. As estrelas e a galeria continuam guardadas.</p><div class="acoes"><button class="bt forte" data-sim>Começar do zero</button><button class="bt" data-x>Voltar</button></div></div>`);
+    d.querySelector('[data-sim]').onclick = () => { d.remove(); for (const K of TODAS) localStorage.removeItem(chaveDe(K)); localStorage.removeItem(chaveJ); usar(MUNDOS[0].id); escolha(); };
+  }
+  async function fimDaJornada() { await cena('epilogo'); titulo(); }
+
+  /* ================= quem é quem: duas perguntas ================= */
+  function escolha(bem, eu) {
+    fecharTudo();
+    const antes = MUNDOS.map(andamento).filter(Boolean).pop(); bem = bem || (E || antes || {}).bem || 'Carlos'; eu = SALA ? SALA.eu : eu || (E || antes || {}).eu || 'Carlos';
+    const outraEra = MUNDOS.indexOf(C) > 0 || !!E, heroi = eu === bem;
+    fundoDe(cenarioUrl(C.capa));
+    const cartao = nome => { const l = nome === bem ? 'bem' : 'mal', h = C.habilidades && C.habilidades[l][nome]; return `<div class="qm ${l}"><div class="qm-fig">${corpoImg(nome, l)}</div><div><div class="sub">${papelDe(nome, l)} · ${nome === eu ? 'você' : oOutro}</div><b>${esc(C.papeis[l][nome])}</b><p>${esc(C.lema[l])}</p>${h ? `<p class="qm-hab">${desenhoDe(h.id, h.ico)} <b>${esc(h.nome)}.</b> ${esc(h.texto)}</p>` : ''}</div></div>`; };
+    const perg = (tit, k, ops) => `<div class="perg"><span>${tit}</span>${ops.map(([v, t, on]) => `<button class="${on ? 'on' : ''}" aria-pressed="${on}" data-${k}="${v}">${t}</button>`).join('')}</div>`;
+    app.innerHTML = `<section class="quem"><div class="sub">${esc(nomeM(C))} · ${esc(C.titulo)}</div><h1>${outraEra ? 'Quem é quem nesta era?' : 'Quem é quem?'}</h1>
+      <div class="pergs">${SALA ? '' : perg('Você joga com', 'eu', ['Carlos', 'Virna'].map(n => [n, n, n === eu]))}${perg(SALA ? 'Você é' : 'E será', 'papel', [['bem', papelDe(eu, 'bem', 1), heroi], ['mal', papelDe(eu, 'mal', 1), !heroi]])}</div>
+      <div class="qms">${cartao(bem)}${cartao(outro(bem))}</div>
+      <p class="quem-nota">O lado do mal sempre começa o duelo. Quem vencer decide o caminho no tabuleiro.${C.regraNova ? ` <b>${esc(C.regraNova.titulo)}:</b> ${esc(C.regraNova.texto)}` : ''}</p>
+      <div class="acoes"><button class="bt forte" data-ir="comecar">${ico('jogar')} Entrar no tabuleiro</button><button class="bt fino" data-ir="titulo">Voltar</button></div></section>`;
+    app.querySelectorAll('[data-eu]').forEach(b => b.onclick = () => { if (!CONV) escolha(heroi ? b.dataset.eu : outro(b.dataset.eu), b.dataset.eu); });
+    app.querySelectorAll('[data-papel]').forEach(b => b.onclick = () => { if (!CONV) escolha(b.dataset.papel === 'bem' ? eu : outro(eu), eu); });
+    on('comecar', () => comecar(bem, eu)); on('titulo', titulo);
+    mostrou('escolha', { bem });
+  }
+  async function comecar(bem, eu) {
+    const ant = MUNDOS[MUNDOS.indexOf(C) - 1], r = ant && reliquia(ant);
+    E = { bem, eu, cap: C.inicio, trilha: [], ganhos: { bem: [], mal: [] }, semente: novoSorteio(), bonus: r ? [{ pac: 500, quem: r.quem === bem ? 'bem' : 'mal' }] : [] }; salvar();
+    if (C === MUNDOS[0] && !viu().vistos.includes('prologo')) { marcarVisto('prologo'); await cena('prologo'); }
+    chegar();
+  }
+  // chegou a uma casa de capítulo: a cena toca por cima do tabuleiro já pronto e, no fim dela, está o painel com o "Duelar"
+  async function chegar() { tabuleiro('cap'); await cena('capitulo', E.cap); mostrou('tabuleiro', { modo: 'cap' }); }
+
+  /* ================= o tabuleiro ================= */
+  const lugarDe = k => { const n = C.capitulos[k].n, L = Object.keys(C.capitulos).filter(x => C.capitulos[x].n === n); return JO.lugar[n][L.indexOf(k)]; };
+  const RELIQ = [95.5, 47];
+  const curva = (a, b, t) => { const m = (a[0] + b[0]) / 2, u = 1 - t, B = (p0, p1, p2, p3) => u * u * u * p0 + 3 * u * u * t * p1 + 3 * u * t * t * p2 + t * t * t * p3; return [B(a[0], m, m, b[0]), B(a[1], a[1], b[1], b[1])]; };
+  const desvio = p => [p[0], p[1] + 10]; // os peões pisam na frente do lugar
+  const casaDe = () => { const c = E && E.casa; return c ? { ...c, ...JO.casas[C.id][C.capitulos[c.de].n - 1] } : null; };
+  function ondeEstao() {
+    if (!E) return desvio(lugarDe(C.inicio));
+    if (E.casa) return desvio(curva(lugarDe(E.casa.de), lugarDe(E.casa.para), .5));
+    if (E.cap) return desvio(lugarDe(E.cap));
+    const u = E.trilha[E.trilha.length - 1]; return u ? desvio(lugarDe(u.cap)) : desvio(lugarDe(C.inicio));
+  }
+  let placarUlt = '', modoAgora = '';
+  function tabuleiro(modo = 'cap', { cap = null, lado = null, parado = false } = {}) {
+    if (!E) return escolha();
+    modoAgora = modo;
+    const ja = app.querySelector('.tab');
+    // o mesmo tabuleiro continua na tela: só o painel e as marcas mudam
+    if (!ja || ja.dataset.c !== C.id) { fecharTudo(); app.innerHTML = `<section class="tab" data-c="${C.id}"><header class="tab-topo"></header><div class="tab-rolo"><div class="tab-mapa"></div></div><aside class="tab-lado"></aside></section>`; }
+    desenharTopo(); desenharMapa(); painel(modo, { cap, lado, parado });
+    if (modo !== 'no') mostrou('tabuleiro', { modo, lado });
+  }
+  function desenharTopo() {
+    const h = app.querySelector('.tab-topo');
+    h.innerHTML = `<button class="bt fino" data-ir="titulo">${ico('sair')} <span>Sair</span></button><nav>${MUNDOS.map((K, i) => {
+      const e = andamento(K), x = reliquia(K), m = JO.mundos[K.id];
+      return `<button data-mundo-i="${K.id}" class="${K === C ? 'on' : ''}" ${K === C ? 'aria-current="true"' : ''}>${desenho(m.des, '★')}<span><b>${esc(nomeM(K))}</b><small>${x ? `${esc(m.reliquia)} com ${x.quem}` : e && e.cap ? `Capítulo ${K.capitulos[e.cap].n} de 4` : e ? 'A caminho' : esc(m.era)}</small></span></button>`; }).join('<i>›</i>')}<i>›</i><span class="vem" title="${esc(JO.proxima)}"><b>?</b><span>Próxima era</span></span></nav><button class="bt fino" data-ir="galeria">${ico('galeria')} <span>Galeria</span></button>`;
+    const nv = h.querySelector('nav'), at = h.querySelector('nav .on'); if (nv.scrollWidth > nv.clientWidth) nv.scrollLeft = at.offsetLeft - nv.offsetLeft - (nv.clientWidth - at.offsetWidth) / 2;
+    h.querySelectorAll('[data-mundo-i]').forEach(b => b.onclick = () => { if (CONV || b.dataset.mundoI === C.id) return; const K = TODAS.find(x => x.id === b.dataset.mundoI); usar(K.id); if (E) tabuleiro(E.casa ? 'casa' : E.fim ? 'fim' : 'cap'); else escolha(); });
+    on('titulo', titulo); on('galeria', galeria);
+  }
+  function desenharMapa() {
+    const M = app.querySelector('.tab-mapa'), foi = new Map(E.trilha.map(t => [t.cap, t.venceu])), caps = Object.entries(C.capitulos), agora = E.casa ? null : E.cap;
+    const cam = (a, b, cls) => { const m = (a[0] + b[0]) / 2; return `<path class="${cls}" d="M${a[0]},${a[1]} C${m},${a[1]} ${m},${b[1]} ${b[0]},${b[1]}"/>`; };
+    let fio = '', casas = '';
+    for (const [k, K] of caps) for (const l of ['bem', 'mal']) {
+      const S = K[l], a = lugarDe(k), b = S.vai ? lugarDe(S.vai) : RELIQ, fez = foi.get(k) === l, perto = k === agora;
+      fio += cam(a, b, fez ? 'feito' : `${l}${perto ? ' perto' : ''}`);
+      if (S.vai && (fez || perto)) { const p = curva(a, b, .5), c = JO.casas[C.id][K.n - 1], pend = E.casa && E.casa.de === k; casas += `<div class="tab-casa ${fez && !pend ? 'foi' : ''}" style="left:${p[0]}%;top:${p[1]}%" title="${fez ? esc(c.titulo) : 'Uma parada no caminho'}">${fez ? desenho(c.ico, '?') : '?'}</div>`; }
+    }
+    const no = ([k, K]) => {
+      const p = lugarDe(k), v = foi.get(k), est = G.est[k] || 0, cls = k === agora ? 'agora' : v ? 'foi ' + v : 'longe';
+      return `<button class="tab-no ${cls}" data-no="${k}" style="left:${p[0]}%;top:${p[1]}%"><span class="lugar" style="background-image:url('${cenarioUrl(K.cenario)}')"></span><span class="placa"><b>${txt(K.titulo)}</b><small>${v ? `${quemDe(v)} venceu` : k === agora ? 'Vocês estão aqui' : `Capítulo ${K.n}`}${est ? ` · ${'★'.repeat(est)}` : ''}</small></span></button>`;
+    };
+    const x = reliquia(C), tab = `tab-${C.mundo}`;
+    M.innerHTML = `<div class="tab-fundo${temCenario(tab) ? ' pintado' : ''}" style="background-image:url('${cenarioUrl(temCenario(tab) ? tab : C.capa)}')"></div><svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">${fio}</svg>${caps.map(no).join('')}${casas}
+      <div class="tab-reliq ${x ? 'tem ' + x.lado : ''}" style="left:${RELIQ[0]}%;top:${RELIQ[1]}%">${desenho(JO.mundos[C.id].des, '★')}<b>${esc(relM(C))}</b></div>
+      ${['bem', 'mal'].map(l => `<div class="peao ${l}" data-p="${l}">${rosto(l, quemDe(l))}<b>${quemDe(l)}</b></div>`).join('')}
+      <div class="tab-leg"><span class="b">Se ${esc(E.bem)} vencer</span><span class="m">Se ${esc(outro(E.bem))} vencer</span><span class="f">Caminho feito</span></div>`;
+    M.querySelectorAll('[data-no]').forEach(b => b.onclick = () => { if (andando || CONV) return; const k = b.dataset.no; if (k === E.cap && !E.casa) return tabuleiro('cap'); painel('no', { cap: k }); });
+    porPeoes(ondeEstao()); rolar(ondeEstao(), false);
+  }
+  const porPeoes = p => app.querySelectorAll('.peao').forEach(e => { e.style.left = p[0] + '%'; e.style.top = p[1] + '%'; });
+  // no celular o tabuleiro é mais largo que a tela e acompanha os peões
+  function rolar(p, macio = true) { const r = app.querySelector('.tab-rolo'), m = r && r.firstElementChild; if (r && m.offsetWidth > r.clientWidth + 2) r.scrollTo({ left: m.offsetWidth * p[0] / 100 - r.clientWidth / 2, behavior: macio ? 'smooth' : 'auto' }); }
+  let andando = false;
+  // os dois andam pelo caminho, de t0 a t1 (0,5 = a casa do meio)
+  function andar(de, para, t0, t1) {
+    const a = lugarDe(de), b = lugarDe(para), D = matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 1500; andando = true; app.querySelector('.tab').classList.add('andando');
+    return new Promise(ok => { const ini = performance.now(), passo = agora => { const u = D ? Math.min(1, (agora - ini) / D) : 1, e = u < .5 ? 2 * u * u : 1 - (2 - 2 * u) ** 2 / 2, p = desvio(curva(a, b, t0 + (t1 - t0) * e)); if (!app.querySelector('.tab')) { andando = false; return ok(false); } porPeoes(p); rolar(p, false); app.querySelectorAll('.peao').forEach((x, i) => { x.style.setProperty('--pulo', `${-Math.abs(Math.sin(u * 5 * Math.PI + i * .7)) * 7 * (u < 1 ? 1 : 0)}px`); }); if (u < 1) requestAnimationFrame(passo); else { andando = false; const T = app.querySelector('.tab'); T && T.classList.remove('andando'); ok(true); } }; requestAnimationFrame(passo); });
+  }
+
+  /* o painel ao lado do tabuleiro: diz onde os dois estão e o que fazer agora (um botão grande por vez) */
+  // a linha das estrelas: vencer e os objetivos do capítulo
+  const linhasObj = (cap, feitos) => [['vencer', 'Vença o duelo'], ...(C.capitulos[cap].duelo.objetivos || []).map(o => [o, OBJETIVOS[o].texto])].map(([k, t]) => `<li class="${feitos.includes(k) ? 'on' : ''}"><span class="est ${feitos.includes(k) ? 'on' : ''}">★</span> ${esc(t)}</li>`).join('');
+  const efTexto = b => b.mao ? `${(CARTAS[b.mao] || {}).nome} na mão` : `+${b.pac} de Paciência`;
+  function bonusAgora() {
+    if (!E.bonus || !E.bonus.length) return ''; const u = E.trilha[E.trilha.length - 1], quem = b => b.quem === 'todos' ? 'Os dois' : b.quem === 'bem' || b.quem === 'mal' ? quemDe(b.quem) : u ? quemDe((b.quem === 'venceu') === (u.venceu === 'bem') ? 'bem' : 'mal') : '';
+    return `<div class="fato bonus"><h4><i>${ico('cartas')}</i>Trazido do caminho</h4>${E.bonus.map(b => `${esc(quem(b))}: ${esc(efTexto(b))}`).join('<br>')}</div>`;
+  }
+  // o botão que se aperta sozinho: enche no tempo de ler o painel; rolar, tocar no painel ou abrir uma janela cancela
+  let relS = 0;
+  function sozinho(k, dura) {
+    cancelAnimationFrame(relS); const b = app.querySelector(`[data-ir="${k}"]`), L = app.querySelector('.tl-corpo'); if (!b || CONV) return;
+    let foi = 0, antes = 0; const para = () => { cancelAnimationFrame(relS); b.classList.remove('enche'); L.removeEventListener('wheel', para); L.removeEventListener('pointerdown', para); };
+    b.classList.add('enche'); L.addEventListener('wheel', para, { passive: true }); L.addEventListener('pointerdown', para);
+    const passo = t => { if (!b.isConnected || b.closest('.espera')) return; if (document.querySelector('.mapa')) return para(); foi += document.hidden || cenaViva ? 0 : Math.min(120, t - (antes || t)); antes = t; b.style.setProperty('--p', Math.min(1, foi / dura)); if (foi >= dura) { para(); b.click(); } else relS = requestAnimationFrame(passo); };
+    relS = requestAnimationFrame(passo);
+  }
+  function painel(modo, { cap = null, lado = null, parado = false } = {}) {
+    const L = app.querySelector('.tab-lado'), local = /^(localhost|127\.0\.0\.1)$/.test(location.hostname);
+    const por = (corpo, pe) => { L.innerHTML = `<div class="tl-corpo">${corpo}</div><div class="tl-pe">${pe}</div>`; L.firstChild.scrollTop = 0; L.classList.remove('mudou'); void L.offsetWidth; L.classList.add('mudou'); };
+    const mini = (k, bem, fim) => { const n = `cena-${fim ? 'fim-' : ''}${k}-${versao(bem)}`; return CENAS.has(n) ? `<button class="tl-cena" data-rever aria-label="Rever a cena"><img src="../jogo/cenas/${n}.jpg?v=${ev}" alt=""><span>${ico('galeria')} Rever a cena</span></button>` : ''; };
+    const rever = (k, fim) => { const b = L.querySelector('[data-rever]'); if (b) b.onclick = () => tocar(quadrosDe(k, E.bem, fim)); };
+    if (modo === 'cap') {
+      const K = C.capitulos[E.cap], d = K.duelo, V = d.evento, mal = outro(E.bem), f = (ic, tit, corpo, x = '') => `<div class="fato"><h4><i>${ic}</i>${esc(tit)}${x ? `<small>${esc(x)}</small>` : ''}</h4>${corpo}</div>`;
+      const dl = (l, nome) => { const h = C.habilidades && C.habilidades[l][nome], b = baralho(l); return `<div class="tl-duel ${l}">${rosto(l, nome)}<span><b>${esc(C.papeis[l][nome])}</b><small>${papelDe(nome, l)}${l === 'bem' ? '' : ', começa o duelo'} · ${nome === E.eu ? 'você' : oOutro}</small>${b.estilo ? `<em>${esc(b.estilo)}</em>` : ''}${h ? `<span class="hab">${desenhoDe(h.id, h.ico)} <b>${esc(h.nome)}${/[?!]"?$/.test(h.nome) ? '' : ':'}</b> ${esc(h.texto)}</span>` : ''}</span></div>`; };
+      por(`<div class="sub">Capítulo ${K.n} de 4${K.final ? ` · vale ${esc(relM(C))}` : ''}</div><h2>${txt(K.titulo)}</h2>${mini(E.cap, E.bem)}${f(desenho('pergaminho', '★'), 'Neste duelo', esc(d.regra) + compensa(d))}${V ? f(desenhoDe(V.fx, V.ico), V.nome, esc(V.texto), `a cada ${V.cada} turnos`) : ''}${C.regraNova && d.termostato ? f(desenhoDe('termo', '★'), C.regraNova.titulo, esc(K.n > 1 && C.regraNova.curto || C.regraNova.texto)) : ''}${bonusAgora()}
+        <div class="tl-duels">${dl('mal', mal)}${dl('bem', E.bem)}</div>${f('★', 'Estrelas do capítulo', `<ul>${linhasObj(E.cap, G.obj[E.cap] || [])}</ul>`)}`,
+        CONV ? '<p class="tl-espera">Quem criou a sala começa o duelo.</p><button class="bt fino" data-ir="baralhos">Ver os baralhos</button>' : `<button class="bt forte" data-ir="duelar">${ico('jogar')} Duelar</button><button class="bt fino" data-ir="baralhos">${ico('cartas')} Ver os baralhos</button>${local ? '<button class="bt fino teste" data-ir="teste">Marcar o resultado</button>' : ''}`);
+      rever(E.cap); on('duelar', duelar); on('baralhos', () => verBaralhos(K));
+      on('teste', () => { const j = janela('marcar', `<div class="q"><div class="sub">Para testar a história</div><h2>Quem venceu este duelo?</h2><div class="acoes"><button class="bt" data-v="bem">${esc(E.bem)}, ${papelDe(E.bem, 'bem', 1)}</button><button class="bt" data-v="mal">${esc(mal)}, ${papelDe(mal, 'mal', 1)}</button><button class="bt fino" data-x>Fechar</button></div></div>`); j.querySelectorAll('[data-v]').forEach(b => b.onclick = () => { j.remove(); venceu(b.dataset.v); }); });
+    } else if (modo === 'resultado') {
+      const t = E.trilha[E.trilha.length - 1], K = C.capitulos[t.cap], S = K[t.venceu], g = (S.ganha || {})[t.venceu] || [];
+      por(`<div class="sub">Capítulo ${K.n} · ${txt(K.titulo)}</div><h2 class="vence ${t.venceu}">${quemDe(t.venceu)} venceu</h2><p class="tl-hist">${txt(S.texto)}</p>${placarUlt}${g.length ? `<div class="ganhou">${g.map(id => imgCarta(id, 'mini')).join('')}<div><div class="sub">${quemDe(t.venceu)} ganhou</div><b>${g.map(id => esc(CARTAS[id].nome)).join(', ')}</b><small>Fica no baralho até o fim desta era.</small></div></div>` : ''}`,
+        CONV ? '<p class="tl-espera">Quem criou a sala segue o caminho.</p>' : `<button class="bt forte" data-ir="seguir">Seguir o caminho</button><p class="tl-nota">Próxima parada: ${txt(C.capitulos[S.vai].titulo)}</p>`);
+      on('seguir', seguir); if (!parado) sozinho('seguir', 7000);
+    } else if (modo === 'casa') {
+      const c = casaDe(); if (!c) return painel('cap');
+      const op = (k, o) => `<button class="tl-op" data-op="${k}" ${CONV ? 'disabled' : ''}><b>${esc(o.nome)}</b><span>${esc(o.texto)}</span></button>`;
+      por(`<div class="sub">Uma parada no caminho</div><div class="tl-ico">${desenho(c.ico, '')}</div><h2>${esc(c.titulo)}</h2><p class="tl-hist">${esc(c.texto)}</p><div class="tl-ops">${op('a', c.a)}${op('b', c.b)}</div>`, CONV ? '<p class="tl-espera">Quem criou a sala escolhe por vocês dois.</p>' : '<p class="tl-nota">A escolha vale para o próximo duelo.</p>');
+      if (!CONV) L.querySelectorAll('[data-op]').forEach(b => b.onclick = () => escolherCasa(b.dataset.op));
+    } else if (modo === 'casa-feita') {
+      const c = casaDe(), o = c[lado]; por(`<div class="sub">${esc(c.titulo)}</div><div class="tl-ico">${desenho(c.ico, '')}</div><h2>${esc(o.nome)}</h2><p class="tl-hist">${esc(o.depois)}</p>${bonusAgora()}`, CONV ? '' : `<button class="bt forte" data-ir="seguir2">Continuar andando</button><p class="tl-nota">Próxima parada: ${txt(C.capitulos[c.para].titulo)}</p>`);
+      on('seguir2', chegarDaCasa); sozinho('seguir2', 5200);
+    } else if (modo === 'fim') {
+      const F = C.finais[E.fim], r = reliquia(C), prox = seguinte();
+      por(`<div class="sub">O fim desta era</div><h2 class="vence ${r.lado}">${txt(F.titulo)}</h2>${mini(E.fim, E.bem, true)}<div class="tl-reliq">${desenho(JO.mundos[C.id].des, '★')}<span><b>${esc(relM(C))}</b> ficou com ${r.quem}</span></div>${placarUlt}<p class="tl-hist">${txt(F.texto)}</p>`,
+        CONV ? '<p class="tl-espera">Quem criou a sala segue a história.</p>' : `<button class="bt forte" data-ir="passar">${prox ? `Seguir para: ${esc(nomeM(prox))}` : 'Ver o fim desta lenda'}</button><button class="bt fino" data-ir="denovo">${ico('novo')} Jogar esta era de novo</button>`);
+      rever(E.fim, true); on('passar', passar); on('denovo', () => escolha(E.bem, E.eu));
+    } else { // um lugar qualquer do tabuleiro
+      const K = C.capitulos[cap], t = E.trilha.find(x => x.cap === cap), de = Object.entries(C.capitulos).flatMap(([k, x]) => ['bem', 'mal'].filter(l => x[l].vai === cap).map(l => `<li>Se ${quemDe(l)} vencer em ${txt(x.titulo)}</li>`));
+      por(`<div class="sub">Capítulo ${K.n}</div><h2>${txt(K.titulo)}</h2>${t ? mini(cap, E.bem) : ''}${t ? `<p class="tl-hist">${txt(K[t.venceu].texto)}</p>` : `<div class="fato"><h4>Como se chega aqui</h4><ul>${de.join('')}</ul></div>`}<div class="fato"><h4><i>★</i>Estrelas do capítulo</h4><ul>${linhasObj(cap, G.obj[cap] || [])}</ul></div>`, `<button class="bt" data-ir="volta">Voltar para onde estamos</button>`);
+      if (t) rever(cap); on('volta', () => tabuleiro(modoAgora === 'no' ? 'cap' : modoAgora, { lado }));
+    }
+  }
+
+  /* ================= o caminho entre um capítulo e outro ================= */
+  async function seguir() {
+    const c = E.casa; if (!c || andando) return; mostrou('andar', { de: c.de, para: c.para, t: [0, .5], modo: 'casa' });
+    porPeoes(desvio(lugarDe(c.de))); app.querySelector('.tab-lado').classList.add('espera'); await andar(c.de, c.para, 0, .5); app.querySelector('.tab-lado').classList.remove('espera'); tabuleiro('casa');
+  }
+  function escolherCasa(k) { const c = casaDe(); if (!c || E.casa.fez) return; E.casa.fez = k; E.bonus = [...(E.bonus || []), ...c[k].ef]; salvar(); tabuleiro('casa-feita', { lado: k }); }
+  async function chegarDaCasa() {
+    const c = E.casa; if (!c || andando) return; mostrou('andar', { de: c.de, para: c.para, t: [.5, 1], modo: 'cap' });
+    app.querySelector('.tab-lado').classList.add('espera'); await andar(c.de, c.para, .5, 1); app.querySelector('.tab-lado').classList.remove('espera'); E.casa = null; salvar(); chegar();
+  }
+  // de um mundo para o outro: a fenda, as eras e quem é quem na próxima (ou o epílogo, depois do último)
+  async function passar() {
+    const prox = seguinte(); if (!prox) return fimDaJornada();
+    if (MUNDOS.indexOf(prox) === MUNDOS.indexOf(C) + 1 || !MUNDOS.slice(0, MUNDOS.indexOf(C)).includes(prox)) await cena('passagem');
+    const { bem, eu } = E; usar(prox.id); if (E) tabuleiro(E.casa ? 'casa' : E.fim ? 'fim' : 'cap'); else escolha(bem, eu);
+  }
+
+  // monta o duelo do capítulo (montarDuelo, o mesmo do teste do terminal) e abre a mesa; no fim o jogo volta para cá com o resultado
+  function duelar() {
+    const K = C.capitulos[E.cap], quando = Date.now(), ult = E.trilha[E.trilha.length - 1], mal = outro(E.bem);
+    const perdeu = ult ? (ult.venceu === 'bem' ? 'mal' : 'bem') : 'bem';
+    if (SALA && !SALA.pode) { avisar('A outra pessoa não está na sala. Volte para a sala e espere ela entrar.'); return; }
+    const doDuelo = E.semente; E.duelo = quando; E.semente = novoSorteio(); salvar();
+    const H = { ...montarDuelo(C, { cap: E.cap, bem: E.bem, eu: E.eu, ganhos: E.ganhos, perdeu, semente: doDuelo, bonus: E.bonus || [] }), quando, campanha: C.id,
+      titulo: txt(K.titulo),
+      // v161: a apresentação cara a cara (o papel de cada um e o que cada um diz)
+      papeis: { [E.bem]: C.papeis.bem[E.bem], [mal]: C.papeis.mal[mal] }, falas: { bem: K.falas ? marcas(K.falas.bem) : '', mal: K.falas ? marcas(K.falas.mal) : '' },
+      retratos: { [E.bem]: C.retratos.bem[E.bem], [mal]: C.retratos.mal[mal] },
+      objetivos: ['Vença o duelo', ...(K.duelo.objetivos || []).map(o => OBJETIVOS[o].texto)], objetivosId: K.duelo.objetivos || [] };
+    if (SALA) { mostrou('capitulo'); SALA.duelar(H); return; } // a mesa manda o duelo para os dois aparelhos
+    sessionStorage.setItem('duelo-historia-duelo', JSON.stringify(H));
+    sessionStorage.removeItem('duelo-historia-resultado');
+    cortina.classList.remove('abre'); setTimeout(() => (window.irPara ? irPara('../jogo/?historia') : (location.href = '../jogo/?historia')), 380);
+  }
+
+  /* ================= depois do duelo ================= */
+  // r = o resumo que a mesa mandou (só existe quando o duelo foi jogado)
+  async function venceu(lado, r) {
+    const cap = E.cap, K = C.capitulos[cap], S = K[lado], meu = ladoDe(E.eu) === lado; placarUlt = '';
+    if (r) {
+      const feitos = meu ? ['vencer', ...(K.duelo.objetivos || []).filter(o => OBJETIVOS[o].ok(r))] : [];
+      if (meu) { G.est[cap] = Math.max(G.est[cap] || 0, feitos.length); G.obj[cap] = [...new Set([...(G.obj[cap] || []), ...feitos])]; salvarG(); }
+      placarUlt = `<div class="placar-est"><div class="es">${estrelas(feitos.length, 1 + (K.duelo.objetivos || []).length)}</div><ul>${linhasObj(cap, feitos)}</ul></div>`;
+    }
+    E.trilha.push({ cap, venceu: lado }); E.duelo = null; E.bonus = []; E.casa = null; if (SALA) contado = E.trilha.length;
+    if (S.fim) { E.cap = null; E.fim = S.fim; salvar(); tabuleiro('fim'); mostrou('final'); await cenas.final(E.fim); return; }
+    E.ganhos[lado].push(...((S.ganha || {})[lado] || [])); E.cap = S.vai; E.casa = { de: cap, para: S.vai }; salvar();
+    tabuleiro('resultado', { parado: true }); mostrou('venceu', { lado }); porPeoes(desvio(lugarDe(cap)));
+    await cenas.resultado(); if (modoAgora === 'resultado' && E.casa && E.casa.de === cap) sozinho('seguir', 7000);
   }
 
   /* ================= galeria: as cenas dos capítulos e dos finais que já apareceram, nas duas versões ================= */
-  function galeria() {
+  function galeria() { galeriaDoMundo(C); }
+  // vê a galeria de qualquer mundo sem mexer no andamento aberto
+  function galeriaDoMundo(K0) {
+    const era = [C, E, G]; C = K0; E = andamento(C); G = galeriaDe(C);
     const quem = { c: 'Carlos no Bem', v: 'Virna no Bem' };
     const item = (k, K, v, fim) => {
       const abriu = (fim ? G.finais : G.cenas).includes(`${k}-${v}`), bem = v === 'c' ? 'Carlos' : 'Virna';
@@ -254,123 +458,13 @@
     const caps = Object.entries(C.capitulos).sort((a, b) => a[1].n - b[1].n), fins = Object.entries(C.finais);
     const n = G.cenas.length + G.finais.length, de = (caps.length + fins.length) * 2;
     const bloco = v => `<h3>${quem[v]}</h3><div class="grade">${caps.map(([k, K]) => item(k, K, v)).join('')}${fins.map(([k, K]) => item(k, K, v, true)).join('')}</div>`;
-    const d = janela('galeria', `<div class="q"><div class="topo"><div><div class="sub">${esc(C.titulo)} · ${n} de ${de}</div><h2>Galeria</h2></div><button class="bt fino" data-x>Fechar</button></div>${bloco('c')}${bloco('v')}</div>`);
-    d.querySelectorAll('[data-ver]').forEach(b => b.onclick = () => verCena(b.dataset.ver, b.dataset.v === 'c' ? 'Carlos' : 'Virna', !!b.dataset.fim));
+    const d = janela('galeria', `<div class="q"><div class="topo"><div><div class="sub">${esc(C.titulo)} · ${n} de ${de}</div><h2>Galeria</h2></div><nav class="abas">${MUNDOS.map(K => `<button class="${K === C ? 'on' : ''}" data-gm="${K.id}">${esc(nomeM(K))}</button>`).join('')}</nav><button class="bt fino" data-x>Fechar</button></div>${bloco('c')}${bloco('v')}</div>`);
+    [C, E, G] = era;
+    d.querySelectorAll('[data-gm]').forEach(b => b.onclick = () => { d.remove(); galeriaDoMundo(TODAS.find(K => K.id === b.dataset.gm)); });
+    d.querySelectorAll('[data-ver]').forEach(b => b.onclick = () => { const antes = [C, E]; C = K0; E = { ...(E || {}), bem: b.dataset.v === 'c' ? 'Carlos' : 'Virna' }; const q = quadrosDe(b.dataset.ver, E.bem, !!b.dataset.fim); [C, E] = antes; tocar(q); });
   }
   // o texto na versão de quem está no bem (a galeria mostra as duas)
   function txt2(s, bem) { const era = E; E = { ...(E || {}), bem }; const r = txt(s); E = era; return r; }
-  function verCena(k, bem, fim) {
-    const K = fim ? C.finais[k] : C.capitulos[k], d = document.createElement('div'); d.className = 'ver-cena';
-    d.innerHTML = `<figure>${cenaHtml(k, bem, { fim }) || `<div class="cena-cap"><img src="${ARTE(K.arte)}" alt=""></div>`}<figcaption>${txt2(K.titulo, bem)}<small>${txt2(fim ? K.texto : K.abertura[0], bem)}</small></figcaption></figure>`;
-    document.body.append(d);
-    const fechar = () => { d.remove(); removeEventListener('keydown', tecla, true); }, tecla = e => { if (e.key === 'Escape') { e.stopPropagation(); fechar(); } };
-    d.onclick = e => { if (!e.target.closest('video')) fechar(); }; addEventListener('keydown', tecla, true);
-  }
-
-  /* ================= quem fica de cada lado ================= */
-  function escolha(bem = 'Carlos', eu = 'Carlos') {
-    if (SALA) eu = SALA.eu;
-    mostrou('escolha', { bem });
-    const mal = outro(bem);
-    fundoDe(cenarioUrl(C.capa));
-    const hab = (lado, nome) => { const h = C.habilidades && C.habilidades[lado][nome]; return h ? `<small class="l-hab"><b>${desenhoDe(h.id, h.ico)} ${esc(h.nome)}</b>${esc(h.texto)}</small>` : ''; };
-    const painel = (lado, nome) => `<div class="lado ${lado}"><img src="${retrato(lado, nome)}" alt=""><div class="l-tx"><div class="tit">${nomeLado(lado)} · <span class="robo">${nome === eu ? 'você' : oOutro}</span></div><b>${esc(C.papeis[lado][nome])}</b><small>${esc(C.lema[lado])}</small>${hab(lado, nome)}</div></div>`;
-    app.innerHTML = `<div class="sub">${esc(C.titulo)}</div><h1 class="tit-lados">Quem fica de que lado?</h1>
-      <div class="cx entra escolha"><div class="lados">${painel('bem', bem)}<div class="troca"><button class="bt" data-ir="trocar" title="Trocar os lados" aria-label="Trocar os lados">${ico('trocar')}</button></div>${painel('mal', mal)}</div>
-        ${SALA ? '' : `<div class="eu">Você joga com <button class="${eu === 'Carlos' ? 'on' : ''}" data-eu="Carlos">Carlos</button><button class="${eu === 'Virna' ? 'on' : ''}" data-eu="Virna">Virna</button><span style="opacity:.7">· o outro lado é do robô</span></div>`}
-        <p class="regra">Cada capítulo é um duelo 1×1 <b>sem limite de jogadas</b> (só 1 Invocação Normal por turno, como no Yu-Gi-Oh). Quem vence decide para onde a história vai, e cada vitória põe cartas novas no baralho daquele lado.${C.regraNova ? ` <b>${esc(C.regraNova.titulo)}:</b> ${esc(C.regraNova.texto)}` : ''}</p>
-        <div class="acoes" style="justify-content:center"><button class="bt forte" data-ir="comecar">Começar</button><button class="bt fino" data-ir="capa">Voltar</button></div></div>`;
-    on('trocar', () => escolha(mal, eu));
-    app.querySelectorAll('[data-eu]').forEach(b => b.onclick = () => escolha(bem, b.dataset.eu));
-    on('comecar', () => comecar(bem, eu));
-    on('capa', capa);
-  }
-  function comecar(bem, eu) { E = { bem, eu, cap: C.inicio, trilha: [], ganhos: { bem: [], mal: [] }, semente: novoSorteio() }; salvar(); capitulo(); }
-
-  /* ================= capítulo ================= */
-  const trilha = () => `<div class="trilha">${E.trilha.map(t => `<i class="${t.venceu}">${C.capitulos[t.cap].n}. ${txt(C.capitulos[t.cap].titulo)}</i><em>›</em>`).join('')}${E.cap ? `<i class="agora">${C.capitulos[E.cap].n}. ${txt(C.capitulos[E.cap].titulo)}</i>` : ''}</div>`;
-  // a linha das estrelas: vencer e os objetivos do capítulo
-  const linhasObj = (cap, feitos) => [['vencer', 'Vença o duelo'], ...(C.capitulos[cap].duelo.objetivos || []).map(o => [o, OBJETIVOS[o].texto])]
-    .map(([k, t]) => `<li class="${feitos.includes(k) ? 'on' : ''}"><span class="est ${feitos.includes(k) ? 'on' : ''}">★</span> ${esc(t)}</li>`).join('');
-  // v163: o desenho de cada acontecimento e habilidade (o mesmo da mesa, em jogo/golpes), no lugar dos emojis
-  const desenho = (nome, reserva = '') => { const u = (window.GOLPES_ART || []).includes(nome) ? `../jogo/golpes/${nome}.webp?v=${window.GOLPES_V || 1}` : (window.GOLPES_SVG || {})[nome]; return u ? `<img class="des" src="${u}" alt="">` : reserva; };
-  const desenhoDe = (x, reserva) => desenho((window.ICONE_CAP || {})[x], reserva);
-  function fatos(K) {
-    const d = K.duelo, V = d.evento, f = (ico, tit, corpo, extra = '') => `<div class="fato"><h4><i>${ico}</i>${esc(tit)}${extra ? `<small>${esc(extra)}</small>` : ''}</h4>${corpo}</div>`;
-    return `<div class="fatos">${f(desenho('pergaminho', '📜'), 'Neste duelo', esc(d.regra))}${V ? f(desenhoDe(V.fx, V.ico), V.nome, esc(V.texto), `a cada ${V.cada} turnos`) : ''}${C.regraNova && d.termostato ? f(desenhoDe('termo', '🌡️'), C.regraNova.titulo, esc(K.n > 1 && C.regraNova.curto || C.regraNova.texto)) : ''}${f('★', 'Estrelas do capítulo', `<ul>${linhasObj(E.cap, G.obj[E.cap] || [])}</ul>`)}</div>`;
-  }
-  function capitulo() {
-    const K = C.capitulos[E.cap], bem = E.bem, mal = outro(bem);
-    fundoDe(temCenario(K.cenario) ? cenarioUrl(K.cenario) : ARTE(K.arte));
-    marca(G.cenas, `${E.cap}-${versao()}`); salvarG();
-    const duelista = (lado, nome) => { const h = C.habilidades && C.habilidades[lado][nome], b = baralho(lado); return `<div class="duelista ${lado}">${rosto(lado, nome)}<span><b>${esc(C.papeis[lado][nome])}</b><small>${nomeLado(lado)} · ${nome === E.eu ? 'você' : oOutro}</small>${b.estilo ? `<i class="estilo">${esc(b.estilo)}</i>` : ''}${h ? `<span class="hab" title="Uma vez por duelo. Carrega quando você perde 2000 de Paciência.">${desenhoDe(h.id, h.ico)} <b>${esc(h.nome)}${/[?!]"?$/.test(h.nome) ? "" : ":"}</b> ${esc(h.texto)}</span>` : ''}</span></div>`; };
-    const cena = cenaHtml(E.cap, bem);
-    app.innerHTML = `${trilha()}<div class="cx cap entra${cena ? ' com-cena' : ''}"><div class="lado-cena">${cena || `<img class="arte" src="${ARTE(K.arte)}" alt="">`}${fatos(K)}</div>
-      <div><div class="sub">Capítulo ${K.n}${K.final ? ' · o último duelo' : ''}</div><h2>${txt(K.titulo)}</h2>
-        ${K.abertura.map(p => `<p>${txt(p)}</p>`).join('')}
-        <div class="duelistas cheio">${duelista('bem', bem)}${duelista('mal', mal)}</div>
-        <div class="acoes"><button class="bt forte" data-ir="duelar">${ico('jogar')} Duelar</button><button class="bt fino" data-ir="baralhos">${ico('cartas')} Ver os baralhos</button><button class="bt fino" data-ir="capa">Sair</button>${/^(localhost|127\.0\.0\.1)$/.test(location.hostname) && !CONV ? '<button class="bt fino teste" data-ir="teste" title="Pula o duelo, para testar a história">Marcar o resultado</button>' : ''}</div>
-      </div></div>`;
-    on('teste', () => { const d = janela('marcar', `<div class="q"><div class="topo"><div><div class="sub">Para testar a história</div><h2>Quem venceu este duelo?</h2></div><button class="bt fino" data-x>Fechar</button></div><div class="acoes"><button class="bt" data-v="bem">${esc(bem)} (o Bem)</button><button class="bt" data-v="mal">${esc(mal)} (o Mal)</button></div></div>`); d.querySelectorAll('[data-v]').forEach(b => b.onclick = () => { d.remove(); venceu(b.dataset.v); }); });
-    on('duelar', duelar); on('capa', capa);
-    mostrou('capitulo');
-    on('baralhos', () => verBaralhos(K));
-    scrollTo({ top: 0, behavior: 'smooth' });
-  }
-  // monta o duelo do capítulo (montarDuelo, o mesmo do teste do terminal) e abre a mesa; no fim o jogo volta para cá com o resultado
-  function duelar() {
-    const K = C.capitulos[E.cap], quando = Date.now(), ult = E.trilha[E.trilha.length - 1], mal = outro(E.bem);
-    const perdeu = ult ? (ult.venceu === 'bem' ? 'mal' : 'bem') : 'bem';
-    if (SALA && !SALA.pode) { avisar('A outra pessoa não está na sala. Volte para a sala e espere ela entrar.'); return; }
-    const doDuelo = E.semente; E.duelo = quando; E.semente = novoSorteio(); salvar();
-    const H = { ...montarDuelo(C, { cap: E.cap, bem: E.bem, eu: E.eu, ganhos: E.ganhos, perdeu, semente: doDuelo }), quando, campanha: C.id,
-      titulo: txt(K.titulo),
-      abertura: (K.abertura || []).map(txt), // v128: a história contada em legendas na cena de abertura do duelo
-      // v161: a apresentação cara a cara antes dos dados (o papel de cada um e o que cada um diz)
-      papeis: { [E.bem]: C.papeis.bem[E.bem], [mal]: C.papeis.mal[mal] }, falas: { bem: K.falas ? marcas(K.falas.bem) : '', mal: K.falas ? marcas(K.falas.mal) : '' },
-      retratos: { [E.bem]: C.retratos.bem[E.bem], [mal]: C.retratos.mal[mal] },
-      objetivos: ['Vença o duelo', ...(K.duelo.objetivos || []).map(o => OBJETIVOS[o].texto)], objetivosId: K.duelo.objetivos || [] };
-    if (SALA) { mostrou('capitulo'); SALA.duelar(H); return; } // a mesa manda o duelo para os dois aparelhos
-    sessionStorage.setItem('duelo-historia-duelo', JSON.stringify(H));
-    sessionStorage.removeItem('duelo-historia-resultado');
-    document.body.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 350, fill: 'forwards' }).onfinish = () => { (window.irPara ? irPara('../jogo/?historia') : (location.href = '../jogo/?historia')); };
-  }
-
-  /* ================= depois do duelo ================= */
-  // r = o resumo que a mesa mandou (só existe quando o duelo foi jogado)
-  function venceu(lado, r) {
-    const cap = E.cap, K = C.capitulos[cap], S = K[lado], meu = ladoDe(E.eu) === lado;
-    let placar = '';
-    if (r) {
-      const feitos = meu ? ['vencer', ...(K.duelo.objetivos || []).filter(o => OBJETIVOS[o].ok(r))] : [];
-      if (meu) { G.est[cap] = Math.max(G.est[cap] || 0, feitos.length); G.obj[cap] = [...new Set([...(G.obj[cap] || []), ...feitos])]; salvarG(); }
-      placar = `<div class="placar-est"><div class="es">${estrelas(feitos.length, 1 + (K.duelo.objetivos || []).length)}</div><ul>${linhasObj(cap, feitos)}</ul></div>`;
-    }
-    E.trilha.push({ cap, venceu: lado }); E.duelo = null; if (SALA) contado = E.trilha.length;
-    if (S.fim) { E.cap = null; E.fim = S.fim; salvar(); return final(placar); }
-    const ganhou = (S.ganha || {})[lado] || [];
-    E.ganhos[lado].push(...ganhou);
-    E.cap = S.vai; salvar();
-    app.innerHTML = `${trilha()}<div class="cx entra"><div class="sub">Capítulo ${K.n} · ${txt(K.titulo)}</div><h2 class="vitoria-tit ${lado}">${lado === 'bem' ? 'O Bem venceu' : 'O Mal venceu'}</h2>
-      <div class="resultado ${lado}">${txt(S.texto)}</div>${placar}
-      ${ganhou.length ? `<div class="ganhou">${ganhou.map(id => imgCarta(id, 'mini')).join('')}<div><div class="sub">${nomeLado(lado)} ganhou</div><b style="font:700 19px/1.3 var(--f-tit)">${ganhou.map(id => esc(CARTAS[id].nome)).join(', ')}</b><div style="color:var(--txt2);font-size:16px">Fica no baralho até o fim da campanha.</div></div></div>` : ''}
-      <div class="acoes"><button class="bt forte" data-ir="prox">Próximo capítulo: ${txt(C.capitulos[S.vai].titulo)}</button><button class="bt fino" data-ir="mapa">Ver o mapa</button></div></div>`;
-    fundoDe(temCenario(K.cenario) ? cenarioUrl(K.cenario) : ARTE(K.arte));
-    on('prox', capitulo); on('mapa', mapa);
-    mostrou('venceu', { lado });
-  }
-  function final(placar = '') {
-    const F = C.finais[E.fim], ultimo = E.trilha[E.trilha.length - 1];
-    fundoDe(ARTE(F.arte));
-    marca(G.finais, `${E.fim}-${versao()}`); salvarG();
-    const cena = cenaHtml(E.fim, E.bem, { fim: true, cls: 'cena-fim' }); // v131: a cena do final (só Carlos e Virna)
-    app.innerHTML = `${trilha()}<div class="cx fim entra">${cena || `<img src="${ARTE(F.arte)}" alt="">`}<div class="f-tx"><div class="sub">Fim da campanha · ${new Set(G.finais.map(x => x.replace(/-[cv]$/, ''))).size} de ${Object.keys(C.finais).length} finais vistos</div><h2 class="vitoria-tit ${ultimo ? ultimo.venceu : ''}">${txt(F.titulo)}</h2><p>${txt(F.texto)}</p>${placar}
-      <div class="acoes"><button class="bt forte" data-ir="denovo">Jogar de novo</button><button class="bt" data-ir="trocar">Trocar os lados</button>${TODAS.length > 1 ? '<button class="bt" data-ir="campanhas">Outra campanha</button>' : ''}<button class="bt fino" data-ir="mapa">Mapa</button><button class="bt fino" data-ir="capa">Capa</button></div></div></div>`;
-    on('denovo', () => comecar(E.bem, E.eu));
-    on('trocar', () => escolha(outro(E.bem), E.eu));
-    on('campanhas', campanhas); on('mapa', mapa); on('capa', capa);
-    mostrou('final');
-  }
 
   /* ================= na sala online ================= */
   function avisar(t) { const d = document.createElement('div'); d.className = 'aviso-sala'; d.textContent = t; document.body.append(d); setTimeout(() => d.remove(), 4200); }
@@ -385,16 +479,17 @@
   let contado = 0; // quantos duelos já têm a página do resultado aberta aqui (com as estrelas de quem está neste aparelho)
   function acompanhar(m) {
     if (/^(venceu|final)$/.test(m.pag) && m.E && contado === m.E.trilha.length) return;
-    const pag = { campanhas, capa, escolha: () => escolha(m.bem), capitulo, venceu: () => paginaVenceu(m.lado), final: () => final() }[m.pag];
+    const pag = { titulo, escolha: () => escolha(m.bem), capitulo: () => tabuleiro('cap'), tabuleiro: () => tabuleiro(m.modo, { lado: m.lado }), cena: () => { if (E && !app.querySelector('.tab')) tabuleiro(E.casa ? 'casa' : E.fim ? 'fim' : 'cap'); cenas[m.qual](m.k); },
+      andar: async () => { if (!app.querySelector('.tab')) tabuleiro('casa'); await andar(m.de, m.para, ...m.t); }, venceu: () => paginaVenceu(m.lado), final: () => { tabuleiro('fim'); cenas.final(E.fim); } }[m.pag];
     if (!pag) return;
-    document.querySelectorAll('.mapa, .ver-cena').forEach(d => d.remove());
+    fecharTudo(); if (cenaViva) cenaViva.fechar(true);
     if (m.E && m.id) { const K = TODAS.find(k => k.id === m.id); if (K) localStorage.setItem(chaveDe(K), JSON.stringify(m.E)); }
     if (m.id) usar(m.id); if (!m.E) E = null;
     pag();
   }
   // a página do resultado, a partir do andamento já contado
   function paginaVenceu(lado) {
-    const t = E.trilha.pop(); E.ganhos[lado].splice(E.ganhos[lado].length - ((C.capitulos[t.cap][lado].ganha || {})[lado] || []).length);
+    if (E.fim) return tabuleiro('fim'); const t = E.trilha.pop(); E.ganhos[lado].splice(E.ganhos[lado].length - ((C.capitulos[t.cap][lado].ganha || {})[lado] || []).length);
     E.cap = t.cap; venceu(lado);
   }
   function naSala() {
@@ -407,26 +502,29 @@
     SALA.escutar(acompanhar);
     const conta = ult && E && E.cap === ult.cap && (CONV || E.duelo === ult.quando);
     if (CONV) {
-      const adiante = m && m.E && E && m.E.trilha.length > E.trilha.length && m.pag !== 'venceu' && m.pag !== 'final'; // quem conduz já passou da página do resultado
+      const adiante = m && m.E && E && m.E.trilha.length > E.trilha.length && !/^(venceu|final)$/.test(m.pag); // quem conduz já passou da página do resultado
       if (conta && !adiante) return venceu(ult.lado, ult.r);
       if (ult) creditar(ult);
       if (m) return acompanhar(m);
       app.innerHTML = '<div class="cx entra"><h2>Esperando a história começar…</h2></div>'; return;
     }
     if (conta) return venceu(ult.lado, ult.r);
-    if (m && m.pag === 'capitulo' && E && E.cap) return capitulo();
-    return campanhas();
+    if (m && m.pag === 'capitulo' && E && E.cap) return tabuleiro('cap');
+    return titulo();
   }
-  if (SALA) { naSala(); return; }
+  // a página aparece quando está pronta: a cortina preta do carregamento (e a da volta do duelo) abre uma vez só
+  const abrir = () => { const L = [...document.images].slice(0, 12); Promise.race([Promise.all([document.fonts ? document.fonts.ready : 0, ...L.map(x => x.decode ? x.decode().catch(() => { }) : 0)]), new Promise(r => setTimeout(r, 1400))]).then(() => cortina.classList.add('abre')); };
+  addEventListener('pageshow', e => { if (e.persisted) cortina.classList.add('abre'); });
+  if (SALA) { naSala(); abrir(); return; }
 
-  /* ================= começo: abre a campanha certa e, se voltou da mesa, aplica o resultado ================= */
-  const res = JSON.parse(sessionStorage.getItem('duelo-historia-resultado') || 'null');
+  /* ================= começo: vindo do menu, sempre a entrada; voltando da mesa, direto o resultado (ou o tabuleiro, se saiu no meio) ================= */
+  const res = JSON.parse(sessionStorage.getItem('duelo-historia-resultado') || 'null'), busca = new URLSearchParams(location.search);
   sessionStorage.removeItem('duelo-historia-resultado');
-  const pedida = new URLSearchParams(location.search).get('campanha'), guardada = localStorage.getItem(QUAL);
-  const comecou = TODAS.filter(K => andamento(K));
-  usar((res && res.campanha) || (TODAS.some(K => K.id === pedida) ? pedida : guardada || (comecou[0] || TODAS[0]).id));
+  const pedida = busca.get('campanha'), guardada = localStorage.getItem(QUAL), aberto = MUNDOS.find(K => { const e = andamento(K); return e && (e.cap || e.casa); });
+  usar((res && res.campanha) || (TODAS.some(K => K.id === pedida) ? pedida : TODAS.some(K => K.id === guardada) && andamento(TODAS.find(K => K.id === guardada)) ? guardada : (aberto || MUNDOS[0]).id));
   if (E && res && E.cap && res.cap === E.cap && res.quando === E.duelo && (res.lado === 'bem' || res.lado === 'mal')) venceu(res.lado, res.r);
-  else if (E && E.cap && E.duelo && !pedida) capitulo();
-  else if (TODAS.length > 1 && !comecou.length && !pedida && !guardada) campanhas(); // primeira vez no Modo História: escolhe a campanha
-  else capa();
+  else if (busca.has('volta') && E) tabuleiro(E.casa ? 'casa' : E.fim ? 'fim' : 'cap');
+  else titulo();
+  if (busca.has('volta')) history.replaceState(null, '', location.pathname);
+  abrir();
 })();

@@ -356,3 +356,28 @@ Não mexer, a não ser que o Carlos libere.
 - [x] Conferir se as regras batem com as cartas (27/12): `ferramentas/regras_teste.js`, 70 contas certas. Feito na v177.
 - [x] Mais histórias no Modo História (27/12): campanha 3, "Só Mais Uma", com 9 capítulos, 6 finais, a regra da Plateia e artes próprias. Feito na v178; falta o Carlos aprovar a história, os nomes e as falas, que foram inventados.
 - [x] **Regra fixa** (27/12): toda carta nova, inclusive da história, vai também para os duelos online e contra robôs. Feito na v177.
+- [x] Entrada do Modo História clara (27/12): tela de título com um botão só (Começar ou Continuar), depois "Quem é quem" e o tabuleiro. Feito na v179; falta o Carlos aprovar.
+- [x] Cenas que piscavam, pior ao clicar (27/12): um tocador só para todas, com as imagens prontas antes de aparecer e uma frase por clique. Feito na v179.
+- [x] Sem dados na história; o vilão sempre começa (27/12). Feito na v179.
+- [x] Reações mais bem colocadas, balões menores e um formato para cada reação (27/12): ao lado do campo, nunca por cima das cartas (no celular, sobre a borda do campo). Feito na v179.
+- [x] Hora de responder ao adversário (27/12): a mesa escurece, a jogada dele acende e as suas cartas sobem numa bandeja embaixo. Feito na v179.
+- [x] Efeito de derrota sem rabiscos (27/12): o campo se apaga e vira cinza; a trinca na tela saiu, e as rachaduras das casas são no máximo 3. Feito na v179.
+- [x] História com trajetória num tabuleiro e as três campanhas ligadas (27/12): "O Domingo das Três Relíquias". Feito na v179; falta o Carlos aprovar os textos, que foram inventados.
+- [ ] Artes próprias da jornada (tabuleiros pintados, fenda, eras, prólogo e epílogo): pedidos na PARTE 17 de `acervo/PROMPTS-HISTORIA.txt`. Por enquanto as cenas são montadas com as artes que já existem.
+- [x] Painel do capítulo cortado e confuso (27/12, com captura de tela): informações em blocos, rolagem própria e o botão Duelar sempre à vista. Feito na v180.
+- [x] Histórias corridas e automáticas ao entrar (27/12): as cenas passam sozinhas no tempo de ler, e o caminho segue sozinho depois do duelo e da parada; clicar só adianta, e dá para pausar ou pular. Feito na v180.
+- [x] Mais histórias, no jeito de lenda que sempre volta (27/12): a jornada virou "A Lenda do Domingo", sem número fixo de eras, e entrou a 4ª era, "O Último Pudim" (Russópolis, num futuro distante). Feito na v180; falta o Carlos aprovar a história, os nomes e as falas, que foram inventados.
+- [x] Artes próprias de "O Último Pudim" (27/12): cartas, 4 Sincros, fichas, 30 cenas, 16 poses e 8 cenários, da PARTE 18 de `acervo/PROMPTS-HISTORIA.txt`, já no jogo (`?v=246`).
+- [x] Tabuleiros pintados das cinco eras (28/12/2026, `?v=249`).
+- [x] Combustível sem medidor e efeitos pouco claros (28/12): medidores de Combustível e de Crescendo no painel, com o que cada um faz. Feito na v181.
+- [x] Coletânea fora do menu e sem acesso pelo jogo (28/12). Feito na v181; a pasta e os dados continuam guardados.
+- [x] Ícone em cima do perfil na mesa de 4 (28/12). Feito na v181.
+- [x] "Voltar ao menu" no menu do duelo (28/12). Feito na v181.
+- [x] Botão direito do mouse volta uma tela, como no Master Duel (28/12). Feito na v181.
+- [x] Sem o botão de ampliar o campo do adversário no 1x1 (28/12). Feito na v181.
+- [x] Baralho extra com animação, escolha mais rápida e materiais clicados no campo (28/12). Feito na v181.
+- [x] Aba de cartas travada e desorganizada (28/12): busca, filtros e seções. Feito na v181.
+- [x] Baralhos prontos por jogador e por tipo (28/12): 20 baralhos. Feito na v181; falta o Carlos aprovar nomes e descrições, que foram inventados.
+- [x] Cartas da história nos baralhos e no jogo normal (28/12): as 232 entram na Mistura, e 103 também estão nos baralhos prontos. Feito na v181.
+- [x] Mais Modo História (28/12): 5ª era, "O Bule Sem Fundo". Feito na v181; falta o Carlos aprovar a história, os nomes e as falas, que foram inventados.
+- [x] Artes de "O Bule Sem Fundo" (28/12/2026, `?v=249`): 28 cartas e Sincros, 30 cenas, 16 poses, 8 cenários e o tabuleiro. Falta o Carlos ver.

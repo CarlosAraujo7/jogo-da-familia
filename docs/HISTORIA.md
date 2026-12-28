@@ -198,3 +198,34 @@ Os prompts para o Gemini estão em `acervo/PROMPTS-HISTORIA.txt` (fora do Git): 
 3. ~~**Duelo de verdade entre os dois:** online.~~ Feito na v176.
 4. ~~**Efeitos de história na mesa:** fala dos personagens no começo e no fim do duelo, entrada especial dos chefes.~~ Feito na v161.
 5. **Mais campanhas:** a do Espaço entrou na v164, com artes provisórias (os pedidos definitivos estão na PARTE 11 de `acervo/PROMPTS-HISTORIA.txt`). A da Música entrou na v178, já com artes definitivas (PARTE 16).
+
+## A quarta era: "O Último Pudim" (Russópolis, v180, 27/12/2026)
+
+Num futuro distante, Russópolis só come pílula, e o último pudim do mundo mora num museu. Um dos dois é o herói de capa; o outro quer o pudim. São 9 capítulos e 6 finais, como nas outras.
+
+- **O Sinal no Céu** é a regra desta era (`S.sinal`, bloco SINAL do `motor.js`): acende 1 luz quando um Personagem seu é destruído e quando você perde Paciência em batalha. Com as 3 acesas, no começo do seu turno você compra 1 carta, os seus Personagens ganham 400 de ATQ até o fim do turno e as luzes se apagam. Ajuda quem está perdendo.
+- **Arquivos:** `historia/campanha-heroi.js`, `jogo/cartas-historia-heroi.js` (34 cartas, 1 ficha e 4 Sincros), `jogo/heroi-historia.js` (acontecimentos, habilidades, golpes e cenas) e `jogo/golpes/desenhos-heroi.js`.
+- **Artes de reserva:** cada carta tem `foto: [nova, reserva]`, e cada cenário tem `reserva`. A arte nova entra sozinha quando existir. Pedidos na PARTE 18; pacote com `acervo/pacote18.py`. As artes entraram em 27/12 (`?v=246`), com as alturas em `ROSTO` e os recortes em `ROSTOS`. Os tabuleiros pintados entraram em 28/12.
+- **Equilíbrio (300 duelos por capítulo e lado):** o bem vence de 45% a 70%.
+
+## A quinta era: "O Bule Sem Fundo" (a Vila Oculta do Cafezinho, v181, 28/12/2026)
+
+Num futuro tão distante que parece antigamente, uma vila na serra guarda um bule que nunca esvazia. O bem quer servir todo mundo. O mal quer o bule só para si: o Carlos para não dormir e terminar de ler três mil pergaminhos; a Virna porque ninguém devolve as xícaras dela.
+
+- **Sem regra própria, de propósito:** o Carlos reclamou de efeitos que não ficam claros. Só o acontecimento muda em cada lugar.
+- **Capítulos:** A Casa do Café Coado → Neblina no Bambuzal ou A Ponte de Corda → O Exame da Vila, O Mercado das Lanternas ou A Fonte Termal → O Templo dos Mil Degraus, A Cachoeira de Café ou O Ninho da Lhama Gigante. Seis finais.
+- **Equilíbrio** (150 a 400 duelos por capítulo e lado): o bem vence de 43% a 64%.
+- **Artes:** PARTE 19, no jogo desde 28/12 (`?v=249`), com `ROSTO` em `jogo/ninja-historia.js` e `ROSTOS` no `artes_jogo.py`. A reserva (`foto: [nova, reserva]`) só entra se faltar um arquivo.
+
+## A jornada: "A Lenda do Domingo" (v179 e v180, 27/12/2026)
+
+As campanhas são uma lenda só, no jeito de Zelda: em toda era os dois ressurgem, um do bem e outro do mal, com uma relíquia no meio. Ordem de hoje: O Reino (a Senha), A Nave (o Controle), A Turnê (o Microfone), Russópolis (o Último Pudim) e A Vila do Cafezinho (o Bule). Sempre cabe uma era nova no fim. O epílogo conta quem ficou com mais relíquias, com texto para empate.
+
+- **Corrida e automática (v180):** as cenas passam sozinhas (`tocar`), e depois do duelo e da parada o caminho segue sozinho (`sozinho`). Clicar adianta; há Pausar e Pular; rolar o painel cancela a contagem. A escolha da parada e o Duelar continuam com a pessoa.
+
+- **Caminho da tela:** título → quem é quem → cena → tabuleiro → duelo → resultado no tabuleiro → parada → próximo lugar. No fim de cada mundo, uma passagem (a fenda, "e muitas eras se passaram", de paz ou de trevas, conforme quem venceu) leva os dois ao seguinte; depois do último vem o epílogo.
+- **Paradas:** entre dois capítulos há uma casa com uma escolha que vale para o próximo duelo (Paciência a mais ou uma carta na mão).
+- **Sem dados:** o vilão sempre começa. O equilíbrio de cada capítulo se acerta com a Paciência a mais do vilão (`comeca`) e, na Ponte, com uma carta na mão dele (`maoInicial`).
+- **Online:** quem criou a sala conduz (cenas, escolhas e passos); o outro acompanha tudo ao mesmo tempo.
+- **Arquivos:** textos em `historia/jornada.js`, telas em `historia/historia.js`, estilo em `historia/tabuleiro.css`. Um mundo novo precisa de entrada em `ordem`, `mundos`, `lugar`, `casas` e `passagens`.
+- **Tabuleiro pintado:** se existir o cenário largo `tab-<mundo>`, ele entra sozinho no lugar do fundo borrado.

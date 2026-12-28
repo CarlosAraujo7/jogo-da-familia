@@ -3,7 +3,7 @@
      É um canvas em meia resolução, a 30 quadros por segundo; cede a vez aos efeitos e se simplifica se a máquina não aguenta.
    - Retratos em traje no painel de cada um, que mudam de expressão com o que acontece.
    - Falas curtas num balão junto do retrato, por mundo, pessoa, lado e situação (falas-historia.js).
-   - Cara a cara: os dois se apresentam antes dos dados.
+   - Cara a cara: os dois se apresentam antes do duelo.
    - Clímax: com a Paciência no fim, as bordas da mesa escurecem (sem piscar) e a música aperta. */
 window.ImersaoHistoria = function (T) {
   const TAU = Math.PI * 2, rnd = Math.random, entre = (a, b) => a + rnd() * (b - a), lim = (v, a, b) => Math.max(a, Math.min(b, v));
@@ -46,6 +46,20 @@ window.ImersaoHistoria = function (T) {
     'musica-palco': { luz: [[20, 0, 11, 84, -.22, '255,196,120', .13], [40, 0, 10, 84, -.08, '226,150,255', .11], [60, 0, 10, 84, .08, '255,150,170', .11], [80, 0, 11, 84, .22, '255,196,120', .13]], nevoa: ['216,196,236', 6, 66, 98, .12], cai: ['papel', 7, .8], po: ['255,230,196', 22, .34] },
     'musica-apagao': { nevoa: ['120,132,170', 5, 60, 98, .1], po: ['200,214,250', 16, .28], luz: [[50, 10, 14, 80, .1, '255,240,190', .1]] },
     'musica-condominio': { po: ['255,226,180', 16, .28], luz: [[18, 0, 10, 70, -.08, '255,216,150', .09], [82, 0, 10, 70, .08, '255,216,150', .09]] },
+    // v180: Russópolis
+    // v181: a Vila do Cafezinho
+    'ninja-casa': { luz: [[30, 0, 12, 66, -.12, '255,226,178', .09]], po: ['255,232,196', 14, .26] }, 'ninVila': { nuvens: 2, cai: ['folha', 6, 1], po: ['255,240,210', 14, .26] }, 'ninTreino': { nuvens: 2, cai: ['folha', 6, 1], po: ['240,232,206', 16, .28] },
+    'ninja-bambuzal': { nevoa: ['222,234,224', 7, 30, 88, .14], cai: ['folha', 7, 1] }, 'ninja-ponte': { nuvens: 3, nevoa: ['226,232,238', 6, 54, 96, .13], cai: ['folha', 5, 1] },
+    'ninja-mercado': { po: ['255,214,150', 22, .34], luz: [[50, 0, 16, 60, 0, '255,206,140', .08]] }, 'ninja-fonte': { nevoa: ['238,242,240', 7, 40, 92, .16] },
+    'ninja-templo': { nuvens: 3, cai: ['folha', 6, 1], po: ['255,240,214', 12, .24] }, 'ninja-cachoeira': { nevoa: ['238,222,204', 7, 34, 84, .14], po: ['255,232,204', 12, .24] }, 'ninja-montanha': { nuvens: 4, nevoa: ['230,236,244', 5, 60, 98, .12] },
+    'heroi-museu': { luz: [[30, 0, 10, 66, -.1, '214,226,255', .09], [70, 0, 10, 66, .1, '214,226,255', .09]], po: ['226,232,250', 14, .24] },
+    'heroi-telhados': { nuvens: 3, cai: ['papel', 5, .8], po: ['214,222,250', 14, .24] },
+    'heroi-metro': { luz: [[25, 0, 9, 60, 0, '255,236,196', .09], [75, 0, 9, 60, 0, '255,236,196', .09]], po: ['230,226,214', 12, .22] },
+    'heroi-feira': { nuvens: 2, po: ['255,240,206', 18, .32] },
+    'heroi-cofre': { luz: [[50, 0, 16, 70, 0, '255,222,150', .1]], po: ['255,226,150', 20, .34] },
+    'heroi-arranhaCeu': { nuvens: 4, nevoa: ['176,190,220', 6, 30, 90, .1], po: ['206,218,246', 16, .26] },
+    'heroi-represa': { nevoa: ['255,206,130', 6, 44, 80, .1], po: ['255,220,150', 20, .34] },
+    'heroi-vulcao': { nevoa: ['216,110,70', 5, 62, 98, .1], brasas: [[24, 70, 6], [50, 78, 6], [76, 70, 6]], po: ['255,190,140', 16, .3] },
   };
   const FOGO = {
     lareira: { n: 11, halo: .3, raio: 3.4, luz: '255,150,56', miolo: '255,214,120', ponta: '255,120,34', vel: .62, forca: .42 },
@@ -183,8 +197,6 @@ window.ImersaoHistoria = function (T) {
   function carregar() { const S = T.S(); if (!S || carregados === S) return; carregados = S; for (const P of S.jogadores) for (const j of ['calma', 'dor', 'susto', 'vitoria', 'ataque']) { const u = arteRosto(P, j); if (u) new Image().src = u; } }
 
   /* ================= falas ================= */
-  // o balão fica do tamanho do texto já quebrado em linhas (sem sobra de um lado)
-  function justa(el) { const r = document.createRange(); r.selectNodeContents(el); const w = r.getBoundingClientRect().width / (el.getBoundingClientRect().width / el.offsetWidth || 1); if (w) { el.style.boxSizing = 'content-box'; el.style.width = Math.ceil(w + 1) + 'px'; } }
   const voltas = new Map(); let ultima = -1e9;
   function frase(P, sit) {
     const h = T.S().historia, F = window.FALAS_HIST || {}, M = (h ? F[h.mundo] || F.fantasia : 0) || {}; let L = !h ? (F.familia || {})[sit] : ((M[(P.nome || '').split(/[ ,]/)[0]] || {})[ladoDe(P)] || {})[sit];
@@ -194,59 +206,43 @@ window.ImersaoHistoria = function (T) {
     const k = P.id + sit + L.length; let v = voltas.get(k); if (!v || !v.length) { v = lista(L.length, i => i).sort(() => rnd() - .5); voltas.set(k, v); }
     return L[v.pop()];
   }
-  /* um balão junto do retrato. Não segura o jogo e não cobre o campo; uma fala a cada ~6 s, a não ser as importantes */
-  /* v169: cada pessoa tem o seu balão. O de um não tira o do outro, e quem já está falando termina a frase: a fala importante
-     espera a vez, a outra se perde. O balão também espera o quadro grande de reação da mesma pessoa sair. */
-  const falando = new Map(); // id → até quando
-  // v172: toda fala vem com o rosto de quem fala. O jeito do rosto segue o assunto da frase
+  /* v179: a fala usa o mesmo desenho das reações (baloes.js): o rosto de quem fala e um balão com a forma do assunto, na margem ao lado do campo.
+     Uma fala a cada ~9 s, a não ser as importantes, que esperam a vez da pessoa. */
   const JEITO_FALA = { dor: 'dor', perdeChefe: 'dor', derrota: 'dor', saiu: 'dor', critico: 'susto', anulado: 'susto', susto: 'susto', forte: 'susto', plateiaDireto: 'susto', plateiaSaiu: 'susto' };
-  function rostoFala(P, sit) {
-    const j = JEITO_FALA[sit] || 'vitoria'; if (T.S().historia) return arteRosto(P, sit === 'direto' || sit === 'chefe' ? 'ataque' : j);
+  const BALAO_FALA = { dor: 'dor', perdeChefe: 'dor', derrota: 'dor', saiu: 'dor', critico: 'susto', anulado: 'susto', susto: 'susto', forte: 'susto', plateiaDireto: 'susto', plateiaSaiu: 'susto', direto: 'ataque', chefe: 'ataque', ataca: 'ataque', indireta: 'vitoria', vitoria: 'vitoria', sincro: 'vitoria', cura: 'vitoria', vez: 'pensa', plateiaLider: 'pensa' };
+  function rostoDe(P, j) {
+    if (T.S().historia) return arteRosto(P, j);
     const q = semAcento(P.nome), a = [T.cfg().mundo === 'fantasia' ? '' : `casa-${q}-${j}`, `${q}-${j}`].find(x => x && (window.REACOES || []).includes(x)); return a ? `reacoes/${a}.jpg?v=${window.CAMPOS_V || 1}` : '';
   }
-  function fala(P, sit, { forte = false, chance = 1, espera = 0, texto = '', vezes = 6, plateia = false } = {}) {
+  const rostoFala = (P, sit) => rostoDe(P, T.S().historia && (sit === 'direto' || sit === 'chefe') ? 'ataque' : JEITO_FALA[sit] || 'vitoria');
+  function fala(P, sit, { forte = false, chance = 1, espera = 0, texto = '', vezes = 5, plateia = false } = {}) {
     if (!P || !ligado('falasHist') || (chance < 1 && rnd() > chance)) return;
     if (espera) { setTimeout(() => fala(P, sit, { forte, texto, vezes, plateia }), tempo(espera)); return; }
-    const agora = performance.now(), mesa4 = T.S() && T.S().jogadores.length > 2; if (!forte && !plateia && agora - ultima < (mesa4 ? 4200 : 6000)) return;
-    const S = T.S(); if (!S || S.fim || (P.fora && sit !== 'saiu')) return;
-    const ocupado = Math.max(falando.get(P.id) || 0, document.querySelector(`.reacao-pc[data-de="${P.id}"]`) ? agora + 500 : 0);
-    if (agora < ocupado) { if (forte && vezes > 0) setTimeout(() => fala(P, sit, { forte, texto, vezes: vezes - 1 }), Math.min(1500, ocupado - agora + 120)); return; }
-    const el = T.elJog(P), pn = el && (el.classList.contains('meu-info') ? el : el.querySelector('.op-cab')); if (!pn) return;
-    // já tem alguém falando grande (pose de corpo inteiro, cena ou entrada de chefe): a fala importante espera, a outra se perde
-    if (document.querySelector('.cena-hist,.cara-hist,.chefe-entra,.reacao-corpo.' + (P.id === T.eu() ? 'meu' : 'deles'))) { if (forte && vezes > 0) setTimeout(() => fala(P, sit, { forte, texto, vezes: vezes - 1 }), 700); return; }
+    const S = T.S(), agora = performance.now(); if (!S || S.fim || (P.fora && sit !== 'saiu')) return;
+    if (!forte && !plateia && agora - ultima < (S.jogadores.length > 2 ? 6000 : 9000)) return;
+    const outraVez = () => { if (forte && vezes > 0) setTimeout(() => fala(P, sit, { forte, texto, vezes: vezes - 1 }), 800); };
+    if (T.BAL.ocupado(P.id)) return outraVez();
     const txt = texto || frase(P, sit); if (!txt) return;
-    ultima = agora;
-    const meu = P.id === T.eu(), r = pn.getBoundingClientRect(), d = document.createElement('div');
-    u = rostoFala(P, sit); d.className = 'fala-hist ' + (meu ? 'meu' : 'deles') + (u ? ' com-rosto' : '') + (mesa4 ? ' m4' : '');
-    d.innerHTML = (u ? `<img class="fh-rosto" src="${u}" alt="">` : '') + `<div class="fh-txt">${T.esc(txt)}</div>`;
-    // o botão da habilidade fica colado no painel: o balão sai depois dele, para não tampar
-    const hb = document.querySelector('.mesa .cap-hab.' + (meu ? 'meu' : 'deles')), h = hb && hb.getBoundingClientRect(), tem = h && h.height, topo = tem ? Math.min(r.top, h.top) : r.top, base = tem ? Math.max(r.bottom, h.bottom) : r.bottom;
-    if (meu) d.style.cssText = `left:${r.left + 6}px;bottom:${T.VH() - topo + 14}px`; else d.style.cssText = `right:${T.VW() - r.right + 6}px;top:${base + 14}px`;
-    d.style.setProperty('--cor', (el.style.getPropertyValue('--cor') || '').trim() || '#d9b26a'); document.body.append(d); justa(d.querySelector('.fh-txt'));
-    // na mesa de 3 e 4 a fala sai de baixo do campo de quem falou, para não tampar as cartas dele
-    if (mesa4 && !meu) { const c = el.querySelector('.op-campo'), b = c && c.getBoundingClientRect(); if (b) { d.style.right = 'auto'; d.style.left = Math.max(12, Math.min(T.VW() - d.offsetWidth - 12, b.left + b.width / 2 - d.offsetWidth / 2)) + 'px'; d.style.top = b.bottom + 14 + 'px'; } }
-    const D = lim(1600 + txt.length * 58, 2600, 5000), y = meu ? 8 : -8;
-    falando.set(P.id, agora + D);
-    d.animate([{ opacity: 0, transform: `translateY(${y}px) scale(.94)`, easing: 'cubic-bezier(.2,.8,.3,1)' }, { opacity: 1, transform: 'none', offset: 190 / D }, { opacity: 1, transform: 'none', offset: 1 - 200 / D }, { opacity: 0, transform: `translateY(${y * .5}px)` }], { duration: D, fill: 'both' }).finished.then(() => d.remove(), () => d.remove());
+    if (T.BAL.reagir(P, { tipo: BALAO_FALA[sit] || 'fala', txt, rosto: rostoFala(P, sit), peso: forte ? 2 : 1 })) ultima = agora; else { texto = txt; outraVez(); }
   }
   // a frase grande das poses de corpo inteiro também sai daqui
   const fraseGrande = (P, jeito) => T.hist() ? frase(P, { ataque: 'direto', confiante: 'vez' }[jeito] || jeito) : '';
 
   /* ================= cara a cara ================= */
-  /* Antes dos dados: os dois entram em traje, cada um do seu lado da mesa, com o papel e uma fala do capítulo. Um clique pula. */
+  /* Antes do duelo: os dois entram em traje, cada um do seu lado da mesa, com o papel e uma fala do capítulo. Um clique pula. */
   // por pose: a borda do balão a partir do meio da figura e a altura da base dele, em vh (acima do braço, do cetro ou da gata), e quem já está desenhado olhando para a direita
-  const BALAO = { 'carlos-bem': [9.2, 33], 'carlos-mal': [7, 22.6], 'virna-bem': [11.2, 21.4], 'virna-mal': [4.6, 20.6], 'espaco-carlos-bem': [9.8, 25], 'espaco-carlos-mal': [9.8, 25], 'espaco-virna-bem': [11.6, 22.8], 'espaco-virna-mal': [11.6, 22.8], 'musica-carlos-bem': [10, 26], 'musica-carlos-mal': [10, 26], 'musica-virna-bem': [10.6, 24], 'musica-virna-mal': [10.6, 24], carta: [27, 44] }, OLHA_DIREITA = new Set(['virna-bem']);
+  const BALAO = { 'carlos-bem': [9.2, 33], 'carlos-mal': [7, 22.6], 'virna-bem': [11.2, 21.4], 'virna-mal': [4.6, 20.6], 'espaco-carlos-bem': [9.8, 25], 'espaco-carlos-mal': [9.8, 25], 'espaco-virna-bem': [11.6, 22.8], 'espaco-virna-mal': [11.6, 22.8], 'musica-carlos-bem': [10, 26], 'musica-carlos-mal': [10, 26], 'musica-virna-bem': [10.6, 24], 'musica-virna-mal': [10.6, 24], 'heroi-carlos-bem': [10, 26], 'heroi-carlos-mal': [10, 26], 'heroi-virna-bem': [10.6, 24], 'heroi-virna-mal': [10.6, 24], carta: [27, 44] }, OLHA_DIREITA = new Set(['virna-bem']);
   let apresentado = null;
-  async function apresentar() {
+  async function apresentar(pronto = () => { }) {
     const S = T.S(), h = S && S.historia; if (!h || !ligado('apresentaHist') || apresentado === S) return; apresentado = S;
     const eu = S.jogadores[T.eu()], ele = S.jogadores.find(P => P !== eu), m = mundoDe(), pose = P => `${m === 'fantasia' ? '' : m + '-'}${semAcento(P.nome)}-${ladoDe(P)}`, arte = P => { const a = `corpo-${pose(P)}-ataque`; return window.CORPOS && CORPOS.includes(a) ? `reacoes/${a}.webp?v=${window.CORPOS_V || 1}` : h.retratos && h.retratos[P.nome] ? T.urlArte(h.retratos[P.nome]) : ''; };
     const A = arte(eu), B = arte(ele); if (!A || !B) return;
     const corpo = !/artes\//.test(A), papel = P => { const t = (h.papeis || {})[P.nome] || P.nome, k = t.indexOf(','); return [k < 0 ? t : t.slice(0, k), k < 0 ? '' : t.slice(k + 1).trim()]; };
     const lado = (P, url, onde) => { const [n, p] = papel(P); return `<div class="cc-lado ${onde} ${ladoDe(P)}"><i class="cc-luz"></i><div class="cc-arte${corpo ? '' : ' carta-arte'}${corpo && (onde === 'esq') !== OLHA_DIREITA.has(pose(P)) ? ' espelha' : ''}"><img src="${url}" alt=""></div><div class="cc-nome"><b>${T.esc(n)}</b><span>${T.esc(p)}</span></div></div>`; };
     const d = document.createElement('div'); d.className = 'cara-hist';
-    d.innerHTML = `${lado(eu, A, 'esq')}${lado(ele, B, 'dir')}<i class="cc-corte"></i><div class="cc-titulo"><small>${T.esc(h.capitulo || '')}</small><b>${T.esc(h.titulo || '')}</b></div>`;
+    d.innerHTML = `${lado(eu, A, 'esq')}${lado(ele, B, 'dir')}<i class="cc-corte"></i>`;
     await Promise.race([Promise.all([...d.querySelectorAll('img')].map(i => i.decode ? i.decode().catch(() => { }) : 0)), new Promise(r => setTimeout(r, 700))]);
-    document.body.append(d); som('golpeFaixa', 'luz');
+    document.body.append(d); pronto(); som('golpeFaixa', 'luz');
     let pular; const pulo = new Promise(r => pular = r), tecla = e => { if (e.key === 'Escape' || e.key === 'Enter' || e.key === ' ') pular(); };
     addEventListener('keydown', tecla); d.addEventListener('click', () => pular());
     const espera = ms => Promise.race([new Promise(r => setTimeout(r, tempo(ms))), pulo]);
@@ -259,14 +255,13 @@ window.ImersaoHistoria = function (T) {
       q('.cc-nome', [{ transform: `translateX(${s * 60}px)`, opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 420, delay: 380 });
     });
     d.querySelector('.cc-corte').animate([{ transform: 'scaleY(0)' }, { transform: 'none' }], { duration: tempo(460), delay: tempo(120), easing: 'cubic-bezier(.2,.8,.2,1)', fill: 'backwards' });
-    d.querySelector('.cc-titulo').animate([{ opacity: 0, transform: 'translate(-50%,-14px)' }, { opacity: 1, transform: 'translate(-50%,0)' }], { duration: tempo(420), delay: tempo(300), easing: 'ease-out', fill: 'backwards' });
     await espera(900);
     // quem provoca é o lado do mal; o lado do bem responde
     const ordem = [eu, ele].sort((a, b) => (ladoDe(a) === 'mal' ? 0 : 1) - (ladoDe(b) === 'mal' ? 0 : 1));
     for (const P of ordem) {
       const txt = ((h.falas || {})[ladoDe(P)] || '') || frase(P, 'vez'); if (!txt || saiu) break;
       const f = document.createElement('p'), [bx, by] = BALAO[corpo ? pose(P) : 'carta'] || BALAO.carta;
-      f.className = `cc-fala ${P === eu ? 'esq' : 'dir'}${txt.length > 52 ? ' longa' : ''}`; f.textContent = txt; f.style.cssText = `--x:${bx}vh;--y:${by}vh`; d.append(f); justa(f);
+      f.className = `cc-fala ${P === eu ? 'esq' : 'dir'}${txt.length > 52 ? ' longa' : ''}`; f.style.cssText = `--x:${bx}vh;--y:${by}vh`; const b = T.BAL.balao(txt, ladoDe(P) === 'mal' ? 'ataque' : 'fala'); f.append(b); d.append(f); T.BAL.vestir(b, document.documentElement.classList.contains('cel') ? 'cima' : P === eu ? 'esq' : 'dir');
       f.animate([{ opacity: 0, transform: 'translateY(10px) scale(.95)' }, { opacity: 1, transform: 'none' }], { duration: tempo(220), easing: 'cubic-bezier(.2,.8,.3,1)' });
       await espera(lim(700 + txt.length * 42, 1500, 3400));
     }
@@ -296,7 +291,7 @@ window.ImersaoHistoria = function (T) {
   let ultPlateia = -1e9;
   function plateia(sit, fora, { chance = .6, espera = 600, alvo = null } = {}) {
     const S = T.S(), agora = performance.now(); if (!T.hist() || !S || S.jogadores.length < 3 || agora - ultPlateia < 5200) return;
-    const V = S.jogadores.filter(x => !x.fora && !fora.includes(x) && agora > (falando.get(x.id) || 0)); if (!V.length || rnd() > chance) return;
+    const V = S.jogadores.filter(x => !x.fora && !fora.includes(x) && !T.BAL.ocupado(x.id)); if (!V.length || rnd() > chance) return;
     const nome = x => (x.nome || '').split(/[ ,]/)[0], L = (window.FALAS_HIST || {}).laco || {}, amigo = alvo && V.find(x => L[nome(x) + '>' + nome(alvo)]);
     const Q = amigo && rnd() < .5 ? amigo : V[Math.floor(rnd() * V.length)], pr = Q === amigo ? L[nome(Q) + '>' + nome(alvo)] : null;
     ultPlateia = agora; fala(Q, sit, { plateia: true, espera, texto: pr ? pr[Math.floor(rnd() * pr.length)] : '' });
@@ -322,5 +317,5 @@ window.ImersaoHistoria = function (T) {
       else if (d >= 600) { reage(P, 'vitoria', 1500); fala(P, 'cura', { chance: .5, espera: 500 }); }
     },
   };
-  return { ambiente, LUGARES, arteRosto, retrato, reage, fala, justa, frase, fraseGrande, apresentar, climax, carregar, noFim, ev, get nivel() { return nivel; }, nivelMax() { nivel = 2; } };
+  return { ambiente, LUGARES, arteRosto, rostoDe, retrato, reage, fala, frase, fraseGrande, apresentar, climax, carregar, noFim, ev, get nivel() { return nivel; }, nivelMax() { nivel = 2; } };
 };

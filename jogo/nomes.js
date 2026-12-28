@@ -13,7 +13,7 @@
     ['Gusmão', 'Gustavo'], ['Davino', 'Davi'], ['Abelardo', 'Abílio'], ['Guimarino', 'Guimarães']
   ];
   const aqui = document.currentScript ? document.currentScript.src.replace(/[^/]*$/, '') : '';
-  const PULA = new Set(['id', 'foto', 'fotoB', 'fotoH', 'fx', 'tipo', 'sub', 'quando', 'gatilho', 'alvo', 'attr', 'mundo', 'cenario', 'capa', 'arte']);
+  const PULA = new Set(['id', 'foto', 'fotoB', 'fotoH', 'fx', 'tipo', 'sub', 'quando', 'gatilho', 'alvo', 'attr', 'mundo', 'cenario', 'capa', 'arte', 'bg', 'ico', 'mao', 'quem', 'des']);
   const tabela = new Map();
   let re = null;
   const nomeReal = s => (re && typeof s === 'string' ? s.replace(re, (m, antes, n) => antes + tabela.get(n)) : s);
@@ -32,7 +32,7 @@
     const e = [...tabela.keys()].sort((a, b) => b.length - a.length).map(x => x.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'));
     re = e.length ? new RegExp(`(^|[^\\p{L}])(${e.join('|')})(?!\\p{L})`, 'gu') : null; // sem (?<!): iPhone antigo não entende
     const visto = new WeakSet();
-    for (const k of ['CARTAS', 'FICHAS', 'SINCROS', 'FUSOES_MESA', 'COMBOS_MESA', 'FALAS_HIST', 'CAMPANHAS', 'OBJETIVOS']) tudo(window[k], visto);
+    for (const k of ['CARTAS', 'FICHAS', 'SINCROS', 'FUSOES_MESA', 'COMBOS_MESA', 'DECKS_PRONTOS', 'FALAS_HIST', 'CAMPANHAS', 'OBJETIVOS', 'JORNADA']) tudo(window[k], visto);
   };
   window.usaNomes(NOMES);
   // a tabela privada só é procurada em casa: no site o arquivo não existe e o pedido daria erro no console
