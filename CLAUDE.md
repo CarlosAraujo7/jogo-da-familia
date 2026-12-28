@@ -349,6 +349,23 @@ Feito na v181 (28/12/2026, `?v=248`), pelas considerações do Carlos (vale em t
 - O nome da cena vem do id do capítulo (`cena-<id>-<c|v>`): **id de capítulo não pode se repetir entre campanhas**.
 - A página do capítulo diz quanto de Paciência o lado do mal ganha por jogar primeiro.
 
+Feito na v182 (28/12/2026, `?v=250`), pelo pedido do Carlos ("pode continuar aumentando o modo história"):
+- **6ª era, "Sorvete ou Feijão?" (mundo `mar`, O Mar de Domingo):** `historia/campanha-mar.js`, `jogo/cartas-mar.js`, `jogo/mar-historia.js` (acontecimentos, habilidades e golpes, com `ROSTO`), `jogo/golpes/desenhos-mar.js`. 60 cartas, 1 ficha e 6 Sincros. Sem regra própria, como a 5ª era.
+- **Baralho novo, Piratas,** em todos os duelos (robôs, online e Mistura): o primeiro mundo que nasceu com a coleção e a campanha juntas. As cartas da campanha têm `historia: true` e também entram nos duelos comuns.
+- Os acontecimentos reaproveitam contas que já existiam (`EVENTOS` no `motor.js`); só `semvento` é novo.
+
+Feito na v183 (28/12/2026, `?v=253`), pelo pedido do Carlos (baralho extra, mais Fusões, equilíbrio, mais cartas e história):
+- **Baralho extra:** as cartas que não dá para fazer já saem escuras da pilha (a cópia que voa leva o filtro da carta da janela, `abreExtraFx`), e continuam escuras quando escolhidas.
+- **13 Fusões novas** (`jogo/cartas-mesa.js`, `FUSOES_MESA`): 7 de qualquer mundo e uma de cada um dos outros 6 mundos (`mundo`: os dois precisam ser daquele mundo; `deOnde` é o texto que aparece). `uniao: true` é dupla, e não casal: o botão diz Juntar. O baralho extra de cada um só traz as Fusões que o baralho dele consegue fazer (`cartorio` no motor.js), na história também.
+- **Equilíbrio:** Personagens de 5 e 7 estrelas mais fortes (o sacrifício não compensava), robô que usa melhor sacrifício, reforço e Fusão, 6 baralhos prontos refeitos e capítulos tortos ajustados. Medidor: `node ferramentas/equilibrio_teste.js`. Quem começa vence uns 49%. Entre robôs, dar Paciência a mais quase não muda o resultado: o que equilibra um capítulo é carta no baralho ou na mão.
+- **6ª era com as artes próprias** (PARTE 20 e 21 de `acervo/PROMPTS-HISTORIA.txt`): cenas, finais, poses, rostos, cenários e o tabuleiro.
+
+Feito na v184 (28/12/2026, `?v=255`), pelo pedido do Carlos (Fusões sem sentido, cenas em tela cheia com qualidade ruim, outra história):
+- **Fusões:** saíram `portaria` e `duplaSofrencia`.
+- **Cenas e vídeos em 1920 x 1080:** `python ferramentas/nitidez.py` amplia; rode sempre depois do `artes_jogo.py`, que copia no tamanho original.
+- **7ª era, "A Última Rede na Sombra" (mundo `oeste`, O Oeste do Meio-Dia):** `historia/campanha-oeste.js`, `jogo/cartas-oeste.js`, `jogo/oeste-historia.js`, `jogo/golpes/desenhos-oeste.js`. Sem regra própria e **sem armas de fogo**. O baralho Faroeste vale em todos os duelos.
+- **Rostos de uma era nova:** além das poses, `ROSTOS` no `artes_jogo.py` precisa do jeito `calma` (sai da ficha). Sem ele, o painel do duelo mostra a carta inteira em miniatura.
+
 **Cenas da história (20/12/2026):** cenas animadas da própria história (não de cenário), na abertura de cada capítulo e maiores no meio do duelo. **Nelas aparecem só o Carlos e a Virna**: nunca Pedro, Milena nem outra pessoa. Prompts em `acervo/PROMPTS-CENAS.txt`.
 Pendente (lista completa em `docs/PEDIDOS-CARLOS.md`):
 - A especificação pedia giro no meio do voo para a carta baixada; ficou sem giro, porque ele pediu isso direto.

@@ -6,10 +6,10 @@
    A arte de cada carta está em "foto"; o 2º nome da lista é a arte que entra enquanto a dela não chega. */
 Object.assign(window.CARTAS, {
   // ---------- os vilões ----------
-  bandaCarlosSuite: { mundo: 'musica', historia: true, nome: 'Carlos, o Maestro da Suíte sem Fim', tipo: 'parente', nivel: 7, atk: 2500, def: 2200, attr: 'estudo', papel: 'O Vilão', arte: '🎼', foto: ['carta-musica-carlos-suite', 'carta-musica-carlos-orquestra'],
+  bandaCarlosSuite: { mundo: 'musica', historia: true, nome: 'Carlos, o Maestro da Suíte sem Fim', tipo: 'parente', nivel: 7, atk: 2900, def: 2400, attr: 'estudo', papel: 'O Vilão', arte: '🎼', foto: ['carta-musica-carlos-suite', 'carta-musica-carlos-orquestra'],
     hab: [{ quando: 'entrar', fx: 'plateia', n: 2, texto: 'Ao entrar: pediu silêncio com a batuta. Puxe a plateia 2 passos.' }, { quando: 'turno', fx: 'danoTodos', n: 300, texto: 'No começo do seu turno: "e agora, o próximo movimento". O adversário perde 300 de Paciência.' }],
     sabor: 'A suíte tem quatro horas. O intervalo tem partitura própria.' },
-  bandaVirnaEncore: { mundo: 'musica', historia: true, nome: 'Virna, a Diva do Bis Eterno', tipo: 'parente', nivel: 7, atk: 2400, def: 2400, attr: 'amor', papel: 'A Vilã', arte: '👑', foto: ['carta-musica-virna-encore', 'carta-musica-virna-bis'],
+  bandaVirnaEncore: { mundo: 'musica', historia: true, nome: 'Virna, a Diva do Bis Eterno', tipo: 'parente', nivel: 7, atk: 2800, def: 2600, attr: 'amor', papel: 'A Vilã', arte: '👑', foto: ['carta-musica-virna-encore', 'carta-musica-virna-bis'],
     hab: [{ quando: 'sempre', fx: 'palmas', n: 200, texto: 'Ganha 200 de ATQ por passo da plateia do seu lado.' }, { quando: 'ativar', fx: 'congelar', alvo: 'parenteAdv', texto: 'Uma vez por turno: "sai da minha luz". 1 Personagem do adversário vira para baixo, em defesa.' }],
     sabor: 'Já se despediu do público onze vezes. Hoje.' },
   bandaCarlosPartitura: { mundo: 'musica', historia: true, nome: 'Carlos, o Revisor de Partituras', tipo: 'parente', nivel: 4, atk: 1700, def: 1400, attr: 'estudo', papel: 'O Show Sem Fim', arte: '📝', foto: ['carta-musica-carlos-partitura', 'carta-musica-carlos-maestro'],

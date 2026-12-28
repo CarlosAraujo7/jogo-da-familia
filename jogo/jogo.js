@@ -540,7 +540,7 @@
     const chama = chamaNomes(c);
     // v166: quem tem até 4 estrelas já entra sem sacrifício; para ele, o que a Invocação Especial poupa é a invocação do turno
     const regraChamado = chama.length ? `<b class="c-chamado">Invocação Especial: com ${esc(chama[0])} no seu campo, ${(c.nivel || 0) >= 5 ? 'entra da mão sem sacrifício e' : 'pode entrar da mão'} sem gastar a invocação do turno.</b> ` : '';
-    const regraFusao = c.fusao ? `<b class="c-chamado">${c.uniao ? 'Fusão' : 'Casamento'}: ${c.materiais.map(L => esc(L[0])).join(' + ')}. Não ataca no turno em que entra.</b> ` : '';
+    const regraFusao = c.fusao ? `<b class="c-chamado">${c.uniao ? 'Fusão' : 'Casamento'}: ${c.materiais.map(L => esc(L[0])).join(' + ')}${c.deOnde ? `, os dois ${esc(c.deOnde)}` : ''}. Não ataca no turno em que entra.</b> ` : '';
     if ((separado || (S && hist())) && window.textoHtml && (c.efeito || c.resumo || habs(c).length)) return regraFusao + regraChamado + textoHtml(c, habs(c)) + (c.sabor ? ` <i>${esc(c.sabor)}</i>` : ''); // v171: quando, o que faz e a graça, separados
     const texto = regraFusao + regraChamado + (c.efeito ? esc(c.efeito) : habs(c).length ? habs(c).map(h => esc(h.texto)).join(' ') : c.ficha ? '<b>Ficha.</b> Serve de sacrifício e some quando sai do campo. Não entra em Sincro.' : c.esqueceu ? '<b>Sem efeito.</b>' : '<b>Personagem Normal.</b>') + (c.gatilho ? '' : '') + (c.sabor ? `<i>${esc(c.sabor)}</i>` : '');
     return texto;
@@ -1232,7 +1232,7 @@
   const urlCampo = id => `campos/${!cel() && CAMPOS_PC.has(id) ? 'pc/' : ''}${id}.jpg?v=${window.CAMPOS_V || VERSAO}`;
   const urlMini = id => `campos/mini/${id}.jpg?v=${window.CAMPOS_V || VERSAO}`;
   // sem Lugar: o tabuleiro escolhido no menu; no automático, a mesa da sala (de dia no tema claro)
-  const CASA_TEMA = { ninja: 'ninVila', heroi: 'herCidade' }; // v171: os temas novos começam no lugar deles
+  const CASA_TEMA = { ninja: 'ninVila', heroi: 'herCidade', mar: 'marPorto', oeste: 'oesBodega' }; // v171: os temas novos começam no lugar deles
   const campoPadrao = () => S && semCap() && (!cfg.tabuleiro || cfg.tabuleiro === 'auto') && CAMPOS.has(CASA_TEMA[cfg.mundo]) ? urlCampo(CASA_TEMA[cfg.mundo]) : urlCampo(cfg.tabuleiro && cfg.tabuleiro !== 'auto' && CAMPOS.has(cfg.tabuleiro) ? cfg.tabuleiro
     : temaClaro() && CAMPOS.has('mesa-dia') ? 'mesa-dia' : 'mesa');
   let campoAtual = null, IM = null; // IM: imersão do Modo História (imersao-historia.js), ligada mais abaixo
@@ -1317,6 +1317,8 @@
       espaco:   { esc: [57, 60, 62, 64, 67, 69, 72], acordes: [0, 3, 1, 4], bpm: 52, sino: 'sine', pad: 'sine', luz: 900, longe: true },  // Lá menor pentatônico, flutuando
       ninja:    { esc: [62, 64, 67, 69, 71, 74, 76], acordes: [0, 3, 1, 4], bpm: 66, sino: 'triangle', pad: 'sine', luz: 1300, harpa: true }, // Ré maior pentatônico, vila na serra
       heroi:    { esc: [60, 62, 63, 65, 67, 68, 70], acordes: [0, 5, 2, 6], bpm: 76, sino: 'triangle', pad: 'triangle', luz: 1400 }, // Dó menor, cidade à noite
+      mar:      { esc: [55, 57, 59, 62, 64, 67, 69], acordes: [0, 3, 4, 3], bpm: 72, sino: 'triangle', pad: 'sine', luz: 1500, harpa: true }, // Sol maior, porto de manhã
+      oeste:    { esc: [57, 59, 60, 62, 64, 66, 67], acordes: [0, 3, 0, 6], bpm: 64, sino: 'triangle', pad: 'triangle', luz: 1250, harpa: true }, // Lá dórico, viola no fim da rua
     };
     let mus = null;
     const musica = {
@@ -1381,6 +1383,8 @@
       espaco:   { tom: 52, modo: [0, 2, 3, 5, 7, 8, 10], prog: [0, 5, 3, 6], bpm: 80, arp: 'sine', lead: 'sine', corte: 900, longe: true }, // Mi menor, flutuando
       ninja:    { tom: 50, modo: [0, 2, 3, 5, 7, 9, 10], prog: [0, 3, 6, 4], bpm: 98, arp: 'triangle', lead: 'triangle', corte: 1500 },  // Ré dórico, passo leve
       heroi:    { tom: 48, modo: [0, 2, 3, 5, 7, 8, 10], prog: [0, 5, 2, 6], bpm: 112, arp: 'sawtooth', lead: 'square', corte: 1500 },  // Dó menor, perseguição
+      mar:      { tom: 55, modo: [0, 2, 4, 5, 7, 9, 10], prog: [0, 6, 3, 4], bpm: 102, arp: 'triangle', lead: 'square', corte: 1600 },  // Sol mixolídio, canção de marinheiro
+      oeste:    { tom: 57, modo: [0, 2, 3, 5, 7, 9, 10], prog: [0, 3, 6, 0], bpm: 108, arp: 'triangle', lead: 'triangle', corte: 1450 }, // Lá dórico, galope
     };
     /* v115: várias músicas. Cada mundo toca uma sequência de "canções" (andamento, progressão, levada e tema
        diferentes); a cada 24 compassos passa para a próxima, sem parar a trilha. */
@@ -3333,6 +3337,8 @@
   // v178 · a campanha da Música: acontecimentos, habilidades, golpes e cenas
   if (CH && window.MusicaHistoria) window.MusicaHistoria({ GH, MH, CH, M: Motor, rgba, VW, VH, el: elDe });
   if (CH && window.NinjaHistoria) window.NinjaHistoria({ GH, MH, CH, M: Motor, rgba, VW, VH, el: elDe });
+  if (CH && window.MarHistoria) window.MarHistoria({ GH, MH, CH, M: Motor, rgba, VW, VH, el: elDe });
+  if (CH && window.OesteHistoria) window.OesteHistoria({ GH, MH, CH, M: Motor, rgba, VW, VH, el: elDe });
   if (CH && window.HeroiHistoria) window.HeroiHistoria({ GH, MH, CH, M: Motor, rgba, VW, VH, el: elDe });
   if (CH) for (const k of ['eventoFx', 'duelistaFx', 'duelistaPronto', 'termoFx', 'controleFx', 'plateiaFx', 'bisFx', 'sinalFx', 'reforcoFx']) tela[k] = CH[k];
   if (CH) tela.escolherCarta = (L, c, titulo) => hist() ? CH.escolherCarta(L, c, titulo) : L[0];
@@ -4919,7 +4925,7 @@
     const grupo = L => { const G = []; for (const c of L) { const g = G.find(x => x.c.id === c.id && x.onde === (disp(c) ? '' : local(c))); if (g) g.n++; else G.push({ c, n: 1, onde: disp(c) ? '' : local(c) }); } return G; };
     const G = grupo(todas), rank = g => prontas.some(F => F.id === g.c.id) && !g.onde ? 0 : g.onde ? 2 : 1;
     G.forEach(g => { if (!rank(g)) g.c = prontas.find(F => F.id === g.c.id); }); G.sort((a, b) => rank(a) - rank(b) || b.c.nivel - a.c.nivel);
-    const pede = c => c.sincro ? c.juntos ? `${c.pede.join(' + ')} no campo, de qualquer estrela` : `${c.pede ? c.pede.join(' + ') + ',' : '2 Personagens'} de ${c.nivel} estrela${c.nivel > 1 ? 's' : ''}` : c.materiais.map(L => L.join(' ou ')).join(' + ');
+    const pede = c => c.sincro ? c.juntos ? `${c.pede.join(' + ')} no campo, de qualquer estrela` : `${c.pede ? c.pede.join(' + ') + ',' : '2 Personagens'} de ${c.nivel} estrela${c.nivel > 1 ? 's' : ''}` : c.materiais.map(L => L[0]).join(' + ') + (c.deOnde ? `, os dois ${c.deOnde}` : '');
     const cartao = g => { const r = rank(g); return `<button class="xt-c${r ? r === 2 ? ' ja-saiu' : ' falta' : ' pronta'}" data-xt="${g.c.uid}">${htmlCarta(g.c, { solta: true })}${g.n > 1 ? `<i class="xt-n">${g.n}x</i>` : ''}<small>${esc(r === 2 ? (g.onde === 'cemiterio' ? 'No Cemitério: não volta' : 'Já está no campo') : pede(g.c))}</small></button>`; };
     const bloco = (tit, r) => { const L = G.filter(g => rank(g) === r); return L.length ? `<h4>${tit}</h4><div class="xt-grade">${L.map(cartao).join('')}</div>` : ''; };
     if (!G.length) return abrirCamada(`<div class="fundo-escuro"><div class="painel"><h3>Baralho extra</h3><p class="dica-pq">Vazio.</p></div></div>`);
@@ -4963,6 +4969,7 @@
       // quem voa é uma cópia por cima da janela: a moldura não corta a carta no caminho
       const k = e.cloneNode(true), f = document.createElement('div');
       f.style.cssText = `position:fixed;left:${r.left}px;top:${r.top}px;width:${r.width}px;height:${r.height}px;z-index:5;pointer-events:none;--w:${r.width}px`;
+      const jeito = getComputedStyle(e); k.style.filter = jeito.filter; k.style.boxShadow = jeito.boxShadow; // a que não dá para fazer já voa escura
       k.style.setProperty('--w', r.width + 'px'); f.append(k); sobre.append(f);
       f.animate([{ transform: `translate(${p.left + p.width / 2 - r.left - r.width / 2}px,${p.top + p.height / 2 - r.top - r.height / 2}px) scale(${p.width / r.width})`, opacity: 0, easing: curva }, { opacity: 1, offset: .2, easing: curva }, { transform: 'none', opacity: 1 }], { duration: D, delay: atraso, fill: 'both' }).finished.then(() => f.remove(), () => f.remove());
     });

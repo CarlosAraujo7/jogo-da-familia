@@ -2,7 +2,7 @@
    Uso: node ferramentas/decks_teste.js [partidas por baralho] [só este] [mostra] */
 'use strict';
 const path = require('path'); globalThis.window = globalThis;
-for (const f of ['artes/lista.js', 'cartas.js', 'cartas-historia.js', 'cartas-historia-espaco.js', 'cartas-historia-musica.js', 'cartas-temas.js', 'cartas-historia-heroi.js', 'cartas-historia-ninja.js', 'cartas-mesa.js', 'baralhos.js', 'decks.js', 'motor.js', 'regras-historia.js']) require(path.join(__dirname, '..', 'jogo', f));
+for (const f of ['artes/lista.js', 'cartas.js', 'cartas-historia.js', 'cartas-historia-espaco.js', 'cartas-historia-musica.js', 'cartas-temas.js', 'cartas-historia-heroi.js', 'cartas-historia-ninja.js', 'cartas-mar.js', 'cartas-oeste.js', 'cartas-mesa.js', 'baralhos.js', 'decks.js', 'motor.js', 'regras-historia.js']) require(path.join(__dirname, '..', 'jogo', f));
 globalThis.mundoPronto = () => true;
 const M = Motor, N = +(process.argv[2] ?? 40), so = process.argv[3], mostra = process.argv[4]; let erros = 0;
 for (const id of Object.keys(DECKS_PRONTOS)) for (const t of [30, 40, 50]) {

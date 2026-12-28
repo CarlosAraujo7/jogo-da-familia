@@ -52,6 +52,14 @@ window.ImersaoHistoria = function (T) {
     'ninja-bambuzal': { nevoa: ['222,234,224', 7, 30, 88, .14], cai: ['folha', 7, 1] }, 'ninja-ponte': { nuvens: 3, nevoa: ['226,232,238', 6, 54, 96, .13], cai: ['folha', 5, 1] },
     'ninja-mercado': { po: ['255,214,150', 22, .34], luz: [[50, 0, 16, 60, 0, '255,206,140', .08]] }, 'ninja-fonte': { nevoa: ['238,242,240', 7, 40, 92, .16] },
     'ninja-templo': { nuvens: 3, cai: ['folha', 6, 1], po: ['255,240,214', 12, .24] }, 'ninja-cachoeira': { nevoa: ['238,222,204', 7, 34, 84, .14], po: ['255,232,204', 12, .24] }, 'ninja-montanha': { nuvens: 4, nevoa: ['230,236,244', 5, 60, 98, .12] },
+    // v182: o Mar de Domingo
+    'marPorto': { nuvens: 3, po: ['255,240,206', 14, .26] }, 'marIlha': { nuvens: 3, cai: ['folha', 4, .9], po: ['255,240,206', 16, .28] }, 'mar-calmaria': { nuvens: 2, nevoa: ['226,240,244', 5, 50, 84, .1] },
+    'mar-naufragio': { nevoa: ['190,220,220', 7, 40, 94, .15], po: ['206,232,232', 14, .24] }, 'mar-jangadao': { po: ['255,214,150', 18, .3], luz: [[50, 0, 16, 60, 0, '255,210,146', .08]] }, 'mar-recife': { nuvens: 2, nevoa: ['222,206,240', 5, 56, 94, .1], po: ['255,226,236', 18, .3] },
+    'mar-farol': { nuvens: 4, nevoa: ['190,206,220', 6, 50, 96, .12] }, 'mar-gruta': { nevoa: ['220,240,250', 6, 50, 96, .14], po: ['236,248,255', 20, .34] }, 'mar-polvo': { nuvens: 3, nevoa: ['214,196,214', 6, 54, 96, .12] },
+    // v184: o Oeste do Meio-Dia
+    'oesBodega': { po: ['255,226,170', 20, .32], luz: [[28, 0, 12, 66, -.1, '255,226,160', .1], [74, 0, 10, 66, .1, '255,226,160', .08]] }, 'oesCaatinga': { nevoa: ['246,222,176', 6, 52, 92, .12], po: ['255,232,186', 20, .32] },
+    'oeste-trem': { nuvens: 2, nevoa: ['236,226,208', 6, 40, 80, .12], po: ['255,232,190', 16, .28] }, 'oeste-rodeio': { nevoa: ['240,214,170', 6, 60, 98, .13], po: ['255,230,180', 22, .34] }, 'oeste-mina': { po: ['255,206,140', 16, .3], luz: [[20, 0, 10, 50, -.05, '255,200,130', .1]] },
+    'oeste-fantasma': { nuvens: 2, nevoa: ['226,206,176', 6, 56, 96, .14], po: ['240,222,190', 16, .28] }, 'oeste-juazeiro': { nuvens: 2, cai: ['folha', 6, 1], po: ['255,238,190', 16, .3] }, 'oeste-rua': { nevoa: ['244,216,170', 6, 60, 98, .13], po: ['255,230,180', 18, .3] }, 'oeste-acude': { nuvens: 3, nevoa: ['226,226,220', 5, 58, 96, .1], po: ['240,234,214', 12, .24] },
     'heroi-museu': { luz: [[30, 0, 10, 66, -.1, '214,226,255', .09], [70, 0, 10, 66, .1, '214,226,255', .09]], po: ['226,232,250', 14, .24] },
     'heroi-telhados': { nuvens: 3, cai: ['papel', 5, .8], po: ['214,222,250', 14, .24] },
     'heroi-metro': { luz: [[25, 0, 9, 60, 0, '255,236,196', .09], [75, 0, 9, 60, 0, '255,236,196', .09]], po: ['230,226,214', 12, .22] },
@@ -231,7 +239,7 @@ window.ImersaoHistoria = function (T) {
   /* ================= cara a cara ================= */
   /* Antes do duelo: os dois entram em traje, cada um do seu lado da mesa, com o papel e uma fala do capítulo. Um clique pula. */
   // por pose: a borda do balão a partir do meio da figura e a altura da base dele, em vh (acima do braço, do cetro ou da gata), e quem já está desenhado olhando para a direita
-  const BALAO = { 'carlos-bem': [9.2, 33], 'carlos-mal': [7, 22.6], 'virna-bem': [11.2, 21.4], 'virna-mal': [4.6, 20.6], 'espaco-carlos-bem': [9.8, 25], 'espaco-carlos-mal': [9.8, 25], 'espaco-virna-bem': [11.6, 22.8], 'espaco-virna-mal': [11.6, 22.8], 'musica-carlos-bem': [10, 26], 'musica-carlos-mal': [10, 26], 'musica-virna-bem': [10.6, 24], 'musica-virna-mal': [10.6, 24], 'heroi-carlos-bem': [10, 26], 'heroi-carlos-mal': [10, 26], 'heroi-virna-bem': [10.6, 24], 'heroi-virna-mal': [10.6, 24], carta: [27, 44] }, OLHA_DIREITA = new Set(['virna-bem']);
+  const BALAO = { 'carlos-bem': [9.2, 33], 'carlos-mal': [7, 22.6], 'virna-bem': [11.2, 21.4], 'virna-mal': [4.6, 20.6], 'espaco-carlos-bem': [9.8, 25], 'espaco-carlos-mal': [9.8, 25], 'espaco-virna-bem': [11.6, 22.8], 'espaco-virna-mal': [11.6, 22.8], 'musica-carlos-bem': [10, 26], 'musica-carlos-mal': [10, 26], 'musica-virna-bem': [10.6, 24], 'musica-virna-mal': [10.6, 24], 'heroi-carlos-bem': [10, 26], 'heroi-carlos-mal': [10, 26], 'heroi-virna-bem': [10.6, 24], 'heroi-virna-mal': [10.6, 24], 'mar-carlos-bem': [10, 26], 'mar-carlos-mal': [10, 26], 'mar-virna-bem': [10.6, 24], 'mar-virna-mal': [10.6, 24], 'oeste-carlos-bem': [10, 26], 'oeste-carlos-mal': [10, 26], 'oeste-virna-bem': [10.6, 24], 'oeste-virna-mal': [10.6, 24], carta: [27, 44] }, OLHA_DIREITA = new Set(['virna-bem']);
   let apresentado = null;
   async function apresentar(pronto = () => { }) {
     const S = T.S(), h = S && S.historia; if (!h || !ligado('apresentaHist') || apresentado === S) return; apresentado = S;

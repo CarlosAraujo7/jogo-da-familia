@@ -254,7 +254,7 @@
     const antes = MUNDOS.map(andamento).filter(Boolean).pop(); bem = bem || (E || antes || {}).bem || 'Carlos'; eu = SALA ? SALA.eu : eu || (E || antes || {}).eu || 'Carlos';
     const outraEra = MUNDOS.indexOf(C) > 0 || !!E, heroi = eu === bem;
     fundoDe(cenarioUrl(C.capa));
-    const cartao = nome => { const l = nome === bem ? 'bem' : 'mal', h = C.habilidades && C.habilidades[l][nome]; return `<div class="qm ${l}"><div class="qm-fig">${corpoImg(nome, l)}</div><div><div class="sub">${papelDe(nome, l)} · ${nome === eu ? 'você' : oOutro}</div><b>${esc(C.papeis[l][nome])}</b><p>${esc(C.lema[l])}</p>${h ? `<p class="qm-hab">${desenhoDe(h.id, h.ico)} <b>${esc(h.nome)}.</b> ${esc(h.texto)}</p>` : ''}</div></div>`; };
+    const cartao = nome => { const l = nome === bem ? 'bem' : 'mal', h = C.habilidades && C.habilidades[l][nome]; return `<div class="qm ${l}"><div class="qm-fig">${corpoImg(nome, l)}</div><div><div class="sub">${papelDe(nome, l)} · ${nome === eu ? 'você' : oOutro}</div><b>${esc(C.papeis[l][nome])}</b><p>${esc(C.lema[l])}</p>${h ? `<p class="qm-hab">${desenhoDe(h.id, h.ico)} <b>${esc(h.nome)}${/[!?.]$/.test(h.nome) ? '' : '.'}</b> ${esc(h.texto)}</p>` : ''}</div></div>`; };
     const perg = (tit, k, ops) => `<div class="perg"><span>${tit}</span>${ops.map(([v, t, on]) => `<button class="${on ? 'on' : ''}" aria-pressed="${on}" data-${k}="${v}">${t}</button>`).join('')}</div>`;
     app.innerHTML = `<section class="quem"><div class="sub">${esc(nomeM(C))} · ${esc(C.titulo)}</div><h1>${outraEra ? 'Quem é quem nesta era?' : 'Quem é quem?'}</h1>
       <div class="pergs">${SALA ? '' : perg('Você joga com', 'eu', ['Carlos', 'Virna'].map(n => [n, n, n === eu]))}${perg(SALA ? 'Você é' : 'E será', 'papel', [['bem', papelDe(eu, 'bem', 1), heroi], ['mal', papelDe(eu, 'mal', 1), !heroi]])}</div>
@@ -277,7 +277,7 @@
 
   /* ================= o tabuleiro ================= */
   const lugarDe = k => { const n = C.capitulos[k].n, L = Object.keys(C.capitulos).filter(x => C.capitulos[x].n === n); return JO.lugar[n][L.indexOf(k)]; };
-  const RELIQ = [95.5, 47];
+  const RELIQ = [94, 47];
   const curva = (a, b, t) => { const m = (a[0] + b[0]) / 2, u = 1 - t, B = (p0, p1, p2, p3) => u * u * u * p0 + 3 * u * u * t * p1 + 3 * u * t * t * p2 + t * t * t * p3; return [B(a[0], m, m, b[0]), B(a[1], a[1], b[1], b[1])]; };
   const desvio = p => [p[0], p[1] + 10]; // os peões pisam na frente do lugar
   const casaDe = () => { const c = E && E.casa; return c ? { ...c, ...JO.casas[C.id][C.capitulos[c.de].n - 1] } : null; };

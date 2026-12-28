@@ -11,22 +11,22 @@
   const MAL = 'O Sindicato da Colher', BEM = 'A Liga do Bairro';
   Object.assign(window.CARTAS, {
     // ---------- os vilões ----------
-    cidCarlosCalda: P('Carlos, o Doutor Calda', 7, 2500, 2100, 'estudo', 'O Vilão', '🍮', 'carlos-calda', 'carlos-robo', [
+    cidCarlosCalda: P('Carlos, o Doutor Calda', 7, 2900, 2300, 'estudo', 'O Vilão', '🍮', 'carlos-calda', 'carlos-robo', [
       { quando: 'entrar', fx: 'fichas', qualFicha: 'colherobo', n: 2, texto: 'Ao entrar: "ataquem, meus talheres!". Entram no seu campo 2 fichas Colherobô (1 estrela, ATQ 600, DEF 700), em defesa.' },
       { quando: 'turno', fx: 'danoTodos', n: 200, texto: 'No começo do seu turno: mais uma etapa do plano. O adversário perde 200 de Paciência.' }], 'Quer dominar o mundo. Antes, quer a sobremesa.'),
-    cidVirnaMadame: P('Virna, a Madame Pudim', 7, 2400, 2400, 'amor', 'A Vilã', '👑', 'virna-madame', 'virna-capa', [
+    cidVirnaMadame: P('Virna, a Madame Pudim', 7, 2800, 2600, 'amor', 'A Vilã', '👑', 'virna-madame', 'virna-capa', [
       { quando: 'entrar', fx: 'curar', n: 800, texto: 'Ao entrar: sentou no trono. Recupere 800 de Paciência.' },
       { quando: 'ativar', fx: 'prender', alvo: 'parenteAdv', texto: 'Uma vez por turno: "esse aí é meu". 1 Personagem do adversário fica preso até o fim do próximo turno dele (não ataca, não muda de posição, não usa efeito).' }], 'Divide tudo. Menos o pudim, o trono e a opinião.'),
     cidCarlosPlano: P('Carlos e o Plano de 47 Etapas', 4, 1700, 1400, 'estudo', MAL, '📐', 'carlos-plano', 'plano', { quando: 'entrar', fx: 'espiarMao', texto: 'Ao entrar: isso já estava previsto na etapa 12. Veja a mão do adversário e mande 1 carta dela para o fundo do baralho dele.' }, 'A etapa 1 é explicar as outras 46.'),
     cidVirnaEtiqueta: P('Virna, a Rainha da Etiqueta', 4, 1600, 1600, 'amor', MAL, '🏷️', 'virna-etiqueta', 'virna', { quando: 'entrar', fx: 'enfraquecer', alvo: 'parenteAdv', n: 600, texto: 'Ao entrar: etiquetou o que não era dela. 1 Personagem do adversário perde 600 de ATQ até o fim do turno.' }, 'O poste é dela. O banco também. Tem etiqueta.'),
-    cidZeneCofre: P('Tio Zenê, Dentro do Cofre', 5, 1800, 2100, 'familia', MAL, '🪙', 'zene-cofre', 'tio-zene', { quando: 'rapido', gatilho: 'dano', fx: 'cofrinho', texto: 'Efeito rápido (1 vez por turno): quando você perder Paciência, recupere a metade do que perdeu e compre 1 carta.' }, 'Entrou para guardar uma moeda. Não achou motivo para sair.'),
+    cidZeneCofre: P('Tio Zenê, Dentro do Cofre', 5, 1950, 2200, 'familia', MAL, '🪙', 'zene-cofre', 'tio-zene', { quando: 'rapido', gatilho: 'dano', fx: 'cofrinho', texto: 'Efeito rápido (1 vez por turno): quando você perder Paciência, recupere a metade do que perdeu e compre 1 carta.' }, 'Entrou para guardar uma moeda. Não achou motivo para sair.'),
     cidVenancioDuble: P('Venâncio, o Dublê de Vilão', 3, 1400, 900, 'resenha', MAL, '🤕', 'venancio-duble', 'venancio', { quando: 'sair', fx: 'comprar', n: 1, texto: 'Ao sair: caiu em cima das caixas, como combinado. Compre 1 carta.' }, 'Cobra por queda. Está rico.'),
     cidAmoraSuspeita: P('Amora, a Suspeita Número Um', 2, 800, 900, 'bicho', MAL, '🐈', 'amora-suspeita', 'amora', { quando: 'virar', fx: 'descartarAdv', n: 1, texto: 'Ao ser virada: lambeu a prova do crime. O adversário descarta 1 carta da mão, sorteada.' }, 'O bigode está sujo de caramelo. Ela nega.'),
     // ---------- os heróis ----------
-    cidCarlosCapitao: P('Carlos, o Capitão Hipótese', 7, 2400, 2300, 'estudo', 'O Herói', '🧪', 'carlos-capitao', 'carlos', [
+    cidCarlosCapitao: P('Carlos, o Capitão Hipótese', 7, 2800, 2500, 'estudo', 'O Herói', '🧪', 'carlos-capitao', 'carlos', [
       { quando: 'entrar', fx: 'espiarTopo', n: 3, texto: 'Ao entrar: testou três ideias no ar. Veja as 3 cartas do topo do seu baralho, fique com 1 e ponha as outras no fundo.' },
       { quando: 'sempre', fx: 'farol', n: 200, texto: 'Ganha 200 de ATQ por luz acesa no seu Sinal.' }], 'Voa. Em teoria, e agora também na prática.'),
-    cidVirnaGuardia: P('Virna, a Guardiã de Russópolis', 7, 2300, 2500, 'amor', 'A Heroína', '🌇', 'virna-guardia', 'virna-capa', [
+    cidVirnaGuardia: P('Virna, a Guardiã de Russópolis', 7, 2700, 2700, 'amor', 'A Heroína', '🌇', 'virna-guardia', 'virna-capa', [
       { quando: 'entrar', fx: 'sinal', n: 1, mais: { fx: 'curar', n: 700 }, texto: 'Ao entrar: a cidade inteira olhou para cima. Acenda 1 luz do seu Sinal e recupere 700 de Paciência.' },
       { quando: 'ativar', fx: 'escudar', alvo: 'parenteMeu', texto: 'Uma vez por turno: ponha um escudo em 1 Personagem seu, que fica até o próximo ataque contra ele.' }], 'Salva a cidade às seis. Às sete, janta.'),
     cidCarlosBicicleta: P('Carlos e a Bicicleta a Jato', 3, 1400, 1000, 'estudo', BEM, '🚲', 'carlos-bicicleta', 'carlos', { quando: 'sempre', fx: 'atacaDireto', texto: 'Freio é só uma sugestão: pode atacar direto mesmo com gente na frente (nesse caso, tira metade do ATQ dele).' }, 'O capacete é obrigatório. O guidão caiu na segunda esquina.'),

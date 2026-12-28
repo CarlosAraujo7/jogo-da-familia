@@ -149,7 +149,7 @@ window.CAMPANHAS.espaco = {
       duelo: { comeca: 0, evento: { fx: 'colo', nome: 'A Gata Mãe Procura Colo', ico: '🐾', cada: 3, texto: 'Quem tem um Personagem de Bicho de cara para cima no campo compra 1 carta. Quem não tem leva uma patada: perde 300 de Paciência.' }, objetivos: ['folga', 'sincro'], termostato: { n: 1, lado: 'mal' },
         tema: { bem: { estilo: 'Diplomacia: abraça, cura e chama os bichos.', poe: ['espAmora', 'espGataMae', 'espRacao'], tira: ['espPonte', 'espRejane', 'espTraje'] },
           mal: { estilo: 'A frota dos gatos: empurra tudo da mesa.', poe: ['espAmora', 'espGataMae', 'espRaio'], tira: ['espVenancio', 'espLucymar'] } },
-        reforco: { bem: ['naveReentrada', 'espGataMae', 'espCarlotinho'], mal: ['espAmora'] }, paciencia: { bem: 500 }, regra: 'O ar começa 1 nível puxado para o lado do mal, que está com o controle. O bem começa com 500 de Paciência a mais: ninguém briga alto perto da Imperatriz.' },
+        reforco: { bem: ['naveReentrada', 'espGataMae', 'espCarlotinho'], mal: ['espAmora'] }, paciencia: { bem: 100 }, regra: 'O ar começa 1 nível puxado para o lado do mal, que está com o controle. O bem começa com 100 de Paciência a mais: ninguém briga alto perto da Imperatriz.' },
       bem: { vai: 'buraco', ganha: { bem: ['espGataMae'] }, texto: 'A Gata Mãe come o sachê, boceja e empurra {vilao} para fora do palácio com a patinha, do jeito que se empurra um copo da mesa. A frota dos gatos leva {heroi} até a beira do buraco negro, para onde o módulo está caindo.' },
       mal: { vai: 'posse', ganha: { mal: ['espGataMae'] }, texto: 'A Gata Mãe dorme em cima do controle, que é como os gatos assinam contrato. Com a frota do seu lado, {vilao} marca a posse para amanhã, já em órbita de Nova Russas.' },
     },

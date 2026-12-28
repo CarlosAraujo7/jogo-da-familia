@@ -11,10 +11,10 @@
   const MAL = 'O Clã da Meia-Noite', BEM = 'O Time do Café Coado';
   Object.assign(window.CARTAS, {
     // ---------- os vilões ----------
-    vilaCarlosInsone: P('Carlos, o Ninja que Não Dorme', 7, 2500, 2100, 'estudo', 'O Vilão', '☕', 'carlos-insone', 'carlos-clones', [
+    vilaCarlosInsone: P('Carlos, o Ninja que Não Dorme', 7, 2900, 2300, 'estudo', 'O Vilão', '☕', 'carlos-insone', 'carlos-clones', [
       { quando: 'entrar', fx: 'fichas', qualFicha: 'clone', n: 2, texto: 'Ao entrar: um lê, dois viram a página. Entram no seu campo 2 fichas Clone do Carlos (1 estrela, ATQ 600, DEF 600), em defesa.' },
       { quando: 'turno', fx: 'danoTodos', n: 200, texto: 'No começo do seu turno: mais um capítulo em voz alta. O adversário perde 200 de Paciência.' }], 'Faltam só dois mil pergaminhos. Ele cochila no próximo.'),
-    vilaVirnaXicaras: P('Virna, a Senhora das Xícaras', 7, 2400, 2400, 'amor', 'A Vilã', '🫖', 'virna-xicaras', 'virna-olho', [
+    vilaVirnaXicaras: P('Virna, a Senhora das Xícaras', 7, 2800, 2600, 'amor', 'A Vilã', '🫖', 'virna-xicaras', 'virna-olho', [
       { quando: 'entrar', fx: 'enfraquecerTodos', n: 500, texto: 'Ao entrar: olhou para quem não devolveu. Os Personagens do adversário perdem 500 de ATQ até o fim do turno.' },
       { quando: 'ativar', fx: 'dano', n: 500, alvo: 'jogadorAdv', texto: 'Uma vez por turno: cobrou uma xícara. O adversário perde 500 de Paciência.' }], 'Emprestou doze. Voltaram três, e uma era de outra pessoa.'),
     vilaCarlosNoites: P('Carlos, na Terceira Garrafa Térmica', 4, 1800, 1200, 'estudo', MAL, '🥱', 'carlos-noites', 'carlos', { quando: 'causou', fx: 'comprar', n: 1, texto: 'Quando ele tira Paciência em batalha: aproveitou e leu mais uma página. Compre 1 carta.' }, 'Está ótimo. Só pisca um olho de cada vez.'),
@@ -22,10 +22,10 @@
     vilaHeitorTelhado: P('Heitor, de Olho no Telhado', 4, 1700, 1600, 'familia', MAL, '🌘', 'heitor-telhado', 'heitor', { quando: 'rapido', gatilho: 'invocacao', fx: 'enfraquecerInvocado', n: 600, texto: 'Efeito rápido (1 vez por turno): quando o adversário invocar um Personagem, ele perde 600 de ATQ até o fim do turno.' }, 'Foi contratado para vigiar. Vigia melhor quem contratou.'),
     vilaCarlotinhoEspiao: P('Carlotinho, o Espião de Pelúcia', 2, 500, 1500, 'bicho', MAL, '🧸', 'carlotinho-espiao', 'carlotinho', { quando: 'virar', fx: 'descartarAdv', n: 1, texto: 'Ao ser virado: ouviu tudo da prateleira. O adversário descarta 1 carta da mão, sorteada.' }, 'Ninguém desconfia de quem não pisca.'),
     // ---------- os heróis ----------
-    vilaCarlosMestre: P('Carlos, o Mestre do Coador', 7, 2400, 2300, 'estudo', 'O Herói', '🧑‍🏫', 'carlos-mestre', 'carlos', [
+    vilaCarlosMestre: P('Carlos, o Mestre do Coador', 7, 2800, 2500, 'estudo', 'O Herói', '🧑‍🏫', 'carlos-mestre', 'carlos', [
       { quando: 'entrar', fx: 'espiarTopo', n: 4, texto: 'Ao entrar: leu o fundo da xícara. Veja as 4 cartas do topo do seu baralho, fique com 1 e ponha as outras no fundo.' },
       { quando: 'sempre', fx: 'aura', atk: 300, texto: 'Aula prática: seus outros Personagens ganham 300 de ATQ.' }], 'Cinquenta anos de estudo. O segredo era a água não ferver.'),
-    vilaVirnaBule: P('Virna, a Guardiã do Bule', 7, 2300, 2500, 'amor', 'A Heroína', '🫖', 'virna-bule', 'virna', [
+    vilaVirnaBule: P('Virna, a Guardiã do Bule', 7, 2700, 2700, 'amor', 'A Heroína', '🫖', 'virna-bule', 'virna', [
       { quando: 'entrar', fx: 'curar', n: 1200, texto: 'Ao entrar: serviu todo mundo. Recupere 1200 de Paciência.' },
       { quando: 'ativar', fx: 'escudar', alvo: 'parenteMeu', texto: 'Uma vez por turno: ponha um escudo em 1 Personagem seu, que fica até o próximo ataque contra ele.' }], 'Nunca derramou uma gota. Já derramou gente.'),
     vilaCarlosSelos: P('Carlos, Decorando os Doze Selos', 3, 1300, 1300, 'estudo', BEM, '🤞', 'carlos-selos', 'carlos', { quando: 'entrar', fx: 'recuperarTruque', texto: 'Ao entrar: agora lembrou a ordem. Traga 1 Truque do seu Cemitério de volta para a mão.' }, 'No sétimo selo os dedos deram nó. Pediu ajuda com o cotovelo.'),

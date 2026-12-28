@@ -301,13 +301,13 @@
   }
   /* Casamento (fusão): os materiais são Personagens para cima no seu campo, um diferente para cada material.
      com: a carta que você tocou entra entre os materiais; os outros são os mais fracos que servem. */
-  const serveDe = (m, nomes) => m && !m.moita && !m.fusao && m.tipo === 'parente' && nomes.some(n => m.nome.includes(n));
+  const serveDe = (m, nomes, F) => m && !m.moita && !m.fusao && m.tipo === 'parente' && (!F || !F.mundo || m.mundo === F.mundo) && nomes.some(n => m.nome.includes(n));
   function materiais(P, F, com) {
     const campo = P.monstros.filter(m => m && !m.moita && !m.fusao).sort((a, b) => (a === com ? -1 : b === com ? 1 : atk(a) - atk(b)));
     const usados = [];
     const ir = i => {
       if (i === F.materiais.length) return !com || usados.includes(com);
-      for (const m of campo) if (!usados.includes(m) && serveDe(m, F.materiais[i])) { usados.push(m); if (ir(i + 1)) return true; usados.pop(); }
+      for (const m of campo) if (!usados.includes(m) && serveDe(m, F.materiais[i], F)) { usados.push(m); if (ir(i + 1)) return true; usados.pop(); }
       return false;
     };
     return ir(0) ? [...usados] : null;
@@ -321,7 +321,7 @@
     const todos = [...campo, ...mao], usados = [];
     const ir = i => {
       if (i === F.materiais.length) return true;
-      for (const m of todos) if (!usados.includes(m) && serveDe(m, F.materiais[i])) { usados.push(m); if (ir(i + 1)) return true; usados.pop(); }
+      for (const m of todos) if (!usados.includes(m) && serveDe(m, F.materiais[i], F)) { usados.push(m); if (ir(i + 1)) return true; usados.pop(); }
       return false;
     };
     if (!ir(0)) return null;
@@ -331,12 +331,12 @@
   }
   const melhorCasamento = P => (P.cartorio || []).map(F => ({ F, mats: materiaisComMao(P, F) })).filter(x => x.mats).sort((a, b) => b.F.atk - a.F.atk)[0] || null;
   // as fusões do Cartório que esta carta ajuda a formar (só as que dá para fazer agora, com o que está no campo)
-  const casamentos = (P, c) => (P.cartorio || []).filter(F => F.materiais.some(L => serveDe(c, L)) && materiais(P, F, c));
+  const casamentos = (P, c) => (P.cartorio || []).filter(F => F.materiais.some(L => serveDe(c, L, F)) && materiais(P, F, c));
   function podeCasar(P, F) {
     if (S.fase !== 'principal') return 'Espere a sua vez';
     if (!temJogada()) return 'Acabaram as jogadas';
     if (!P.cartorio.includes(F)) return 'Já está no campo';
-    if (!materiais(P, F)) return 'Faltam os noivos no campo';
+    if (!materiais(P, F)) return F.uniao ? 'Falta gente dessa dupla no campo' : 'Faltam os noivos no campo';
     return '';
   }
   const nomeCurto = m => m.nome.split(/[ ,]/)[0];
@@ -810,7 +810,7 @@
     const campo = P.monstros.filter(m => m && !m.moita), sai = [], vistas = new Set();
     const guarda = L => { const k = L.map(m => m.uid).sort().join(); if (!vistas.has(k)) { vistas.add(k); sai.push(L); } };
     if (F.sincro) { for (let k = 3; k < 1 << campo.length; k++) { const M = campo.filter((_, i) => k >> i & 1); if (materiaisValem(P, F, M)) guarda(M); } return sai; }
-    const ir = (i, L) => { if (i === F.materiais.length) return guarda(L); for (const m of campo) if (!L.includes(m) && serveDe(m, F.materiais[i])) ir(i + 1, [...L, m]); };
+    const ir = (i, L) => { if (i === F.materiais.length) return guarda(L); for (const m of campo) if (!L.includes(m) && serveDe(m, F.materiais[i], F)) ir(i + 1, [...L, m]); };
     ir(0, []); return sai;
   }
   const podeExtra = (P, F) => F.sincro ? podeSincro(P, F) : S.batalha ? 'Só fora da batalha' : podeCasar(P, F);
@@ -1764,7 +1764,7 @@
       const t = nTrib(c);
       const tribs = P.monstros.filter(Boolean).sort((a, b) => atk(a) - atk(b)).slice(0, t);
       if (tribs.some(x => atk(x) >= c.atk)) continue;
-      const nota = c.atk - tribs.reduce((s, x) => s + atk(x), 0) * .55 + sorte() * 150;
+      const nota = c.atk - tribs.reduce((s, x) => s + atk(x), 0) * (S.nova ? .3 : .55) + sorte() * 150; // v183: sacrificava pouco, e os de 7 estrelas mofavam na mão
       if (!melhor || nota > melhor.nota) melhor = { c, tribs, nota };
     }
     if (!melhor) return null;
@@ -1775,6 +1775,13 @@
     // Modo História: se este Personagem fecha uma Sincro com outro do mesmo nível já de cara para cima, entra de cara para cima
     if (S.nova && melhor.moita && (P.extra || []).some(F => F.nivel === (melhor.c.nivel || 4)) && P.monstros.some(m => serveSincro(m) && (m.nivel || 4) === (melhor.c.nivel || 4))) melhor.moita = false;
     return melhor;
+  }
+
+  // v183: o meu mais forte (que pode atacar) com n a mais de ATQ passa a vencer alguém, ou acaba com quem está sem Personagens
+  function forcaVale(P, n) {
+    const m = P.monstros.filter(x => x && !x.moita && !x.defesa && !x.atacou).sort((a, b) => atk(b) - atk(a))[0]; if (!m) return false;
+    const A = atk(m);
+    return adversarios(P).some(x => { const L = x.monstros.filter(Boolean), f = y => y.defesa ? def(y) : atk(y); return !L.length ? x.paciencia > A && x.paciencia <= A + n : L.some(y => !y.moita && f(y) >= A && f(y) < A + n && f(y) >= 1500); });
   }
 
   function alvoDeAtaqueBot(P, a) {
@@ -1917,6 +1924,9 @@
       if (c.fx === 'destruirFundoAdv') usar = adversarios(P).some(x => x.fundo.filter(Boolean).length >= Math.min(2, c.n || 1));
       if (c.fx === 'destruirTodosAdv') usar = adversarios(P).reduce((n, x) => n + x.monstros.filter(Boolean).length, 0) >= 2 && P.paciencia > ((c.mais && c.mais.n) || 0) + 1000;
       if (c.fx === 'controlar' && c.alvo) usar = P.monstros.includes(null) && alvosPossiveis(P, c.alvo).some(m => valorMonstro(m) >= 1400);
+      // v183: a força a mais entra quando faz vencer uma luta que não dava (ou quando acaba com o adversário), e quem prende segura o mais forte
+      if (c.fx === 'buff' && c.alvo === 'parenteMeu') usar = !semAtaque() && forcaVale(P, c.n || 700);
+      if (c.fx === 'prender' && c.alvo === 'parenteAdv') usar = alvosPossiveis(P, 'parenteAdv').some(m => !m.moita && atk(m) >= 1500);
       if (S.nova && BOT.usar[c.fx]) usar = !!BOT.usar[c.fx](P, c);
       if (!usar) continue;
       const alvo = c.alvo ? botAlvo(P, c) : undefined;
@@ -1946,7 +1956,8 @@
       if (c.tipo === 'indireta' || (c.tipo === 'truque' && c.sub === 'rapida')) { await jogar(P, { a: 'baixar', c }); await espera(350); }
     }
     // Casamento: se tem os noivos no campo, quase sempre casa (a fusão mais forte primeiro)
-    for (const F of [...P.cartorio].sort((a, b) => b.atk - a.atk)) {
+    const pesoF = F => F.atk + (F.mundo ? 350 : 0) + sorte() * 400; // v183: as do lugar primeiro, e nem sempre a mesma
+    for (const F of P.cartorio.map(F => [F, pesoF(F)]).sort((a, b) => b[1] - a[1]).map(x => x[0])) {
       if (podeCasar(P, F) || sorte() < .15) continue;
       await jogar(P, { a: 'casar', c: F, mats: materiais(P, F) }); await espera(450);
       if (fora()) return;
@@ -2033,8 +2044,8 @@
     escuro: async () => { S.escuro = S.turno; log('Neste turno ninguém responde: nem Indireta, nem Truque Rápido, nem efeito rápido.'); },
     torcida: async E => {
       const [a, b] = [...vivos()].sort((x, y) => x.paciencia - y.paciencia);
-      if (!b || a.paciencia === b.paciencia) { log('Está empatado: a praça torceu para os dois.'); for (const X of vivos()) await curar(X, 200); return; }
-      log(`A praça torceu para ${a.nome}, que está atrás.`); await curar(a, E.n || 600);
+      if (!b || a.paciencia === b.paciencia) { log(`Está empatado: a ${E.fx === 'rodadacana' ? 'bodega' : 'praça'} torceu para os dois.`); for (const X of vivos()) await curar(X, 200); return; }
+      log(`A ${E.fx === 'rodadacana' ? 'bodega' : 'praça'} torceu para ${a.nome}, que está atrás.`); await curar(a, E.n || 600);
     },
     // ---------- campanha 3 (a banda) ----------
     // o vizinho bate na parede: o mais forte de cada lado abaixa o volume
@@ -2080,30 +2091,31 @@
       if (!b || n(a) === n(b)) { log('Os dois encostaram no laser.'); for (const X of vivos()) await danoLugar(X, 200); return; }
       log(`${a.nome} tinha mais gente na sala: o alarme tocou desse lado.`); await danoLugar(a, 400);
     },
-    vento: async () => {
-      const L = emCampo().filter(m => !m.moita).sort((x, y) => atk(y) - atk(x)); if (L.length < 2 || atk(L[0]) === atk(L[L.length - 1])) { log('O vento passou e só levou a roupa do varal.'); return; }
+    vento: async E => {
+      const L = emCampo().filter(m => !m.moita).sort((x, y) => atk(y) - atk(x)); if (L.length < 2 || atk(L[0]) === atk(L[L.length - 1])) { log(E.fx === 'jumentada' ? 'O jumento olhou para todo mundo e continuou sentado.' : 'O vento passou e só levou a roupa do varal.'); return; }
       const a = L[0], b = L[L.length - 1]; a.buffAtk -= 500; b.buffAtk += 500; flutuar(elDe(a), '−500 ATQ', 'dano'); flutuar(elDe(b), '+500 ATQ', 'cura');
-      log(`O vento segurou ${a.nome} (−500 de ATQ) e empurrou ${b.nome} (+500 de ATQ) até o fim do turno.`); await render();
+      log(`${E.fx === 'jumentada' ? 'O jumento' : 'O vento'} segurou ${a.nome} (−500 de ATQ) e empurrou ${b.nome} (+500 de ATQ) até o fim do turno.`); await render();
     },
     freio: async () => { for (const X of vivos()) await comprar(X, 1); S.fimBatalha = S.turno; log('Todo mundo caiu para a frente: ninguém ataca neste turno.'); await render(); },
-    frasco: async () => {
-      const L = vivos().map(X => X.monstros.filter(m => m && !m.moita).sort((a, b) => atk(b) - atk(a))[0]).filter(Boolean); if (!L.length) { log('O frasco caiu no chão e ninguém bebeu.'); return; }
-      for (const m of L) { const n = sorte() < .5 ? 800 : -400; m.buffAtk += n; flutuar(elDe(m), n > 0 ? '+800 ATQ' : '−400 ATQ', n > 0 ? 'cura' : 'dano'); log(n > 0 ? `${m.nome} bebeu o frasco certo: +800 de ATQ até o fim do turno.` : `${m.nome} bebeu detergente: −400 de ATQ até o fim do turno.`); }
+    frasco: async E => {
+      const mi = E.fx === 'miragem';
+      const L = vivos().map(X => X.monstros.filter(m => m && !m.moita).sort((a, b) => atk(b) - atk(a))[0]).filter(Boolean); if (!L.length) { log(mi ? 'O lago estava lá, mas ninguém foi beber.' : 'O frasco caiu no chão e ninguém bebeu.'); return; }
+      for (const m of L) { const n = sorte() < .5 ? 800 : -400; m.buffAtk += n; flutuar(elDe(m), n > 0 ? '+800 ATQ' : '−400 ATQ', n > 0 ? 'cura' : 'dano'); log(n > 0 ? `${m.nome} bebeu ${mi ? 'água de verdade' : 'o frasco certo'}: +800 de ATQ até o fim do turno.` : `${m.nome} bebeu detergente: −400 de ATQ até o fim do turno.`); }
       await render();
     },
     pastel: async () => { for (const X of vivos()) { await danoLugar(X, 200); if (!X.fora) await comprar(X, 1); } },
-    combinacao: async () => {
+    combinacao: async E => {
       for (const X of vivos()) {
         const L = X.baralho.slice(-2).reverse(); if (!L.length) continue;
-        for (const c of L) paraCemiterio(c); som.cemiterio(L.length); log(`A gaveta de ${X.nome} abriu: ${L.map(c => c.nome).join(' e ')} foi para o Cemitério.`);
+        for (const c of L) paraCemiterio(c); som.cemiterio(L.length); log(`${E.fx === 'cavaram' ? `No buraco de ${X.nome} tinha coisa` : `A gaveta de ${X.nome} abriu`}: ${L.map(c => c.nome).join(' e ')} foi para o Cemitério.`);
         if (L.some(c => c.tipo === 'parente')) await curar(X, 400);
       }
       await render();
     },
-    raio: async () => {
-      const L = emCampo().filter(m => !m.moita); if (!L.length) { log('O raio caiu na antena. Sorte de todo mundo.'); return; }
+    raio: async E => {
+      const L = emCampo().filter(m => !m.moita); if (!L.length) { log(E.fx === 'clarao' ? 'A luz passou e não pegou ninguém.' : 'O raio caiu na antena. Sorte de todo mundo.'); return; }
       const n = Math.max(...L.map(m => m.nivel || 4)), A = L.filter(m => (m.nivel || 4) === n);
-      for (const m of A) { m.buffAtk -= 1000; flutuar(elDe(m), '−1000 ATQ', 'dano'); } log(`O raio procurou o mais alto: ${A.map(m => m.nome).join(', ')} perdeu 1000 de ATQ até o fim do turno.`); await render();
+      for (const m of A) { m.buffAtk -= 1000; flutuar(elDe(m), '−1000 ATQ', 'dano'); } log(`${E.fx === 'clarao' ? 'A luz do farol pegou o mais alto' : 'O raio procurou o mais alto'}: ${A.map(m => m.nome).join(', ')} perdeu 1000 de ATQ até o fim do turno.`); await render();
     },
     calda: async () => { for (const X of vivos()) { const n = Math.min(800, 100 * X.cemiterio.filter(c => c.tipo === 'parente').length); if (n) await curar(X, n); else log(`${X.nome} não tinha ninguém no Cemitério para a calda trazer.`); } },
     lava: async () => { for (const X of vivos()) { await danoLugar(X, 300); await acenderSinal(X, 1); } },
@@ -2113,9 +2125,9 @@
       const L = vivos().flatMap(X => marcadas(X).map(k => X.monstros[k]).filter(Boolean));
       if (L.length) await destruir(...L); else log('As pedras passaram direto: não tinha ninguém nas casas marcadas.');
     },
-    porta: async () => {
+    porta: async E => {
       const L = vivos().map(X => X.monstros.filter(m => m && !m.moita && !m.sincro).sort((a, b) => atk(a) - atk(b))[0]).filter(Boolean);
-      if (!L.length) { log('A porta abriu e não puxou ninguém.'); return; }
+      if (!L.length) { log(E.fx === 'escorregou' ? 'Ninguém escorregou desta vez.' : 'A porta abriu e não puxou ninguém.'); return; }
       for (const m of L) await FX.devolverInvocado({ evento: { carta: m } });
     },
     gravidade: async () => {
@@ -2139,14 +2151,19 @@
       await Promise.all(L.map(c => estilhacar(elDe(c), c)));
       log(`Foi embora: ${L.map(c => c.nome).join(' e ')}.`); for (const c of L) paraCemiterio(c); som.cemiterio(L.length); await render();
     },
-    hino: async () => {
+    hino: async E => {
       const L = emCampo().filter(m => m.defesa || m.moita), V = L.filter(m => m.moita); if (!L.length) { log('Já estava todo mundo de pé.'); return; }
-      for (const m of L) { m.moita = false; m.defesa = false; } som.posicao(); log(`De pé para o hino: ${L.map(m => m.nome).join(', ')}.`); await render();
+      for (const m of L) { m.moita = false; m.defesa = false; } som.posicao(); log(`${E.fx === 'refrao' ? 'Levantou para dançar' : 'De pé para o hino'}: ${L.map(m => m.nome).join(', ')}.`); await render();
       for (const m of V) if (noCampo(m)) await usarHab(m, 'virar');
     },
   };
   // ---------- campanha 5 (a Vila do Cafezinho): a mesma conta de um acontecimento que já existe, com a cena desta era ----------
   Object.assign(EVENTOS, { chaleira: EVENTOS.rodada, neblina: EVENTOS.escuro, balanco: EVENTOS.gravidade, prova: EVENTOS.contrato, pechincha: EVENTOS.malas, banho: EVENTOS.retoque, correnteza: EVENTOS.puxao, cuspida: EVENTOS.todosPerdem, sinotemplo: EVENTOS.vizinho });
+  // ---------- campanha 6 (o Mar de Domingo): também sem conta nova, só a cena e o texto do registro mudam ----------
+  Object.assign(EVENTOS, { peixefrito: EVENTOS.pastel, cavaram: EVENTOS.combinacao, assombrado: EVENTOS.cabo, comandamar: EVENTOS.comanda, refrao: EVENTOS.hino, clarao: EVENTOS.raio, escorregou: EVENTOS.porta, tentaculo: EVENTOS.solavanco,
+    semvento: async () => { for (const X of vivos()) await comprar(X, 1); S.fimBatalha = S.turno; log('As velas murcharam: ninguém ataca neste turno.'); await render(); } });
+  // ---------- campanha 7 (o Oeste do Meio-Dia): contas que já existem, com a cena e o texto do registro daqui ----------
+  Object.assign(EVENTOS, { rodadacana: EVENTOS.torcida, apito: EVENTOS.freio, miragem: EVENTOS.frasco, jumentada: EVENTOS.vento, desabou: EVENTOS.puxao, bolafeno: EVENTOS.malas, sombraandou: EVENTOS.gravidade, badalada: EVENTOS.escuro, pingou: EVENTOS.retoque });
   // o que precisa ser sabido antes (as casas que os meteoros vão acertar)
   function prepararEvento() {
     const E = S.evento; if (E.fx !== 'meteoros') return;
@@ -2425,7 +2442,13 @@
     if (HIST) for (const P of S.jogadores) { const n = {}; for (const c of P.baralho) if (c.fotoB) c.arteB = ((n[c.id] = (n[c.id] || 0) + 1) % 2 === 0); }
     log(S.historia && S.historia.titulo ? `${S.historia.capitulo ? S.historia.capitulo + ': ' : ''}${S.historia.titulo}.` : S.jogadores.map(P => `${P.nome}: ${P.deck || MUNDOS[P.mundo] || 'Mistura'}`).join(' · ') + '.');
     const mesaNova = S.nova && !HIST; // v169: na mesa de 3 ou 4 há mais Fusões e duas cópias de cada Sincro de 3 e 4 estrelas
-    for (const P of S.jogadores) P.cartorio = Object.keys({ ...globalThis.FUSOES, ...(mesaNova && globalThis.FUSOES_MESA) }).map(id => novaFusao(id, P.id));
+    for (const P of S.jogadores) {
+      // v183: só as Fusões que este baralho consegue fazer (com alguém diferente para cada lugar), para a janela não encher de carta que nunca sai
+      const gente = [...P.baralho, ...P.mao].filter(c => c.tipo === 'parente');
+      const temGente = F => { const ir = (i, usados) => i === F.materiais.length || gente.some(m => !usados.includes(m) && serveDe({ ...m, moita: false }, F.materiais[i], F) && ir(i + 1, [...usados, m])); return ir(0, []); };
+      const todas = { ...globalThis.FUSOES, ...globalThis.FUSOES_MESA };
+      P.cartorio = Object.keys(todas).filter(id => temGente(todas[id])).map(id => novaFusao(id, P.id));
+    }
     // Modo História: cada lado tem o seu baralho extra de Sincros
     for (const P of S.jogadores) P.extra = P.extraIds ? P.extraIds.map(id => novaSincro(id, P.id)) : S.nova ? Object.keys(globalThis.SINCROS || {}).filter(id => (!HIST || globalThis.SINCROS[id].lado === P.lado) && (globalThis.SINCROS[id].mundo || 'fantasia') === P.mundo).flatMap(id => mesaNova && globalThis.SINCROS[id].nivel >= 3 && !globalThis.SINCROS[id].juntos ? [id, id] : [id]).map(id => novaSincro(id, P.id)) : [];
     // v179: no Modo História quem começa é sempre o vilão, sem dados (pedido do Carlos, 27/12/2026)

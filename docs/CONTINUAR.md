@@ -4,6 +4,9 @@
 
 Leia antes: `CLAUDE.md` (leis e histórico de cada versão), `docs/PEDIDOS-CARLOS.md` (tudo o que ele pediu) e `docs/HISTORIA.md` (as campanhas).
 
+- **v184 (28/12/2026, `?v=255`, publicada em 28/12):** saíram as Fusões `portaria` e `duplaSofrencia`; cenas e vídeos em 1920 x 1080 (`ferramentas/nitidez.py`, rodar sempre depois do `artes_jogo.py`); 7ª era, "A Última Rede na Sombra" (mundo `oeste`), completa: código, equilíbrio, as 128 artes e o baralho Faroeste no menu. Conferida no computador, no celular e na mesa de 4. **Falta:** o Carlos ver a era e aprovar os textos.
+- **v183 (28/12/2026, `?v=253`, só no computador do Carlos; publicar pede o sim dele):** 13 Fusões novas, equilíbrio, baralho extra sem clarear e as artes da 6ª era. Detalhes em "Feito na v183" no `CLAUDE.md`. Próximo passo natural: a 7ª era.
+- **v182 (28/12/2026, `?v=250`, só no computador do Carlos; publicar pede o sim dele):** 6ª era, "Sorvete ou Feijão?", e o baralho Piratas em todos os duelos. Detalhes em "Feito na v182" no `CLAUDE.md`.
 - **v181 (28/12/2026, `?v=248`, no site desde 28/12/2026, na `?v=249`, com o sim do Carlos):** medidores, botão direito volta, baralho extra pelo campo, aba Cartas e baralhos, 20 baralhos prontos, Coletânea fora do menu e a 5ª era. Detalhes no `CLAUDE.md`. As artes da PARTE 19 e os tabuleiros pintados entraram em 28/12 (`?v=249`).
 - **v180 (27/12/2026, `?v=245`, no site desde 28/12/2026, na `?v=249`, com o sim do Carlos):** cenas e caminho automáticos, painel do capítulo refeito e a 4ª era, "O Último Pudim". Detalhes em "Feito na v180" no `CLAUDE.md`. As artes da PARTE 18 já estão no jogo (`?v=246`).
 - **v179 (27/12/2026, `?v=244`, no site desde 28/12/2026, na `?v=249`, com o sim do Carlos):** a jornada num tabuleiro só, cenas sem piscar, vilão começa, reações e balões novos, bandeja de resposta e derrota sem rabiscos. Detalhes em "Feito na v179" no `CLAUDE.md`. Faltam as artes da PARTE 17 (o Chrome não estava conectado).
@@ -43,6 +46,7 @@ Leia antes: `CLAUDE.md` (leis e histórico de cada versão), `docs/PEDIDOS-CARLO
 | `jogo/capitulo-historia.js` | acontecimento, habilidade, termostato, estrelas na tela |
 | `jogo/musica-historia.js` | acontecimentos, habilidades, golpes e cenas da campanha da Música |
 | `jogo/heroi-historia.js` | acontecimentos, habilidades, golpes e cenas de "O Último Pudim" |
+| `jogo/mar-historia.js` | acontecimentos, habilidades e golpes de "Sorvete ou Feijão?" |
 | `historia/campanha.js`, `historia/campanha-espaco.js`, `historia/campanha-musica.js`, `historia/campanha-heroi.js` | textos, caminhos, baralhos e regras de cada capítulo |
 
 ### O que falta

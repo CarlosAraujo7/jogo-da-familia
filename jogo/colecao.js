@@ -3,7 +3,7 @@
    Uso: CO = Colecao(T); CO.tela(); CO.escolher(titulo, atual, { robos }) → Promise(id ou null); CO.nome(id); CO.cartao(id). */
 window.Colecao = function (T) {
   const { esc, ic, inicio } = T;
-  const MUNDO = { familia: ['Família', 'As cartas da vida real', 'carlosPesquisador'], fantasia: ['Reino', 'Reino, dragão e masmorra', 'fantCarlosMago'], musica: ['Música', 'A turnê da banda', 'musCarlosTeclado'], espaco: ['Nave', 'A nave da família', 'espVirnaCapita'], ninja: ['Ninja', 'A vila oculta', 'ninCarlos'], heroi: ['Heroínas', 'Capa, café e pudim', 'herVirna'] };
+  const MUNDO = { familia: ['Família', 'As cartas da vida real', 'carlosPesquisador'], fantasia: ['Reino', 'Reino, dragão e masmorra', 'fantCarlosMago'], musica: ['Música', 'A turnê da banda', 'musCarlosTeclado'], espaco: ['Nave', 'A nave da família', 'espVirnaCapita'], ninja: ['Ninja', 'A vila oculta', 'ninCarlos'], heroi: ['Heroínas', 'Capa, café e pudim', 'herVirna'], mar: ['Piratas', 'O Mar de Domingo', 'marCarlos'], oeste: ['Faroeste', 'O sertão do meio-dia', 'oesCarlos'] };
   const LIVRES = { mistura: ['Mistura', 'Cartas de todos os mundos, sorteadas a cada duelo', 'grupoChaves'], surpresa: ['Surpresa', 'Sorteia um mundo na hora', 'histDado'], proprio: ['Cada um com o seu', 'O robô da Virna joga com o baralho da Virna, e assim por diante', 'tiaBibia'] };
   const mundos = () => Object.keys(MUNDO).filter(m => window.mundoPronto(m)), D = id => (window.DECKS_PRONTOS || {})[id];
   const existe = (id, robos) => !!D(id) || id === 'mistura' || id === 'surpresa' || (robos && id === 'proprio') || mundos().includes(id);

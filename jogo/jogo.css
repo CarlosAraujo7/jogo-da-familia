@@ -3361,7 +3361,8 @@ body.hist-on .corrente-fio line { stroke-dasharray: none; animation: none; }
 .xt-c.pronta .carta { box-shadow: 0 0 0 2px #ffd66e, 0 0 14px 3px rgba(255, 180, 50, .5); }
 .xt-c.pronta > small { color: #ffd873; }
 .xt-c.falta .carta { filter: brightness(.62) saturate(.7); } .xt-c.ja-saiu .carta { filter: grayscale(.9) brightness(.5); }
-.xt .xt-c.on .carta { filter: none; box-shadow: 0 0 0 3px #fff3d0, 0 6px 18px rgba(0, 0, 0, .6); }
+.xt-c.falta.on .carta { filter: brightness(.72) saturate(.8); } /* a escolhida que não dá para fazer também fica escura: quem destaca é a borda */
+.xt .xt-c.on .carta { box-shadow: 0 0 0 3px #fff3d0, 0 6px 18px rgba(0, 0, 0, .6); }
 .xt button:focus-visible { outline: 2px solid #ffe6a6; outline-offset: 3px; border-radius: 6px; }
 .xt-n { position: absolute; right: -6px; top: -8px; z-index: 6; padding: 4px 7px; border-radius: 9px; background: #1c130b; color: #ffe6a6; font: 700 12px/1 var(--cond); box-shadow: 0 0 0 1.5px #b98b46; }
 .xt-det { display: flex; flex-direction: column; min-height: 0; gap: 14px; }
@@ -3889,3 +3890,26 @@ body[data-mundo-h="ninja"] { --couro: #33412b, #161d13; --faixa: rgba(44, 58, 38
 /* v181: a carta aberta na coleção traz o texto inteiro embaixo (na tela estreita a letra da carta fica pequena) */
 .amp-texto { max-width: min(420px, calc(100% - 28px)); max-height: 30dvh; overflow: auto; margin-top: 12px; padding: 12px 16px; border-radius: 12px; background: rgba(22, 18, 16, .94); color: #f3e9da; font: 500 16px/1.4 var(--texto, inherit); box-shadow: inset 0 0 0 1px rgba(243, 233, 218, .18); }
 .fundo-escuro:has(> .amp-texto) { flex-direction: column; }
+/* v182: o Mar de Domingo */
+:is(.mesa.pc.hist, .sobre.hist-pc)[data-lugar="marPorto"] { --pl-a: #5a4a36; --pl-b: #3b3024; --pl-c: #211a13; --pl-fio: 255, 234, 200; }
+:is(.mesa.pc.hist, .sobre.hist-pc)[data-lugar="marIlha"] { --pl-a: #6a5637; --pl-b: #463822; --pl-c: #271f13; --pl-fio: 255, 240, 206; }
+:is(.mesa.pc.hist, .sobre.hist-pc)[data-lugar="mar-calmaria"] { --pl-a: #2f5766; --pl-b: #1f3b47; --pl-c: #11222a; --pl-fio: 220, 244, 250; }
+:is(.mesa.pc.hist, .sobre.hist-pc)[data-lugar="mar-naufragio"] { --pl-a: #33484a; --pl-b: #212f31; --pl-c: #121b1c; --pl-fio: 210, 236, 232; }
+:is(.mesa.pc.hist, .sobre.hist-pc)[data-lugar="mar-jangadao"] { --pl-a: #5e4128; --pl-b: #3e2a1a; --pl-c: #22170f; --pl-fio: 255, 222, 180; }
+:is(.mesa.pc.hist, .sobre.hist-pc)[data-lugar="mar-recife"] { --pl-a: #4a4560; --pl-b: #312d42; --pl-c: #1b1926; --pl-fio: 236, 224, 255; }
+:is(.mesa.pc.hist, .sobre.hist-pc)[data-lugar="mar-farol"] { --pl-a: #36424f; --pl-b: #232b35; --pl-c: #13181e; --pl-fio: 255, 232, 184; }
+:is(.mesa.pc.hist, .sobre.hist-pc)[data-lugar="mar-gruta"] { --pl-a: #3b5a6d; --pl-b: #263c4a; --pl-c: #14222b; --pl-fio: 224, 244, 255; }
+:is(.mesa.pc.hist, .sobre.hist-pc)[data-lugar="mar-polvo"] { --pl-a: #4d3547; --pl-b: #33232f; --pl-c: #1c131a; --pl-fio: 250, 220, 234; }
+body[data-mundo-h="mar"] { --couro: #1f4252, #0d1f29; --faixa: rgba(24, 58, 74, .95), rgba(9, 25, 34, .8); --faixa-cap: rgba(8, 21, 29, .3), rgba(22, 54, 69, .97) 22%, rgba(22, 54, 69, .97) 78%, rgba(8, 21, 29, .3); }
+
+/* v184: o Oeste do Meio-Dia */
+:is(.mesa.pc.hist, .sobre.hist-pc)[data-lugar="oesBodega"] { --pl-a: #5c3d24; --pl-b: #3c2817; --pl-c: #21160d; --pl-fio: 255, 226, 178; }
+:is(.mesa.pc.hist, .sobre.hist-pc)[data-lugar="oesCaatinga"] { --pl-a: #6e4d2c; --pl-b: #48321d; --pl-c: #281c10; --pl-fio: 255, 232, 190; }
+:is(.mesa.pc.hist, .sobre.hist-pc)[data-lugar="oeste-trem"] { --pl-a: #4b3a33; --pl-b: #312622; --pl-c: #1b1513; --pl-fio: 248, 226, 204; }
+:is(.mesa.pc.hist, .sobre.hist-pc)[data-lugar="oeste-rodeio"] { --pl-a: #6b4426; --pl-b: #462c19; --pl-c: #27190e; --pl-fio: 255, 226, 180; }
+:is(.mesa.pc.hist, .sobre.hist-pc)[data-lugar="oeste-mina"] { --pl-a: #3d342f; --pl-b: #28221f; --pl-c: #161311; --pl-fio: 255, 220, 176; }
+:is(.mesa.pc.hist, .sobre.hist-pc)[data-lugar="oeste-fantasma"] { --pl-a: #54493c; --pl-b: #383028; --pl-c: #1f1b16; --pl-fio: 244, 230, 206; }
+:is(.mesa.pc.hist, .sobre.hist-pc)[data-lugar="oeste-juazeiro"] { --pl-a: #45502f; --pl-b: #2d351f; --pl-c: #191d11; --pl-fio: 240, 246, 208; }
+:is(.mesa.pc.hist, .sobre.hist-pc)[data-lugar="oeste-rua"] { --pl-a: #64452b; --pl-b: #422d1c; --pl-c: #251910; --pl-fio: 255, 230, 188; }
+:is(.mesa.pc.hist, .sobre.hist-pc)[data-lugar="oeste-acude"] { --pl-a: #5a4a40; --pl-b: #3b312b; --pl-c: #211b18; --pl-fio: 246, 232, 218; }
+body[data-mundo-h="oeste"] { --couro: #5a3820, #26170d; --faixa: rgba(84, 50, 26, .95), rgba(35, 21, 11, .8); --faixa-cap: rgba(30, 18, 10, .3), rgba(78, 46, 24, .97) 22%, rgba(78, 46, 24, .97) 78%, rgba(30, 18, 10, .3); }

@@ -33,6 +33,24 @@
     copiloto: { uniao: true, nome: 'Milena ao Volante, Carlos de Copiloto', tipo: 'parente', nivel: 7, atk: 2800, def: 2300, attr: 'resenha', papel: 'Dupla da Casa', arte: '🚗', foto: 'carta-fusao-copiloto', materiais: [['Carlos'], ['Milena']], hab: { quando: 'entrar', fx: 'danoTodos', n: 500, texto: 'Ao entrar: passou no amarelo. Cada adversário perde 500.' }, sabor: 'O copiloto freia com o pé. Do lado dele não tem freio.' },
     guardasChave: { uniao: true, nome: 'Virna e Pedro, os Guardas da Chave', tipo: 'parente', nivel: 7, atk: 2500, def: 2800, attr: 'familia', papel: 'Dupla da Casa', arte: '🗝️', foto: 'carta-fusao-guardas-chave', materiais: [['Virna'], ['Pedro', 'Epifany']], hab: { quando: 'entrar', fx: 'curar', n: 1000, texto: 'Ao entrar: a chave estava no bolso. Recupere 1000 de Paciência.' }, sabor: 'Uma cópia com cada um. As duas ficaram dentro de casa.' },
   };
+  /* v183: mais Fusões. As sem "mundo" valem em qualquer baralho que tenha os dois; as com "mundo" pedem os dois daquele lugar ("deOnde" é o que a janela diz).
+     Só aparece no baralho extra a Fusão cujos Personagens estão no baralho da pessoa (temGente, no motor.js). */
+  const F = (nome, nivel, atk, def, attr, arte, foto, materiais, hab, sabor, x = {}) => ({ uniao: true, nome, tipo: 'parente', nivel, atk, def, attr, papel: 'Dupla da Casa', arte, foto: `carta-fusao-${foto}`, materiais: materiais.map(m => [].concat(m)), hab, sabor, ...x });
+  const casal = (mundo, deOnde) => ({ uniao: false, papel: 'Casal', mundo, deOnde });
+  Object.assign(window.FUSOES_MESA, {
+    donosCantinho: F('Zenê e Rosely, os Donos do Cantinho', 7, 2600, 2600, 'familia', '🏪', 'cantinho', ['Zenê', 'Rosely'], { quando: 'entrar', fx: 'danoTodos', n: 400, texto: 'Ao entrar: passaram a conta de todo mundo. Cada adversário perde 400.' }, 'Ela dá o desconto. Ele tira.'),
+    bancaDefesa: F('Good End e Paulo Solares, a Banca Completa', 7, 2500, 2500, 'estudo', '🎓', 'banca', ['Good End', 'Paulo Solares'], { quando: 'entrar', fx: 'comprar', n: 2, texto: 'Ao entrar: pediram só uns ajustes. Compre 2 cartas.' }, 'Um chegou na hora. O outro está estacionando.'),
+    tiasGrupo: F('Bibia e Rejane, as Donas do Grupo', 6, 2200, 2400, 'resenha', '📱', 'tias', ['Bibia', 'Rejane'], { quando: 'entrar', fx: 'espiarMao', texto: 'Ao entrar: já sabiam de tudo. Veja a mão do adversário e mande 1 carta dela para o fundo do baralho dele.' }, 'Bom dia com flor às cinco e quarenta.'),
+    milenaTropa: F('Milena, Montada na Lhama', 6, 2500, 1900, 'bicho', '🦙', 'lhama', ['Milena', 'Lhama'], { quando: 'sempre', fx: 'atacaDireto', texto: 'A lhama pula: pode atacar direto mesmo com gente na frente (nesse caso, tira metade do ATQ dela).' }, 'Freio não tem. Cuspe, tem.'),
+    carlosPelucia: F('Carlos e o Carlotinho, Tal Pai, Tal Pelúcia', 6, 2200, 2500, 'bicho', '🧸', 'pelucia', ['Carlos', 'Carlotinho'], { quando: 'sempre', fx: 'escudoTurno', texto: 'Abraço fofo: na primeira vez, em cada turno, que eles iriam para o Cemitério, eles não vão.' }, 'A mesma barriga. Um dos dois é lavável.'),
+    fantFeitico: F('Carlos e Virna, o Feitiço a Quatro Mãos', 7, 2500, 2500, 'amor', '✨', 'feitico', ['Carlos', 'Virna'], { quando: 'entrar', fx: 'destruir', alvo: 'parenteAdv', texto: 'Ao entrar: um lê e a outra aponta. Mande 1 Personagem do adversário para o Cemitério.' }, 'Ele leu a página. Ela leu a letra miúda.', casal('fantasia', 'do Reino')),
+    musCozinha: F('Pedro e Milena, o Barulho do Prédio', 7, 2600, 2200, 'resenha', '🥁', 'barulho', [['Pedro', 'Epifany'], 'Milena'], { quando: 'entrar', fx: 'buffTodos', n: 400, texto: 'Ao entrar: contaram até três e começaram no dois. Seus Personagens ganham 400 de ATQ até o fim do turno.' }, 'O síndico já ligou duas vezes.', casal('musica', 'da Turnê')),
+    espTregua: F('Carlos e Virna, a Trégua dos 23 Graus', 7, 2500, 2600, 'amor', '🌡️', 'tregua', ['Carlos', 'Virna'], { quando: 'entrar', fx: 'congelar', alvo: 'parenteAdv', texto: 'Ao entrar: nem quente, nem frio. 1 Personagem do adversário vira para baixo, em defesa.' }, 'Durou onze minutos. Está no diário de bordo.', casal('espaco', 'da Nave')),
+    ninPortoes: F('Pedro e Milena, os Oito Portões da Lhama', 7, 2400, 2000, 'bicho', '🌀', 'portoes', [['Pedro', 'Epifany'], 'Milena'], { quando: 'sempre', fx: 'duasVezes', texto: 'Um golpe dele, um coice dela: podem atacar duas vezes em cada turno.' }, 'O oitavo portão emperra. Ela chuta.', casal('ninja', 'da Vila')),
+    herTelhado: F('Virna e Amora, a Patrulha do Telhado', 6, 2300, 2300, 'bicho', '🌙', 'telhado', ['Virna', 'Amora'], { quando: 'entrar', fx: 'devolver', alvo: 'parenteAdv', texto: 'Ao entrar: miaram do alto. 1 Personagem de adversário volta para a mão.' }, 'Uma combate o crime. A outra derruba os vasos.', { mundo: 'heroi', deOnde: 'de Russópolis' }),
+    marPote: F('Carlos e Virna, Duas Colheres e um Pote', 7, 2500, 2700, 'amor', '🍨', 'pote', ['Carlos', 'Virna'], { quando: 'entrar', fx: 'curar', n: 1200, texto: 'Ao entrar: era sorvete mesmo. Recupere 1200 de Paciência.' }, 'O último foi dividido. A colher maior, não.', casal('mar', 'do Mar')),
+    oesRedeDois: F('Carlos e Virna, Dois na Mesma Rede', 7, 2500, 2600, 'amor', '🌳', 'rede-dois', ['Carlos', 'Virna'], { quando: 'entrar', fx: 'semBatalha', texto: 'Ao entrar: pediram silêncio. No próximo turno do adversário, ninguém dele ataca.' }, 'O gancho rangeu. Eles fingiram que era o vento.', casal('oeste', 'do Oeste')),
+  });
   // carta que só existe nesta mesa (o "mundo" próprio a deixa fora dos sorteios de sempre)
   Object.assign(window.CARTAS, {
     milenaIphone: { mundo: 'mesa', nome: 'Milena, a Fotógrafa do Rolê', tipo: 'parente', nivel: 3, atk: 1300, def: 1100, attr: 'amor', papel: 'Prima', arte: '📸', foto: 'carta-milena-iphone', hab: [], sabor: 'Tirou quarenta. Uma prestou, e foi a primeira.' },
@@ -53,7 +71,9 @@
   };
   Object.assign(window.COMBOS_MESA, window.COMBOS_TEMAS || {}); // v171: os temas novos (cartas-temas.js)
   /* Todo baralho da Família desta mesa leva as mesmas duplas (o resto continua sorteado), para ninguém ficar sem parceiro */
-  window.DUPLAS_MESA = { familia: [['carlosPesquisador', 2], ['pedroGamer', 2], ['virnaEmCasa', 2], ['milenaLhamas', 2], ['carlosCavanhaque', 1], ['pedroVolei', 1], ['virnaSorriso', 1], ['milenaIphone', 1], ['carlosRede', 1], ['pedroSono', 1]] };
+  window.DUPLAS_MESA = { familia: [['carlosPesquisador', 2], ['pedroGamer', 2], ['virnaEmCasa', 2], ['milenaLhamas', 2], ['carlosCavanhaque', 1], ['pedroVolei', 1], ['virnaSorriso', 1], ['milenaIphone', 1], ['carlosRede', 1], ['pedroSono', 1]],
+    // v183: a mesma garantia para os mundos que venciam menos
+    ...Object.fromEntries([['heroi', 'her', ['Carlos', 'Pedro', 'Virna', 'Milena']], ['musica', 'mus', ['CarlosTeclado', 'PedroBateria', 'VirnaVoz', 'MilenaGuitarra']], ['espaco', 'esp', ['CarlosCientista', 'PedroMaquinas', 'VirnaCapita', 'MilenaPiloto']]].map(([m, p, L]) => [m, L.map(x => [p + x, 2])])) };
   window.comDuplas = (lista, mundo) => {
     const D = window.DUPLAS_MESA[mundo] || [];
     const L = [...lista], doPar = new Set(D.map(x => x[0]));

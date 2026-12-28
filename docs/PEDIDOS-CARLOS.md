@@ -381,3 +381,11 @@ Não mexer, a não ser que o Carlos libere.
 - [x] Cartas da história nos baralhos e no jogo normal (28/12): as 232 entram na Mistura, e 103 também estão nos baralhos prontos. Feito na v181.
 - [x] Mais Modo História (28/12): 5ª era, "O Bule Sem Fundo". Feito na v181; falta o Carlos aprovar a história, os nomes e as falas, que foram inventados.
 - [x] Artes de "O Bule Sem Fundo" (28/12/2026, `?v=249`): 28 cartas e Sincros, 30 cenas, 16 poses, 8 cenários e o tabuleiro. Falta o Carlos ver.
+- [x] Continuar aumentando o Modo História (28/12): 6ª era, "Sorvete ou Feijão?", e o baralho Piratas em todos os duelos. Feito na v182; falta o Carlos aprovar a história, os nomes e as falas, que foram inventados.
+- [x] Baralho extra: cartas que não dá para fazer apareciam claras e só depois escureciam (28/12). Feito na v183.
+- [x] Mais Fusões (28/12): 13 novas, com arte própria. Feito na v183; falta o Carlos aprovar nomes e frases, que foram inventados.
+- [x] Equilibrar melhor o jogo (28/12): Personagens de sacrifício, robô, baralhos prontos e capítulos. Feito na v183.
+- [x] Artes da 6ª era, "Sorvete ou Feijão?" (28/12). Feito na v183; falta o Carlos ver.
+- [x] Tirar as Fusões que não fazem sentido (28/12): as duas saíram. v184.
+- [ ] Cenas e vídeos em tela cheia com qualidade ruim (28/12): cenas e vídeos refeitos em 1920 x 1080; falta o Carlos dizer se a qualidade ficou boa. v184.
+- [x] Outra história (28/12): 7ª era, "A Última Rede na Sombra", com todas as artes. v184; falta o Carlos ver e aprovar os textos.

@@ -3,7 +3,7 @@
 'use strict';
 const path = require('path'); globalThis.window = globalThis;
 const raiz = path.join(__dirname, '..', 'jogo');
-for (const f of ['artes/lista.js', 'cartas.js', 'cartas-historia.js', 'cartas-historia-espaco.js', 'cartas-historia-musica.js', 'cartas-temas.js', 'cartas-historia-heroi.js', 'cartas-historia-ninja.js', 'cartas-mesa.js', 'baralhos.js', 'texto-cartas.js', 'motor.js', 'regras-historia.js']) require(path.join(raiz, f));
+for (const f of ['artes/lista.js', 'cartas.js', 'cartas-historia.js', 'cartas-historia-espaco.js', 'cartas-historia-musica.js', 'cartas-temas.js', 'cartas-historia-heroi.js', 'cartas-historia-ninja.js', 'cartas-mar.js', 'cartas-oeste.js', 'cartas-mesa.js', 'baralhos.js', 'texto-cartas.js', 'motor.js', 'regras-historia.js']) require(path.join(raiz, f));
 const M = globalThis.Motor, nada = () => new Promise(() => { });
 const cfg = { eu: 'Carlos', adversarios: 3, paciencia: 8000, baralho: 40, maoInicial: 5, compra: 1, limiteMao: 6, invocacoes: 1, ritmo: 'normal', chegada: false, dado: false, apanhei: false, vitimismo: false, mundo: 'familia', mundoRobos: 'familia' };
 let parado = true;
@@ -28,12 +28,12 @@ const usa = (P, id, alvo, evento) => { const c = M.novaCarta(id, P.id); return M
     const r = t => `${n} pessoas · ${t}`; let S, P, X, a, b;
     const nova = () => { S = mesa(n); [P, X] = S.jogadores; };
     // ---------- passivos ----------
-    nova(); a = poe(P, 'histSeuPlacido'); b = boneco(X, 500, 1000, { defesa: true }); await golpe(P, a, X, b); igual(r('perfura: a diferença contra a defesa tira Paciência'), X.paciencia, 7500 - 1200);
+    nova(); a = poe(P, 'histSeuPlacido'); b = boneco(X, 500, 1000, { defesa: true }); await golpe(P, a, X, b); igual(r('perfura: a diferença contra a defesa tira Paciência'), X.paciencia, 7500 - (CARTAS.histSeuPlacido.atk - 1000));
     nova(); a = poe(P, 'histJordelia'); boneco(X, 500, 1000); igual(r('atacaDireto: pode com gente na frente'), M.passaDireto(a), true); await golpe(P, a, X, null); igual(r('atacaDireto: tira metade'), X.paciencia, 7500 - 700);
     nova(); poe(X, 'histPedroIsca'); b = boneco(X, 500, 500); igual(r('provoca: a isca é o Pedro'), M.iscaDe(X).id, 'histPedroIsca');
     nova(); a = poe(X, 'histCamelia'); await M.destruir(a); igual(r('escudoTurno: segura a 1ª vez'), M.noCampo(a), true); await M.destruir(a); igual(r('escudoTurno: a 2ª não'), M.noCampo(a), false);
     nova(); a = poe(P, 'histDuda'); P.baralho.length = 10; await golpe(P, a, X, null); igual(r('causou: a Duda compra 1'), P.mao.length, 1);
-    nova(); a = poe(P, 'histCarlito'); b = boneco(X, 500, 500); await golpe(P, a, X, b); igual(r('venceu: o Carlito ganha 400 de vez'), M.atk(a), 2400);
+    nova(); a = poe(P, 'histCarlito'); b = boneco(X, 500, 500); await golpe(P, a, X, b); igual(r('venceu: o Carlito ganha 400 de vez'), M.atk(a), CARTAS.histCarlito.atk + 400);
     nova(); a = poe(P, 'histMilenaCarroceira'); { const Y = S.jogadores[n - 1]; Y.paciencia = 3000; b = boneco(Y, 1000, 500); await golpe(P, a, Y, b); igual(r('atropelar: quem perde é o dono de quem caiu'), Y.paciencia, 3000 - 700 - 500); }
     nova(); a = boneco(P, 1000, 500); b = boneco(X, 1000, 500); { const c = poe(P, 'histVirnaCupido'); await M.FX.cupido({ carta: { fonte: c }, jogador: P, alvo: b }); await M.destruir(b); igual(r('cupido: os dois caem juntos'), M.noCampo(c), false); }
     // ---------- força ----------

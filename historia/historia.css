@@ -29,6 +29,16 @@
   --cx1: rgba(38, 50, 36, .94); --cx2: rgba(15, 21, 15, .97); --bt1: #34482f; --bt2: #182317; --fo1: #a8422c; --fo2: #451a12;
   --h1a: #fff7e0; --h1b: #ecc684; --h1c: #a0692f;
   --nv1: rgba(42, 56, 39, .93); --nv2: rgba(18, 25, 17, .72); --nh1: rgba(62, 82, 56, .95); --nh2: rgba(28, 38, 26, .78); --nf1: rgba(168, 66, 44, .95); --nf2: rgba(68, 26, 18, .82); }
+/* campanha 6, o Mar de Domingo: azul de mar fundo, madeira de navio e creme de sorvete */
+[data-mundo="mar"] { --ouro: #e0b266; --ouro2: #fbe8bf; --our: 224 178 102; --luz: 255 236 190; --esc: 5 14 22; --bt-txt: #f6f0e0; --txt: #eef4f4; --txt2: rgba(226, 238, 240, .78);
+  --cx1: rgba(20, 52, 68, .94); --cx2: rgba(8, 24, 34, .97); --bt1: #1f5468; --bt2: #0d2a38; --fo1: #b8472f; --fo2: #4a1b14;
+  --h1a: #fff8e4; --h1b: #f2cd88; --h1c: #b0703a;
+  --nv1: rgba(24, 60, 78, .93); --nv2: rgba(10, 28, 38, .72); --nh1: rgba(36, 86, 108, .95); --nh2: rgba(14, 40, 54, .78); --nf1: rgba(178, 72, 48, .95); --nf2: rgba(72, 27, 20, .82); }
+/* campanha 7, o Oeste do Meio-Dia: couro, barro e sol de meio-dia */
+[data-mundo="oeste"] { --ouro: #e2a558; --ouro2: #ffe2ac; --our: 226 165 88; --luz: 255 222 160; --esc: 20 11 5; --bt-txt: #fbf0dc; --txt: #f6eee2; --txt2: rgba(242, 230, 212, .8);
+  --cx1: rgba(74, 45, 25, .94); --cx2: rgba(32, 19, 11, .97); --bt1: #774621; --bt2: #3c220f; --fo1: #b9482a; --fo2: #4c1b10;
+  --h1a: #fff4da; --h1b: #f3bf74; --h1c: #a85a28;
+  --nv1: rgba(82, 50, 28, .93); --nv2: rgba(36, 22, 12, .72); --nh1: rgba(112, 68, 36, .95); --nh2: rgba(52, 31, 16, .78); --nf1: rgba(180, 70, 42, .95); --nf2: rgba(74, 27, 17, .82); }
 * { box-sizing: border-box; }
 html, body { margin: 0; min-height: 100%; }
 /* barras de rolagem finas e na cor da campanha (a padrão é uma faixa branca) */
@@ -393,3 +403,5 @@ html[data-mundo="heroi"] :is(h1, h2, h3) { font-weight: 400; letter-spacing: .03
 html[data-mundo="heroi"] .resultado { font-style: normal; }
 
 html[data-mundo="ninja"] body { background: #0c110b; }
+html[data-mundo="mar"] body { background: #07151e; }
+html[data-mundo="oeste"] body { background: #180e07; }

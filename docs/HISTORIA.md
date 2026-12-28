@@ -217,9 +217,29 @@ Num futuro tão distante que parece antigamente, uma vila na serra guarda um bul
 - **Equilíbrio** (150 a 400 duelos por capítulo e lado): o bem vence de 43% a 64%.
 - **Artes:** PARTE 19, no jogo desde 28/12 (`?v=249`), com `ROSTO` em `jogo/ninja-historia.js` e `ROSTOS` no `artes_jogo.py`. A reserva (`foto: [nova, reserva]`) só entra se faltar um arquivo.
 
+## A sexta era: "Sorvete ou Feijão?" (O Mar de Domingo, v182, 28/12/2026)
+
+Mais adiante ainda, o mundo virou mar, e todo mundo procura um pote de sorvete lendário. Ninguém sabe se dentro tem sorvete ou feijão. O bem quer abrir o pote na frente de todos, com uma colher para cada um. O mal quer o pote só para si: o Carlos cavando onde houver um X, a Virna trancando tudo em sete freezers.
+
+- **Sem regra própria:** só o acontecimento muda em cada lugar.
+- **Capítulos:** O Porto de Domingo → A Ilha dos Quarenta X ou A Calmaria → O Cemitério de Navios, O Jangadão ou O Recife da Música Boa → O Farol na Tempestade, A Gruta do Freezer ou O Abraço do Polvo Gigante. Seis finais.
+- **Equilíbrio** (300 duelos por capítulo e lado): o bem vence de 43% a 64%.
+- **Artes:** todas prontas e no jogo (28/12/2026): PARTE 20 e 21 de `acervo/PROMPTS-HISTORIA.txt`.
+
+## A sétima era: "A Última Rede na Sombra" (O Oeste do Meio-Dia, v184, 28/12/2026)
+
+- **Onde:** um sertão de faroeste em que é sempre meio-dia. Sobrou uma sombra só, a do último juazeiro, com uma rede armada nela. O bem quer revezar a soneca; o mal quer a rede só para si.
+- **Quem é quem:** bem: Carlos, o Xerife da Soneca, ou Virna, a Vaqueira da Boa Sombra. Mal: Carlos, o Barão da Sombra, ou Virna, a Coronela do Meio-Dia.
+- **Capítulos:** bodega → trem ou caatinga → rodeio, mina ou cidade fantasma → juazeiro, rua principal ou açude. Seis finais (`rodizioSoneca`, `sombraCercada`, `umaHora`, `donoDaCidade`, `choveu`, `nuvemNoBalde`).
+- **Sem armas de fogo:** estilingue, laço, coco e poeira. Vale para carta, golpe e arte nova desse mundo.
+- **Sem regra própria**, como a 5ª e a 6ª: os acontecimentos usam contas que já existiam (`EVENTOS` no `motor.js`).
+- **Arquivos:** `historia/campanha-oeste.js`, `jogo/cartas-oeste.js` (coleção `oes*` e campanha `sol*`), `jogo/oeste-historia.js`, `jogo/golpes/desenhos-oeste.js`. O baralho Faroeste vale em todos os duelos.
+- **Artes:** prontas e no jogo (PARTE 22 de `acervo/PROMPTS-HISTORIA.txt`): cartas, Sincros, 30 cenas, 16 poses, rostos, cenários e o tabuleiro.
+- Textos, nomes e falas são inventados: falta o Carlos aprovar.
+
 ## A jornada: "A Lenda do Domingo" (v179 e v180, 27/12/2026)
 
-As campanhas são uma lenda só, no jeito de Zelda: em toda era os dois ressurgem, um do bem e outro do mal, com uma relíquia no meio. Ordem de hoje: O Reino (a Senha), A Nave (o Controle), A Turnê (o Microfone), Russópolis (o Último Pudim) e A Vila do Cafezinho (o Bule). Sempre cabe uma era nova no fim. O epílogo conta quem ficou com mais relíquias, com texto para empate.
+As campanhas são uma lenda só, no jeito de Zelda: em toda era os dois ressurgem, um do bem e outro do mal, com uma relíquia no meio. Ordem de hoje: O Reino (a Senha), A Nave (o Controle), A Turnê (o Microfone), Russópolis (o Último Pudim), A Vila do Cafezinho (o Bule), O Mar de Domingo (o Pote de Sorvete) e O Oeste do Meio-Dia (a Última Rede). Sempre cabe uma era nova no fim. O epílogo conta quem ficou com mais relíquias, com texto para empate.
 
 - **Corrida e automática (v180):** as cenas passam sozinhas (`tocar`), e depois do duelo e da parada o caminho segue sozinho (`sozinho`). Clicar adianta; há Pausar e Pular; rolar o painel cancela a contagem. A escolha da parada e o Duelar continuam com a pessoa.
 

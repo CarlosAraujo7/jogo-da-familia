@@ -6,10 +6,10 @@
    A arte de cada carta está em "foto"; enquanto a do Gemini não chega, vale a provisória de ferramentas/artes_espaco.py. */
 Object.assign(window.CARTAS, {
   // ---------- os protagonistas, lado do mal ----------
-  naveCarlosFornalha: { mundo: 'espaco', historia: true, nome: 'Carlos, o Almirante da Fornalha', tipo: 'parente', nivel: 7, atk: 2500, def: 2000, attr: 'estudo', papel: 'O Vilão', arte: '🔥', foto: 'carta-espaco-carlos-fornalha',
+  naveCarlosFornalha: { mundo: 'espaco', historia: true, nome: 'Carlos, o Almirante da Fornalha', tipo: 'parente', nivel: 7, atk: 2900, def: 2200, attr: 'estudo', papel: 'O Vilão', arte: '🔥', foto: 'carta-espaco-carlos-fornalha',
     hab: [{ quando: 'entrar', fx: 'termo', max: true, pega: true, texto: 'Ao entrar: pegou o controle e segurou o botão. O termostato vai a 37 graus.' }, { quando: 'sempre', fx: 'calor', n: 200, texto: 'No calor, ganha mais 200 de ATQ por nível.' }, { quando: 'ativar', fx: 'acordar', texto: 'Uma vez por turno: ninguém dorme com esse calor. Todos os Personagens do adversário ficam de cara para cima, em ataque.' }],
     sabor: 'Vinte e três graus é frio de velório. Trinta e sete é "quase agradável".' },
-  naveVirnaZero: { mundo: 'espaco', historia: true, nome: 'Virna, a Imperatriz do Zero Absoluto', tipo: 'parente', nivel: 7, atk: 2400, def: 2400, attr: 'amor', papel: 'A Vilã', arte: '❄️', foto: 'carta-espaco-virna-zero',
+  naveVirnaZero: { mundo: 'espaco', historia: true, nome: 'Virna, a Imperatriz do Zero Absoluto', tipo: 'parente', nivel: 7, atk: 2800, def: 2600, attr: 'amor', papel: 'A Vilã', arte: '❄️', foto: 'carta-espaco-virna-zero',
     hab: [{ quando: 'entrar', fx: 'termo', max: true, pega: true, texto: 'Ao entrar: pegou o controle e segurou o botão. O termostato vai a 9 graus.' }, { quando: 'sempre', fx: 'geada', n: 100, texto: 'No frio, os Personagens do adversário perdem mais 100 de ATQ por nível.' }, { quando: 'ativar', fx: 'congelar', alvo: 'parenteAdv', texto: 'Uma vez por turno: 1 Personagem do adversário congela e vira para baixo, em defesa.' }],
     sabor: 'Dorme de janela aberta no espaço. O espaço que se cubra.' },
   naveCarlosCasaco: { mundo: 'espaco', historia: true, nome: 'Carlos, de Casaco no Domingo', tipo: 'parente', nivel: 4, atk: 1700, def: 1300, attr: 'estudo', papel: 'O Motim', arte: '🧥', foto: 'carta-espaco-carlos-casaco',

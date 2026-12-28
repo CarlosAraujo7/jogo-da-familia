@@ -5,17 +5,17 @@
    Sem arte ainda: a carta mostra o emoji até a arte chegar (o nome da arte já está em "foto"). */
 Object.assign(window.CARTAS, {
   // ---------- os protagonistas, lado do bem ----------
-  histCarlosGuardiao: { mundo: 'fantasia', historia: true, nome: 'Carlos, Guardião da Senha', tipo: 'parente', nivel: 7, atk: 2500, def: 2500, attr: 'estudo', papel: 'O Herói', arte: '🛡️', foto: 'carta-historia-carlos-guardiao',
+  histCarlosGuardiao: { mundo: 'fantasia', historia: true, nome: 'Carlos, Guardião da Senha', tipo: 'parente', nivel: 7, atk: 2900, def: 2700, attr: 'estudo', papel: 'O Herói', arte: '🛡️', foto: 'carta-historia-carlos-guardiao',
     hab: [{ quando: 'entrar', fx: 'invocarDoBaralho', nivelMax: 4, texto: 'Ao entrar: chamou a guilda. Um Personagem de nível 4 ou menos vem do baralho direto para o campo.' }, { quando: 'sempre', fx: 'casal', nomes: ['Virna'], n: 500, texto: 'Com a Virna no seu campo, ganha 500 de ATQ e DEF.' }],
     sabor: 'Decorou a senha do reino. Os 63 caracteres. Com maiúsculas.' },
-  histVirnaSantuario: { mundo: 'fantasia', historia: true, nome: 'Virna, a Luz do Santuário', tipo: 'parente', nivel: 7, atk: 2400, def: 2600, attr: 'amor', papel: 'A Heroína', arte: '✨', foto: 'carta-historia-virna-santuario',
+  histVirnaSantuario: { mundo: 'fantasia', historia: true, nome: 'Virna, a Luz do Santuário', tipo: 'parente', nivel: 7, atk: 2800, def: 2800, attr: 'amor', papel: 'A Heroína', arte: '✨', foto: 'carta-historia-virna-santuario',
     hab: [{ quando: 'entrar', fx: 'curar', n: 1500, texto: 'Ao entrar: a luz do santuário. Recupere 1500 de Paciência.' }, { quando: 'ativar', fx: 'reviver', nivelMax: 4, texto: 'Uma vez por turno: traga do seu Cemitério para o campo o Personagem mais forte de nível 4 ou menos.' }],
     sabor: 'Ninguém fica para trás. Nem o Pedro, que dormiu na batalha.' },
   // ---------- os protagonistas, lado do mal ----------
-  histCarlosProibido: { mundo: 'fantasia', historia: true, nome: 'Carlos, o Arquimago Proibido', tipo: 'parente', nivel: 7, atk: 2400, def: 2000, attr: 'estudo', papel: 'O Vilão', arte: '📕', foto: 'carta-historia-carlos-proibido',
+  histCarlosProibido: { mundo: 'fantasia', historia: true, nome: 'Carlos, o Arquimago Proibido', tipo: 'parente', nivel: 7, atk: 2800, def: 2200, attr: 'estudo', papel: 'O Vilão', arte: '📕', foto: 'carta-historia-carlos-proibido',
     hab: [{ quando: 'entrar', fx: 'destruir', alvo: 'parenteAdv', texto: 'Ao entrar: leu o capítulo proibido em voz alta. Mande 1 Personagem do adversário para o Cemitério.' }],
     sabor: 'Pegou o grimório na biblioteca do reino e nunca devolveu. A multa já passa de mil moedas.' },
-  histVirnaCoroa: { mundo: 'fantasia', historia: true, nome: 'Virna, a Feiticeira da Coroa Partida', tipo: 'parente', nivel: 7, atk: 2500, def: 2100, attr: 'amor', papel: 'A Vilã', arte: '👑', foto: 'carta-historia-virna-coroa',
+  histVirnaCoroa: { mundo: 'fantasia', historia: true, nome: 'Virna, a Feiticeira da Coroa Partida', tipo: 'parente', nivel: 7, atk: 2900, def: 2300, attr: 'amor', papel: 'A Vilã', arte: '👑', foto: 'carta-historia-virna-coroa',
     hab: [{ quando: 'entrar', fx: 'enfraquecerTodos', n: 600, texto: 'Ao entrar: olhar da coroa. Os Personagens do adversário perdem 600 de ATQ até o fim do turno.' }, { quando: 'ativar', fx: 'dano', n: 600, alvo: 'jogadorAdv', texto: 'Uma vez por turno: um raio da coroa. O adversário perde 600 de Paciência.' }],
     sabor: 'A coroa rachou na primeira briga. Ela gostou mais assim.' },
   // ---------- figurantes novos ----------
@@ -98,7 +98,7 @@ Object.assign(window.CARTAS, {
   // ---------- pessoas novas da Guilda, da Coroa e do reino ----------
   histJosineide: { mundo: 'fantasia', historia: true, nome: 'Josineide, a Maga do Grande Cristal', tipo: 'parente', nivel: 4, atk: 1500, def: 1700, attr: 'estudo', papel: 'A Guilda', arte: '🔮', foto: 'carta-historia-josineide',
     hab: { quando: 'entrar', fx: 'espiarTopo', n: 3, texto: 'Ao entrar: olhou no cristal. Veja as 3 cartas do topo do seu baralho, fique com 1 e ponha as outras no fundo.' }, sabor: 'O cristal mostra o futuro. Ela só queria saber o fim da novela.' },
-  histSeuPlacido: { mundo: 'fantasia', historia: true, nome: 'Seu Plácido, o Cavaleiro de Aço', tipo: 'parente', nivel: 5, atk: 2200, def: 1900, attr: 'familia', papel: 'O Reino', arte: '🛡️', foto: 'carta-historia-seu-placido',
+  histSeuPlacido: { mundo: 'fantasia', historia: true, nome: 'Seu Plácido, o Cavaleiro de Aço', tipo: 'parente', nivel: 5, atk: 2350, def: 2000, attr: 'familia', papel: 'O Reino', arte: '🛡️', foto: 'carta-historia-seu-placido',
     hab: { quando: 'sempre', fx: 'perfura', texto: 'Fúria de Aço: quando ele ataca alguém em defesa, a diferença entre o ATQ dele e a DEF também tira Paciência.' }, sabor: 'O filho toca alaúde. Ele toca espada.' },
   histJordelia: { mundo: 'fantasia', historia: true, nome: 'Jordélia, a Arqueira da Mata', tipo: 'parente', nivel: 3, atk: 1400, def: 1000, attr: 'resenha', papel: 'A Guilda', arte: '🏹', foto: 'carta-historia-jordelia',
     hab: { quando: 'sempre', fx: 'atacaDireto', texto: 'Chuva de Flechas: pode atacar direto mesmo com gente na frente (nesse caso, tira metade do ATQ dela).' }, sabor: 'Acertou a maçã. E o chapéu. E a placa da taverna.' },
@@ -113,11 +113,11 @@ Object.assign(window.CARTAS, {
     hab: { quando: 'sempre', fx: 'duasVezes', texto: 'Rajada de Golpes: pode atacar duas vezes em cada turno.' }, sabor: 'Chegou sem avisar, contou três histórias e já estava na porta.' },
   histKarolyanne: { mundo: 'fantasia', historia: true, nome: 'Karolyanne, a Feiticeira dos Meteoros', tipo: 'parente', nivel: 6, atk: 2300, def: 1600, attr: 'estudo', papel: 'A Coroa Partida', arte: '☄️', foto: 'carta-historia-karolyanne',
     hab: { quando: 'ativar', fx: 'descartaDestroi', alvo: 'parenteAdv', texto: '1 vez por turno: descarte 1 carta da mão e mande 1 Personagem do adversário para o Cemitério.' }, sabor: 'O meteoro cai onde ela olha. Melhor não olhar de volta.' },
-  histAnamary: { mundo: 'fantasia', historia: true, nome: 'Tia Anamary, a Nobre das Moedas', tipo: 'parente', nivel: 5, atk: 2000, def: 1900, attr: 'familia', papel: 'O Reino', arte: '🪙', foto: 'carta-historia-anamary',
+  histAnamary: { mundo: 'fantasia', historia: true, nome: 'Tia Anamary, a Nobre das Moedas', tipo: 'parente', nivel: 5, atk: 2150, def: 2000, attr: 'familia', papel: 'O Reino', arte: '🪙', foto: 'carta-historia-anamary',
     hab: { quando: 'sempre', fx: 'semResposta', texto: 'Revoada Dourada: quando ela ataca, o adversário não pode responder.' }, sabor: 'Jogou as moedas para o alto. Ninguém mais prestou atenção em nada.' },
-  histCarlito: { mundo: 'fantasia', historia: true, nome: 'Carlito, o Ferreiro da Forja', tipo: 'parente', nivel: 5, atk: 2000, def: 1800, attr: 'familia', papel: 'O Reino', arte: '⚒️', foto: 'carta-historia-carlito',
+  histCarlito: { mundo: 'fantasia', historia: true, nome: 'Carlito, o Ferreiro da Forja', tipo: 'parente', nivel: 5, atk: 2150, def: 1900, attr: 'familia', papel: 'O Reino', arte: '⚒️', foto: 'carta-historia-carlito',
     hab: { quando: 'venceu', fx: 'temperar', n: 400, texto: 'Golpe da Forja: quando vence uma batalha, ganha 400 de ATQ enquanto estiver no campo.' }, sabor: 'Bateu no ferro enquanto estava quente. E depois também.' },
-  histPlacidoBardo: { mundo: 'fantasia', historia: true, nome: 'Plácido, o Bardo do Acorde Final', tipo: 'parente', nivel: 5, atk: 1900, def: 1600, attr: 'resenha', papel: 'A Guilda', arte: '🎼', foto: 'carta-historia-placido-bardo',
+  histPlacidoBardo: { mundo: 'fantasia', historia: true, nome: 'Plácido, o Bardo do Acorde Final', tipo: 'parente', nivel: 5, atk: 2050, def: 1700, attr: 'resenha', papel: 'A Guilda', arte: '🎼', foto: 'carta-historia-placido-bardo',
     hab: { quando: 'entrar', fx: 'bis', alvo: 'parenteMeu', texto: 'Ao entrar: Acorde Final. 1 Personagem seu pode atacar duas vezes neste turno.' }, sabor: 'A corda arrebentou no refrão. Ele chamou de estilo.' },
   // ---------- os quatro e a família, com papéis novos ----------
   histVirnaCupido: { mundo: 'fantasia', historia: true, nome: 'Virna, a Cupido da Guilda', tipo: 'parente', nivel: 3, atk: 1200, def: 1400, attr: 'amor', papel: 'A Guilda', arte: '💘', foto: 'carta-historia-virna-cupido',
@@ -134,7 +134,7 @@ Object.assign(window.CARTAS, {
     hab: { quando: 'renascer', fx: 'voltar', texto: 'Sete vidas: se você começar a vez sem nenhum Personagem no campo, ela volta do Cemitério, em defesa.' }, sabor: 'Caiu de pé. De novo.' },
   histBibiaInquisidora: { mundo: 'fantasia', historia: true, nome: 'Tia Bibia, a Grande Inquisidora', tipo: 'parente', nivel: 4, atk: 1500, def: 1500, attr: 'familia', papel: 'O Reino', arte: '❓', foto: 'carta-historia-bibia-inquisidora',
     hab: { quando: 'entrar', fx: 'espiarMao', texto: 'Ao entrar: fez as perguntas de sempre. Veja a mão do adversário e mande 1 carta dela para o fundo do baralho dele.' }, sabor: '"E os estudos? E o namoro? E essa carta aí?"' },
-  histZeneCofre: { mundo: 'fantasia', historia: true, nome: 'Tio Zenê, o Guardião do Cofre', tipo: 'parente', nivel: 5, atk: 1700, def: 2200, attr: 'familia', papel: 'O Reino', arte: '🔐', foto: 'carta-historia-zene-cofre',
+  histZeneCofre: { mundo: 'fantasia', historia: true, nome: 'Tio Zenê, o Guardião do Cofre', tipo: 'parente', nivel: 5, atk: 1850, def: 2300, attr: 'familia', papel: 'O Reino', arte: '🔐', foto: 'carta-historia-zene-cofre',
     hab: { quando: 'rapido', gatilho: 'dano', fx: 'cofrinho', texto: 'Efeito rápido (1 vez por turno): quando você perder Paciência, recupere a metade do que perdeu e compre 1 carta.' }, sabor: 'Nenhuma moeda sai daqui sem recibo.' },
   histHeitorFiscal: { mundo: 'fantasia', historia: true, nome: 'Heitor, o Fiscal do Portão', tipo: 'parente', nivel: 4, atk: 1700, def: 1500, attr: 'familia', papel: 'O Reino', arte: '📋', foto: 'carta-historia-heitor-fiscal',
     hab: { quando: 'rapido', gatilho: 'invocacao', soEspecial: true, fx: 'meiaForca', texto: 'Efeito rápido (1 vez por turno): quando o adversário fizer uma Invocação Especial ou Sincro, quem entrou fica com metade do ATQ e da DEF.' }, sabor: 'Sem o nome na lista, entra pela metade.' },

@@ -10,7 +10,7 @@
 window.JORNADA = {
   titulo: 'A Lenda do Domingo',
   resumo: 'Em toda era, os dois ressurgem: um do lado do bem, o outro do lado do mal, e uma relíquia no meio. Muda o mundo e muda a roupa. A teimosia é a mesma.',
-  ordem: ['fantasia', 'espaco', 'musica', 'heroi', 'ninja'],
+  ordem: ['fantasia', 'espaco', 'musica', 'heroi', 'ninja', 'mar', 'oeste'],
   proxima: 'Toda era acaba, e sempre vem outra. A próxima ainda não foi contada.',
   mundos: {
     fantasia: { nome: 'O Reino', era: 'Primeira era', reliquia: 'A Senha', des: 'pergaminho' },
@@ -18,6 +18,8 @@ window.JORNADA = {
     musica: { nome: 'A Turnê', era: 'Terceira era', reliquia: 'O Microfone', des: 'microfone' },
     heroi: { nome: 'Russópolis', era: 'Quarta era', reliquia: 'O Último Pudim', des: 'pudim' },
     ninja: { nome: 'A Vila do Cafezinho', era: 'Quinta era', reliquia: 'O Bule', des: 'bule' },
+    mar: { nome: 'O Mar de Domingo', era: 'Sexta era', reliquia: 'O Pote de Sorvete', des: 'potesorvete' },
+    oeste: { nome: 'O Oeste do Meio-Dia', era: 'Sétima era', reliquia: 'A Última Rede', des: 'redesombra' },
   },
   // o lugar de cada capítulo no tabuleiro, em % (largura, altura)
   lugar: { 1: [[12, 48]], 2: [[35, 27], [35, 69]], 3: [[58, 16], [58, 47], [58, 78]], 4: [[81, 16], [81, 47], [81, 78]] },
@@ -85,6 +87,28 @@ window.JORNADA = {
         a: { nome: 'Dar a xícara para quem perdeu', texto: 'Quem perdeu o último duelo começa o próximo com 1000 de Paciência a mais.', depois: 'Bebeu devagar, olhando a montanha. Devolveu a xícara. Isso surpreendeu os dois.', ef: [{ pac: 1000, quem: 'perdeu' }] },
         b: { nome: 'Um gole para cada um', texto: 'Os dois começam o próximo duelo com Café Dobrado na mão, além das 5 cartas.', depois: 'Era forte. Os dois subiram a montanha conversando muito rápido.', ef: [{ mao: 'vilaDobrado', quem: 'todos' }] } },
     ],
+    mar: [
+      { ico: 'peixefrito', titulo: 'A Chapa da Tia Rosely', texto: 'A Tia Rosely acendeu a chapa em cima de um barril, no meio do nada. Tem peixe para quem pedir, e ela já está olhando para quem está com cara de fome.',
+        a: { nome: 'Peixe para quem apanhou', texto: 'Quem perdeu o último duelo começa o próximo com 800 de Paciência a mais.', depois: 'Comeu com espinha e tudo. Disse que preferia assim.', ef: [{ pac: 800, quem: 'perdeu' }] },
+        b: { nome: 'Caldo para viagem', texto: 'Os dois começam o próximo duelo com Caldo de Peixe na mão, além das 5 cartas.', depois: 'Cada um levou o seu numa garrafa térmica. As garrafas são iguais. Lá vem.', ef: [{ mao: 'marCaldo', quem: 'todos' }] } },
+      { ico: 'mapa', titulo: 'A Garrafa que Bateu no Casco', texto: 'Uma garrafa bate três vezes no casco, com educação. Dentro tem um papel dobrado. Do lado tem um tronco bem largo, bom para deitar.',
+        a: { nome: 'Abrir a garrafa', texto: 'Quem perdeu o último duelo começa o próximo com O Mapa do Tesouro na mão, além das 5 cartas.', depois: 'Metade era mapa, metade era lista de feira. As duas ajudaram.', ef: [{ mao: 'marMapa', quem: 'perdeu' }] },
+        b: { nome: 'Deitar no tronco', texto: 'Os dois começam o próximo duelo com 600 de Paciência a mais.', depois: 'Boiaram uma hora, um em cada ponta. Ninguém virou o tronco de propósito.', ef: [{ pac: 600, quem: 'todos' }] } },
+      { ico: 'lampiao', titulo: 'A Última Noite no Convés', texto: 'O mar ficou liso e cheio de estrela. Amanhã alguém abre o pote. O Pedro ronca no ritmo das ondas, e sobrou uma rede só.',
+        a: { nome: 'A rede para quem perdeu', texto: 'Quem perdeu o último duelo começa o próximo com 1000 de Paciência a mais.', depois: 'Dormiu feito pedra. O outro ficou no chão, contando estrela, e gostou.', ef: [{ pac: 1000, quem: 'perdeu' }] },
+        b: { nome: 'Acertar as velas', texto: 'Os dois começam o próximo duelo com Vento a Favor na mão, além das 5 cartas.', depois: 'Os dois puxaram a mesma corda para o mesmo lado. Foi a primeira vez em seis eras.', ef: [{ mao: 'marVento', quem: 'todos' }] } },
+    ],
+    oeste: [
+      { ico: 'caldocana', titulo: 'O Balcão da Tia Rosely', texto: 'Na beira do nada tem um balcão, dois bancos e a Tia Rosely espremendo cana. Ela olha para quem está com a cara mais vermelha e empurra um copo.',
+        a: { nome: 'Caldo para quem apanhou', texto: 'Quem perdeu o último duelo começa o próximo com 800 de Paciência a mais.', depois: 'Bebeu num gole só. O gelo ficou para o jumento.', ef: [{ pac: 800, quem: 'perdeu' }] },
+        b: { nome: 'Rapadura para viagem', texto: 'Os dois começam o próximo duelo com Rapadura de Bolso na mão, além das 5 cartas.', depois: 'Derreteu nos dois bolsos. Ninguém reclamou, só ficou grudento.', ef: [{ mao: 'oesRapadura', quem: 'todos' }] } },
+      { ico: 'cactoduro', titulo: 'O Cacto com Correio', texto: 'Alguém espetou uma carta num cacto, bem na altura dos olhos. Do outro lado dele cai uma tirinha de sombra, da largura de um braço.',
+        a: { nome: 'Pegar a carta', texto: 'Quem perdeu o último duelo começa o próximo com O Cartaz de Procura-se na mão, além das 5 cartas.', depois: 'Foram três espinhos por palavra. A letra era da Tia Bibia.', ef: [{ mao: 'oesCartaz', quem: 'perdeu' }] },
+        b: { nome: 'Revezar a tirinha', texto: 'Os dois começam o próximo duelo com 600 de Paciência a mais.', depois: 'Primeiro o braço esquerdo, depois o direito. Os dois saíram listrados.', ef: [{ pac: 600, quem: 'todos' }] } },
+      { ico: 'chapeucouro', titulo: 'A Última Parada antes do Morro', texto: 'Os cavalos bebem água e a lhama bebe do cantil de alguém. Tem uma manta estendida entre duas cadeiras. Embaixo dela cabe uma pessoa, encolhida.',
+        a: { nome: 'A manta para quem perdeu', texto: 'Quem perdeu o último duelo começa o próximo com 1000 de Paciência a mais.', depois: 'Fechou os olhos por um minuto. Jurou que não dormiu, com a marca da cadeira no rosto.', ef: [{ pac: 1000, quem: 'perdeu' }] },
+        b: { nome: 'Apertar as selas', texto: 'Os dois começam o próximo duelo com Galope de Jumento na mão, além das 5 cartas.', depois: 'Cada um conferiu a sela do outro. Por educação, e por desconfiança.', ef: [{ mao: 'oesGalope', quem: 'todos' }] } },
+    ],
   },
 
   /* De um mundo para o outro. Cada passagem tem duas versões, conforme quem venceu o último duelo do mundo que ficou para trás. */
@@ -145,12 +169,40 @@ window.JORNADA = {
         { bg: 'ninVila', corpos: ['ataque', 'ataque'], mundo: 'ninja', titulo: 'Num futuro tão distante que parece antigamente', texto: 'Atrás da terceira montanha, numa vila que não está em mapa nenhum, um bule de ferro nunca esvazia. Uma tábua range às três da manhã. O bem e o mal ressurgem, agora na ponta do pé.' },
       ],
     },
+    ninja: {
+      bem: [
+        { bg: 'ninVila', corpos: ['susto', 'susto'], titulo: 'A xícara que não enchia', texto: '{heroi} serve a vila inteira e sobra uma xícara, a menor. O bule vira, vira, e ela não enche nunca. No fundo dela dá para ouvir o mar.' },
+        { bg: 'ninVila', fenda: 'marPorto', cair: true, titulo: 'A fenda, no fundo da xícara', texto: '{vilao} chega o olho perto para ver melhor. {heroi} chega também. A xícara dá um gole ao contrário, e os dois escorregam para dentro dela, um segurando no roupão do outro.' },
+        { bg: 'praia', era: 'paz', titulo: 'E muitas eras se passaram, de paz', texto: 'O bule nunca parou de servir. O café desceu a serra, encheu os vales e virou mar. Com o tempo clareou, ganhou peixe e ganhou sal. As montanhas viraram ilhas, e os vizinhos passaram a se visitar de barco.' },
+        { bg: 'marPorto', corpos: ['ataque', 'ataque'], mundo: 'mar', titulo: 'Numa manhã de vento e domingo', texto: 'Num porto que cheira a peixe frito, a rede traz um mapa velho. No mapa, um X. Embaixo do X, um pote de sorvete que ninguém abre faz cem anos. O bem e o mal ressurgem, agora de chapéu.' },
+      ],
+      mal: [
+        { bg: 'ninja-montanha', corpos: ['susto', 'susto'], titulo: 'A xícara que não enchia', texto: '{vilao} serve só para si, na menor xícara da vila. O bule vira, vira, e ela não enche nunca. No fundo dela dá para ouvir o mar.' },
+        { bg: 'ninja-montanha', fenda: 'marPorto', cair: true, titulo: 'A fenda, no fundo da xícara', texto: '{vilao} enfia o braço para ver onde vai o café. {heroi} segura pela manga. A xícara dá um gole ao contrário, e os dois escorregam para dentro dela, reclamando.' },
+        { bg: 'ninja-cachoeira', era: 'trevas', titulo: 'E muitas eras se passaram, de trevas', texto: 'Ninguém fechou o bule. O café cobriu a vila, depois o mercado, depois os mil degraus do templo. Quem sabia nadar nadou. Quem não sabia dormir ficou de vigia. Das montanhas só sobraram as pontas.' },
+        { bg: 'marPorto', corpos: ['ataque', 'ataque'], mundo: 'mar', titulo: 'Numa manhã de vento e domingo', texto: 'Num porto que cheira a peixe frito, a rede traz um mapa velho. No mapa, um X. Embaixo do X, um pote de sorvete que ninguém abre faz cem anos. O bem e o mal ressurgem, agora de chapéu.' },
+      ],
+    },
+    mar: {
+      bem: [
+        { bg: 'marPorto', corpos: ['susto', 'susto'], titulo: 'O pote lavado tinha um furinho', texto: '{heroi} lava o pote e põe para secar no cais. Bem no fundo tem um furinho, do tamanho de um grão de arroz. O mar chega perto, curioso, e começa a escorrer por ele.' },
+        { bg: 'marPorto', fenda: 'oesBodega', cair: true, titulo: 'A fenda, no fundo do pote', texto: '{vilao} põe o dedo no furo. {heroi} avisa que não é assim. O pote faz barulho de ralo, e os dois descem rodando junto com a água, um dizendo "eu avisei" até o fim.' },
+        { bg: 'marIlha', era: 'paz', titulo: 'E muitas eras se passaram, de paz', texto: 'O mar foi embora devagar, sem brigar com ninguém. Os barcos ficaram parados e viraram casas. As ilhas viraram morros, os peixes viraram história, e no lugar das ondas cresceu mandacaru.' },
+        { bg: 'oesCaatinga', corpos: ['ataque', 'ataque'], mundo: 'oeste', titulo: 'Num meio-dia que não acaba', texto: 'O sol gostou da vista e parou bem no alto. É meio-dia faz cem anos, e no Oeste inteiro sobrou uma sombra só, com uma rede só. O bem e o mal ressurgem, agora de bota.' },
+      ],
+      mal: [
+        { bg: 'mar-gruta', corpos: ['susto', 'susto'], titulo: 'O pote guardado tinha um furinho', texto: '{vilao} tranca o pote no armário e escuta um barulhinho a noite inteira. Bem no fundo tem um furo, do tamanho de um grão de arroz. O mar está passando por ele.' },
+        { bg: 'mar-gruta', fenda: 'oesBodega', cair: true, titulo: 'A fenda, no fundo do pote', texto: '{vilao} tampa o furo com chiclete. {heroi} entra pela janela e avisa que não vai segurar. Não segura. O pote faz barulho de ralo, e os dois descem rodando com a água, cada um culpando o chiclete.' },
+        { bg: 'mar-naufragio', era: 'trevas', titulo: 'E muitas eras se passaram, de trevas', texto: 'O mar sumiu numa noite só. Os barcos tombaram onde estavam, e quem morava em ilha acordou em cima de um morro. Depois veio a poeira. Depois vieram as cercas, e cada pedaço de sombra ganhou um dono.' },
+        { bg: 'oesCaatinga', corpos: ['ataque', 'ataque'], mundo: 'oeste', titulo: 'Num meio-dia que não acaba', texto: 'O sol gostou da vista e parou bem no alto. É meio-dia faz cem anos, e no Oeste inteiro sobrou uma sombra só, com uma rede só. O bem e o mal ressurgem, agora de bota.' },
+      ],
+    },
   },
 
   /* O fim por enquanto (aparece depois da última era que existe). {ganhou} e {perdeu} = quem ficou com mais e com menos relíquias; {mais} e {menos} = quantas.
      todas: um dos dois levou tudo; maioria: um ficou na frente; empate: a mesma quantia. */
   epilogo: {
-    volta: { bg: 'ninVila', fenda: 'varanda', cair: true, titulo: 'O caminho de casa', texto: 'A última xícara fica vazia, e a fenda se abre uma vez mais. Do outro lado tem uma mesa posta, um tabuleiro e o cheiro do café.' },
+    volta: { bg: 'oeste-juazeiro', fenda: 'varanda', cair: true, titulo: 'O caminho de casa', texto: 'A rede fica armada, para quem vier depois, e balança uma vez a mais do que devia. No meio do balanço a fenda se abre. Do outro lado tem uma mesa posta, um tabuleiro e o cheiro do café.' },
     todas: { titulo: '{mais} a zero', texto: '{ganhou} volta com todas as relíquias e senta na cadeira boa. {perdeu} pede revanche antes de tirar o casaco. Na cozinha, ninguém percebeu nada: passaram-se quatro minutos.' },
     maioria: { titulo: '{mais} a {menos}', texto: '{ganhou} volta com mais relíquias e manda no domingo. {perdeu} volta com menos, mas com a que mais queria, e não empresta. Na cozinha, ninguém percebeu nada: passaram-se quatro minutos.' },
     empate: { titulo: '{mais} a {menos}', texto: 'Empate. Os dois mandam no domingo ao mesmo tempo, o que é a mesma coisa que ninguém mandar. Na cozinha, ninguém percebeu nada: passaram-se quatro minutos.' },
