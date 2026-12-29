@@ -33,7 +33,6 @@
     nevHeitor: P('Heitor, o Guarda da Geleira', 5, 2250, 1800, 'familia', VILA, '🧊', 'heitor', h('sempre', 'porAliado', 'Irmão mais velho: ganha 400 de ATQ por cada Carlos no seu campo.', { nomes: ['Carlos'], n: 400 }), 'Interrogou um boneco de neve. O boneco não colaborou.'),
     nevPaulo: P('Paulo Solares, o Carteiro do Degelo', 4, 1500, 1500, 'estudo', VILA, '📬', 'paulo', [h('entrar', 'comprar', 'Ao entrar: entregou as cartas do inverno passado. Compre 2 cartas.', { n: 2 }), h('sair', 'descartarMeu', 'Ao sair: uma delas era de outro endereço. Você descarta 1 aleatória.', { n: 1 })], 'Entrega assim que derreter.'),
     nevGoodEnd: P('Good End, o Chefe da Expedição', 6, 2200, 2200, 'estudo', VILA, '🎿', 'good-end', h('sempre', 'aura', 'Pagou a passagem de todo mundo: seus outros Personagens 🎓 Estudo ganham 500 de ATQ.', { attr: 'estudo', atk: 500 }), 'Emprestou as luvas. Está aplaudindo com as mãos no bolso.'),
-    nevCaique: P('Caíque, o Último do Iglu', 3, 1200, 900, 'amor', VILA, '🛖', 'caique', h('sempre', 'sozinho', 'Se for o único Personagem no seu campo, ganha 800 de ATQ.', { n: 800 }), 'Fez uma lareira para dois. Queimou só de um lado.'),
     nevVenancio: P('Venâncio, o Falso Pinguim', 4, 1000, 1000, 'resenha', VILA, '🥸', 'venancio', h('entrar', 'copiarForca', 'Ao entrar: escolha 1 Personagem do adversário. Ele fica com o mesmo ATQ e a mesma DEF, enquanto estiver no campo.', adv), 'Já faz três semanas. Os outros pinguins elegeram ele síndico.'),
     nevGemeos: P('Kauã e Ian, a Fábrica de Bolas de Neve', 3, 1200, 1200, 'resenha', VILA, '👬', 'gemeos', h('entrar', 'buscar', 'Ao entrar: abriram o estoque. Busque no baralho a Pilha de Bolas de Neve.', { nomes: ['Pilha de Bolas de Neve'], qualquer: true }), 'Um faz a bola. O outro é o teste de qualidade.'),
     nevLhama: P('A Lhama de Cachecol', 3, 1300, 1200, 'bicho', BICHO, '🦙', 'lhama', casal('Milena', 400), 'O cachecol é de lhama. Ela prefere não comentar.', { chama: ['Milena'] }),
@@ -61,7 +60,7 @@
   });
   window.DECKS.neve = [
     ['nevCarlos', 2], ['nevVirna', 2], ['nevPedro', 2], ['nevMilena', 2], ['nevCarlosGelo', 1], ['nevVirnaUrso', 1], ['nevPedroAvalanche', 1], ['nevMilenaMamute', 1],
-    ['nevZene', 1], ['nevRosely', 1], ['nevBibia', 1], ['nevLucymar', 1], ['nevHeitor', 1], ['nevPaulo', 1], ['nevGoodEnd', 1], ['nevCaique', 1], ['nevVenancio', 1], ['nevGemeos', 1],
+    ['nevZene', 1], ['nevRosely', 1], ['nevBibia', 1], ['nevLucymar', 1], ['nevHeitor', 1], ['nevPaulo', 1], ['nevGoodEnd', 1], ['nevVenancio', 1], ['nevGemeos', 1],
     ['nevLhama', 1], ['nevAmora', 1], ['nevGataMae', 1], ['nevCarlotinho', 1],
     ['nevMochila', 2], ['nevBolas', 2], ['nevCachecol', 1], ['nevChocolate', 2], ['nevQuebraGelo', 1], ['nevPoste', 1], ['nevDescida', 1], ['nevAbraco', 1], ['nevCabana', 1], ['nevTrilha', 1],
     ['nevOculos', 2], ['nevGeloFino', 1], ['nevEscorregao', 1], ['nevCasaco', 1], ['nevMeia', 1], ['nevEspirro', 2],

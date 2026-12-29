@@ -32,7 +32,7 @@ window.CAMPANHAS.neve = {
       comum: [['frioHeitorFita', 2], ['frioZeneMolhada', 1], ['nevVenancio', 1], ['nevGataMae', 1], ['nevZene', 1], ['nevQuebraGelo', 1],
         ['frioPuxao', 1], ['frioHiberna', 1], ['nevPoste', 1], ['nevBolas', 1], ['frioEfeito', 1], ['frioCurto', 1]],
       sorteio: {
-        pessoas: [7, ['nevBibia', 'nevPaulo', 'nevGoodEnd', 'nevCarlotinho', 'nevVenancio', 'nevCaique', 'nevAmora', 'frioHeitorFita', 'frioZeneMolhada']],
+        pessoas: [7, ['nevBibia', 'nevPaulo', 'nevGoodEnd', 'nevCarlotinho', 'nevVenancio', 'nevAmora', 'frioHeitorFita', 'frioZeneMolhada']],
         truques: [7, ['nevMochila', 'nevQuebraGelo', 'nevDescida', 'nevTrilha', 'nevChocolate', 'frioFogo', 'frioHiberna', 'frioPuxao', 'nevBolas', 'nevCabana', 'nevAbraco']],
         indiretas: [6, ['nevGeloFino', 'frioBoneco', 'nevCasaco', 'nevMeia', 'nevEspirro', 'frioUrso', 'nevEscorregao', 'frioNevasca', 'frioEfeito']],
       },
@@ -85,7 +85,7 @@ window.CAMPANHAS.neve = {
       duelo: { evento: { fx: 'patinou', nome: 'Todo Mundo Escorregou', ico: '⛸️', cada: 3, texto: 'Quem corre mais, cai mais: o Personagem em ataque mais forte de cada lado vai para a defesa.' }, objetivos: ['direto', 'golpeao'],
         tema: { bem: { estilo: 'Passo de pinguim: devagar, em fila e sem cair.', poe: ['frioFogo', 'nevPaulo'], tira: ['nevCarlotinho'] },
           mal: { estilo: 'Sem freio: pega emprestado e passa por cima.', poe: ['frioEfeito', 'frioPuxao'], tira: ['nevZene'] } },
-        reforco: { bem: ['nevPedro', 'nevMilena'], mal: [] }, campoInicial: { mal: ['nevCaique'] }, paciencia: { bem: 1200 }, regra: 'O Caíque patinava sozinho e aceitou a carona: começa no campo do mal. O bem veio de patins: começa com 1200 de Paciência a mais.' },
+        reforco: { bem: ['nevPedro', 'nevMilena'], mal: [] }, campoInicial: { mal: ['nevGemeos'] }, paciencia: { bem: 1200 }, regra: 'Os gêmeos patinavam por ali e aceitaram a carona: começam no campo do mal. O bem veio de patins: começa com 1200 de Paciência a mais.' },
       bem: { vai: 'iglus', ganha: { bem: ['nevTrilha'] }, texto: 'A linha termina num nó, na maçaneta de um iglu. Atrás dele tem outro, e mais outro: uma vila inteira de gelo, com chaminé e varal. {vilao} chega em seguida, de costas, e só para porque bateu no correio.' },
       mal: { vai: 'bondinho', ganha: { mal: ['frioCarlosBurrito'] }, texto: '{Vilao} atravessa o lago inteiro sem dar um passo e só para na estação do bondinho, com a testa. {heroi} ficou no meio do gelo, girando devagar. A linha sobe a montanha pelo cabo de aço, e o bondinho está saindo.' },
     },
@@ -105,7 +105,7 @@ window.CAMPANHAS.neve = {
     },
     // ---------- capítulo 3 ----------
     iglus: {
-      n: 3, cenario: 'neve-iglus', reserva: 'historia-ponte', titulo: 'A Vila dos Iglus', arte: 'carta-neve-caique', campo: null,
+      n: 3, cenario: 'neve-iglus', reserva: 'historia-ponte', titulo: 'A Vila dos Iglus', arte: 'carta-neve-gemeos', campo: null,
       abertura: [
         'Cada iglu da vila tem um retalho da colcha na janela, fazendo de cortina. O povo achou bonito. Para devolver, pedem uma coisa só: alguém que ganhe a guerra de bola de neve, que está empatada faz onze anos.',
         '{heroi} faz bolinhas pequenas e macias, e pede licença antes de jogar. {vilao} já está em cima do correio, atrás de um muro, com uma pilha de duzentas. A primeira acerta o gorro de {heroi}. A segunda também.',
@@ -127,7 +127,7 @@ window.CAMPANHAS.neve = {
       falas: { bem: 'Eu dou um passo, você dá outro.', mal: 'Então fica aí. Eu pego sem você.' },
       duelo: { evento: { fx: 'inclinou', nome: 'O Bondinho Inclinou', ico: '🚡', cada: 3, texto: 'Quem não se segurou, escorregou: o Personagem mais fraco de cada lado volta para a mão do dono (Sincro não conta).' }, objetivos: ['rapido', 'sincro'],
         tema: { bem: { estilo: 'Cada um de um lado: equilíbrio e boa companhia.', poe: ['nevRosely', 'nevGemeos', 'nevMochila'], tira: ['nevCarlotinho'] },
-          mal: { estilo: 'Peso no canto: poucos e fortes.', poe: ['nevZene', 'nevQuebraGelo', 'nevMeia'], tira: ['nevCaique'] } },
+          mal: { estilo: 'Peso no canto: poucos e fortes.', poe: ['nevZene', 'nevQuebraGelo', 'nevMeia'], tira: [] } },
         reforco: { bem: [], mal: [] }, paciencia: { mal: 1000 }, maoInicial: { mal: ['nevEscorregao', 'nevPoste'] }, regra: 'O mal sentou no banco com almofada: começa com 1000 de Paciência a mais e com Escorregou na Calçada e A Língua no Poste na mão, além das 5 cartas.' },
       bem: { vai: 'palacio', ganha: { bem: ['nevRosely'] }, texto: '{Heroi} se senta bem no meio, e o bondinho volta a andar, satisfeito. A estação de cima é a porta de um palácio de gelo. No tapete está escrito "limpe o pé". {vilao} já está lá dentro, porque pulou dois metros antes e limpou o pé no cachecol dos outros.' },
       mal: { vai: 'aurora', ganha: { mal: ['nevZene'] }, texto: '{Vilao} puxa o retalho, o bondinho perde o equilíbrio e desce tudo de uma vez, de ré. Vai parar do outro lado da serra, num campo aberto onde já é noite. No céu tem uma luz comprida, dobrada, colorida. De longe, parece muito um cobertor.' },
@@ -156,7 +156,7 @@ window.CAMPANHAS.neve = {
       falas: { bem: 'Bom dia, dorminhoco. Já é tarde.', mal: 'Deixa ele. Eu só quero a coberta.' },
       duelo: { evento: { fx: 'cobertorcurto', nome: 'O Cobertor É Curto', ico: '🛏️', cada: 3, n: 500, texto: 'Puxou de um lado, descobriu do outro: quem tem menos Paciência recupera 500, e quem tem mais perde 300. No empate, cada um recupera 200.' }, objetivos: ['folga', 'sincro'],
         tema: { bem: { estilo: 'Mais um retalho: protege, cura e espera a vez.', poe: ['nevLucymar', 'frioBolsa'], tira: ['nevLhama', 'nevMilena'] },
-          mal: { estilo: 'Três voltas: tira o outro de baixo da coberta.', poe: ['nevQuebraGelo', 'nevCasaco', 'nevEspirro'], tira: ['nevCaique'] } },
+          mal: { estilo: 'Três voltas: tira o outro de baixo da coberta.', poe: ['nevQuebraGelo', 'nevCasaco', 'nevEspirro'], tira: [] } },
         reforco: { bem: [], mal: [] }, paciencia: { mal: 1400 }, maoInicial: { mal: ['frioHiberna', 'nevPoste', 'nevQuebraGelo'] }, regra: 'O mal pegou o lado de cima do cobertor: começa com 1400 de Paciência a mais e com Hibernação, A Língua no Poste e "E Esse Frio, Hein?" na mão, além das 5 cartas.' },
       bem: { fim: 'solAcordou' },
       mal: { fim: 'casuloPerfeito' },

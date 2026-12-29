@@ -173,7 +173,7 @@ window.EspacoHistoria = function (T) {
   TEC.controlar = { voo: TEC.feixe.voo, antes(K, D) { TEC.feixe.antes(K, D); const im = arte(K.G.o), ang = Math.atan2(K.uy, K.ux) + Math.PI / 2; cena(D + ms(560), (cx, t) => { const u = eo(t / (D * .5)), s = t > D + ms(360) ? 1 - (t - D - ms(360)) / ms(200) : 1; objeto(cx, im, K.boca[0] - K.ux * K.w * .85, K.boca[1] - K.uy * K.w * .85, K.w * .62 * (.5 + .5 * u), ang + Math.sin(t / 60) * .04, u * s); }); }, solta: K => TEC.feixe.solta(K) };
   Object.assign(JEITO, { buraco: 'some', sol: 'queima', espinhos: 'congela', gatos: 'unhas', rasante: 'varre', queda: 'desmorona', carga: 'desmorona', gemeos: 'congela', controlar: 'congela', foguete: 'queima' });
   // altura do rosto em cada arte (para a faixa do nome do golpe)
-  Object.assign(ROSTO, { espCarlosCientista: 22, espVirnaCapita: 27, espPedroMaquinas: 32, espMilenaPiloto: 28, espCarlosBuraco: 22, espVirnaFrota: 24, espPedroReator: 41, espMilenaSalto: 29, espPlacido: 32, espZene: 24, espRosely: 24, espBibia: 25, espLucymar: 23, espHeitor: 19, espPaulo: 29, espGoodEnd: 19, espCaique: 26, espVenancio: 19, espRejane: 29, espAmora: 28,
+  Object.assign(ROSTO, { espCarlosCientista: 22, espVirnaCapita: 27, espPedroMaquinas: 32, espMilenaPiloto: 28, espCarlosBuraco: 22, espVirnaFrota: 24, espPedroReator: 41, espMilenaSalto: 29, espPlacido: 32, espZene: 24, espRosely: 24, espBibia: 25, espLucymar: 23, espHeitor: 19, espPaulo: 29, espGoodEnd: 19, espVenancio: 19, espRejane: 29, espAmora: 28,
     espGataMae: 28, espCarlotinho: 38, espAlienAr: 28, naveCarlosFornalha: 23, naveVirnaZero: 16, naveCarlosCasaco: 28, naveVirnaLeque: 30, naveKaua: 27, naveIan: 66, sincNaveTripulacao: 28, sincNaveTenentes: 43, sincNaveGemeos: 29, sincNaveGatos: 38 });
 
   /* ================= o golpe de cada um (t = técnica, e = elemento, n = nome, tirado da piada da carta) ================= */
@@ -200,7 +200,6 @@ window.EspacoHistoria = function (T) {
     espGataMae: { t: 'gata', o: 'gatamae', e: 'trevas', n: 'Soneca Interrompida' },
     espAmora: { t: 'gata', e: 'arcano', n: 'Patinha em Órbita' },
     espBibia: { t: 'perguntas', e: 'terra', n: 'E o Namoro? Câmbio' },
-    espCaique: { t: 'joga', o: 'lagrima', tam: 1.15, voltas: 0, p: 'bolha', e: 'luz', n: 'Lágrima em Órbita' },
     espHeitor: { t: 'escudo', o: 'cracha', e: 'terra', n: 'Crachá, Por Favor' },
     espZene: { t: 'boletos', e: 'terra', n: 'Frete a Cobrar', chefe: 1 },
     espGoodEnd: { t: 'orbe', n3: 1, e: 'divino', n: 'Cota de Patrocínio' },

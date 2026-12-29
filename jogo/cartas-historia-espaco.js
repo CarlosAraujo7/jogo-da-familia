@@ -142,7 +142,6 @@ Object.assign(window.SINCROS, {
   H('espCarlotinho', { quando: 'defender', fx: 'curar', n: 500, texto: 'Quando for atacado em defesa: serviu um café no meio da briga. Recupere 500 de Paciência.' });
   H('espLucymar', { quando: 'defender', fx: 'danoTodos', n: 400, texto: 'Quando for atacada em defesa: ligou para a mãe de quem atacou. O adversário perde 400 de Paciência.' });
   H('espGataMae', { quando: 'virar', fx: 'destruir', alvo: 'parenteAdv', texto: 'Ao ser virada: alguém interrompeu a soneca imperial. Mande 1 Personagem do adversário para o Cemitério.' });
-  H('espCaique', { quando: 'virar', fx: 'comprar', n: 1, texto: 'Ao ser virado: chegou carta da Terra. Compre 1 carta.' });
   H('espRejane', { quando: 'defender', fx: 'enfraquecerAtacante', n: 600, texto: 'Quando for atacada em defesa: a torcida vaiou. O atacante perde 600 de ATQ.' });
   H('espRosely', { quando: 'virar', fx: 'curar', n: 800, texto: 'Ao ser virada: saiu almoço. Recupere 800 de Paciência.' });
   H('espPlacido', { quando: 'rapido', gatilho: 'ataque', fx: 'anularAtaque', texto: 'Efeito rápido (1 vez por turno, na vez do adversário): quando ele atacar, entra o comercial e o ataque para no meio.' });

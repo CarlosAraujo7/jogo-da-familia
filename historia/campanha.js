@@ -35,7 +35,7 @@ window.CAMPANHAS = {
         comum: [['fantPedroPaladino', 2], ['fantMilenaDomadora', 1], ['histMilenaBatedora', 1], ['fantLhama', 1], ['fantGataMae', 1],
           ['fantPergaminho', 1], ['histOracao', 1], ['histPortal', 1], ['histMutirao', 1], ['fantEscudo', 1], ['fantReforcos', 1]],
         sorteio: {
-          pessoas: [8, ['fantPedroPaladino', 'histPedroSentinela', 'fantRosely', 'fantPaulo', 'fantPlacido', 'fantLhama', 'fantCaique', 'histMilenaArqueira', 'histJosineide', 'histSeuPlacido', 'histJordelia', 'histNilo', 'histCamelia', 'histDuda', 'histChiquinho',
+          pessoas: [8, ['fantPedroPaladino', 'histPedroSentinela', 'fantRosely', 'fantPaulo', 'fantPlacido', 'fantLhama', 'histMilenaArqueira', 'histJosineide', 'histSeuPlacido', 'histJordelia', 'histNilo', 'histCamelia', 'histDuda', 'histChiquinho',
             'histPlacidoBardo', 'histPedroIsca', 'histMilenaCarroceira', 'histCarlotinhoBolso', 'histAmoraVidas', 'histCarlito']],
           truques: [8, ['fantPocao', 'fantSino', 'fantEspada', 'fantPizza', 'fantMarmita', 'histBencao', 'histVassourada', 'histAbraco', 'histFamilia', 'histTrocaPlantao', 'histMapa', 'histCardapio', 'histNinhada', 'histMaisUma', 'histFaxina', 'histBazar', 'histTrazMais',
             'histFerias', 'histImitacao', 'histMartelo', 'histUniao', 'histAmigoSecreto', 'histGrupo', 'histCapa', 'histGrita', 'histTelhado', 'histDivide', 'histSilencio', 'histEncomenda']],
@@ -49,7 +49,7 @@ window.CAMPANHAS = {
         comum: [['fantHeitor', 1], ['histGuardaCoroa', 2], ['fantVenancio', 1], ['histVenancioCobrador', 1], ['fantPedroSono', 2],
           ['histPergaminhoSenha', 1], ['histRitual', 1], ['histFeitico', 1], ['histCela', 1], ['fantEmboscada', 1]],
         sorteio: {
-          pessoas: [8, ['fantBibia', 'fantLucymar', 'fantRejane', 'fantCarlotinho', 'fantCaique', 'histKarolyanne', 'histAnamary', 'histSeuPlacido', 'histCarlito', 'histChiquinho', 'histBibiaInquisidora', 'histZeneCofre', 'histHeitorFiscal', 'histLucymarDormir', 'histCamelia']],
+          pessoas: [8, ['fantBibia', 'fantLucymar', 'fantRejane', 'fantCarlotinho', 'histKarolyanne', 'histAnamary', 'histSeuPlacido', 'histCarlito', 'histChiquinho', 'histBibiaInquisidora', 'histZeneCofre', 'histHeitorFiscal', 'histLucymarDormir', 'histCamelia']],
           truques: [8, ['fantBolaFogo', 'fantBanho', 'fantD20', 'fantPergaminho', 'histToque', 'histBrecho', 'histEmprestimo', 'histDesafio', 'histRugido', 'histBarril', 'histTudoNada', 'histCaraCoroa', 'histQuedaBraco', 'histMartelo', 'histFechadura', 'histGuardas',
             'histEsqueceu', 'histSilencio', 'histFerias', 'histEncomenda', 'histFaxina', 'histCapa', 'histAmigoSecreto', 'histDivide']],
           indiretas: [7, ['histLabia', 'histPedagio', 'histMulta', 'histCaiJunto', 'histTroco', 'histXarope', 'histCheque', 'histFigurinha', 'histCavaleiroNegro', 'histCabeca', 'histCatraca', 'histVelas', 'histPressa', 'histPirata', 'histCansaco', 'histErrou', 'histHeranca',

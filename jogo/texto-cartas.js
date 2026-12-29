@@ -47,7 +47,7 @@
     fantBauFalso: [[ATQ, 'Esta carta entra no campo como Personagem (ATQ 1000, DEF 1800) e recebe o golpe.'], 'O baú abre a boca.'],
     histMuralha: [[ATQ, 'O dano desta batalha vira Paciência para você.'], 'O golpe bate na muralha.'],
     histSilencio: [['Rápido', 'O adversário não pode usar Truques no próximo turno dele (ou no resto deste, se for a vez dele).']],
-    rodizio: [['Fica no campo', 'Em todo turno seu: compre 1 carta e perca 300 de Paciência. O Caíque ganha 500 de ATQ.'], 'Pode trazer mais! A conta chega, mas comer ele sabe.'],
+    rodizio: [['Fica no campo', 'Em todo turno seu: compre 1 carta e perca 300 de Paciência. O Pedro ganha 300 de ATQ.'], 'Pode trazer mais! A conta chega, mas comer ele sabe.'],
     histCaraCoroa: [['Ao ativar', 'Jogue a moeda.'], ['Cara', 'O Personagem mais forte do adversário vai para o Cemitério. Se não tiver ninguém, ele perde 1000 de Paciência.'], ['Coroa', 'Você perde 500 de Paciência.']],
     histDado: [[ATQ, 'Role 1 dado.'], ['1', 'Nada acontece.'], ['2 ou 3', 'O atacante perde metade do ATQ.'], ['4 ou 5', 'O ataque para.'], ['6', 'O ataque para, e metade do golpe volta nele.']],
     histErrou: [[ATQ, 'O golpe vai para outro Personagem do próprio adversário. Se ele só tiver esse, o ataque para.']],

@@ -93,7 +93,6 @@ de cima da imagem, espaço livre embaixo.
 | **Heitor** | o Cavaleiro Negro | irmão mais velho, de preto e de muque |
 | **Paulo Solares** | o Sábio da Torre | responde na hora, some na hora da carta |
 | **Good End** | o Grão-Mestre da Guilda | o orientador que bancou a viagem |
-| **Caíque** | o Bardo do Coração Partido | levou a namorada no rodízio |
 | **Kauã e Ian** | os Recrutas da Guilda | os amigos do Carlos |
 | **Gata Mãe e Amora** | Guardiã do Portão e Gata Arcana | as gatas |
 
@@ -123,7 +122,6 @@ Personagens (23):
 | **Heitor, o Cavaleiro Negro** | 5 | 2100/1600 | Família | +400 de ATQ por cada Carlos no campo (porAliado). | 1 |
 | **Paulo Solares, o Sábio da Torre** | 4 | 1500/1500 | Estudo | Ao entrar: compre 2. Ao sair: descarte 2 aleatórias. | 1 |
 | **Good End, o Grão-Mestre da Guilda** | 6 | 2200/2200 | Estudo | Os seus outros Personagens Estudo ganham 500 de ATQ (aura). | 1 |
-| **Caíque, o Bardo do Coração Partido** | 3 | 1100/800 | Amor | Se for o único Personagem no seu campo, +800 (sozinho). | 1 |
 
 Truques (10):
 
@@ -184,7 +182,7 @@ Para cada um: a lore em uma frase, o que cada um faz (sugestão, para a família
 - **Papéis (sugestão minha, a família pode trocar):** Carlos tecladista e maestro (camisa azul-marinho, colete preto, óculos), Virna vocalista (vestido rosa-queimado, jaqueta branca), Pedro baterista (regata preta, munhequeiras vermelhas, **sem óculos**), Milena guitarrista (jaqueta de couro verde, guitarra vermelha). Gosto musical é pessoal: se alguém quiser outro instrumento, refaço a ficha e as cartas dele.
 - **Mecânica, Setlist (programada):** cada Truque que você ativa no turno conta na Setlist. Os Truques com **crescendo** (Microfonia!, Passagem de Som, O Lanche do Camarim) ganham +200 por Truque que você já ativou no mesmo turno. **A Setlist Rabiscada** compra 2 e abre a sequência.
 - **Lugares:** **O Palco Principal** dá +300 de ATQ a todos os seus Personagens em todo turno seu; **Ensaio na Garagem** compra 1 carta a cada 2 turnos.
-- **Baralho:** 36 cartas diferentes, 52 cópias (o jogo sorteia 40): a banda (4 básicas, 4 fortes com "casal" entre Carlos/Virna e Pedro/Milena), a turnê (Plácido, Tio Zenê, Tia Rosely, Tia Bibia, Dona Lucymar, Heitor, Paulo, Good End, Caíque, Venâncio, Tia Rejane, os Roadies Kauã e Ian), os mascotes (Amora, Gata Mãe, Carlotinho), o inimigo inventado (O Vizinho da Caixa de Som), 8 Truques e 4 Indiretas ("Toca Raul!", O Cabo Solto, Acabou a Luz, O Síndico Reclamou).
+- **Baralho:** 36 cartas diferentes, 52 cópias (o jogo sorteia 40): a banda (4 básicas, 4 fortes com "casal" entre Carlos/Virna e Pedro/Milena), a turnê (Plácido, Tio Zenê, Tia Rosely, Tia Bibia, Dona Lucymar, Heitor, Paulo, Good End, Venâncio, Tia Rejane, os Roadies Kauã e Ian), os mascotes (Amora, Gata Mãe, Carlotinho), o inimigo inventado (O Vizinho da Caixa de Som), 8 Truques e 4 Indiretas ("Toca Raul!", O Cabo Solto, Acabou a Luz, O Síndico Reclamou).
 - **Onde está:** as cartas já estão em `jogo/cartas.js` (`mundo: 'musica'`). O mundo **só aparece para escolher quando todas as artes estiverem no jogo** (`mundoPronto`), então dá para ir publicando aos poucos. Prompts em `acervo/PROMPTS-MUSICA.txt`; artes em `acervo/artes/musica/`.
 
 ### Mundo 3: Nave Família (espaço), em produção (18/12/2026)

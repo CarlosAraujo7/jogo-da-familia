@@ -33,7 +33,6 @@
     marHeitor: P('Heitor, o Corsário Desconfiado', 5, 2250, 1800, 'familia', PORTO, '🏴‍☠️', 'heitor', h('sempre', 'porAliado', 'Irmão mais velho: ganha 400 de ATQ por cada Carlos no seu campo.', { nomes: ['Carlos'], n: 400 }), 'Revistou o próprio barco. Achou suspeito.'),
     marPaulo: P('Paulo Solares, o Cartógrafo Atrasado', 4, 1500, 1500, 'estudo', PORTO, '🗺️', 'paulo', [h('entrar', 'comprar', 'Ao entrar: trouxe os mapas do mês passado. Compre 2 cartas.', { n: 2 }), h('sair', 'descartarMeu', 'Ao sair: levou um seu por engano. Você descarta 1 aleatória.', { n: 1 })], 'Terminou de desenhar a ilha. A ilha já tinha afundado.'),
     marGoodEnd: P('Good End, o Almirante', 6, 2200, 2200, 'estudo', PORTO, '🎖️', 'good-end', h('sempre', 'aura', 'Ordem no convés: seus outros Personagens 🎓 Estudo ganham 500 de ATQ.', { attr: 'estudo', atk: 500 }), 'Pagou a passagem da tripulação inteira. Só de ida, por enquanto.'),
-    marCaique: P('Caíque, o Náufrago', 3, 1200, 900, 'amor', PORTO, '🏝️', 'caique', h('sempre', 'sozinho', 'Se for o único Personagem no seu campo, ganha 800 de ATQ.', { n: 800 }), 'Passou três barcos. Ele disse que estava bem ali.'),
     marVenancio: P('Venâncio, o Falso Capitão', 4, 1000, 1000, 'resenha', PORTO, '🥸', 'venancio', h('entrar', 'copiarForca', 'Ao entrar: escolha 1 Personagem do adversário. Ele fica com o mesmo ATQ e a mesma DEF, enquanto estiver no campo.', adv), 'O chapéu convenceu todo mundo. O papagaio era um espanador.'),
     marGemeos: P('Kauã e Ian, os Grumetes', 3, 1200, 1200, 'resenha', PORTO, '🪣', 'gemeos', h('entrar', 'buscar', 'Ao entrar: estava embaixo do balde. Busque no baralho O Mapa do Tesouro.', { nomes: ['Mapa do Tesouro'], qualquer: true }), 'Um esfrega o convés. O outro passa por cima.'),
     marLhama: P('A Lhama Marinheira', 3, 1300, 1200, 'bicho', BICHO, '🦙', 'lhama', casal('Milena', 400), 'Não enjoa. Cospe por esporte.', { chama: ['Milena'] }),
@@ -60,7 +59,7 @@
   });
   window.DECKS.mar = [
     ['marCarlos', 2], ['marVirna', 2], ['marPedro', 2], ['marMilena', 2], ['marCarlosLivros', 1], ['marVirnaTempestade', 1], ['marPedroAncora', 1], ['marMilenaPolvo', 1],
-    ['marZene', 1], ['marRosely', 1], ['marBibia', 1], ['marLucymar', 1], ['marHeitor', 1], ['marPaulo', 1], ['marGoodEnd', 1], ['marCaique', 1], ['marVenancio', 1], ['marGemeos', 1],
+    ['marZene', 1], ['marRosely', 1], ['marBibia', 1], ['marLucymar', 1], ['marHeitor', 1], ['marPaulo', 1], ['marGoodEnd', 1], ['marVenancio', 1], ['marGemeos', 1],
     ['marLhama', 1], ['marAmora', 1], ['marGataMae', 1], ['marCarlotinho', 1],
     ['marMapa', 2], ['marBala', 2], ['marLuneta', 1], ['marCaldo', 2], ['marCorda', 1], ['marRede', 1], ['marVento', 2], ['marPorto', 1], ['marIlha', 1],
     ['marOnda', 2], ['marTubarao', 1], ['marBandeira', 1], ['marMare', 1], ['marEnjoo', 1], ['marGarrafa', 2],

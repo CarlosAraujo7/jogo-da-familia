@@ -33,7 +33,6 @@
     oesHeitor: P('Heitor, o Caçador de Recompensas', 5, 2250, 1800, 'familia', CIDADE, '🪙', 'heitor', h('sempre', 'porAliado', 'Irmão mais velho: ganha 400 de ATQ por cada Carlos no seu campo.', { nomes: ['Carlos'], n: 400 }), 'Procurou o suspeito por três dias. Era a sombra dele.'),
     oesPaulo: P('Paulo Solares, o Maquinista Atrasado', 4, 1500, 1500, 'estudo', CIDADE, '🚂', 'paulo', [h('entrar', 'comprar', 'Ao entrar: trouxe a carga da semana passada. Compre 2 cartas.', { n: 2 }), h('sair', 'descartarMeu', 'Ao sair: levou uma mala sua. Você descarta 1 aleatória.', { n: 1 })], 'O trem das dez passa às três. De quinta.'),
     oesGoodEnd: P('Good End, o Prefeito', 6, 2200, 2200, 'estudo', CIDADE, '🎩', 'good-end', h('sempre', 'aura', 'Discurso na praça: seus outros Personagens 🎓 Estudo ganham 500 de ATQ.', { attr: 'estudo', atk: 500 }), 'Inaugurou a poeira. Cortou a fita.'),
-    oesCaique: P('Caíque, o Cavaleiro Solitário', 3, 1200, 900, 'amor', CIDADE, '🌵', 'caique', h('sempre', 'sozinho', 'Se for o único Personagem no seu campo, ganha 800 de ATQ.', { n: 800 }), 'Abraçou um cacto. Disse que já teve abraço pior.'),
     oesVenancio: P('Venâncio, o Vendedor de Elixir', 4, 1000, 1000, 'resenha', CIDADE, '🧪', 'venancio', h('entrar', 'copiarForca', 'Ao entrar: escolha 1 Personagem do adversário. Ele fica com o mesmo ATQ e a mesma DEF, enquanto estiver no campo.', adv), 'Cura calvície, sogra e trem atrasado. É caldo de cana.'),
     oesGemeos: P('Kauã e Ian, os Procurados', 3, 1200, 1200, 'resenha', CIDADE, '👬', 'gemeos', h('entrar', 'buscar', 'Ao entrar: arrancaram da parede. Busque no baralho O Cartaz de Procura-se.', { nomes: ['Cartaz de Procura-se'], qualquer: true }), 'A recompensa é uma cocada. Um entregou o outro.'),
     oesLhama: P('A Lhama do Correio', 3, 1300, 1200, 'bicho', BICHO, '🦙', 'lhama', casal('Milena', 400), 'Entrega em dois dias. A carta chega úmida.', { chama: ['Milena'] }),
@@ -61,7 +60,7 @@
   });
   window.DECKS.oeste = [
     ['oesCarlos', 2], ['oesVirna', 2], ['oesPedro', 2], ['oesMilena', 2], ['oesCarlosMapa', 1], ['oesVirnaBoiada', 1], ['oesPedroTouro', 1], ['oesMilenaCarcara', 1],
-    ['oesZene', 1], ['oesRosely', 1], ['oesBibia', 1], ['oesLucymar', 1], ['oesHeitor', 1], ['oesPaulo', 1], ['oesGoodEnd', 1], ['oesCaique', 1], ['oesVenancio', 1], ['oesGemeos', 1],
+    ['oesZene', 1], ['oesRosely', 1], ['oesBibia', 1], ['oesLucymar', 1], ['oesHeitor', 1], ['oesPaulo', 1], ['oesGoodEnd', 1], ['oesVenancio', 1], ['oesGemeos', 1],
     ['oesLhama', 1], ['oesAmora', 1], ['oesGataMae', 1], ['oesCarlotinho', 1],
     ['oesCartaz', 2], ['oesEstilingue', 2], ['oesChapeu', 1], ['oesRapadura', 2], ['oesDuelo', 1], ['oesLaco', 1], ['oesGalope', 1], ['oesBando', 1], ['oesBodega', 1], ['oesCaatinga', 1],
     ['oesPoeira', 2], ['oesTatu', 1], ['oesCoco', 1], ['oesPerdeuTrem', 1], ['oesMoleira', 1], ['oesSino', 2],

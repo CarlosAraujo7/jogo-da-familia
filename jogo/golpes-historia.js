@@ -62,7 +62,6 @@ window.GolpesHistoria = function (T) {
     fantHeitor: { t: 'lamina', e: 'trevas', n: 'Sem Pedir Licença' },
     fantPaulo: { t: 'orbe', o: 'livro', e: 'arcano', n: 'Resposta na Hora' },
     fantGoodEnd: { t: 'orbe', n3: 1, e: 'arcano', n: 'Outra Vivência' },
-    fantCaique: { t: 'musica', e: 'luz', n: 'Sofrência' },
     fantPlacido: { t: 'musica', e: 'fogo', n: 'Alaúde no Talo' },
     fantVenancio: { t: 'cristais', e: 'vento', n: 'Qual é o de Verdade?' },
     histGuardaCoroa: { t: 'lamina', e: 'terra', n: 'Volto com os Primos' },
@@ -89,7 +88,7 @@ window.GolpesHistoria = function (T) {
   };
   // a altura do rosto na arte de cada um (% de cima para baixo), para a faixa mostrar o rosto e não a barriga
   const ROSTO = { histCarlosGuardiao: 22, histVirnaSantuario: 24, histCarlosProibido: 16, histVirnaCoroa: 27, fantCarlosMago: 15, fantCarlosRede: 46, fantPedroPaladino: 19, fantPedroArtifice: 21, histPedroSentinela: 28, fantPedroSono: 33,
-    histMilenaBatedora: 23, fantMilenaLhama: 18, fantLhama: 26, fantGataMae: 20, fantCarlotinho: 31, fantZeneDragao: 32, fantRosely: 23, fantBibia: 35, fantRejane: 37, fantHeitor: 20, fantPaulo: 30, fantGoodEnd: 21, fantPlacido: 18, fantVenancio: 58, histGuardaCoroa: 35,
+    histMilenaBatedora: 23, fantMilenaLhama: 18, fantLhama: 26, fantGataMae: 20, fantCarlotinho: 31, fantZeneDragao: 32, fantRosely: 23, fantBibia: 35, fantRejane: 37, fantHeitor: 20, fantPaulo: 30, fantGoodEnd: 21, fantPlacido: 18, fantVenancio: 58, histGuardaCoroa: 30,
     histVenancioCobrador: 23, sincBemDupla: 28, sincBemCoral: 21, sincBemTaverna: 29, sincBemSoneca: 36, sincMalExercito: 44, sincMalConselho: 26, sincMalFofoca: 35, sincMalMadrugada: 33,
     cidCarlosCalda: 19, cidVirnaMadame: 21, cidCarlosPlano: 25, cidZeneCofre: 48, cidVenancioDuble: 37, cidAmoraSuspeita: 25, cidCarlosCapitao: 31, cidVirnaGuardia: 17, cidCarlosBicicleta: 25, cidPedroMetro: 34, cidMilenaLhamamovel: 25,
     cidVirnaEtiqueta: 17, cidVirnaRadio: 27, sincCidDupla: 31, sincCidMerenda: 25, sincCidRobozao: 39, sincCidSindicato: 33 };
