@@ -36,7 +36,7 @@ def chave(stem):
 
 
 def usadas():
-    js = ''.join((RAIZ / 'jogo' / f).read_text(encoding='utf-8') for f in ('cartas.js', 'cartas-historia.js', 'cartas-historia-espaco.js', 'cartas-historia-musica.js', 'cartas-temas.js', 'cartas-historia-heroi.js', 'cartas-historia-ninja.js', 'cartas-mar.js', 'cartas-oeste.js', 'cartas-neve.js', 'cartas-mesa.js') if (RAIZ / 'jogo' / f).exists())
+    js = ''.join((RAIZ / 'jogo' / f).read_text(encoding='utf-8') for f in ('cartas.js', 'cartas-historia.js', 'cartas-historia-espaco.js', 'cartas-historia-musica.js', 'cartas-temas.js', 'cartas-historia-heroi.js', 'cartas-historia-ninja.js', 'cartas-mar.js', 'cartas-oeste.js', 'cartas-neve.js', 'cartas-pedra.js', 'cartas-mesa.js') if (RAIZ / 'jogo' / f).exists())
     nomes = set()
     for campo in re.findall(r"foto(?:B|H)?: (\[[^\]]*\]|'[^']*')", js):
         nomes.update(chave(n) for n in re.findall(r"'([^']+)'", campo))
@@ -77,7 +77,7 @@ def chefes():
 
 def temas():
     """v171: os temas novos (jogo/cartas-temas.js) montam o nome da arte no código; quem responde é o node: [todas, as de tela cheia]."""
-    js = ("globalThis.window=globalThis;for(const f of ['cartas','cartas-historia','cartas-historia-espaco','cartas-historia-musica','cartas-temas','cartas-historia-heroi','cartas-historia-ninja','cartas-mar','cartas-oeste','cartas-neve','cartas-mesa'])require('./jogo/'+f+'.js');"
+    js = ("globalThis.window=globalThis;for(const f of ['cartas','cartas-historia','cartas-historia-espaco','cartas-historia-musica','cartas-temas','cartas-historia-heroi','cartas-historia-ninja','cartas-mar','cartas-oeste','cartas-neve','cartas-pedra','cartas-mesa'])require('./jogo/'+f+'.js');"
           "const m=c=>MUNDOS_PC[c.mundo],T=[...Object.values(CARTAS),...Object.values(FICHAS),...Object.values(SINCROS)].filter(m).concat(Object.values(FUSOES_MESA)).flatMap(c=>c.foto);"
           "console.log(JSON.stringify([T,Object.keys(GOLPES_TEMAS).filter(i=>GOLPES_TEMAS[i].chefe).flatMap(i=>(CARTAS[i]||SINCROS[i]).foto)]))")
     t, g = json.loads(subprocess.run(['node', '-e', js], cwd=RAIZ, capture_output=True, text=True, encoding='utf-8', check=True).stdout)
@@ -150,6 +150,12 @@ def tres_rostos(img, i):
 
 def lista_campos():
     PC, RE = CAMPOS / 'pc', RAIZ / 'jogo' / 'reacoes'
+    # miniaturas largas para a lista de tabuleiros dos Ajustes
+    (PC / 'mini').mkdir(exist_ok=True)
+    for f in PC.glob('*.jpg'):
+        m = PC / 'mini' / f.name
+        if not f.name.startswith('tab-') and not (m.exists() and m.stat().st_mtime >= f.stat().st_mtime):
+            Image.open(f).convert('RGB').resize((384, 216), Image.LANCZOS).save(m, quality=80, optimize=True)
     # escrita também pelo --rostos: rosto novo fora da lista não aparece no jogo
     (CAMPOS / 'lista.js').write_text(
         '/* Gerado por ferramentas/artes_jogo.py: cenários do tabuleiro em jogo/campos/. */\n'
@@ -220,14 +226,14 @@ def campos():
     # v126: Carlos e Virna de corpo inteiro (corpo-<quem>-<bem|mal>-<jeito>), gerados em fundo verde: tira o verde
     import numpy as np
     for arq in arquivos():
-        m = re.match(r'(corpo-(?:espaco-|musica-|heroi-|ninja-|mar-|oeste-|neve-)?[a-z]+-(?:bem|mal)-[a-z]+)\.(png|jpe?g)$', arq.name)
+        m = re.match(r'(corpo-(?:espaco-|musica-|heroi-|ninja-|mar-|oeste-|neve-|pedra-)?[a-z]+-(?:bem|mal)-[a-z]+)\.(png|jpe?g)$', arq.name)
         if not arq.is_file() or not m:
             continue
         alvo = RE / (m.group(1) + '.webp')
         if alvo.exists() and alvo.stat().st_mtime >= arq.stat().st_mtime:
             continue
-        if m.group(1).startswith(('corpo-heroi-', 'corpo-ninja-', 'corpo-mar-', 'corpo-oeste-', 'corpo-neve-')):  # a capa do vilão é verde: só sai o verde do fundo
-            img = sem_fundo(Image.open(arq), any(k in arq.name for k in ('corpo-oeste-', 'corpo-neve-')))
+        if m.group(1).startswith(('corpo-heroi-', 'corpo-ninja-', 'corpo-mar-', 'corpo-oeste-', 'corpo-neve-', 'corpo-pedra-')):  # a capa do vilão é verde: só sai o verde do fundo
+            img = sem_fundo(Image.open(arq), any(k in arq.name for k in ('corpo-oeste-', 'corpo-neve-', 'corpo-pedra-')) and 'pedra-virna-mal' not in arq.name)
         else:
             a = np.asarray(Image.open(arq).convert('RGB')).astype(np.float32)
             r, g, b = a[..., 0], a[..., 1], a[..., 2]
@@ -431,6 +437,26 @@ ROSTOS = {
     'mar-virna-mal-dor': ('corpo-mar-virna-mal-dor', 453, 321, 265),
     'mar-virna-mal-susto': ('corpo-mar-virna-mal-susto', 413, 382, 250),
     'mar-virna-mal-vitoria': ('corpo-mar-virna-mal-vitoria', 387, 303, 275),
+    'pedra-carlos-bem-calma': ('ficha-pedra-carlos', 422, 211, 250),
+    'pedra-carlos-mal-calma': ('ficha-pedra-carlos-mal', 432, 275, 270),
+    'pedra-virna-bem-calma': ('ficha-pedra-virna', 442, 231, 250),
+    'pedra-virna-mal-calma': ('ficha-pedra-virna-mal', 438, 221, 260),
+    'pedra-carlos-bem-ataque': ('corpo-pedra-carlos-bem-ataque', 378, 312, 230),
+    'pedra-carlos-bem-dor': ('corpo-pedra-carlos-bem-dor', 270, 335, 230),
+    'pedra-carlos-bem-susto': ('corpo-pedra-carlos-bem-susto', 352, 437, 224),
+    'pedra-carlos-bem-vitoria': ('corpo-pedra-carlos-bem-vitoria', 345, 273, 250),
+    'pedra-carlos-mal-ataque': ('corpo-pedra-carlos-mal-ataque', 404, 368, 230),
+    'pedra-carlos-mal-dor': ('corpo-pedra-carlos-mal-dor', 289, 401, 237),
+    'pedra-carlos-mal-susto': ('corpo-pedra-carlos-mal-susto', 355, 460, 230),
+    'pedra-carlos-mal-vitoria': ('corpo-pedra-carlos-mal-vitoria', 388, 322, 263),
+    'pedra-virna-bem-ataque': ('corpo-pedra-virna-bem-ataque', 411, 329, 237),
+    'pedra-virna-bem-dor': ('corpo-pedra-virna-bem-dor', 296, 362, 243),
+    'pedra-virna-bem-susto': ('corpo-pedra-virna-bem-susto', 388, 329, 230),
+    'pedra-virna-bem-vitoria': ('corpo-pedra-virna-bem-vitoria', 401, 237, 250),
+    'pedra-virna-mal-ataque': ('corpo-pedra-virna-mal-ataque', 394, 352, 237),
+    'pedra-virna-mal-dor': ('corpo-pedra-virna-mal-dor', 509, 388, 243),
+    'pedra-virna-mal-susto': ('corpo-pedra-virna-mal-susto', 339, 378, 237),
+    'pedra-virna-mal-vitoria': ('corpo-pedra-virna-mal-vitoria', 394, 312, 250),
     'neve-carlos-bem-calma': ('ficha-neve-carlos', 443, 208, 250),
     'neve-carlos-mal-calma': ('ficha-neve-carlos-mal', 428, 245, 250),
     'neve-virna-bem-calma': ('ficha-neve-virna', 421, 245, 240),
@@ -498,13 +524,13 @@ def rostos():
     L = 184
     for nome, (origem, x, y, lado) in ROSTOS.items():
         f = RE / (origem + '.webp')
-        inteira = origem.startswith(('corpo-espaco-', 'corpo-musica-', 'corpo-heroi-', 'corpo-ninja-', 'corpo-mar-', 'corpo-oeste-', 'corpo-neve-', 'ficha-'))
+        inteira = origem.startswith(('corpo-espaco-', 'corpo-musica-', 'corpo-heroi-', 'corpo-ninja-', 'corpo-mar-', 'corpo-oeste-', 'corpo-neve-', 'corpo-pedra-', 'ficha-'))
         if inteira or not f.exists():
             f = next((a for a in arquivos() if a.stem == origem), None)
         if not f:
             print('Rosto sem origem:', nome, origem)
             continue
-        img = sem_cinza(Image.open(f)) if origem.startswith('ficha-') else sem_fundo(Image.open(f), any(k in origem for k in ('corpo-oeste-', 'corpo-neve-'))) if inteira else Image.open(f).convert('RGBA')
+        img = sem_cinza(Image.open(f)) if origem.startswith('ficha-') else sem_fundo(Image.open(f), any(k in origem for k in ('corpo-oeste-', 'corpo-neve-', 'corpo-pedra-')) and 'pedra-virna-mal' not in origem) if inteira else Image.open(f).convert('RGBA')
         m = lado // 2
         # fundo do retrato: azul-noite no bem, vinho escuro no mal, mais claro atrás da cabeça
         c1, c2 = ((74, 104, 156), (18, 26, 46)) if '-bem-' in nome else ((122, 48, 84), (26, 14, 30))
@@ -612,7 +638,60 @@ def golpes():
     print(f'{len(prontos)} objetos de golpe:', ', '.join(prontos) or 'nenhum')
 
 
+def portais():
+    """v186: as molduras dos portais (portal-<mundo>, fundo verde) vão para jogo/ui/ sem o verde, com o buraco do meio medido (em % da imagem)."""
+    import numpy as np
+    UI = RAIZ / 'jogo' / 'ui'
+    medidas = {}
+    for arq in sorted(arquivos()):
+        m = re.match(r'portal-([a-z]+)\.(png|jpe?g)$', arq.name)
+        if not m:
+            continue
+        img = sem_fundo(Image.open(arq))
+        img = img.crop(img.getchannel('A').point(lambda v: 255 if v > 60 else 0).getbbox())
+        lado = max(img.size)
+        q = Image.new('RGBA', (lado, lado))
+        q.paste(img, ((lado - img.width) // 2, (lado - img.height) // 2))
+        q.thumbnail((900, 900), Image.LANCZOS)
+        al, n = np.asarray(q.getchannel('A')), q.width
+        cx = cy = n / 2
+        for _ in range(4):  # do meio para fora, até bater na moldura: o centro e o raio do buraco
+            raios = []
+            for ang in np.linspace(0, 2 * np.pi, 120, endpoint=False):
+                d = 0
+                while d < n * .49 and al[int(cy + np.sin(ang) * d) % n, int(cx + np.cos(ang) * d) % n] < 128:
+                    d += 1
+                raios.append((cx + np.cos(ang) * d, cy + np.sin(ang) * d, d))
+            r = np.array(raios)
+            cx, cy = np.median([r[:, 0].max(), r[:, 0].min()]), np.median([r[:, 1].max(), r[:, 1].min()])
+        medidas[m.group(1)] = {'x': round(cx / n * 100, 1), 'y': round(cy / n * 100, 1), 'r': round((float(np.percentile(r[:, 2], 97)) / n + .012) * 100, 1)}
+        q.save(UI / f'portal-{m.group(1)}.webp', 'WEBP', quality=88, method=6)
+    (UI / 'portais.js').write_text('/* Gerado por ferramentas/artes_jogo.py --portais: a moldura de cada portal e onde fica o buraco dela (centro e raio, em %). */\n'
+        'window.PORTAIS = ' + json.dumps(medidas) + ';\n', encoding='utf-8')
+    print('portais:', medidas)
+
+
+def gente():
+    """v186: os quatro em pé no menu (gente-<quem>-<pronto|susto>, fundo verde) vão para jogo/reacoes/ recortados, com a base na borda de baixo."""
+    for arq in sorted(arquivos()):
+        m = re.match(r'(gente-[a-z]+-(?:pronto|susto))\.(png|jpe?g)$', arq.name)
+        if not m:
+            continue
+        img = sem_fundo(Image.open(arq), True)
+        cx = img.getchannel('A').point(lambda v: 255 if v > 60 else 0).getbbox()
+        img = img.crop((0, max(0, cx[1] - 8), img.width, cx[3]))
+        img.thumbnail((620, 760), Image.LANCZOS)
+        img.save(RAIZ / 'jogo' / 'reacoes' / f'{m.group(1)}.webp', 'WEBP', quality=88, method=6)
+        print(m.group(1), img.size)
+
+
 if __name__ == '__main__':
+    if '--gente' in sys.argv:
+        gente()
+        sys.exit()
+    if '--portais' in sys.argv:
+        portais()
+        sys.exit()
     if '--rostos' in sys.argv:
         rostos()
         lista_campos()
@@ -624,4 +703,6 @@ if __name__ == '__main__':
         main()
         rostos()
         campos()
+        portais()
+        gente()
     golpes()

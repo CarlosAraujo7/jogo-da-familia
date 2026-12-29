@@ -46,6 +46,7 @@
     play: '<path d="M7 4.5v15l12-7.5Z"/>',
     refazer: '<path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/>',
     sair: '<path d="M10 4H5v16h5M14 8l4 4-4 4M18 12H9"/>',
+    cartas: '<path d="M9 5.5 17.5 3a1.2 1.2 0 0 1 1.5.8l3 10.4a1.2 1.2 0 0 1-.8 1.5l-6.2 1.8"/><rect x="3" y="6" width="11" height="15" rx="1.4"/><path d="M8.5 11l2 2.5-2 2.5-2-2.5z"/>',
     ajustes: '<path d="M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M1 14h6M9 8h6M17 16h6"/>',
     livro: '<path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V3H6.5A2.5 2.5 0 0 0 4 5.5Z"/><path d="M4 19.5A2.5 2.5 0 0 0 6.5 22H20v-5"/>',
     trofeu: '<path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0Z"/><path d="M17 5h3v2a3 3 0 0 1-3 3M7 5H4v2a3 3 0 0 0 3 3"/>',
@@ -186,152 +187,123 @@
 
   // tabuleiros para escolher: os feitos para isso primeiro, depois os cenários dos Lugares
   const TABULEIROS = { auto: 'Automático', mesa: 'Crochê, de noite', 'mesa-dia': 'Crochê, de dia', chita: 'Chita', feltro: 'Feltro verde', varanda: 'Varanda' };
-  const nomeTabuleiro = id => TABULEIROS[id || 'auto'] || (CARTAS[id] ? CARTAS[id].nome : id);
+  // lugares das campanhas na lista de tabuleiros (os outros usam o nome da carta de Lugar)
+  const LUGARES_HIST = {
+    'espaco-buraco': 'Beira do Buraco Negro', 'espaco-camara': 'Câmara de Descompressão', 'espaco-cantina': 'Cantina Lunar', 'espaco-comando': 'Ponte de Comando', 'espaco-maquinas': 'Casa de Máquinas', 'espaco-meteoros': 'Cinturão de Meteoros', 'espaco-nebulosa': 'Nebulosa da Gata Mãe', 'espaco-ponte': 'Jantar na Ponte', 'espaco-posse': 'Posse da Nave',
+    'heroi-arranhaCeu': 'Alto do Arranha-Céu', 'heroi-cofre': 'Cofre do Banco Central', 'heroi-feira': 'Feira', 'heroi-metro': 'Metrô', 'heroi-museu': 'Museu das Sobremesas', 'heroi-represa': 'Represa de Calda', 'heroi-telhados': 'Telhados', 'heroi-vulcao': 'Vulcão',
+    'historia-covil': 'Covil do Dragão', 'historia-estrada': 'Estrada das Lhamas', 'historia-masmorra': 'Masmorra da Senha', 'historia-ponte': 'Ponte da Esfinge', 'historia-taverna': 'Taverna', 'historia-torre': 'Torre do Sábio', 'historia-torre-sombria': 'Torre Sombria', 'historia-trono': 'Sala do Trono',
+    'mar-calmaria': 'Calmaria', 'mar-farol': 'Farol na Tempestade', 'mar-gruta': 'Gruta do Freezer', 'mar-jangadao': 'Jangadão', 'mar-naufragio': 'Cemitério de Navios', 'mar-polvo': 'Casa do Polvo', 'mar-recife': 'Recife da Música Boa',
+    'musica-apagao': 'Apagão', 'musica-bar': 'Bar da Turnê', 'musica-camarim': 'Camarim', 'musica-condominio': 'Condomínio', 'musica-garagem': 'Garagem', 'musica-gravadora': 'Gravadora', 'musica-palco': 'Palco Principal', 'musica-passagem': 'Passagem de Som', 'musica-van': 'Van da Turnê',
+    'neve-aurora': 'Aurora', 'neve-bondinho': 'Bondinho Parado', 'neve-iglus': 'Vila dos Iglus', 'neve-lago': 'Lago Congelado', 'neve-mamute': 'Caverna do Mamute', 'neve-palacio': 'Palácio de Gelo', 'neve-pico': 'Pico que Ronca',
+    'ninja-bambuzal': 'Bambuzal', 'ninja-cachoeira': 'Cachoeira de Café', 'ninja-casa': 'Casa do Café Coado', 'ninja-fonte': 'Fonte Termal', 'ninja-mercado': 'Mercado das Lanternas', 'ninja-montanha': 'Montanha', 'ninja-ponte': 'Ponte de Corda', 'ninja-templo': 'Templo dos Mil Degraus',
+    'oeste-acude': 'Açude', 'oeste-fantasma': 'Cidade Fantasma', 'oeste-juazeiro': 'Último Juazeiro', 'oeste-mina': 'Mina do Escuro Bom', 'oeste-rodeio': 'Rodeio do Jumento', 'oeste-rua': 'Rua Principal', 'oeste-trem': 'Trem do Meio-Dia',
+    'pedra-circulo': 'Círculo dos Sete Dias', 'pedra-cometa': 'Noite do Cometa', 'pedra-ninhal': 'Ninhal do Penhasco', 'pedra-ossada': 'Vale dos Ossos', 'pedra-piche': 'Poço de Piche', 'pedra-roda': 'Feira da Primeira Roda', 'pedra-vulcao': 'Vulcão com Soluço',
+  };
+  const nomeTabuleiro = id => TABULEIROS[id || 'auto'] || LUGARES_HIST[id] || (CARTAS[id] ? CARTAS[id].nome : id);
   const ordemTabuleiros = () => [...Object.keys(TABULEIROS).filter(id => CAMPOS.has(id)), ...[...CAMPOS].filter(id => !TABULEIROS[id] && true).sort((a, b) => nomeTabuleiro(a).localeCompare(nomeTabuleiro(b)))];
 
-  /* Tela inicial: o essencial na frente (quem joga, contra quantos, começar). Regras e tela ficam recolhidas. */
-  const abertos = new Set();
+  /* v186 · o menu, um só para computador e celular, com a cara do duelo: as mesmas molduras de metal e couro, a letra e o lugar do
+     mundo do seu baralho e os quatro em pé, de cartas na mão. Estilo em menu.css. A navegação fica parada: só o palco muda. */
+  let abaPc = 'duelo';
+  const NAV = [['duelo', 'play', 'Duelar'], ['online', 'familia', 'Online'], ['historia', 'livro', 'História'], ['cartas', 'cartas', 'Cartas'], ['regras', 'lista', 'Regras'], ['ajustes', 'ajustes', 'Ajustes']];
+  const mundoMenu = () => CO.mundos().includes(cfg.mundo) ? cfg.mundo : 'familia';
+  // muda só o que mudou: as figuras não recarregam e as cores passam de um estado para o outro
+  function morfa(a, b) {
+    if (a.nodeName !== b.nodeName) { a.replaceWith(b); return; }
+    if (a.nodeType === 3) { if (a.data !== b.data) a.data = b.data; return; }
+    if (a.nodeType !== 1) return;
+    for (const { name } of [...a.attributes]) if (!b.hasAttribute(name)) a.removeAttribute(name);
+    for (const { name, value } of [...b.attributes]) if (a.getAttribute(name) !== value) a.setAttribute(name, value);
+    const x = [...a.childNodes], y = [...b.childNodes];
+    y.forEach((n, i) => x[i] ? morfa(x[i], n) : a.append(n)); x.slice(y.length).forEach(n => n.remove());
+  }
+  function palcoMenu(aba, html) {
+    let mn = inicio.querySelector(':scope > .mn');
+    if (!mn) {
+      inicio.innerHTML = `<div class="mn"><nav class="mn-nav" aria-label="Menu"><header class="mn-marca"><b>Duelo</b><small>em Família</small></header><div class="mn-itens"><i class="mn-sel"></i>${NAV.map(([id, i, t]) => `<button data-aba="${id}"><i>${ic(i)}</i><span>${t}</span></button>`).join('')}</div><footer class="mn-pe"></footer></nav><section class="mn-palco"></section></div>`;
+      mn = inicio.firstElementChild;
+    }
+    mn.querySelectorAll('.mn-itens button').forEach(b => { const on = b.dataset.aba === aba; b.classList.toggle('on', on); if (on) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); b.disabled = !!REDE.sala && b.dataset.aba === 'duelo'; });
+    mn.style.setProperty('--n', NAV.findIndex(x => x[0] === aba));
+    const pe = `${pedidoInstalar && !noApp() ? `<button data-acao="instalar" title="Instalar o jogo">${ic('baixar')}<span>Instalar</span></button>` : ''}${document.documentElement.requestFullscreen && ehComputador() ? `<button data-acao="telacheia" title="Tela cheia">${ic('telacheia')}<span>${document.fullscreenElement ? 'Sair da tela cheia' : 'Tela cheia'}</span></button>` : ''}`;
+    if (mn.querySelector('.mn-pe').innerHTML !== pe) mn.querySelector('.mn-pe').innerHTML = pe;
+    const p = mn.querySelector('.mn-palco'), t = document.createElement('div'); t.innerHTML = html;
+    if (p.dataset.aba === aba && aba !== 'cartas') { const x = [...p.childNodes], y = [...t.childNodes]; y.forEach((n, i) => x[i] ? morfa(x[i], n) : p.append(n)); x.slice(y.length).forEach(n => n.remove()); return p; }
+    const troca = p.dataset.aba !== aba; p.dataset.aba = aba; p.replaceChildren(...t.childNodes); p.scrollTop = 0;
+    if (troca) p.getAnimations().forEach(a => a.cancel()), p.animate([{ opacity: 0, transform: 'translateY(14px)' }, { opacity: 1, transform: 'none' }], { duration: 320, easing: 'cubic-bezier(.2, .8, .2, 1)' });
+    return p;
+  }
+  const genteDe = (n, pose = 'pronto') => `<img src="reacoes/gente-${n.toLowerCase()}-${pose}.webp?v=${VERSAO}" alt="" draggable="false">`;
+  // uma das quatro pessoas em pé: 'on' é você, 'robo' joga contra, 'fora' fica lá atrás
+  const figura = (n, est, rot, attr, extra = '') => `<button class="gt ${est}" ${attr} style="--cor:${COR[n]}"><span class="gt-corpo">${genteDe(n)}${genteDe(n, 'susto')}</span><span class="gt-placa">${FOTOS[n] ? `<span class="av">${av(n)}</span>` : ''}<span><b>${n}</b><small>${rot}</small>${extra}</span></span></button>`;
+  const placa = (titulo, corpo, cls = '') => `<section class="mn-placa ${cls}">${titulo ? `<h2>${titulo}</h2>` : ''}${corpo}</section>`;
+  const cabMenu = (t, p = '') => `<header class="mn-cab"><h1>${t}</h1>${p ? `<p>${p}</p>` : ''}</header>`;
   function telaInicio() {
     try { som.musica.esquecer(); } catch (e) { } // na primeira abertura o som ainda nem existe
     mesa.hidden = true; inicio.hidden = false;
     if (REDE.host && REDE.sala) mandarSala(); else dizerMesa(); // regras mudadas por quem criou a sala chegam a todos
     aplicarGiro();
     aplicarTema();
-    atualizarCampo();
-    // no computador, Regras já começa aberta na coluna da direita (tem espaço de sobra)
-    if (ehComputador() && !abertos.pc) { abertos.pc = 1; abertos.add('regras'); }
-    else inicio.querySelectorAll('details[data-sec]').forEach(d => d.open ? abertos.add(d.dataset.sec) : abertos.delete(d.dataset.sec));
-    const ops = NOMES.filter(n => n !== cfg.eu).slice(0, cfg.adversarios);
-    const resumo = [`baralho ${nomeMundo('mundo')}`, `${pacInicial(cfg.adversarios + 1)} de Paciência`, `mão de ${cfg.maoInicial}`, `compra ${cfg.compra}`, 'sem limite de jogadas'].join(' · ');
-    const sec = (id, titulo, sub, corpo) => `<details class="ini-sec" data-sec="${id}"${abertos.has(id) ? ' open' : ''}><summary><span><b>${titulo}</b><small>${esc(sub)}</small></span>${ic('fim', 'seta-sec')}</summary><div class="ini-corpo">${corpo}</div></details>`;
-    const online = cfg.modo === 'online', s = REDE.sala, convidado = online && s && !REDE.host;
-    const modos = `<div class="modos">${[['robos', 'Contra robôs', ehComputador() ? 'neste computador' : 'neste celular'], ['online', 'Online', 'cada um no seu']].map(([v, r, s2]) =>
-      `<button class="${(cfg.modo || 'robos') === v ? 'on' : ''}" data-modo="${v}"${REDE.sala && v === 'robos' ? ' disabled' : ''}><b>${r}</b><small>${s2}</small></button>`).join('')}</div>`;
     // v172: o baralho de saída é a Mistura; a troca é feita uma vez só, depois vale o que a pessoa escolher
-    if (!cfg.misto && !online) { cfg.misto = 1; cfg.mundo = cfg.mundoRobos = 'mistura'; salvarCfg(); return telaInicio(); }
-    if (ehComputador()) {
-      // v170: na mesma aba, a tela fica parada (sem a entrada de novo e no mesmo ponto da rolagem)
-      const antes = inicio.querySelector('.pcm-palco'), aba0 = antes && antes.dataset.aba, rola = antes ? antes.scrollTop : 0;
-      inicio.innerHTML = htmlInicioPc(ops, resumo, online, convidado, s);
-      const palco = inicio.querySelector('.pcm-palco');
-      if (palco.dataset.aba === aba0) palco.scrollTop = rola; else palco.classList.add('entra');
-      return;
-    }
-    inicio.innerHTML = `
-      <header class="ini-topo"><img src="icones/icone-192.png?v=5" alt=""><div><small>${online ? 'Duelo online' : 'Mesa de teste'}</small><h1>Duelo</h1></div></header><button class="ini-linha" data-aba="historia" style="width:100%;margin-bottom:14px">${ic('livro')}<span><b>Modo História</b><small>Carlos x Virna, uma era depois da outra</small></span>${ic('fim', 'seta-sec')}</button>
-      ${modos}
-      ${online ? htmlOnline() : `<section class="ini-quem">
-        <h2>Quem é você?</h2>
-        <div class="quem">${NOMES.map(n => `<button class="pessoa ${cfg.eu === n ? 'on' : ops.includes(n) ? 'robo' : 'fora'}" data-k="eu" data-v="${esc(JSON.stringify(n))}" style="--cor:${COR[n]}"><span class="av">${av(n)}</span><b>${n}</b><small>${cfg.eu === n ? 'você' : ops.includes(n) ? 'robô' : 'fora'}</small></button>`).join('')}</div>
-        <h2>Contra quantos?</h2>
-        <div class="seg grande">${OPCOES.adversarios[1].map(([v, r, s2]) => `<button class="${cfg.adversarios === v ? 'on' : ''}" data-k="adversarios" data-v="${v}">${r}<small>${s2}</small></button>`).join('')}</div>
-        <h2>Seu baralho</h2>
-        ${htmlMundo('mundo')}
-        <h2>Baralho dos robôs</h2>
-        ${htmlMundo('mundoRobos')}
-      </section>
-      <div class="comecar"><button class="btn-grande" data-acao="comecar">${ic('play')} Começar duelo</button><p>${esc(resumo)}</p></div>`}
-      <nav class="ini-mais">
-        ${convidado ? `<div class="ini-sec regras-sala"><div><b>Regras de quem criou a sala</b><small>${esc(resumoRegras(s.regras))}</small></div></div>` : sec('regras', 'Regras', resumo, `
-          <div class="passos">${['paciencia', 'invocacoes', 'maoInicial', 'compra', 'limiteMao', 'baralho'].map(htmlPasso).join('')}</div>
-          <p class="nota">A Invocação Normal é 1 por turno; o Chamado (Invocação Especial) não conta nela. Com mais cartas que o limite no fim do turno, você descarta.</p>
-          ${['chegada', 'dado', 'apanhei', 'vitimismo'].map(htmlChave).join('')}
-          ${htmlChave('fimBaralho')}`)}
-        ${sec('tela', ehComputador() ? 'Som e ritmo' : 'Tela e ritmo', `${ehComputador() ? (cfg.som === false ? 'Sem som' : 'Sons ligados') : temaClaro() ? 'Claro' : 'Escuro'} · robôs ${rotulo('ritmo')[1].toLowerCase()}`, `<div class="passos">${(ehComputador() ? ['tempo', 'ritmo', 'som', 'musica'] : ['tempo', 'ritmo', 'tema', 'som', 'musica', 'tela']).map(htmlPasso).join('')}</div>`)}
-        ${sec('tabuleiro', 'Tabuleiro', nomeTabuleiro(cfg.tabuleiro), `<p class="ini-nota">Um Lugar com cenário próprio troca o tabuleiro durante o duelo.</p><div class="tab-esc">${['auto', ...ordemTabuleiros()].map(id =>
-          `<button class="${String(cfg.tabuleiro || 'auto') === id ? 'on' : ''}" data-k="tabuleiro" data-v='${JSON.stringify(id)}'><i style="background-image:url('${urlMini(id === 'auto' ? (temaClaro() && CAMPOS.has('mesa-dia') ? 'mesa-dia' : 'mesa') : id)}')"></i><small>${esc(nomeTabuleiro(id))}</small></button>`).join('')}</div>`)}
-        ${sec('fotos', 'Fotos de perfil', 'Uma foto para cada jogador, guardada neste celular', `<div class="fotos-perfil">${NOMES.map(n => `<button class="foto-p" data-foto="${esc(n)}" style="--cor:${COR[n]}"><span class="av">${av(n)}</span><small>${FOTOS[n] ? 'trocar' : 'pôr a sua'}</small></button>`).join('')}</div>`)}
-        <button class="ini-linha" data-acao="galeria">${ic('olho')}<span><b>Cartas e baralhos</b><small>Todas as cartas e os baralhos prontos</small></span>${ic('fim', 'seta-sec')}</button>
-      </nav>
-      ${htmlInstalar()}`;
-  }
-  /* Computador: menu de jogo em tela cheia. Uma coluna à esquerda com as seções (como o menu de um jogo)
-     e o palco à direita com o que a seção escolhida mostra. O celular continua com a tela de sempre. */
-  let abaPc = 'duelo';
-  function htmlInicioPc(ops, resumo, online, convidado, s) {
-    const nav = [
-      ['duelo', 'play', 'Duelar', 'contra robôs, neste computador'],
-      ['online', 'familia', 'Duelo online', 'cada um no seu aparelho'],
-      ['historia', 'livro', 'Modo História', 'Carlos x Virna'],
-      ['cartas', 'olho', 'Cartas e baralhos', 'ver, buscar e escolher'],
-      ['regras', 'lista', 'Regras', 'Paciência, mão, baralho…'],
-      ['som', 'som', 'Som e ritmo', cfg.som === false ? 'sem som' : 'sons e músicas'],
-      ['tabuleiro', 'pino', 'Tabuleiro', nomeTabuleiro(cfg.tabuleiro)],
-      ['fotos', 'pessoa', 'Fotos de perfil', 'uma para cada jogador'],
-    ];
+    const online = cfg.modo === 'online', s = REDE.sala, convidado = online && s && !REDE.host;
+    if (!cfg.misto && !online) { cfg.misto = 1; cfg.mundo = cfg.mundoRobos = 'mistura'; salvarCfg(); }
+    document.body.dataset.mundoH = mundoMenu();
+    atualizarCampo();
+    const ops = NOMES.filter(n => n !== cfg.eu).slice(0, cfg.adversarios);
+    const resumo = [`${pacInicial(cfg.adversarios + 1)} de Paciência`, `mão de ${cfg.maoInicial}`, `compra ${cfg.compra}`].join(' · ');
     const aba = online && abaPc === 'duelo' ? 'online' : !online && abaPc === 'online' ? 'duelo' : abaPc;
-    const bloco = (titulo, corpo, cls = '') => `<div class="pcm-bloco ${cls}"><h2>${titulo}</h2>${corpo}</div>`;
-    let palco = '';
-    if (aba === 'duelo') palco = `
-      <div class="pcm-cab"><small>Duelo contra robôs</small><h1>Quem vai duelar?</h1></div>
-      <div class="pcm-duelo">
-        ${bloco('Quem é você?', `<div class="pcm-quem">${NOMES.map(n => `<button class="pessoa ${cfg.eu === n ? 'on' : ops.includes(n) ? 'robo' : 'fora'}" data-k="eu" data-v="${esc(JSON.stringify(n))}" style="--cor:${COR[n]}"><span class="av">${av(n)}</span><b>${n}</b><small>${cfg.eu === n ? 'você' : ops.includes(n) ? 'robô' : 'fora'}</small></button>`).join('')}</div>`, 'quem')}
-        <div class="pcm-col">
-          ${bloco('Contra quantos?', `<div class="seg grande">${OPCOES.adversarios[1].map(([v, r, s2]) => `<button class="${cfg.adversarios === v ? 'on' : ''}" data-k="adversarios" data-v="${v}">${r}<small>${s2}</small></button>`).join('')}</div>`)}
-          ${bloco('Seu baralho', htmlMundo('mundo'))}
-          ${bloco(cfg.adversarios > 1 ? 'Baralho dos robôs' : 'Baralho do robô', htmlMundo('mundoRobos'))}
-          <div class="pcm-comecar"><button class="btn-grande" data-acao="comecar">${ic('play')} Começar duelo</button><p>${esc(resumo)}</p></div>
-        </div>
-      </div>`;
-    else if (aba === 'online') palco = `<div class="pcm-cab"><small>Online</small><h1>Duelo online</h1></div><div class="pcm-online">${htmlOnline()}</div>`;
-    else if (aba === 'regras') palco = `<div class="pcm-cab"><small>Regras</small><h1>Como a mesa funciona</h1><p>${esc(resumo)}</p></div>
-      ${convidado ? `<p class="ini-nota">Quem criou a sala escolhe as regras: ${esc(resumoRegras(s.regras))}</p>` : `
-      <div class="pcm-passos">${['paciencia', 'invocacoes', 'maoInicial', 'compra', 'limiteMao', 'baralho'].map(htmlPasso).join('')}</div>
-      <p class="nota">A Invocação Normal é 1 por turno; o Chamado (Invocação Especial) não conta nela. Com mais cartas que o limite no fim do turno, você descarta.</p>
-      <div class="pcm-vel"><h2>Velocidade das cartas</h2>${[1, 2, 3].map(v => `<p><b>${v}</b><span><strong>${VELOCIDADE[v][0][0].toUpperCase() + VELOCIDADE[v][0].slice(1)}.</strong> ${VELOCIDADE[v][1]}</span></p>`).join('')}</div>
-      <div class="pcm-chaves">${['chegada', 'dado', 'apanhei', 'vitimismo', 'fimBaralho'].map(htmlChave).join('')}</div>`}`;
-    else if (aba === 'som') palco = `<div class="pcm-cab"><small>Som e ritmo</small><h1>Som e ritmo</h1></div><div class="pcm-passos">${['tempo', 'ritmo', 'som', 'musica'].map(htmlPasso).join('')}</div>
-      <div class="pcm-chaves">${htmlChave('telaCheia')}</div>`;
-    else if (aba === 'tabuleiro') palco = `<div class="pcm-cab"><small>Tabuleiro</small><h1>Onde a mesa fica</h1><p>Um Lugar com cenário próprio troca o tabuleiro durante o duelo.</p></div>
-      <div class="tab-esc pcm-tabs">${['auto', ...ordemTabuleiros()].map(id => { const im = id === 'auto' ? (temaClaro() && CAMPOS.has('mesa-dia') ? 'mesa-dia' : 'mesa') : id;
-        return `<button class="${String(cfg.tabuleiro || 'auto') === id ? 'on' : ''}" data-k="tabuleiro" data-v='${JSON.stringify(id)}'><i style="background-image:url('${CAMPOS_PC.has(im) ? urlCampo(im) : urlMini(im)}')"></i><small>${esc(nomeTabuleiro(id))}</small></button>`; }).join('')}</div>`;
-    else if (aba === 'fotos') palco = `<div class="pcm-cab"><small>Fotos de perfil</small><h1>Uma foto para cada um</h1><p>Fica guardada só neste computador.</p></div>
-      <div class="fotos-perfil pcm-fotos">${NOMES.map(n => `<button class="foto-p" data-foto="${esc(n)}" style="--cor:${COR[n]}"><span class="av">${av(n)}</span><b>${n}</b><small>${FOTOS[n] ? 'trocar' : 'pôr a sua'}</small></button>`).join('')}</div>`;
-    return `<div class="pcm">
-      <aside class="pcm-lado">
-        <header class="pcm-marca"><small>${online ? 'Duelo online' : 'Mesa de teste'}</small><h1>Duelo</h1></header>
-        <nav class="pcm-nav">${nav.map(([id, i, t, sub]) => `<button class="${aba === id ? 'on' : ''}" data-aba="${id}"${REDE.sala && id === 'duelo' ? ' disabled' : ''}>${ic(i)}<span><b>${t}</b><small>${esc(sub)}</small></span></button>`).join('')}</nav>
-        <footer class="pcm-pe">${pedidoInstalar && !noApp() ? `<button class="pcm-tc pcm-instalar" data-acao="instalar">${ic('baixar')} Instalar o jogo no computador</button>` : ''}${document.documentElement.requestFullscreen ? `<button class="pcm-tc" data-acao="telacheia">${ic('telacheia')} ${document.fullscreenElement ? 'Sair da tela cheia' : 'Tela cheia'}</button>` : ''}</footer>
-      </aside>
-      <section class="pcm-palco" data-aba="${aba}">${palco}</section>
-    </div>`;
+    palcoMenu(aba, { duelo: () => htmlDuelo(ops, resumo), online: htmlOnline, regras: () => htmlRegras(convidado, s), ajustes: htmlAjustes }[aba]());
   }
+  const htmlDuelo = (ops, resumo) => `${cabMenu('Quem vai duelar?')}
+    <div class="mn-gente ${cfg.adversarios === 3 ? 'cheia' : ''}">${NOMES.map(n => figura(n, cfg.eu === n ? 'on' : ops.includes(n) ? 'robo' : 'fora', cfg.eu === n ? 'você' : ops.includes(n) ? 'robô' : 'fora', `data-k="eu" data-v="${esc(JSON.stringify(n))}"`)).join('')}</div>
+    <section class="mn-placa mn-mesa">
+      <div class="mm-contra"><h2>Contra quantos?</h2><div class="seg grande">${OPCOES.adversarios[1].map(([v, r]) => `<button class="${cfg.adversarios === v ? 'on' : ''}" data-k="adversarios" data-v="${v}">${r}</button>`).join('')}</div></div>
+      <div><h2>Seu baralho</h2>${htmlMundo('mundo')}</div>
+      <div><h2>${cfg.adversarios > 1 ? 'Baralho dos robôs' : 'Baralho do robô'}</h2>${htmlMundo('mundoRobos')}</div>
+      <div class="mm-vai"><button class="btn-grande" data-acao="comecar">Começar duelo</button><p>${esc(resumo)}</p></div>
+    </section>`;
+  const htmlRegras = (convidado, s) => `${cabMenu('Regras da mesa')}
+    ${convidado ? placa('', `<p class="mn-txt">Quem criou a sala escolhe as regras: ${esc(resumoRegras(s.regras))}</p>`) : placa('Números', `<div class="mn-passos">${['paciencia', 'invocacoes', 'maoInicial', 'compra', 'limiteMao', 'baralho'].map(htmlPasso).join('')}</div>
+      <p class="mn-txt">A Invocação Normal é 1 por turno; o Chamado (Invocação Especial) não conta nela. Com mais cartas que o limite no fim do turno, você descarta.</p>`)
+      + placa('Combinados', `<div class="mn-chaves">${['chegada', 'dado', 'apanhei', 'vitimismo', 'fimBaralho'].map(htmlChave).join('')}</div>`)}
+    ${placa('Velocidade das cartas', `<div class="mn-vel">${[1, 2, 3].map(v => `<p><b>${v}</b><span><strong>${VELOCIDADE[v][0][0].toUpperCase() + VELOCIDADE[v][0].slice(1)}.</strong> ${VELOCIDADE[v][1]}</span></p>`).join('')}</div>`)}`;
+  const htmlAjustes = () => { const pc1 = ehComputador(); return `${cabMenu('Ajustes')}
+    ${placa('Som e ritmo', `<div class="mn-passos">${(pc1 ? ['som', 'musica', 'ritmo', 'tempo'] : ['som', 'musica', 'ritmo', 'tempo', 'tema', 'tela']).map(htmlPasso).join('')}</div>${pc1 ? `<div class="mn-chaves">${htmlChave('telaCheia')}</div>` : ''}`)}
+    ${placa('Fotos de perfil', `<p class="mn-txt">Ficam guardadas só neste ${pc1 ? 'computador' : 'celular'}.</p><div class="mn-fotos">${NOMES.map(n => `<button class="foto-p" data-foto="${esc(n)}" style="--cor:${COR[n]}"><span class="av">${FOTOS[n] ? av(n) : genteDe(n)}</span><b>${n}</b><small>${FOTOS[n] ? 'Trocar' : 'Pôr a sua'}</small></button>`).join('')}</div>`)}
+    ${placa('Tabuleiro', `<p class="mn-txt">No automático, a mesa vai para o lugar do seu baralho. Um Lugar com cenário próprio troca o tabuleiro durante o duelo.</p><div class="mn-tabs">${['auto', ...ordemTabuleiros()].map(id => { const im = id === 'auto' ? 'mesa' : id; return `<button class="${String(cfg.tabuleiro || 'auto') === id ? 'on' : ''}" data-k="tabuleiro" data-v='${JSON.stringify(id)}'><img src="${pc1 && CAMPOS_PC.has(im) ? urlMini(im).replace('mini/', 'pc/mini/') : urlMini(im)}" alt="" loading="lazy" decoding="async"><small>${esc(nomeTabuleiro(id))}</small></button>`; }).join('')}</div>`)}
+    ${pc1 ? '' : htmlInstalar()}`; };
   /* Online: sem sala, criar ou entrar com o código; na sala, cada um toca no seu nome e quem criou começa. */
   function htmlOnline() {
     const s = REDE.sala, erro = REDE.erro ? `<p class="sala-erro">${esc(REDE.erro)}</p>` : '';
     if (!s) {
       const ocupado = REDE.estado === 'abrindo' || REDE.estado === 'entrando';
-      return `<section class="ini-quem sala">
-        <p class="sala-nota">Cada um no seu ${ehComputador() ? 'aparelho' : 'aparelho'}, sem precisar estar na mesma rede. Um cria a sala e passa o código para os outros.</p>
-        <button class="btn-grande" data-acao="criar-sala" ${ocupado ? 'disabled' : ''}>${REDE.estado === 'abrindo' ? 'Abrindo a sala…' : `${ic('play')} Criar sala`}</button>
-        <h2>Ou entre numa sala</h2>
-        <div class="sala-entrar"><input id="cod-sala" maxlength="4" placeholder="CÓDIGO" autocomplete="off" autocapitalize="characters" spellcheck="false" value="${esc(REDE.codigo || '')}">
-          <button class="bt forte" data-acao="entrar-sala" ${ocupado ? 'disabled' : ''}>${REDE.estado === 'entrando' ? 'Entrando…' : 'Entrar'}</button></div>
-        ${erro}
-      </section>`;
+      return `${cabMenu('Duelo online', 'Cada um no seu aparelho, sem precisar estar na mesma rede.')}
+      <div class="mn-porta"><span class="mn-par">${genteDe(cfg.eu)}</span>
+        ${placa('Crie uma sala', `<p class="mn-txt">Você recebe um código de quatro letras para passar aos outros.</p><button class="btn-grande" data-acao="criar-sala" ${ocupado ? 'disabled' : ''}>${REDE.estado === 'abrindo' ? 'Abrindo a sala…' : 'Criar sala'}</button>`)}
+        ${placa('Ou entre numa', `<div class="sala-entrar"><input id="cod-sala" maxlength="4" placeholder="CÓDIGO" aria-label="Código da sala" autocomplete="off" autocapitalize="characters" spellcheck="false" value="${esc(REDE.codigo || '')}">
+          <button class="bt" data-acao="entrar-sala" ${ocupado ? 'disabled' : ''}>${REDE.estado === 'entrando' ? 'Entrando…' : 'Entrar'}</button></div>${erro}`)}
+      </div>`;
     }
     const nomes = salaJogadores(s), livres = NOMES.filter(n => !s.assentos[n]);
     const lugar = n => {
       const d = s.assentos[n], meu = d === REDE.eu, robo = !d && nomes.includes(n);
-      return `<button class="pessoa ${meu ? 'on' : d ? 'ocupado' : robo ? 'robo' : 'livre'}" data-assento="${n}" style="--cor:${COR[n]}" ${d && !meu ? 'disabled' : ''}><span class="av">${av(n)}</span><b>${n}</b><small>${meu ? 'você' : d ? 'chegou' : robo ? 'robô' : 'livre'}</small>${d && !s.historia && s.decks && s.decks[n] ? `<em>${esc(CO.nome(s.decks[n]))}</em>` : ''}</button>`;
+      return figura(n, meu ? 'on' : d ? 'ocupado' : robo ? 'robo' : 'livre', meu ? 'você' : d ? 'chegou' : robo ? 'robô' : 'livre', `data-assento="${n}"${d && !meu ? ' disabled' : ''}`, d && !s.historia && s.decks && s.decks[n] ? `<em>${esc(CO.nome(s.decks[n]))}</em>` : '');
     };
     const H = !!s.historia, faltaH = H && !podeHistoria(s) ? (s.assentos.Pedro || s.assentos.Milena ? 'A história é só entre Carlos e Virna' : !s.assentos.Carlos && !s.assentos.Virna ? 'Falta escolher quem é Carlos e quem é Virna' : s.assentos.Carlos ? 'Falta a Virna entrar na sala' : 'Falta o Carlos entrar na sala') : '';
     const falta = faltaH ? faltaH : nomes.length < 2 ? 'Precisa de pelo menos 2 jogadores' : s.semLugar ? `Falta ${s.semLugar > 1 ? s.semLugar + ' pessoas escolherem' : 'alguém escolher'} o lugar` : (s.antigos || []).length ? `Falta ${s.antigos.join(' e ')} atualizar o jogo` : '';
-    return `<section class="ini-quem sala">
-      <div class="sala-cod"><div><small>Código da sala</small><b>${esc(s.codigo)}</b></div><button class="bt" data-acao="convidar">${REDE.aviso || 'Convidar'}</button></div>
-      ${REDE.host ? `<h2>O que vocês vão jogar?</h2><div class="seg grande sala-tipo">${[[0, 'Duelo', 'de 2 a 4 pessoas'], [1, 'Modo História', 'Carlos contra Virna']].map(([v, r, x]) => `<button class="${H === !!v ? 'on' : ''}" data-salahist="${v}"><b>${r}</b><small>${x}</small></button>`).join('')}</div>` : H ? `<p class="sala-mesa">${ic('livro')}<span><b>Vai ser o Modo História:</b> Carlos contra Virna, capítulo por capítulo.</span></p>` : ''}
-      <h2>Toque no seu nome</h2>
-      <div class="quem">${NOMES.map(lugar).join('')}</div>
-      <p class="sala-nota">${s.pessoas} ${s.pessoas > 1 ? 'pessoas' : 'pessoa'} na sala${s.jogando ? ' · o duelo está rolando' : ''}</p>
-      ${REDE.host && !H && livres.length ? `<h2>Robôs nos lugares livres</h2><div class="seg grande">${Array.from({ length: livres.length + 1 }, (_, k) => `<button class="${(s.robos || 0) === k ? 'on' : ''}" data-robos="${k}">${k}</button>`).join('')}</div>` : ''}
-      ${(s.antigos || []).length ? `<p class="sala-mesa">${ic('info')}<span><b>${esc(s.antigos.join(' e '))} ${s.antigos.length > 1 ? 'estão' : 'está'} com uma versão antiga do jogo.</b> É só recarregar a página e entrar de novo na sala.</span></p>` : ''}
-      ${!H ? `<h2>Seu baralho</h2>${htmlMundo('mundo')}${REDE.host && s.robos ? `<h2>Baralho dos robôs</h2>${htmlMundo('mundoRobos')}` : ''}` : ''}
-      ${erro}
-    </section>
-    <div class="comecar">${REDE.host
-      ? `<button class="btn-grande" data-acao="comecar-sala" ${falta || s.jogando ? 'disabled' : ''}>${ic(H ? 'livro' : 'play')} ${H ? 'Abrir o Modo História' : 'Começar duelo'}</button><p>${esc(falta || (H ? 'Cada um no seu aparelho. Quem criou a sala conduz a história.' : `${nomes.length} jogadores · ${resumoRegras(cfg, nomes.length)}`))}</p>`
+    return `<header class="mn-cab mn-sala"><h1>Toque no seu nome</h1><div class="sala-cod"><small>Código da sala</small><b>${esc(s.codigo)}</b><button class="bt" data-acao="convidar">${REDE.aviso || 'Convidar'}</button></div></header>
+      <div class="mn-gente">${NOMES.map(lugar).join('')}</div>
+      <section class="mn-placa mn-mesa">
+        ${REDE.host ? `<div><h2>O que vocês vão jogar?</h2><div class="seg grande sala-tipo">${[[0, 'Duelo'], [1, 'História']].map(([v, r]) => `<button class="${H === !!v ? 'on' : ''}" data-salahist="${v}">${r}</button>`).join('')}</div></div>` : H ? `<p class="sala-mesa">${ic('livro')}<span><b>Vai ser o Modo História:</b> Carlos contra Virna, capítulo por capítulo.</span></p>` : ''}
+        ${REDE.host && !H && livres.length ? `<div class="mm-contra"><h2>Robôs nos lugares livres</h2><div class="seg grande">${Array.from({ length: livres.length + 1 }, (_, k) => `<button class="${(s.robos || 0) === k ? 'on' : ''}" data-robos="${k}">${k}</button>`).join('')}</div></div>` : ''}
+        ${!H ? `<div><h2>Seu baralho</h2>${htmlMundo('mundo')}</div>${REDE.host && s.robos ? `<div><h2>Baralho dos robôs</h2>${htmlMundo('mundoRobos')}</div>` : ''}` : ''}
+        ${(s.antigos || []).length ? `<p class="sala-mesa">${ic('info')}<span><b>${esc(s.antigos.join(' e '))} ${s.antigos.length > 1 ? 'estão' : 'está'} com uma versão antiga do jogo.</b> É só recarregar a página e entrar de novo na sala.</span></p>` : ''}
+        ${erro}
+        <div class="mm-vai">${REDE.host
+      ? `<button class="btn-grande" data-acao="comecar-sala" ${falta || s.jogando ? 'disabled' : ''}>${H ? 'Abrir a história' : 'Começar duelo'}</button><p>${esc(falta || (H ? 'Quem criou a sala conduz a história.' : `${nomes.length} jogadores · ${resumoRegras(cfg, nomes.length)}`))}</p>`
       : `<div class="sala-espera">${s.jogando ? 'O duelo já começou sem você.' : 'Esperando quem criou a sala começar…'}</div>`}
-      <button class="link sair-sala" data-acao="sair-sala">Sair da sala</button></div>`;
+        <button class="link sair-sala" data-acao="sair-sala">${s.pessoas} na sala · Sair</button></div>
+      </section>`;
   }
   inicio.addEventListener('keydown', ev => { if (ev.key === 'Enter' && ev.target.id === 'cod-sala') entrarSala(ev.target.value); });
   inicio.addEventListener('click', ev => {
@@ -342,7 +314,7 @@
       if (id === 'historia') { irPara('../historia/'); return; }
       if (id === 'cartas') { location.hash = 'cartas'; return; }
       if (id === 'duelo' || id === 'online') { cfg.modo = id === 'online' ? 'online' : 'robos'; REDE.erro = ''; salvarCfg(); }
-      abaPc = id; telaInicio(); return;
+      abaPc = id; if (location.hash === '#cartas') location.hash = ''; else telaInicio(); return;
     }
     if (ev.target.closest('[data-acao="telacheia"]')) { if (document.fullscreenElement) { telaCheiaAuto = false; document.exitFullscreen().catch(() => {}); } else telaCheia(true); setTimeout(telaInicio, 300); return; }
     const md = ev.target.closest('[data-modo]');
@@ -539,6 +511,7 @@
   /* ================= a coleção: cartas e baralhos (jogo/colecao.js) ================= */
   const CO = Colecao({ esc, ic, inicio, arteDe: c => arteDe(c), urlArte: (f, g) => urlArte(f, g), htmlCarta: (c, o) => htmlCarta(c, o), cfg: () => cfg,
     texto: c => textoDe(c, true), ampliar: c => abrirCamada(`<div class="fundo-escuro">${htmlCarta(c, { cls: 'z-zoom', solta: true })}<div class="amp-texto">${textoDe(c, true)}</div></div>`),
+    palco: h => { aplicarTema(); document.body.dataset.mundoH = mundoMenu(); atualizarCampo(); return palcoMenu('cartas', h); },
     usar: id => { porBaralho('mundo', id); abaPc = REDE.sala ? 'online' : 'duelo'; location.hash = ''; } });
   function galeria() { mesa.hidden = true; inicio.hidden = false; CO.tela(); }
   function porBaralho(k, id) { cfg[k] = id; salvarCfg(); if (k === 'mundo') dizerBaralho(); }
@@ -567,7 +540,7 @@
     const chama = chamaNomes(c);
     // v166: quem tem até 4 estrelas já entra sem sacrifício; para ele, o que a Invocação Especial poupa é a invocação do turno
     const regraChamado = chama.length ? `<b class="c-chamado">Invocação Especial: com ${esc(chama[0])} no seu campo, ${(c.nivel || 0) >= 5 ? 'entra da mão sem sacrifício e' : 'pode entrar da mão'} sem gastar a invocação do turno.</b> ` : '';
-    const regraFusao = c.fusao ? `<b class="c-chamado">${c.uniao ? 'Fusão' : 'Casamento'}: ${c.materiais.map(L => esc(L[0])).join(' + ')}${c.deOnde ? `, os dois ${esc(c.deOnde)}` : ''}. Não ataca no turno em que entra.</b> ` : '';
+    const regraFusao = c.fusao ? `<b class="c-chamado">${c.uniao ? 'Fusão' : 'Casamento'}: ${c.materiais.map(L => esc(L[0])).join(' + ')}${c.deOnde ? `, os dois ${esc(c.deOnde)}` : ''}.</b> ` : '';
     if ((separado || (S && hist())) && window.textoHtml && (c.efeito || c.resumo || habs(c).length)) return regraFusao + regraChamado + textoHtml(c, habs(c)) + (c.sabor ? ` <i>${esc(c.sabor)}</i>` : ''); // v171: quando, o que faz e a graça, separados
     const texto = regraFusao + regraChamado + (c.efeito ? esc(c.efeito) : habs(c).length ? habs(c).map(h => esc(h.texto)).join(' ') : c.ficha ? '<b>Ficha.</b> Serve de sacrifício e some quando sai do campo. Não entra em Sincro.' : c.esqueceu ? '<b>Sem efeito.</b>' : '<b>Personagem Normal.</b>') + (c.gatilho ? '' : '') + (c.sabor ? `<i>${esc(c.sabor)}</i>` : '');
     return texto;
@@ -1259,8 +1232,10 @@
   const urlCampo = id => `campos/${!cel() && CAMPOS_PC.has(id) ? 'pc/' : ''}${id}.jpg?v=${window.CAMPOS_V || VERSAO}`;
   const urlMini = id => `campos/mini/${id}.jpg?v=${window.CAMPOS_V || VERSAO}`;
   // sem Lugar: o tabuleiro escolhido no menu; no automático, a mesa da sala (de dia no tema claro)
-  const CASA_TEMA = { ninja: 'ninVila', heroi: 'herCidade', mar: 'marPorto', oeste: 'oesBodega', neve: 'nevCabana' }; // v171: os temas novos começam no lugar deles
-  const campoPadrao = () => S && semCap() && (!cfg.tabuleiro || cfg.tabuleiro === 'auto') && CAMPOS.has(CASA_TEMA[cfg.mundo]) ? urlCampo(CASA_TEMA[cfg.mundo]) : urlCampo(cfg.tabuleiro && cfg.tabuleiro !== 'auto' && CAMPOS.has(cfg.tabuleiro) ? cfg.tabuleiro
+  const CASA_TEMA = { ninja: 'ninVila', heroi: 'herCidade', mar: 'marPorto', oeste: 'oesBodega', neve: 'nevCabana', pedra: 'pedCaverna' }; // v171: os temas novos começam no lugar deles
+  // v186: o menu fica no lugar do mundo do seu baralho
+  const CASA_MENU = { ...CASA_TEMA, fantasia: 'historia-taverna', musica: 'musica-palco', espaco: 'espaco-ponte' };
+  const campoPadrao = () => (!S || mesa.hidden) && (!cfg.tabuleiro || cfg.tabuleiro === 'auto') && CAMPOS.has(CASA_MENU[mundoMenu()]) ? urlCampo(CASA_MENU[mundoMenu()]) : S && semCap() && (!cfg.tabuleiro || cfg.tabuleiro === 'auto') && CAMPOS.has(CASA_TEMA[cfg.mundo]) ? urlCampo(CASA_TEMA[cfg.mundo]) : urlCampo(cfg.tabuleiro && cfg.tabuleiro !== 'auto' && CAMPOS.has(cfg.tabuleiro) ? cfg.tabuleiro
     : temaClaro() && CAMPOS.has('mesa-dia') ? 'mesa-dia' : 'mesa');
   let campoAtual = null, IM = null; // IM: imersão do Modo História (imersao-historia.js), ligada mais abaixo
   function trocarCampo(url, lugar) {
@@ -1325,7 +1300,7 @@
     const destravar = () => {
       const c = abrirCtx();
       if (!c) return;
-      if (cfg.som !== false && true) carregarAmostras(c); // v173: adianta os sons já no menu
+      if (cfg.som !== false) (window.requestIdleCallback || setTimeout)(() => carregarAmostras(c), { timeout: 4000 }); // v173: adianta os sons já no menu; v186: depois das imagens da tela
       if (c.state !== 'running') { c.resume().then(() => { if (musicaQuer) musica.tocar(musicaQuer); }).catch(() => { }); }
       // um som mudo bem curto, tocado dentro do toque, é o que o Safari pede para liberar
       try { const b = c.createBufferSource(); b.buffer = c.createBuffer(1, 1, 22050); b.connect(c.destination); b.start(0); } catch (e) { }
@@ -1347,6 +1322,7 @@
       mar:      { esc: [55, 57, 59, 62, 64, 67, 69], acordes: [0, 3, 4, 3], bpm: 72, sino: 'triangle', pad: 'sine', luz: 1500, harpa: true }, // Sol maior, porto de manhã
       oeste:    { esc: [57, 59, 60, 62, 64, 66, 67], acordes: [0, 3, 0, 6], bpm: 64, sino: 'triangle', pad: 'triangle', luz: 1250, harpa: true }, // Lá dórico, viola no fim da rua
       neve:     { esc: [64, 66, 67, 69, 71, 74, 76], acordes: [0, 5, 3, 4], bpm: 58, sino: 'sine', pad: 'triangle', luz: 1350, longe: true }, // Mi menor, neve caindo devagar
+      pedra:    { esc: [62, 64, 65, 69, 71, 74, 76], acordes: [0, 3, 4, 0], bpm: 60, sino: 'triangle', pad: 'sine', luz: 1200, harpa: true }, // Ré dórico, flauta de osso ao longe
     };
     let mus = null;
     const musica = {
@@ -1414,6 +1390,7 @@
       mar:      { tom: 55, modo: [0, 2, 4, 5, 7, 9, 10], prog: [0, 6, 3, 4], bpm: 102, arp: 'triangle', lead: 'square', corte: 1600 },  // Sol mixolídio, canção de marinheiro
       oeste:    { tom: 57, modo: [0, 2, 3, 5, 7, 9, 10], prog: [0, 3, 6, 0], bpm: 108, arp: 'triangle', lead: 'triangle', corte: 1450 }, // Lá dórico, galope
       neve:     { tom: 52, modo: [0, 2, 3, 5, 7, 8, 10], prog: [0, 5, 2, 6], bpm: 94, arp: 'sine', lead: 'triangle', corte: 1300 },  // Mi menor, trenó na descida
+      pedra:    { tom: 50, modo: [0, 2, 3, 5, 7, 9, 10], prog: [0, 3, 0, 6], bpm: 100, arp: 'triangle', lead: 'square', corte: 1350 },  // Ré dórico, tambor de tronco
     };
     /* v115: várias músicas. Cada mundo toca uma sequência de "canções" (andamento, progressão, levada e tema
        diferentes); a cada 24 compassos passa para a próxima, sem parar a trilha. */
@@ -3369,6 +3346,7 @@
   if (CH && window.MarHistoria) window.MarHistoria({ GH, MH, CH, M: Motor, rgba, VW, VH, el: elDe });
   if (CH && window.OesteHistoria) window.OesteHistoria({ GH, MH, CH, M: Motor, rgba, VW, VH, el: elDe });
   if (CH && window.NeveHistoria) window.NeveHistoria({ GH, MH, CH, M: Motor, rgba, VW, VH, el: elDe });
+  if (CH && window.PedraHistoria) window.PedraHistoria({ GH, MH, CH, M: Motor, rgba, VW, VH, el: elDe });
   if (CH && window.HeroiHistoria) window.HeroiHistoria({ GH, MH, CH, M: Motor, rgba, VW, VH, el: elDe });
   if (CH) for (const k of ['eventoFx', 'duelistaFx', 'duelistaPronto', 'termoFx', 'controleFx', 'plateiaFx', 'bisFx', 'sinalFx', 'reforcoFx']) tela[k] = CH[k];
   if (CH) tela.escolherCarta = (L, c, titulo) => hist() ? CH.escolherCarta(L, c, titulo) : L[0];
@@ -4934,14 +4912,14 @@
   window.voltarTela = () => {
     if (inicio.hidden) return;
     if (location.hash === '#cartas') { if (!CO.volta()) location.hash = ''; }
-    else if (ehComputador() && !REDE.sala && abaPc !== 'duelo') { abaPc = 'duelo'; if (cfg.modo === 'online') { cfg.modo = 'robos'; salvarCfg(); } telaInicio(); }
+    else if (!REDE.sala && abaPc !== 'duelo') { abaPc = 'duelo'; if (cfg.modo === 'online') { cfg.modo = 'robos'; salvarCfg(); } telaInicio(); }
   };
 
   // o Cartório: as fusões que você pode fazer (as que estão no campo aparecem como "casados")
   function verCartorio(P) {
     const todas = [...S.todas.values()].filter(c => c.fusao && c.casa === P.id);
     abrirCamada(`<div class="fundo-escuro"><div class="painel"><h3>${ic('amor')} Cartório</h3>
-      <p class="dica-pq">Na sua vez, com os noivos para cima no campo, toque num deles e em Casar. A fusão entra no lugar dele, não ataca no turno em que entra e, quando sai, volta para cá.</p>
+      <p class="dica-pq">Na sua vez, com os noivos para cima no campo, toque num deles e em Casar. A fusão entra no lugar dele e já pode atacar no mesmo turno.</p>
       <div class="grade-cartas">${todas.map(c => `<div data-ver="${c.uid}">${htmlCarta(c, { solta: true })}<small class="cart-mat">${local(c) === 'cartorio' ? c.materiais.map(L => esc(L.join(' ou '))).join(' + ') : 'Casados: no campo'}</small></div>`).join('')}</div></div></div>`);
   }
   // o baralho extra do Modo História: as Sincros que você pode fazer

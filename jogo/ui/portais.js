@@ -1,0 +1,2 @@
+/* Gerado por ferramentas/artes_jogo.py --portais: a moldura de cada portal e onde fica o buraco dela (centro e raio, em %). */
+window.PORTAIS = {"espaco": {"x": 50.0, "y": 51.2, "r": 32.8}, "fantasia": {"x": 49.9, "y": 50.3, "r": 35.1}, "heroi": {"x": 49.9, "y": 49.9, "r": 26.8}, "mar": {"x": 49.6, "y": 50.2, "r": 37.0}, "musica": {"x": 50.0, "y": 51.1, "r": 32.4}, "neve": {"x": 49.5, "y": 48.5, "r": 32.4}, "ninja": {"x": 50.0, "y": 50.0, "r": 31.4}, "oeste": {"x": 48.9, "y": 47.0, "r": 33.4}, "pedra": {"x": 50.0, "y": 50.1, "r": 29.4}};

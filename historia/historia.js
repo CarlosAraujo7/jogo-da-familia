@@ -134,7 +134,7 @@
   const seguinte = () => { const i = MUNDOS.indexOf(C); return MUNDOS.slice(i + 1).find(K => !reliquia(K)) || faltam()[0] || null; };
   const viu = () => ler(chaveJ, { vistos: [] }), marcarVisto = x => { const j = viu(); marca(j.vistos, x); localStorage.setItem(chaveJ, JSON.stringify(j)); };
   const nomeM = K => (JO.mundos[K.id] || {}).nome || K.titulo, relM = K => JO.mundos[K.id].reliquia;
-  const seloReliquia = K => { const x = reliquia(K), m = JO.mundos[K.id]; return `<span class="reliq ${x ? 'tem' : ''}">${desenho(m.des, '★')}<span><b>${esc(m.reliquia)}</b><small>${x ? `com ${x.quem}` : 'em disputa'}</small></span></span>`; };
+  const seloReliquia = K => { const x = reliquia(K), m = JO.mundos[K.id]; return `<span class="reliq ${x ? `tem ${x.quem === 'Carlos' ? 'dele' : 'dela'}` : ''}" title="${esc(m.reliquia)}: ${x ? `com ${x.quem}` : 'em disputa'}">${desenho(m.des, '★')}<span><b>${esc(m.reliquia)}</b><small>${x ? `com ${x.quem}` : 'em disputa'}</small></span></span>`; };
 
   /* ================= as cenas =================
      Um tocador só: uma folha preta com duas camadas de imagem que se cruzam e uma legenda. A imagem é decodificada antes de entrar (sem piscar).
@@ -201,12 +201,12 @@
     // o que mudou depois do duelo: quem venceu comemora, quem perdeu sente, e a história segue
     resultado: () => { const t = E.trilha[E.trilha.length - 1], K = C.capitulos[t.cap], b = t.venceu === 'bem'; return tocar(escrever([{ bg: K.cenario, corpos: b ? ['vitoria', 'dor'] : ['dor', 'vitoria'], titulo: `${quemDe(t.venceu)} venceu`, texto: K[t.venceu].texto }])); },
     final: k => { marca(G.finais, `${k}-${versao()}`); salvarG(); return tocar(quadrosDe(k, E.bem, true)); },
-    passagem: () => { const p = JO.passagens[C.id], r = reliquia(C); return p && r ? tocar(escrever(p[r.lado])) : Promise.resolve(); }, // da era que acabou para a seguinte
+    passagem: () => { const p = JO.passagens[C.id], r = reliquia(C); return p && r ? tocar(escrever(p[r.lado].slice(1))) : Promise.resolve(); }, // da era que acabou para a seguinte (o 1º quadro é o texto do portal)
     // o fim por enquanto: quem ficou com mais relíquias manda no domingo, e o tabuleiro mostra uma casa em branco (a próxima era)
-    epilogo: () => {
+    epilogo: semVolta => {
       const n = contas(), g = n.Carlos > n.Virna ? 'Carlos' : 'Virna', p = outro(g), X = JO.epilogo, q = n[g] === n[p] ? X.empate : n[p] ? X.maioria : X.todas, R = ['Carlos', 'Virna'].map(x => n[g] === n[p] ? 'susto' : x === g ? 'vitoria' : 'dor');
       const f = s => s.replace(/\{ganhou\}/g, g).replace(/\{perdeu\}/g, p).replace(/\{mais\}/g, n[g]).replace(/\{menos\}/g, n[p]).replace(/\{eras\}/g, MUNDOS.length);
-      return tocar(escrever([X.volta, { bg: 'varanda', rostos: R, titulo: f(q.titulo), texto: f(q.texto) }, ...X.fecho]));
+      return tocar(escrever([...(semVolta ? [] : [X.volta]), { bg: 'varanda', rostos: R, titulo: f(q.titulo), texto: f(q.texto) }, ...X.fecho]));
     },
   };
   // toca aqui e, na sala, também no outro aparelho
@@ -238,7 +238,7 @@
         <button class="bt forte" data-ir="principal">${ico('jogar')}<span>${esc(forte[0])}<small>${forte[1]}</small></span></button>
         <nav>${online('bt fino')}<button class="bt fino" data-ir="galeria">${ico('galeria')} Galeria</button>${comecou ? `<button class="bt fino" data-ir="zerar">${ico('novo')} Começar do zero</button>` : ''}<a class="bt fino" href="../jogo/">${ico('sair')} ${SALA ? praMesa : 'Voltar para o menu'}</a></nav></div></section>`;
     ligarPoeira(app.querySelector('canvas'));
-    on('principal', () => acabou ? fimDaJornada() : E ? tabuleiro(E.casa ? 'casa' : E.fim ? 'fim' : 'cap') : escolha());
+    on('principal', () => acabou ? fimDaJornada() : E ? E.fim ? portal() : tabuleiro(E.casa ? 'casa' : 'cap') : escolha());
     on('galeria', galeria); on('zerar', zerar);
     mostrou('titulo');
   }
@@ -246,7 +246,7 @@
     const d = janela('marcar', `<div class="q"><h2>Começar do zero?</h2><p>Todas as eras voltam ao começo. As estrelas e a galeria continuam guardadas.</p><div class="acoes"><button class="bt forte" data-sim>Começar do zero</button><button class="bt" data-x>Voltar</button></div></div>`);
     d.querySelector('[data-sim]').onclick = () => { d.remove(); for (const K of TODAS) localStorage.removeItem(chaveDe(K)); localStorage.removeItem(chaveJ); usar(MUNDOS[0].id); escolha(); };
   }
-  async function fimDaJornada() { await cena('epilogo'); titulo(); }
+  async function fimDaJornada(semVolta) { await cena('epilogo', semVolta); titulo(); }
 
   /* ================= quem é quem: duas perguntas ================= */
   function escolha(bem, eu) {
@@ -301,7 +301,7 @@
     const h = app.querySelector('.tab-topo');
     h.innerHTML = `<button class="bt fino" data-ir="titulo">${ico('sair')} <span>Sair</span></button><nav>${MUNDOS.map((K, i) => {
       const e = andamento(K), x = reliquia(K), m = JO.mundos[K.id];
-      return `<button data-mundo-i="${K.id}" class="${K === C ? 'on' : ''}" ${K === C ? 'aria-current="true"' : ''}>${desenho(m.des, '★')}<span><b>${esc(nomeM(K))}</b><small>${x ? `${esc(m.reliquia)} com ${x.quem}` : e && e.cap ? `Capítulo ${K.capitulos[e.cap].n} de 4` : e ? 'A caminho' : esc(m.era)}</small></span></button>`; }).join('<i>›</i>')}<i>›</i><span class="vem" title="${esc(JO.proxima)}"><b>?</b><span>Próxima era</span></span></nav><button class="bt fino" data-ir="galeria">${ico('galeria')} <span>Galeria</span></button>`;
+      return `<button data-mundo-i="${K.id}" title="${esc(nomeM(K))}" aria-label="${esc(nomeM(K))}" class="${K === C ? 'on' : ''}" ${K === C ? 'aria-current="true"' : ''}>${desenho(m.des, '★')}<span><b>${esc(nomeM(K))}</b><small>${x ? `${esc(m.reliquia)} com ${x.quem}` : e && e.cap ? `Capítulo ${K.capitulos[e.cap].n} de 4` : e ? 'A caminho' : esc(m.era)}</small></span></button>`; }).join('')}<span class="vem" title="${esc(JO.proxima)}"><b>?</b></span></nav><button class="bt fino" data-ir="galeria">${ico('galeria')} <span>Galeria</span></button>`;
     const nv = h.querySelector('nav'), at = h.querySelector('nav .on'); if (nv.scrollWidth > nv.clientWidth) nv.scrollLeft = at.offsetLeft - nv.offsetLeft - (nv.clientWidth - at.offsetWidth) / 2;
     h.querySelectorAll('[data-mundo-i]').forEach(b => b.onclick = () => { if (CONV || b.dataset.mundoI === C.id) return; const K = TODAS.find(x => x.id === b.dataset.mundoI); usar(K.id); if (E) tabuleiro(E.casa ? 'casa' : E.fim ? 'fim' : 'cap'); else escolha(); });
     on('titulo', titulo); on('galeria', galeria);
@@ -321,10 +321,11 @@
     };
     const x = reliquia(C), tab = `tab-${C.mundo}`;
     M.innerHTML = `<div class="tab-fundo${temCenario(tab) ? ' pintado' : ''}" style="background-image:url('${cenarioUrl(temCenario(tab) ? tab : C.capa)}')"></div><svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">${fio}</svg>${caps.map(no).join('')}${casas}
-      <div class="tab-reliq ${x ? 'tem ' + x.lado : ''}" style="left:${RELIQ[0]}%;top:${RELIQ[1]}%">${desenho(JO.mundos[C.id].des, '★')}<b>${esc(relM(C))}</b></div>
+      <${x ? 'button data-portal title="Ir para o portal"' : 'div'} class="tab-reliq ${x ? 'tem ' + x.lado : ''}" style="left:${RELIQ[0]}%;top:${RELIQ[1]}%">${x && moldura(C) ? `<span class="tab-aro">${moldura(C)}${desenho(JO.mundos[C.id].des, '★')}</span>` : desenho(JO.mundos[C.id].des, '★')}<b>${x ? 'O portal' : esc(relM(C))}</b></${x ? 'button' : 'div'}>
       ${['bem', 'mal'].map(l => `<div class="peao ${l}" data-p="${l}">${rosto(l, quemDe(l))}<b>${quemDe(l)}</b></div>`).join('')}
       <div class="tab-leg"><span class="b">Se ${esc(E.bem)} vencer</span><span class="m">Se ${esc(outro(E.bem))} vencer</span><span class="f">Caminho feito</span></div>`;
     M.querySelectorAll('[data-no]').forEach(b => b.onclick = () => { if (andando || CONV) return; const k = b.dataset.no; if (k === E.cap && !E.casa) return tabuleiro('cap'); painel('no', { cap: k }); });
+    const bp = M.querySelector('[data-portal]'); if (bp) bp.onclick = () => { if (!CONV) portal(); };
     porPeoes(ondeEstao()); rolar(ondeEstao(), false);
   }
   const porPeoes = p => app.querySelectorAll('.peao').forEach(e => { e.style.left = p[0] + '%'; e.style.top = p[1] + '%'; });
@@ -381,10 +382,10 @@
       const c = casaDe(), o = c[lado]; por(`<div class="sub">${esc(c.titulo)}</div><div class="tl-ico">${desenho(c.ico, '')}</div><h2>${esc(o.nome)}</h2><p class="tl-hist">${esc(o.depois)}</p>${bonusAgora()}`, CONV ? '' : `<button class="bt forte" data-ir="seguir2">Continuar andando</button><p class="tl-nota">Próxima parada: ${txt(C.capitulos[c.para].titulo)}</p>`);
       on('seguir2', chegarDaCasa); sozinho('seguir2', 5200);
     } else if (modo === 'fim') {
-      const F = C.finais[E.fim], r = reliquia(C), prox = seguinte();
+      const F = C.finais[E.fim], r = reliquia(C);
       por(`<div class="sub">O fim desta era</div><h2 class="vence ${r.lado}">${txt(F.titulo)}</h2>${mini(E.fim, E.bem, true)}<div class="tl-reliq">${desenho(JO.mundos[C.id].des, '★')}<span><b>${esc(relM(C))}</b> ficou com ${r.quem}</span></div>${placarUlt}<p class="tl-hist">${txt(F.texto)}</p>`,
-        CONV ? '<p class="tl-espera">Quem criou a sala segue a história.</p>' : `<button class="bt forte" data-ir="passar">${prox ? `Seguir para: ${esc(nomeM(prox))}` : 'Ver o fim desta lenda'}</button><button class="bt fino" data-ir="denovo">${ico('novo')} Jogar esta era de novo</button>`);
-      rever(E.fim, true); on('passar', passar); on('denovo', () => escolha(E.bem, E.eu));
+        CONV ? '<p class="tl-espera">Quem criou a sala segue a história.</p>' : `<button class="bt forte" data-ir="portal">Ir para o portal</button><button class="bt fino" data-ir="denovo">${ico('novo')} Jogar esta era de novo</button>`);
+      rever(E.fim, true); on('portal', portal); on('denovo', () => escolha(E.bem, E.eu));
     } else { // um lugar qualquer do tabuleiro
       const K = C.capitulos[cap], t = E.trilha.find(x => x.cap === cap), de = Object.entries(C.capitulos).flatMap(([k, x]) => ['bem', 'mal'].filter(l => x[l].vai === cap).map(l => `<li>Se ${quemDe(l)} vencer em ${txt(x.titulo)}</li>`));
       por(`<div class="sub">Capítulo ${K.n}</div><h2>${txt(K.titulo)}</h2>${t ? mini(cap, E.bem) : ''}${t ? `<p class="tl-hist">${txt(K[t.venceu].texto)}</p>` : `<div class="fato"><h4>Como se chega aqui</h4><ul>${de.join('')}</ul></div>`}<div class="fato"><h4><i>★</i>Estrelas do capítulo</h4><ul>${linhasObj(cap, G.obj[cap] || [])}</ul></div>`, `<button class="bt" data-ir="volta">Voltar para onde estamos</button>`);
@@ -403,10 +404,28 @@
     app.querySelector('.tab-lado').classList.add('espera'); await andar(c.de, c.para, .5, 1); app.querySelector('.tab-lado').classList.remove('espera'); E.casa = null; salvar(); chegar();
   }
   // de um mundo para o outro: a fenda, as eras e quem é quem na próxima (ou o epílogo, depois do último)
+  const paraFrente = prox => MUNDOS.indexOf(prox) > MUNDOS.indexOf(C); // faltando só uma era antiga, o portal volta até ela, sem a cena da passagem
   async function passar() {
-    const prox = seguinte(); if (!prox) return fimDaJornada();
-    if (MUNDOS.indexOf(prox) === MUNDOS.indexOf(C) + 1 || !MUNDOS.slice(0, MUNDOS.indexOf(C)).includes(prox)) await cena('passagem');
+    const prox = seguinte(); if (!prox) return fimDaJornada(true);
+    if (paraFrente(prox)) await cena('passagem');
     const { bem, eu } = E; usar(prox.id); if (E) tabuleiro(E.casa ? 'casa' : E.fim ? 'fim' : 'cap'); else escolha(bem, eu);
+  }
+
+  /* v186 · o fim de cada era: um portal com a cara dela, por onde se vê a próxima. O desenho e os movimentos ficam no portal.js */
+  const moldura = K => (window.PORTAIS || {})[K.mundo] ? `<img class="pt-aro" src="../jogo/ui/portal-${K.mundo}.webp?v=${cv}" alt="">` : '';
+  function portal() {
+    const r = E && reliquia(C); if (!r) return tabuleiro('cap');
+    fecharTudo(); modoAgora = 'portal';
+    const prox = seguinte(), p = JO.passagens[C.id], q = !prox ? JO.epilogo.volta : paraFrente(prox) && p ? p[r.lado][0] : { bg: C.capa, titulo: 'Uma era ficou para trás', texto: 'O portal se abre de novo, para uma história que ainda não terminou.' };
+    const nome = prox ? nomeM(prox) : 'O caminho de casa', M = (window.PORTAIS || {})[C.mundo] || { x: 50, y: 50, r: 40 };
+    app.innerHTML = `<section class="pt" data-c="${C.id}"><div class="pt-bg" style="background-image:url('${cenarioUrl(q.bg)}')"></div>${figuras({ corpos: ['susto', 'susto'] })}<canvas class="pt-ar" aria-hidden="true"></canvas>
+      <header class="pt-topo"><button class="bt fino" data-ir="titulo">${ico('sair')} <span>Sair</span></button><span class="pt-rel">${desenho(JO.mundos[C.id].des, '★')}<span><b>${esc(relM(C))}</b> ficou com ${r.quem}</span></span><button class="bt fino" data-ir="tabuleiro">${ico('mapa')} <span>Ver o tabuleiro</span></button></header>
+      <div class="pt-tx"><h1>${txt(q.titulo)}</h1><p>${txt(q.texto)}</p></div>
+      <button class="pt-porta${moldura(C) ? '' : ' sem-aro'}" ${CONV ? 'aria-disabled="true"' : ''} aria-label="Atravessar o portal: ${esc(nome)}"><span class="pt-dentro"><canvas style="left:${M.x}%;top:${M.y}%;width:${M.r * 2}%"></canvas>${moldura(C)}</span></button>
+      <div class="pt-placa"><small>${prox ? esc(JO.mundos[prox.id].era) : 'Fim desta parte da lenda'}</small><b>${esc(nome)}</b><span>${CONV ? 'Quem criou a sala atravessa primeiro' : (matchMedia('(pointer: coarse)').matches ? 'Toque' : 'Clique') + ' no portal para atravessar'}</span></div><div class="pt-breu"></div></section>`;
+    on('titulo', titulo); on('tabuleiro', () => tabuleiro('fim'));
+    PORTAL.ligar(app.querySelector('.pt'), { mundo: C.mundo, url: cenarioUrl(prox ? prox.capa : 'varanda'), ir: CONV ? null : passar });
+    mostrou('portal');
   }
 
   // monta o duelo do capítulo (montarDuelo, o mesmo do teste do terminal) e abre a mesa; no fim o jogo volta para cá com o resultado
@@ -437,7 +456,7 @@
       placarUlt = `<div class="placar-est"><div class="es">${estrelas(feitos.length, 1 + (K.duelo.objetivos || []).length)}</div><ul>${linhasObj(cap, feitos)}</ul></div>`;
     }
     E.trilha.push({ cap, venceu: lado }); E.duelo = null; E.bonus = []; E.casa = null; if (SALA) contado = E.trilha.length;
-    if (S.fim) { E.cap = null; E.fim = S.fim; salvar(); tabuleiro('fim'); mostrou('final'); await cenas.final(E.fim); return; }
+    if (S.fim) { E.cap = null; E.fim = S.fim; salvar(); tabuleiro('fim'); mostrou('final'); await cenas.final(E.fim); if (modoAgora === 'fim') portal(); return; }
     E.ganhos[lado].push(...((S.ganha || {})[lado] || [])); E.cap = S.vai; E.casa = { de: cap, para: S.vai }; salvar();
     tabuleiro('resultado', { parado: true }); mostrou('venceu', { lado }); porPeoes(desvio(lugarDe(cap)));
     await cenas.resultado(); if (modoAgora === 'resultado' && E.casa && E.casa.de === cap) sozinho('seguir', 7000);
@@ -479,7 +498,7 @@
   let contado = 0; // quantos duelos já têm a página do resultado aberta aqui (com as estrelas de quem está neste aparelho)
   function acompanhar(m) {
     if (/^(venceu|final)$/.test(m.pag) && m.E && contado === m.E.trilha.length) return;
-    const pag = { titulo, escolha: () => escolha(m.bem), capitulo: () => tabuleiro('cap'), tabuleiro: () => tabuleiro(m.modo, { lado: m.lado }), cena: () => { if (E && !app.querySelector('.tab')) tabuleiro(E.casa ? 'casa' : E.fim ? 'fim' : 'cap'); cenas[m.qual](m.k); },
+    const pag = { titulo, escolha: () => escolha(m.bem), capitulo: () => tabuleiro('cap'), tabuleiro: () => tabuleiro(m.modo, { lado: m.lado }), portal, cena: () => { if (E && !app.querySelector('.tab, .pt')) tabuleiro(E.casa ? 'casa' : E.fim ? 'fim' : 'cap'); cenas[m.qual](m.k); },
       andar: async () => { if (!app.querySelector('.tab')) tabuleiro('casa'); await andar(m.de, m.para, ...m.t); }, venceu: () => paginaVenceu(m.lado), final: () => { tabuleiro('fim'); cenas.final(E.fim); } }[m.pag];
     if (!pag) return;
     fecharTudo(); if (cenaViva) cenaViva.fechar(true);
@@ -523,7 +542,7 @@
   const pedida = busca.get('campanha'), guardada = localStorage.getItem(QUAL), aberto = MUNDOS.find(K => { const e = andamento(K); return e && (e.cap || e.casa); });
   usar((res && res.campanha) || (TODAS.some(K => K.id === pedida) ? pedida : TODAS.some(K => K.id === guardada) && andamento(TODAS.find(K => K.id === guardada)) ? guardada : (aberto || MUNDOS[0]).id));
   if (E && res && E.cap && res.cap === E.cap && res.quando === E.duelo && (res.lado === 'bem' || res.lado === 'mal')) venceu(res.lado, res.r);
-  else if (busca.has('volta') && E) tabuleiro(E.casa ? 'casa' : E.fim ? 'fim' : 'cap');
+  else if (busca.has('volta') && E) E.fim ? portal() : tabuleiro(E.casa ? 'casa' : 'cap');
   else titulo();
   if (busca.has('volta')) history.replaceState(null, '', location.pathname);
   abrir();

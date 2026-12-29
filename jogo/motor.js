@@ -667,7 +667,7 @@
     if (P.id === EU && !S.batalha) return 'Toque em Atacar primeiro';
     if (c.defesa) return 'Está em defesa';
     if (c.atacou) return 'Já atacou';
-    if (c.fusao && c.turnoEntrou === S.turno) return 'Acabou de casar: ataca no próximo turno';
+    // (29/12/2026) a Fusão ataca no turno em que entra, como a Sincro e como no Yu-Gi-Oh
     if (presoNaRede(c)) return 'Não sai da rede';
     const a = alvosDeAtaque(P, c);
     if (!a.uids.size && !a.jogs.size) return adversarios(P).some(x => protegido(x, P)) ? 'Todo mundo já apanhou hoje' : 'Ninguém para atacar';
@@ -2107,17 +2107,17 @@
     combinacao: async E => {
       for (const X of vivos()) {
         const L = X.baralho.slice(-2).reverse(); if (!L.length) continue;
-        for (const c of L) paraCemiterio(c); som.cemiterio(L.length); log(`${E.fx === 'cavaram' ? `No buraco de ${X.nome} tinha coisa` : `A gaveta de ${X.nome} abriu`}: ${L.map(c => c.nome).join(' e ')} foi para o Cemitério.`);
+        for (const c of L) paraCemiterio(c); som.cemiterio(L.length); log(`${['cavaram', 'escavacao'].includes(E.fx) ? `No buraco de ${X.nome} tinha coisa` : `A gaveta de ${X.nome} abriu`}: ${L.map(c => c.nome).join(' e ')} foi para o Cemitério.`);
         if (L.some(c => c.tipo === 'parente')) await curar(X, 400);
       }
       await render();
     },
     raio: async E => {
-      const L = emCampo().filter(m => !m.moita); if (!L.length) { log(E.fx === 'lustre' ? 'Pingou no chão. Ninguém se molhou.' : E.fx === 'clarao' ? 'A luz passou e não pegou ninguém.' : 'O raio caiu na antena. Sorte de todo mundo.'); return; }
+      const L = emCampo().filter(m => !m.moita); if (!L.length) { log(E.fx === 'atolou' ? 'O piche fez "blup". Não tinha ninguém para puxar.' : E.fx === 'lustre' ? 'Pingou no chão. Ninguém se molhou.' : E.fx === 'clarao' ? 'A luz passou e não pegou ninguém.' : 'O raio caiu na antena. Sorte de todo mundo.'); return; }
       const n = Math.max(...L.map(m => m.nivel || 4)), A = L.filter(m => (m.nivel || 4) === n);
-      for (const m of A) { m.buffAtk -= 1000; flutuar(elDe(m), '−1000 ATQ', 'dano'); } log(`${E.fx === 'lustre' ? 'O lustre pingou em quem estava mais alto' : E.fx === 'clarao' ? 'A luz do farol pegou o mais alto' : 'O raio procurou o mais alto'}: ${A.map(m => m.nome).join(', ')} perdeu 1000 de ATQ até o fim do turno.`); await render();
+      for (const m of A) { m.buffAtk -= 1000; flutuar(elDe(m), '−1000 ATQ', 'dano'); } log(`${E.fx === 'atolou' ? 'O piche puxou quem pesava mais' : E.fx === 'lustre' ? 'O lustre pingou em quem estava mais alto' : E.fx === 'clarao' ? 'A luz do farol pegou o mais alto' : 'O raio procurou o mais alto'}: ${A.map(m => m.nome).join(', ')} perdeu 1000 de ATQ até o fim do turno.`); await render();
     },
-    calda: async () => { for (const X of vivos()) { const n = Math.min(800, 100 * X.cemiterio.filter(c => c.tipo === 'parente').length); if (n) await curar(X, n); else log(`${X.nome} não tinha ninguém no Cemitério para a calda trazer.`); } },
+    calda: async E => { for (const X of vivos()) { const n = Math.min(800, 100 * X.cemiterio.filter(c => c.tipo === 'parente').length); if (n) await curar(X, n); else log(`${X.nome} não tinha ninguém no Cemitério para ${E.fx === 'chuvaestrelas' ? 'lembrar' : 'a calda trazer'}.`); } },
     lava: async () => { for (const X of vivos()) { await danoLugar(X, 300); await acenderSinal(X, 1); } },
     // ---------- campanha 2 ----------
     sobremesa: async () => { for (const X of vivos()) if (!S.termo || S.termo.dono !== X.id) await comprar(X, 1); },
@@ -2127,7 +2127,7 @@
     },
     porta: async E => {
       const L = vivos().map(X => X.monstros.filter(m => m && !m.moita && !m.sincro).sort((a, b) => atk(a) - atk(b))[0]).filter(Boolean);
-      if (!L.length) { log(['escorregou', 'inclinou'].includes(E.fx) ? 'Ninguém escorregou desta vez.' : 'A porta abriu e não puxou ninguém.'); return; }
+      if (!L.length) { log(['escorregou', 'inclinou'].includes(E.fx) ? 'Ninguém escorregou desta vez.' : E.fx === 'caronaptero' ? 'A mãe passou e não achou ninguém para levar.' : 'A porta abriu e não puxou ninguém.'); return; }
       for (const m of L) await FX.devolverInvocado({ evento: { carta: m } });
     },
     gravidade: async () => {
@@ -2153,7 +2153,7 @@
     },
     hino: async E => {
       const L = emCampo().filter(m => m.defesa || m.moita), V = L.filter(m => m.moita); if (!L.length) { log('Já estava todo mundo de pé.'); return; }
-      for (const m of L) { m.moita = false; m.defesa = false; } som.posicao(); log(`${E.fx === 'refrao' ? 'Levantou para dançar' : 'De pé para o hino'}: ${L.map(m => m.nome).join(', ')}.`); await render();
+      for (const m of L) { m.moita = false; m.defesa = false; } som.posicao(); log(`${E.fx === 'refrao' ? 'Levantou para dançar' : E.fx === 'rexcantou' ? 'Pulou da cama' : 'De pé para o hino'}: ${L.map(m => m.nome).join(', ')}.`); await render();
       for (const m of V) if (noCampo(m)) await usarHab(m, 'virar');
     },
   };
@@ -2176,6 +2176,14 @@
       const L = [...vivos()].sort((x, y) => x.paciencia - y.paciencia), a = L[0], b = L[L.length - 1];
       if (!b || a.paciencia === b.paciencia) { log('Os dois puxaram com a mesma força: o cobertor ficou no meio.'); for (const X of vivos()) await curar(X, 200); return; }
       log(`O cobertor cobriu ${a.nome} e descobriu ${b.nome}.`); await curar(a, E.n || 500); await danoLugar(b, 300);
+    } });
+  // ---------- campanha 9 (a Idade da Segunda-Feira): uma conta nova, e o resto com a cena e o texto do registro daqui ----------
+  Object.assign(EVENTOS, { rexcantou: EVENTOS.hino, manadapassou: EVENTOS.puxao, atolou: EVENTOS.raio, caronaptero: EVENTOS.porta, rodadesceu: EVENTOS.gravidade, escavacao: EVENTOS.combinacao, horadescanso: EVENTOS.vizinho, chuvaestrelas: EVENTOS.calda,
+    // o susto custa Paciência a cada um e acorda o mais forte de cada lado
+    solucou: async E => {
+      for (const X of vivos()) await danoLugar(X, E.n || 200);
+      const L = vivos().map(X => X.monstros.filter(m => m && !m.moita).sort((a, b) => atk(b) - atk(a))[0]).filter(Boolean); if (!L.length) { log('Não tinha ninguém no campo para levar o susto.'); return; }
+      for (const m of L) { m.buffAtk += 500; flutuar(elDe(m), '+500 ATQ', 'cura'); } log(`Levou um susto: ${L.map(m => m.nome).join(' e ')} ganhou 500 de ATQ até o fim do turno.`); await render();
     } });
   // o que precisa ser sabido antes (as casas que os meteoros vão acertar)
   function prepararEvento() {

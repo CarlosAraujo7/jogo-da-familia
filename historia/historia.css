@@ -44,6 +44,11 @@
   --cx1: rgba(38, 57, 76, .94); --cx2: rgba(15, 24, 35, .97); --bt1: #3b5b78; --bt2: #1a2b3c; --fo1: #b5452f; --fo2: #4a1a13;
   --h1a: #ffffff; --h1b: #dfeaf4; --h1c: #8fa9c0;
   --nv1: rgba(42, 64, 86, .93); --nv2: rgba(18, 29, 41, .72); --nh1: rgba(58, 87, 114, .95); --nh2: rgba(25, 40, 56, .78); --nf1: rgba(176, 68, 46, .95); --nf2: rgba(70, 26, 19, .82); }
+/* campanha 9, a Idade da Segunda-Feira: ocre, pedra e verde de samambaia */
+[data-mundo="pedra"] { --ouro: #e3a94f; --ouro2: #ffe6b0; --our: 227 169 79; --luz: 255 226 164; --esc: 18 13 7; --bt-txt: #fbf2de; --txt: #f5efe2; --txt2: rgba(240, 230, 210, .8);
+  --cx1: rgba(66, 54, 38, .94); --cx2: rgba(28, 22, 15, .97); --bt1: #5f6a34; --bt2: #2c3318; --fo1: #b8502a; --fo2: #4b1e10;
+  --h1a: #fff6de; --h1b: #ecc684; --h1c: #96672f;
+  --nv1: rgba(70, 58, 40, .93); --nv2: rgba(31, 25, 17, .72); --nh1: rgba(98, 82, 54, .95); --nh2: rgba(44, 36, 24, .78); --nf1: rgba(178, 78, 40, .95); --nf2: rgba(72, 30, 16, .82); }
 * { box-sizing: border-box; }
 html, body { margin: 0; min-height: 100%; }
 /* barras de rolagem finas e na cor da campanha (a padrão é uma faixa branca) */
@@ -411,3 +416,4 @@ html[data-mundo="ninja"] body { background: #0c110b; }
 html[data-mundo="mar"] body { background: #07151e; }
 html[data-mundo="oeste"] body { background: #180e07; }
 html[data-mundo="neve"] body { background: #0b131c; }
+html[data-mundo="pedra"] body { background: #15100a; }

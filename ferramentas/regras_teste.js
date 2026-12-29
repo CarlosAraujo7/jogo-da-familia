@@ -3,7 +3,7 @@
 'use strict';
 const path = require('path'); globalThis.window = globalThis;
 const raiz = path.join(__dirname, '..', 'jogo');
-for (const f of ['artes/lista.js', 'cartas.js', 'cartas-historia.js', 'cartas-historia-espaco.js', 'cartas-historia-musica.js', 'cartas-temas.js', 'cartas-historia-heroi.js', 'cartas-historia-ninja.js', 'cartas-mar.js', 'cartas-oeste.js', 'cartas-neve.js', 'cartas-mesa.js', 'baralhos.js', 'texto-cartas.js', 'motor.js', 'regras-historia.js']) require(path.join(raiz, f));
+for (const f of ['artes/lista.js', 'cartas.js', 'cartas-historia.js', 'cartas-historia-espaco.js', 'cartas-historia-musica.js', 'cartas-temas.js', 'cartas-historia-heroi.js', 'cartas-historia-ninja.js', 'cartas-mar.js', 'cartas-oeste.js', 'cartas-neve.js', 'cartas-pedra.js', 'cartas-mesa.js', 'baralhos.js', 'texto-cartas.js', 'motor.js', 'regras-historia.js']) require(path.join(raiz, f));
 const M = globalThis.Motor, nada = () => new Promise(() => { });
 const cfg = { eu: 'Carlos', adversarios: 3, paciencia: 8000, baralho: 40, maoInicial: 5, compra: 1, limiteMao: 6, invocacoes: 1, ritmo: 'normal', chegada: false, dado: false, apanhei: false, vitimismo: false, mundo: 'familia', mundoRobos: 'familia' };
 let parado = true;
@@ -39,6 +39,10 @@ const usa = (P, id, alvo, evento) => { const c = M.novaCarta(id, P.id); return M
     // ---------- força ----------
     nova(); a = boneco(P, 1500, 800); a.buffAtk = 300; await usa(P, 'histTrocaPlantao', a); igual(r('troca de ATQ e DEF com bônus'), `${M.atk(a)}/${M.def(a)}`, '800/1800'); await usa(P, 'histTrocaPlantao', a); igual(r('trocar duas vezes volta ao que era'), `${M.atk(a)}/${M.def(a)}`, '1800/800');
     nova(); a = boneco(P, 800, 800); b = boneco(X, 2000, 100); await usa(P, 'histImitacao', a); igual(r('imitar o mais forte'), M.atk(a), 2000);
+    // ---------- a Fusão ataca no turno em que entra (o caso do Carlos: Milena na lhama + atacar duas vezes + mais ATQ) ----------
+    nova(); { a = M.novaFusao('milenaTropa', 0); a.turnoEntrou = S.turno; P.monstros[0] = a; await usa(P, 'histMaisUma', a); a.buffAtk += 500;
+      igual(r('Fusão nova: pode atacar'), M.podeAtacar(P, a), ''); await M.atacar(P, a, X, boneco(X, 500, 500)); igual(r('Fusão nova com "atacar duas vezes": ataca de novo'), M.podeAtacar(P, a), '');
+      await M.atacar(P, a, X, boneco(X, 500, 500)); igual(r('Fusão nova: a 3ª vez não'), M.podeAtacar(P, a), 'Já atacou'); }
     // ---------- turnos ----------
     const vezDe = Y => S.turno + ((Y.id - S.vez + n) % n || n), U = () => S.jogadores[n - 1];
     nova(); a = boneco(U(), 1000, 1000); await M.FX.prender({ carta: M.novaCarta('histLucymarDormir', 0), jogador: P, alvo: a }); igual(r('preso até o fim do próximo turno do dono'), a.preso, vezDe(U()));

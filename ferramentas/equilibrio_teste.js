@@ -4,7 +4,7 @@
    cartas = { id: [vezes que saiu, vitórias de quem usou] }, turnos. Juntar: node ferramentas/equilibrio_teste.js junta <arquivos> */
 'use strict';
 const path = require('path'), fs = require('fs'); globalThis.window = globalThis;
-for (const f of ['artes/lista.js', 'cartas.js', 'cartas-historia.js', 'cartas-historia-espaco.js', 'cartas-historia-musica.js', 'cartas-temas.js', 'cartas-historia-heroi.js', 'cartas-historia-ninja.js', 'cartas-mar.js', 'cartas-oeste.js', 'cartas-neve.js', 'cartas-mesa.js', 'baralhos.js', 'decks.js', 'motor.js', 'regras-historia.js']) require(path.join(__dirname, '..', 'jogo', f));
+for (const f of ['artes/lista.js', 'cartas.js', 'cartas-historia.js', 'cartas-historia-espaco.js', 'cartas-historia-musica.js', 'cartas-temas.js', 'cartas-historia-heroi.js', 'cartas-historia-ninja.js', 'cartas-mar.js', 'cartas-oeste.js', 'cartas-neve.js', 'cartas-pedra.js', 'cartas-mesa.js', 'baralhos.js', 'decks.js', 'motor.js', 'regras-historia.js']) require(path.join(__dirname, '..', 'jogo', f));
 globalThis.mundoPronto = () => true;
 // experimentar números num baralho pronto sem mexer no arquivo: AJUSTE='{"d-sincro":{"alto":2}}' node ferramentas/equilibrio_teste.js ...
 for (const [k, v] of Object.entries(JSON.parse(process.env.AJUSTE || '{}'))) Object.assign(DECKS_PRONTOS[k], v);

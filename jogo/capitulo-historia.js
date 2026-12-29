@@ -360,7 +360,7 @@ window.CapituloHistoria = function (T) {
   // o corte: a pessoa inteira entra na frente da faixa, com o nome da habilidade e a frase dela
   // olha: para que lado a arte está virada (−1 esquerda, 1 direita); quem entra olha sempre para o texto
   async function corte(P, D) {
-    const d = document.createElement('div'), meu = !deles(P), corpo = T.corpo(P, 'ataque'), s = meu ? -1 : 1, olha = /carlos-(bem|mal)|virna-mal/.test(corpo) && !/(espaco|musica|heroi|ninja|mar|oeste|neve)-/.test(corpo) ? -1 : /espaco-carlos/.test(corpo) ? 0 : /espaco-virna|musica-|heroi-|ninja-|mar-|oeste-|neve-/.test(corpo) ? -1 : 1; d.className = `cap-corte ${meu ? 'meu' : 'deles'} ${P.lado}`;
+    const d = document.createElement('div'), meu = !deles(P), corpo = T.corpo(P, 'ataque'), s = meu ? -1 : 1, olha = /carlos-(bem|mal)|virna-mal/.test(corpo) && !/(espaco|musica|heroi|ninja|mar|oeste|neve|pedra)-/.test(corpo) ? -1 : /espaco-carlos/.test(corpo) ? 0 : /espaco-virna|musica-|heroi-|ninja-|mar-|oeste-|neve-|pedra-/.test(corpo) ? -1 : 1; d.className = `cap-corte ${meu ? 'meu' : 'deles'} ${P.lado}`;
     d.innerHTML = `<i></i>${corpo ? `<img class="cc-corpo" src="${corpo}" alt=""${olha === s ? ' style="scale: -1 1"' : ''}>` : ''}<div class="cc-tx"><small>Habilidade de duelista</small><b>${esc(D.nome)}</b><em>${esc(D.fala)}</em></div>`; document.body.append(d); som('golpeFaixa', P.lado === 'mal' ? 'trevas' : 'luz');
     const curva = 'cubic-bezier(.15,.8,.25,1)', f = d.querySelector('i'), c = d.querySelector('.cc-corpo'), x = d.querySelector('.cc-tx');
     f.animate([{ clipPath: meu ? 'inset(0 100% 0 0)' : 'inset(0 0 0 100%)' }, { clipPath: 'inset(0 0 0 0)' }], { duration: 300, easing: curva, fill: 'both' });

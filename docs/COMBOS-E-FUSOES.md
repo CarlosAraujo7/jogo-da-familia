@@ -75,7 +75,7 @@ Se você tem a **Virna e o Carlos** no campo, eles podem virar **Os Grandes Amor
 1. **O Cartório** é uma pilha separada, fora das 40 cartas, que todo jogador tem, com as fusões disponíveis. Na mesa de teste, todos têm todas.
 2. Na sua vez, se você tem os dois "materiais" **para cima no seu campo**, aparece no menu deles a opção dourada **Casar** (o mesmo estilo de Ativar e de Invocação Especial).
 3. Os dois materiais vão para o Cemitério e a fusão entra **no lugar de um deles**, como **Invocação Especial**. Não gasta a Invocação Normal, mas gasta 1 jogada.
-4. **A fusão não pode atacar no turno em que entra.** Ela é muito forte, e isso dá uma volta para os outros reagirem.
+4. **A fusão pode atacar no turno em que entra** (mudou em 29/12/2026: a trava antiga parecia defeito, e a Sincro nunca teve).
 5. Quando a fusão sai do campo, ela volta para o Cartório, não para o Cemitério, e pode casar de novo depois.
 
 A versão com o Truque **Casamento no Cartório**, que já estava em `REGRAS.md`, fica como um extra: com ele, dá para usar um material **da mão** em vez do campo.

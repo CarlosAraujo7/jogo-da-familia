@@ -184,7 +184,7 @@ window.CARTAS = {
 
 /* Fusões (Casamentos): ficam no Cartório de cada jogador, fora do baralho. Na sua vez, com os materiais para cima
    no seu campo, o botão dourado Casar manda os materiais para o Cemitério e a fusão entra no lugar de um deles
-   (Invocação Especial: gasta 1 jogada, não gasta a Invocação Normal e não ataca no turno em que entra).
+   (Invocação Especial: gasta 1 jogada, não gasta a Invocação Normal e já pode atacar no turno em que entra).
    Ao sair do campo, a fusão volta para o Cartório. materiais: uma lista por material; vale qualquer Personagem cujo
    nome tenha um dos nomes. foto: a arte nova da fusão primeiro e, depois, uma provisória que já existe. */
 window.FUSOES = {

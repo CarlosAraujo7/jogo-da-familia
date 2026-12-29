@@ -248,6 +248,17 @@ Mais adiante ainda, o mundo virou mar, e todo mundo procura um pote de sorvete l
 - **Artes:** PARTE 23 de `acervo/PROMPTS-HISTORIA.txt` (`acervo/pacote23.py`), todas prontas e no jogo desde 28/12/2026.
 - Textos, nomes e falas são inventados: falta o Carlos aprovar.
 
+## A nona era: "O Primeiro Domingo" (A Idade da Segunda-Feira, v186, 29/12/2026)
+
+- Mundo `pedra`, sem regra própria: os acontecimentos reaproveitam contas que já existiam, e só `solucou` é novo. Os cartões dos capítulos estão em `historia/campanha-pedra.js`.
+- Artes na PARTE 24 de `acervo/PROMPTS-HISTORIA.txt`. Medido com 350 duelos por capítulo, dos dois lados: o bem vence de 40% a 63%.
+- Textos, nomes e falas são inventados: falta o Carlos aprovar.
+
+## O portal entre as eras (v186)
+
+- No fim de cada era, os dois ficam diante de um portal com a cara daquele mundo e o próximo lugar girando dentro. Clicar, tocar ou Enter atravessa; "Ver o tabuleiro" volta ao mapa, onde o portal também aparece pequeno, no fim do caminho.
+- Desenho em `historia/portal.js`; a moldura é `jogo/ui/portal-<mundo>.webp`.
+
 ## A jornada: "A Lenda do Domingo" (v179 e v180, 27/12/2026)
 
 As campanhas são uma lenda só, no jeito de Zelda: em toda era os dois ressurgem, um do bem e outro do mal, com uma relíquia no meio. Ordem de hoje: O Reino (a Senha), A Nave (o Controle), A Turnê (o Microfone), Russópolis (o Último Pudim), A Vila do Cafezinho (o Bule), O Mar de Domingo (o Pote de Sorvete), O Oeste do Meio-Dia (a Última Rede) e O Inverno de Cem Domingos (o Último Cobertor). Sempre cabe uma era nova no fim. O epílogo conta quem ficou com mais relíquias, com texto para empate.

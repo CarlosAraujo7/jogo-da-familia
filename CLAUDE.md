@@ -371,6 +371,16 @@ Feito na v185 (28/12/2026, `?v=256`), pelos pedidos do Carlos (continuar o modo 
 - **8ª era, "O Cobertor Curto" (mundo `neve`, O Inverno de Cem Domingos):** `historia/campanha-neve.js`, `jogo/cartas-neve.js`, `jogo/neve-historia.js`, `jogo/golpes/desenhos-neve.js`. Sem regra própria. O baralho vale em todos os duelos.
 - **Cenário largo do Gemini:** baixar pelo menu da imagem e rodar `python -I -X utf8 acervo/largos.py <mundo>`, que descobre qual é qual.
 
+Feito na v186 (29/12/2026, `?v=262`), pelos pedidos do Carlos (interface com a personalidade do duelo, portal entre as histórias, 9ª era):
+- **Um menu só, no computador e no celular** (`palcoMenu`, `NAV` e `htmlDuelo` no jogo.js; estilo em `jogo/menu.css`): placas de couro com cantoneiras de metal, medalhão no item escolhido, os quatro de pé com as cartas na mão (`reacoes/gente-<quem>-<pronto|susto>.webp`) e o fundo, a letra e o metal do mundo do baralho escolhido. Só o que muda na tela se anima (`morfa`). Mundo novo: `--pl-*` em `.mn` e `CASA_MENU` no jogo.js.
+- **Molduras divididas** (`jogo/molduras.css`): as cantoneiras de metal do duelo, do menu e das páginas da história vêm do mesmo lugar. Carregar antes do `jogo.css` e do `historia.css`.
+- **Páginas da história** com a mesma linguagem (fim do `historia/tabuleiro.css`): botão principal sempre dourado, e na barra do tabuleiro cada era é uma medalha; só a atual mostra o nome, então cabem quantas eras vierem.
+- **Monitor grande:** a partir de 1600 px de largura o menu cresce junto (`zoom` no fim do `jogo/menu.css`). Confira também em 1920 x 1080.
+- **Fusão ataca no turno em que entra** (29/12/2026, o Carlos viu a trava antiga como defeito). Vale em todo duelo; o caso dele está no `regras_teste.js`.
+- **Portal no fim de cada era** (`historia/portal.js`, `portal()` no `historia.js`): moldura própria de cada mundo (`jogo/ui/portal-<mundo>.webp`), o próximo lugar girando dentro, reage ao mouse e ao toque, e um clique (ou Enter) atravessa. Era nova: moldura no Gemini, `artes_jogo.py --portais` e uma entrada em `AR` no `portal.js`.
+- **9ª era, "O Primeiro Domingo" (mundo `pedra`, A Idade da Segunda-Feira):** `historia/campanha-pedra.js`, `jogo/cartas-pedra.js`, `jogo/pedra-historia.js`, `jogo/golpes/desenhos-pedra.js`. Sem regra própria. Baralho novo, Pré-História, em todos os duelos. Todas as artes prontas (PARTE 24 de `acervo/PROMPTS-HISTORIA.txt`). A capa da Virna vilã é verde: no recorte, `pedra-virna-mal` não passa pela limpeza de verde.
+- Baralho pronto que muda sozinho com carta nova: compare `node ferramentas/equilibrio_teste.js 200 77 <baralho> mistura` antes e depois (o `d-mestres` tinha caído para 24%; voltou a 45%).
+
 **Cenas da história (20/12/2026):** cenas animadas da própria história (não de cenário), na abertura de cada capítulo e maiores no meio do duelo. **Nelas aparecem só o Carlos e a Virna**: nunca Pedro, Milena nem outra pessoa. Prompts em `acervo/PROMPTS-CENAS.txt`.
 Pendente (lista completa em `docs/PEDIDOS-CARLOS.md`):
 - A especificação pedia giro no meio do voo para a carta baixada; ficou sem giro, porque ele pediu isso direto.

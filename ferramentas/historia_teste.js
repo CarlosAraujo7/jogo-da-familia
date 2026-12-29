@@ -5,7 +5,7 @@
 const path = require('path');
 globalThis.window = globalThis;
 const raiz = path.join(__dirname, '..');
-for (const f of ['jogo/cartas.js', 'jogo/cartas-historia.js', 'jogo/cartas-historia-espaco.js', 'jogo/cartas-historia-musica.js', 'jogo/cartas-temas.js', 'jogo/cartas-historia-heroi.js', 'jogo/cartas-historia-ninja.js', 'jogo/cartas-mar.js', 'jogo/cartas-oeste.js', 'jogo/cartas-neve.js', 'jogo/baralhos.js', 'historia/campanha.js', 'historia/campanha-espaco.js', 'historia/campanha-musica.js', 'historia/campanha-heroi.js', 'historia/campanha-ninja.js', 'historia/campanha-mar.js', 'historia/campanha-oeste.js', 'historia/campanha-neve.js', 'jogo/motor.js', 'jogo/regras-historia.js']) require(path.join(raiz, f));
+for (const f of ['jogo/cartas.js', 'jogo/cartas-historia.js', 'jogo/cartas-historia-espaco.js', 'jogo/cartas-historia-musica.js', 'jogo/cartas-temas.js', 'jogo/cartas-historia-heroi.js', 'jogo/cartas-historia-ninja.js', 'jogo/cartas-mar.js', 'jogo/cartas-oeste.js', 'jogo/cartas-neve.js', 'jogo/cartas-pedra.js', 'jogo/baralhos.js', 'historia/campanha.js', 'historia/campanha-espaco.js', 'historia/campanha-musica.js', 'historia/campanha-heroi.js', 'historia/campanha-ninja.js', 'historia/campanha-mar.js', 'historia/campanha-oeste.js', 'historia/campanha-neve.js', 'historia/campanha-pedra.js', 'jogo/motor.js', 'jogo/regras-historia.js']) require(path.join(raiz, f));
 const M = globalThis.Motor, QUAL = process.argv[4] || 'fantasia', SO = process.argv[5] || '', C = globalThis.CAMPANHAS[QUAL];
 const n = +(process.argv[2] || 10), BEM = process.argv[3] || 'Carlos', MAL = BEM === 'Carlos' ? 'Virna' : 'Carlos';
 const PADRAO = { eu: BEM, adversarios: 1, paciencia: 8000, baralho: 40, maoInicial: 5, compra: 1, limiteMao: 6, jogadas: 4, espacos: 5, invocacoes: 1,
@@ -29,7 +29,7 @@ function confere() {
 confere();
 const QUAIS = {}, NOVAS = {};
 // v142: quantas vezes cada carta nova foi ativada (para ver se o robô usa todas)
-const IDS_NOVAS = Object.keys(globalThis.CARTAS).filter(id => ({ espaco: /^nave/, musica: /^banda/, heroi: /^cid/, ninja: /^vila/, mar: /^onda/, oeste: /^sol[A-Z]/, neve: /^frio/ }[QUAL] || /^hist/).test(id)); // v166: todas as cartas próprias da campanha
+const IDS_NOVAS = Object.keys(globalThis.CARTAS).filter(id => ({ espaco: /^nave/, musica: /^banda/, heroi: /^cid/, ninja: /^vila/, mar: /^onda/, oeste: /^sol[A-Z]/, neve: /^frio/, pedra: /^lasca/ }[QUAL] || /^hist/).test(id)); // v166: todas as cartas próprias da campanha
 const NOMES_NOVAS = IDS_NOVAS.map(id => globalThis.CARTAS[id].nome);
 process.on('exit', () => { console.log('Sincros:', JSON.stringify(QUAIS)); console.log('Cartas novas usadas:', JSON.stringify(Object.fromEntries(NOMES_NOVAS.map(x => [x, NOVAS[x] || 0])))); });
 async function uma(cap) {

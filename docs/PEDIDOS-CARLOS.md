@@ -387,7 +387,18 @@ Não mexer, a não ser que o Carlos libere.
 - [x] Equilibrar melhor o jogo (28/12): Personagens de sacrifício, robô, baralhos prontos e capítulos. Feito na v183.
 - [x] Artes da 6ª era, "Sorvete ou Feijão?" (28/12). Feito na v183; falta o Carlos ver.
 - [x] Tirar as Fusões que não fazem sentido (28/12): as duas saíram. v184.
-- [ ] Cenas e vídeos em tela cheia com qualidade ruim (28/12): cenas e vídeos refeitos em 1920 x 1080; falta o Carlos dizer se a qualidade ficou boa. v184.
+- [x] Cenas e vídeos em tela cheia com qualidade ruim (28/12): cenas e vídeos refeitos em 1920 x 1080; o Carlos aprovou em 29/12. v184.
 - [x] Outra história (28/12): 7ª era, "A Última Rede na Sombra", com todas as artes. v184; falta o Carlos ver e aprovar os textos.
 - [x] Baralho extra (28/12): a pilha se mexe com o mouse, a janela abre com todas as cartas prontas, um clique seleciona e dois cliques seguidos ampliam. v185.
 - [x] Continuar aumentando o Modo História (28/12): 8ª era, "O Cobertor Curto". v185; artes completas em 28/12; falta o Carlos aprovar os textos.
+
+## 29/12/2026
+
+- [x] Tirar um dos amigos de todo o jogo e da galeria (o nome está em `acervo/APELIDOS.md`). Publicado no site e na galeria (`?v=257`). Não voltar a usar em carta, arte nem texto.
+- [x] Interface mais homogênea, fluida e enxuta, e com personalidade como a do duelo, no menu e no resto (29/12): menu único no computador e no celular, e páginas da história com a mesma linguagem. Feito na v186.
+- [x] Portal animado e interativo no fim de cada história, para clicar e ir à seguinte (29/12). Feito na v186, com uma moldura por era; falta o Carlos ver.
+- [x] 9ª era, "O Primeiro Domingo" (29/12): feita na v186, com todas as artes. Falta o Carlos aprovar os textos, que são inventados.
+
+## 29/12/2026 — Fusão que não atacava
+
+- [x] Milena, Montada na Lhama, com a carta de atacar duas vezes e a de mais ATQ, não atacava: era a trava "Fusão não ataca no turno em que entra", que saiu.

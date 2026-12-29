@@ -3,8 +3,8 @@
    Uso: CO = Colecao(T); CO.tela(); CO.escolher(titulo, atual, { robos }) → Promise(id ou null); CO.nome(id); CO.cartao(id). */
 window.Colecao = function (T) {
   const { esc, ic, inicio } = T;
-  const MUNDO = { familia: ['Família', 'As cartas da vida real', 'carlosPesquisador'], fantasia: ['Reino', 'Reino, dragão e masmorra', 'fantCarlosMago'], musica: ['Música', 'A turnê da banda', 'musCarlosTeclado'], espaco: ['Nave', 'A nave da família', 'espVirnaCapita'], ninja: ['Ninja', 'A vila oculta', 'ninCarlos'], heroi: ['Heroínas', 'Capa, café e pudim', 'herVirna'], mar: ['Piratas', 'O Mar de Domingo', 'marCarlos'], oeste: ['Faroeste', 'O sertão do meio-dia', 'oesCarlos'], neve: ['Inverno', 'Iglu, sopa e cobertor', 'nevCarlos'] };
-  const LIVRES = { mistura: ['Mistura', 'Cartas de todos os mundos, sorteadas a cada duelo', 'grupoChaves'], surpresa: ['Surpresa', 'Sorteia um mundo na hora', 'histDado'], proprio: ['Cada um com o seu', 'O robô da Virna joga com o baralho da Virna, e assim por diante', 'tiaBibia'] };
+  const MUNDO = { familia: ['Família', 'As cartas da vida real', 'carlosPesquisador'], fantasia: ['Reino', 'Reino, dragão e masmorra', 'fantCarlosMago'], musica: ['Música', 'A turnê da banda', 'musCarlosTeclado'], espaco: ['Nave', 'A nave da família', 'espVirnaCapita'], ninja: ['Ninja', 'A vila oculta', 'ninCarlos'], heroi: ['Heroínas', 'Capa, café e pudim', 'herVirna'], mar: ['Piratas', 'O Mar de Domingo', 'marCarlos'], oeste: ['Faroeste', 'O sertão do meio-dia', 'oesCarlos'], neve: ['Inverno', 'Iglu, sopa e cobertor', 'nevCarlos'], pedra: ['Pré-História', 'Clava, caverna e dinossauro', 'pedCarlos'] };
+  const LIVRES = { mistura: ['Mistura', 'Cartas de todos os mundos, sorteadas na hora', 'grupoChaves'], surpresa: ['Surpresa', 'Sorteia um mundo na hora', 'histDado'], proprio: ['Cada um com o seu', 'O robô da Virna joga com o baralho da Virna, e assim por diante', 'tiaBibia'] };
   const mundos = () => Object.keys(MUNDO).filter(m => window.mundoPronto(m)), D = id => (window.DECKS_PRONTOS || {})[id];
   const existe = (id, robos) => !!D(id) || id === 'mistura' || id === 'surpresa' || (robos && id === 'proprio') || mundos().includes(id);
   const dados = id => D(id) ? [D(id).nome, D(id).desc, D(id).capa] : LIVRES[id] || MUNDO[id] || MUNDO.familia;
@@ -84,12 +84,12 @@ window.Colecao = function (T) {
   const sel = (k, rot, ops) => `<label class="cl-sel"><span>${rot}</span><select data-sel="${k}">${ops.map(([v, r]) => `<option value="${esc(v)}"${E[k] === v ? ' selected' : ''}>${esc(r)}</option>`).join('')}</select></label>`;
   function tela() {
     const T0 = [['cartas', 'Cartas'], ['baralhos', 'Baralhos']];
-    inicio.innerHTML = `<div class="cl ${E.aba}"><header class="cl-topo"><button class="bt" data-acao="voltar">‹ Menu</button><h1>Coleção</h1><nav>${T0.map(([k, r]) => `<button class="${E.aba === k ? 'on' : ''}" data-cl="${k}">${r}</button>`).join('')}</nav>
+    T.palco(`<div class="cl ${E.aba}"><header class="cl-topo"><h1>Coleção</h1><nav>${T0.map(([k, r]) => `<button class="${E.aba === k ? 'on' : ''}" data-cl="${k}">${r}</button>`).join('')}</nav>
       ${E.aba === 'cartas' ? `<input type="search" placeholder="Buscar por nome ou efeito" aria-label="Buscar carta" value="${esc(E.busca)}">` : ''}</header>
       ${E.aba === 'cartas' ? `<div class="cl-filtros"><div class="cl-tipos">${TIPOS.map(([k, r]) => `<button data-tipo="${k}">${r} <i></i></button>`).join('')}</div>
         <div class="cl-sels">${sel('mundo', 'Mundo', [['', 'Todos'], ...mundos().map(m => [m, MUNDO[m][0]])])}${sel('quem', 'Quem', [['', 'Todo mundo'], ...pessoas().map(n => [n, n])])}${sel('attr', 'Atributo', [['', 'Todos'], ...Object.entries(ATRIBUTOS)])}${sel('ordem', 'Organizar por', [['tipo', 'Tipo e estrelas'], ['mundo', 'Mundo'], ['atk', 'ATQ'], ['nome', 'Nome']])}<button class="link" data-limpa-topo data-limpa hidden>Limpar</button></div></div>
       <div class="cl-corpo"><div class="cl-rola"></div><aside class="cl-lado"></aside></div>`
-        : `<div class="cl-corpo"><div class="cl-rola"></div><aside class="cl-lado"></aside></div>`}</div>`;
+        : `<div class="cl-corpo"><div class="cl-rola"></div><aside class="cl-lado"></aside></div>`}</div>`);
     if (E.aba === 'cartas') pintaCartas(); else pintaBaralhos();
     inicio.querySelector('.cl-rola').scrollTop = E.rola;
   }
@@ -125,5 +125,5 @@ window.Colecao = function (T) {
   inicio.addEventListener('change', ev => { const s = ev.target.closest('[data-sel]'); if (s) { E[s.dataset.sel] = s.value; pintaCartas(); inicio.querySelector('.cl-rola').scrollTop = 0; } });
   // voltar uma tela (botão direito): do baralho aberto para a lista; senão, para o menu
   const volta = () => { if (E.aba === 'baralhos' && E.deck) { E.deck = ''; E.rola = 0; tela(); return true; } return false; };
-  return { tela, escolher, nome, cartao, existe, clique, volta, abre, dados };
+  return { mundos, tela, escolher, nome, cartao, existe, clique, volta, abre, dados };
 };
