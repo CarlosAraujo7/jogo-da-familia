@@ -40,7 +40,7 @@
     ninVenancio: N.P('Venâncio, o Mestre do Disfarce', 4, 1000, 1000, 'resenha', 'A Vila', '🎭', 'venancio', h('entrar', 'copiarForca', 'Ao entrar: escolha 1 Personagem do adversário. Ele fica com o mesmo ATQ e a mesma DEF, enquanto estiver no campo.', adv), 'Virou você. Está mais bonito que você.'),
     ninGemeos: N.P('Kauã e Ian, os Aprendizes', 3, 1200, 1200, 'resenha', 'A Vila', '🎒', 'gemeos', h('entrar', 'buscar', 'Ao entrar: acharam na mochila. Busque no baralho a Kunai de Família.', { nomes: ['Kunai'], qualquer: true }), 'Repetiram o exame. Os dois colaram um do outro.'),
     ninLhama: N.P('A Lhama Ninja', 3, 1300, 1200, 'bicho', 'Mascotes', '🥷', 'lhama', casal('Milena', 400), 'Invisível na noite. Menos o topete.', { chama: ['Milena'] }),
-    ninAmora: N.P('Amora, a Sombra da Meia-Noite', 3, 1100, 1200, 'bicho', 'Mascotes', '🌙', 'amora', h('entrar', 'enfraquecer', 'Ao entrar: passou por baixo da perna. 1 Personagem de adversário perde 500 de ATQ até o fim do turno.', { n: 500, ...adv }), 'Derruba o copo sem fazer som. O copo faz.', { chama: ['Virna'] }),
+    ninAmora: N.P('Amora, a Sombra da Meia-Noite', 3, 1100, 1200, 'bicho', 'Mascotes', '🌙', 'amora', h('entrar', 'enfraquecer', 'Ao entrar: passou por baixo da perna. 1 Personagem do adversário perde 500 de ATQ até o fim do turno.', { n: 500, ...adv }), 'Derruba o copo sem fazer som. O copo faz.', { chama: ['Virna'] }),
     ninGataMae: N.P('Gata Mãe das Sete Caudas', 4, 900, 2100, 'bicho', 'Mascotes', '🔥', 'gata-mae', h('sair', 'voltarMao', 'Sete vidas: quando vai para o Cemitério, volta para a sua mão.'), 'Uma cauda para cada vida. Todas no seu teclado.'),
     ninCarlotinho: N.P('Carlotinho, o Boneco de Treino', 4, 900, 2100, 'bicho', 'Mascotes', '🎯', 'carlotinho', h('sempre', 'provoca', 'Enquanto ele estiver para cima, o adversário só pode atacar o Carlotinho.'), 'Leva golpe desde a primeira turma. Continua sorrindo.'),
     // truques
@@ -65,7 +65,7 @@
 
     /* ================= Meninas Superestressadas ================= */
     herVirna: H.P('Virna, a Superorganizada', 4, 1600, 1600, 'amor', 'As Meninas', '🗂️', 'virna', h('sempre', 'aura', 'Plano de voo: seus outros Personagens ganham 200 de ATQ.', { atk: 200 }), 'Salva o mundo com agenda, etiqueta e três canetas.'),
-    herMilena: H.P('Milena, a Superestressada', 4, 1800, 1100, 'bicho', 'As Meninas', '😤', 'milena', h('entrar', 'enfraquecer', 'Ao entrar: respirou fundo e não adiantou. 1 Personagem de adversário perde 500 de ATQ até o fim do turno.', { n: 500, ...adv }), 'Conta até dez. Ataca no quatro.'),
+    herMilena: H.P('Milena, a Superestressada', 4, 1800, 1100, 'bicho', 'As Meninas', '😤', 'milena', h('entrar', 'enfraquecer', 'Ao entrar: respirou fundo e não adiantou. 1 Personagem do adversário perde 500 de ATQ até o fim do turno.', { n: 500, ...adv }), 'Conta até dez. Ataca no quatro.'),
     herAmora: H.P('Amora, a Superfofa', 4, 1400, 1500, 'bicho', 'As Meninas', '🐾', 'amora', h('entrar', 'escudar', 'Ao entrar: ponha um escudo em 1 Personagem seu, que fica até o próximo ataque contra ele.', meu), 'Voa, derruba prédio e pede colo.', { chama: ['Virna'] }),
     herCarlos: H.P('Carlos, o Professor do Porão', 4, 1600, 1500, 'estudo', 'O Porão', '🧪', 'carlos', h('entrar', 'buscar', 'Ao entrar: achou o frasco certo. Busque no baralho a Substância Estresse.', { nomes: ['Substância Estresse'], qualquer: true }), 'Açúcar, tempero e café. O café foi sem querer.'),
     herPedro: H.P('Pedro, o Herói de Academia', 4, 1600, 2000, 'resenha', 'O Porão', '💪', 'pedro', h('sempre', 'provoca', '"Deixa que eu seguro": enquanto ele estiver para cima, o adversário só pode atacar o Pedro.'), 'Não voa. Pula muito.'),
@@ -112,11 +112,11 @@
   };
   const amigos = ['Carlos', 'Pedro'], primas = ['Virna', 'Milena'];
   Object.assign(window.SINCROS = window.SINCROS || {}, {
-    sincNinAmigos: N.S('Carlos e Pedro, Rivais de Treino', 4, 2500, 2000, 'resenha', '🤼', 'amigos', h('entrar', 'devolver', 'Ao entrar: um distraiu, o outro empurrou. 1 Personagem de adversário volta para a mão.', adv), 'Rivais até a hora do lámen.', amigos),
+    sincNinAmigos: N.S('Carlos e Pedro, Rivais de Treino', 4, 2500, 2000, 'resenha', '🤼', 'amigos', h('entrar', 'devolver', 'Ao entrar: um distraiu, o outro empurrou. 1 Personagem do adversário volta para a mão.', adv), 'Rivais até a hora do lámen.', amigos),
     sincNinPrimas: N.S('Virna e Milena, Kunoichis da Varanda', 4, 2400, 2200, 'amor', '🌸', 'primas', h('entrar', 'enfraquecerTodos', 'Ao entrar: combinaram só com o olhar. Os Personagens dos adversários perdem 500 de ATQ até o fim do turno.', { n: 500 }), 'Ninguém ouviu chegar. Ouviram a risada.', primas),
     sincNinTime: N.S('O Time Sete e Meia', 4, 2300, 2300, 'familia', '🕢', 'time', h('entrar', 'comprar', 'Ao entrar: missão dada. Compre 1 carta.', { n: 1 }), 'O encontro era às sete. Daí o nome.'),
     sincNinRecuperacao: N.S('A Turma da Recuperação', 3, 1900, 1700, 'bicho', '📝', 'recuperacao', h('entrar', 'curar', 'Ao entrar: passaram de ano. Recupere 700 de Paciência.', { n: 700 }), 'O gato tirou a nota mais alta.'),
-    sincHerMeninas: H.S('As Meninas Superestressadas', 4, 2600, 2200, 'amor', '💥', 'meninas', h('entrar', 'destruir', 'Ao entrar: as três ao mesmo tempo. Mande 1 Personagem de adversário para o Cemitério.', adv), 'Salvaram o mundo antes do almoço. Ninguém fez o almoço.', primas),
+    sincHerMeninas: H.S('As Meninas Superestressadas', 4, 2600, 2200, 'amor', '💥', 'meninas', h('entrar', 'destruir', 'Ao entrar: as três ao mesmo tempo. Mande 1 Personagem do adversário para o Cemitério.', adv), 'Salvaram o mundo antes do almoço. Ninguém fez o almoço.', primas),
     sincHerPorao: H.S('Carlos e Pedro, a Dupla do Porão', 4, 2400, 2100, 'estudo', '🔧', 'porao', h('entrar', 'comprar', 'Ao entrar: um inventou, o outro testou. Compre 1 carta.', { n: 1 }), 'O seguro da casa não cobre os dois.', amigos),
     sincHerLiga: H.S('A Liga do Bairro', 4, 2300, 2300, 'familia', '🏘️', 'liga', h('entrar', 'curar', 'Ao entrar: o bairro inteiro apareceu. Recupere 900 de Paciência.', { n: 900 }), 'Capa de lençol, bolo e cadeira na calçada.'),
     sincHerCapangas: H.S('Os Capangas Sem Salário', 3, 1900, 1700, 'resenha', '🥸', 'capangas', h('entrar', 'danoTodos', 'Ao entrar: vieram cobrar. Cada adversário perde 300.', { n: 300 }), 'Greve às três. O plano era às duas.'),

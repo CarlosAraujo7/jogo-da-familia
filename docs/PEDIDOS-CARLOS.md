@@ -397,7 +397,7 @@ Não mexer, a não ser que o Carlos libere.
 - [x] Tirar um dos amigos de todo o jogo e da galeria (o nome está em `acervo/APELIDOS.md`). Publicado no site e na galeria (`?v=257`). Não voltar a usar em carta, arte nem texto.
 - [x] Interface mais homogênea, fluida e enxuta, e com personalidade como a do duelo, no menu e no resto (29/12): menu único no computador e no celular, e páginas da história com a mesma linguagem. Feito na v186.
 - [x] Portal animado e interativo no fim de cada história, para clicar e ir à seguinte (29/12). Feito na v186, com uma moldura por era; falta o Carlos ver.
-- [x] 9ª era, "O Primeiro Domingo" (29/12): feita na v186, com todas as artes. Falta o Carlos aprovar os textos, que são inventados.
+- [x] 9ª era, "O Primeiro Domingo" (29/12): feita na v186, com todas as artes. Textos aprovados pelo Carlos em 29/12/2026.
 
 ## 29/12/2026 — Fusão que não atacava
 

@@ -252,7 +252,7 @@ Mais adiante ainda, o mundo virou mar, e todo mundo procura um pote de sorvete l
 
 - Mundo `pedra`, sem regra própria: os acontecimentos reaproveitam contas que já existiam, e só `solucou` é novo. Os cartões dos capítulos estão em `historia/campanha-pedra.js`.
 - Artes na PARTE 24 de `acervo/PROMPTS-HISTORIA.txt`. Medido com 350 duelos por capítulo, dos dois lados: o bem vence de 40% a 63%.
-- Textos, nomes e falas são inventados: falta o Carlos aprovar.
+- Textos, nomes e falas são inventados, e o Carlos aprovou em 29/12/2026.
 
 ## O portal entre as eras (v186)
 
