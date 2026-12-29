@@ -10,7 +10,7 @@
 window.JORNADA = {
   titulo: 'A Lenda do Domingo',
   resumo: 'Em toda era, os dois ressurgem: um do lado do bem, o outro do lado do mal, e uma relíquia no meio. Muda o mundo e muda a roupa. A teimosia é a mesma.',
-  ordem: ['fantasia', 'espaco', 'musica', 'heroi', 'ninja', 'mar', 'oeste'],
+  ordem: ['fantasia', 'espaco', 'musica', 'heroi', 'ninja', 'mar', 'oeste', 'neve'],
   proxima: 'Toda era acaba, e sempre vem outra. A próxima ainda não foi contada.',
   mundos: {
     fantasia: { nome: 'O Reino', era: 'Primeira era', reliquia: 'A Senha', des: 'pergaminho' },
@@ -20,6 +20,7 @@ window.JORNADA = {
     ninja: { nome: 'A Vila do Cafezinho', era: 'Quinta era', reliquia: 'O Bule', des: 'bule' },
     mar: { nome: 'O Mar de Domingo', era: 'Sexta era', reliquia: 'O Pote de Sorvete', des: 'potesorvete' },
     oeste: { nome: 'O Oeste do Meio-Dia', era: 'Sétima era', reliquia: 'A Última Rede', des: 'redesombra' },
+    neve: { nome: 'O Inverno de Cem Domingos', era: 'Oitava era', reliquia: 'O Último Cobertor', des: 'cobertor' },
   },
   // o lugar de cada capítulo no tabuleiro, em % (largura, altura)
   lugar: { 1: [[12, 48]], 2: [[35, 27], [35, 69]], 3: [[58, 16], [58, 47], [58, 78]], 4: [[81, 16], [81, 47], [81, 78]] },
@@ -109,6 +110,17 @@ window.JORNADA = {
         a: { nome: 'A manta para quem perdeu', texto: 'Quem perdeu o último duelo começa o próximo com 1000 de Paciência a mais.', depois: 'Fechou os olhos por um minuto. Jurou que não dormiu, com a marca da cadeira no rosto.', ef: [{ pac: 1000, quem: 'perdeu' }] },
         b: { nome: 'Apertar as selas', texto: 'Os dois começam o próximo duelo com Galope de Jumento na mão, além das 5 cartas.', depois: 'Cada um conferiu a sela do outro. Por educação, e por desconfiança.', ef: [{ mao: 'oesGalope', quem: 'todos' }] } },
     ],
+    neve: [
+      { ico: 'panela', titulo: 'A Panela no Meio da Neve', texto: 'No meio do nada tem uma panela fervendo em cima de um caixote, e a Tia Rosely de concha na mão. Sobraram duas tigelas. Uma está cheia até a boca. A outra tem mais caldo do que sopa.',
+        a: { nome: 'A cheia para quem perdeu', texto: 'Quem perdeu o último duelo começa o próximo com 800 de Paciência a mais.', depois: 'Embaçou o rosto inteiro. Quando desembaçou, a tigela estava limpa.', ef: [{ pac: 800, quem: 'perdeu' }] },
+        b: { nome: 'Trocar por chocolate', texto: 'Os dois começam o próximo duelo com Chocolate Quente na mão, além das 5 cartas.', depois: 'Dois bigodes iguais. Nenhum dos dois avisou o outro.', ef: [{ mao: 'nevChocolate', quem: 'todos' }] } },
+      { ico: 'pinguim', titulo: 'A Fila que Ninguém Sabe', texto: 'Trinta pinguins em fila, em silêncio, olhando para a frente. Não dá para ver o começo. O último olha para trás, dá um passinho para o lado e oferece o lugar.',
+        a: { nome: 'Entrar na fila', texto: 'Quem perdeu o último duelo começa o próximo com A Mochila da Expedição na mão, além das 5 cartas.', depois: 'Eram três horas de espera. No fim, davam uma mochila e um tapinha nas costas.', ef: [{ mao: 'nevMochila', quem: 'perdeu' }] },
+        b: { nome: 'Esquentar no meio deles', texto: 'Os dois começam o próximo duelo com 600 de Paciência a mais.', depois: 'Quentinho. Cheirava a peixe, mas quentinho.', ef: [{ pac: 600, quem: 'todos' }] } },
+      { ico: 'fogueirinha', titulo: 'A Última Noite antes do Alto', texto: 'O fogo é pequeno, e a madeira acabou. Os dois sentam perto demais e fingem que é por causa do vento. Tem uma meia seca só. É grande, dá para os dois pés de uma pessoa.',
+        a: { nome: 'A meia para quem perdeu', texto: 'Quem perdeu o último duelo começa o próximo com 1000 de Paciência a mais.', depois: 'Pôs os dois pés numa meia só e dormiu feito sereia.', ef: [{ pac: 1000, quem: 'perdeu' }] },
+        b: { nome: 'Encerar o trenó', texto: 'Os dois começam o próximo duelo com Ladeira Abaixo na mão, além das 5 cartas.', depois: 'Ficou tão liso que o trenó foi embora sozinho. Correram atrás, rindo.', ef: [{ mao: 'nevDescida', quem: 'todos' }] } },
+    ],
   },
 
   /* De um mundo para o outro. Cada passagem tem duas versões, conforme quem venceu o último duelo do mundo que ficou para trás. */
@@ -197,12 +209,26 @@ window.JORNADA = {
         { bg: 'oesCaatinga', corpos: ['ataque', 'ataque'], mundo: 'oeste', titulo: 'Num meio-dia que não acaba', texto: 'O sol gostou da vista e parou bem no alto. É meio-dia faz cem anos, e no Oeste inteiro sobrou uma sombra só, com uma rede só. O bem e o mal ressurgem, agora de bota.' },
       ],
     },
+    oeste: {
+      bem: [
+        { bg: 'oeste-juazeiro', corpos: ['susto', 'susto'], titulo: 'O sol pediu a vez', texto: 'A fila da rede anda, um por um, até sobrar o último: o sol. Ele está em pé faz cem anos. {heroi} dá um tapinha na rede. Ele se deita, suspira e apaga.' },
+        { bg: 'oeste-juazeiro', fenda: 'nevCabana', cair: true, titulo: 'A fenda, embaixo da rede', texto: '{vilao} lembra que ninguém pôs o despertador. {heroi} estica o braço para cutucar o sol, a rede vira, e os dois caem do outro lado dela. Do outro lado está frio.' },
+        { bg: 'oesCaatinga', era: 'paz', titulo: 'E muitas eras se passaram, de paz', texto: 'O sol dormiu um domingo, depois dois, depois dez. O açude encheu, depois endureceu. O mandacaru ganhou um gorro branco. Ninguém reclamou no começo, porque era bonito.' },
+        { bg: 'nevTrilha', corpos: ['ataque', 'ataque'], mundo: 'neve', titulo: 'Num inverno de cem domingos', texto: 'Neva faz cem domingos, e no mundo inteiro sobrou um cobertor só, com um retalho de cada era. Ele cobre a cabeça e descobre o pé. O bem e o mal ressurgem, agora de luva.' },
+      ],
+      mal: [
+        { bg: 'oeste-acude', corpos: ['susto', 'susto'], titulo: 'A nuvem ficou sentida', texto: '{vilao} amarra a única nuvem do Oeste num mourão, só para fazer sombra. A nuvem não diz nada. Fica cinza, depois fica escura, e no fim da tarde começa a chorar bem miudinho, e branco.' },
+        { bg: 'oeste-acude', fenda: 'nevCabana', cair: true, titulo: 'A fenda, no meio do floco', texto: '{heroi} desamarra o nó e pede desculpa por todo mundo. Tarde demais. Um floco do tamanho de uma mesa cai no meio dos dois, racha o chão, e lá se vão eles, um segurando a corda e o outro segurando o chapéu.' },
+        { bg: 'oeste-fantasma', era: 'trevas', titulo: 'E muitas eras se passaram, de trevas', texto: 'A nuvem chamou as primas. Elas taparam o sol, e ele aproveitou para dormir. A neve cobriu as cercas, depois as portas, depois as placas. Quem tinha lenha trancou. Quem tinha cobertor não contou para ninguém.' },
+        { bg: 'nevTrilha', corpos: ['ataque', 'ataque'], mundo: 'neve', titulo: 'Num inverno de cem domingos', texto: 'Neva faz cem domingos, e no mundo inteiro sobrou um cobertor só, com um retalho de cada era. Ele cobre a cabeça e descobre o pé. O bem e o mal ressurgem, agora de luva.' },
+      ],
+    },
   },
 
   /* O fim por enquanto (aparece depois da última era que existe). {ganhou} e {perdeu} = quem ficou com mais e com menos relíquias; {mais} e {menos} = quantas.
      todas: um dos dois levou tudo; maioria: um ficou na frente; empate: a mesma quantia. */
   epilogo: {
-    volta: { bg: 'oeste-juazeiro', fenda: 'varanda', cair: true, titulo: 'O caminho de casa', texto: 'A rede fica armada, para quem vier depois, e balança uma vez a mais do que devia. No meio do balanço a fenda se abre. Do outro lado tem uma mesa posta, um tabuleiro e o cheiro do café.' },
+    volta: { bg: 'nevCabana', fenda: 'varanda', cair: true, titulo: 'O caminho de casa', texto: 'O cobertor fica dobrado na cadeira, para quem vier depois. Os dois puxam uma última ponta cada um, por costume. No meio da colcha uma costura se abre. Do outro lado tem uma mesa posta, um tabuleiro e o cheiro do café.' },
     todas: { titulo: '{mais} a zero', texto: '{ganhou} volta com todas as relíquias e senta na cadeira boa. {perdeu} pede revanche antes de tirar o casaco. Na cozinha, ninguém percebeu nada: passaram-se quatro minutos.' },
     maioria: { titulo: '{mais} a {menos}', texto: '{ganhou} volta com mais relíquias e manda no domingo. {perdeu} volta com menos, mas com a que mais queria, e não empresta. Na cozinha, ninguém percebeu nada: passaram-se quatro minutos.' },
     empate: { titulo: '{mais} a {menos}', texto: 'Empate. Os dois mandam no domingo ao mesmo tempo, o que é a mesma coisa que ninguém mandar. Na cozinha, ninguém percebeu nada: passaram-se quatro minutos.' },

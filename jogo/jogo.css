@@ -3787,7 +3787,7 @@ html.cel .rsp { background: linear-gradient(180deg, transparent, rgba(9, 7, 11, 
 .md-grande b { font: 400 44px/1 var(--impacto); color: #9dffc4; } .md-grande small { font: 600 18px/1 var(--cond); color: #d6c8a6; } .md-grande .md-tr { gap: 4px; } .md-grande .md-tr i { width: 14px; height: 30px; border-radius: 3px; }
 .md-cartas { display: flex; flex-wrap: wrap; gap: 14px; } .md-cartas .carta { --w: 96px; pointer-events: none; } .md-cartas small { display: block; margin-top: 6px; text-align: center; font: 600 12.5px/1.2 var(--texto, system-ui); color: #d6c8a6; }
 /* baralho extra: a carta inteira ao lado, e quem vai se escolhe no campo */
-.xt-grande { flex: 1; min-height: 0; display: grid; place-items: center; cursor: zoom-in; }
+.xt-grande { flex: 1; min-height: 0; display: grid; place-items: center; }
 .xt-grande .carta { --w: min(calc(clamp(290px, 27 * var(--vw), 350px) - 8px), calc((92 * var(--vh) - 235px) / 1.46)); pointer-events: none; }
 .xt-pede { margin: 0; text-align: center; font-size: 14.5px; line-height: 1.35; color: #e2d3ae; }
 .xt-det .bt { width: 100%; justify-content: center; font-size: 18px; min-height: 48px; }
@@ -3913,3 +3913,24 @@ body[data-mundo-h="mar"] { --couro: #1f4252, #0d1f29; --faixa: rgba(24, 58, 74, 
 :is(.mesa.pc.hist, .sobre.hist-pc)[data-lugar="oeste-rua"] { --pl-a: #64452b; --pl-b: #422d1c; --pl-c: #251910; --pl-fio: 255, 230, 188; }
 :is(.mesa.pc.hist, .sobre.hist-pc)[data-lugar="oeste-acude"] { --pl-a: #5a4a40; --pl-b: #3b312b; --pl-c: #211b18; --pl-fio: 246, 232, 218; }
 body[data-mundo-h="oeste"] { --couro: #5a3820, #26170d; --faixa: rgba(84, 50, 26, .95), rgba(35, 21, 11, .8); --faixa-cap: rgba(30, 18, 10, .3), rgba(78, 46, 24, .97) 22%, rgba(78, 46, 24, .97) 78%, rgba(30, 18, 10, .3); }
+
+/* v185: o Inverno de Cem Domingos */
+:is(.mesa.pc.hist, .sobre.hist-pc)[data-lugar="nevCabana"] { --pl-a: #4d3a2c; --pl-b: #32261d; --pl-c: #1b1510; --pl-fio: 255, 226, 184; }
+:is(.mesa.pc.hist, .sobre.hist-pc)[data-lugar="nevTrilha"] { --pl-a: #3a4f56; --pl-b: #25343a; --pl-c: #141d21; --pl-fio: 228, 242, 248; }
+:is(.mesa.pc.hist, .sobre.hist-pc)[data-lugar="neve-lago"] { --pl-a: #38566b; --pl-b: #243947; --pl-c: #131f28; --pl-fio: 224, 242, 252; }
+:is(.mesa.pc.hist, .sobre.hist-pc)[data-lugar="neve-iglus"] { --pl-a: #40586d; --pl-b: #2a3b4a; --pl-c: #17212a; --pl-fio: 232, 242, 250; }
+:is(.mesa.pc.hist, .sobre.hist-pc)[data-lugar="neve-bondinho"] { --pl-a: #4a4f63; --pl-b: #303443; --pl-c: #1a1d26; --pl-fio: 240, 236, 222; }
+:is(.mesa.pc.hist, .sobre.hist-pc)[data-lugar="neve-mamute"] { --pl-a: #47413d; --pl-b: #2e2a28; --pl-c: #191716; --pl-fio: 250, 232, 208; }
+:is(.mesa.pc.hist, .sobre.hist-pc)[data-lugar="neve-pico"] { --pl-a: #5a5468; --pl-b: #3a3646; --pl-c: #1f1d27; --pl-fio: 255, 236, 190; }
+:is(.mesa.pc.hist, .sobre.hist-pc)[data-lugar="neve-palacio"] { --pl-a: #35587a; --pl-b: #223a51; --pl-c: #121f2c; --pl-fio: 224, 244, 255; }
+:is(.mesa.pc.hist, .sobre.hist-pc)[data-lugar="neve-aurora"] { --pl-a: #2c4a55; --pl-b: #1c3038; --pl-c: #0f1a1f; --pl-fio: 214, 248, 232; }
+body[data-mundo-h="neve"] { --couro: #2f4a60, #14212d; --faixa: rgba(38, 62, 82, .95), rgba(15, 26, 36, .8); --faixa-cap: rgba(13, 23, 32, .3), rgba(34, 57, 76, .97) 22%, rgba(34, 57, 76, .97) 78%, rgba(13, 23, 32, .3); }
+
+/* v185: baralho, baralho extra e Cemitério se levantam com o mouse (o translate já é usado para o lugar de cada pilha, por isso o transform) */
+@media (hover: hover) and (pointer: fine) {
+  .mesa.pc.hist .lado-bar .pilha, .mesa.pc.hist .pilha-extra, .mesa.pc.hist .gel.pilha-gel { transition: transform .16s cubic-bezier(.2, .8, .3, 1), box-shadow .16s ease; }
+  .mesa.pc.hist .pilha .pilha-verso { transition: transform .18s cubic-bezier(.2, .8, .3, 1), box-shadow .18s ease; }
+  .mesa.pc.hist .lado-bar .pilha:not(.vazia):hover, .mesa.pc.hist .pilha-extra:not(.vazia):hover { transform: translateY(-7px) scale(1.07); box-shadow: 2px 5px 0 #0008, 4px 10px 0 #0005, 0 18px 20px rgba(0, 0, 0, .55); }
+  .mesa.pc.hist .pilha-extra:not(.vazia):hover .pilha-verso { transform: rotate(-5deg) translate(-4%, -3%); box-shadow: 0 0 0 1.5px #e7c47c, 0 6px 12px rgba(0, 0, 0, .5); }
+  .mesa.pc.hist .gel.pilha-gel:hover { transform: translateY(-5px) scale(1.12); }
+}

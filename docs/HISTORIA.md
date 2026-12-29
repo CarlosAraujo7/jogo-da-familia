@@ -237,9 +237,20 @@ Mais adiante ainda, o mundo virou mar, e todo mundo procura um pote de sorvete l
 - **Artes:** prontas e no jogo (PARTE 22 de `acervo/PROMPTS-HISTORIA.txt`): cartas, Sincros, 30 cenas, 16 poses, rostos, cenários e o tabuleiro.
 - Textos, nomes e falas são inventados: falta o Carlos aprovar.
 
+## A oitava era: "O Cobertor Curto" (O Inverno de Cem Domingos, v185, 28/12/2026)
+
+- **Onde:** faz cem domingos que é inverno, porque o Sol dorme embaixo do Último Cobertor, a colcha costurada com um retalho de cada era. O bem quer dividir a colcha; o mal quer se enrolar nela sozinho.
+- **Quem é quem:** bem: Carlos, o Guardião da Fogueira, ou Virna, a Costureira do Inverno. Mal: Carlos, o Conde do Casulo, ou Virna, a Imperatriz do Pé Gelado.
+- **Capítulos:** cabana → lago ou trilha → iglus, bondinho ou mamute → pico, palácio ou aurora. Seis finais (`solAcordou`, `casuloPerfeito`, `palacioDerreteu`, `tronoGelado`, `colchaDoCeu`, `ceuDobrado`).
+- **Sem regra própria**, como a 5ª, a 6ª e a 7ª: os acontecimentos usam contas que já existiam (`EVENTOS` no `motor.js`).
+- **Arquivos:** `historia/campanha-neve.js`, `jogo/cartas-neve.js` (coleção `nev*` e campanha `frio*`), `jogo/neve-historia.js`, `jogo/golpes/desenhos-neve.js`. O baralho da neve vale em todos os duelos e aparece no menu quando todas as artes existirem.
+- **Equilíbrio** (500 duelos por capítulo, dos dois lados): o bem vence de 44% a 64%.
+- **Artes:** PARTE 23 de `acervo/PROMPTS-HISTORIA.txt` (`acervo/pacote23.py`), todas prontas e no jogo desde 28/12/2026.
+- Textos, nomes e falas são inventados: falta o Carlos aprovar.
+
 ## A jornada: "A Lenda do Domingo" (v179 e v180, 27/12/2026)
 
-As campanhas são uma lenda só, no jeito de Zelda: em toda era os dois ressurgem, um do bem e outro do mal, com uma relíquia no meio. Ordem de hoje: O Reino (a Senha), A Nave (o Controle), A Turnê (o Microfone), Russópolis (o Último Pudim), A Vila do Cafezinho (o Bule), O Mar de Domingo (o Pote de Sorvete) e O Oeste do Meio-Dia (a Última Rede). Sempre cabe uma era nova no fim. O epílogo conta quem ficou com mais relíquias, com texto para empate.
+As campanhas são uma lenda só, no jeito de Zelda: em toda era os dois ressurgem, um do bem e outro do mal, com uma relíquia no meio. Ordem de hoje: O Reino (a Senha), A Nave (o Controle), A Turnê (o Microfone), Russópolis (o Último Pudim), A Vila do Cafezinho (o Bule), O Mar de Domingo (o Pote de Sorvete), O Oeste do Meio-Dia (a Última Rede) e O Inverno de Cem Domingos (o Último Cobertor). Sempre cabe uma era nova no fim. O epílogo conta quem ficou com mais relíquias, com texto para empate.
 
 - **Corrida e automática (v180):** as cenas passam sozinhas (`tocar`), e depois do duelo e da parada o caminho segue sozinho (`sozinho`). Clicar adianta; há Pausar e Pular; rolar o painel cancela a contagem. A escolha da parada e o Duelar continuam com a pessoa.
 

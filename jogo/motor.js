@@ -2113,9 +2113,9 @@
       await render();
     },
     raio: async E => {
-      const L = emCampo().filter(m => !m.moita); if (!L.length) { log(E.fx === 'clarao' ? 'A luz passou e não pegou ninguém.' : 'O raio caiu na antena. Sorte de todo mundo.'); return; }
+      const L = emCampo().filter(m => !m.moita); if (!L.length) { log(E.fx === 'lustre' ? 'Pingou no chão. Ninguém se molhou.' : E.fx === 'clarao' ? 'A luz passou e não pegou ninguém.' : 'O raio caiu na antena. Sorte de todo mundo.'); return; }
       const n = Math.max(...L.map(m => m.nivel || 4)), A = L.filter(m => (m.nivel || 4) === n);
-      for (const m of A) { m.buffAtk -= 1000; flutuar(elDe(m), '−1000 ATQ', 'dano'); } log(`${E.fx === 'clarao' ? 'A luz do farol pegou o mais alto' : 'O raio procurou o mais alto'}: ${A.map(m => m.nome).join(', ')} perdeu 1000 de ATQ até o fim do turno.`); await render();
+      for (const m of A) { m.buffAtk -= 1000; flutuar(elDe(m), '−1000 ATQ', 'dano'); } log(`${E.fx === 'lustre' ? 'O lustre pingou em quem estava mais alto' : E.fx === 'clarao' ? 'A luz do farol pegou o mais alto' : 'O raio procurou o mais alto'}: ${A.map(m => m.nome).join(', ')} perdeu 1000 de ATQ até o fim do turno.`); await render();
     },
     calda: async () => { for (const X of vivos()) { const n = Math.min(800, 100 * X.cemiterio.filter(c => c.tipo === 'parente').length); if (n) await curar(X, n); else log(`${X.nome} não tinha ninguém no Cemitério para a calda trazer.`); } },
     lava: async () => { for (const X of vivos()) { await danoLugar(X, 300); await acenderSinal(X, 1); } },
@@ -2127,7 +2127,7 @@
     },
     porta: async E => {
       const L = vivos().map(X => X.monstros.filter(m => m && !m.moita && !m.sincro).sort((a, b) => atk(a) - atk(b))[0]).filter(Boolean);
-      if (!L.length) { log(E.fx === 'escorregou' ? 'Ninguém escorregou desta vez.' : 'A porta abriu e não puxou ninguém.'); return; }
+      if (!L.length) { log(['escorregou', 'inclinou'].includes(E.fx) ? 'Ninguém escorregou desta vez.' : 'A porta abriu e não puxou ninguém.'); return; }
       for (const m of L) await FX.devolverInvocado({ evento: { carta: m } });
     },
     gravidade: async () => {
@@ -2164,6 +2164,19 @@
     semvento: async () => { for (const X of vivos()) await comprar(X, 1); S.fimBatalha = S.turno; log('As velas murcharam: ninguém ataca neste turno.'); await render(); } });
   // ---------- campanha 7 (o Oeste do Meio-Dia): contas que já existem, com a cena e o texto do registro daqui ----------
   Object.assign(EVENTOS, { rodadacana: EVENTOS.torcida, apito: EVENTOS.freio, miragem: EVENTOS.frasco, jumentada: EVENTOS.vento, desabou: EVENTOS.puxao, bolafeno: EVENTOS.malas, sombraandou: EVENTOS.gravidade, badalada: EVENTOS.escuro, pingou: EVENTOS.retoque });
+  // ---------- campanha 8 (o Inverno de Cem Domingos): duas contas novas, e o resto com a cena e o texto do registro daqui ----------
+  Object.assign(EVENTOS, { chocolate: EVENTOS.pastel, patinou: EVENTOS.vizinho, nevecobriu: EVENTOS.apagao, inclinou: EVENTOS.porta, memoria: EVENTOS.cabo, lustre: EVENTOS.raio, pedidoaurora: EVENTOS.contrato,
+    // cada um perde por Personagem para cima no campo dos outros (contado antes de a primeira bola acertar)
+    guerradeneve: async E => {
+      const V = vivos(), n = V.map(X => V.filter(Y => Y !== X).reduce((t, Y) => t + Y.monstros.filter(m => m && !m.moita).length, 0)); if (!n.some(Boolean)) { log('Ninguém tinha quem jogasse: as bolas de neve derreteram na mão.'); return; }
+      for (let i = 0; i < V.length; i++) if (n[i]) await danoLugar(V[i], (E.n || 100) * n[i]);
+    },
+    // cobre quem está com mais frio e descobre o outro
+    cobertorcurto: async E => {
+      const L = [...vivos()].sort((x, y) => x.paciencia - y.paciencia), a = L[0], b = L[L.length - 1];
+      if (!b || a.paciencia === b.paciencia) { log('Os dois puxaram com a mesma força: o cobertor ficou no meio.'); for (const X of vivos()) await curar(X, 200); return; }
+      log(`O cobertor cobriu ${a.nome} e descobriu ${b.nome}.`); await curar(a, E.n || 500); await danoLugar(b, 300);
+    } });
   // o que precisa ser sabido antes (as casas que os meteoros vão acertar)
   function prepararEvento() {
     const E = S.evento; if (E.fx !== 'meteoros') return;

@@ -405,7 +405,7 @@
   /* v170 · arte no tamanho certo da casa. No campo inclinado o navegador encolhe a imagem sem suavizar, e a arte ficava serrilhada
      (com a versão grande, pior). Aqui a arte grande é reduzida com cuidado para 1,7x o tamanho em que aparece, uma vez só por tamanho. */
   const NITIDAS = new Map(), nitUlt = new Map(), nitFila = [];
-  let nitAtivas = 0;
+  let nitAtivas = 0, ui0xt = 0;
   function nitFazer() {
     while (nitAtivas < 3 && nitFila.length) {
       const [k, f, w] = nitFila.shift(); nitAtivas++;
@@ -423,14 +423,41 @@
   function nitidez() {
     if (!hist() || AUTO && !/[?&]assistir\b/.test(location.search)) return;
     const L = [...mesa.querySelectorAll('.carta:not(.mini) .c-arte.foto img[data-f]'), ...camada.querySelectorAll('.sobre .carta:not(.z-zoom) .c-arte.foto img[data-f]')].map(e => [e, e.offsetWidth]);
+    nitLista(L);
+  }
+  function nitLista(L) {
     for (const [e, larg] of L) {
-      if (!larg || e.closest('.leitor')) continue;
+      if (!larg || e.closest('.leitor, .xt-grande')) continue;
       const w = Math.min(760, Math.ceil(larg * 1.7 * (devicePixelRatio || 1) / 16) * 16), f = e.dataset.f, k = `${f}@${w}`, N = NITIDAS.get(k);
       e.dataset.nit = k;
       if (N) { if (N.im && e.getAttribute('src') !== N.url) e.src = N.url; }
       else { NITIDAS.set(k, {}); nitFila.push([k, f, w]); }
     }
     nitFazer();
+  }
+  /* v185: o baralho extra abre com todas as artes prontas (antes elas apareciam uma por uma, enquanto as cartas voavam).
+     xtAdianta mede a janela fora da tela e prepara as artes no começo do duelo; xtPronta espera o que ainda faltar, no máximo 1,2 s. */
+  const xtInteiras = new Map();
+  let xtFeito = '';
+  function xtInteira(f) {
+    if (!f || xtInteiras.has(f)) return xtInteiras.get(f);
+    const im = new Image(); im.src = urlArte(f); const p = im.decode().catch(() => { xtInteiras.delete(f); }); p.im = im; xtInteiras.set(f, p); return p;
+  }
+  const xtImagens = cx => [...cx.querySelectorAll('.xt-lista .c-arte.foto img[data-f]')];
+  async function xtPronta(cx, prazo = 1200) {
+    const I = xtImagens(cx); nitLista(I.map(e => [e, e.offsetWidth]));
+    const ate = performance.now() + prazo, chaves = [...new Set(I.map(e => e.dataset.nit).filter(Boolean))];
+    while (performance.now() < ate && chaves.some(k => !(NITIDAS.get(k) || {}).im)) await new Promise(r => setTimeout(r, 25));
+    nitLista(I.map(e => [e, e.offsetWidth])); I.forEach(e => { e.decoding = 'sync'; });
+    await Promise.race([Promise.all(I.map(e => e.decode().catch(() => { }))), new Promise(r => setTimeout(r, Math.max(60, ate - performance.now())))]);
+  }
+  function xtAdianta(P) {
+    if (!P || !hist() || AUTO && !/[?&]assistir\b/.test(location.search)) return;
+    const C = [...(P.extra || []), ...(P.cartorio || [])], k = C.map(c => c.uid).join() + VW(); if (!C.length || k === xtFeito) return; xtFeito = k;
+    const d = document.createElement('div'); d.className = 'sobre hist-pc'; d.setAttribute('aria-hidden', 'true'); d.style.cssText = 'visibility:hidden;pointer-events:none;z-index:-1';
+    d.innerHTML = `<div class="painel xt"><div class="xt-corpo"><div class="xt-lista"><div class="xt-grade">${[...new Map(C.map(c => [c.id, c])).values()].map(c => `<button class="xt-c">${htmlCarta(c, { solta: true })}</button>`).join('')}</div></div></div></div>`;
+    document.body.append(d); const I = xtImagens(d); xtPronta(d, 15000).finally(() => d.remove());
+    I.forEach(e => xtInteira(e.dataset.f));
   }
   // a cópia que voa grande (Sincro, por exemplo) usa a arte inteira
   /* v172: trocar o src recarregava a imagem e a carta ficava em branco por alguns quadros bem na hora do voo (a piscada da Sincro).
@@ -1216,7 +1243,7 @@
     lerCarta(leitorUid);
     if (hist()) manterFlut(); else if (pc()) posFlut();
     RSP.foco();
-    if (hist()) { for (const c of S.todas.values()) c.escudo ? escVistos.add(c.uid) : escVistos.delete(c.uid); linhaHist(); nitidez(); rachasHist(); if (CH) CH.depois(); if (MD) MD.depois(); }
+    if (hist()) { for (const c of S.todas.values()) c.escudo ? escVistos.add(c.uid) : escVistos.delete(c.uid); linhaHist(); nitidez(); rachasHist(); if (CH) CH.depois(); if (MD) MD.depois(); if (!ui0xt) { ui0xt = setTimeout(() => { ui0xt = 0; if (S && !S.fim) xtAdianta(eu()); }, 1500); } }
     // o aviso de escolha fica na faixa do meio (Atacar / Passar a vez): em cima ele cobria a barra do adversário
     const dq = mesa.querySelector('.dica.escolha'), ce = mesa.querySelector('.centro');
     if (dq && ce && !mesa.classList.contains('deitado')) { const r = ce.getBoundingClientRect(), m = mesa.getBoundingClientRect(); dq.style.top = (r.top + r.height / 2 - (getComputedStyle(mesa).transform !== 'none' ? m.top : 0)) + 'px'; dq.classList.add('no-meio'); }
@@ -1232,7 +1259,7 @@
   const urlCampo = id => `campos/${!cel() && CAMPOS_PC.has(id) ? 'pc/' : ''}${id}.jpg?v=${window.CAMPOS_V || VERSAO}`;
   const urlMini = id => `campos/mini/${id}.jpg?v=${window.CAMPOS_V || VERSAO}`;
   // sem Lugar: o tabuleiro escolhido no menu; no automático, a mesa da sala (de dia no tema claro)
-  const CASA_TEMA = { ninja: 'ninVila', heroi: 'herCidade', mar: 'marPorto', oeste: 'oesBodega' }; // v171: os temas novos começam no lugar deles
+  const CASA_TEMA = { ninja: 'ninVila', heroi: 'herCidade', mar: 'marPorto', oeste: 'oesBodega', neve: 'nevCabana' }; // v171: os temas novos começam no lugar deles
   const campoPadrao = () => S && semCap() && (!cfg.tabuleiro || cfg.tabuleiro === 'auto') && CAMPOS.has(CASA_TEMA[cfg.mundo]) ? urlCampo(CASA_TEMA[cfg.mundo]) : urlCampo(cfg.tabuleiro && cfg.tabuleiro !== 'auto' && CAMPOS.has(cfg.tabuleiro) ? cfg.tabuleiro
     : temaClaro() && CAMPOS.has('mesa-dia') ? 'mesa-dia' : 'mesa');
   let campoAtual = null, IM = null; // IM: imersão do Modo História (imersao-historia.js), ligada mais abaixo
@@ -1319,6 +1346,7 @@
       heroi:    { esc: [60, 62, 63, 65, 67, 68, 70], acordes: [0, 5, 2, 6], bpm: 76, sino: 'triangle', pad: 'triangle', luz: 1400 }, // Dó menor, cidade à noite
       mar:      { esc: [55, 57, 59, 62, 64, 67, 69], acordes: [0, 3, 4, 3], bpm: 72, sino: 'triangle', pad: 'sine', luz: 1500, harpa: true }, // Sol maior, porto de manhã
       oeste:    { esc: [57, 59, 60, 62, 64, 66, 67], acordes: [0, 3, 0, 6], bpm: 64, sino: 'triangle', pad: 'triangle', luz: 1250, harpa: true }, // Lá dórico, viola no fim da rua
+      neve:     { esc: [64, 66, 67, 69, 71, 74, 76], acordes: [0, 5, 3, 4], bpm: 58, sino: 'sine', pad: 'triangle', luz: 1350, longe: true }, // Mi menor, neve caindo devagar
     };
     let mus = null;
     const musica = {
@@ -1385,6 +1413,7 @@
       heroi:    { tom: 48, modo: [0, 2, 3, 5, 7, 8, 10], prog: [0, 5, 2, 6], bpm: 112, arp: 'sawtooth', lead: 'square', corte: 1500 },  // Dó menor, perseguição
       mar:      { tom: 55, modo: [0, 2, 4, 5, 7, 9, 10], prog: [0, 6, 3, 4], bpm: 102, arp: 'triangle', lead: 'square', corte: 1600 },  // Sol mixolídio, canção de marinheiro
       oeste:    { tom: 57, modo: [0, 2, 3, 5, 7, 9, 10], prog: [0, 3, 6, 0], bpm: 108, arp: 'triangle', lead: 'triangle', corte: 1450 }, // Lá dórico, galope
+      neve:     { tom: 52, modo: [0, 2, 3, 5, 7, 8, 10], prog: [0, 5, 2, 6], bpm: 94, arp: 'sine', lead: 'triangle', corte: 1300 },  // Mi menor, trenó na descida
     };
     /* v115: várias músicas. Cada mundo toca uma sequência de "canções" (andamento, progressão, levada e tema
        diferentes); a cada 24 compassos passa para a próxima, sem parar a trilha. */
@@ -3339,6 +3368,7 @@
   if (CH && window.NinjaHistoria) window.NinjaHistoria({ GH, MH, CH, M: Motor, rgba, VW, VH, el: elDe });
   if (CH && window.MarHistoria) window.MarHistoria({ GH, MH, CH, M: Motor, rgba, VW, VH, el: elDe });
   if (CH && window.OesteHistoria) window.OesteHistoria({ GH, MH, CH, M: Motor, rgba, VW, VH, el: elDe });
+  if (CH && window.NeveHistoria) window.NeveHistoria({ GH, MH, CH, M: Motor, rgba, VW, VH, el: elDe });
   if (CH && window.HeroiHistoria) window.HeroiHistoria({ GH, MH, CH, M: Motor, rgba, VW, VH, el: elDe });
   if (CH) for (const k of ['eventoFx', 'duelistaFx', 'duelistaPronto', 'termoFx', 'controleFx', 'plateiaFx', 'bisFx', 'sinalFx', 'reforcoFx']) tela[k] = CH[k];
   if (CH) tela.escolherCarta = (L, c, titulo) => hist() ? CH.escolherCarta(L, c, titulo) : L[0];
@@ -4733,7 +4763,7 @@
     if (S && hist()) { d.classList.add('hist-pc'); d.dataset.lugar = mesa.dataset.lugar || ''; } // v161: as janelas do duelo usam a moldura da mesa
     d.innerHTML = html;
     d.dataset.fecha = fechaFora ? '1' : '';
-    if (S && hist()) requestAnimationFrame(nitidez); // v171: Cemitério, baralho extra e escolhas com a arte nítida
+    if (S && hist()) requestAnimationFrame(() => { if (!d.querySelector('.xt')) nitidez(); }); // v171: Cemitério, baralho extra e escolhas com a arte nítida
     { const pn = fechaFora && d.classList.contains('hist-pc') && d.querySelector('.fundo-escuro > .painel'); if (pn) { const x = document.createElement('button'); x.className = 'x-hist'; x.dataset.c = 'fechar'; x.setAttribute('aria-label', 'Fechar'); x.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6 18 18M18 6 6 18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>'; pn.prepend(x); } }
     camada.append(d);
     const fundo = d.firstElementChild, z = d.querySelector('.z-zoom');
@@ -4941,18 +4971,21 @@
     const abre = (uid, nova) => {
       F = S.todas.get(uid); const pode = prontas.includes(F);
       cx.querySelectorAll('[data-xt]').forEach(b => b.classList.toggle('on', b.dataset.xt === uid));
-      det.innerHTML = `<div class="xt-grande">${htmlCarta(F, { solta: true, cls: 'xt-inteira' })}</div>${pode ? `<p class="xt-pede">${esc(pede(F))}</p><button class="bt forte" data-xf>${ic('raio')} ${verbo(F)}</button>` : `<p class="xt-falta">${esc(!disp(F) ? local(F) === 'cemiterio' ? 'Foi para o Cemitério: não volta.' : 'Já está no campo.' : livre && !S.batalha ? podeExtra(P, F) : `Precisa de ${pede(F)}. ${S.batalha ? 'Só fora da batalha.' : 'Só na sua vez.'}`)}</p>`}`;
+      xtInteira(arteDe(F)); det.innerHTML = `<div class="xt-grande">${htmlCarta(F, { solta: true, cls: 'xt-inteira' })}</div>${pode ? `<p class="xt-pede">${esc(pede(F))}</p><button class="bt forte" data-xf>${ic('raio')} ${verbo(F)}</button>` : `<p class="xt-falta">${esc(!disp(F) ? local(F) === 'cemiterio' ? 'Foi para o Cemitério: não volta.' : 'Já está no campo.' : livre && !S.batalha ? podeExtra(P, F) : `Precisa de ${pede(F)}. ${S.batalha ? 'Só fora da batalha.' : 'Só na sua vez.'}`)}</p>`}`;
+      det.querySelectorAll('.xt-grande .c-arte img').forEach(e => { e.decoding = 'sync'; });
       if (nova) det.querySelector('.xt-grande').animate([{ opacity: 0, transform: 'translateY(10px)' }, { opacity: 1, transform: 'none' }], { duration: 170, easing: 'ease-out' });
-      nitidez();
     };
     cx.addEventListener('click', ev => {
       const o = ev.target.closest('[data-xt]');
-      if (o) { ev.stopPropagation(); som.menu(); if (F && F.uid === o.dataset.xt) return amplia(F); return abre(o.dataset.xt, true); }
-      if (ev.target.closest('.xt-grande')) { ev.stopPropagation(); return amplia(F); }
+      // v185 (pedido do Carlos): um clique só seleciona; a carta abre grande com dois cliques seguidos nela
+      if (o) { ev.stopPropagation(); if (duploNa('xt' + o.dataset.xt)) return amplia(F); if (F && F.uid === o.dataset.xt) return; som.menu(); return abre(o.dataset.xt, true); }
+      if (ev.target.closest('.xt-grande')) { ev.stopPropagation(); if (duploNa('xt' + F.uid)) amplia(F); return; }
       if (ev.target.closest('[data-xf]')) { ev.stopPropagation(); fazerExtra(P, F, { uid: F.uid, rola: cx.querySelector('.xt-lista').scrollTop }); }
     });
     abre(volta && G.some(g => g.c.uid === volta.uid) ? volta.uid : G[0].c.uid);
-    if (volta) cx.querySelector('.xt-lista').scrollTop = volta.rola; else abreExtraFx(P, cx);
+    cx.style.visibility = 'hidden';
+    xtPronta(cx).then(() => { if (!cx.isConnected) return; cx.style.visibility = ''; if (!volta) abreExtraFx(P, cx); });
+    if (volta) cx.querySelector('.xt-lista').scrollTop = volta.rola;
   }
   // v181: as cartas saem da pilha do baralho extra e se espalham na janela, uma atrás da outra
   function abreExtraFx(P, cx) {
@@ -4967,7 +5000,8 @@
       e.animate([{ opacity: 0 }, { opacity: 0, offset: .999 }, { opacity: 1 }], { duration: D + atraso, fill: 'backwards' });
       if (r.bottom > topo.bottom + 4) return; // a fileira cortada pela borda só aparece
       // quem voa é uma cópia por cima da janela: a moldura não corta a carta no caminho
-      const k = e.cloneNode(true), f = document.createElement('div');
+      const k = e.cloneNode(true); k.querySelectorAll('img').forEach(im => { im.decoding = 'sync'; });
+      const f = document.createElement('div');
       f.style.cssText = `position:fixed;left:${r.left}px;top:${r.top}px;width:${r.width}px;height:${r.height}px;z-index:5;pointer-events:none;--w:${r.width}px`;
       const jeito = getComputedStyle(e); k.style.filter = jeito.filter; k.style.boxShadow = jeito.boxShadow; // a que não dá para fazer já voa escura
       k.style.setProperty('--w', r.width + 'px'); f.append(k); sobre.append(f);

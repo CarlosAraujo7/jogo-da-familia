@@ -36,7 +36,7 @@ def chave(stem):
 
 
 def usadas():
-    js = ''.join((RAIZ / 'jogo' / f).read_text(encoding='utf-8') for f in ('cartas.js', 'cartas-historia.js', 'cartas-historia-espaco.js', 'cartas-historia-musica.js', 'cartas-temas.js', 'cartas-historia-heroi.js', 'cartas-historia-ninja.js', 'cartas-mar.js', 'cartas-oeste.js', 'cartas-mesa.js') if (RAIZ / 'jogo' / f).exists())
+    js = ''.join((RAIZ / 'jogo' / f).read_text(encoding='utf-8') for f in ('cartas.js', 'cartas-historia.js', 'cartas-historia-espaco.js', 'cartas-historia-musica.js', 'cartas-temas.js', 'cartas-historia-heroi.js', 'cartas-historia-ninja.js', 'cartas-mar.js', 'cartas-oeste.js', 'cartas-neve.js', 'cartas-mesa.js') if (RAIZ / 'jogo' / f).exists())
     nomes = set()
     for campo in re.findall(r"foto(?:B|H)?: (\[[^\]]*\]|'[^']*')", js):
         nomes.update(chave(n) for n in re.findall(r"'([^']+)'", campo))
@@ -47,7 +47,7 @@ def versao(*pastas):
     """Muda só quando alguma imagem da pasta muda: o celular não baixa tudo de novo a cada versão do jogo."""
     h = hashlib.sha1()
     for pasta in pastas:
-        for f in sorted(pasta.glob('*.jpg')):
+        for f in sorted([*pasta.glob('*.jpg'), *pasta.glob('*.webp')]):
             h.update(f.name.encode() + f.read_bytes())
     return h.hexdigest()[:8]
 
@@ -77,7 +77,7 @@ def chefes():
 
 def temas():
     """v171: os temas novos (jogo/cartas-temas.js) montam o nome da arte no código; quem responde é o node: [todas, as de tela cheia]."""
-    js = ("globalThis.window=globalThis;for(const f of ['cartas','cartas-historia','cartas-historia-espaco','cartas-historia-musica','cartas-temas','cartas-historia-heroi','cartas-historia-ninja','cartas-mar','cartas-oeste','cartas-mesa'])require('./jogo/'+f+'.js');"
+    js = ("globalThis.window=globalThis;for(const f of ['cartas','cartas-historia','cartas-historia-espaco','cartas-historia-musica','cartas-temas','cartas-historia-heroi','cartas-historia-ninja','cartas-mar','cartas-oeste','cartas-neve','cartas-mesa'])require('./jogo/'+f+'.js');"
           "const m=c=>MUNDOS_PC[c.mundo],T=[...Object.values(CARTAS),...Object.values(FICHAS),...Object.values(SINCROS)].filter(m).concat(Object.values(FUSOES_MESA)).flatMap(c=>c.foto);"
           "console.log(JSON.stringify([T,Object.keys(GOLPES_TEMAS).filter(i=>GOLPES_TEMAS[i].chefe).flatMap(i=>(CARTAS[i]||SINCROS[i]).foto)]))")
     t, g = json.loads(subprocess.run(['node', '-e', js], cwd=RAIZ, capture_output=True, text=True, encoding='utf-8', check=True).stdout)
@@ -148,6 +148,20 @@ def tres_rostos(img, i):
     return lado, i * col + (col - lado) // 2, max(0, min(h - lado, topo - round(lado * .06)))
 
 
+def lista_campos():
+    PC, RE = CAMPOS / 'pc', RAIZ / 'jogo' / 'reacoes'
+    # escrita também pelo --rostos: rosto novo fora da lista não aparece no jogo
+    (CAMPOS / 'lista.js').write_text(
+        '/* Gerado por ferramentas/artes_jogo.py: cenários do tabuleiro em jogo/campos/. */\n'
+        'window.CAMPOS_SITE = ' + json.dumps(sorted(f.stem for f in CAMPOS.glob('*.jpg'))) + ';\n'
+        'window.CAMPOS_V = ' + json.dumps(versao(CAMPOS, PC, RE)) + ';\n'
+        'window.CAMPOS_PC = ' + json.dumps(sorted(f.stem for f in PC.glob('*.jpg'))) + ';\n'
+        'window.REACOES = ' + json.dumps(sorted(f.stem for f in RE.glob('*.jpg'))) + ';\n'
+        'window.CORPOS = ' + json.dumps(sorted(f.stem for f in RE.glob('corpo-*.webp'))) + ';\n'
+        'window.ROSTOS = ' + json.dumps(sorted(f.stem[6:] for f in RE.glob('rosto-*.webp'))) + ';\n'
+        'window.BUSTOS = ' + json.dumps(sorted(f.stem for f in RE.glob('busto-*.webp'))) + ';\n', encoding='utf-8')
+
+
 def campos():
     """Cenários do tabuleiro: só acrescenta ou troca (nunca apaga os que já estão no site)."""
     CAMPOS.mkdir(parents=True, exist_ok=True)
@@ -206,14 +220,14 @@ def campos():
     # v126: Carlos e Virna de corpo inteiro (corpo-<quem>-<bem|mal>-<jeito>), gerados em fundo verde: tira o verde
     import numpy as np
     for arq in arquivos():
-        m = re.match(r'(corpo-(?:espaco-|musica-|heroi-|ninja-|mar-|oeste-)?[a-z]+-(?:bem|mal)-[a-z]+)\.(png|jpe?g)$', arq.name)
+        m = re.match(r'(corpo-(?:espaco-|musica-|heroi-|ninja-|mar-|oeste-|neve-)?[a-z]+-(?:bem|mal)-[a-z]+)\.(png|jpe?g)$', arq.name)
         if not arq.is_file() or not m:
             continue
         alvo = RE / (m.group(1) + '.webp')
         if alvo.exists() and alvo.stat().st_mtime >= arq.stat().st_mtime:
             continue
-        if m.group(1).startswith(('corpo-heroi-', 'corpo-ninja-', 'corpo-mar-', 'corpo-oeste-')):  # a capa do vilão é verde: só sai o verde do fundo
-            img = sem_fundo(Image.open(arq), 'corpo-oeste-' in arq.name)
+        if m.group(1).startswith(('corpo-heroi-', 'corpo-ninja-', 'corpo-mar-', 'corpo-oeste-', 'corpo-neve-')):  # a capa do vilão é verde: só sai o verde do fundo
+            img = sem_fundo(Image.open(arq), any(k in arq.name for k in ('corpo-oeste-', 'corpo-neve-')))
         else:
             a = np.asarray(Image.open(arq).convert('RGB')).astype(np.float32)
             r, g, b = a[..., 0], a[..., 1], a[..., 2]
@@ -288,15 +302,7 @@ def campos():
             im = Image.open(f)
             im.resize((150, round(im.height * 150 / im.width)), Image.LANCZOS).save(mini, quality=72, optimize=True)
     feitos = sorted(f.stem for f in CAMPOS.glob('*.jpg'))
-    (CAMPOS / 'lista.js').write_text(
-        '/* Gerado por ferramentas/artes_jogo.py: cenários do tabuleiro em jogo/campos/. */\n'
-        'window.CAMPOS_SITE = ' + json.dumps(feitos) + ';\n'
-        'window.CAMPOS_V = ' + json.dumps(versao(CAMPOS, PC)) + ';\n'
-        'window.CAMPOS_PC = ' + json.dumps(sorted(f.stem for f in PC.glob('*.jpg'))) + ';\n'
-        'window.REACOES = ' + json.dumps(sorted(f.stem for f in RE.glob('*.jpg'))) + ';\n'
-        'window.CORPOS = ' + json.dumps(sorted(f.stem for f in RE.glob('corpo-*.webp'))) + ';\n'
-        'window.ROSTOS = ' + json.dumps(sorted(f.stem[6:] for f in RE.glob('rosto-*.webp'))) + ';\n'
-        'window.BUSTOS = ' + json.dumps(sorted(f.stem for f in RE.glob('busto-*.webp'))) + ';\n', encoding='utf-8')
+    lista_campos()
     print(f'{len(feitos)} cenários em {CAMPOS}:', ', '.join(feitos))
 
 
@@ -425,6 +431,26 @@ ROSTOS = {
     'mar-virna-mal-dor': ('corpo-mar-virna-mal-dor', 453, 321, 265),
     'mar-virna-mal-susto': ('corpo-mar-virna-mal-susto', 413, 382, 250),
     'mar-virna-mal-vitoria': ('corpo-mar-virna-mal-vitoria', 387, 303, 275),
+    'neve-carlos-bem-calma': ('ficha-neve-carlos', 443, 208, 250),
+    'neve-carlos-mal-calma': ('ficha-neve-carlos-mal', 428, 245, 250),
+    'neve-virna-bem-calma': ('ficha-neve-virna', 421, 245, 240),
+    'neve-virna-mal-calma': ('ficha-neve-virna-mal', 421, 232, 245),
+    'neve-carlos-bem-ataque': ('corpo-neve-carlos-bem-ataque', 403, 359, 227),
+    'neve-carlos-bem-dor': ('corpo-neve-carlos-bem-dor', 457, 328, 227),
+    'neve-carlos-bem-susto': ('corpo-neve-carlos-bem-susto', 394, 334, 227),
+    'neve-carlos-bem-vitoria': ('corpo-neve-carlos-bem-vitoria', 403, 302, 252),
+    'neve-carlos-mal-ataque': ('corpo-neve-carlos-mal-ataque', 400, 391, 227),
+    'neve-carlos-mal-dor': ('corpo-neve-carlos-mal-dor', 284, 365, 239),
+    'neve-carlos-mal-susto': ('corpo-neve-carlos-mal-susto', 356, 378, 227),
+    'neve-carlos-mal-vitoria': ('corpo-neve-carlos-mal-vitoria', 384, 328, 271),
+    'neve-virna-bem-ataque': ('corpo-neve-virna-bem-ataque', 400, 315, 214),
+    'neve-virna-bem-dor': ('corpo-neve-virna-bem-dor', 277, 309, 227),
+    'neve-virna-bem-susto': ('corpo-neve-virna-bem-susto', 356, 359, 220),
+    'neve-virna-bem-vitoria': ('corpo-neve-virna-bem-vitoria', 378, 284, 239),
+    'neve-virna-mal-ataque': ('corpo-neve-virna-mal-ataque', 397, 309, 214),
+    'neve-virna-mal-dor': ('corpo-neve-virna-mal-dor', 324, 321, 220),
+    'neve-virna-mal-susto': ('corpo-neve-virna-mal-susto', 410, 321, 214),
+    'neve-virna-mal-vitoria': ('corpo-neve-virna-mal-vitoria', 378, 246, 252),
     'oeste-carlos-bem-calma': ('ficha-oeste-carlos', 433, 210, 245),
     'oeste-carlos-mal-calma': ('ficha-oeste-carlos-mal', 460, 275, 245),
     'oeste-virna-bem-calma': ('ficha-oeste-virna', 426, 215, 240),
@@ -472,13 +498,13 @@ def rostos():
     L = 184
     for nome, (origem, x, y, lado) in ROSTOS.items():
         f = RE / (origem + '.webp')
-        inteira = origem.startswith(('corpo-espaco-', 'corpo-musica-', 'corpo-heroi-', 'corpo-ninja-', 'corpo-mar-', 'corpo-oeste-', 'ficha-'))
+        inteira = origem.startswith(('corpo-espaco-', 'corpo-musica-', 'corpo-heroi-', 'corpo-ninja-', 'corpo-mar-', 'corpo-oeste-', 'corpo-neve-', 'ficha-'))
         if inteira or not f.exists():
             f = next((a for a in arquivos() if a.stem == origem), None)
         if not f:
             print('Rosto sem origem:', nome, origem)
             continue
-        img = sem_cinza(Image.open(f)) if origem.startswith('ficha-') else sem_fundo(Image.open(f), 'corpo-oeste-' in origem) if inteira else Image.open(f).convert('RGBA')
+        img = sem_cinza(Image.open(f)) if origem.startswith('ficha-') else sem_fundo(Image.open(f), any(k in origem for k in ('corpo-oeste-', 'corpo-neve-'))) if inteira else Image.open(f).convert('RGBA')
         m = lado // 2
         # fundo do retrato: azul-noite no bem, vinho escuro no mal, mais claro atrás da cabeça
         c1, c2 = ((74, 104, 156), (18, 26, 46)) if '-bem-' in nome else ((122, 48, 84), (26, 14, 30))
@@ -589,6 +615,7 @@ def golpes():
 if __name__ == '__main__':
     if '--rostos' in sys.argv:
         rostos()
+        lista_campos()
         sys.exit()
     if SO:
         main()

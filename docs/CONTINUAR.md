@@ -4,6 +4,7 @@
 
 Leia antes: `CLAUDE.md` (leis e histórico de cada versão), `docs/PEDIDOS-CARLOS.md` (tudo o que ele pediu) e `docs/HISTORIA.md` (as campanhas).
 
+- **v185 (28/12/2026, `?v=256`, no site desde 29/12/2026, com o sim do Carlos):** baralho extra com movimento, sem carregar carta por carta, e dois cliques para ampliar; 8ª era, "O Cobertor Curto" (mundo `neve`): completa: código, equilíbrio, as artes todas (PARTE 23) e o baralho Inverno no menu. **Falta:** o Carlos ver a era e aprovar os textos.
 - **v184 (28/12/2026, `?v=255`, publicada em 28/12):** saíram as Fusões `portaria` e `duplaSofrencia`; cenas e vídeos em 1920 x 1080 (`ferramentas/nitidez.py`, rodar sempre depois do `artes_jogo.py`); 7ª era, "A Última Rede na Sombra" (mundo `oeste`), completa: código, equilíbrio, as 128 artes e o baralho Faroeste no menu. Conferida no computador, no celular e na mesa de 4. **Falta:** o Carlos ver a era e aprovar os textos.
 - **v183 (28/12/2026, `?v=253`, no site desde 28/12/2026, na `?v=255`, com o sim do Carlos):** 13 Fusões novas, equilíbrio, baralho extra sem clarear e as artes da 6ª era. Detalhes em "Feito na v183" no `CLAUDE.md`. Próximo passo natural: a 7ª era.
 - **v182 (28/12/2026, `?v=250`, no site desde 28/12/2026, na `?v=255`, com o sim do Carlos):** 6ª era, "Sorvete ou Feijão?", e o baralho Piratas em todos os duelos. Detalhes em "Feito na v182" no `CLAUDE.md`.

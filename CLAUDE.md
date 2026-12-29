@@ -366,6 +366,11 @@ Feito na v184 (28/12/2026, `?v=255`), pelo pedido do Carlos (Fusões sem sentido
 - **7ª era, "A Última Rede na Sombra" (mundo `oeste`, O Oeste do Meio-Dia):** `historia/campanha-oeste.js`, `jogo/cartas-oeste.js`, `jogo/oeste-historia.js`, `jogo/golpes/desenhos-oeste.js`. Sem regra própria e **sem armas de fogo**. O baralho Faroeste vale em todos os duelos.
 - **Rostos de uma era nova:** além das poses, `ROSTOS` no `artes_jogo.py` precisa do jeito `calma` (sai da ficha). Sem ele, o painel do duelo mostra a carta inteira em miniatura.
 
+Feito na v185 (28/12/2026, `?v=256`), pelos pedidos do Carlos (continuar o modo história; baralho extra com movimento, sem carregar carta por carta, e dois cliques para ampliar):
+- **Baralho extra:** a pilha sobe com o mouse; a janela só aparece com todas as artes prontas (`xtPronta`, adiantadas por `xtAdianta`); **um clique só seleciona, dois cliques seguidos ampliam** (`duploNa`), e só o botão faz a Sincro ou o Casamento.
+- **8ª era, "O Cobertor Curto" (mundo `neve`, O Inverno de Cem Domingos):** `historia/campanha-neve.js`, `jogo/cartas-neve.js`, `jogo/neve-historia.js`, `jogo/golpes/desenhos-neve.js`. Sem regra própria. O baralho vale em todos os duelos.
+- **Cenário largo do Gemini:** baixar pelo menu da imagem e rodar `python -I -X utf8 acervo/largos.py <mundo>`, que descobre qual é qual.
+
 **Cenas da história (20/12/2026):** cenas animadas da própria história (não de cenário), na abertura de cada capítulo e maiores no meio do duelo. **Nelas aparecem só o Carlos e a Virna**: nunca Pedro, Milena nem outra pessoa. Prompts em `acervo/PROMPTS-CENAS.txt`.
 Pendente (lista completa em `docs/PEDIDOS-CARLOS.md`):
 - A especificação pedia giro no meio do voo para a carta baixada; ficou sem giro, porque ele pediu isso direto.

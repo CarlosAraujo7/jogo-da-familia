@@ -389,3 +389,5 @@ Não mexer, a não ser que o Carlos libere.
 - [x] Tirar as Fusões que não fazem sentido (28/12): as duas saíram. v184.
 - [ ] Cenas e vídeos em tela cheia com qualidade ruim (28/12): cenas e vídeos refeitos em 1920 x 1080; falta o Carlos dizer se a qualidade ficou boa. v184.
 - [x] Outra história (28/12): 7ª era, "A Última Rede na Sombra", com todas as artes. v184; falta o Carlos ver e aprovar os textos.
+- [x] Baralho extra (28/12): a pilha se mexe com o mouse, a janela abre com todas as cartas prontas, um clique seleciona e dois cliques seguidos ampliam. v185.
+- [x] Continuar aumentando o Modo História (28/12): 8ª era, "O Cobertor Curto". v185; artes completas em 28/12; falta o Carlos aprovar os textos.

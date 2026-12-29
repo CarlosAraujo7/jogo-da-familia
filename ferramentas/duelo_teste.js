@@ -6,7 +6,7 @@
 const path = require('path');
 globalThis.window = globalThis;
 const raiz = path.join(__dirname, '..', 'jogo');
-for (const f of ['artes/lista.js', 'cartas.js', 'cartas-historia.js', 'cartas-historia-espaco.js', 'cartas-historia-musica.js', 'cartas-temas.js', 'cartas-historia-heroi.js', 'cartas-historia-ninja.js', 'cartas-mar.js', 'cartas-oeste.js', 'cartas-mesa.js', 'baralhos.js', 'decks.js', 'motor.js', 'regras-historia.js']) { try { require(path.join(raiz, f)); } catch (e) { if (f === 'motor.js' || f === 'cartas.js') throw e; } }
+for (const f of ['artes/lista.js', 'cartas.js', 'cartas-historia.js', 'cartas-historia-espaco.js', 'cartas-historia-musica.js', 'cartas-temas.js', 'cartas-historia-heroi.js', 'cartas-historia-ninja.js', 'cartas-mar.js', 'cartas-oeste.js', 'cartas-neve.js', 'cartas-mesa.js', 'baralhos.js', 'decks.js', 'motor.js', 'regras-historia.js']) { try { require(path.join(raiz, f)); } catch (e) { if (f === 'motor.js' || f === 'cartas.js') throw e; } }
 globalThis.mundoPronto = () => true; // aqui as artes não importam
 const M = globalThis.Motor;
 const semente0 = +(process.argv[2] || 1), n = +(process.argv[3] || 2), partidas = +(process.argv[4] || 1);

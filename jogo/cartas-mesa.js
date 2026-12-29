@@ -50,6 +50,7 @@
     herTelhado: F('Virna e Amora, a Patrulha do Telhado', 6, 2300, 2300, 'bicho', '🌙', 'telhado', ['Virna', 'Amora'], { quando: 'entrar', fx: 'devolver', alvo: 'parenteAdv', texto: 'Ao entrar: miaram do alto. 1 Personagem de adversário volta para a mão.' }, 'Uma combate o crime. A outra derruba os vasos.', { mundo: 'heroi', deOnde: 'de Russópolis' }),
     marPote: F('Carlos e Virna, Duas Colheres e um Pote', 7, 2500, 2700, 'amor', '🍨', 'pote', ['Carlos', 'Virna'], { quando: 'entrar', fx: 'curar', n: 1200, texto: 'Ao entrar: era sorvete mesmo. Recupere 1200 de Paciência.' }, 'O último foi dividido. A colher maior, não.', casal('mar', 'do Mar')),
     oesRedeDois: F('Carlos e Virna, Dois na Mesma Rede', 7, 2500, 2600, 'amor', '🌳', 'rede-dois', ['Carlos', 'Virna'], { quando: 'entrar', fx: 'semBatalha', texto: 'Ao entrar: pediram silêncio. No próximo turno do adversário, ninguém dele ataca.' }, 'O gancho rangeu. Eles fingiram que era o vento.', casal('oeste', 'do Oeste')),
+    nevConchinha: F('Carlos e Virna, a Conchinha', 7, 2500, 2600, 'amor', '🛌', 'conchinha', ['Carlos', 'Virna'], { quando: 'entrar', fx: 'buffTodos', n: 500, texto: 'Ao entrar: esquentou para todo mundo. Seus Personagens ganham 500 de ATQ até o fim do turno.' }, 'Ele está com frio no pé. Ela sabe por quê.', casal('neve', 'do Inverno')),
   });
   // carta que só existe nesta mesa (o "mundo" próprio a deixa fora dos sorteios de sempre)
   Object.assign(window.CARTAS, {

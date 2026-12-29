@@ -39,6 +39,11 @@
   --cx1: rgba(74, 45, 25, .94); --cx2: rgba(32, 19, 11, .97); --bt1: #774621; --bt2: #3c220f; --fo1: #b9482a; --fo2: #4c1b10;
   --h1a: #fff4da; --h1b: #f3bf74; --h1c: #a85a28;
   --nv1: rgba(82, 50, 28, .93); --nv2: rgba(36, 22, 12, .72); --nh1: rgba(112, 68, 36, .95); --nh2: rgba(52, 31, 16, .78); --nf1: rgba(180, 70, 42, .95); --nf2: rgba(74, 27, 17, .82); }
+/* campanha 8, o Inverno de Cem Domingos: azul de noite com neve, lã vermelha e luz de brasa */
+[data-mundo="neve"] { --ouro: #e6b27a; --ouro2: #ffe9cc; --our: 230 178 122; --luz: 255 226 190; --esc: 8 14 22; --bt-txt: #f7f1e8; --txt: #f0f4f8; --txt2: rgba(226, 235, 244, .8);
+  --cx1: rgba(38, 57, 76, .94); --cx2: rgba(15, 24, 35, .97); --bt1: #3b5b78; --bt2: #1a2b3c; --fo1: #b5452f; --fo2: #4a1a13;
+  --h1a: #ffffff; --h1b: #dfeaf4; --h1c: #8fa9c0;
+  --nv1: rgba(42, 64, 86, .93); --nv2: rgba(18, 29, 41, .72); --nh1: rgba(58, 87, 114, .95); --nh2: rgba(25, 40, 56, .78); --nf1: rgba(176, 68, 46, .95); --nf2: rgba(70, 26, 19, .82); }
 * { box-sizing: border-box; }
 html, body { margin: 0; min-height: 100%; }
 /* barras de rolagem finas e na cor da campanha (a padrão é uma faixa branca) */
@@ -405,3 +410,4 @@ html[data-mundo="heroi"] .resultado { font-style: normal; }
 html[data-mundo="ninja"] body { background: #0c110b; }
 html[data-mundo="mar"] body { background: #07151e; }
 html[data-mundo="oeste"] body { background: #180e07; }
+html[data-mundo="neve"] body { background: #0b131c; }
