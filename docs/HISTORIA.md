@@ -254,6 +254,16 @@ Mais adiante ainda, o mundo virou mar, e todo mundo procura um pote de sorvete l
 - Artes na PARTE 24 de `acervo/PROMPTS-HISTORIA.txt`. Medido com 350 duelos por capítulo, dos dois lados: o bem vence de 40% a 63%.
 - Textos, nomes e falas são inventados, e o Carlos aprovou em 29/12/2026.
 
+## A décima era: "A Esponja de Ouro" (O Olimpo da Louça Suja, v187, 29/12/2026)
+
+- Depois do primeiro almoço do mundo ninguém lavou a louça: a pilha virou um monte, e o monte virou o Olimpo. Quem segura a Esponja de Ouro decide de quem é a vez de lavar.
+- Capítulos: `banquete`, `labirinto` / `lete`, `oraculo` / `corrida` / `cavalo`, `pia` / `julgamento` / `hidra`; seis finais. Sem regra própria.
+- Arquivos: `historia/campanha-olimpo.js`, `jogo/cartas-olimpo.js` (`oli...` é a coleção, `louca...` é a campanha), `jogo/olimpo-historia.js`, `jogo/golpes/desenhos-olimpo.js`. Contas novas em `EVENTOS`: `esqueci`, `curvafechada`, `cavaloabriu`, `balanca` e `goteira`.
+- Paródia de mitologia, sem chamar ninguém da família de deus.
+- Textos, nomes e falas são inventados, e o Carlos aprovou em 01/01/2027. Artes todas prontas.
+- Enquanto um cenário não está pintado, vale o `reserva` do capítulo e, nas passagens, `CAMPOS_RESERVA`.
+- Equilíbrio com 1000 duelos por capítulo, dos dois lados: o bem vence de 43% a 61%.
+
 ## O portal entre as eras (v186)
 
 - No fim de cada era, os dois ficam diante de um portal com a cara daquele mundo e o próximo lugar girando dentro. Clicar, tocar ou Enter atravessa; "Ver o tabuleiro" volta ao mapa, onde o portal também aparece pequeno, no fim do caminho.

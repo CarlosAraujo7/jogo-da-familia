@@ -61,7 +61,7 @@
   const ladoDe = nome => nome === E.bem ? 'bem' : 'mal';
   const quemDe = lado => lado === 'bem' ? E.bem : outro(E.bem);
   const versao = (bem = E ? E.bem : 'Carlos') => bem === 'Carlos' ? 'c' : 'v';
-  const cenarioUrl = id => LARGOS.has(id) ? `../jogo/campos/pc/${id}.jpg?v=${cv}` : `../jogo/campos/${id}.jpg?v=${cv}`;
+  const RESERVAS = window.CAMPOS_RESERVA || {}, cenarioUrl = i => { const id = !temCenario(i) && RESERVAS[i] || i; return LARGOS.has(id) ? `../jogo/campos/pc/${id}.jpg?v=${cv}` : `../jogo/campos/${id}.jpg?v=${cv}`; };
   const temCenario = id => (window.CAMPOS_SITE || []).includes(id) || LARGOS.has(id);
   const fundoDe = f => { fundo.style.backgroundImage = `url("${f}")`; };
   // o desenho de corpo inteiro (a fantasia guarda sem o mundo no nome; as outras campanhas, com ele)

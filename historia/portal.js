@@ -14,6 +14,7 @@ window.PORTAL = (() => {
     oeste: { forma: 'palha', cores: ['#e0b56c', '#c98d4a', '#f0dcae'], giro: 1.8, onda: .008 },
     neve: { forma: 'floco', cores: ['#ffffff', '#dcecf6', '#b7d3e6'], giro: 1.9, onda: .006 },
     pedra: { forma: 'brasa', cores: ['#d9703a', '#f0b25a', '#8a4a30'], giro: 2.0, onda: .010 },
+    olimpo: { forma: 'bolha', cores: ['#ffffff', '#cfe4f4', '#f3d98e'], giro: 2.4, onda: .012 },
   };
   const calmo = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
   const VS = 'attribute vec2 p;varying vec2 v;void main(){v=p;gl_Position=vec4(p,0.,1.);}';

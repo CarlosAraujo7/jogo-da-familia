@@ -3780,6 +3780,16 @@ body[data-mundo-h="neve"] { --couro: #2f4a60, #14212d; --faixa: rgba(38, 62, 82,
 :is(.mesa.pc.hist, .sobre.hist-pc)[data-lugar="pedra-circulo"] { --pl-a: #4c5240; --pl-b: #31352a; --pl-c: #1a1c16; --pl-fio: 250, 242, 206; }
 :is(.mesa.pc.hist, .sobre.hist-pc)[data-lugar="pedra-cometa"] { --pl-a: #3a3c5a; --pl-b: #25273c; --pl-c: #141520; --pl-fio: 236, 236, 255; }
 body[data-mundo-h="pedra"] { --couro: #5a4328, #261b10; --faixa: rgba(78, 60, 34, .95), rgba(30, 23, 13, .8); --faixa-cap: rgba(26, 20, 11, .3), rgba(72, 55, 31, .97) 22%, rgba(72, 55, 31, .97) 78%, rgba(26, 20, 11, .3); }
+:is(.mesa.pc.hist, .sobre.hist-pc)[data-lugar="oliSalao"] { --pl-a: #6a5f4a; --pl-b: #463e30; --pl-c: #25211a; --pl-fio: 255, 240, 206; }
+:is(.mesa.pc.hist, .sobre.hist-pc)[data-lugar="oliRio"] { --pl-a: #4a5a50; --pl-b: #303c36; --pl-c: #191f1c; --pl-fio: 232, 240, 220; }
+:is(.mesa.pc.hist, .sobre.hist-pc)[data-lugar="olimpo-labirinto"] { --pl-a: #644f38; --pl-b: #423425; --pl-c: #231b13; --pl-fio: 255, 232, 194; }
+:is(.mesa.pc.hist, .sobre.hist-pc)[data-lugar="olimpo-oraculo"] { --pl-a: #5a4a62; --pl-b: #3b3041; --pl-c: #1f1923; --pl-fio: 246, 232, 252; }
+:is(.mesa.pc.hist, .sobre.hist-pc)[data-lugar="olimpo-corrida"] { --pl-a: #6b5134; --pl-b: #463522; --pl-c: #251c12; --pl-fio: 255, 232, 190; }
+:is(.mesa.pc.hist, .sobre.hist-pc)[data-lugar="olimpo-cavalo"] { --pl-a: #3f5b6a; --pl-b: #293c47; --pl-c: #151f25; --pl-fio: 232, 244, 252; }
+:is(.mesa.pc.hist, .sobre.hist-pc)[data-lugar="olimpo-pia"] { --pl-a: #4a6273; --pl-b: #30414d; --pl-c: #192228; --pl-fio: 240, 248, 255; }
+:is(.mesa.pc.hist, .sobre.hist-pc)[data-lugar="olimpo-tribunal"] { --pl-a: #5c5a56; --pl-b: #3c3b38; --pl-c: #1f1f1d; --pl-fio: 252, 246, 228; }
+:is(.mesa.pc.hist, .sobre.hist-pc)[data-lugar="olimpo-hidra"] { --pl-a: #35565a; --pl-b: #23393c; --pl-c: #121e20; --pl-fio: 226, 246, 244; }
+body[data-mundo-h="olimpo"] { --couro: #365a80, #16273b; --faixa: rgba(46, 76, 108, .95), rgba(17, 30, 45, .8); --faixa-cap: rgba(15, 26, 39, .3), rgba(42, 70, 100, .97) 22%, rgba(42, 70, 100, .97) 78%, rgba(15, 26, 39, .3); }
 
 /* v185: baralho, baralho extra e Cemitério se levantam com o mouse (o translate já é usado para o lugar de cada pilha, por isso o transform) */
 @media (hover: hover) and (pointer: fine) {

@@ -381,6 +381,8 @@ Feito na v186 (29/12/2026, `?v=262`), pelos pedidos do Carlos (interface com a p
 - **9ª era, "O Primeiro Domingo" (mundo `pedra`, A Idade da Segunda-Feira):** `historia/campanha-pedra.js`, `jogo/cartas-pedra.js`, `jogo/pedra-historia.js`, `jogo/golpes/desenhos-pedra.js`. Sem regra própria. Baralho novo, Pré-História, em todos os duelos. Todas as artes prontas (PARTE 24 de `acervo/PROMPTS-HISTORIA.txt`). A capa da Virna vilã é verde: no recorte, `pedra-virna-mal` não passa pela limpeza de verde.
 - Baralho pronto que muda sozinho com carta nova: compare `node ferramentas/equilibrio_teste.js 200 77 <baralho> mistura` antes e depois (o `d-mestres` tinha caído para 24%; voltou a 45%).
 
+Feito na v187 (29/12/2026, `?v=264`, publicada em 01/01/2027, com os textos aprovados por ele): **10ª era, "A Esponja de Ouro" (mundo `olimpo`, O Olimpo da Louça Suja):** `historia/campanha-olimpo.js`, `jogo/cartas-olimpo.js`, `jogo/olimpo-historia.js`, `jogo/golpes/desenhos-olimpo.js`. Sem regra própria. Baralho Olimpo em todos os duelos e a Fusão `oliAbraco`. Artes: todas as 131 prontas e no jogo desde 01/01/2027. PARTE 27 de `acervo/PROMPTS-HISTORIA.txt`, com `acervo/pacote27.py`; o portal está na PARTE 25.
+
 **Cenas da história (20/12/2026):** cenas animadas da própria história (não de cenário), na abertura de cada capítulo e maiores no meio do duelo. **Nelas aparecem só o Carlos e a Virna**: nunca Pedro, Milena nem outra pessoa. Prompts em `acervo/PROMPTS-CENAS.txt`.
 Pendente (lista completa em `docs/PEDIDOS-CARLOS.md`):
 - A especificação pedia giro no meio do voo para a carta baixada; ficou sem giro, porque ele pediu isso direto.

@@ -49,6 +49,11 @@
   --cx1: rgba(66, 54, 38, .94); --cx2: rgba(28, 22, 15, .97); --bt1: #5f6a34; --bt2: #2c3318; --fo1: #b8502a; --fo2: #4b1e10;
   --h1a: #fff6de; --h1b: #ecc684; --h1c: #96672f;
   --nv1: rgba(70, 58, 40, .93); --nv2: rgba(31, 25, 17, .72); --nh1: rgba(98, 82, 54, .95); --nh2: rgba(44, 36, 24, .78); --nf1: rgba(178, 78, 40, .95); --nf2: rgba(72, 30, 16, .82); }
+/* campanha 10, o Olimpo da Louça Suja: ouro, mármore e azul de céu */
+[data-mundo="olimpo"] { --ouro: #e8bd57; --ouro2: #fff0bf; --our: 232 189 87; --luz: 255 238 190; --esc: 9 16 26; --bt-txt: #fffaf0; --txt: #f7f5ef; --txt2: rgba(230, 234, 240, .82);
+  --cx1: rgba(38, 58, 82, .94); --cx2: rgba(14, 24, 37, .97); --bt1: #33689a; --bt2: #173350; --fo1: #a8472f; --fo2: #451a12;
+  --h1a: #ffffff; --h1b: #f3dc9c; --h1c: #a17a30;
+  --nv1: rgba(42, 64, 90, .93); --nv2: rgba(16, 27, 42, .72); --nh1: rgba(58, 88, 122, .95); --nh2: rgba(22, 38, 58, .78); --nf1: rgba(168, 74, 48, .95); --nf2: rgba(66, 26, 18, .82); }
 * { box-sizing: border-box; }
 html, body { margin: 0; min-height: 100%; }
 /* barras de rolagem finas e na cor da campanha (a padrão é uma faixa branca) */
@@ -417,3 +422,4 @@ html[data-mundo="mar"] body { background: #07151e; }
 html[data-mundo="oeste"] body { background: #180e07; }
 html[data-mundo="neve"] body { background: #0b131c; }
 html[data-mundo="pedra"] body { background: #15100a; }
+html[data-mundo="olimpo"] body { background: #0c1520; }

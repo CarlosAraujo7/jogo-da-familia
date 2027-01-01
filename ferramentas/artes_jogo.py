@@ -36,7 +36,7 @@ def chave(stem):
 
 
 def usadas():
-    js = ''.join((RAIZ / 'jogo' / f).read_text(encoding='utf-8') for f in ('cartas.js', 'cartas-historia.js', 'cartas-historia-espaco.js', 'cartas-historia-musica.js', 'cartas-temas.js', 'cartas-historia-heroi.js', 'cartas-historia-ninja.js', 'cartas-mar.js', 'cartas-oeste.js', 'cartas-neve.js', 'cartas-pedra.js', 'cartas-mesa.js') if (RAIZ / 'jogo' / f).exists())
+    js = ''.join((RAIZ / 'jogo' / f).read_text(encoding='utf-8') for f in ('cartas.js', 'cartas-historia.js', 'cartas-historia-espaco.js', 'cartas-historia-musica.js', 'cartas-temas.js', 'cartas-historia-heroi.js', 'cartas-historia-ninja.js', 'cartas-mar.js', 'cartas-oeste.js', 'cartas-neve.js', 'cartas-pedra.js', 'cartas-olimpo.js', 'cartas-mesa.js') if (RAIZ / 'jogo' / f).exists())
     nomes = set()
     for campo in re.findall(r"foto(?:B|H)?: (\[[^\]]*\]|'[^']*')", js):
         nomes.update(chave(n) for n in re.findall(r"'([^']+)'", campo))
@@ -77,7 +77,7 @@ def chefes():
 
 def temas():
     """v171: os temas novos (jogo/cartas-temas.js) montam o nome da arte no código; quem responde é o node: [todas, as de tela cheia]."""
-    js = ("globalThis.window=globalThis;for(const f of ['cartas','cartas-historia','cartas-historia-espaco','cartas-historia-musica','cartas-temas','cartas-historia-heroi','cartas-historia-ninja','cartas-mar','cartas-oeste','cartas-neve','cartas-pedra','cartas-mesa'])require('./jogo/'+f+'.js');"
+    js = ("globalThis.window=globalThis;for(const f of ['cartas','cartas-historia','cartas-historia-espaco','cartas-historia-musica','cartas-temas','cartas-historia-heroi','cartas-historia-ninja','cartas-mar','cartas-oeste','cartas-neve','cartas-pedra','cartas-olimpo','cartas-mesa'])require('./jogo/'+f+'.js');"
           "const m=c=>MUNDOS_PC[c.mundo],T=[...Object.values(CARTAS),...Object.values(FICHAS),...Object.values(SINCROS)].filter(m).concat(Object.values(FUSOES_MESA)).flatMap(c=>c.foto);"
           "console.log(JSON.stringify([T,Object.keys(GOLPES_TEMAS).filter(i=>GOLPES_TEMAS[i].chefe).flatMap(i=>(CARTAS[i]||SINCROS[i]).foto)]))")
     t, g = json.loads(subprocess.run(['node', '-e', js], cwd=RAIZ, capture_output=True, text=True, encoding='utf-8', check=True).stdout)
@@ -226,14 +226,14 @@ def campos():
     # v126: Carlos e Virna de corpo inteiro (corpo-<quem>-<bem|mal>-<jeito>), gerados em fundo verde: tira o verde
     import numpy as np
     for arq in arquivos():
-        m = re.match(r'(corpo-(?:espaco-|musica-|heroi-|ninja-|mar-|oeste-|neve-|pedra-)?[a-z]+-(?:bem|mal)-[a-z]+)\.(png|jpe?g)$', arq.name)
+        m = re.match(r'(corpo-(?:espaco-|musica-|heroi-|ninja-|mar-|oeste-|neve-|pedra-|olimpo-)?[a-z]+-(?:bem|mal)-[a-z]+)\.(png|jpe?g)$', arq.name)
         if not arq.is_file() or not m:
             continue
         alvo = RE / (m.group(1) + '.webp')
         if alvo.exists() and alvo.stat().st_mtime >= arq.stat().st_mtime:
             continue
-        if m.group(1).startswith(('corpo-heroi-', 'corpo-ninja-', 'corpo-mar-', 'corpo-oeste-', 'corpo-neve-', 'corpo-pedra-')):  # a capa do vilão é verde: só sai o verde do fundo
-            img = sem_fundo(Image.open(arq), any(k in arq.name for k in ('corpo-oeste-', 'corpo-neve-', 'corpo-pedra-')) and 'pedra-virna-mal' not in arq.name)
+        if m.group(1).startswith(('corpo-heroi-', 'corpo-ninja-', 'corpo-mar-', 'corpo-oeste-', 'corpo-neve-', 'corpo-pedra-', 'corpo-olimpo-')):  # a capa do vilão é verde: só sai o verde do fundo
+            img = sem_fundo(Image.open(arq), any(k in arq.name for k in ('corpo-oeste-', 'corpo-neve-', 'corpo-pedra-', 'corpo-olimpo-')) and 'pedra-virna-mal' not in arq.name)
         else:
             a = np.asarray(Image.open(arq).convert('RGB')).astype(np.float32)
             r, g, b = a[..., 0], a[..., 1], a[..., 2]
@@ -437,6 +437,26 @@ ROSTOS = {
     'mar-virna-mal-dor': ('corpo-mar-virna-mal-dor', 453, 321, 265),
     'mar-virna-mal-susto': ('corpo-mar-virna-mal-susto', 413, 382, 250),
     'mar-virna-mal-vitoria': ('corpo-mar-virna-mal-vitoria', 387, 303, 275),
+    'olimpo-carlos-bem-calma': ('ficha-olimpo-carlos', 425, 190, 260),
+    'olimpo-carlos-mal-calma': ('ficha-olimpo-carlos-mal', 428, 262, 270),
+    'olimpo-virna-bem-calma': ('ficha-olimpo-virna', 426, 207, 250),
+    'olimpo-virna-mal-calma': ('ficha-olimpo-virna-mal', 417, 223, 280),
+    'olimpo-carlos-bem-ataque': ('corpo-olimpo-carlos-bem-ataque', 422, 360, 240),
+    'olimpo-carlos-mal-ataque': ('corpo-olimpo-carlos-mal-ataque', 392, 415, 250),
+    'olimpo-virna-bem-ataque': ('corpo-olimpo-virna-bem-ataque', 414, 275, 250),
+    'olimpo-virna-mal-ataque': ('corpo-olimpo-virna-mal-ataque', 402, 290, 270),
+    'olimpo-carlos-bem-dor': ('corpo-olimpo-carlos-bem-dor', 365, 240, 290),
+    'olimpo-carlos-bem-susto': ('corpo-olimpo-carlos-bem-susto', 355, 378, 230),
+    'olimpo-carlos-bem-vitoria': ('corpo-olimpo-carlos-bem-vitoria', 390, 270, 260),
+    'olimpo-carlos-mal-dor': ('corpo-olimpo-carlos-mal-dor', 503, 426, 260),
+    'olimpo-carlos-mal-susto': ('corpo-olimpo-carlos-mal-susto', 368, 436, 250),
+    'olimpo-carlos-mal-vitoria': ('corpo-olimpo-carlos-mal-vitoria', 388, 390, 260),
+    'olimpo-virna-bem-dor': ('corpo-olimpo-virna-bem-dor', 432, 265, 250),
+    'olimpo-virna-bem-susto': ('corpo-olimpo-virna-bem-susto', 409, 284, 250),
+    'olimpo-virna-bem-vitoria': ('corpo-olimpo-virna-bem-vitoria', 403, 272, 250),
+    'olimpo-virna-mal-dor': ('corpo-olimpo-virna-mal-dor', 514, 278, 280),
+    'olimpo-virna-mal-susto': ('corpo-olimpo-virna-mal-susto', 390, 313, 270),
+    'olimpo-virna-mal-vitoria': ('corpo-olimpo-virna-mal-vitoria', 370, 265, 280),
     'pedra-carlos-bem-calma': ('ficha-pedra-carlos', 422, 211, 250),
     'pedra-carlos-mal-calma': ('ficha-pedra-carlos-mal', 432, 275, 270),
     'pedra-virna-bem-calma': ('ficha-pedra-virna', 442, 231, 250),
@@ -524,13 +544,13 @@ def rostos():
     L = 184
     for nome, (origem, x, y, lado) in ROSTOS.items():
         f = RE / (origem + '.webp')
-        inteira = origem.startswith(('corpo-espaco-', 'corpo-musica-', 'corpo-heroi-', 'corpo-ninja-', 'corpo-mar-', 'corpo-oeste-', 'corpo-neve-', 'corpo-pedra-', 'ficha-'))
+        inteira = origem.startswith(('corpo-espaco-', 'corpo-musica-', 'corpo-heroi-', 'corpo-ninja-', 'corpo-mar-', 'corpo-oeste-', 'corpo-neve-', 'corpo-pedra-', 'corpo-olimpo-', 'ficha-'))
         if inteira or not f.exists():
             f = next((a for a in arquivos() if a.stem == origem), None)
         if not f:
             print('Rosto sem origem:', nome, origem)
             continue
-        img = sem_cinza(Image.open(f)) if origem.startswith('ficha-') else sem_fundo(Image.open(f), any(k in origem for k in ('corpo-oeste-', 'corpo-neve-', 'corpo-pedra-')) and 'pedra-virna-mal' not in origem) if inteira else Image.open(f).convert('RGBA')
+        img = sem_cinza(Image.open(f)) if origem.startswith('ficha-') else sem_fundo(Image.open(f), any(k in origem for k in ('corpo-oeste-', 'corpo-neve-', 'corpo-pedra-', 'corpo-olimpo-')) and 'pedra-virna-mal' not in origem) if inteira else Image.open(f).convert('RGBA')
         m = lado // 2
         # fundo do retrato: azul-noite no bem, vinho escuro no mal, mais claro atrás da cabeça
         c1, c2 = ((74, 104, 156), (18, 26, 46)) if '-bem-' in nome else ((122, 48, 84), (26, 14, 30))

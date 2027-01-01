@@ -2185,6 +2185,22 @@
       const L = vivos().map(X => X.monstros.filter(m => m && !m.moita).sort((a, b) => atk(b) - atk(a))[0]).filter(Boolean); if (!L.length) { log('Não tinha ninguém no campo para levar o susto.'); return; }
       for (const m of L) { m.buffAtk += 500; flutuar(elDe(m), '+500 ATQ', 'cura'); } log(`Levou um susto: ${L.map(m => m.nome).join(' e ')} ganhou 500 de ATQ até o fim do turno.`); await render();
     } });
+  // ---------- campanha 10 (o Olimpo da Louça Suja): cinco contas novas, e o resto com a cena e o texto do registro daqui ----------
+  Object.assign(EVENTOS, { pratosujo: EVENTOS.comanda, tampatrocada: EVENTOS.malas, oraculofalou: EVENTOS.contrato, espumou: EVENTOS.retoque,
+    esqueci: async () => { for (const X of vivos()) await comprar(X, 1); S.fimBatalha = S.turno; log('Ninguém lembra por que estava brigando: neste turno ninguém ataca.'); await render(); },
+    // a curva empurra quem está correndo e firma quem freou
+    curvafechada: async () => {
+      let n = 0; for (const X of vivos()) for (const m of X.monstros) { if (!m || m.moita) continue; n++; if (m.defesa) { m.defAte = { n: 400, ate: S.turno }; flutuar(elDe(m), '+400 DEF', 'cura'); } else { m.buffAtk = (m.buffAtk || 0) + 400; flutuar(elDe(m), '+400 ATQ', 'cura'); } }
+      log(n ? 'A curva empurrou todo mundo: +400 de ATQ para quem está em ataque, +400 de DEF para quem está em defesa.' : 'A biga passou, e não tinha ninguém no campo.'); await render();
+    },
+    cavaloabriu: async () => { for (const X of vivos()) { if (X.monstros.includes(null)) await FX.fichas({ jogador: X, carta: { nome: 'Abriram a Portinha', qualFicha: 'ajudante', n: 1 } }); else log(`${X.nome} estava com o campo cheio: o soldadinho voltou para o cavalo.`); } },
+    balanca: async () => {
+      const V = vivos(), q = V.map(X => X.mao.length), alto = Math.max(...q), baixo = Math.min(...q);
+      if (alto === baixo) { log('A balança ficou no meio: cada um compra 1 carta.'); for (const X of V) await comprar(X, 1); return; }
+      for (const [i, X] of V.entries()) { if (q[i] === alto) await FX.descartarMeu({ jogador: X, carta: { n: 1 } }); else if (q[i] === baixo) await comprar(X, 1); }
+    },
+    goteira: async () => { for (const X of vivos()) { const n = Math.min(6, X.cemiterio.filter(c => c.tipo === 'parente').length); if (n) await danoLugar(X, 100 * n); else log(`${X.nome} não tinha ninguém no Cemitério: não pingou nada.`); } },
+  });
   // o que precisa ser sabido antes (as casas que os meteoros vão acertar)
   function prepararEvento() {
     const E = S.evento; if (E.fx !== 'meteoros') return;

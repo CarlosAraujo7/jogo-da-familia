@@ -10,7 +10,7 @@
 window.JORNADA = {
   titulo: 'A Lenda do Domingo',
   resumo: 'Em toda era, os dois ressurgem: um do lado do bem, o outro do lado do mal, e uma relíquia no meio. Muda o mundo e muda a roupa. A teimosia é a mesma.',
-  ordem: ['fantasia', 'espaco', 'musica', 'heroi', 'ninja', 'mar', 'oeste', 'neve', 'pedra'],
+  ordem: ['fantasia', 'espaco', 'musica', 'heroi', 'ninja', 'mar', 'oeste', 'neve', 'pedra', 'olimpo'],
   proxima: 'Toda era acaba, e sempre vem outra. A próxima ainda não foi contada.',
   mundos: {
     fantasia: { nome: 'O Reino', era: 'Primeira era', reliquia: 'A Senha', des: 'pergaminho' },
@@ -22,6 +22,7 @@ window.JORNADA = {
     oeste: { nome: 'O Oeste do Meio-Dia', era: 'Sétima era', reliquia: 'A Última Rede', des: 'redesombra' },
     neve: { nome: 'O Inverno de Cem Domingos', era: 'Oitava era', reliquia: 'O Último Cobertor', des: 'cobertor' },
     pedra: { nome: 'A Idade da Segunda-Feira', era: 'Nona era', reliquia: 'A Pedra do Domingo', des: 'pedradomingo' },
+    olimpo: { nome: 'O Olimpo da Louça Suja', era: 'Décima era', reliquia: 'A Esponja de Ouro', des: 'esponjaouro' },
   },
   // o lugar de cada capítulo no tabuleiro, em % (largura, altura)
   lugar: { 1: [[12, 48]], 2: [[35, 27], [35, 69]], 3: [[58, 16], [58, 47], [58, 78]], 4: [[81, 16], [81, 47], [81, 78]] },
@@ -132,6 +133,17 @@ window.JORNADA = {
       { ico: 'maotinta', titulo: 'A Última Parede antes do Fim', texto: 'Uma parede lisa, uma cuia de tinta e ninguém por perto. Tem marca de mão de gente que passou ali faz muito tempo. Duas delas, lado a lado, têm exatamente o tamanho das mãos dos dois.',
         a: { nome: 'Um descanso para quem perdeu', texto: 'Quem perdeu o último duelo começa o próximo com 1000 de Paciência a mais.', depois: 'Encostou a mão na marca antiga e ficou ali um tempo. Serviu certinho.', ef: [{ pac: 1000, quem: 'perdeu' }] },
         b: { nome: 'Pintar uma manada', texto: 'Os dois começam o próximo duelo com Estouro da Manada na mão, além das 5 cartas.', depois: 'Um fez as pernas, o outro fez os chifres. Tem um bicho ali com seis de cada.', ef: [{ mao: 'pedEstouro', quem: 'todos' }] } },
+    ],
+    olimpo: [
+      { ico: 'anforagrega', titulo: 'A Ambrosia da Tia Rosely', texto: 'No meio da escadaria tem uma mesinha, uma ânfora e a Tia Rosely servindo ambrosia em potinho de sorvete. Ela jura que quem come fica imortal. Depois olha bem para os dois e enche mais um dos potes.',
+        a: { nome: 'O pote cheio para quem perdeu', texto: 'Quem perdeu o último duelo começa o próximo com 800 de Paciência a mais.', depois: 'Raspou o fundo com o dedo. Ficou imortal até a hora da janta.', ef: [{ pac: 800, quem: 'perdeu' }] },
+        b: { nome: 'Dividir um cacho', texto: 'Os dois começam o próximo duelo com Uva na Boca na mão, além das 5 cartas.', depois: 'Um jogava e o outro pegava com a boca. Acertaram três, contando com a do olho.', ef: [{ mao: 'oliUva', quem: 'todos' }] } },
+      { ico: 'pilhapratos', titulo: 'A Coluna que Balança', texto: 'Uma das colunas do caminho não é coluna. É prato, até lá em cima. Um senhor de mármore a segura com o ombro e pede, sem mexer a boca, que alguém fique no lugar dele só um minutinho.',
+        a: { nome: 'Segurar um minutinho', texto: 'Quem perdeu o último duelo começa o próximo com A Ânfora sem Fundo na mão, além das 5 cartas.', depois: 'Foram duas horas. Ele voltou com uma ânfora de presente e outra cor de mármore.', ef: [{ mao: 'oliAnfora', quem: 'perdeu' }] },
+        b: { nome: 'Segurar os dois juntos', texto: 'Os dois começam o próximo duelo com 600 de Paciência a mais.', depois: 'Ombro com ombro, sem falar nada. Quase deu para gostar um do outro.', ef: [{ pac: 600, quem: 'todos' }] } },
+      { ico: 'sandaliaalada', titulo: 'O Último Degrau', texto: 'A escadaria tem mil degraus, e o último é mais alto que os outros. Todo mundo tropeça ali. Tem uma almofada no chão, bem no lugar da queda, e um par de sandálias que tenta ir embora sozinho.',
+        a: { nome: 'A almofada para quem perdeu', texto: 'Quem perdeu o último duelo começa o próximo com 1000 de Paciência a mais.', depois: 'Caiu de propósito, para aproveitar. Ficou ali olhando as nuvens passarem por baixo.', ef: [{ pac: 1000, quem: 'perdeu' }] },
+        b: { nome: 'Ensaiar o grito', texto: 'Os dois começam o próximo duelo com Todos com a Mão no Escudo na mão, além das 5 cartas.', depois: 'O eco respondeu afinado. Eles, não.', ef: [{ mao: 'oliHino', quem: 'todos' }] } },
     ],
   },
 
@@ -249,12 +261,26 @@ window.JORNADA = {
         { bg: 'pedVale', corpos: ['ataque', 'ataque'], mundo: 'pedra', titulo: 'Numa segunda-feira sem fim', texto: 'O mundo é novo em folha, e todo dia é segunda. Ninguém reclama, porque ninguém conhece outra coisa. Até que aparece uma pedra com seis riscos e um sol. O bem e o mal ressurgem pela primeira vez, agora de pele de onça.' },
       ],
     },
+    pedra: {
+      bem: [
+        { bg: 'pedVale', corpos: ['susto', 'susto'], titulo: 'O primeiro almoço acabou', texto: 'Foi o melhor domingo do mundo, até porque só teve esse. A tribo inteira dorme na grama, de barriga para cima. {heroi} vai guardar as cuias e para. São muitas cuias. {vilao}, de repente, também está dormindo.' },
+        { bg: 'pedCaverna', fenda: 'oliSalao', cair: true, titulo: 'A fenda, atrás da pilha', texto: 'Amanhã a gente lava, dizem todos. No dia seguinte tem mais um prato, e mais outro. A pilha encosta no teto da caverna, faz "crec" e abre um buraco para o céu. {heroi} sobe para ver. {vilao} sobe para dizer que não foi {C:ele|V:ela}.' },
+        { bg: 'pedra-circulo', era: 'paz', titulo: 'E muitas eras se passaram', texto: 'Inventaram a escrita, e a primeira coisa escrita foi um bilhete: "quem sujou, lave". Inventaram a roda, o barco e a desculpa. A pilha continuou subindo. Nasceu grama em cima dela, depois nuvem em volta.' },
+        { bg: 'oliSalao', corpos: ['ataque', 'ataque'], mundo: 'olimpo', titulo: 'No alto de um monte de pratos', texto: 'O monte ganhou colunas, tronos e um nome: Olimpo. Lá em cima mora a Esponja de Ouro, e quem segura a esponja decide de quem é a vez. Ninguém encostou nela até hoje. O bem e o mal ressurgem mais uma vez, agora de toga e de avental.' },
+      ],
+      mal: [
+        { bg: 'pedra-vulcao', corpos: ['susto', 'susto'], titulo: 'Sobrou para alguém', texto: '{vilao} ficou com o domingo inteiro e almoçou como quem é {C:dono|V:dona} do mundo. Agora olha para a mesa. Olha para um lado, olha para o outro. A tribo toda foi trabalhar. Pela primeira vez na história, alguém diz: "depois eu lavo".' },
+        { bg: 'pedra-vulcao', fenda: 'oliSalao', cair: true, titulo: 'A fenda, no fundo da panela', texto: 'O depois não chega. A louça sobe, entope o vulcão e treme. {heroi} avisa que aquilo vai cair. {vilao} encosta um prato a mais, bem de leve, só para provar que não cai. O chão se abre com barulho de talher.' },
+        { bg: 'pedra-piche', era: 'trevas', titulo: 'E muitas eras se passaram, de trevas e gordura', texto: 'Cidades inteiras se mudaram para não ter que lavar. Impérios caíram por causa de uma travessa. A pilha passou das árvores, dos morros e das nuvens, e de noite dava para ouvi-la escorregar um pouquinho.' },
+        { bg: 'oliSalao', corpos: ['ataque', 'ataque'], mundo: 'olimpo', titulo: 'No alto de um monte de pratos', texto: 'O monte ganhou colunas, tronos e um nome: Olimpo. Lá em cima mora a Esponja de Ouro, e quem segura a esponja decide de quem é a vez. Ninguém encostou nela até hoje. O bem e o mal ressurgem mais uma vez, agora de toga e de avental.' },
+      ],
+    },
   },
 
   /* O fim por enquanto (aparece depois da última era que existe). {ganhou} e {perdeu} = quem ficou com mais e com menos relíquias; {mais} e {menos} = quantas.
      todas: um dos dois levou tudo; maioria: um ficou na frente; empate: a mesma quantia. */
   epilogo: {
-    volta: { bg: 'pedCaverna', fenda: 'varanda', cair: true, titulo: 'O caminho de casa', texto: 'A pedra do domingo fica encostada na parede da caverna, para quem vier depois. Os dois põem a mão em cima dela, um para se despedir e o outro para conferir. O sol riscado esquenta e se abre. Do outro lado tem uma mesa posta, um tabuleiro e o cheiro do café. É domingo.' },
+    volta: { bg: 'oliSalao', fenda: 'varanda', cair: true, titulo: 'O caminho de casa', texto: 'No fundo do último prato dá para ver o próprio rosto. Atrás dele aparecem uma mesa posta, um tabuleiro e o vapor do café. Um dos dois encosta o dedo, e o prato ondula feito água. O outro pergunta se do lado de lá também tem louça. Tem. É domingo.' },
     todas: { titulo: '{mais} a zero', texto: '{ganhou} volta com todas as relíquias e senta na cadeira boa. {perdeu} pede revanche antes de tirar o casaco. Na cozinha, ninguém percebeu nada: passaram-se quatro minutos.' },
     maioria: { titulo: '{mais} a {menos}', texto: '{ganhou} volta com mais relíquias e manda no domingo. {perdeu} volta com menos, mas com a que mais queria, e não empresta. Na cozinha, ninguém percebeu nada: passaram-se quatro minutos.' },
     empate: { titulo: '{mais} a {menos}', texto: 'Empate. Os dois mandam no domingo ao mesmo tempo, o que é a mesma coisa que ninguém mandar. Na cozinha, ninguém percebeu nada: passaram-se quatro minutos.' },

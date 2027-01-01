@@ -197,7 +197,7 @@
     'neve-aurora': 'Aurora', 'neve-bondinho': 'Bondinho Parado', 'neve-iglus': 'Vila dos Iglus', 'neve-lago': 'Lago Congelado', 'neve-mamute': 'Caverna do Mamute', 'neve-palacio': 'Palácio de Gelo', 'neve-pico': 'Pico que Ronca',
     'ninja-bambuzal': 'Bambuzal', 'ninja-cachoeira': 'Cachoeira de Café', 'ninja-casa': 'Casa do Café Coado', 'ninja-fonte': 'Fonte Termal', 'ninja-mercado': 'Mercado das Lanternas', 'ninja-montanha': 'Montanha', 'ninja-ponte': 'Ponte de Corda', 'ninja-templo': 'Templo dos Mil Degraus',
     'oeste-acude': 'Açude', 'oeste-fantasma': 'Cidade Fantasma', 'oeste-juazeiro': 'Último Juazeiro', 'oeste-mina': 'Mina do Escuro Bom', 'oeste-rodeio': 'Rodeio do Jumento', 'oeste-rua': 'Rua Principal', 'oeste-trem': 'Trem do Meio-Dia',
-    'pedra-circulo': 'Círculo dos Sete Dias', 'pedra-cometa': 'Noite do Cometa', 'pedra-ninhal': 'Ninhal do Penhasco', 'pedra-ossada': 'Vale dos Ossos', 'pedra-piche': 'Poço de Piche', 'pedra-roda': 'Feira da Primeira Roda', 'pedra-vulcao': 'Vulcão com Soluço',
+    'pedra-circulo': 'Círculo dos Sete Dias', 'pedra-cometa': 'Noite do Cometa', 'pedra-ninhal': 'Ninhal do Penhasco', 'pedra-ossada': 'Vale dos Ossos', 'pedra-piche': 'Poço de Piche', 'pedra-roda': 'Feira da Primeira Roda', 'pedra-vulcao': 'Vulcão com Soluço', 'olimpo-cavalo': 'Praia do Cavalo de Madeira', 'olimpo-corrida': 'Estádio das Bigas', 'olimpo-hidra': 'Toca da Hidra', 'olimpo-labirinto': 'Labirinto dos Armários', 'olimpo-oraculo': 'Templo do Oráculo', 'olimpo-pia': 'Pia dos Titãs', 'olimpo-tribunal': 'Tribunal da Louça',
   };
   const nomeTabuleiro = id => TABULEIROS[id || 'auto'] || LUGARES_HIST[id] || (CARTAS[id] ? CARTAS[id].nome : id);
   const ordemTabuleiros = () => [...Object.keys(TABULEIROS).filter(id => CAMPOS.has(id)), ...[...CAMPOS].filter(id => !TABULEIROS[id] && true).sort((a, b) => nomeTabuleiro(a).localeCompare(nomeTabuleiro(b)))];
@@ -1232,7 +1232,7 @@
   const urlCampo = id => `campos/${!cel() && CAMPOS_PC.has(id) ? 'pc/' : ''}${id}.jpg?v=${window.CAMPOS_V || VERSAO}`;
   const urlMini = id => `campos/mini/${id}.jpg?v=${window.CAMPOS_V || VERSAO}`;
   // sem Lugar: o tabuleiro escolhido no menu; no automático, a mesa da sala (de dia no tema claro)
-  const CASA_TEMA = { ninja: 'ninVila', heroi: 'herCidade', mar: 'marPorto', oeste: 'oesBodega', neve: 'nevCabana', pedra: 'pedCaverna' }; // v171: os temas novos começam no lugar deles
+  const CASA_TEMA = { ninja: 'ninVila', heroi: 'herCidade', mar: 'marPorto', oeste: 'oesBodega', neve: 'nevCabana', pedra: 'pedCaverna', olimpo: 'oliSalao' }; // v171: os temas novos começam no lugar deles
   // v186: o menu fica no lugar do mundo do seu baralho
   const CASA_MENU = { ...CASA_TEMA, fantasia: 'historia-taverna', musica: 'musica-palco', espaco: 'espaco-ponte' };
   const campoPadrao = () => (!S || mesa.hidden) && (!cfg.tabuleiro || cfg.tabuleiro === 'auto') && CAMPOS.has(CASA_MENU[mundoMenu()]) ? urlCampo(CASA_MENU[mundoMenu()]) : S && semCap() && (!cfg.tabuleiro || cfg.tabuleiro === 'auto') && CAMPOS.has(CASA_TEMA[cfg.mundo]) ? urlCampo(CASA_TEMA[cfg.mundo]) : urlCampo(cfg.tabuleiro && cfg.tabuleiro !== 'auto' && CAMPOS.has(cfg.tabuleiro) ? cfg.tabuleiro
@@ -1323,6 +1323,7 @@
       oeste:    { esc: [57, 59, 60, 62, 64, 66, 67], acordes: [0, 3, 0, 6], bpm: 64, sino: 'triangle', pad: 'triangle', luz: 1250, harpa: true }, // Lá dórico, viola no fim da rua
       neve:     { esc: [64, 66, 67, 69, 71, 74, 76], acordes: [0, 5, 3, 4], bpm: 58, sino: 'sine', pad: 'triangle', luz: 1350, longe: true }, // Mi menor, neve caindo devagar
       pedra:    { esc: [62, 64, 65, 69, 71, 74, 76], acordes: [0, 3, 4, 0], bpm: 60, sino: 'triangle', pad: 'sine', luz: 1200, harpa: true }, // Ré dórico, flauta de osso ao longe
+      olimpo:   { esc: [65, 67, 69, 71, 72, 74, 76], acordes: [0, 1, 4, 0], bpm: 70, sino: 'sine', pad: 'triangle', luz: 1550, harpa: true }, // Fá lídio, lira no alto do monte
     };
     let mus = null;
     const musica = {
@@ -1391,6 +1392,7 @@
       oeste:    { tom: 57, modo: [0, 2, 3, 5, 7, 9, 10], prog: [0, 3, 6, 0], bpm: 108, arp: 'triangle', lead: 'triangle', corte: 1450 }, // Lá dórico, galope
       neve:     { tom: 52, modo: [0, 2, 3, 5, 7, 8, 10], prog: [0, 5, 2, 6], bpm: 94, arp: 'sine', lead: 'triangle', corte: 1300 },  // Mi menor, trenó na descida
       pedra:    { tom: 50, modo: [0, 2, 3, 5, 7, 9, 10], prog: [0, 3, 0, 6], bpm: 100, arp: 'triangle', lead: 'square', corte: 1350 },  // Ré dórico, tambor de tronco
+      olimpo:   { tom: 53, modo: [0, 2, 4, 6, 7, 9, 11], prog: [0, 1, 4, 0], bpm: 106, arp: 'triangle', lead: 'triangle', corte: 1550 }, // Fá lídio, corrida de bigas
     };
     /* v115: várias músicas. Cada mundo toca uma sequência de "canções" (andamento, progressão, levada e tema
        diferentes); a cada 24 compassos passa para a próxima, sem parar a trilha. */
@@ -3347,6 +3349,7 @@
   if (CH && window.OesteHistoria) window.OesteHistoria({ GH, MH, CH, M: Motor, rgba, VW, VH, el: elDe });
   if (CH && window.NeveHistoria) window.NeveHistoria({ GH, MH, CH, M: Motor, rgba, VW, VH, el: elDe });
   if (CH && window.PedraHistoria) window.PedraHistoria({ GH, MH, CH, M: Motor, rgba, VW, VH, el: elDe });
+  if (CH && window.OlimpoHistoria) window.OlimpoHistoria({ GH, MH, CH, M: Motor, rgba, VW, VH, el: elDe });
   if (CH && window.HeroiHistoria) window.HeroiHistoria({ GH, MH, CH, M: Motor, rgba, VW, VH, el: elDe });
   if (CH) for (const k of ['eventoFx', 'duelistaFx', 'duelistaPronto', 'termoFx', 'controleFx', 'plateiaFx', 'bisFx', 'sinalFx', 'reforcoFx']) tela[k] = CH[k];
   if (CH) tela.escolherCarta = (L, c, titulo) => hist() ? CH.escolherCarta(L, c, titulo) : L[0];

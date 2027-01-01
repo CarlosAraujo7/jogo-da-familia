@@ -3,7 +3,7 @@
 'use strict';
 const path = require('path'); globalThis.window = globalThis;
 const raiz = path.join(__dirname, '..', 'jogo');
-for (const f of ['artes/lista.js', 'cartas.js', 'cartas-historia.js', 'cartas-historia-espaco.js', 'cartas-historia-musica.js', 'cartas-temas.js', 'cartas-historia-heroi.js', 'cartas-historia-ninja.js', 'cartas-mar.js', 'cartas-oeste.js', 'cartas-neve.js', 'cartas-pedra.js', 'cartas-mesa.js', 'motor.js', 'regras-historia.js']) { try { require(path.join(raiz, f)); } catch (e) { if (e.code !== 'MODULE_NOT_FOUND') throw e; } }
+for (const f of ['artes/lista.js', 'cartas.js', 'cartas-historia.js', 'cartas-historia-espaco.js', 'cartas-historia-musica.js', 'cartas-temas.js', 'cartas-historia-heroi.js', 'cartas-historia-ninja.js', 'cartas-mar.js', 'cartas-oeste.js', 'cartas-neve.js', 'cartas-pedra.js', 'cartas-olimpo.js', 'cartas-mesa.js', 'motor.js', 'regras-historia.js']) { try { require(path.join(raiz, f)); } catch (e) { if (e.code !== 'MODULE_NOT_FOUND') throw e; } }
 const M = globalThis.Motor, mundo = process.argv[2] || 'todos', so = process.argv[3] || '';
 const nada = () => new Promise(() => { });
 const cfg = { eu: 'Carlos', adversarios: 2, paciencia: 8000, baralho: 40, maoInicial: 5, compra: 1, limiteMao: 6, jogadas: 4, espacos: 8, invocacoes: 1, ritmo: 'normal', chegada: false, dado: false, apanhei: true, vitimismo: true, pacGrupo: true, mundo: 'familia', mundoRobos: 'familia' };

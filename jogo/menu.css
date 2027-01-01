@@ -13,6 +13,7 @@ body[data-mundo-h="mar"] .mn { --pl-a: #245064; --pl-b: #173747; --pl-c: #0d2029
 body[data-mundo-h="oeste"] .mn { --pl-a: #643f24; --pl-b: #442a18; --pl-c: #27180e; }
 body[data-mundo-h="neve"] .mn { --pl-a: #35536b; --pl-b: #23394b; --pl-c: #14222e; --pl-fio: 220, 238, 255; --tinta2: #bfd0dd; }
 body[data-mundo-h="pedra"] .mn { --pl-a: #604a2c; --pl-b: #41321e; --pl-c: #261d11; }
+body[data-mundo-h="olimpo"] .mn { --pl-a: #3b628a; --pl-b: #27435f; --pl-c: #162738; --pl-fio: 255, 242, 208; }
 #inicio.inicio { max-width: none; margin: 0; padding: 0; }
 body:has(#inicio:not([hidden])) .campo-img { filter: brightness(.5) saturate(1.05); transform: scale(1.03); }
 .mn::before { content: ''; position: absolute; inset: 0; z-index: -1; background: radial-gradient(120% 90% at 60% 30%, transparent 20%, rgba(8, 5, 3, .6) 100%), linear-gradient(0deg, rgba(8, 5, 3, .55), transparent 45%); }
